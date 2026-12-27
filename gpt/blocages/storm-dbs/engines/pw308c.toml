@@ -1,0 +1,32 @@
+key = "pw308c"
+name = "Pratt & Whitney Canada PW308C"
+kind = "turbofan"
+manufacturer = "Pratt & Whitney Canada"
+
+[thrust_dry]
+value = 31140
+unit = "N"
+class = "P"
+source = "wikipedia-pw300"
+note = "7 000 lbf"
+
+[sfc_dry]
+value = 1.153e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-pw300"
+note = "41,5 kg/(kN.h) au décollage, série PW300"
+
+[mass]
+value = 450.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pw300"
+note = "série PW300, installé"
+
+[bypass_ratio]
+value = 4.5
+unit = "1"
+class = "P"
+source = "wikipedia-pw300"
+note = "série PW300"

@@ -1,0 +1,151 @@
+key = "bulldog"
+name = "FV430 Mk3 Bulldog"
+category = "armoured-personnel-carrier"
+nations = ["GB"]
+manufacturer = "GKN Sankey ; modernisation BAE Systems"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-fv430"
+note = "premiers véhicules modernisés en décembre 2006 ; en Irak en août 2007 ; environ 900 FV430 à moderniser"
+
+[length]
+value = 5.25
+unit = "m"
+class = "P"
+source = "army-mod-uk-bulldog"
+
+[width]
+value = 2.8
+unit = "m"
+class = "P"
+source = "army-mod-uk-bulldog"
+
+[height]
+value = 2.28
+unit = "m"
+class = "P"
+source = "army-mod-uk-bulldog"
+
+[mass_combat]
+value = 15300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fv430"
+note = "FV432 de base ; masse du Mk3 avec surblindage non publiée"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-fv430"
+
+[speed_max_road]
+value = 14.44
+unit = "m/s"
+class = "P"
+source = "army-mod-uk-bulldog"
+note = "52 km/h selon la British Army ; Wikipedia donne 72 km/h pour le Mk3"
+
+[range_road]
+value = 580000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fv430"
+note = "FV432 de base"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage d acier du FV432 de base arrêtant au mieux le 12,7 mm selon Wikipedia, avec blindage réactif Rafael contre les charges creuses du RPG-7 sur le Mk3 : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[visual_range]
+value = 3900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 136.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 204.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 136.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 204.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "army-mod-uk-bulldog"
+note = "mitrailleuse de 7,62 mm"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "army-mod-uk-bulldog"
+note = "deux lance-pots fumigènes à trois tubes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-fv430", "army-mod-uk-bulldog"]
+updated = "2026-12-01"
+en = '''The FV430 Mk3 Bulldog is a modernised version of the British FV432 tracked armoured personnel carrier, a vehicle designed in the early 1960s. Faced with a shortage of protected vehicles in Iraq, the British Army had its FV430s upgraded from 2006: the first Bulldogs entered service in December 2006 and reached Iraq in August 2007, and about 900 vehicles were to be modernised.
+
+The upgrade adds Rafael reactive armour against shaped charges such as the RPG-7, while the basic steel hull resists at best 12.7 mm fire. The base FV432 weighs about 15 tonnes and has a range of about 580 kilometres. The Bulldog has a crew of two, a 7.62 mm machine gun and two smoke dischargers. It serves as a troop carrier and in support roles alongside the Warrior.
+
+In STORM the Bulldog is an old but up-armoured tracked troop carrier, used in support roles behind the front.'''
+fr = '''Le FV430 Mk3 Bulldog est une version modernisée du véhicule de transport de troupes chenillé britannique FV432, conçu au début des années 1960. Faute de véhicules protégés en nombre suffisant en Irak, la British Army fait moderniser ses FV430 à partir de 2006 : les premiers Bulldog entrent en service en décembre 2006 et arrivent en Irak en août 2007, et environ 900 véhicules doivent être modernisés.
+
+La modernisation ajoute un blindage réactif Rafael contre les charges creuses comme celle du RPG-7, tandis que la caisse d'acier d'origine résiste au mieux au 12,7 mm. Le FV432 de base pèse environ 15 tonnes et a une autonomie d'environ 580 kilomètres. Le Bulldog a un équipage de deux, une mitrailleuse de 7,62 mm et deux lance-pots fumigènes. Il sert de transport de troupes et dans des rôles de soutien aux côtés du Warrior.
+
+Dans STORM, le Bulldog est un transport de troupes chenillé ancien mais surblindé, employé dans des rôles de soutien en arrière du front.'''
+
+[image]
+file = "images/ground/bulldog.webp"
+title = "Bulldog (54088082958).jpg"
+author = "Airwolfhound from Hertfordshire, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Bulldog_(54088082958).jpg"

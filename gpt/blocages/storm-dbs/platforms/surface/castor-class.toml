@@ -1,0 +1,225 @@
+key = "castor-class"
+name = "Patrouilleur côtier Castor"
+official = "Castor-class patrol vessel (Patrouilleur de la Composante Marine belge)"
+category = "patrol-vessel"
+nations = ["BE"]
+manufacturer = "Socarenam (Boulogne-sur-Mer)"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-castor-class-patrol-vessel"
+ref = "Ships"
+note = "Castor remis le 10 juillet 2014, Pollux le 6 mai 2015 ; troisième navire (Vega) lancé le 2 avril 2026, remise prévue en 2027"
+
+[length]
+value = 53.5
+unit = "m"
+class = "P"
+source = "wikipedia-castor-class-patrol-vessel"
+ref = "Infobox"
+
+[beam]
+value = 9.5
+unit = "m"
+class = "P"
+source = "wikipedia-castor-class-patrol-vessel"
+ref = "Infobox"
+
+[draught]
+value = 3.19
+unit = "m"
+class = "P"
+source = "wikipedia-castor-class-patrol-vessel"
+ref = "Infobox"
+note = "3,2 m selon Seaforces"
+
+[displacement_full]
+value = 455000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-castor-class-patrol-vessel"
+ref = "Infobox"
+note = "455 t en charge"
+
+[power]
+value = 5760000.0
+unit = "W"
+class = "P"
+source = "wikipedia-castor-class-patrol-vessel"
+ref = "Infobox"
+note = "deux diesels MTU de 2 880 kW (16V4000 M73L selon Seaforces)"
+
+[speed_max]
+value = 10.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-castor-class-patrol-vessel"
+ref = "Infobox"
+note = "21 nœuds"
+
+[range_cruise]
+value = 5185600.0
+unit = "m"
+class = "P"
+source = "seaforces-castor-class"
+ref = "Specifications"
+note = "2 800 milles marins à 16 nœuds (4 500 milles à 12 nœuds)"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "seaforces-castor-class"
+ref = "Specifications"
+note = "16 nœuds"
+
+[crew]
+value = 15
+unit = "persons"
+class = "P"
+source = "wikipedia-castor-class-patrol-vessel"
+ref = "Infobox"
+note = "16 selon Seaforces, avec 20 places supplémentaires"
+
+[visual_range]
+value = 16300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 874.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 437.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1750.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 524.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 874.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 117.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.47
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "seaforces-castor-class"
+note = "une station téléopérée FN Herstal Sea deFNder de 12,7 mm (mitrailleuse lourde de la famille M2) ; deux canots pneumatiques semi-rigides"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "seaforces-castor-class"
+
+[[sensor]]
+key = "dbs:sensor:sharpeye"
+source = "seaforces-castor-class"
+note = "radar de veille et de navigation Hensoldt UK SharpEye en bandes X et S ; système optronique OIP Micro Orbis non saisi"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Castor"
+pennant = "P901"
+commissioned = 2014
+status = "active"
+source = "wikipedia-castor-class-patrol-vessel"
+
+[[ship]]
+name = "Pollux"
+pennant = "P902"
+commissioned = 2015
+status = "active"
+source = "wikipedia-castor-class-patrol-vessel"
+
+[description]
+sources = ["wikipedia-castor-class-patrol-vessel", "seaforces-castor-class"]
+updated = "2026-12-02"
+en = '''The Castor class is a pair of coastal patrol vessels built by Socarenam at Boulogne-sur-Mer for the Belgian Navy. Castor was handed over on 10 July 2014 and Pollux on 6 May 2015. A third ship, Vega, was launched on 2 April 2026, with delivery planned for 2027.
+
+Each ship is 53.5 m long with a beam of 9.5 m and a draught of 3.19 m, and displaces 455 t fully loaded. Two MTU diesels of 2 880 kW each give 21 knots. The range is 2 800 nautical miles at 16 knots. The crew is 15, with 20 extra berths, and the ships carry two rigid inflatable boats. The only weapon is a remotely operated FN Herstal Sea deFNder station with a 12.7 mm machine gun. A Hensoldt UK SharpEye radar in X and S bands provides surveillance and navigation.
+
+In STORM the Castor class is a light patrol ship for coastal surveillance and policing tasks. Its main limit is its armament of one machine gun, with no missile entered, so it cannot fight a warship.'''
+fr = '''La classe Castor est une paire de patrouilleurs côtiers construite par Socarenam à Boulogne-sur-Mer pour la Composante Marine belge. Le Castor a été remis le 10 juillet 2014 et le Pollux le 6 mai 2015. Un troisième navire, le Vega, a été lancé le 2 avril 2026, avec une remise prévue en 2027.
+
+Chaque navire mesure 53,5 m de long pour 9,5 m de large et 3,19 m de tirant d'eau, et déplace 455 t en charge. Deux diesels MTU de 2 880 kW chacun lui donnent 21 nœuds. L'autonomie est de 2 800 milles marins à 16 nœuds. L'équipage est de 15 personnes, avec 20 places supplémentaires, et les navires embarquent deux canots pneumatiques semi-rigides. La seule arme est une station téléopérée FN Herstal Sea deFNder avec une mitrailleuse de 12,7 mm. Un radar Hensoldt UK SharpEye en bandes X et S assure la veille et la navigation.
+
+Dans STORM, la classe Castor est un patrouilleur léger pour la surveillance côtière et les missions de police. Sa principale limite est son armement d'une seule mitrailleuse, sans missile saisi : il ne peut pas affronter un navire de guerre.'''
+
+[image]
+file = "images/surface/castor-class.webp"
+title = "Castor - P901 (cropped).jpg"
+author = "Anthony"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Castor_-_P901_(cropped).jpg"
+illustration = true
+note = "Castor P901 (Belgique)"

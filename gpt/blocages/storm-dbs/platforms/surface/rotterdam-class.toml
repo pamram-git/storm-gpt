@@ -1,0 +1,262 @@
+key = "rotterdam-class"
+name = "Bâtiment de débarquement Rotterdam (LPD)"
+official = "Rotterdam-class landing platform dock (Amfibisch Transportschip) : Rotterdam (L800) et Johan de Witt (L801)"
+category = "amphibious"
+nations = ["NL"]
+manufacturer = "Koninklijke Schelde Groep / Damen Schelde Naval Shipbuilding (Vlissingen)"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Ships"
+note = "Rotterdam admis le 18 avril 1998 ; Johan de Witt admis le 30 novembre 2007 (valeurs de la fiche : celles du Rotterdam, tête de classe)"
+
+[length]
+value = 166.0
+unit = "m"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Specifications"
+note = "Rotterdam ; le Johan de Witt, plus long, mesure 176,35 m"
+
+[beam]
+value = 27.0
+unit = "m"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Specifications"
+note = "Rotterdam ; 29,2 m pour le Johan de Witt"
+
+[draught]
+value = 5.9
+unit = "m"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Specifications"
+note = "6 m selon Seaforces"
+
+[displacement_full]
+value = 14000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hnlms-rotterdam"
+ref = "Infobox"
+note = "14 000 t en charge (12 750 t standard) ; 14 000 t aussi chez Seaforces ; le Johan de Witt déplace 15 500 t selon la page de la classe (16 800 t selon la page du navire)"
+
+[power]
+value = 14600000.0
+unit = "W"
+class = "P"
+source = "seaforces-rotterdam"
+ref = "Propulsion"
+note = "quatre groupes diesel Stork Wärtsilä 12SW28 de 3,65 MW (14,6 MW au total), propulsion diesel-électrique à deux lignes d'arbres ; la page Wikipedia indique 14,6 MW par groupe, valeur jugée erronée car quatre moteurs électriques de 11 à 12 MW seulement"
+
+[speed_max]
+value = 9.77
+unit = "m/s"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Performance"
+note = "19 nœuds ; 21 nœuds selon Seaforces et la page du navire"
+
+[range_cruise]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Performance"
+note = "6 000 milles marins à 12 nœuds"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Performance"
+note = "12 nœuds"
+
+[crew]
+value = 139
+unit = "persons"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Specifications"
+note = "139 pour le Rotterdam et 146 pour le Johan de Witt ; 128 (page du navire), 130 (Seaforces)"
+
+[transport_vehicles]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Specifications"
+note = "32 chars de bataille ou 90 transports de troupes blindés (Rotterdam) ; 33 chars ou 170 transports blindés pour le Johan de Witt"
+
+[troops]
+value = 595
+unit = "persons"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+ref = "Specifications"
+note = "595 fusiliers marins pour le Rotterdam, 555 pour le Johan de Witt ; 610 selon Seaforces"
+
+[helicopters]
+value = "4 CH-47F ou 6 NH90 NFH"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+note = "hangar et deux postes d'appontage ; Seaforces : jusqu'à six hélicoptères (6 Lynx, ou 3 NH90 ou Cougar)"
+
+[visual_range]
+value = 50500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 149000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 74500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 298000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 89400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 149000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 131.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 29.39
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:goalkeeper"
+source = "wikipedia-rotterdam-class-lpd"
+note = "deux Goalkeeper de 30 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-rotterdam-class-lpd"
+note = "huit à dix mitrailleuses Browning de 12,7 mm, borne basse retenue"
+
+[weapon.mounts]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-rotterdam-class-lpd"
+
+[[sensor]]
+key = "dbs:sensor:variant"
+source = "wikipedia-rotterdam-class-lpd"
+note = "radar combiné de veille air et surface Thales Variant 2D (Wikipedia) ; Seaforces cite le NS100 AESA 3D pour le Rotterdam ; GateKeeper, liaison 11 et leurre torpille AN/SLQ-25 Nixie non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Rotterdam"
+pennant = "L800"
+commissioned = 1998
+status = "active"
+source = "wikipedia-rotterdam-class-lpd"
+note = "dernier entretien à mi-vie en 2018-2019 ; état 2026 non précisé"
+
+[[ship]]
+name = "Johan de Witt"
+pennant = "L801"
+commissioned = 2007
+status = "active"
+source = "wikipedia-hnlms-johan-de-witt"
+note = "amiral de la SNMG1 de septembre à novembre 2025, exercice Cold Response en mars 2026"
+
+[description]
+sources = ["wikipedia-rotterdam-class-lpd", "wikipedia-hnlms-rotterdam", "seaforces-rotterdam", "wikipedia-hnlms-johan-de-witt"]
+updated = "2026-12-02"
+en = '''The Rotterdam class is a pair of amphibious landing platform docks built by Koninklijke Schelde Groep, now Damen Schelde Naval Shipbuilding, at Vlissingen for the Royal Netherlands Navy. Rotterdam (L800) was commissioned on 18 April 1998 and Johan de Witt (L801) on 30 November 2007. Johan de Witt served as flagship of the first Standing NATO Maritime Group from September to November 2025 and took part in the Cold Response exercise in March 2026.
+
+The figures are those of Rotterdam: 166 m long, 27 m wide, a draught of 5.9 m and 14 000 t fully loaded; Johan de Witt is longer, at 176.35 m. Diesel-electric propulsion of 14.6 MW gives 19 knots, and the range is 6 000 nautical miles at 12 knots. The crew is 139 and the ship carries 595 marines. The hangar and two landing spots take four CH-47F or six NH90 helicopters. Defence comprises two Goalkeeper 30 mm systems and eight to ten 12.7 mm machine guns, with a Thales Variant radar.
+
+In STORM the Rotterdam class carries a marine landing force and its helicopters. Its main limit is its light self-defence, which makes it dependent on escorts when it approaches a hostile coast.'''
+fr = '''La classe Rotterdam est une paire de bâtiments de débarquement amphibies construite par Koninklijke Schelde Groep, aujourd'hui Damen Schelde Naval Shipbuilding, à Vlissingen pour la marine royale néerlandaise. Le Rotterdam (L800) a été admis le 18 avril 1998 et le Johan de Witt (L801) le 30 novembre 2007. Le Johan de Witt a été navire amiral du premier groupe maritime permanent de l'OTAN de septembre à novembre 2025 et a participé à l'exercice Cold Response en mars 2026.
+
+Les chiffres sont ceux du Rotterdam : 166 m de long, 27 m de large, 5,9 m de tirant d'eau et 14 000 t en charge ; le Johan de Witt est plus long, avec 176,35 m. Une propulsion diesel-électrique de 14,6 MW lui donne 19 nœuds, et l'autonomie est de 6 000 milles marins à 12 nœuds. L'équipage est de 139 personnes et le navire embarque 595 fusiliers marins. Le hangar et deux postes d'appontage accueillent quatre CH-47F ou six NH90. La défense comprend deux Goalkeeper de 30 mm et huit à dix mitrailleuses de 12,7 mm, avec un radar Thales Variant.
+
+Dans STORM, la classe Rotterdam porte une force de débarquement de marines et ses hélicoptères. Sa principale limite est sa faible autodéfense, qui la rend dépendante d'escorteurs lorsqu'elle approche d'une côte hostile.'''
+
+[image]
+file = "images/surface/rotterdam-class.webp"
+title = "HNLMS Rotterdam L 800 - Flickr - Joost J. Bakker IJmuiden.jpg"
+author = "Joost J. Bakker"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:HNLMS_Rotterdam_L_800_-_Flickr_-_Joost_J._Bakker_IJmuiden.jpg"
+illustration = true
+note = "HNLMS Rotterdam L800"

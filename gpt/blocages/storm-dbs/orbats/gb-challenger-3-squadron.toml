@@ -1,0 +1,16 @@
+key = "gb-challenger-3-squadron"
+name = "Challenger 3 sabre squadron"
+nations = ["GB"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:challenger-3"
+role = "line"
+
+[member.count]
+value = 18
+unit = "1"
+class = "E"
+like = "dbs:formation:gb-challenger-2-squadron"
+why = "Le Challenger 3 remplace le Challenger 2 dans les mêmes régiments blindés, avec la même structure d'escadron."
+note = "par analogie avec l'escadron Challenger 2"

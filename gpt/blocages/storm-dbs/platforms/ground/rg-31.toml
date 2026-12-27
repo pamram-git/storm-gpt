@@ -1,0 +1,141 @@
+key = "rg-31"
+name = "RG-31 Nyala Mk5E"
+category = "armoured-personnel-carrier"
+nations = ["ES"]
+manufacturer = "BAE Systems Land Systems OMC"
+official = "RG-31 Mk5E"
+
+[length]
+value = 6.8
+unit = "m"
+class = "P"
+source = "ejercito-rg-31"
+note = "6,40 m dans l encadré de Wikipedia (famille RG-31)"
+
+[width]
+value = 2.4
+unit = "m"
+class = "P"
+source = "ejercito-rg-31"
+
+[height]
+value = 2.7
+unit = "m"
+class = "P"
+source = "ejercito-rg-31"
+note = "sans tourelleau"
+
+[mass_combat]
+value = 17000.0
+unit = "kg"
+class = "P"
+source = "ejercito-rg-31"
+note = "masse maximale en ordre de combat selon l Ejército de Tierra ; 7,28 t dans l encadré de Wikipedia (famille RG-31)"
+
+[crew]
+value = 9
+unit = "persons"
+class = "P"
+source = "ejercito-rg-31"
+note = "jusqu à neuf occupants (chef de véhicule, pilote, opérateur, servant du tourelleau et tireurs) ; pas de groupe débarqué distinct dans la source"
+
+[power]
+value = 205000.0
+unit = "W"
+class = "P"
+source = "ejercito-rg-31"
+note = "diesel six cylindres à injection directe de 275 ch, boîte automatique à cinq rapports"
+
+[speed_max_road]
+value = 27.22
+unit = "m/s"
+class = "P"
+source = "ejercito-rg-31"
+note = "98 km/h"
+
+[range_road]
+value = 900000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rg-31"
+note = "900 km, valeur de l encadré pour la famille RG-31"
+
+[visual_range]
+value = 4600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 228.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 342.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 228.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 342.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "ejercito-rg-31"
+note = "mitrailleuse de 12,7 mm (ou MG-3 de 7,62 mm) et lance-grenades LAG-40 ; tourelleau téléopéré Samson sur les Mk5E espagnols (Wikipedia) ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-rg-31", "ejercito-rg-31", "defensa-red-dragon-2026"]
+updated = "2026-12-02"
+en = '''The RG-31 Nyala is a South African four-wheeled mine-resistant, ambush-protected (MRAP) vehicle, derived from the Mamba and built by Land Systems OMC, now BAE Systems Land Systems OMC. Its V-shaped, all-steel welded monocoque hull and high suspension are meant to withstand the blast of two TM-57 anti-tank mines going off together. Spain bought 150 RG-31 Mk5E with Samson remote weapon stations, with an option for 30 more, and has used them in Lebanon and Afghanistan; it also gave one ambulance version to Ukraine. Other users include the United Arab Emirates, Canada and the United Nations. The Spanish Army plans to replace it with the Dragón 8x8.
+
+The Spanish Army gives the Mk5E a length of 6.8 m, a height of 2.7 m without the turret and a maximum combat mass of 17 tonnes. A 275 hp six-cylinder direct-injection diesel with a five-speed automatic gearbox gives 98 km/h, and the family's published range is 900 km. It carries up to nine people: commander, driver, operator, turret gunner and riflemen. Armament is a 12.7 mm machine gun or a 7.62 mm MG3, plus a LAG-40 grenade launcher.
+
+In STORM the RG-31 is the protected patrol vehicle of Spanish units on operations, and its main limitation is that its protection is designed against mines and small arms rather than anti-tank weapons, with light armament; its exact armour level is not published.'''
+fr = '''Le RG-31 Nyala est un véhicule sud-africain à quatre roues protégé contre les mines et les embuscades (MRAP), dérivé du Mamba et construit par Land Systems OMC, devenu BAE Systems Land Systems OMC. Sa caisse monocoque en acier soudé en forme de V et sa suspension haute doivent résister à l'explosion simultanée de deux mines antichars TM-57. L'Espagne a acheté 150 RG-31 Mk5E équipés du tourelleau téléopéré Samson, avec une option sur 30 de plus, et les a engagés au Liban et en Afghanistan ; elle a aussi donné une version ambulance à l'Ukraine. Parmi les autres utilisateurs figurent les Émirats arabes unis, le Canada et les Nations unies. L'Ejército de Tierra prévoit de le remplacer par le Dragón 8x8.
+
+L'Ejército de Tierra donne au Mk5E une longueur de 6,8 m, une hauteur de 2,7 m sans tourelleau et une masse maximale au combat de 17 tonnes. Un diesel six cylindres à injection directe de 275 ch et une boîte automatique à cinq rapports lui donnent 98 km/h, et l'autonomie publiée pour la famille est de 900 km. Il emporte jusqu'à neuf personnes : chef de véhicule, pilote, opérateur, servant du tourelleau et tireurs. L'armement comprend une mitrailleuse de 12,7 mm ou une MG3 de 7,62 mm, et un lance-grenades LAG-40.
+
+Dans STORM, le RG-31 est le véhicule de patrouille protégé des unités espagnoles en opérations, et sa principale limite est une protection conçue contre les mines et les armes légères plutôt que contre les armes antichars, avec un armement léger ; son niveau de blindage exact n'est pas publié.'''
+
+[image]
+file = "images/ground/rg-31.webp"
+title = "RG-31 Ejército español.jpg"
+author = "Outisnn"
+license = "Attribution"
+license_url = "https://commons.wikimedia.org/wiki/Template:Attribution"
+page = "https://commons.wikimedia.org/wiki/File:RG-31_Ej%C3%A9rcito_espa%C3%B1ol.jpg"

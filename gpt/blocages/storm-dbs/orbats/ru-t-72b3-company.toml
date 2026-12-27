@@ -1,0 +1,16 @@
+key = "ru-t-72b3-company"
+name = "Compagnie de chars T-72B3"
+nations = ["RU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:t-72b3"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "P"
+source = "dtic-soviet-tank-company"
+ref = "Executive summary"
+note = "3 sections de 3 chars plus le char du commandant ; organisation des bataillons de chars des régiments de chars"

@@ -1,0 +1,264 @@
+key = "t-62m"
+name = "T-62M / T-62MV"
+category = "main-battle-tank"
+nations = ["RU"]
+manufacturer = "Uralvagonzavod"
+official = "Т-62М / Т-62МВ"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-t-62"
+ref = "Variants"
+note = "T-62M en 1983 (blindage additionnel BDD), T-62MV en 1985 (blindage réactif Kontakt-1) ; Wikipedia, section Operators : 600 T-62M/MV en service actif et 822 T-62 en stock côté russe ; jusqu à 600 T-62 sortis de stockage en 2022"
+
+[mass_combat]
+value = 42000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-t-62m"
+ref = "Weight"
+note = "42 t pour le T-62M ; 41,5 t selon FAS ; 37 t pour le T-62 de base (Wikipedia) ; le T-62MV prend environ 3 t de plus que le T-62 d après des sources russes citées par Army Recognition"
+
+[length]
+value = 9.33
+unit = "m"
+class = "P"
+source = "armyrecognition-t-62m"
+ref = "Dimensions"
+note = "canon vers l avant ; 9,34 m pour le T-62 (Wikipedia)"
+
+[width]
+value = 3.56
+unit = "m"
+class = "P"
+source = "armyrecognition-t-62m"
+ref = "Dimensions"
+note = "avec les jupes ; 3,30 m pour le T-62 de base (Wikipedia)"
+
+[height]
+value = 2.4
+unit = "m"
+class = "P"
+source = "wikipedia-t-62"
+ref = "Specifications"
+note = "2,40 m (Wikipedia et FAS) ; Army Recognition donne 3,03 m pour le T-62M, valeur écartée"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-t-62"
+ref = "Specifications"
+note = "chef de char, tireur, chargeur, pilote"
+
+[power]
+value = 462334.0
+unit = "W"
+class = "P"
+source = "armyrecognition-t-62m"
+ref = "Engine"
+note = "diesel V-55U de 620 ch (745,7 W par ch)"
+
+[speed_max_road]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "armyrecognition-t-62m"
+ref = "Road speed"
+note = "50 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-t-62m"
+ref = "Range"
+note = "450 km sur route, 650 km avec deux réservoirs de 200 l (Wikipedia, T-62)"
+
+[steel_hull_front]
+value = 0.12
+unit = "m"
+class = "P"
+source = "armyrecognition-t-62m"
+ref = "Armour"
+note = "glacis de 120 mm avec blindage additionnel ; 102 mm sous 60° pour le T-62 de base (Wikipedia), pente non convertie"
+
+[steel_turret_front]
+value = 0.242
+unit = "m"
+class = "P"
+source = "armyrecognition-t-62m"
+ref = "Armour"
+note = "avant de tourelle moulée de 242 mm ; 230 mm selon FAS ; le blindage additionnel BDD (100 mm à l avant de tourelle selon FAS) et le Kontakt-1 ne sont pas ajoutés"
+
+[steel_hull_side]
+value = 0.079
+unit = "m"
+class = "P"
+source = "wikipedia-t-62"
+ref = "Specifications"
+note = "flancs supérieurs de la caisse du T-62 : 79 mm"
+
+[era]
+value = "light"
+class = "P"
+source = "wikipedia-t-62"
+ref = "Variants"
+note = "Kontakt-1 sur le glacis, les flancs et l avant de tourelle du T-62MV ; le T-62M n a que le blindage additionnel BDD"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "armyrecognition-t-62m"
+ref = "Fire control"
+note = "télémètre laser KDT-2 (portée 4 000 m), conduite de tir Volna"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "fas-t-62"
+ref = "T-62M specifications"
+note = "stabilisateur Meteor M1 dans deux plans"
+
+[visual_range]
+value = 4100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 430.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 645.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 430.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 645.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.12
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "120 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.12
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "120 mm d'acier"
+
+[armour_turret_front_ke]
+value = 0.242
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "242 mm d'acier"
+
+[armour_turret_front_ce]
+value = 0.242
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "242 mm d'acier"
+
+[armour_hull_side]
+value = 0.079
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "79 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:2a20"
+source = "wikipedia-u-5ts"
+note = "canon lisse U-5TS (2A20) de 115 mm ; le T-62M peut tirer le missile 9K116 Sheksna (9M117M, 100 à 5 000 m) et un 9M117M1-2 Arkan a été signalé sur des chars russes en 2024, non modélisés faute de munition de 115 mm dans la base"
+
+[weapon.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-t-62"
+ref = "Armament"
+note = "40 coups"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-62"
+ref = "Specifications"
+note = "PKT coaxiale de 7,62 mm"
+
+[weapon.count]
+value = 2500
+unit = "1"
+class = "P"
+source = "wikipedia-t-62"
+ref = "Specifications"
+note = "2 500 coups pour le T-62 ; Army Recognition cite une bande de 250 coups"
+
+[[weapon]]
+key = "dbs:weapon:dshk"
+source = "armyrecognition-t-62m"
+ref = "Commander MG"
+note = "DShKM de 12,7 mm du chef de char ; dotation non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/t-62m.webp"
+title = "Т-62 в Хабаровске.JPG"
+author = "Andshel"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:%D0%A2-62_%D0%B2_%D0%A5%D0%B0%D0%B1%D0%B0%D1%80%D0%BE%D0%B2%D1%81%D0%BA%D0%B5.JPG"
+
+[description]
+sources = ["wikipedia-t-62", "armyrecognition-t-62m", "fas-t-62", "wikipedia-u-5ts"]
+updated = "2026-12-03"
+en = '''The T-62M and T-62MV are Soviet modernisations of the T-62 main battle tank, produced by Uralvagonzavod. The T-62M appeared in 1983 with additional armour, and the T-62MV followed in 1985 with Kontakt-1 reactive armour. Russia holds hundreds in active service and many more in store, and up to 600 T-62 were taken out of storage in 2022.
+
+The tank weighs about 42 tonnes and measures 9.33 m long with the gun forward, 3.56 m wide with skirts and 2.4 m high. A 620 hp V-55U diesel (462 kW) gives 50 km/h on roads and a road range of 450 km. Four crew serve it. The main weapon is the 115 mm smoothbore U-5TS gun with 40 rounds, supported by a coaxial 7.62 mm PKT and a 12.7 mm DShKM on the commander's mount. A KDT-2 laser rangefinder and the Volna fire control system aid the gunner, and the stabiliser works in two planes. The hull front is 120 mm of steel and the turret front 242 mm; the extra applique and reactive armour are not added to these figures.
+
+In STORM the T-62M is a cheap reserve tank for second-line formations, and its main limitation is its age: the 115 mm gun and modest protection are outclassed by modern tanks and anti-tank missiles.'''
+fr = '''Le T-62M et le T-62MV sont des modernisations soviétiques du char de combat T-62, produites par Uralvagonzavod. Le T-62M est apparu en 1983 avec un blindage additionnel, et le T-62MV a suivi en 1985 avec le blindage réactif Kontakt-1. La Russie en détient des centaines en service actif et bien davantage en stock, et jusqu'à 600 T-62 ont été sortis de stockage en 2022.
+
+Le char pèse environ 42 tonnes et mesure 9,33 m de long canon en avant, 3,56 m de large avec les jupes et 2,4 m de haut. Un diesel V-55U de 620 ch (462 kW) donne 50 km/h sur route et 450 km d'autonomie sur route. Quatre hommes le servent. L'arme principale est le canon lisse de 115 mm U-5TS avec 40 coups, complété par une PKT coaxiale de 7,62 mm et une DShKM de 12,7 mm au poste du chef de char. Un télémètre laser KDT-2 et la conduite de tir Volna aident le tireur, et le stabilisateur agit dans deux plans. L'avant de caisse est en acier de 120 mm et l'avant de tourelle de 242 mm ; les blindages additionnel et réactif ne sont pas ajoutés à ces valeurs.
+
+Dans STORM, le T-62M est un char de réserve peu coûteux pour les formations de seconde ligne, et sa principale limite est son âge : le canon de 115 mm et la protection modeste sont dépassés face aux chars modernes et aux missiles antichars.'''

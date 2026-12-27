@@ -1,0 +1,26 @@
+key = "9s35"
+name = "9S35 (Fire Dome, TELAR du Buk-M1)"
+official = "9С35"
+nato = "Fire Dome"
+kind = "radar-ground-air-search"
+manufacturer = "NIIP Tikhomirov"
+
+[band]
+value = "X"
+class = "P"
+source = "armyrecognition-buk-m1"
+note = "bande H/I (OTAN) ; poursuite monopulse et illumination en onde entretenue pour l autodirecteur semi-actif"
+
+[range_max]
+value = 32000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-buk-m1"
+note = "poursuite possible dès la portée maximale du missile (32 km), cibles de 15 000 à 22 000 m d altitude"
+
+[illumination_channels]
+value = 1
+unit = "1"
+class = "P"
+source = "ausairpower-buk"
+note = "un radar de poursuite et d illumination par TELAR"

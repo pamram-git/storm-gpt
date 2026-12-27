@@ -1,0 +1,279 @@
+key = "braunschweig-k130"
+name = "Braunschweig (K130)"
+category = "corvette"
+nations = ["DE"]
+manufacturer = "ARGE K130 (Lürssen, TKMS, German Naval Yards)"
+official = "Korvette Klasse 130"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-braunschweig"
+note = "Braunschweig (F260), mise en service le 16 avril 2008"
+
+[length]
+value = 89.12
+unit = "m"
+class = "P"
+source = "wikipedia-braunschweig"
+
+[beam]
+value = 13.28
+unit = "m"
+class = "P"
+source = "wikipedia-braunschweig"
+
+[draught]
+value = 3.4
+unit = "m"
+class = "P"
+source = "wikipedia-braunschweig"
+
+[displacement_full]
+value = 1840000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-braunschweig"
+note = "déplacement de 1 840 t (pleine charge non précisée)"
+
+[power]
+value = 14800000.0
+unit = "W"
+class = "P"
+source = "wikipedia-braunschweig"
+note = "deux MTU 20V 1163 TB 93"
+
+[speed_max]
+value = 13.37
+unit = "m/s"
+class = "P"
+source = "wikipedia-braunschweig"
+note = "26 nœuds"
+
+[range_cruise]
+value = 7408000.0
+unit = "m"
+class = "P"
+source = "wikipedia-braunschweig"
+note = "4 000 milles nautiques"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-braunschweig"
+note = "15 nœuds"
+
+[endurance]
+value = 604800
+unit = "s"
+class = "P"
+source = "wikipedia-braunschweig"
+note = "7 jours, 21 avec un ravitailleur"
+
+[crew]
+value = 65
+unit = "persons"
+class = "P"
+source = "wikipedia-braunschweig"
+
+[visual_range]
+value = 27100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 7110.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 3560.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 14200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 4270.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 7110.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 123.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 15.78
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:rbs-15-mk3"
+source = "wikipedia-braunschweig"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-braunschweig"
+
+[[store]]
+key = "dbs:munition:ram-block-2"
+source = "wikipedia-braunschweig"
+
+[store.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-braunschweig"
+note = "deux lanceurs de 21 missiles"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-braunschweig"
+note = "OTO Melara 76 mm"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:mlg-27"
+source = "wikipedia-bk-27"
+note = "deux MLG 27 télécommandés (liste des bâtiments équipés)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-bk-27"
+
+[[sensor]]
+key = "dbs:sensor:trs-4d-rotator"
+source = "navalnews-k130-batch-2"
+note = "deuxième série (5 navires) ; TRS-3D sur la première série"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "Allemagne : corvettes K130"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/braunschweig-k130.webp"
+title = "MAGDEBURG 6099.jpg"
+author = "Ein Dahmer"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AMAGDEBURG_6099.jpg"
+
+[description]
+sources = ["wikipedia-braunschweig"]
+updated = "2026-11-30"
+en = '''The Braunschweig class, or K130, are German corvettes designed for operations in coastal waters such as the Baltic Sea, and for striking surface and land targets close to shore. A first batch of five ships was commissioned between 2008 and 2013 after delays caused by gearbox problems; a second batch of five, ordered in 2017 in view of the deteriorating security situation in the Baltic, entered service in the first half of the 2020s.
+
+With a displacement of about 1,800 tonnes and a hull and superstructure shaped to reduce radar signature, they carry RBS 15 anti-ship missiles, which can also strike land targets, a 76 mm gun, two RAM close-in air defence launchers and smaller remotely operated guns. Their diesel propulsion gives them a long range at economical speed, and they can remain at sea for extended periods. A flight deck can receive a helicopter, and the ships were designed to operate small unmanned aircraft for reconnaissance.
+
+The K130 also takes part in NATO and European operations in the Mediterranean and off Lebanon. In STORM the Braunschweig is the German corvette for littoral warfare, with long-range anti-ship missiles but limited air defence.'''
+fr = '''La classe Braunschweig, ou K130, regroupe des corvettes allemandes conçues pour les opérations en eaux côtières comme la Baltique et pour frapper des objectifs de surface et terrestres près du rivage. Un premier lot de cinq navires entre en service entre 2008 et 2013 après des retards dus à des problèmes de réducteurs ; un second lot de cinq, commandé en 2017 face à la dégradation de la situation sécuritaire en Baltique, entre en service dans la première moitié des années 2020.
+
+D'un déplacement d'environ 1 800 tonnes, avec une coque et des superstructures dessinées pour réduire la signature radar, elles portent des missiles antinavires RBS 15, capables aussi de frapper des objectifs terrestres, un canon de 76 mm, deux lanceurs de défense rapprochée RAM et de petits canons téléopérés. Leur propulsion diesel leur donne une grande autonomie à vitesse économique et elles peuvent rester longtemps à la mer. Un pont d'envol peut recevoir un hélicoptère, et les navires ont été conçus pour mettre en œuvre de petits drones aériens de reconnaissance.
+
+La K130 participe aussi aux opérations de l'OTAN et de l'Union européenne en Méditerranée et au large du Liban. Dans STORM, la Braunschweig est la corvette allemande du combat littoral, dotée de missiles antinavires à longue portée mais d'une défense aérienne limitée.'''
+
+[[ship]]
+name = "Braunschweig"
+pennant = "F260"
+commissioned = 2008
+status = "active"
+source = "wikipedia-braunschweig"
+
+[[ship]]
+name = "Magdeburg"
+pennant = "F261"
+commissioned = 2008
+status = "active"
+source = "wikipedia-braunschweig"
+
+[[ship]]
+name = "Erfurt"
+pennant = "F262"
+commissioned = 2013
+status = "active"
+source = "wikipedia-braunschweig"
+
+[[ship]]
+name = "Oldenburg"
+pennant = "F263"
+commissioned = 2013
+status = "active"
+source = "wikipedia-braunschweig"
+
+[[ship]]
+name = "Ludwigshafen am Rhein"
+pennant = "F264"
+commissioned = 2013
+status = "active"
+source = "wikipedia-braunschweig"
+
+[[ship]]
+name = "Köln"
+pennant = "F265"
+commissioned = 2025
+status = "active"
+source = "wikipedia-braunschweig"

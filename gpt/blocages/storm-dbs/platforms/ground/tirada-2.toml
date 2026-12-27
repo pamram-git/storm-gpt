@@ -1,0 +1,64 @@
+key = "tirada-2"
+name = "Tirada-2S (brouillage des communications par satellite)"
+category = "ground-electronic-warfare"
+nations = ["RU"]
+official = "Тирада-2С"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "aviationweek-tirada-2"
+note = "mise en œuvre annoncée par le ministère russe de la Défense pour 2019"
+
+[crew]
+value = 4
+unit = "persons"
+class = "E"
+like = "dbs:ground:r-330zh"
+why = "équipage non publié ; station russe de guerre électronique sur camion comparable"
+
+[deploy_time]
+value = 2400.0
+unit = "s"
+class = "E"
+like = "dbs:ground:r-330zh"
+why = "délai de mise en œuvre non publié ; station russe de guerre électronique sur camion comparable"
+
+[speed_max_road]
+value = 23.61
+unit = "m/s"
+class = "E"
+like = "dbs:ground:r-330zh"
+why = "porteur non publié ; camion militaire russe comparable"
+
+[[sensor]]
+key = "dbs:sensor:tirada-2"
+source = "jamestown-russia-ew-2020"
+note = "complexe de neutralisation des communications par satellite, faisceau étroit sur les canaux visés"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/tirada-2.webp"
+title = "Silhouette neutre STORM (aucune photo libre trouvée)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["aviationweek-tirada-2", "jamestown-russia-ew-2020"]
+updated = "2026-11-30"
+en = '''Tirada-2S is a Russian electronic warfare system designed to jam communication satellites, entered into service around 2019. Mounted on vehicles, it transmits powerful signals towards a satellite to disrupt its links with users on the ground, rather than jamming each terminal individually.
+
+By jamming the uplink, the signal sent from the ground to the satellite, Tirada can disrupt the satellite communications of a whole area, including those used by drones steered via satellite, deployed units and ships. Russian sources describe it as able to neutralise communication satellites, and its development is part of a broader Russian effort in counter-space electronic warfare. Its actual capabilities are not public, and its effects are reversible: communications resume when the jamming stops.
+
+In STORM Tirada-2S jams satellite communications, cutting links such as those of drones steered via satellite, without damaging the satellites.'''
+fr = '''Le Tirada-2S est un système russe de guerre électronique conçu pour brouiller les satellites de télécommunications, entré en service vers 2019. Monté sur véhicules, il émet des signaux puissants vers un satellite pour perturber ses liaisons avec les utilisateurs au sol, plutôt que de brouiller chaque terminal un à un.
+
+En brouillant la liaison montante, le signal envoyé du sol vers le satellite, le Tirada peut perturber les télécommunications par satellite de toute une zone, y compris celles des drones pilotés par satellite, des unités déployées et des navires. Les sources russes le présentent comme capable de neutraliser des satellites de télécommunications, et son développement s'inscrit dans un effort russe plus large de guerre électronique contre l'espace. Ses capacités réelles ne sont pas publiques, et ses effets sont réversibles : les communications reprennent quand le brouillage cesse.
+
+Dans STORM, le Tirada-2S brouille les télécommunications par satellite et coupe des liaisons comme celles des drones pilotés par satellite, sans endommager les satellites.'''

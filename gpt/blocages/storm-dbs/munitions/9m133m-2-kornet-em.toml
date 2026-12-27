@@ -1,0 +1,86 @@
+key = "9m133m-2-kornet-em"
+name = "9M133M-2 Kornet-M / Kornet-EM"
+official = "9М133М-2"
+kind = "anti-tank-missile"
+nations = ["RU"]
+manufacturer = "KBP Tula"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-kornet"
+note = "Kornet-EM présenté en 2012"
+
+[mass]
+value = 31.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kornet"
+note = "avec son conteneur"
+
+[diameter]
+value = 0.152
+unit = "m"
+class = "P"
+source = "wikipedia-kornet"
+note = "charge principale de 152 mm"
+
+[warhead_mass]
+value = 4.6
+unit = "kg"
+class = "P"
+source = "wikipedia-kornet"
+note = "charge creuse principale de 152 mm, environ 4,6 kg"
+
+[warhead_type]
+value = "tandem HEAT"
+class = "P"
+source = "wikipedia-kornet"
+
+[penetration_shaped]
+value = 1.1
+unit = "m"
+class = "P"
+source = "wikipedia-kornet"
+note = "1 100 à 1 300 mm derrière blindage réactif, valeur basse"
+
+[range_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kornet"
+
+[range_min]
+value = 150.0
+unit = "m"
+class = "P"
+source = "wikipedia-kornet"
+
+[speed_max]
+value = 300.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-kornet"
+
+[guidance]
+value = "laser beam riding (SACLOS)"
+class = "P"
+source = "wikipedia-kornet"
+note = "guidage de la famille 9M133"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.74
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

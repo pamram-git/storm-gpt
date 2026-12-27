@@ -1,0 +1,209 @@
+key = "zubr-gr"
+name = "Aéroglisseur de débarquement Zubr (classe Kefallinia)"
+official = "Zubr-class (Project 12322, NATO Pomornik) air-cushion landing craft, Kefallinia class"
+nato = "Pomornik"
+category = "landing-craft"
+nations = ["GR"]
+manufacturer = "Morye (Feodossia) ; Almaz (Saint-Pétersbourg)"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "naval-technology-zubr"
+note = "Kefallinia, Ithaki et Zakynthos admises en 2001 (Ithaki : pavillon hissé le 2 mars 2001) ; un seul aéroglisseur encore en service en 2026 selon la liste de Wikipedia (Ithaki)"
+
+[length]
+value = 57.3
+unit = "m"
+class = "P"
+source = "hellenicnavy-ithaki"
+note = "57 m selon Wikipedia et Naval Technology"
+
+[beam]
+value = 25.6
+unit = "m"
+class = "P"
+source = "hellenicnavy-ithaki"
+
+[draught]
+value = 1.6
+unit = "m"
+class = "P"
+source = "wikipedia-zubr-class"
+ref = "Infobox"
+note = "valeur de l'encadré de Wikipedia, sans précision d'état ; aéroglisseur : sur coussin d'air, le tirant d'eau est pratiquement nul (fiche de Naval Technology inutilisable : 21,9 m, manifestement une autre grandeur)"
+
+[displacement_full]
+value = 555000.0
+unit = "kg"
+class = "P"
+source = "hellenicnavy-ithaki"
+note = "555 t à pleine charge (415 t normal selon Wikipedia)"
+
+[power]
+value = 22371000.0
+unit = "W"
+class = "P"
+source = "hellenicnavy-ithaki"
+note = "trois turbines à gaz Zorya de 10 000 ch (hp) chacune selon Wikipedia ; la fiche de la marine ne précise pas si les 10 000 ch sont par unité"
+
+[speed_max]
+value = 30.87
+unit = "m/s"
+class = "P"
+source = "hellenicnavy-ithaki"
+note = "60 nœuds ; 63 nœuds au maximum et 55 soutenus selon Wikipedia"
+
+[range_cruise]
+value = 555600.0
+unit = "m"
+class = "P"
+source = "naval-technology-zubr"
+note = "300 milles nautiques à 55 nœuds"
+
+[range_cruise_speed]
+value = 28.29
+unit = "m/s"
+class = "P"
+source = "naval-technology-zubr"
+note = "55 nœuds"
+
+[crew]
+value = 33
+unit = "persons"
+class = "P"
+source = "hellenicnavy-ithaki"
+note = "31 selon Wikipedia"
+
+[transport_vehicles]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-zubr-class"
+note = "3 chars de bataille (jusqu à 150 t) ; ou 10 véhicules blindés avec 230 soldats"
+
+[visual_range]
+value = 17400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1180.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 590.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 2360.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 708.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1180.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 118.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 10.15
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "hellenicnavy-ithaki"
+note = "deux AK-630 de 30 mm à six tubes ; deux lanceurs MS-227 de 140 mm à 22 tubes et missiles portables Igla-1M ou Strela non saisis"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "hellenicnavy-ithaki"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Ithaki"
+pennant = "L181"
+commissioned = 2001
+status = "active"
+source = "hellenicnavy-ithaki"
+note = "Ithaca ; construite à Feodossia, pavillon grec hissé le 2 mars 2001 ; seul aéroglisseur Zubr grec encore en service d après Wikipedia"
+
+[description]
+sources = ["hellenicnavy-ithaki", "naval-technology-zubr", "wikipedia-zubr-class"]
+updated = "2026-12-02"
+en = '''The Zubr, NATO name Pomornik, is a Soviet-designed air-cushion landing craft of Project 12322, among the largest of its type. The Greek Navy bought three, built in Feodossia, and Kefallinia, Ithaki and Zakynthos entered service in 2001, Ithaki hoisting the Greek flag on 2 March 2001. According to Wikipedia, only one Greek Zubr, Ithaki, remains in service in 2026. Russia and China also use the type.
+
+The craft is 57.3 m long and 25.6 m wide and displaces about 555 t fully loaded. Three gas turbines, 10 000 hp each according to Wikipedia, drive its propellers and lift fans, for a top speed of about 60 knots and a range of 300 nautical miles at 55 knots. The crew is 33. It can carry up to three main battle tanks, or ten armoured vehicles with 230 troops, or up to 500 troops, and it can also transport and lay naval mines. For self-defence it has two six-barrel 30 mm AK-630 guns.
+
+In STORM the Zubr moves a company of armour or infantry from ship to an unprepared beach at high speed, over sea, sand or marsh. Its main limit is its vulnerability: it is large, noisy and lightly armoured, so it needs a calm sea and an area free of defending fire.'''
+fr = '''Le Zubr, nom OTAN Pomornik, est un aéroglisseur de débarquement de conception soviétique du projet 12322, parmi les plus grands de son type. La marine grecque en a acheté trois, construits à Feodossia, et les Kefallinia, Ithaki et Zakynthos sont entrés en service en 2001, l'Ithaki ayant hissé le pavillon grec le 2 mars 2001. Selon Wikipedia, un seul Zubr grec, l'Ithaki, reste en service en 2026. La Russie et la Chine emploient aussi ce type.
+
+L'engin mesure 57,3 m de long pour 25,6 m de large et déplace environ 555 t en charge. Trois turbines à gaz, de 10 000 ch chacune selon Wikipedia, entraînent ses hélices et ses ventilateurs de sustentation, pour une vitesse maximale d'environ 60 nœuds et une autonomie de 300 milles marins à 55 nœuds. L'équipage est de 33 hommes. Il peut transporter jusqu'à trois chars de bataille, ou dix véhicules blindés avec 230 soldats, ou jusqu'à 500 soldats, et peut aussi transporter et mouiller des mines navales. Pour sa défense, il dispose de deux canons AK-630 de 30 mm à six tubes.
+
+Dans STORM, le Zubr amène à grande vitesse une compagnie de blindés ou d'infanterie du navire à une plage non aménagée, sur la mer, le sable ou les marais. Sa principale limite est sa vulnérabilité : il est grand, bruyant et peu blindé, et exige une mer calme et une zone sans tir de défense.'''
+
+[image]
+file = "images/surface/zubr-gr.webp"
+title = "HS Ithaca (L 181) Zubr class LCAC of Greece.jpg"
+author = "U.S. Navy photo by Petty Officer 1st Class John Bellino"
+license = "Public domain"
+license_url = "https://creativecommons.org/publicdomain/mark/1.0/"
+page = "https://commons.wikimedia.org/wiki/File:HS_Ithaca_%28L_181%29_Zubr_class_LCAC_of_Greece.jpg"
+illustration = true
+note = "HS Ithaki (L 181), Zubr grec"

@@ -1,0 +1,15 @@
+key = "hu-leopard-2a7hu-company"
+name = "Harckocsizó század Leopard 2A7HU"
+nations = ["HU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a7hu"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:de-leopard-2a7v-company"
+why = "même char de la famille 2A7 organisé comme la compagnie allemande à 14 chars"

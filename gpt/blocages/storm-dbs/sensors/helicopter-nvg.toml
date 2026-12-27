@@ -1,0 +1,9 @@
+key = "helicopter-nvg"
+name = "Vision de nuit de l'équipage (hélicoptère)"
+kind = "electro-optical"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "armyrecognition-usv-black-sea-2024"
+note = "hélicoptères qui patrouillent et détectent les drones de surface de nuit avec un équipement de vision nocturne ; rendu par la voie thermique, seule voie de nuit du moteur"

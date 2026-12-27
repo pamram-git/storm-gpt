@@ -1,0 +1,282 @@
+key = "hydra"
+name = "Frégate Hydra (MEKO 200HN)"
+official = "Hydra-class frigate (MEKO 200HN)"
+category = "frigate"
+nations = ["GR"]
+manufacturer = "Blohm + Voss et Hellenic Shipyards"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-hydra"
+note = "quatre frégates : Hydra, Spetsai, Psara, Salamis"
+
+[length]
+value = 117.5
+unit = "m"
+class = "P"
+source = "wikipedia-hydra"
+
+[beam]
+value = 14.8
+unit = "m"
+class = "P"
+source = "wikipedia-hydra"
+
+[draught]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-hydra"
+
+[displacement_full]
+value = 4064000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hydra"
+note = "4 000 tonnes longues en charge"
+
+[power]
+value = 45231000.0
+unit = "W"
+class = "P"
+source = "wikipedia-hydra"
+note = "CODOG : deux LM2500 (60 656 ch) ; deux diesels MTU 20V 956 (10 040 ch)"
+
+[speed_max]
+value = 15.95
+unit = "m/s"
+class = "P"
+source = "wikipedia-hydra"
+note = "31 nœuds sur turbines, 21 sur diesels"
+
+[range_cruise]
+value = 7593000.0
+unit = "m"
+class = "P"
+source = "wikipedia-hydra"
+note = "4 100 milles nautiques à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-hydra"
+
+[crew]
+value = 173
+unit = "persons"
+class = "P"
+source = "wikipedia-hydra"
+
+[helicopters]
+value = "1 S-70B-6 Aegean Hawk"
+class = "P"
+source = "wikipedia-hydra"
+
+[visual_range]
+value = 35800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 23300.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 11700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 46600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 14000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 23300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 20.81
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "wikipedia-hydra"
+note = "Mk 48"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-hydra"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-hydra"
+note = "Harpoon (version non précisée), deux lanceurs Mk 141"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-hydra"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "wikipedia-hydra"
+note = "deux tubes doubles Mk 32 ; rechargements non publiés"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-hydra"
+
+[[weapon]]
+key = "dbs:weapon:mk-45-mod-4"
+source = "wikipedia-hydra"
+note = "Mk 45 Mod 2A de 54 calibres rattaché au Mod 4 de la base (portée surestimée)"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:phalanx"
+source = "wikipedia-hydra"
+note = "deux Phalanx"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-hydra"
+
+[[sensor]]
+key = "dbs:sensor:mw08"
+source = "wikipedia-hydra"
+note = "DA08 et deux STIR non saisis"
+
+[[sensor]]
+key = "dbs:sensor:de1160"
+source = "wikipedia-hydra"
+note = "SQS-56 / DE 1160"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/hydra.webp"
+title = "F452 HS Hydra 01.jpg"
+author = "Dave Taskis (original upload by en:User:Dyvroeth, copied to Commons by User:Sv1xv)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:F452_HS_Hydra_01.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-hydra"]
+updated = "2026-11-30"
+en = '''The Hydra class consists of four Greek frigates of the MEKO 200HN type, a member of the German MEKO family of modular warships designed by Blohm + Voss. The lead ship, Hydra, was built in Hamburg and commissioned in 1992; the other three, Spetsai, Psara and Salamis, were built by Hellenic Shipyards near Athens and entered service by 1998. The MEKO concept places weapons and electronics in standard modules and containers, simplifying construction, maintenance and upgrades.
+
+With a displacement of about 3,300 tonnes, they are general-purpose frigates armed with Harpoon anti-ship missiles, a vertical launcher for Sea Sparrow and then ESSM air defence missiles, a 127 mm gun, two Phalanx close-in weapon systems and lightweight torpedo tubes, and they carry an S-70B Aegean Hawk anti-submarine helicopter. Combined diesel and gas turbine propulsion gives them a top speed of over 30 knots.
+
+The Hydra-class frigates form, with the older ex-Dutch Elli class, the backbone of the Hellenic Navy's escort force in the Aegean and eastern Mediterranean, pending modernisation and new frigates. In STORM the Hydra is a robust Greek multipurpose frigate.'''
+fr = '''La classe Hydra compte quatre frégates grecques du type MEKO 200HN, membre de la famille allemande MEKO de navires de guerre modulaires conçue par Blohm + Voss. Le navire de tête, l'Hydra, est construit à Hambourg et mis en service en 1992 ; les trois autres, Spetsai, Psara et Salamis, sont construits par les chantiers Hellenic Shipyards près d'Athènes et entrent en service jusqu'en 1998. Le concept MEKO place armes et électronique dans des modules et conteneurs standard, ce qui simplifie construction, maintenance et modernisations.
+
+D'un déplacement d'environ 3 300 tonnes, ce sont des frégates polyvalentes armées de missiles antinavires Harpoon, d'un lanceur vertical pour missiles de défense aérienne Sea Sparrow puis ESSM, d'un canon de 127 mm, de deux systèmes de défense rapprochée Phalanx et de tubes lance-torpilles légères, et qui embarquent un hélicoptère anti-sous-marin S-70B Aegean Hawk. Une propulsion combinant diesels et turbines à gaz leur donne une vitesse maximale de plus de 30 nœuds.
+
+Les frégates de la classe Hydra forment, avec les plus anciennes Elli d'origine néerlandaise, l'ossature de la force d'escorte de la marine grecque en mer Égée et en Méditerranée orientale, en attendant modernisation et nouvelles frégates. Dans STORM, l'Hydra est une frégate grecque polyvalente et robuste.'''
+
+[[ship]]
+name = "Hydra"
+pennant = "F452"
+commissioned = 1992
+status = "active"
+source = "wikipedia-hydra"
+note = "état non confirmé"
+
+[[ship]]
+name = "Spetsai"
+pennant = "F453"
+commissioned = 1996
+status = "active"
+source = "wikipedia-hydra"
+note = "état non confirmé"
+
+[[ship]]
+name = "Psara"
+pennant = "F454"
+commissioned = 1998
+status = "active"
+source = "wikipedia-hydra"
+note = "état non confirmé"
+
+[[ship]]
+name = "Salamis"
+pennant = "F455"
+commissioned = 1998
+status = "active"
+source = "wikipedia-hydra"
+note = "état non confirmé"

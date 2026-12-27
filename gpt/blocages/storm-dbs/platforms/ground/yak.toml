@@ -1,0 +1,151 @@
+key = "yak"
+name = "YAK"
+category = "armoured-personnel-carrier"
+nations = ["DE"]
+manufacturer = "Rheinmetall MAN Military Vehicles"
+official = "Duro 3 YAK (Rheinmetall MAN Military Vehicles)"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-rheinmetall-yak"
+note = "contrat pour 100 châssis YAK et 114 caissons livrés de 2006 à 2009 ; variante protégée contre les balles et les mines du châssis Duro III P 6×6"
+
+[length]
+value = 6.71
+unit = "m"
+class = "P"
+source = "bundeswehr-duro3-yak"
+
+[width]
+value = 2.43
+unit = "m"
+class = "P"
+source = "bundeswehr-duro3-yak"
+
+[height]
+value = 2.92
+unit = "m"
+class = "P"
+source = "bundeswehr-duro3-yak"
+
+[mass_combat]
+value = 13500.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-duro3-yak"
+note = "masse totale autorisée ; charge utile 5,5 t"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "bundeswehr-duro3-yak"
+
+[troops]
+value = 13
+unit = "persons"
+class = "P"
+source = "bundeswehr-duro3-yak"
+note = "jusqu'à 16 personnes au total avec l'équipage"
+
+[power]
+value = 184000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-duro3-yak"
+note = "diesel à six cylindres de 5,883 L, 250 ch"
+
+[speed_max_road]
+value = 29.44
+unit = "m/s"
+class = "P"
+source = "bundeswehr-duro3-yak"
+note = "106 km/h"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "niveau de protection non publié par l'armée (protection contre les tirs et protection intégrée contre les mines) : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+# Armement non fourni en dotation de base (poste de tir téléopéré optionnel selon la mission).
+
+[visual_range]
+value = 5000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 222.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 333.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 222.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 333.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-rheinmetall-yak", "bundeswehr-duro3-yak"]
+updated = "2026-12-02"
+en = '''The YAK is a protected multi-role vehicle of the German armed forces, an upgraded version of the Swiss-designed Duro III P 6×6 chassis with protection against small-arms fire and mines, now marketed by Rheinmetall MAN Military Vehicles. A first batch of Duro III vehicles was followed by a contract for 100 YAK chassis and 114 interchangeable bodies; the YAK entered service in 2006 and deliveries ran until 2009. The bodies cover many roles: mobile medical teams, military police command posts, air base security, explosive ordnance disposal, prisoner transport, water cannon, military geography and ground stations for the LUNA drone.
+
+The vehicle is 6.71 m long, 2.43 m wide and 2.92 m high, with a gross permitted mass of 13.5 tonnes and a payload of 5.5 tonnes. A six-cylinder 5.9 litre diesel of 184 kW (250 hp) gives a top speed of 106 km/h. The crew is three, and up to 16 people can be carried in all. The exact protection level is not published by the army. No armament is fitted as standard, though a remotely operated weapon station can be mounted for some missions.
+
+In STORM the YAK is the protected wheeled carrier for support, medical and security tasks behind the front, and its main limitation is that it has no weapon of its own and only light protection against heavier weapons.'''
+fr = '''Le YAK est un véhicule protégé polyvalent des forces armées allemandes, version améliorée du châssis Duro III P 6×6 de conception suisse, protégée contre les tirs d'armes légères et les mines, et commercialisée aujourd'hui par Rheinmetall MAN Military Vehicles. Un premier lot de véhicules Duro III a été suivi d'un contrat pour 100 châssis YAK et 114 caissons interchangeables ; le YAK est entré en service en 2006 et les livraisons se sont poursuivies jusqu'en 2009. Les caissons couvrent de nombreux rôles : équipes médicales mobiles, postes de commandement de la police militaire, protection des bases aériennes, neutralisation d'explosifs, transport de prisonniers, canon à eau, géographie militaire et stations sol du drone LUNA.
+
+Le véhicule mesure 6,71 m de long, 2,43 m de large et 2,92 m de haut, pour une masse totale autorisée de 13,5 tonnes et une charge utile de 5,5 tonnes. Un diesel à six cylindres de 5,9 litres et 184 kW (250 ch) lui donne une vitesse maximale de 106 km/h. L'équipage est de trois personnes, et jusqu'à 16 personnes peuvent être transportées en tout. Le niveau de protection exact n'est pas publié par l'armée. Aucun armement n'est monté en dotation de base, mais un poste de tir téléopéré peut être installé selon la mission.
+
+Dans STORM, le YAK est le transport à roues protégé des missions de soutien, sanitaires et de sécurité en arrière du front, et sa principale limite est de n'avoir aucune arme propre et une protection légère face aux armes plus lourdes.'''
+
+[image]
+file = "images/ground/yak.webp"
+title = "MOWAG Duro III, Yak (51443695508).jpg"
+author = "Thomas Vogt from Paderborn, Deutschland"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:MOWAG_Duro_III,_Yak_(51443695508).jpg"
+illustration = true
+note = "Duro III YAK de la Bundeswehr, version ambulance"

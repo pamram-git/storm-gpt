@@ -1,0 +1,247 @@
+key = "merlin-hm2"
+name = "Merlin HM2 (AW101)"
+category = "naval-helicopter"
+nations = ["GB"]
+manufacturer = "Leonardo Helicopters (AgustaWestland)"
+official = "Merlin HM Mk2"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-aw101"
+note = "capacité opérationnelle initiale du HM2 le 30 juin 2014 ; 30 appareils"
+
+[length]
+value = 19.53
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "fuselage"
+
+[rotor_diameter]
+value = 18.59
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+
+[height]
+value = 6.62
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+
+[mass_empty]
+value = 10500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+
+[mass_max]
+value = 15600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+
+[fuel_volume]
+value = 3.222
+unit = "m3"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Design"
+note = "un réservoir de 1 074 litres par moteur, trois moteurs"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-aw101"
+
+[speed_max]
+value = 85.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "vitesse à ne jamais dépasser, 309 km/h"
+
+[speed_cruise]
+value = 77.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "278 km/h"
+
+[range_internal]
+value = 1389000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "750 milles nautiques"
+
+[endurance]
+value = 18000.0
+unit = "s"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "5 heures"
+
+[ceiling]
+value = 4575.0
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "3 ou 4"
+
+[rcs_front]
+value = 6.17
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 12.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 18.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 11400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 2580.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 2498.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:rtm322-01"
+count = 3
+source = "wikipedia-aw101"
+
+[[sensor]]
+key = "dbs:sensor:blue-kestrel"
+source = "wikipedia-aw101"
+note = "radar Blue Kestrel conservé et modernisé sur le HM2"
+
+[[sensor]]
+key = "dbs:sensor:flash"
+source = "wikipedia-aw101"
+note = "sonar trempé FLASH de Thomson Sintra ; bouées non saisies"
+
+[[store]]
+key = "dbs:munition:sting-ray"
+source = "wikipedia-aw101"
+note = "quatre Sting Ray (chiffre publié pour le HM1, cellule inchangée)"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-aw101"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "ukdj-merlin-m3m-2026"
+note = "mitrailleuse lourde M3M de 12,7 mm (version à cadence élevée de la M2) tirée par les Merlin Mk2 des 814 et 820 Naval Air Squadrons (UK Defence Journal, mars 2026 ; Forces News, mars 2024) ; nombre d affûts non publié"
+
+[[loadout]]
+key = "asm"
+name = "Lutte anti-sous-marine : 4 Sting Ray"
+items = [{ store = "dbs:munition:sting-ray", count = 4 }]
+source = "wikipedia-aw101"
+ref = "Armament"
+note = "charge maximale publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/air/merlin-hm2.webp"
+title = "AgustaWestland EH101 Merlin HM2 ZH828 (16964904676).jpg"
+author = "Ronnie Macdonald"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:AgustaWestland_EH101_Merlin_HM2_ZH828_(16964904676).jpg"
+
+[description]
+sources = ["wikipedia-aw101"]
+updated = "2026-11-30"
+en = '''The Merlin HM2 is the anti-submarine helicopter of the Royal Navy, the British naval version of the AgustaWestland AW101, a medium-lift three-engine helicopter developed jointly by Westland in the United Kingdom and Agusta in Italy. The prototype flew in 1987 and the Merlin HM1 entered Royal Navy service at the end of the 1990s to replace the Sea King. Three Rolls-Royce Turbomeca RTM322 turboshafts give it safety margins over the sea and the power to carry heavy sensor suites far from its ship.
+
+The HM2, delivered from 2014 through the upgrade of thirty HM1s, received a new glass cockpit, modern mission computers and displays, an improved active dipping sonar, sonobuoys and the Blue Kestrel search radar. It hunts submarines with its crew of four and attacks them with Sting Ray torpedoes. Some aircraft carry the Crowsnest radar system for airborne early warning over the carrier group.
+
+It operates from Type 23 frigates, the Queen Elizabeth-class carriers and support ships. In STORM the Merlin HM2 is the long-range anti-submarine helicopter of British naval groups.'''
+fr = '''Le Merlin HM2 est l'hélicoptère anti-sous-marin de la Royal Navy, version navale britannique de l'AgustaWestland AW101, hélicoptère moyen triturbine développé conjointement par Westland au Royaume-Uni et Agusta en Italie. Le prototype vole en 1987 et le Merlin HM1 entre en service dans la Royal Navy à la fin des années 1990 pour remplacer le Sea King. Trois turbomoteurs Rolls-Royce Turbomeca RTM322 lui donnent des marges de sécurité au-dessus de la mer et la puissance d'emporter de lourds équipements de détection loin de son navire.
+
+Le HM2, livré à partir de 2014 par modernisation de trente HM1, reçoit un nouveau poste de pilotage numérique, des calculateurs et écrans de mission modernes, un sonar trempé actif amélioré, des bouées acoustiques et le radar de recherche Blue Kestrel. Il traque les sous-marins avec son équipage de quatre et les attaque avec des torpilles Sting Ray. Certains appareils portent le système radar Crowsnest pour le guet aérien au profit du groupe aéronaval.
+
+Il opère depuis les frégates Type 23, les porte-avions de la classe Queen Elizabeth et les navires de soutien. Dans STORM, le Merlin HM2 est l'hélicoptère anti-sous-marin à grande allonge des groupes navals britanniques.'''

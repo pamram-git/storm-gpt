@@ -1,0 +1,41 @@
+key = "al-21f-3"
+name = "Lyulka AL-21F-3"
+kind = "turbojet-afterburning"
+manufacturer = "Saturn (Lyulka)"
+
+[thrust_dry]
+value = 76400.0
+unit = "N"
+class = "P"
+source = "wikipedia-al-21"
+ref = "Specifications (AL-21F3)"
+
+[thrust_afterburner]
+value = 109800.0
+unit = "N"
+class = "P"
+source = "wikipedia-al-21"
+ref = "Specifications (AL-21F3)"
+
+[sfc_dry]
+value = 2.436e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-al-21"
+ref = "Specifications (AL-21F3)"
+note = "87,7 kg/(h·kN) à pleine puissance sèche"
+
+[sfc_afterburner]
+value = 5.269e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-al-21"
+ref = "Specifications (AL-21F3)"
+note = "189,7 kg/(h·kN)"
+
+[mass]
+value = 1700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-al-21"
+ref = "Specifications (AL-21F3)"

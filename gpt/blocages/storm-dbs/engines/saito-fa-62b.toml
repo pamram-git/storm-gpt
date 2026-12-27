@@ -1,0 +1,12 @@
+key = "saito-fa-62b"
+name = "Saito FA-62B"
+kind = "piston"
+manufacturer = "Saito Seisakusho"
+
+[power_max]
+value = 710.0
+unit = "W"
+class = "P"
+source = "wikipedia-orlan-10"
+ref = "Specifications"
+note = "monocylindre quatre temps à carburant glow, 0,71 kW"

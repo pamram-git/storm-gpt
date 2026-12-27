@@ -1,0 +1,13 @@
+key = "ru"
+name = "Russie"
+
+# Qualité de la lutte contre les avaries de la marine (registre 26.79, décision de P du 10/12/2026) :
+# multiplicateur de l'efficacité de la lutte contre les avaries du modèle de compartiments de
+# STORM (feux combattus, voies d'eau aveuglées, cloisons étayées), 1 pour une marine moyenne.
+[damage_control]
+value = 0.7
+unit = "1"
+class = "E"
+like = "dbs:surface:slava"
+why = "Croiseur Moskva (classe Slava) de la marine russe, perdu en 2022 après deux missiles Neptune : équipage évacué quelques heures après les impacts, incendie non maîtrisé malgré la proximité de Sébastopol, faiblesses de la lutte contre les avaries et de l'entraînement relevées par la presse spécialisée. Valeur réglée sur ce cas (coulé dans 70 % des tirages au moins, deux missiles en moyenne à 15 % près)."
+sources = ["navalnews-moskva-negligence-2022", "wikipedia-sinking-of-the-moskva"]

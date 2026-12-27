@@ -1,0 +1,59 @@
+key = "fr-cdg-carrier-group"
+name = "Groupe aéronaval du Charles de Gaulle"
+nations = ["FR"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:charles-de-gaulle"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-charles-de-gaulle-r91"
+note = "Porte-avions du groupe de la mission Clemenceau 25 (2024-2025)."
+
+[[member]]
+key = "dbs:surface:horizon-forbin"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-charles-de-gaulle-r91"
+note = "Frégate Forbin, de classe Horizon, dans la mission Clemenceau 25."
+
+[[member]]
+key = "dbs:surface:fremm-alsace"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-charles-de-gaulle-r91"
+note = "Frégate Alsace, FREMM de défense aérienne, dans la mission Clemenceau 25."
+
+[[member]]
+key = "dbs:surface:fremm-aquitaine"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-charles-de-gaulle-r91"
+note = "Une FREMM anti-sous-marine, dans la mission Clemenceau 25."
+
+[[member]]
+key = "dbs:surface:jacques-chevallier"
+role = "support"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-charles-de-gaulle-r91"
+note = "Bâtiment logistique Jacques Chevallier, dans la mission Clemenceau 25."

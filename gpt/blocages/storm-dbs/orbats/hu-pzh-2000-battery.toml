@@ -1,0 +1,15 @@
+key = "hu-pzh-2000-battery"
+name = "Páncélos tarackos üteg PzH 2000"
+nations = ["HU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:pzh-2000"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "E"
+like = "dbs:formation:de-pzh-2000-battery"
+why = "même obusier, batterie de huit comme en Allemagne"

@@ -1,0 +1,86 @@
+key = "aster-15"
+name = "Aster 15"
+kind = "surface-to-air-missile"
+nations = ["FR", "IT", "GB", "GR"]
+manufacturer = "MBDA (Eurosam)"
+
+[mass]
+value = 310.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aster"
+note = "107 kg pour le dard, 203 kg pour l accélérateur"
+
+[length]
+value = 4.2
+unit = "m"
+class = "P"
+source = "wikipedia-aster"
+
+[diameter]
+value = 0.18
+unit = "m"
+class = "P"
+source = "wikipedia-aster"
+note = "dard ; 380 mm pour l accélérateur"
+
+[warhead_mass]
+value = 15.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aster"
+note = "charge explosive à fragmentation, masse estimée par l article"
+
+[guidance]
+value = "inertial with datalink midcourse, active radar homing terminal"
+class = "P"
+source = "wikipedia-aster"
+
+[range_max]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aster"
+
+[range_min]
+value = 1700.0
+unit = "m"
+class = "P"
+source = "wikipedia-aster"
+
+[altitude_max]
+value = 13000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aster"
+
+[speed_max]
+value = 1021.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-aster"
+note = "Mach 3"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 21400.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 180 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[explosive_mass]
+value = 5.26
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

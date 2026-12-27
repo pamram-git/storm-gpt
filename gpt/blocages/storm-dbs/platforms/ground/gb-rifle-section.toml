@@ -1,0 +1,50 @@
+key = "gb-rifle-section"
+name = "Section de fusiliers (Royaume-Uni)"
+category = "infantry-section"
+nations = ["GB"]
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-section-military-unit"
+note = "huit soldats : chef de section, adjoint, quatre fusiliers dont deux grenadiers, un mitrailleur (L7A2) et un tireur d'élite (L129A1)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-section-military-unit"
+note = "mitrailleuse L7A2 (FN MAG) de la section ; dotation non publiée (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:nlaw"
+source = "wikipedia-section-military-unit"
+
+[store.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:ground:nlaw-team"
+why = "NLAW portés par la section ; nombre non publié, deux par analogie avec l'équipe NLAW"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-nlaw", "wikipedia-section-military-unit"]
+updated = "2026-12-17"
+en = '''The British rifle section has numbered eight soldiers for decades. Today it has a section commander, a second in command, four riflemen of whom two carry a 40 mm grenade launcher, a gunner with the L7A2 (FN MAG) machine gun and a marksman with the L129A1 rifle. Against armour it uses the NLAW. It fits in the eight seats of the Boxer and the Warrior.
+
+In STORM the British section is a robust foot infantry unit, with a 7.62 mm machine gun and a modern anti-tank weapon.'''
+fr = '''La section de fusiliers britannique compte huit soldats depuis des décennies. Elle comprend aujourd'hui un chef de section, son adjoint, quatre fusiliers dont deux équipés d'un lance-grenades de 40 mm, un mitrailleur armé de la L7A2 (FN MAG) et un tireur d'élite armé du fusil L129A1. Contre les blindés, elle emploie le NLAW. Elle tient dans les huit places du Boxer et du Warrior.
+
+Dans STORM, la section britannique est une unité d'infanterie à pied robuste, dotée d'une mitrailleuse de 7,62 mm et d'une arme antichar moderne.'''
+
+[image]
+file = "images/ground/gb-rifle-section.webp"
+title = "Pictured is a soldier of First Fusiliers operating a GPMG during a section level attack. MOD 45156947.jpg"
+author = "Cpl Si Longworth RLC (Phot)"
+license = "OGL 2"
+license_url = "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/2"
+page = "https://commons.wikimedia.org/wiki/File:Pictured_is_a_soldier_of_First_Fusiliers_operating_a_GPMG_during_a_section_level_attack._MOD_45156947.jpg"

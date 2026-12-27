@@ -1,0 +1,54 @@
+key = "tr-122"
+name = "Roquette TR-122 de 122 mm"
+kind = "artillery-rocket"
+nations = ["TR"]
+manufacturer = "Roketsan"
+
+[mass]
+value = 66.0
+unit = "kg"
+class = "P"
+source = "roketsan-artillery-rockets"
+
+[diameter]
+value = 0.122
+unit = "m"
+class = "P"
+source = "roketsan-artillery-rockets"
+
+[warhead_mass]
+value = 18.4
+unit = "kg"
+class = "P"
+source = "roketsan-artillery-rockets"
+note = "charge explosive à fragmentation"
+
+[range_max]
+value = 36000.0
+unit = "m"
+class = "P"
+source = "roketsan-artillery-rockets"
+note = "36 km au niveau de la mer ; 40 km à 600 m d'altitude"
+
+[range_min]
+value = 16000.0
+unit = "m"
+class = "P"
+source = "roketsan-artillery-rockets"
+note = "16 km au niveau de la mer ; 10 km avec l'anneau de freinage"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 6.97
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

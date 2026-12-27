@@ -1,0 +1,16 @@
+key = "pl-f-35a-squadron"
+name = "Eskadra F-35A"
+nations = ["PL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-35a"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-f-16c-block-52-squadron"
+why = "32 F-35A commandés pour la 32e base de Łask : deux escadrons de 16 par analogie avec l'escadron F-16."
+note = "Flotte de 32 appareils répartie sur deux escadrons supposés."

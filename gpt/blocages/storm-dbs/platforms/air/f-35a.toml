@@ -1,0 +1,301 @@
+key = "f-35a"
+name = "F-35A Lightning II"
+category = "fighter"
+nations = ["US", "GB", "IT", "NL", "NO", "DK", "PL", "FI", "BE", "DE"]
+manufacturer = "Lockheed Martin"
+official = "F-35A Lightning II"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "acc-f-35a-2019"
+ref = "Initial operational capability"
+note = "2 août 2016 (USAF)"
+
+[length]
+value = 15.7
+unit = "m"
+class = "P"
+source = "lm-f-35a-card"
+
+[height]
+value = 4.38
+unit = "m"
+class = "P"
+source = "acc-f-35a-2019"
+
+[span]
+value = 10.7
+unit = "m"
+class = "P"
+source = "acc-f-35a-2019"
+
+[mass_empty]
+value = 13290.0
+unit = "kg"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Weight empty"
+note = "29 300 lb convertis en kg"
+
+[mass_max]
+value = 31751.0
+unit = "kg"
+class = "P"
+source = "acc-f-35a-2019"
+ref = "Maximum takeoff weight"
+note = "classe 70 000 lb"
+
+[fuel_internal]
+value = 8278.0
+unit = "kg"
+class = "P"
+source = "lm-f-35a-card"
+ref = "Internal fuel capacity"
+note = "18 498 lb dans la fiche de l USAF"
+
+[payload_max]
+value = 8160.0
+unit = "kg"
+class = "P"
+source = "acc-f-35a-2019"
+ref = "Payload"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "acc-f-35a-2019"
+
+[speed_max_altitude]
+value = 472.1
+unit = "m/s"
+class = "P"
+source = "lm-f-35a-card"
+ref = "Speed"
+note = "Mach 1,6 avec armement interne complet, converti à 11 km"
+
+[range_internal_altitude]
+value = 2200000.0
+unit = "m"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Range (internal fuel)"
+note = "plus de 1 200 milles nautiques, profil USAF"
+
+[radius_max]
+value = 1093000.0
+unit = "m"
+class = "P"
+source = "lm-f-35a-card"
+ref = "Combat radius (internal fuel)"
+note = "plus de 590 milles nautiques"
+
+[g_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "lm-f-35a-card"
+ref = "Max G-rating"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "usaf-f-35a"
+ref = "Ceiling"
+note = "au-dessus de 50 000 ft"
+
+[low_observable]
+value = "generation-5"
+class = "P"
+source = "lm-f-35a-card"
+note = "avion furtif de cinquième génération"
+[wing_area]
+value = 43.0
+unit = "m2"
+class = "P"
+source = "wikipedia-f-35"
+ref = "Specifications"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-f-35"
+ref = "Specifications"
+
+[rcs_front]
+value = 0.00135
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category", "low_observable"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1) ; réduite de 33 dB (classe de signature generation-5)"
+
+[rcs_side]
+value = 0.0427
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category", "low_observable"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat) ; réduite de 25 dB (classe de signature generation-5)"
+
+[rcs_rear]
+value = 0.0405
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category", "low_observable"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat) ; réduite de 20 dB (classe de signature generation-5)"
+
+[rcs_top]
+value = 0.0512
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category", "low_observable"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat) ; réduite de 25 dB (classe de signature generation-5)"
+
+[fuel_per_distance]
+value = 0.00376
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 7500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f135-pw-100"
+count = 1
+
+[[weapon]]
+key = "dbs:weapon:gau-22a"
+source = "wikipedia-f-35"
+note = "canon GAU-22/A interne près de l emplanture gauche"
+
+[weapon.count]
+value = 182
+unit = "1"
+class = "P"
+source = "wikipedia-f-35"
+
+[[sensor]]
+key = "dbs:sensor:an-aaq-40-eots"
+source = "wikipedia-sniper"
+ref = "EOTS AN/AAQ-40, équivalent intégré du Sniper XR"
+
+[[sensor]]
+key = "dbs:sensor:apg-81"
+source = "ng-apg-81"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "navair-amraam"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "airandspace-f-35"
+ref = "Armament"
+note = "emport interne standard : deux AIM-120 et deux GBU-31"
+
+[[store]]
+key = "dbs:munition:aim-120d"
+source = "dsca-poland-aim-120d-2025"
+nations = ["US", "GB", "NO", "NL", "PL"]
+note = "AIM-120D-3 : États-Unis, Royaume-Uni, Australie, Canada, Norvège et Pays-Bas ; vente à la Pologne autorisée le 29 avril 2025 (DSCA), contrat de novembre 2025 pour ses F-35, livraisons prévues en 2030 et 2031 (Polskie Radio)"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "airandspace-f-35"
+ref = "Armament"
+note = "emport interne standard de deux AIM-120 (version non précisée par la source), en alternative à l AIM-120C"
+
+[[sensor]]
+key = "dbs:sensor:an-asq-239"
+source = "bae-an-asq-239"
+
+[[store]]
+key = "dbs:munition:gbu-31"
+source = "wikipedia-jdam"
+ref = "Specifications"
+nations = ["US", "IT", "NL", "NO", "DK", "PL", "FI", "BE", "DE"]
+note = "plateformes de la famille JDAM ; employée par tous les pays du F-35 sauf la Tchéquie et le Royaume-Uni (Wikipedia, F-35)"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "wikipedia-jdam"
+ref = "Specifications"
+nations = ["US", "IT", "NL", "NO", "DK", "PL", "FI", "BE", "DE"]
+note = "plateformes de la famille JDAM ; employée par tous les pays du F-35 sauf la Tchéquie et le Royaume-Uni (Wikipedia, F-35)"
+
+[[loadout]]
+key = "frappe-interne"
+name = "Frappe en soute : 2 GBU-31, 2 AIM-120D"
+items = [{ store = "dbs:munition:gbu-31", count = 2 }, { store = "dbs:munition:aim-120d", count = 2 }]
+source = "airandspace-f-35"
+nations = ["US", "NL", "NO", "PL"]
+note = "emport interne standard de deux AIM-120 et deux GBU-31 (Air and Space Forces) ; AIM-120D pour les nations qui le reçoivent"
+
+[[loadout]]
+key = "frappe-interne-c"
+name = "Frappe en soute : 2 GBU-31, 2 AIM-120C"
+items = [{ store = "dbs:munition:gbu-31", count = 2 }, { store = "dbs:munition:aim-120c", count = 2 }]
+source = "airandspace-f-35"
+nations = ["US", "IT", "NL", "NO", "DK", "PL", "FI", "BE", "DE"]
+note = "emport interne standard de deux AIM-120 et deux GBU-31 (Air and Space Forces)"
+
+[image]
+file = "images/air/f-35a.webp"
+title = "F-35A flight (cropped).jpg"
+author = "U.S. Air Force photo by Master Sgt. Donald R. Allen"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3AF-35A_flight_%28cropped%29.jpg"
+
+[description]
+sources = ["wikipedia-f-35"]
+updated = "2026-11-30"
+en = '''The Lockheed Martin F-35A Lightning II is the conventional take-off and landing version of the F-35, a family of single-engine stealth multirole fighters developed under the Joint Strike Fighter programme with several partner nations. It first flew in 2006 and the US Air Force declared it operational in 2016.
+
+Its shape and coatings reduce its radar signature, and its weapons are carried in internal bays to preserve stealth, with external pylons available when it is not needed. Its main strength is sensor fusion: the APG-81 electronically scanned radar, a distributed aperture system of infrared cameras around the airframe, an electro-optical targeting system and passive electronic surveillance combine into a single picture shared with other aircraft. It is powered by a Pratt & Whitney F135 turbofan and is the only version with an internal cannon.
+
+The F-35A is becoming the standard fighter of many NATO air forces, including those of the Netherlands, Norway, Denmark, Italy, Belgium, Poland, Finland and Germany. In STORM it is the reference stealth multirole fighter of the Western camp.'''
+fr = '''Le Lockheed Martin F-35A Lightning II est la version à décollage et atterrissage classiques du F-35, famille de chasseurs multirôles furtifs monoréacteurs développée dans le cadre du programme Joint Strike Fighter avec plusieurs pays partenaires. Il vole pour la première fois en 2006 et l'US Air Force le déclare opérationnel en 2016.
+
+Sa forme et ses revêtements réduisent sa signature radar, et ses armes sont logées en soutes internes pour préserver sa furtivité, des points d'emport externes restant disponibles quand elle n'est pas nécessaire. Sa grande force est la fusion des capteurs : radar à balayage électronique APG-81, réseau de caméras infrarouges réparties autour de la cellule, système de désignation électro-optique et écoute électronique passive se combinent en une situation unique partagée avec les autres appareils. Il est propulsé par un turboréacteur Pratt & Whitney F135 et c'est la seule version dotée d'un canon interne.
+
+Le F-35A devient le chasseur de référence de nombreuses forces aériennes de l'OTAN, dont celles des Pays-Bas, de la Norvège, du Danemark, de l'Italie, de la Belgique, de la Pologne, de la Finlande et de l'Allemagne. Dans STORM, c'est le chasseur multirôle furtif de référence du camp occidental.'''

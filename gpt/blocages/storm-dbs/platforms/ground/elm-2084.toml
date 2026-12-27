@@ -1,0 +1,54 @@
+key = "elm-2084"
+name = "EL/M-2084 MMR (radar multi-missions)"
+category = "ground-radar"
+nations = ["CZ", "SK", "HU"]
+manufacturer = "IAI ELTA"
+official = "EL/M-2084 Multi-Mission Radar (MMR)"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "wikipedia-el-m-2084"
+note = "premier radar livré à la République tchèque en avril 2022 ; Hongrie : livraisons annoncées à partir de 2022 ; Slovaquie : accord intergouvernemental de janvier 2021"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:elm-2084"
+source = "militaeraktuell-elta-mmr"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-el-m-2084", "militaeraktuell-elta-mmr", "iai-mmr-family"]
+updated = "2026-12-02"
+en = '''The EL/M-2084 is a mobile three-dimensional multi-mission radar with an active electronically scanned array, made by ELTA, a subsidiary of Israel Aerospace Industries. It is used for air surveillance, early warning, weapon locating, and fire control for air defence systems; it is the fire control radar of the Iron Dome and David's Sling systems. In STORM it is used by the Czech Republic, which received its first radar in April 2022, Slovakia, which signed an intergovernmental agreement in January 2021, and Hungary, whose deliveries were announced from 2022.
+
+The radar works in S band, although the manufacturer's sheet states S or C band depending on the version. The IAI brochure gives an air surveillance range of 475 km and a weapon-locating range of up to 100 km. The system consists of a radar unit, a control module, a cooling unit and a power generator, and can be carried on several types of transport platform. The Czech army bought eight radars, five stationary and three mobile.
+
+In STORM the EL/M-2084 is the main long-range sensor of ground-based air defence batteries and can also locate artillery by tracking shells and rockets. Its main limitation is that it is a large emitter that can be located and attacked, and it is not designed to protect itself.'''
+fr = '''L'EL/M-2084 est un radar multimissions tridimensionnel mobile à antenne active, fabriqué par ELTA, filiale d'Israel Aerospace Industries. Il sert à la veille aérienne, à l'alerte avancée, à la localisation d'armes et à la conduite de tir des systèmes de défense aérienne ; c'est le radar de conduite de tir de l'Iron Dome et du David's Sling. Dans STORM, il est employé par la République tchèque, qui a reçu son premier radar en avril 2022, par la Slovaquie, qui a signé un accord intergouvernemental en janvier 2021, et par la Hongrie, dont les livraisons ont été annoncées à partir de 2022.
+
+Le radar travaille en bande S, bien que la fiche du constructeur indique la bande S ou C selon la version. La brochure d'IAI donne une portée de veille aérienne de 475 km et une portée de localisation d'armes jusqu'à 100 km. Le système comprend une unité radar, un module de commande, un groupe de refroidissement et un groupe électrogène, et peut être porté par plusieurs types de plateformes de transport. L'armée tchèque a acheté huit radars, cinq fixes et trois mobiles.
+
+Dans STORM, l'EL/M-2084 est le principal capteur à longue portée des batteries de défense aérienne sol-air et peut aussi localiser l'artillerie en suivant les obus et les roquettes. Sa principale limite est d'être un émetteur imposant, qui peut être localisé et attaqué, et qui n'est pas conçu pour se protéger lui-même.'''
+
+[image]
+file = "images/ground/elm-2084.webp"
+title = "Iron Dome radar.jpg"
+author = "Israel Defense Forces (dérivé : NatanFlayer)"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Iron_Dome_radar.jpg"
+illustration = true
+note = "Radar EL/M-2084 du Dôme de fer"

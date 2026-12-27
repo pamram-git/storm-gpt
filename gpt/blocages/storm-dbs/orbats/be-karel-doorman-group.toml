@@ -1,0 +1,15 @@
+key = "be-karel-doorman-group"
+name = "Fregatten Karel Doorman (Leopold I, Louise-Marie)"
+nations = ["BE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:karel-doorman-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-belgian-forces"
+note = "Page lue : F930 Leopold I et F931 Louise-Marie."

@@ -1,0 +1,80 @@
+key = "mk-46"
+name = "Mk 46 Mod 5 lightweight torpedo"
+kind = "lightweight-torpedo"
+nations = ["US", "TR", "IT", "PT", "GR"]
+manufacturer = "Aerojet / Honeywell / Raytheon"
+
+[in_service]
+value = 1979
+unit = "year"
+class = "P"
+source = "wikipedia-mk-46"
+note = "Mod 5 ; Mod 0 en 1963"
+
+[mass]
+value = 230.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mk-46"
+note = "508 livres"
+
+[length]
+value = 2.59
+unit = "m"
+class = "P"
+source = "wikipedia-mk-46"
+
+[diameter]
+value = 0.3238
+unit = "m"
+class = "P"
+source = "wikipedia-mk-46"
+note = "12,75 pouces"
+
+[warhead_mass]
+value = 43.9
+unit = "kg"
+class = "P"
+source = "wikipedia-mk-46"
+note = "96,8 livres de PBXN-103, charge massive"
+
+[explosive_mass]
+value = 43.9
+unit = "kg"
+class = "P"
+source = "wikipedia-mk-46"
+note = "charge massive : la charge est l explosif"
+
+[guidance]
+value = "active or passive/active acoustic homing"
+class = "P"
+source = "wikipedia-mk-46"
+
+[range_max]
+value = 11000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mk-46"
+note = "12 000 yards"
+
+[speed_max]
+value = 20.58
+unit = "m/s"
+class = "P"
+source = "wikipedia-mk-46"
+note = "plus de 40 nœuds"
+
+[depth_max]
+value = 370.0
+unit = "m"
+class = "P"
+source = "wikipedia-mk-46"
+note = "plus de 1 200 pieds"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"

@@ -1,0 +1,16 @@
+key = "giraffe-amb"
+name = "Giraffe AMB"
+kind = "radar-ground-air-search"
+manufacturer = "Saab"
+
+[band]
+value = "C"
+class = "P"
+source = "wikipedia-sky-sabre"
+note = "radar à balayage électronique passif en bande C, 360 degrés, jusqu à 70 degrés en site, mât de 12 m"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sky-sabre"

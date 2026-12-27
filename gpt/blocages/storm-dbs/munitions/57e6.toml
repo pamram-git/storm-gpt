@@ -1,0 +1,98 @@
+key = "57e6"
+name = "57E6 (Pantsir)"
+official = "57Э6"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "KBP"
+
+[mass]
+value = 74.5
+unit = "kg"
+class = "P"
+source = "redstar-pantsir-s1"
+ref = "Missile 57E6-E, weight missile"
+
+[length]
+value = 3.16
+unit = "m"
+class = "P"
+source = "redstar-pantsir-s1"
+ref = "Length"
+
+[diameter]
+value = 0.17
+unit = "m"
+class = "P"
+source = "cyclowiki-pantsir-s1"
+ref = "Калибр"
+note = "170 mm (étage d accélération)"
+
+[warhead_mass]
+value = 20.0
+unit = "kg"
+class = "P"
+source = "redstar-pantsir-s1"
+ref = "warhead weight"
+
+[explosive_mass]
+value = 5.5
+unit = "kg"
+class = "P"
+source = "cyclowiki-pantsir-s1"
+ref = "Масса ВВ БЧ"
+
+[warhead_type]
+value = "rod"
+class = "P"
+source = "cyclowiki-pantsir-s1"
+ref = "Тип БЧ"
+
+[guidance]
+value = "radio command"
+class = "P"
+source = "cyclowiki-pantsir-s1"
+ref = "Наведение"
+
+[range_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "csis-pantsir-s1"
+ref = "Range"
+
+[range_min]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "csis-pantsir-s1"
+ref = "minimum engagement range"
+
+[speed_max]
+value = 1300.0
+unit = "m/s"
+class = "P"
+source = "redstar-pantsir-s1"
+ref = "Speed"
+
+[single_shot_pk]
+value = 0.7
+unit = "1"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "The probability of hitting a target for one missile is not less than 0.7"
+note = "borne basse de la fourchette publiée (0,7 à 0,95, KBP) ; cible de référence : aéronef en vol rectiligne (command-noise-v1)"
+
+[launch_interval]
+value = 1.5
+unit = "s"
+class = "P"
+source = "wikipedia-pantsir"
+note = "intervalle entre deux lancements de 1 à 1,5 s, borne haute retenue"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

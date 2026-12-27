@@ -1,0 +1,117 @@
+key = "nebo-m"
+name = "55Zh6M Nebo-M RLM-M (radar métrique du complexe multibande)"
+category = "ground-radar"
+nations = ["RU"]
+official = "55Ж6М «Небо-М» (РЛМ-М)"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-nebo-m"
+note = "développement à partir de 1999, essais en 2011, livraisons aux forces russes à partir de 2012-2013 ; régiments déployés depuis 2017"
+
+[chassis]
+value = "BAZ-6909-015 (8x8)"
+class = "P"
+source = "ausairpower-nebo-m"
+note = "tous les radars du complexe sont portés par des variantes du châssis 8x8 BAZ-6909-015 (24 t de charge nominale), selon cette source ; wikipedia-nebo-m ne précise pas le porteur du RLM-M. Le complexe compte aussi le RLM-D (bande L) et le RLM-S (bande X, selon wikipedia-nebo-m) et un poste de commandement KU-RLK, non modélisés ici"
+
+[deploy_time]
+value = 900.0
+unit = "s"
+class = "P"
+source = "ausairpower-nebo-m"
+note = "15 minutes pour le pliage et le déploiement de l antenne ; 40 minutes pour le complexe complet avec le plus de radars (wikipedia-nebo-m)"
+
+[length]
+value = 11.3
+unit = "m"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-6909 de base ; la variante porteuse du radar peut différer ; 11 300 mm (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[width]
+value = 2.75
+unit = "m"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-6909 de base ; la variante porteuse du radar peut différer ; 2 750 mm (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-6909 de base ; la variante porteuse du radar peut différer ; 80 km/h. Truck-encyclopedia donne 60 à 70 km/h (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[rcs_front]
+value = 631.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 947.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 631.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 947.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:nebo-m"
+source = "wikipedia-nebo-m"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/nebo-m.webp"
+title = "55Zh6M Nebo-M mobile multiband radar system -01.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:55Zh6M_Nebo-M_mobile_multiband_radar_system_-01.jpg"
+
+[description]
+sources = ["wikipedia-nebo-m", "ausairpower-nebo-m"]
+updated = "2026-12-03"
+en = '''The 55Zh6M Nebo-M is a Russian multiband radar complex, and the RLM-M described here is its metric-wave radar. Development began in 1999, trials took place in 2011, and deliveries to the Russian forces started in 2012 or 2013, with regiments deployed from 2017. The complex also includes an L-band radar (RLM-D), an X-band radar (RLM-S) and a command post, none of which is modelled here.
+
+The RLM-M is a three-dimensional acquisition radar working in the VHF band with vertical polarisation. Its range is 600 km, and it tracks objects up to Mach 6.4. The radars of the complex are carried on variants of the BAZ-6909-015 8x8 chassis, which has a nominal payload of 24 tonnes. Folding and deploying the antenna takes about 15 minutes, while the complete complex with the most radars needs about 40 minutes. The crew size is not published and is estimated at three from comparable vehicles.
+
+In STORM the RLM-M is a long-range metric radar for air surveillance, and its main limitation is that it is only one part of a multiband complex: the L-band and X-band radars are not modelled, so it cannot supply their precision.'''
+fr = '''Le 55Zh6M Nebo-M est un complexe radar multibande russe, et le RLM-M décrit ici est son radar à ondes métriques. Le développement a commencé en 1999, les essais ont eu lieu en 2011 et les livraisons aux forces russes ont débuté en 2012 ou 2013, avec des régiments déployés depuis 2017. Le complexe comprend aussi un radar en bande L (RLM-D), un radar en bande X (RLM-S) et un poste de commandement, qui ne sont pas modélisés ici.
+
+Le RLM-M est un radar d'acquisition tridimensionnel en bande VHF, à polarisation verticale. Sa portée est de 600 km et il suit des objets jusqu'à Mach 6,4. Les radars du complexe sont portés par des variantes du châssis 8x8 BAZ-6909-015, de charge nominale 24 tonnes. Le pliage et le déploiement de l'antenne demandent environ 15 minutes, tandis que le complexe complet avec le plus de radars en demande environ 40. La taille de l'équipage n'est pas publiée et est estimée à trois d'après des véhicules comparables.
+
+Dans STORM, le RLM-M est un radar métrique à longue portée pour la veille aérienne, et sa principale limite est de n'être qu'un élément d'un complexe multibande : les radars en bande L et en bande X ne sont pas modélisés, il ne peut donc pas en apporter la précision.'''

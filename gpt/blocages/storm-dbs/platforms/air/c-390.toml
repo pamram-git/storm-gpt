@@ -1,0 +1,251 @@
+key = "c-390"
+name = "Embraer C-390 Millennium"
+category = "transport"
+nations = ["PT", "HU", "CZ"]
+manufacturer = "Embraer"
+official = "C-390 Millennium (KC-390)"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-c-390"
+note = "première livraison à la Force aérienne brésilienne le 4 septembre 2019 ; Hongrie le 19 octobre 2023, Portugal (quatre livrés en juillet 2026) et Tchéquie (juin 2026)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-c-390"
+ref = "Specifications"
+note = "deux pilotes et un chef de soute ; un troisième poste de cockpit facultatif (ravitaillement, capteurs, autoprotection)"
+
+[troops]
+value = 80
+unit = "persons"
+class = "P"
+source = "wikipedia-c-390"
+ref = "Specifications"
+note = "jusqu à 80 soldats ou 66 parachutistes équipés"
+
+[transport_mass]
+value = 26000.0
+unit = "kg"
+class = "P"
+source = "embraer-c-390-brochure"
+note = "26 t en charge concentrée, identique à payload_max"
+
+[length]
+value = 35.2
+unit = "m"
+class = "P"
+source = "embraer-c-390-brochure"
+
+[span]
+value = 35.05
+unit = "m"
+class = "P"
+source = "embraer-c-390-brochure"
+
+[height]
+value = 11.84
+unit = "m"
+class = "P"
+source = "embraer-c-390-brochure"
+
+[mass_empty]
+value = 35000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-390"
+ref = "Specifications"
+
+[mass_max]
+value = 86999.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-390"
+ref = "Specifications"
+
+[payload_max]
+value = 26000.0
+unit = "kg"
+class = "P"
+source = "embraer-c-390-brochure"
+note = "26 t en charge concentrée, 23 t en charge répartie"
+
+[fuel_internal]
+value = 23900.0
+unit = "kg"
+class = "P"
+source = "embraer-c-390-brochure"
+note = "carburant utilisable des ailes ; jusqu'à 35 t avec trois réservoirs auxiliaires sur palettes (armyrecognition-c-390)"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-iae-v2500"
+note = "turboréacteurs IAE V2500-E5"
+
+[speed_max]
+value = 274.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-390"
+ref = "Specifications"
+note = "988 km/h (Mach 0,93)"
+
+[speed_cruise]
+value = 241.7
+unit = "m/s"
+class = "P"
+source = "embraer-c-390-brochure"
+note = "croisière maximale 470 nœuds vrais (870 km/h, Mach 0,80)"
+
+[range_ferry]
+value = 6240000.0
+unit = "m"
+class = "P"
+source = "embraer-c-390-brochure"
+note = "3 370 milles nautiques en convoyage standard ; 8 460 km avec réservoirs auxiliaires"
+
+[range_max_payload]
+value = 2000000.0
+unit = "m"
+class = "P"
+source = "embraer-c-390-brochure"
+note = "1 080 milles nautiques avec 26 t ; 2 720 km avec 23 t, 5 020 km avec 14 t (armyrecognition-c-390)"
+
+[ceiling]
+value = 11000.0
+unit = "m"
+class = "P"
+source = "embraer-c-390-brochure"
+note = "36 000 pieds"
+
+[load_factor_max]
+value = 3.0
+unit = "1"
+class = "P"
+source = "wikipedia-c-390"
+ref = "Specifications"
+note = "jusqu'à 3 g"
+
+[wing_area]
+value = 122.0
+unit = "m2"
+class = "E"
+like = "dbs:aircraft:c-130j"
+why = "surface alaire non publiée (brochure Embraer et Wikipedia muettes) ; envergure publiée de 35,05 m au carré divisée par l'allongement du C-130J (40,41² / 162,1 = 10,07), autre transport tactique à aile haute"
+
+[rcs_front]
+value = 46.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 140.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 56.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 187.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00383
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 20400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[endurance]
+value = 25800.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:v2500-e5"
+count = 2
+source = "wikipedia-iae-v2500"
+ref = "V2500-E5"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-c-390", "embraer-c-390-brochure", "wikipedia-iae-v2500"]
+updated = "2026-12-02"
+en = '''The C-390 Millennium (designated KC-390 in Brazil) is a twin-jet military transport aircraft designed by Embraer. The first delivery went to the Brazilian Air Force on 4 September 2019. In STORM it serves with Hungary (first delivery on 19 October 2023), Portugal (four delivered by July 2026) and the Czech Republic (June 2026).
+
+The aircraft is 35.2 m long, 35.05 m across the wings and 11.84 m high. Empty mass is about 35,000 kg and maximum take-off mass 86,999 kg. It can carry 26 tonnes as a concentrated load or 23 tonnes spread out, and uses 23.9 tonnes of fuel in the wings, with up to 35 tonnes using three pallet-mounted auxiliary tanks. Two IAE V2500-E5 turbofans give a maximum speed of 988 km/h (Mach 0.93), a cruising speed of 870 km/h and a ceiling of 11,000 m. Ferry range is 3,370 nautical miles in the standard configuration, and the range with 26 tonnes is 1,080 nautical miles. The crew is two pilots and a loadmaster, with an optional third cockpit seat.
+
+In STORM the C-390 is a strategic and tactical airlifter for the three air forces. Its main limit is that no weapon is modelled for it, so it depends on escort and on friendly airspace.'''
+fr = '''Le C-390 Millennium (désigné KC-390 au Brésil) est un avion de transport militaire biréacteur conçu par Embraer. La première livraison est allée à la force aérienne brésilienne le 4 septembre 2019. Dans STORM, il sert en Hongrie (première livraison le 19 octobre 2023), au Portugal (quatre livrés en juillet 2026) et en Tchéquie (juin 2026).
+
+L'appareil mesure 35,2 m de long, 35,05 m d'envergure et 11,84 m de haut. La masse à vide est d'environ 35 000 kg et la masse maximale au décollage de 86 999 kg. Il peut emporter 26 tonnes en charge concentrée ou 23 tonnes en charge répartie, et dispose de 23,9 tonnes de carburant dans les ailes, jusqu'à 35 tonnes avec trois réservoirs auxiliaires sur palettes. Deux turboréacteurs IAE V2500-E5 donnent une vitesse maximale de 988 km/h (Mach 0,93), une croisière de 870 km/h et un plafond de 11 000 m. La distance de convoyage est de 3 370 milles marins en configuration standard, et la portée avec 26 tonnes de 1 080 milles marins. L'équipage comprend deux pilotes et un chef de soute, avec un troisième poste de cockpit facultatif.
+
+Dans STORM, le C-390 est un avion de transport stratégique et tactique pour les trois forces aériennes. Sa principale limite est qu'aucune arme ne lui est attribuée : il dépend de l'escorte et d'un espace aérien ami.'''
+
+[image]
+file = "images/air/c-390.webp"
+title = "FRBR 240726 Czech Air Force Embraer C-390 0520 02.jpg"
+author = "Oren Rozen"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:FRBR_240726_Czech_Air_Force_Embraer_C-390_0520_02.jpg"
+illustration = true
+note = "C-390 de la force aérienne tchèque (CZ)"

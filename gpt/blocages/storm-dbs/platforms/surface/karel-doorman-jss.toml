@@ -1,0 +1,262 @@
+key = "karel-doorman-jss"
+name = "Bâtiment de soutien interarmées Karel Doorman"
+official = "Zr.Ms. Karel Doorman (A833), Joint Support Ship (JSS)"
+category = "auxiliary"
+nations = ["NL"]
+manufacturer = "Damen Shipyards Galati ; Damen Schelde Naval Shipbuilding (armement final, Vlissingen)"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+note = "admis le 24 avril 2015 (29 avril dans le tableau de la page) ; navire unique"
+
+[length]
+value = 204.7
+unit = "m"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+
+[beam]
+value = 30.4
+unit = "m"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+
+[draught]
+value = 7.8
+unit = "m"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+
+[displacement_full]
+value = 27800000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+note = "27 800 t en charge"
+
+[power]
+value = 24800000.0
+unit = "W"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+note = "propulsion diesel-électrique : quatre groupes Rolls-Royce Bergen V12A de 5,5 MW et un L6A de 2,8 MW (somme des puissances installées) ; deux moteurs électriques de 8,9 MW sur deux hélices à pas variable, trois propulseurs d'étrave et d'étambot"
+
+[speed_max]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+note = "18 nœuds"
+
+[range_cruise]
+value = 18149600.0
+unit = "m"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+note = "9 800 milles marins à 12 nœuds"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+note = "12 nœuds"
+
+[crew]
+value = 150
+unit = "persons"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+ref = "Infobox"
+note = "150 d'équipage et 150 personnes embarquées (équipages d'hélicoptères, équipes médicales) ; 159 d'équipage dans le texte de la page, 300 places au total"
+
+[helicopters]
+value = "6 NH90 NFH ou H215M Cougar, ou 2 CH-47F"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+note = "hangar pour six hélicoptères moyens, pales repliées ; deux Chinook pales déployées ; plate-forme à deux postes d'appontage"
+
+[visual_range]
+value = 62300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 417000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 209000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 834000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 250000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 417000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 134.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 36.25
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:goalkeeper"
+source = "wikipedia-hnlms-karel-doorman-a833"
+note = "deux Goalkeeper de 30 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "seaforces-karel-doorman-jss"
+note = "deux tourelles OTO Melara Marlin-WS de 30 mm (canon Mk 44)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "seaforces-karel-doorman-jss"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-hnlms-karel-doorman-a833"
+note = "quatre tourelleaux téléopérés OTO Melara Hitrole NT de 12,7 mm"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-hnlms-karel-doorman-a833"
+note = "six à huit mitrailleuses FN MAG de 7,62 mm, borne basse"
+
+[weapon.mounts]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-hnlms-karel-doorman-a833"
+
+[[sensor]]
+key = "dbs:sensor:seamaster-400"
+source = "wikipedia-hnlms-karel-doorman-a833"
+note = "mât intégré Thales I-Mast 400 avec radar de veille aérienne SeaMaster 400 (SMILE) ; SeaWatcher 100, GateKeeper et radar SCOUT Mk 3 à faible probabilité d'interception non saisis"
+
+[[sensor]]
+key = "dbs:sensor:seawatcher-100"
+source = "wikipedia-hnlms-karel-doorman-a833"
+note = "radar de détection de surface SeaWatcher 100 du mât I-Mast 400"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Karel Doorman"
+pennant = "A833"
+commissioned = 2015
+status = "refit"
+source = "wikipedia-hnlms-karel-doorman-a833"
+note = "entretien majeur de onze mois annoncé en mars 2026 selon la page ; état exact non confirmé"
+
+[description]
+sources = ["wikipedia-hnlms-karel-doorman-a833", "seaforces-karel-doorman-jss"]
+updated = "2026-12-02"
+en = '''HNLMS Karel Doorman (A833) is the Joint Support Ship of the Royal Netherlands Navy, a single ship built by Damen Shipyards Galati and fitted out by Damen Schelde Naval Shipbuilding at Vlissingen. She was commissioned on 24 April 2015. She supplies other ships at sea, carries helicopters and provides medical and logistic support for joint operations. A major eleven-month maintenance period was announced in March 2026, but her exact state is not confirmed.
+
+The ship is 204.7 m long, 30.4 m wide with a draught of 7.8 m, and displaces 27 800 t fully loaded. Diesel-electric propulsion with two electric motors of 8.9 MW each gives 18 knots, and the range is 9 800 nautical miles at 12 knots. The crew is 150, with 150 more people embarked. The hangar takes six medium helicopters, and two Chinook helicopters can operate with rotors spread. Defence comprises two Goalkeeper 30 mm systems, two Marlin-WS 30 mm turrets and four remote 12.7 mm turrets. The Thales I-Mast 400 carries the SeaMaster 400 and SeaWatcher 100 radars.
+
+In STORM the Karel Doorman is the fleet's replenishment and joint support ship. Its main limit is that it is a large, valuable and lightly armed target which needs an escort.'''
+fr = '''Le HNLMS Karel Doorman (A833) est le bâtiment de soutien interarmées de la marine royale néerlandaise, navire unique construit par Damen Shipyards Galati et armé par Damen Schelde Naval Shipbuilding à Vlissingen. Il a été admis au service le 24 avril 2015. Il ravitaille d'autres navires à la mer, embarque des hélicoptères et fournit un soutien médical et logistique aux opérations interarmées. Un entretien majeur de onze mois a été annoncé en mars 2026, mais son état exact n'est pas confirmé.
+
+Le navire mesure 204,7 m de long, 30,4 m de large pour 7,8 m de tirant d'eau, et déplace 27 800 t en charge. Une propulsion diesel-électrique à deux moteurs électriques de 8,9 MW chacun lui donne 18 nœuds, et l'autonomie est de 9 800 milles marins à 12 nœuds. L'équipage est de 150 personnes, avec 150 personnes embarquées de plus. Le hangar accueille six hélicoptères moyens, et deux hélicoptères Chinook peuvent opérer pales déployées. La défense comprend deux Goalkeeper de 30 mm, deux tourelles Marlin-WS de 30 mm et quatre tourelleaux téléopérés de 12,7 mm. Le mât Thales I-Mast 400 porte les radars SeaMaster 400 et SeaWatcher 100.
+
+Dans STORM, le Karel Doorman est le bâtiment de ravitaillement et de soutien interarmées de la flotte. Sa principale limite est d'être une cible grande, précieuse et légèrement armée, qui a besoin d'une escorte.'''
+
+[image]
+file = "images/surface/karel-doorman-jss.webp"
+title = "JLSS Karel doorman.jpg"
+author = "Audiovisuele Dienst Defensie"
+license = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0"
+page = "https://commons.wikimedia.org/wiki/File:JLSS_Karel_doorman.jpg"
+illustration = true
+note = "JSS Karel Doorman"

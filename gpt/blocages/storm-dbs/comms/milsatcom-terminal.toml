@@ -1,0 +1,23 @@
+key = "milsatcom-terminal"
+name = "Terminal satellite militaire (générique, bande X)"
+kind = "military-satellite-terminal"
+
+[frequency_min]
+value = 7250000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-x-band"
+note = "liaison descendante des satellites militaires en bande X (7 250 à 7 750 MHz, tableau OTAN)"
+
+[frequency_max]
+value = 8400000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-x-band"
+note = "liaison montante des satellites militaires en bande X (7 900 à 8 400 MHz, tableau OTAN)"
+
+[line_of_sight]
+value = "non"
+class = "P"
+source = "wikipedia-x-band"
+note = "liaison par satellite, sans limite de distance au sol, sous la couverture d'un satellite de télécommunications du camp"

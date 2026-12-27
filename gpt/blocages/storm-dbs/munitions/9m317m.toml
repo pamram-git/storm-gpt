@@ -1,0 +1,114 @@
+key = "9m317m"
+name = "9M317M (Buk-M3)"
+official = "9М317М"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "Almaz-Antey (MKB Novator)"
+nato = "SA-27 Gollum"
+
+[mass]
+value = 581.0
+unit = "kg"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3 (tableau des missiles)"
+note = "armyrecognition-buk-m3 donne 795 kg pour le missile du Buk-M3"
+
+[length]
+value = 5.18
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+ref = "9M317ME"
+note = "valeur donnée pour la 9M317ME (version navale Shtil-1), même gabarit de missile"
+
+[diameter]
+value = 0.36
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+ref = "9M317ME"
+note = "diamètre maximal, valeur donnée pour la 9M317ME"
+
+[warhead_mass]
+value = 62.0
+unit = "kg"
+class = "P"
+source = "wikipedia-buk"
+ref = "9M317ME"
+note = "charge à fragmentation explosive avec fusée de proximité radar à deux modes"
+
+[guidance]
+value = "command, active homing or mixed"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3"
+note = "guidage par commandes, autodirecteur actif ou mixte"
+
+[range_max]
+value = 70000.0
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3 (tableau des missiles)"
+note = "armyrecognition-buk-m3 donne aussi 70 km"
+
+[range_min]
+value = 2500.0
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3 (tableau des missiles)"
+
+[altitude_max]
+value = 35000.0
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3 (tableau des missiles)"
+
+[altitude_min]
+value = 15.0
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3 (tableau des missiles)"
+note = "hauteur minimale de cible de 5 m selon la section Buk-M3"
+
+[speed_max]
+value = 1550.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3"
+note = "Mach 4,6 ; Mach 4,5 selon le paragraphe 9M317ME"
+
+[load_factor_max]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3 (tableau des missiles)"
+
+[target_speed_max]
+value = 3000.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3 (tableau des missiles)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 21.8
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

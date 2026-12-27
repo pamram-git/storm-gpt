@@ -1,0 +1,179 @@
+key = "vbci"
+name = "VBCI (VCI)"
+category = "infantry-fighting-vehicle"
+nations = ["FR"]
+manufacturer = "Nexter / Renault Trucks Defense"
+official = "Véhicule blindé de combat d infanterie"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-vbci"
+note = "630 construits (510 VCI, 120 VPC), livraisons achevées en 2018"
+
+[length]
+value = 7.6
+unit = "m"
+class = "P"
+source = "wikipedia-vbci"
+
+[width]
+value = 2.98
+unit = "m"
+class = "P"
+source = "wikipedia-vbci"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-vbci"
+
+[mass_combat]
+value = 28500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-vbci"
+note = "28,5 à 32 t en charge de combat normale"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-vbci"
+
+[troops]
+value = 9
+unit = "persons"
+class = "P"
+source = "wikipedia-vbci"
+
+[power]
+value = 410000.0
+unit = "W"
+class = "P"
+source = "wikipedia-vbci"
+note = "diesel Renault de 550 ch"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-vbci"
+note = "100 km/h"
+
+[range_road]
+value = 750000.0
+unit = "m"
+class = "P"
+source = "wikipedia-vbci"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection contre les perforants incendiaires de 14,5 mm (Wikipedia, VBCI) : 14,5 mm B-32, 32 mm à 500 m"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 285.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 428.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 285.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 428.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m811"
+source = "wikipedia-vbci"
+note = "tourelle DRAGAR"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-vbci"
+note = "mitrailleuse coaxiale de 7,62 mm, modèle et dotation non publiés (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/vbci.webp"
+title = "VCBI-openphotonet PICT6027.JPG"
+author = "Daniel Steger (Lausanne, Switzerland)"
+license = "CC BY-SA 2.5"
+license_url = "https://creativecommons.org/licenses/by-sa/2.5"
+page = "https://commons.wikimedia.org/wiki/File:VCBI-openphotonet_PICT6027.JPG"
+
+[description]
+sources = ["wikipedia-vbci"]
+updated = "2026-11-30"
+en = '''The VBCI (Véhicule blindé de combat d'infanterie) is the French eight-wheeled infantry fighting vehicle built by Nexter, now KNDS France, with Renault Trucks Defense, and delivered to the French Army from 2008; about 630 were produced, of which about 520 in the infantry fighting version. It replaced the tracked AMX-10P.
+
+Weighing about 28 to 32 tonnes, the VBCI carries a crew of two and nine soldiers. Its one-man Dragar turret is armed with a 25 mm M811 cannon and a coaxial machine gun. Its modular armour gives good protection for a wheeled vehicle, and its mobility, comfort and reliability were proven in Afghanistan, Lebanon and Mali. The VBCI is being modernised and integrated into the Scorpion digital combat system.
+
+In STORM the VBCI is a French wheeled infantry fighting vehicle, mobile and well protected, armed with a 25 mm cannon.'''
+fr = '''Le VBCI (véhicule blindé de combat d'infanterie) est le véhicule de combat d'infanterie français à huit roues construit par Nexter, aujourd'hui KNDS France, avec Renault Trucks Defense, et livré à l'armée de Terre à partir de 2008 ; environ 630 ont été produits, dont environ 520 en version combat d'infanterie. Il a remplacé l'AMX-10P chenillé.
+
+D'environ 28 à 32 tonnes, le VBCI transporte un équipage de deux et neuf soldats. Sa tourelle monoplace Dragar est armée d'un canon M811 de 25 mm et d'une mitrailleuse coaxiale. Son blindage modulaire offre une bonne protection pour un véhicule à roues, et sa mobilité, son confort et sa fiabilité ont été éprouvés en Afghanistan, au Liban et au Mali. Le VBCI est modernisé et intégré au système de combat numérique Scorpion.
+
+Dans STORM, le VBCI est un véhicule de combat d'infanterie français à roues, mobile et bien protégé, armé d'un canon de 25 mm.'''

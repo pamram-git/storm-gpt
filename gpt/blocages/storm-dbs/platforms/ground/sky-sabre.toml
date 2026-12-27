@@ -1,0 +1,126 @@
+key = "sky-sabre"
+name = "Sky Sabre (lanceur Land Ceptor)"
+category = "short-range-air-defence"
+nations = ["GB"]
+manufacturer = "MBDA UK ; radar Saab"
+official = "Land Ceptor"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-sky-sabre"
+note = "capacité opérationnelle initiale le 8 octobre 2021, déclaré opérationnel en janvier 2022 ; remplace le Rapier au 16e régiment d artillerie royale"
+
+[chassis]
+value = "MAN HX77 8×8"
+class = "P"
+source = "wikipedia-sky-sabre"
+note = "lanceur iLauncher"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "E"
+like = "dbs:ground:pantsir-s1"
+why = "camion tactique porteur d un système sol-air, comme le KAMAZ-6560 du Pantsir (90 km/h publiés) ; vitesse du MAN HX77 non publiée dans une source admise"
+
+[length]
+value = 10.13
+unit = "m"
+class = "E"
+like = "dbs:ground:t-122-sakarya"
+why = "valeur d'un camion MAN HX77 de l'armée danoise, même châssis ; lanceur non compris ; longueur du camion (MAN 32.430 (HX 77))"
+
+[width]
+value = 2.55
+unit = "m"
+class = "E"
+like = "dbs:ground:t-122-sakarya"
+why = "valeur d'un camion MAN HX77 de l'armée danoise, même châssis ; lanceur non compris ; largeur du camion (MAN 32.430 (HX 77))"
+
+[mass_combat]
+value = 32000.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:t-122-sakarya"
+why = "valeur d'un camion MAN HX77 de l'armée danoise, même châssis ; lanceur non compris ; poids indiqué de 32 t, correspondant à la classe de masse totale du camion (MAN 32.430 (HX 77))"
+
+[rcs_front]
+value = 507.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 761.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 507.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 761.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 18 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:camm"
+source = "wikipedia-sky-sabre"
+note = "CAMM, portée de plus de 25 km selon la British Army"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-sky-sabre"
+note = "jusqu à huit missiles par lanceur"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-sky-sabre", "army-mod-uk-land-ceptor", "wikipedia-camm"]
+updated = "2026-12-01"
+en = '''Sky Sabre is the British Army's ground-based air defence system, known as Land Ceptor, which replaced the Rapier with the 16th Regiment Royal Artillery. It reached initial operating capability in October 2021 and was declared operational in January 2022.
+
+The system combines the Saab Giraffe AMB radar, which scans 360 degrees out to about 120 kilometres, a battle management system and iLauncher launchers mounted on MAN HX77 8x8 trucks, each carrying up to eight CAMM missiles. Launched vertically by a cold-launch system, the CAMM uses an active radar seeker and can engage aircraft, helicopters, cruise missiles and drones at more than 25 kilometres; the extended-range CAMM-ER reaches more than 45 kilometres. A new contract in 2025 added six launchers to the small fleet.
+
+In STORM Sky Sabre is a modern short-to-medium-range air defence system able to engage several targets at once, including cruise missiles, but available in small numbers.'''
+fr = '''Sky Sabre est le système de défense sol-air de la British Army, appelé Land Ceptor, qui remplace le Rapier au 16e régiment d'artillerie royale. Il atteint sa capacité opérationnelle initiale en octobre 2021 et est déclaré opérationnel en janvier 2022 .
+
+Le système associe le radar Saab Giraffe AMB, qui surveille sur 360 degrés jusqu'à environ 120 kilomètres, un système de conduite de la bataille et des lanceurs iLauncher sur camions MAN HX77 8x8, portant chacun jusqu'à huit missiles CAMM. Lancé verticalement par éjection à froid, le CAMM utilise un autodirecteur radar actif et peut engager avions, hélicoptères, missiles de croisière et drones à plus de 25 kilomètres ; le CAMM-ER à portée étendue dépasse 45 kilomètres. Un nouveau contrat de 2025 ajoute six lanceurs à un parc réduit.
+
+Dans STORM, Sky Sabre est un système moderne de défense sol-air de courte à moyenne portée, capable d'engager plusieurs cibles à la fois, y compris des missiles de croisière, mais disponible en petit nombre.'''
+
+[image]
+file = "images/ground/sky-sabre.webp"
+title = "Sky Sabre DSEI 2019 4.jpg"
+author = "Swadim"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Sky_Sabre_DSEI_2019_4.jpg"

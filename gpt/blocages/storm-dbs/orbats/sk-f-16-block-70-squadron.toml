@@ -1,0 +1,15 @@
+key = "sk-f-16-block-70-squadron"
+name = "1. taktická letka"
+nations = ["SK"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-16-block-70"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-en-slovak-air-force"
+note = "la liste de l'escadrille à Sliač donne 12 F-16C et 2 F-16D ; la flotte livrée est encore incomplète"

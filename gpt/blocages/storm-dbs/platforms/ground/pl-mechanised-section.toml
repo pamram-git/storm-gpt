@@ -1,0 +1,51 @@
+key = "pl-mechanised-section"
+name = "Section d'infanterie mécanisée (Pologne)"
+category = "infantry-section"
+nations = ["PL"]
+
+[crew]
+value = 6
+unit = "persons"
+class = "E"
+like = "dbs:ground:borsuk"
+why = "effectif débarqué de la drużyna non publié dans une source admise : places du Borsuk (6) et du Rosomak (6 à 8, valeur basse)"
+
+[[weapon]]
+key = "dbs:weapon:ukm-2000"
+source = "wikipedia-ukm-2000"
+note = "mitrailleuse UKM-2000 de la section ; dotation non publiée (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:rpg-7"
+source = "wikipedia-ukm-2000"
+
+[store.count]
+value = 5
+unit = "1"
+class = "E"
+like = "dbs:ground:ru-motor-rifle-section"
+why = "un RPG-7 dans la section ; roquettes portées non publiées, même dotation que la section russe"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-borsuk", "wikipedia-rosomak", "wikipedia-rpg-7", "wikipedia-ukm-2000"]
+updated = "2026-12-17"
+en = '''The Polish mechanised infantry section (drużyna) is the smallest combat element of the infantry of the mechanised brigades, carried by the Rosomak or the new Borsuk fighting vehicle. It is modelled here with six dismounts, the seats of both vehicles, as its establishment is not published. Its crew-served weapons are the UKM-2000 7.62 mm machine gun and the RPG-7 rocket launcher, still common in the Polish Army.
+
+In STORM the section moves and fights on foot once dismounted; it holds ground and threatens armour at short range.'''
+fr = '''La section d'infanterie mécanisée polonaise (drużyna) est le plus petit élément de combat de l'infanterie des brigades mécanisées, transporté par le Rosomak ou par le nouveau véhicule de combat Borsuk. Elle compte ici six soldats débarqués, le nombre de places des deux véhicules, l'effectif réglementaire n'étant pas publié. Son armement collectif comprend la mitrailleuse UKM-2000 de 7,62 mm et le lance-roquettes RPG-7, encore répandu dans l'armée polonaise.
+
+Dans STORM, la section se déplace et combat à pied une fois débarquée ; elle tient le terrain et menace les blindés à courte distance.'''
+
+[image]
+file = "images/ground/pl-mechanised-section.webp"
+title = "EFP Battle Group Poland Displays Combined Force in Exercise Amber Lynx (7729648).jpg"
+author = "U.S. Army National Guard photo by Sgt. Lianne Hirano"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:EFP_Battle_Group_Poland_Displays_Combined_Force_in_Exercise_Amber_Lynx_(7729648).jpg"
+illustration = true
+note = "Rosomak-S de la 15e brigade mécanisée polonaise en exercice, véhicule qui transporte la section"

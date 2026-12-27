@@ -1,0 +1,221 @@
+key = "as332-super-puma"
+name = "Eurocopter AS332 Super Puma"
+official = "AS332B/B1 (HD.21, HT.21, HU.21)"
+category = "utility-helicopter"
+nations = ["ES"]
+manufacturer = "Aérospatiale (Airbus Helicopters)"
+derived_from = "dbs:aircraft:sa330-puma"
+rotor_layout = "single"
+
+[in_service]
+value = 1982
+unit = "year"
+class = "P"
+source = "wikipedia-es-super-puma"
+note = "premier Super Puma de l Ejército del Aire reçu à Cuatro Vientos le 22 décembre 1982 (12 acquis : 10 SAR, 2 VIP), escadrons 402, 802 et 803 ; AS332B aussi dans l Ejército de Tierra ; quatre H215 (AS332C1e) reçus de 2016 à 2018 pour le 802 Escuadrón (defensa.com) ; remplacement par le NH90 engagé"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+note = "24 passagers plus un convoyeur"
+
+[troops]
+value = 24
+unit = "persons"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+note = "24 passagers"
+
+[transport_mass]
+value = 4490.0
+unit = "kg"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+note = "charge utile maximale publiée, identique à payload_max"
+
+[length]
+value = 16.79
+unit = "m"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+note = "fuselage ; caractéristiques de la fiche Wikipedia (version longue civile), non publiées séparément pour l AS332B à fuselage court"
+
+[rotor_diameter]
+value = 16.2
+unit = "m"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+note = "15,60 m dans le tableau de Wikipedia en espagnol"
+
+[height]
+value = 4.97
+unit = "m"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+
+[mass_empty]
+value = 4660.0
+unit = "kg"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+
+[mass_max]
+value = 9150.0
+unit = "kg"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+note = "8 600 kg pour les versions courte et longue selon Wikipedia en espagnol"
+
+[payload_max]
+value = 4490.0
+unit = "kg"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+
+[speed_max]
+value = 90.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+note = "327 km/h, vitesse à ne jamais dépasser (Vne) ; croisière maximale 277 km/h"
+
+[speed_cruise]
+value = 68.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+note = "247 km/h, croisière économique"
+
+[range_internal]
+value = 851000.0
+unit = "m"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+note = "642 km (fuselage court) et 866 km (fuselage long) selon Wikipedia en espagnol"
+
+[ceiling]
+value = 5180.0
+unit = "m"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+
+[climb_rate]
+value = 7.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-super-puma"
+ref = "Specifications"
+
+[rcs_front]
+value = 3.48
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 6.96
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 4.17
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 10.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 8500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 1420.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:makila-1a1"
+count = 2
+source = "wikipedia-es-super-puma"
+note = "deux Makila 1A1 ; la fiche anglaise donne des Makila 1A2 de 1 376 kW pour sa version de référence"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-super-puma", "wikipedia-es-super-puma"]
+updated = "2026-12-02"
+en = '''The AS332 Super Puma is a medium twin-engined utility helicopter developed by Aérospatiale from 1974 as a larger, re-engined successor to the SA 330 Puma. The first true Super Puma flew on 13 September 1978. Production passed to Eurocopter and then Airbus Helicopters, which now calls it the H215; military versions were marketed as the AS532 Cougar from 1990. About 1 000 had been built by 2019. The Spanish Air Force received its first example at Cuatro Vientos on 22 December 1982, out of 12 bought that year, ten for search and rescue and two for VIP transport. They serve with 402 Squadron for VIP flights and with 802 and 803 Squadrons for search and rescue, and the Spanish Army also flies the AS332B. Spanish Super Pumas flew in Mozambique in 2000 and in Afghanistan from 2005 to 2011, providing combat search and rescue and medical evacuation from Herat. They are being replaced by the NH90.
+
+Compared with the Puma, it has two more powerful Makila turboshafts (Makila 1A1 in Spanish service), a four-bladed main rotor with composite blades able to tolerate some battle damage, a stronger fuselage and a crashworthy undercarriage. The rotor is 16.2 m across. The helicopter weighs 4 660 kg empty and up to 9 150 kg, never exceeds 327 km/h, cruises economically at 247 km/h, covers 851 km and reaches 5 180 m. Two pilots fly it, and it carries up to 24 passengers.
+
+In STORM the Super Puma is the medium helicopter of the Spanish Air Force for search and rescue, transport and VIP flights, and its main limitation is that it is unarmed and exposed to air defences. Its figures come from the long civil version, because the short-fuselage AS332B is not detailed separately.'''
+fr = '''L'AS332 Super Puma est un hélicoptère utilitaire moyen biturbine développé par Aérospatiale à partir de 1974, successeur agrandi et remotorisé du SA 330 Puma. Le premier véritable Super Puma a volé le 13 septembre 1978. La production est passée à Eurocopter puis à Airbus Helicopters, qui le nomme désormais H215 ; les versions militaires ont été commercialisées sous le nom d'AS532 Cougar à partir de 1990. Environ 1 000 exemplaires avaient été construits en 2019. L'Ejército del Aire a reçu son premier appareil à Cuatro Vientos le 22 décembre 1982, sur 12 achetés cette année-là, dix pour la recherche et le sauvetage et deux pour le transport d'autorités. Ils servent au 402 Escuadrón pour les vols VIP et aux 802 et 803 Escuadrones pour le sauvetage, et l'Ejército de Tierra emploie aussi l'AS332B. Les Super Puma espagnols ont été engagés au Mozambique en 2000 et en Afghanistan de 2005 à 2011, pour le sauvetage au combat et l'évacuation sanitaire depuis Hérat. Ils sont remplacés par le NH90.
+
+Par rapport au Puma, il reçoit deux turbomoteurs Makila plus puissants (Makila 1A1 en service espagnol), un rotor principal quadripale à pales composites capables de supporter certains dommages de combat, un fuselage renforcé et un train résistant à l'écrasement. Le rotor mesure 16,2 m de diamètre. L'appareil pèse 4 660 kg à vide et jusqu'à 9 150 kg, ne doit pas dépasser 327 km/h, croise économiquement à 247 km/h, parcourt 851 km et monte à 5 180 m. Deux pilotes le conduisent, et il emporte jusqu'à 24 passagers.
+
+Dans STORM, le Super Puma est l'hélicoptère moyen de l'Ejército del Aire pour le sauvetage, le transport et les vols d'autorités, et sa principale limite est de ne pas être armé et d'être exposé à la défense aérienne. Ses valeurs sont celles de la version civile longue, l'AS332B à fuselage court n'étant pas détaillé à part.'''
+
+[image]
+file = "images/air/as332-super-puma.webp"
+title = "AS-332M1 EdA.JPG"
+author = "Outisnn"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:AS-332M1_EdA.JPG"
+illustration = true
+note = "AS332M1 de l'Ejército del Aire (402e escadron, transport de personnalités) en vol"

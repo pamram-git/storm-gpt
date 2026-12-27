@@ -1,0 +1,244 @@
+key = "cb90"
+name = "Combat Boat 90 (Stridsbåt 90)"
+official = "Stridsbåt 90H (CB90H) et dérivés ; Stridsbåt 90N"
+category = "fast-inshore-craft"
+nations = ["SE", "NO"]
+manufacturer = "Dockstavarvet"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-cb90"
+note = "deux prototypes (801 et 802) livrés en 1989 ; 75 CB 90H suédois, 20 Strb 90N norvégiens livrés de 1996 à 1999"
+
+[length]
+value = 15.9
+unit = "m"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+
+[beam]
+value = 3.85
+unit = "m"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+
+[draught]
+value = 0.8
+unit = "m"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+
+[displacement_full]
+value = 20500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+note = "20,5 t en charge (18,0 t à l'origine) ; 13,3 t à vide"
+
+[power]
+value = 932000.0
+unit = "W"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+note = "deux Scania DSI14 V8 de 625 ch chacun (1 250 ch au total), hydrojets Kamewa FF-Jet 450 ; remotorisation à 900 ch par moteur sur les CB 90 NG et les Strb 90N modernisés"
+
+[speed_max]
+value = 20.58
+unit = "m/s"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+note = "40 nœuds ; 45 nœuds pour le CB 90 NG ; 36 à 37 nœuds mesurés selon la Marine norvégienne (Teknisk Ukeblad)"
+
+[range_cruise]
+value = 444480.0
+unit = "m"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+note = "240 milles nautiques à 20 nœuds"
+
+[range_cruise_speed]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+note = "20 nœuds"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+
+[troops]
+value = 18
+unit = "persons"
+class = "P"
+source = "wikipedia-cb90"
+ref = "Specifications, CB 90H"
+note = "jusqu'à 18 soldats amphibies équipés"
+
+[visual_range]
+value = 4800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 8.36
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 4.18
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 16.7
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 5.02
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 8.36
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 105.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 2.82
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-cb90"
+note = "trois mitrailleuses M2HB de 12,7 mm (CB 90H) ; mines (quatre) ou grenades sous-marines (six) en option sur le CB 90 HSM, non saisies"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-cb90"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[ship]]
+name = "Hellen"
+pennant = "L4512"
+commissioned = 1996
+status = "active"
+source = "wikipedia-royal-norwegian-navy-active-ships"
+note = "Stridsbåt 90N ; six unités en service sur vingt acquises ; modernisées en 2014 (moteurs et tourelleau Kongsberg Sea Protector)"
+
+[[ship]]
+name = "Møvik"
+pennant = "L4514"
+status = "active"
+source = "wikipedia-royal-norwegian-navy-active-ships"
+note = "Stridsbåt 90N ; année d'admission non indiquée"
+
+[[ship]]
+name = "Tangen"
+pennant = "L4526"
+status = "active"
+source = "wikipedia-royal-norwegian-navy-active-ships"
+note = "Stridsbåt 90N ; année d'admission non indiquée"
+
+[[ship]]
+name = "Oddane"
+pennant = "L4527"
+status = "active"
+source = "wikipedia-royal-norwegian-navy-active-ships"
+note = "Stridsbåt 90N ; année d'admission non indiquée"
+
+[[ship]]
+name = "Malmøya"
+pennant = "L4528"
+status = "active"
+source = "wikipedia-royal-norwegian-navy-active-ships"
+note = "Stridsbåt 90N ; première unité remotorisée (projet achevé au printemps 2015 selon Teknisk Ukeblad) ; année d'admission non indiquée"
+
+[[ship]]
+name = "Osternes"
+pennant = "L4532"
+status = "active"
+source = "wikipedia-royal-norwegian-navy-active-ships"
+note = "Stridsbåt 90N ; année d'admission non indiquée"
+
+[description]
+sources = ["wikipedia-cb90", "wikipedia-royal-norwegian-navy-active-ships"]
+updated = "2026-12-02"
+en = '''The Combat Boat 90 (Stridsbåt 90) is a fast assault and patrol craft built by Dockstavarvet in Sweden. Two prototypes were delivered in 1989. Sweden took 75 CB 90H, and Norway received 20 Stridsbåt 90N between 1996 and 1999, of which six are in service according to the list used. The Norwegian boats were modernised in 2014 with new engines and a Kongsberg Sea Protector gun mount.
+
+The boat is 15.9 m long and 3.85 m wide, with a draught of 0.8 m, and displaces 20.5 tonnes at full load against 13.3 tonnes empty. Two Scania V8 diesels of 625 horsepower each drive Kamewa waterjets, with 932 kW in all. Maximum speed is 40 knots, and measurements by the Norwegian navy gave 36 to 37 knots. Range is 240 nautical miles at 20 knots. The crew is three, and it carries up to 18 equipped amphibious soldiers. Armament is three 12.7 mm M2HB machine guns, with mines or depth charges possible on the CB 90 HSM version.
+
+In STORM the CB 90 is a fast transport for landings and raids in shallow coastal waters. Its main limit is its light armament of three machine guns, which leaves it weak against any stronger opponent.'''
+fr = '''Le Combat Boat 90 (Stridsbåt 90) est une embarcation rapide d'assaut et de patrouille construite par Dockstavarvet en Suède. Deux prototypes ont été livrés en 1989. La Suède a pris 75 CB 90H, et la Norvège a reçu 20 Stridsbåt 90N entre 1996 et 1999, dont six sont en service selon la liste retenue. Les bateaux norvégiens ont été modernisés en 2014 avec de nouveaux moteurs et un tourelleau Kongsberg Sea Protector.
+
+Le bateau mesure 15,9 m de long et 3,85 m de large, pour un tirant d'eau de 0,8 m, et déplace 20,5 tonnes en charge contre 13,3 tonnes à vide. Deux diesels Scania V8 de 625 chevaux chacun entraînent des hydrojets Kamewa, pour 932 kW au total. La vitesse maximale est de 40 nœuds, et des mesures de la marine norvégienne ont donné de 36 à 37 nœuds. L'autonomie est de 240 milles marins à 20 nœuds. L'équipage est de trois personnes, et il emporte jusqu'à 18 soldats amphibies équipés. L'armement est de trois mitrailleuses M2HB de 12,7 mm, avec mines ou grenades sous-marines possibles sur la version CB 90 HSM.
+
+Dans STORM, le CB 90 est un moyen de transport rapide pour les débarquements et les raids en eaux côtières peu profondes. Sa principale limite est son armement léger de trois mitrailleuses, qui le rend faible face à tout adversaire plus fort.'''
+
+[image]
+file = "images/surface/cb90.webp"
+title = "Stridsbåt 90.jpg"
+author = "Arco Ardon"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Stridsb%C3%A5t_90.jpg"
+illustration = true
+note = "CB90 suédois (SE)"

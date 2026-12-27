@@ -1,0 +1,119 @@
+key = "sbt-155-52"
+name = "SBT 155/52 SIAC (pièce)"
+category = "towed-artillery"
+nations = ["ES"]
+manufacturer = "General Dynamics Santa Bárbara Sistemas"
+official = "Obús 155/52 APU SBT SIAC"
+
+[in_service]
+value = 2002
+unit = "year"
+class = "P"
+source = "wikipedia-sbt-155-52"
+note = "en service depuis 2002 (encadré) ; APU-SIAC de l Ejército de Tierra : 70 commandés, 66 produits"
+
+[mass_combat]
+value = 12900.0
+unit = "kg"
+class = "P"
+source = "ejercito-siac"
+note = "12 900 kg selon l Ejército de Tierra ; 13 500 kg selon Wikipedia ; groupe auxiliaire de 79 kW pour de courts déplacements autonomes à 18 km/h au plus"
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "ejercito-siac"
+note = "huit servants, transportés avec 16 coups complets par le tracteur IVECO-Pegaso 250.40W"
+
+[length]
+value = 10.35
+unit = "m"
+class = "P"
+source = "gdels-catalogo-siac"
+note = "position de route ; Army Guide donne 10,66 m de long et 2,23 m de haut en mode autonome"
+
+[width]
+value = 2.82
+unit = "m"
+class = "P"
+source = "gdels-catalogo-siac"
+note = "position de route ; Army Guide donne 10,66 m de long et 2,23 m de haut en mode autonome"
+
+[height]
+value = 2.2
+unit = "m"
+class = "P"
+source = "gdels-catalogo-siac"
+note = "position de route ; Army Guide donne 10,66 m de long et 2,23 m de haut en mode autonome"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 529.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 794.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 529.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 794.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:sbt-155-l52"
+source = "ejercito-siac"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-sbt-155-52", "ejercito-siac"]
+updated = "2026-12-02"
+en = '''The SBT 155/52 is a towed 155 mm howitzer designed and built in Asturias by Santa Bárbara Sistemas, a General Dynamics company, with a barrel made by Rheinmetall. Production ran from 2002 to 2009 and totalled 111 guns. The Spanish Army version, the APU-SIAC, was ordered in 70 units, of which 66 were produced. A coastal version with software for engaging moving ships equips the 4th Coastal Artillery Regiment, and Colombia and El Salvador also use the gun.
+
+The rifled barrel is 8.12 m long (52 calibres), and the Army gives a mass of 12.9 tonnes. It quotes a range of 18 km with standard ammunition and up to 40 km with special ammunition, and a maximum rate of eight rounds per minute; a hydraulic loader works at any elevation. A 79 kW auxiliary power unit at the front of the carriage drives the laying system and lets the gun move short distances on its own at up to 18 km/h. The crew of eight travels in an IVECO-Pegaso 6x6 tractor, which also carries 16 complete rounds. The DINAPS fire-control system combines inertial navigation, GPS and a muzzle velocity radar and is linked to the Army's command and control network.
+
+In STORM the SBT 155/52 is the long-range towed howitzer of Spanish field artillery, and its main limitation is its slowness on the move: it depends on its tractor, its own power unit allows only short moves at 18 km/h, and its crew is unprotected.'''
+fr = '''Le SBT 155/52 est un obusier tracté de 155 mm conçu et construit dans les Asturies par Santa Bárbara Sistemas, filiale de General Dynamics, avec un tube fabriqué par Rheinmetall. La production s'est étendue de 2002 à 2009 et a totalisé 111 pièces. La version de l'Ejército de Tierra, l'APU-SIAC, a été commandée à 70 exemplaires, dont 66 ont été produits. Une version côtière, dotée d'un logiciel de tir contre des navires en mouvement, équipe le 4e régiment d'artillerie côtière, et la Colombie et le Salvador utilisent aussi cette pièce.
+
+Le tube rayé mesure 8,12 m (52 calibres), et l'armée indique une masse de 12,9 tonnes. Elle annonce une portée de 18 km avec les munitions ordinaires et jusqu'à 40 km avec des munitions spéciales, et une cadence maximale de huit coups par minute ; un chargeur hydraulique fonctionne à toutes les hausses. Un groupe auxiliaire de 79 kW, à l'avant de l'affût, entraîne le pointage et permet à la pièce de courts déplacements autonomes jusqu'à 18 km/h. Les huit servants voyagent dans un tracteur IVECO-Pegaso 6x6, qui emporte aussi 16 coups complets. La conduite de tir DINAPS associe navigation inertielle, GPS et radar de vitesse initiale et se raccorde au réseau de commandement de l'armée.
+
+Dans STORM, le SBT 155/52 est l'obusier tracté à longue portée de l'artillerie de campagne espagnole, et sa principale limite est sa lenteur en mouvement : il dépend de son tracteur, son groupe auxiliaire ne permet que de courts déplacements à 18 km/h, et ses servants ne sont pas protégés.'''
+
+[image]
+file = "images/ground/sbt-155-52.webp"
+title = "SBS 155-52 (3).JPG"
+author = "Outisnn"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:SBS_155-52_%283%29.JPG"

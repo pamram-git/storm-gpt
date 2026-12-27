@@ -1,0 +1,15 @@
+key = "de-frankenthal-group"
+name = "3. Minensuchgeschwader (Frankenthal)"
+nations = ["DE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:frankenthal-class"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "P"
+source = "wikipedia-en-einsatzflottille-1"
+note = "dix chasseurs de mines listés, dont deux navires de soutien plongeurs"

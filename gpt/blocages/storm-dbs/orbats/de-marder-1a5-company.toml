@@ -1,0 +1,16 @@
+key = "de-marder-1a5-company"
+name = "Panzergrenadierkompanie Marder 1A5"
+nations = ["DE"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:marder-1a5"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:de-puma-company"
+why = "Même doctrine panzergrenadier : la compagnie Marder a la même structure que la compagnie Puma qui la remplace."
+note = "par analogie avec la compagnie Puma de 14 véhicules"

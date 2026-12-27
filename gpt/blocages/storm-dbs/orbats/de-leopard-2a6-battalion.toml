@@ -1,0 +1,26 @@
+key = "de-leopard-2a6-battalion"
+name = "Panzerbataillon Leopard 2A6"
+nations = ["DE"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:de-leopard-2a6-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-de-panzerbataillon"
+note = "trois Panzerkompanien dans le bataillon de 44 Leopard 2"
+
+[[member]]
+key = "dbs:ground:leopard-2a6"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-de-panzerbataillon"
+note = "deux Leopard 2 dans la compagnie d'état-major et de soutien"

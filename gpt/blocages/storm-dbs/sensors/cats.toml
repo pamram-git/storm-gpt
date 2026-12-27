@@ -1,0 +1,11 @@
+key = "cats"
+name = "Aselsan CATS"
+kind = "electro-optical"
+manufacturer = "Aselsan"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-anka"
+ref = "Sensors"
+note = "caméra de jour couleur et tourelle thermique avec télémètre et désignateur laser (système électro-optique CATS de l Anka)"

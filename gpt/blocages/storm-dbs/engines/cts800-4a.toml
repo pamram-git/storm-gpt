@@ -1,0 +1,12 @@
+key = "cts800-4a"
+name = "LHTEC CTS800-4A"
+kind = "turboshaft"
+manufacturer = "LHTEC (Rolls-Royce et Honeywell), TEI sous licence"
+
+[power_max]
+value = 1024000.0
+unit = "W"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+note = "1 373 ch"

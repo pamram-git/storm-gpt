@@ -1,0 +1,62 @@
+key = "2a28"
+name = "2A28 Grom 73 mm"
+kind = "gun"
+manufacturer = "Tula"
+
+[caliber]
+value = 0.073
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "canon lisse"
+
+[range_max]
+value = 1300.0
+unit = "m"
+class = "P"
+source = "armyguide-2a28"
+note = "portée efficace maximale de l obus PG-15V ; 700 m selon Wikipedia (BMP-1)"
+
+[ready_rounds]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "40 coups"
+
+[rate_of_fire]
+value = 0.15
+unit = "Hz"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "8 à 10 coups par minute, 9"
+
+[muzzle_velocity]
+value = 400.0
+unit = "m/s"
+class = "P"
+source = "armyguide-2a28"
+note = "400 m/s à la bouche, porté à 665 m/s par le moteur-fusée de l obus"
+
+[penetration_shaped]
+value = 0.3
+unit = "m"
+class = "P"
+source = "vmz-pg-9v"
+note = "grenade PG-9, 300 mm"
+
+[shell_explosive_mass]
+value = 0.565
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

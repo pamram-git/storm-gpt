@@ -1,0 +1,26 @@
+key = "fi-nasams-fire-unit"
+name = "NASAMS-tulenjohtoyksikkö"
+nations = ["FI"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:nasams-launcher"
+role = "launcher"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-nasams-battery"
+note = "Une unité de tir NASAMS compte 3 lanceurs, 1 radar Sentinel et 1 centre de distribution de tir."
+
+[[member]]
+key = "dbs:ground:an-mpq-64f1"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-nasams-battery"
+note = "Un radar AN/MPQ-64F1 par unité de tir ; le centre de tir (FDC) n'est pas dans la base."

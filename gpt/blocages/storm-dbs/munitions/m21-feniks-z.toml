@@ -1,0 +1,67 @@
+key = "m21-feniks-z"
+name = "Roquette M-21 Feniks-Z 122 mm"
+kind = "artillery-rocket"
+nations = ["PL"]
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "armyrecognition-feniks-2025"
+note = "livraisons à l armée polonaise depuis 2019 ; tirée par le WR-40 Langusta, le BM-21 et le RM-70"
+
+[mass]
+value = 65.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-feniks-2025"
+
+[length]
+value = 2.797
+unit = "m"
+class = "P"
+source = "armyrecognition-feniks-2025"
+note = "fusée comprise"
+
+[diameter]
+value = 0.122
+unit = "m"
+class = "P"
+source = "armyrecognition-feniks-2025"
+
+[warhead_mass]
+value = 18.4
+unit = "kg"
+class = "P"
+source = "missilery-wr-40"
+note = "version à fragmentation M-21 FHE (environ 6 000 éclats)"
+
+[range_max]
+value = 42000.0
+unit = "m"
+class = "P"
+source = "missilery-wr-40"
+note = "42 km au moins (version à fragmentation) ; 41 km au moins et 42,5 km aux essais selon Army Recognition"
+
+[range_min]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-feniks-2025"
+note = "10 à 14 km selon les documents (10 km retenu)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 6.97
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

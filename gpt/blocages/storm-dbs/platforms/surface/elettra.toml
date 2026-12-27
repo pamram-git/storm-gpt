@@ -1,0 +1,213 @@
+key = "elettra"
+name = "Elettra (navire de recueil de renseignements)"
+official = "Nave Elettra (A 5340), Nave Polifunzionale di Supporto (NUPS)"
+category = "auxiliary"
+nations = ["IT"]
+manufacturer = "Fincantieri (Muggiano, La Spezia)"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-elettra"
+note = "livré le 2 avril 2003, pavillon de combat remis le 7 octobre 2005 à Gaète ; coque dérivée du navire de recherche Alliance de l'OTAN (A 5345 depuis 2016) ; navire polyvalent de soutien, décrit comme navire de renseignement électromagnétique : équipements de recueil non publiés et non modélisés"
+
+[length]
+value = 93.5
+unit = "m"
+class = "P"
+source = "wikipedia-elettra"
+
+[beam]
+value = 15.5
+unit = "m"
+class = "P"
+source = "wikipedia-elettra"
+
+[draught]
+value = 4.83
+unit = "m"
+class = "P"
+source = "wikipedia-elettra"
+
+[displacement_full]
+value = 3180000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-elettra"
+note = "3 180 t en charge, 2 466 t lège"
+
+[power]
+value = 3000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-elettra"
+note = "propulsion diesel-électrique : deux moteurs électriques ABB à aimants permanents de 1 500 kW, alimentés par deux diesels-alternateurs GMT-Wärtsilä CW 12V200 (2 200 kW chacun) ; deux hélices et un propulseur d'étrave"
+
+[speed_max]
+value = 8.49
+unit = "m/s"
+class = "P"
+source = "wikipedia-elettra"
+note = "16,5 nœuds"
+
+[range_cruise]
+value = 14816000.0
+unit = "m"
+class = "P"
+source = "wikipedia-elettra"
+note = "8 000 milles nautiques à 12 nœuds"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-elettra"
+note = "12 nœuds"
+
+[crew]
+value = 30
+unit = "persons"
+class = "P"
+source = "wikipedia-elettra"
+note = "équipage de conduite, plus jusqu'à 65 techniciens des systèmes de bord ; plage arrière pour drones aériens et sous-marin d'inspection jusqu'à 1 000 m (Wikipedia en italien)"
+
+[visual_range]
+value = 28500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 16200.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 8100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 32400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 9720.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 16200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 125.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 16.56
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-elettra"
+note = "deux affûts OTO Melara 25/80 à canon Oerlikon KBA de 25 mm, d'autodéfense"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-elettra"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-it-elettra"
+note = "deux mitrailleuses de 12,7 mm (Wikipedia en italien) ; deux radars de navigation Kelvin Hughes Nucleus 6000 en bande X non modélisés"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-it-elettra"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Elettra"
+pennant = "A5340"
+commissioned = 2003
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+
+[description]
+sources = ["wikipedia-elettra"]
+updated = "2026-12-02"
+en = '''Elettra (A 5340) is a single Italian Navy auxiliary, officially a multi-purpose support ship (NUPS), described as a signals-intelligence vessel and designed for research and surveillance work. Fincantieri built her at the Muggiano yard near La Spezia, on a platform developed from the NATO research vessel Alliance. She was launched on 24 July 2002, entered service on 2 April 2003 and is based at La Spezia.
+
+The ship is 93.5 m long and 15.5 m wide, with a draught of 4.83 m, and displaces 3 180 t at full load. Propulsion is diesel-electric: two GMT-Wärtsilä diesel generators of 2 200 kW feed two ABB permanent-magnet electric motors of 1 500 kW each, driving two propellers, with a bow thruster for manoeuvring. Top speed is 16.5 knots and range is 8 000 nautical miles at 12 knots. The ship's crew numbers 30. Self-defence rests on two 25 mm gun mounts.
+
+In STORM Elettra is a large, slow auxiliary that can loiter for long periods at sea, and its main limitation is that its collection equipment is not published and is not modelled, so it plays only the part of a lightly armed hull.'''
+fr = '''L'Elettra (A 5340) est un bâtiment auxiliaire unique de la marine italienne, officiellement navire polyvalent de soutien (NUPS), décrit comme navire de renseignement électromagnétique et conçu pour des activités de recherche et de surveillance. Fincantieri l'a construit au chantier du Muggiano, près de La Spezia, sur une plateforme dérivée du navire de recherche Alliance de l'OTAN. Lancé le 24 juillet 2002, il est entré en service le 2 avril 2003 et a pour port base La Spezia.
+
+Le navire mesure 93,5 m de long et 15,5 m de large, pour un tirant d'eau de 4,83 m, et déplace 3 180 t en charge. La propulsion est diesel-électrique : deux diesels-alternateurs GMT-Wärtsilä de 2 200 kW alimentent deux moteurs électriques ABB à aimants permanents de 1 500 kW chacun, qui entraînent deux hélices ; un propulseur d'étrave facilite les manœuvres. La vitesse maximale est de 16,5 nœuds et l'autonomie de 8 000 milles nautiques à 12 nœuds. L'équipage de conduite compte 30 personnes. L'autodéfense repose sur deux affûts de 25 mm.
+
+Dans STORM, l'Elettra est un grand bâtiment auxiliaire lent, capable de rester longtemps en mer, et sa principale limite est que ses équipements de recueil, non publiés, ne sont pas modélisés : il n'y joue que le rôle d'une coque faiblement armée.'''
+
+[image]
+file = "images/surface/elettra.webp"
+title = "Elettra A5340.jpg"
+author = "Jorge Guerra Moreno"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Elettra_A5340.jpg"
+illustration = true
+note = "Elettra (A5340) à quai à La Spezia, trois quarts avant ; une autre unité à droite du cadre"

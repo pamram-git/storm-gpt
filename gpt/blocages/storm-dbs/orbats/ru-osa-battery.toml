@@ -1,0 +1,15 @@
+key = "ru-osa-battery"
+name = "Батарея ЗРК «Оса-АКМ»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:osa-akm"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-9k33-osa"
+note = "une batterie 9K33 compte quatre véhicules 9A33B (TELAR) ; véhicules de rechargement 9T217 non listés"

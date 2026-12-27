@@ -1,0 +1,292 @@
+key = "gepard"
+name = "Gepard class (Project 11661K)"
+category = "frigate"
+nations = ["RU"]
+manufacturer = "Zelenodolsk Shipyard"
+official = "Проект 11661К «Гепард»"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-gepard-class"
+ref = "Ships"
+note = "Dagestan admis au service le 28 novembre 2012 (flottille de la Caspienne)"
+
+[length]
+value = 102.1
+unit = "m"
+class = "P"
+source = "russianships-11661"
+ref = "Dagestan"
+
+[beam]
+value = 13.2
+unit = "m"
+class = "P"
+source = "russianships-11661"
+ref = "Dagestan"
+
+[draught]
+value = 3.5
+unit = "m"
+class = "P"
+source = "russianships-11661"
+ref = "Dagestan"
+
+[displacement_full]
+value = 1805000.0
+unit = "kg"
+class = "P"
+source = "russianships-11661"
+ref = "Dagestan"
+note = "1 805 t à pleine charge (1 500 t standard, valeur de la classe)"
+
+[power]
+value = 28600000.0
+unit = "W"
+class = "P"
+source = "wikipedia-gepard-class"
+ref = "Infobox"
+note = "CODOG : deux turbines à gaz de 14 300 kW (puissance à la vitesse maximale) ; diesel de croisière de 6 000 kW non compté"
+
+[speed_max]
+value = 14.4
+unit = "m/s"
+class = "P"
+source = "russianships-11661"
+ref = "Class"
+note = "28 nœuds, valeur de la classe ; 29 nœuds selon wikipedia-gepard-class"
+
+[range_cruise]
+value = 9260000.0
+unit = "m"
+class = "P"
+source = "russianships-11661"
+ref = "Class"
+note = "5 000 milles à 10 nœuds, valeur de la classe ; 4 000 milles selon wikipedia-gepard-class"
+
+[range_cruise_speed]
+value = 5.14
+unit = "m/s"
+class = "P"
+source = "russianships-11661"
+ref = "Class"
+note = "10 nœuds"
+
+[endurance]
+value = 1296000
+unit = "s"
+class = "P"
+source = "russianships-11661"
+ref = "Class"
+note = "15 jours, valeur de la classe ; 60 jours selon wikipedia-gepard-class (Gepard 3.9)"
+
+[crew]
+value = 121
+unit = "persons"
+class = "P"
+source = "russianships-11661"
+ref = "Class"
+note = "121 dont 15 officiers, valeur de la classe ; 94 selon wikipedia-gepard-class ; pas d'hélicoptère publié ; le Tatarstan (projet 11661, armé de Uran et d'Osa-MA2) est une version différente"
+
+[visual_range]
+value = 31100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 6910.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 3460.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 13800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 4150.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 6910.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 123.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 18.08
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store_group]]
+key = "uksk"
+name = "8 cellules de lancement vertical 3S14 (UKSK)"
+members = ["dbs:munition:3m-54", "dbs:munition:3m-14"]
+default = "dbs:munition:3m-14"
+
+[store_group.capacity]
+value = 8
+unit = "1"
+class = "P"
+source = "russianships-11661"
+ref = "Dagestan"
+note = "Kalibr-NK (3M14T) publié ; répartition entre versions non publiée, donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:3m-54"
+source = "russianships-11661"
+ref = "Dagestan"
+group = "uksk"
+
+[[store]]
+key = "dbs:munition:3m-14"
+source = "russianships-11661"
+ref = "Dagestan"
+group = "uksk"
+
+[[weapon]]
+key = "dbs:weapon:ak-176ma"
+source = "russianships-11661"
+ref = "Dagestan"
+note = "un canon AK-176 de 76 mm, 314 coups publiés, conduite de tir MR-123"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM)"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "russianships-11661"
+ref = "Dagestan"
+note = "un module Palash (deux canons rotatifs de 30 mm, même canon que l'AK-630M) ; wikipedia-gepard-class indique une version Palash/Palma avec huit missiles Sosna-R, non modélisée"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "russianships-11661"
+ref = "Dagestan"
+note = "un module de deux canons"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "russianships-11661"
+ref = "Dagestan"
+note = "deux affûts MTPU Zhalo de 14,5 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "russianships-11661"
+ref = "Dagestan"
+
+[[sensor]]
+key = "dbs:sensor:mineral-me"
+source = "russianships-11661"
+ref = "Dagestan"
+note = "complexe radar Mineral-M"
+
+[[sensor]]
+key = "dbs:sensor:pozitiv-me12"
+source = "russianships-11661"
+ref = "Dagestan"
+note = "radar air/surface Pozitiv-M1, rattaché à la fiche Pozitiv-ME1.2 de la même famille (wikipedia-gepard-class cite Pozitiv-ME1/ME1.2)"
+
+[[sensor]]
+key = "dbs:sensor:mr-123-vympel"
+source = "russianships-11661"
+ref = "Dagestan"
+note = "conduite de tir MR-123 du canon de 76 mm"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Dagestan"
+pennant = "693"
+commissioned = 2012
+status = "active"
+source = "wikipedia-gepard-class"
+note = "flottille de la Caspienne"
+
+[image]
+file = "images/surface/gepard.webp"
+title = "Caspian Frigate Dagestan.jpg"
+author = "Vissarion"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Caspian_Frigate_Dagestan.jpg"
+illustration = true
+note = "Frégate Dagestan (projet 11661K), flottille de la Caspienne"
+
+[description]
+sources = ["wikipedia-gepard-class", "russianships-11661"]
+updated = "2026-12-03"
+en = '''The Gepard class (Project 11661K) is a Russian light frigate built by Zelenodolsk Shipyard. The Dagestan entered service on 28 November 2012 in the Caspian Flotilla, where it serves. The Tatarstan of the original Project 11661 is a different version, armed differently.
+
+Values for the class differ between sources. The ship is 102.1 m long, 13.2 m in beam and 3.5 m in draught, displacing 1 500 tonnes standard and 1 805 tonnes full load. Top speed is 28 knots in one source and 29 in another. Range is 5 000 nautical miles at 10 knots in one source, against 4 000 in another, and the crew is 121 in one source and 94 in another. No helicopter is published. Eight 3S14 vertical cells (UKSK) hold Kalibr cruise missiles in the land-attack and anti-ship versions. The gun armament is one 76 mm AK-176MA with 314 rounds, a Palash module with two 30 mm rotary guns and two 14.5 mm mounts. Sensors are the Mineral-M radar complex, the Pozitiv air and surface radar and the MR-123 fire control system. A variant with Sosna-R missiles is not modelled.
+
+In STORM the Gepard is a small ship that carries Kalibr missiles into an enclosed sea, and its main limit is its light armament against air and submarine threats.'''
+fr = '''La classe Gepard (projet 11661K) est une frégate légère russe construite par le chantier de Zelenodolsk. Le Dagestan a été admis au service le 28 novembre 2012 dans la flottille de la Caspienne, où il sert. Le Tatarstan du projet 11661 d'origine est une version différente, armée autrement.
+
+Les valeurs de la classe diffèrent selon les sources. Le navire mesure 102,1 m de long, 13,2 m de large et 3,5 m de tirant d'eau, pour 1 500 tonnes standard et 1 805 tonnes à pleine charge. La vitesse maximale est de 28 nœuds selon une source et de 29 selon une autre. L'autonomie est de 5 000 milles à 10 nœuds selon une source, contre 4 000 selon une autre, et l'équipage de 121 personnes selon l'une et de 94 selon l'autre. Aucun hélicoptère n'est publié. Huit cellules verticales 3S14 (UKSK) reçoivent des missiles de croisière Kalibr, dans les versions contre objectifs terrestres et antinavires. L'artillerie comprend un canon AK-176MA de 76 mm (314 coups), un module Palash à deux canons rotatifs de 30 mm et deux affûts de 14,5 mm. Les capteurs sont le complexe radar Mineral-M, le radar air et surface Pozitiv et la conduite de tir MR-123. Une variante à missiles Sosna-R n'est pas modélisée.
+
+Dans STORM, le Gepard est un petit navire qui porte des missiles Kalibr dans une mer fermée, et sa principale limite est son armement léger face aux menaces aériennes et sous-marines.'''

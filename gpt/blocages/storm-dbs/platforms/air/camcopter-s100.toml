@@ -1,0 +1,195 @@
+key = "camcopter-s100"
+name = "Camcopter S-100"
+category = "tactical-drone"
+nations = ["IT", "FR", "GR", "GB"]
+manufacturer = "Schiebel Aircraft GmbH"
+official = "CAMCOPTER S-100"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-camcopter-s100"
+note = "développé de 2003 à 2005 et introduit en 2005 ; les dates d'adoption varient selon les clients"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "drone sans pilote"
+
+[length]
+value = 3.11
+unit = "m"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "largeur 1,24 m ; diamètre du rotor principal 3,4 m"
+
+[height]
+value = 1.12
+unit = "m"
+class = "P"
+source = "schiebel-s100-brochure"
+
+[rotor_diameter]
+value = 3.4
+unit = "m"
+class = "P"
+source = "schiebel-s100-brochure"
+
+[mass_empty]
+value = 114.0
+unit = "kg"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "masse à vide typique"
+
+[mass_max]
+value = 200.0
+unit = "kg"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "masse maximale au décollage"
+
+[payload_max]
+value = 50.0
+unit = "kg"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "charge utile typique"
+
+[speed_max]
+value = 51.44
+unit = "m/s"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "vitesse de pointe de 100 nœuds, soit 185 km/h"
+
+[speed_cruise]
+value = 28.29
+unit = "m/s"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "vitesse de croisière de 55 nœuds, soit 102 km/h"
+
+[endurance]
+value = 21600
+unit = "s"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "plus de 6 h ; plus de 10 h avec un réservoir externe en option"
+
+[range_combat]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "options de liaison de données de 50, 111 et 200 km selon la configuration ; 200 km retenus"
+
+[ceiling]
+value = 5486.0
+unit = "m"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "conçu pour opérer jusqu à 18 000 pieds en atmosphère standard"
+
+[rcs_front]
+value = 0.14
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 0.562
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.211
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 0.702
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000141
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 1900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 86.0
+unit = "kg"
+class = "C"
+model = "fuel-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "charge utile entière, configuration de convoyage sans charge"
+
+[range_ferry]
+value = 611000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[[engine]]
+key = "dbs:engine:camcopter-s100-engine"
+count = 1
+source = "schiebel-s100-brochure"
+
+[[sensor]]
+key = "dbs:sensor:camcopter-s100-eo"
+source = "schiebel-s100-brochure"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/camcopter-s100.webp"
+title = "Schiebel CAMCOPTER S-100.jpg"
+author = "User:Stahlkocher"
+license = "CC BY-SA 3.0"
+license_url = "http://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:Schiebel_CAMCOPTER_S-100.jpg"
+
+[description]
+sources = ["schiebel-s100-brochure", "wikipedia-camcopter-s100"]
+updated = "2026-12-04"
+en = '''The Camcopter S-100 is an unmanned helicopter made by the Austrian company Schiebel. Developed from 2003 to 2005, it has a 3.4-metre main rotor, an empty mass of about 114 kg and a maximum take-off mass of 200 kg, with a payload of about 50 kg and a rotary engine.
+
+Its brochure gives a top speed of 100 knots, a cruise speed of 55 knots, more than six hours of flight (more than ten with an external tank) and data link options of 50 to 200 km. It takes off and lands vertically, including from a ship, and carries electro-optical, radar and other payloads according to the customer.
+
+It has been sold to many countries; among its operators are Italy, France, Greece and the United Kingdom according to public sources. In STORM it gives a navy or army a shipborne or field reconnaissance helicopter drone.'''
+fr = '''Le Camcopter S-100 est un hélicoptère sans pilote fabriqué par la société autrichienne Schiebel. Mis au point de 2003 à 2005, il a un rotor principal de 3,4 mètres, une masse à vide d'environ 114 kg et une masse maximale au décollage de 200 kg, avec une charge utile d'environ 50 kg et un moteur rotatif.
+
+Sa brochure indique une vitesse maximale de 100 nœuds, une vitesse de croisière de 55 nœuds, plus de six heures de vol (plus de dix avec un réservoir externe) et des options de liaison de données de 50 à 200 km. Il décolle et atterrit à la verticale, y compris depuis un navire, et emporte des charges optroniques, radar et autres selon le client.
+
+Il a été vendu à de nombreux pays ; ses utilisateurs comprennent l'Italie, la France, la Grèce et le Royaume-Uni selon des sources publiques. Dans STORM, il donne à une marine ou à une armée un drone hélicoptère de reconnaissance embarqué ou de campagne.'''

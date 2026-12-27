@@ -1,0 +1,67 @@
+key = "76n6"
+name = "76N6 Clam Shell (radar basse altitude du S-300PS)"
+category = "ground-radar"
+nations = ["UA", "RU"]
+manufacturer = "LEMZ"
+official = "76Н6"
+nato = "Clam Shell"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-s-300"
+note = "radars d acquisition de la batterie S-300PS (1985)"
+
+[chassis]
+value = "mât 40V6M tracté"
+class = "P"
+source = "missilery-s-300ps"
+note = "antenne sur mât 40V6M d environ 25 m, tracté par un MAZ-537"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "E"
+like = "dbs:ground:5n63s"
+why = "vitesse du tracteur non publiée ; prise égale à celle des véhicules MAZ-543 de la même batterie (60 km/h sur route)"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:76n6"
+source = "missilery-s-300ps"
+note = "moyen autonome de détection et de désignation de la batterie S-300PS"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/76n6.webp"
+title = "76N6 Clam Shell FMCW acquisition radar-2.JPG"
+author = "ShinePhantom"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:76N6_Clam_Shell_FMCW_acquisition_radar-2.JPG"
+
+[description]
+sources = ["wikipedia-s-300", "missilery-s-300ps"]
+updated = "2026-11-30"
+en = '''The 76N6, known to NATO as Clam Shell, is a Soviet low-altitude detection radar used with the S-300PS surface-to-air missile system, built by LEMZ. Its antenna is raised on a tall mobile mast, up to about 25 to 40 metres, to look beyond the horizon limit that hides low-flying aircraft and cruise missiles from ground radars.
+
+Operating in continuous wave in the X band, the 76N6 is optimised to detect small targets flying close to the ground in clutter, at ranges of the order of 90 kilometres. It completes the 36D6 surveillance radar, which covers higher altitudes, and passes its detections to the 5N63S fire-control radar. Its tall mast makes it visible but considerably extends the battery's coverage against terrain-hugging threats.
+
+In STORM the 76N6 is the low-altitude radar of the S-300PS battery, which detects cruise missiles and aircraft flying close to the ground.'''
+fr = '''Le 76N6, connu à l'OTAN sous le nom de Clam Shell, est un radar soviétique de détection à basse altitude employé avec le système de missiles sol-air S-300PS, construit par LEMZ. Son antenne est élevée sur un grand mât mobile, jusqu'à environ 25 à 40 mètres, pour voir au-delà de l'horizon qui cache aux radars au sol les avions et les missiles de croisière volant bas.
+
+Fonctionnant en onde continue en bande X, le 76N6 est optimisé pour détecter de petites cibles volant près du sol dans le fouillis, à des distances de l'ordre de 90 kilomètres. Il complète le radar de veille 36D6, qui couvre les altitudes plus élevées, et transmet ses détections au radar de conduite de tir 5N63S. Son grand mât le rend visible, mais étend beaucoup la couverture de la batterie contre les menaces qui suivent le relief.
+
+Dans STORM, le 76N6 est le radar basse altitude de la batterie de S-300PS, qui détecte missiles de croisière et avions volant près du sol.'''

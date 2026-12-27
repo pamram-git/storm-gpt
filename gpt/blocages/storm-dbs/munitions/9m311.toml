@@ -1,0 +1,78 @@
+key = "9m311"
+name = "9M311 (Tunguska, Kashtan)"
+official = "9М311"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "KBP"
+nato = "SA-19 Grison"
+
+[mass]
+value = 57.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tunguska"
+
+[length]
+value = 2.56
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[warhead_mass]
+value = 9.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tunguska"
+
+[guidance]
+value = "radio command"
+class = "P"
+source = "wikipedia-tunguska"
+note = "commande radio, cible suivie par le radar de poursuite"
+
+[range_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[range_min]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[altitude_max]
+value = 3500.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[altitude_min]
+value = 5.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[speed_max]
+value = 900.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-tunguska"
+note = "910 m/s selon wikipedia-kashtan"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 3.16
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

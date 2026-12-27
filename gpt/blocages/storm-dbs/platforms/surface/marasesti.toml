@@ -1,0 +1,306 @@
+key = "marasesti"
+name = "Frégate Mărășești (F111)"
+category = "frigate"
+nations = ["RO"]
+manufacturer = "Șantierul Naval 2 Mai (Mangalia)"
+official = "Fregata Mărășești (F111)"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "navypedia-muntenia"
+note = "achevée le 5 août 1985 sous le nom de Muntenia (croiseur porte-hélicoptères léger), cérémonie le 2 août 1986 ; reconstruction de 1988 à 1992 (la liste des navires actifs donne 1992) ; débaptisée Timișoara puis Mărășești en 1990 ; classée frégate le 1er avril 2001"
+
+[length]
+value = 144.6
+unit = "m"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Specifications"
+note = "hors tout ; 136,0 m entre perpendiculaires"
+
+[beam]
+value = 14.8
+unit = "m"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Specifications"
+
+[draught]
+value = 4.9
+unit = "m"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Specifications"
+note = "5,0 m pour la coque et 7,0 m avec le sonar selon Navypedia"
+
+[displacement_full]
+value = 5790000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Specifications"
+note = "5 790 t (5 795 t chez Navypedia) ; 4 754 t standard"
+
+[power]
+value = 23862400.0
+unit = "W"
+class = "P"
+source = "navypedia-muntenia"
+note = "quatre diesels 61D, 32 000 ch (même valeur chez Seaforces) ; la page Wikipedia donne 6 290 kW dans l'encadré et 8 000 ch par moteur dans le texte"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Specifications"
+note = "27 nœuds"
+
+[range_cruise]
+value = 5185600.0
+unit = "m"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Specifications"
+note = "2 800 milles marins à 12 nœuds ; Navypedia donne 2 800 milles à 14 nœuds, Seaforces 1 500 milles"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Specifications"
+note = "12 nœuds"
+
+[crew]
+value = 233
+unit = "persons"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Specifications"
+note = "233 ; 223 selon Navypedia, 270 selon Seaforces"
+
+[helicopters]
+value = "1 IAR 330 Puma Naval"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Specifications"
+note = "pont d'envol arrière et hangar ; deux IAR 316 Alouette III à l'origine selon Navypedia"
+
+[visual_range]
+value = 44000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 39700.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 19900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 79400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 23800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 39700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 127.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 25.6
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:p-15-termit"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Armament"
+note = "quatre lanceurs doubles de missiles antinavires de la famille P-15 (P-21 et P-22 selon la page, P-15U selon Navypedia)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "8 missiles (4 × 2)"
+
+[[store]]
+key = "dbs:munition:53-65k"
+source = "wikipedia-tetal-i"
+note = "deux tubes triples de 533 mm ; type de torpille non précisé pour ce navire : torpille lourde 53-65K retenue comme pour la classe Tetal I (Wikipedia)"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "2 × 3 tubes de 533 mm chargés, sans rechargement saisi"
+
+[[store]]
+key = "dbs:munition:rgb-60"
+source = "wikipedia-romanian-frigate-marasesti"
+ref = "Armament"
+note = "deux lanceurs RBU-6000 de 12 tubes"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "2 × 12 tubes chargés, rechargements non publiés"
+
+[[store]]
+key = "dbs:munition:9m32m-strela-2m"
+source = "navypedia-muntenia"
+note = "deux lanceurs quadruples SA-N-5 ajoutés lors de la reconstruction de 1992 (Navypedia, état 2019)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "navypedia-muntenia"
+note = "2 × 4 lanceurs, 8 missiles 9K32M"
+
+[[weapon]]
+key = "dbs:weapon:ak-726"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "deux affûts doubles de 76 mm AK-726 ; place sur la coque non publiée"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "quatre canons de 30 mm AK-630M (4 × 2 AK-230 selon Navypedia, non retenu)"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-frigate-marasesti"
+
+[[sensor]]
+key = "dbs:sensor:mr-302-rubka"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "radar de veille et de détection d'objectifs MR-302 Rubka"
+
+[[sensor]]
+key = "dbs:sensor:garpun-bal"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "Garpun-E (désignation OTAN Plank Shave) assimilé au Garpun-Bal de la base ; ajouté dans les années 1990"
+
+[[sensor]]
+key = "dbs:sensor:mr-105-turel"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "conduite de tir MR-105 Turel (deux MR-104 Rys selon Navypedia, non retenus)"
+
+[[sensor]]
+key = "dbs:sensor:mr-123-vympel"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "conduite de tir MR-123 Vympel"
+
+[[sensor]]
+key = "dbs:sensor:mg-322-argun"
+source = "wikipedia-romanian-frigate-marasesti"
+note = "sonar de coque MG-322 Argun"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Mărășești"
+pennant = "F111"
+commissioned = 1985
+status = "active"
+source = "wikipedia-active-romanian-navy-ships"
+note = "admise en 1992 selon la liste des navires actifs (après reconstruction) ; 1985 selon Navypedia ; modernisation avec missiles NSM annoncée, non livrée"
+
+[description]
+sources = ["wikipedia-romanian-frigate-marasesti", "navypedia-muntenia", "wikipedia-active-romanian-navy-ships", "wikipedia-tetal-i"]
+updated = "2026-12-02"
+en = '''The Marasesti (F111) is a Romanian frigate built by the 2 Mai shipyard in Mangalia. She was completed on 5 August 1985 as Muntenia, a light helicopter-carrying cruiser, then rebuilt from 1988 to 1992. She was renamed Timisoara and then Marasesti in 1990 and was reclassified as a frigate on 1 April 2001. A modernisation with NSM missiles has been announced but not delivered.
+
+The ship is 144.6 m long overall, 14.8 m wide and displaces 5 790 tonnes full load. Four diesels give a top speed of 27 knots, and the range is 2 800 nautical miles at 12 knots. The crew is 233. A flight deck and hangar take one IAR 330 Puma Naval helicopter. Armament is eight P-15 family anti-ship missiles in four twin launchers, two twin 76 mm AK-726 mounts, four 30 mm AK-630M, two RBU-6000 launchers, six 533 mm torpedo tubes and eight SA-N-5 missiles added in the 1992 rebuild. Sensors include the MR-302 Rubka radar and the MG-322 Argun hull sonar.
+
+In STORM the Marasesti is Romania's largest warship and a Black Sea surface-action and escort ship. Its main limit is its age: Soviet-pattern weapons and sensors with only short-range air defence.'''
+fr = '''La Marasesti (F111) est une frégate roumaine construite par le chantier 2 Mai de Mangalia. Elle a été achevée le 5 août 1985 sous le nom de Muntenia, croiseur léger porte-hélicoptères, puis reconstruite de 1988 à 1992. Rebaptisée Timisoara puis Marasesti en 1990, elle a été classée frégate le 1er avril 2001. Une modernisation avec des missiles NSM est annoncée mais non livrée.
+
+Le navire mesure 144,6 m hors tout, 14,8 m de large et déplace 5 790 tonnes en charge. Quatre diesels lui donnent 27 nœuds au maximum, et le rayon d'action est de 2 800 milles marins à 12 nœuds. L'équipage est de 233 personnes. Un pont d'envol et un hangar reçoivent un hélicoptère IAR 330 Puma Naval. L'armement comprend huit missiles antinavires de la famille P-15 en quatre lanceurs doubles, deux affûts doubles de 76 mm AK-726, quatre canons de 30 mm AK-630M, deux lanceurs RBU-6000, six tubes lance-torpilles de 533 mm et huit missiles SA-N-5 ajoutés lors de la reconstruction de 1992. Les capteurs comprennent le radar MR-302 Rubka et le sonar de coque MG-322 Argun.
+
+Dans STORM, la Marasesti est le plus grand navire de guerre roumain, bâtiment d'action de surface et d'escorte en mer Noire. Sa principale limite est son âge : armes et capteurs de conception soviétique avec seulement une défense antiaérienne à courte portée.'''
+
+[image]
+file = "images/surface/marasesti.webp"
+title = "Marasesti-frigate.jpg"
+author = "Jorge Guerra Moreno (Los Barcos de Eugenio)"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:Marasesti-frigate.jpg"
+illustration = true
+note = "Frégate Mărășești"

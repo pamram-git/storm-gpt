@@ -1,0 +1,255 @@
+key = "mi-26t"
+name = "Mil Mi-26T"
+category = "utility-helicopter"
+nations = ["RU"]
+manufacturer = "Mil (Rostvertol)"
+official = "Ми-26Т"
+nato = "Halo"
+rotor_layout = "single"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Infobox"
+note = "mise au point achevée en 1983, en service militaire et civil en 1985 ; version de transport Mi-26T en production depuis 1985 ; contrat de 2010 pour 22 Mi-26T neufs de l'armée de l'air russe et remise à niveau de la flotte"
+
+[length]
+value = 40.025
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "longueur hors tout, rotors tournants ; longueur du fuselage seul non publiée dans la page lue"
+
+[height]
+value = 8.145
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 32.0
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "32,4 m selon armyrecognition-mi-26"
+
+[mass_empty]
+value = 28200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+
+[mass_normal]
+value = 49600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "masse brute"
+
+[mass_max]
+value = 56000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+
+[payload_max]
+value = 20000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "20 t de fret ; jusqu'à 90 soldats ou 60 civières"
+
+[fuel_volume]
+value = 12.0
+unit = "m3"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "12 000 L de carburant interne"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "carburant des turbomoteurs D-136 ; type non écrit dans la page, kérosène retenu pour un turbomoteur"
+
+[speed_max]
+value = 81.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "295 km/h"
+
+[speed_cruise]
+value = 70.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "255 km/h"
+
+[range_max_payload]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "500 km avec 7 700 kg de fret"
+
+[range_ferry]
+value = 1920000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "avec réservoirs auxiliaires"
+
+[ceiling]
+value = 4600.0
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "plafond opérationnel ; stationnaire hors effet de sol 1 524 m à la masse maximale"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "deux pilotes, un navigateur, un mécanicien navigant et un technicien de bord ; la modernisation Mi-26T2V réduit l'équipage à deux (flightglobal-mi-26t-upgrade-2011)"
+
+[troops]
+value = 90
+unit = "persons"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "jusqu à 90 soldats ou 60 civières"
+
+[transport_mass]
+value = 20000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+note = "20 t de fret, identique à payload_max"
+
+[rcs_front]
+value = 53.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 108.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 64.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 161.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.005
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 14000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 9600.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:d-136"
+count = 2
+source = "wikipedia-mil-mi-26"
+ref = "Specifications"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mil-mi-26", "armyrecognition-mi-26", "flightglobal-mi-26t-upgrade-2011"]
+updated = "2026-12-03"
+en = '''The Mi-26T (NATO name Halo) is the transport version of the Mil Mi-26, built by Rostvertol and used by Russia for heavy lift. Development was completed in 1983 and military and civil service began in 1985, with the Mi-26T in production from 1985. A 2010 contract covered 22 new Mi-26T for the Russian air force and an upgrade of the existing fleet.
+
+The helicopter has a rotor of 32 m diameter, in one source 32.4 m. Overall length with rotors turning is 40.025 m and height 8.145 m. Empty mass is 28 200 kg, gross mass 49 600 kg and maximum 56 000 kg. It carries up to 20 tonnes of cargo, or up to 90 soldiers or 60 stretchers, and holds 12 000 litres of internal fuel. Two D-136 turboshaft engines give a top speed of 295 km/h and a cruise speed of 255 km/h. Range is 500 km with 7 700 kg of cargo, and 1 920 km with auxiliary tanks. The operational ceiling is 4 600 m. The crew is five: two pilots, a navigator, a flight engineer and a flight technician. The Mi-26T2V upgrade reduces it to two.
+
+In STORM the Mi-26T is the heavy lifter for vehicles, supplies and troops, and its main limit is that it is unarmed and large, so it needs secure landing zones.'''
+fr = '''Le Mi-26T (désignation OTAN Halo) est la version de transport du Mil Mi-26, construit par Rostvertol et employé par la Russie pour le transport lourd. La mise au point s'est achevée en 1983 et le service militaire et civil a commencé en 1985, le Mi-26T étant produit depuis 1985. Un contrat de 2010 portait sur 22 Mi-26T neufs pour l'armée de l'air russe et sur une remise à niveau de la flotte existante.
+
+L'hélicoptère a un rotor de 32 m de diamètre, 32,4 m selon une source. La longueur hors tout rotors tournants est de 40,025 m et la hauteur de 8,145 m. La masse à vide est de 28 200 kg, la masse brute de 49 600 kg et la masse maximale de 56 000 kg. Il emporte jusqu'à 20 tonnes de fret, ou jusqu'à 90 soldats ou 60 civières, et contient 12 000 litres de carburant interne. Deux turbomoteurs D-136 lui donnent 295 km/h en vitesse maximale et 255 km/h en croisière. La portée est de 500 km avec 7 700 kg de fret et de 1 920 km avec réservoirs auxiliaires. Le plafond opérationnel est de 4 600 m. L'équipage est de cinq personnes : deux pilotes, un navigateur, un mécanicien navigant et un technicien de bord. La modernisation Mi-26T2V le réduit à deux.
+
+Dans STORM, le Mi-26T est le lourd transporteur de véhicules, de ravitaillement et de troupes, et sa principale limite est d'être désarmé et volumineux, ce qui exige des zones de poser sûres.'''
+
+[image]
+file = "images/air/mi-26t.webp"
+title = "Russian Air Force Mi-26 Beltyukov.jpg"
+author = "Alex Beltyukov"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File%3ARussian_Air_Force_Mi-26_Beltyukov.jpg"
+illustration = true
+note = "Mi-26 des forces aériennes russes (2013) ; version T non vérifiable sur la photo"

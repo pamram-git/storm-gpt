@@ -1,0 +1,62 @@
+key = "77n6"
+name = "77N6-N (S-500)"
+official = "77Н6-Н"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "Fakel (Almaz-Antey)"
+
+[range_max]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-s-500"
+note = "600 km contre missiles balistiques, 400 km contre cibles aériennes ; interception hors atmosphère au-dessus de 185 km"
+
+[altitude_max]
+value = 185000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-s-500"
+note = "les intercepteurs opèrent au-dessus de 185 km ; 180 à 200 km selon wikipedia-s-500"
+
+[speed_max]
+value = 6000.0
+unit = "m/s"
+class = "P"
+source = "armyrecognition-s-500"
+note = "5 à 7 km/s publiés, milieu de la fourchette"
+
+[target_speed_max]
+value = 7000.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-500"
+note = "cibles balistiques hypersoniques jusqu à 7 km/s"
+
+[mass]
+value = 3300.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:48n6dm"
+why = "intercepteur exo-atmosphérique plus lourd que la 48N6DM (1 835 kg) ; masse du 77N6-N non publiée, estimation grossière"
+
+[warhead_mass]
+value = 0.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-s-500"
+note = "ogive inerte : destruction par impact cinétique"
+
+[guidance]
+value = "hit-to-kill"
+class = "P"
+source = "armyrecognition-s-500"
+note = "ogive inerte, destruction par impact cinétique"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

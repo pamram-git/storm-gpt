@@ -1,0 +1,234 @@
+key = "t-80bvm"
+name = "T-80BVM"
+category = "main-battle-tank"
+nations = ["RU"]
+manufacturer = "Omsktransmash"
+official = "Т-80БВМ"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Variants"
+note = "modernisation de T-80BV sortis de réserve"
+
+[length]
+value = 9.53
+unit = "m"
+class = "P"
+source = "www1-t-80bvm-2024"
+note = "canon compris"
+
+[width]
+value = 3.46
+unit = "m"
+class = "P"
+source = "www1-t-80bvm-2024"
+
+[height]
+value = 2.202
+unit = "m"
+class = "P"
+source = "www1-t-80bvm-2024"
+
+[mass_combat]
+value = 46000.0
+unit = "kg"
+class = "P"
+source = "www1-t-80bvm-2025"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-t-80"
+
+[power]
+value = 919000.0
+unit = "W"
+class = "P"
+source = "bigenc-t-80bvm"
+note = "turbine GTD-1250, 1 250 ch (919 kW selon Wikipedia T-80)"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "www1-t-80bvm-2025"
+note = "70 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "bigenc-t-80bvm"
+
+[armour_turret_front_ke]
+value = 0.55
+unit = "m"
+class = "P"
+source = "cyclowiki-t-80"
+ref = "Лоб башни"
+note = "550 mm contre les flèches (famille T-80) ; blindage réactif Relikt en plus"
+
+[armour_turret_front_ce]
+value = 0.675
+unit = "m"
+class = "P"
+source = "cyclowiki-t-80"
+ref = "Лоб башни"
+note = "650 à 700 mm contre les charges creuses, milieu retenu"
+
+[armour_hull_front_ke]
+value = 0.445
+unit = "m"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Protection"
+note = "caisse du T-80B : 440 à 450 mm contre les flèches"
+
+[era]
+value = "relikt"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Variants"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-sosna-u"
+note = "viseur Sosna-U (Wikipedia T-80 : comme sur le T-90A)"
+
+[thermal_generation]
+value = 2
+unit = "1"
+class = "P"
+source = "army-technology-t-72b3m"
+note = "caméra thermique de deuxième génération du Sosna-U"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Variants"
+note = "stabilisateur 2E42-4 ou 2E58 du 2A46M-4, deux plans"
+
+[smoke_salvos]
+value = 4
+unit = "1"
+class = "P"
+source = "globalsecurity-t-80bvm"
+note = "quatre salves de deux grenades"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 448.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 672.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 448.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 672.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a46m-4"
+source = "wikipedia-t-80"
+ref = "Variants"
+
+[weapon.count]
+value = 45
+unit = "1"
+class = "P"
+source = "bigenc-t-80bvm"
+note = "dotation portée à 45 coups"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-80"
+note = "PKT coaxiale (« 7.62 mm PKT coax MG »)"
+
+[weapon.count]
+value = 1250
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-t-80"
+note = "NSVT antiaérienne (« 12.7 mm NSVT or DShK or PKT antiaircraft MG »)"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[comm]]
+key = "dbs:comm:r-168-25u-2"
+source = "mirea-svyaz-tactical-2-3"
+note = "radio de véhicule du complexe R-168, qui arme les réseaux du bataillon motorisé, du bataillon de chars et du groupe d artillerie"
+
+[image]
+file = "images/ground/t-80bvm.webp"
+title = "T-80BVM (2).jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AT-80BVM_%282%29.jpg"
+
+[description]
+sources = ["globalsecurity-t-80bvm", "wikipedia-t-80", "bigenc-t-80bvm"]
+updated = "2026-11-30"
+en = '''The T-80BVM is the Russian modernisation of the T-80BV tank carried out by Omsktransmash from 2017. The T-80, designed in Leningrad in the 1970s, is distinguished by its gas-turbine engine, which gives it high speed and good cold-weather starting, at the cost of high fuel consumption; it was long reserved for elite units.
+
+The BVM modernisation adds Relikt reactive armour, the Sosna-U thermal sight, a modernised 125 mm gun, digital radios and a more powerful gas turbine. Weighing about 46 tonnes, it is one of the fastest Russian tanks. Production of new and modernised T-80BVMs has been increased since 2022 to replace losses in Ukraine, where the type has been widely used, including additional protection against drones.
+
+In STORM the T-80BVM is a fast Russian tank with a gas-turbine engine, modernised with Relikt armour and a thermal sight.'''
+fr = '''Le T-80BVM est la modernisation russe du char T-80BV menée par Omsktransmach à partir de 2017. Le T-80, conçu à Leningrad dans les années 1970, se distingue par sa turbine à gaz, qui lui donne une grande vitesse et de bons démarrages par grand froid au prix d'une forte consommation de carburant ; il a longtemps été réservé aux unités d'élite.
+
+La modernisation BVM ajoute le blindage réactif Relikt, le viseur thermique Sosna-U, un canon de 125 mm modernisé, des radios numériques et une turbine plus puissante. D'environ 46 tonnes, c'est l'un des chars russes les plus rapides. La production de T-80BVM neufs et modernisés a été accrue depuis 2022 pour remplacer les pertes en Ukraine, où le type est largement employé, y compris avec des protections supplémentaires contre les drones.
+
+Dans STORM, le T-80BVM est un char russe rapide à turbine à gaz, modernisé avec le blindage Relikt et un viseur thermique.'''

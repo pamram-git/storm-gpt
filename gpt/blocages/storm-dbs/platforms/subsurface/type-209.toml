@@ -1,0 +1,345 @@
+key = "type-209"
+name = "Type 209 (Preveze, Gür ; Poseidon, Glavkos)"
+official = "Type 209/1400 (classes Preveze et Gür) ; famille Type 209"
+category = "ssk"
+nations = ["GR", "TR"]
+manufacturer = "HDW (Howaldtswerke-Deutsche Werft)"
+
+[in_service]
+value = 1994
+unit = "year"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Turkey"
+note = "Preveze admis en 1994 (Type 209/1400 turc) ; la famille Type 209 sert dans la marine grecque depuis 1971 (Glavkos, Type 1100) et dans la turque depuis 1976 (Atılay, Type 1200) ; version décrite : Type 209/1400, la plus nombreuse en service (huit unités turques)"
+
+[length]
+value = 61.2
+unit = "m"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications, 1400"
+note = "62,0 m selon GlobalSecurity"
+
+[beam]
+value = 6.25
+unit = "m"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications, 1400"
+note = "6,2 m selon GlobalSecurity"
+
+[draught]
+value = 5.5
+unit = "m"
+class = "P"
+source = "globalsecurity-preveze"
+note = "5,5 m aussi dans l'encadré de Wikipedia (hauteur)"
+
+[displacement_surfaced]
+value = 1454000.0
+unit = "kg"
+class = "P"
+source = "globalsecurity-preveze"
+note = "1 454 t en surface"
+
+[displacement_submerged]
+value = 1586000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications, 1400"
+note = "1 586 t en plongée (même valeur chez GlobalSecurity)"
+
+[speed_max_surfaced]
+value = 5.66
+unit = "m/s"
+class = "P"
+source = "globalsecurity-preveze"
+note = "11 nœuds (11,5 nœuds pour la famille selon Wikipedia)"
+
+[speed_max_submerged]
+value = 11.32
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications, 1400"
+note = "22 nœuds (21,5 nœuds pour les Type 1100, 1200 et 1300)"
+
+[depth_operational]
+value = 500.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications"
+note = "profondeur maximale ou d'essai de 500 m (valeur de la famille)"
+
+[range_snorkel]
+value = 14816000.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications"
+note = "8 000 milles nautiques au schnorchel à 10 nœuds ; 11 000 milles en surface à 10 nœuds"
+
+[range_snorkel_speed]
+value = 5.14
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications"
+note = "10 nœuds"
+
+[range_submerged]
+value = 740800.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications"
+note = "400 milles nautiques en plongée à 4 nœuds"
+
+[range_submerged_speed]
+value = 2.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications"
+note = "4 nœuds"
+
+[power]
+value = 3700000.0
+unit = "W"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications"
+note = "quatre diesels sur un arbre, 5 000 ch (3 700 kW) ; 3 800 bhp (4 600 ch) selon GlobalSecurity (quatre MTU 12V396 et un moteur électrique Siemens)"
+
+[crew]
+value = 30
+unit = "persons"
+class = "P"
+source = "wikipedia-type-209"
+ref = "Specifications, 1400"
+note = "30 selon Wikipedia (31 pour le Type 1100, 33 pour le Type 1200) ; 41 selon GlobalSecurity"
+
+[rcs_mean]
+value = 10.9
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 132 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 5.45
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 21.8
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 6.54
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 10.9
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store]]
+key = "dbs:munition:dm2a4"
+source = "globalsecurity-preveze"
+note = "DM2A4 sur les Gür ; torpilles Mk 24 Tigerfish sur les Preveze (non saisies) ; Sub-Harpoon en dotation turque (non saisi, comme pour le Type 214)"
+
+[store.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-type-209"
+note = "huit tubes de 533 mm, 14 torpilles (famille Type 209) ; mines possibles"
+
+[[sensor]]
+key = "dbs:sensor:csu-83"
+source = "globalsecurity-preveze"
+note = "sonars Krupp-Atlas actifs et passifs, antennes conformes CSU 83 et CSU 90"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Nireus"
+pennant = "S-111"
+commissioned = 1972
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "Type 1100 (Glavkos) : « Nirefs » dans la liste Type 209 de Wikipedia ; encore en service en 2025 selon la page ; unité plus ancienne et plus petite que la version décrite"
+
+[[ship]]
+name = "Amfitriti"
+pennant = "S-117"
+commissioned = 1979
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "Type 1200 (Poseidon)"
+
+[[ship]]
+name = "Okeanos"
+pennant = "S-118"
+commissioned = 1979
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "Poseidon modernisé avec propulsion anaérobie (réadmis en 2014) ; désigné Type 209/1500 AIP par la page"
+
+[[ship]]
+name = "Pontos"
+pennant = "S-119"
+commissioned = 1980
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "Type 1200 (Poseidon) ; admis le 8 juin 1980 selon la liste des navires grecs (1979 dans la liste Type 209)"
+
+[[ship]]
+name = "Batıray"
+pennant = "S-349"
+commissioned = 1978
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "Type 1200 (Atılay) ; utilisé pour les essais et l'entraînement"
+
+[[ship]]
+name = "Yıldıray"
+pennant = "S-350"
+commissioned = 1981
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "Type 1200 (Atılay) ; utilisé pour les essais et l'entraînement"
+
+[[ship]]
+name = "Doğanay"
+pennant = "S-351"
+commissioned = 1984
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "Type 1200 (Atılay) ; modernisé (périscopes, ESM, navigation inertielle)"
+
+[[ship]]
+name = "Dolunay"
+pennant = "S-352"
+commissioned = 1989
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "Type 1200 (Atılay) ; même modernisation que le Doğanay"
+
+[[ship]]
+name = "Preveze"
+pennant = "S-353"
+commissioned = 1994
+status = "active"
+source = "wikipedia-preveze-class"
+note = "Type 1400 ; modernisation à mi-vie STM, essais en mer achevés en 2022 selon la presse"
+
+[[ship]]
+name = "Sakarya"
+pennant = "S-354"
+commissioned = 1995
+status = "active"
+source = "wikipedia-preveze-class"
+note = "Type 1400 ; modernisation à mi-vie"
+
+[[ship]]
+name = "18 Mart"
+pennant = "S-355"
+commissioned = 1998
+status = "active"
+source = "wikipedia-preveze-class"
+note = "Type 1400 ; modernisation à mi-vie"
+
+[[ship]]
+name = "Anafartalar"
+pennant = "S-356"
+commissioned = 1999
+status = "active"
+source = "wikipedia-preveze-class"
+note = "Type 1400 ; modernisation à mi-vie"
+
+[[ship]]
+name = "Gür"
+pennant = "S-357"
+commissioned = 2003
+status = "active"
+source = "wikipedia-preveze-class"
+note = "Type 1400 (Gür) ; contrat de modernisation à mi-vie signé"
+
+[[ship]]
+name = "Çanakkale"
+pennant = "S-358"
+commissioned = 2005
+status = "active"
+source = "wikipedia-preveze-class"
+note = "Type 1400 (Gür)"
+
+[[ship]]
+name = "Burakreis"
+pennant = "S-359"
+commissioned = 2006
+status = "active"
+source = "wikipedia-preveze-class"
+note = "Type 1400 (Gür)"
+
+[[ship]]
+name = "Birinci İnönü"
+pennant = "S-360"
+commissioned = 2007
+status = "active"
+source = "wikipedia-preveze-class"
+note = "Type 1400 (Gür) ; « B.İnönü » dans la liste des navires turcs"
+
+[description]
+sources = ["wikipedia-type-209", "wikipedia-preveze-class", "globalsecurity-preveze", "wikipedia-hellenic-navy-active-ships", "wikipedia-turkish-navy-active-ships"]
+updated = "2026-12-02"
+en = '''The Type 209 is a family of conventional diesel-electric submarines designed by HDW (Howaldtswerke-Deutsche Werft) and widely exported. In STORM it covers the Greek and Turkish boats. Greece has used the family since 1971 with the Type 1100 and the Poseidon class, and Turkey since 1976 with the Atılay class. The version described is the Type 209/1400 of the Preveze and Gür classes, the most numerous in service with eight Turkish units, the first of which entered service in 1994.
+
+A boat is 61.2 m long and 6.25 m wide, with a draught of 5.5 m. It displaces 1,454 tonnes surfaced and 1,586 tonnes submerged. Four diesel engines and an electric motor work on one shaft, giving about 3,700 kW. Speed is 11 knots surfaced and 22 knots submerged, and the operating depth is 500 m. Range is 8,000 nautical miles on the snorkel at 10 knots, or 400 nautical miles submerged at 4 knots. Crew is about 30, with 41 given by another source. Eight 533 mm tubes fire 14 torpedoes, such as the DM2A4 in the Gür class, and mines are possible. A Krupp-Atlas sonar suite detects other vessels.
+
+In STORM the Type 209 is a conventional attack submarine. Its main limit is its slow submerged speed and short underwater range, which force it to rely on the snorkel.'''
+fr = '''Le Type 209 est une famille de sous-marins classiques diesel-électriques conçue par HDW (Howaldtswerke-Deutsche Werft) et très exportée. Dans STORM, elle couvre les bateaux grecs et turcs. La Grèce emploie la famille depuis 1971 avec le Type 1100 et la classe Poseidon, et la Turquie depuis 1976 avec la classe Atılay. La version décrite est le Type 209/1400 des classes Preveze et Gür, la plus nombreuse en service avec huit unités turques, dont la première a été admise en 1994.
+
+Un bateau mesure 61,2 m de long et 6,25 m de large, pour un tirant d'eau de 5,5 m. Il déplace 1 454 tonnes en surface et 1 586 tonnes en plongée. Quatre diesels et un moteur électrique travaillent sur un arbre, pour environ 3 700 kW. La vitesse est de 11 nœuds en surface et 22 nœuds en plongée, et la profondeur d'utilisation de 500 m. L'autonomie est de 8 000 milles marins au schnorchel à 10 nœuds, ou de 400 milles marins en plongée à 4 nœuds. L'équipage est d'environ 30 personnes, 41 selon une autre source. Huit tubes de 533 mm tirent 14 torpilles, comme la DM2A4 de la classe Gür, et la pose de mines est possible. Un ensemble sonar Krupp-Atlas détecte les autres bâtiments.
+
+Dans STORM, le Type 209 est un sous-marin d'attaque classique. Sa principale limite est sa faible vitesse en plongée et sa courte autonomie sous l'eau, qui l'obligent à recourir au schnorchel.'''
+
+[image]
+file = "images/subsurface/type-209.webp"
+title = "TurkishSubmarine.JPG"
+author = "Utilisateur MEOGLOBAL (tr.wikipedia)"
+license = "Public domain"
+license_url = "https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain"
+page = "https://commons.wikimedia.org/wiki/File:TurkishSubmarine.JPG"
+illustration = true
+note = "Sous-marin turc (TR) type 209"

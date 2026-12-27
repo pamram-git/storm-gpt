@@ -1,0 +1,157 @@
+key = "rak"
+name = "Rak (mortier automoteur de 120 mm sur Rosomak)"
+category = "mortar"
+nations = ["PL"]
+manufacturer = "Huta Stalowa Wola"
+official = "Moździerz samobieżny M120K Rak"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-m120-rak"
+ref = "Infobox"
+note = "première livraison en 2017 ; 122 mortiers commandés en trois contrats (2016, 2019, 2020) ; dotation complète de la 12e brigade mécanisée livrée fin novembre 2024"
+
+[chassis]
+value = "KTO Rosomak"
+class = "P"
+source = "defence24-last-rak-mortars"
+note = "tourelle habitée sur châssis de transport de troupes Rosomak"
+
+[length]
+value = 7.7
+unit = "m"
+class = "P"
+source = "wikipedia-m120-rak"
+
+[width]
+value = 2.8
+unit = "m"
+class = "P"
+source = "wikipedia-m120-rak"
+
+[height]
+value = 2.15
+unit = "m"
+class = "P"
+source = "wikipedia-m120-rak"
+note = "caisse"
+
+[mass_combat]
+value = 24500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m120-rak"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "army-technology-rak"
+note = "conducteur, chef de pièce, tireur ; Wikipedia en donne quatre"
+
+[power]
+value = 360000.0
+unit = "W"
+class = "E"
+like = "dbs:ground:rosomak"
+why = "moteur Scania DI12 (D1 12 56A03PE) comme le Rosomak, dont la puissance de 360 kW est publiée ; puissance du Rak non publiée"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-m120-rak"
+note = "80 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m120-rak"
+
+[visual_range]
+value = 3700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 293.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 293.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:rak-120-mortar"
+source = "wikipedia-m120-rak"
+
+[weapon.count]
+value = 46
+unit = "1"
+class = "P"
+source = "wikipedia-m120-rak"
+note = "46 coups, dont 20 dans le chargeur automatique et 26 dans le compartiment de l équipage"
+
+[[weapon]]
+key = "dbs:weapon:ukm-2000"
+source = "defence24-last-rak-mortars"
+note = "mitrailleuse UKM-2000 de 7,62 mm d autodéfense ; dotation non publiée"
+
+[[comm]]
+key = "dbs:comm:rrc-9310ap"
+source = "altair-radmor-2010"
+note = "le constructeur du Rosomak équipe ses véhicules de radios PR4G F@stnet ; radio du Rak non publiée"
+
+[description]
+sources = ["wikipedia-m120-rak", "army-technology-rak", "defence24-last-rak-mortars"]
+updated = "2026-12-02"
+en = '''The M120K Rak is a Polish self-propelled 120 mm mortar made by Huta Stalowa Wola. A manned turret with an automatically loaded mortar is mounted on the chassis of the Rosomak armoured personnel carrier. The first contract, signed in April 2016, was followed by orders in 2019 and 2020 for 122 mortars in all. The first delivery was in 2017, and the full allocation of the 12th Mechanised Brigade of the Polish Land Forces was delivered at the end of November 2024.
+
+The vehicle is 7.7 m long, 2.8 m wide and about 2.15 m high at the hull, and weighs 24.5 tonnes. A Scania diesel, the same type as in the Rosomak, gives it 80 km/h on roads and a range of about 500 km. The mortar carries 46 rounds, 20 in the automatic loader and 26 in the crew compartment, and reaches about 12 km. A 7.62 mm UKM-2000 machine gun provides self-defence. The record gives a crew of three; one source states four.
+
+In STORM the Rak is a mobile mortar supporting mechanised units with indirect fire, and its main limit is the mortar's short range compared with howitzers and rocket launchers, with a modest ammunition load.'''
+fr = '''Le M120K Rak est un mortier automoteur polonais de 120 mm fabriqué par Huta Stalowa Wola. Une tourelle habitée portant un mortier à chargement automatique est montée sur le châssis du transport de troupes Rosomak. Le premier contrat, signé en avril 2016, a été suivi de commandes en 2019 et 2020, pour 122 mortiers au total. La première livraison date de 2017, et la dotation complète de la 12e brigade mécanisée des forces terrestres polonaises a été livrée fin novembre 2024.
+
+Le véhicule mesure 7,7 m de long, 2,8 m de large et environ 2,15 m de haut à la caisse, et pèse 24,5 tonnes. Un diesel Scania, du même type que celui du Rosomak, lui donne 80 km/h sur route et une autonomie d'environ 500 km. Le mortier emporte 46 coups, 20 dans le chargeur automatique et 26 dans le compartiment de l'équipage, et porte à environ 12 km. Une mitrailleuse UKM-2000 de 7,62 mm assure l'autodéfense. La fiche retient un équipage de trois hommes ; une source en indique quatre.
+
+Dans STORM, le Rak est un mortier mobile qui appuie les unités mécanisées par des tirs indirects, et sa principale limite est la portée réduite du mortier comparée à celle des obusiers et des lance-roquettes, pour une dotation en munitions modeste.'''
+
+[image]
+file = "images/ground/rak.webp"
+title = "Mozdzierz RAK.JPG"
+author = "PW2"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Mozdzierz_RAK.JPG"
+illustration = true
+note = "Rak polonais sur Rosomak"

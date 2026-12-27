@@ -1,0 +1,28 @@
+key = "ro-tr-85m1-battalion"
+name = "Batalion de tancuri TR-85M1"
+nations = ["RO"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ro-tr-85m1-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:by-t-72b3-battalion"
+why = "Même structure de bataillon de chars de tradition soviétique (3 compagnies et 1 char du chef de corps)."
+note = "Trois compagnies de chars par bataillon."
+
+[[member]]
+key = "dbs:ground:tr-85m1"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:by-t-72b3-battalion"
+why = "Même structure de bataillon de chars de tradition soviétique."
+note = "Char du commandant de bataillon."

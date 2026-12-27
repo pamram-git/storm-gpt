@@ -1,0 +1,30 @@
+key = "s1850m"
+name = "Thales S1850M"
+kind = "radar-naval-volume-search"
+manufacturer = "Thales Nederland"
+
+[band]
+value = "L"
+class = "P"
+source = "wikipedia-fr-horizon"
+note = "version française du SMART-L"
+
+[range_max]
+value = 480000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fr-horizon"
+note = "480 km contre les avions, 65 km contre les missiles de croisière, 60 km contre les navires ; 2 000 pistes"
+
+[range_low_rcs]
+value = 65000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fr-horizon"
+note = "missile de croisière"
+
+[tracks_max]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-fr-horizon"

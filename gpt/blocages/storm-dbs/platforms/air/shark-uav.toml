@@ -1,0 +1,151 @@
+key = "shark-uav"
+name = "Shark (Ukrspecsystems)"
+category = "tactical-drone"
+nations = ["UA"]
+manufacturer = "Ukrspecsystems"
+official = "SHARK UAS / SHARK-D UAS"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "emploi opérationnel documenté depuis 2022 par les forces ukrainiennes"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "drone sans pilote"
+
+[length]
+value = 1.65
+unit = "m"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "longueur complète de la version SHARK-D"
+
+[span]
+value = 3.4
+unit = "m"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "envergure de la version SHARK-D"
+
+[height]
+value = 0.3
+unit = "m"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "hauteur de la version SHARK-D"
+
+[mass_max]
+value = 13.5
+unit = "kg"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "masse maximale au décollage du SHARK-D"
+
+[speed_max]
+value = 36.11
+unit = "m/s"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "vitesse maximale du SHARK-D"
+
+[speed_cruise]
+value = 20.83
+unit = "m/s"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "vitesse de croisière du SHARK-D"
+
+[ceiling]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "plafond maximal annoncé"
+
+[endurance]
+value = 14400
+unit = "s"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "autonomie maximale annoncée avec charge EO"
+
+[range_ferry]
+value = 300000.0
+unit = "m"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "distance de route annoncée, à distinguer de la portée de liaison de 80 km"
+
+[range_combat]
+value = 80000.0
+unit = "m"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "portée de communication chiffrée annoncée"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "moteur électrique"
+
+[rcs_front]
+value = 0.052
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["span", "mass_max"]
+note = "voilure fixe de 25 kg au plus : 0,0045 × envergure², calée sur le Pelikan Gama 2100 mesuré en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[battery_energy]
+value = 5210000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "1446 Wh : 362 W à la vitesse d'attente de 58 km/h pendant l'endurance publiée (finesse 10, rendement 0,7 × 0,85), soit 5,8 kg d'éléments à 250 Wh/kg (43 % de la masse au décollage)"
+
+[visual_range]
+value = 500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[[sensor]]
+key = "dbs:sensor:shark-eo"
+source = "ukrspecsystems-shark"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/shark-uav.webp"
+title = "BPLA Shark.jpg"
+author = "Nazar Korovai"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:BPLA_Shark.jpg"
+
+[description]
+sources = ["ukrspecsystems-shark"]
+updated = "2026-12-04"
+en = '''The Shark is a tactical reconnaissance drone developed by the Ukrainian company Ukrspecsystems. The SHARK-D version described by the manufacturer is a 3.4-metre-wingspan aircraft with a maximum take-off mass of 13.5 kg.
+
+The manufacturer announces up to four hours of flight, a cruise speed of 75 km/h, a ceiling of 3,000 metres and an encrypted data link of 80 km. The stabilised electro-optical payload, with a Full HD day camera and an optional thermal camera, can follow targets and feed artillery and command posts.
+
+The Shark has been used by Ukrainian forces since 2022. In STORM it provides a Ukrainian brigade with a medium-range tactical reconnaissance drone.'''
+fr = '''Le Shark est un drone tactique de reconnaissance mis au point par la société ukrainienne Ukrspecsystems. La version SHARK-D décrite par le constructeur est un appareil de 3,4 mètres d'envergure et de 13,5 kg de masse maximale au décollage.
+
+Le constructeur annonce jusqu'à quatre heures de vol, une vitesse de croisière de 75 km/h, un plafond de 3 000 mètres et une liaison de données chiffrée de 80 km. La charge optronique stabilisée, avec une caméra de jour Full HD et une caméra thermique en option, peut suivre des objectifs et alimenter l'artillerie et les postes de commandement.
+
+Le Shark est employé par les forces ukrainiennes depuis 2022. Dans STORM, il donne à une brigade ukrainienne un drone tactique de reconnaissance à moyenne portée.'''

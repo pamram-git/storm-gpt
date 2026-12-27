@@ -1,0 +1,15 @@
+key = "no-fridtjof-nansen-group"
+name = "Fridtjof Nansen-klassen fregatter"
+nations = ["NO"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:fridtjof-nansen"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-fridtjof-nansen-class"
+note = "cinq construites, Helge Ingstad perdue en 2018, quatre restantes"

@@ -1,0 +1,16 @@
+key = "ro-m1a2-sepv3-company"
+name = "Companie de tancuri M1A2 SEPv3"
+nations = ["RO"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:m1a2-sepv3"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:us-m1a2-sepv3-company"
+why = "Même matériel ; la compagnie américaine compte 14 chars."
+note = "Roumanie reçoit 54 M1A2 SEPv3 ; organisation roumaine non publiée, compagnie à l'américaine."

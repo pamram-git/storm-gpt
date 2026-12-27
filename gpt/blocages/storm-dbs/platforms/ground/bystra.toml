@@ -1,0 +1,133 @@
+key = "bystra"
+name = "Bystra (radar de veille 3D)"
+category = "ground-radar"
+nations = ["PL"]
+manufacturer = "PIT-RADWAR"
+official = "Zdolna do Przerzutu Stacja Radiolokacyjna Bystra"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-zdpsr-bystra"
+ref = "Infobox"
+note = "contrat de 16 stations signé en septembre 2019 ; 22 radars de plus commandés en mars 2023 pour le Pilica+ ; 8 livrés sur 38 selon la liste du matériel de l armée polonaise"
+
+[chassis]
+value = "Żubr-P"
+class = "P"
+source = "pitradwar-bystra"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "pitradwar-bystra"
+
+[length]
+value = 6.95
+unit = "m"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[width]
+value = 2.45
+unit = "m"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[height]
+value = 2.65
+unit = "m"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[mass_combat]
+value = 15000.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[visual_range]
+value = 4600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:bystra"
+source = "pitradwar-bystra"
+
+[[comm]]
+key = "dbs:comm:rrc-9310ap"
+source = "altair-radmor-2010"
+note = "radios PR4G F@stnet des véhicules polonais (constructeur Radmor) ; radio du radar non publiée"
+
+[description]
+sources = ["pitradwar-bystra", "wikipedia-zdpsr-bystra", "altair-radmor-2010"]
+updated = "2026-12-02"
+en = '''Bystra is a deployable three-dimensional surveillance radar made by PIT-RADWAR for the Polish armed forces, mounted on a Zubr-P vehicle. A contract for 16 stations was signed in September 2019, and 22 more radars were ordered in March 2023 for the Pilica+ system. According to the list of Polish Army equipment, 8 of 38 had been delivered.
+
+The radar works in C band with an active electronically scanned antenna that covers 360 degrees in azimuth and up to 70 degrees in elevation. Its instrumented range is 80 km. According to the manufacturer it detects combat aircraft, helicopters (including those hovering), missiles, drones and mortar shells. The crew is two. The vehicles of the Polish Army use PR4G F@stnet radios made by Radmor, but the radio fitted to the radar itself is not published.
+
+In STORM, Bystra is the short-range air surveillance sensor for the Polish armed forces, and its main limit is that it is a powerful emitter that betrays its position and has only a modest range of 80 km, so it must be protected by other systems.'''
+fr = '''Bystra est un radar de veille tridimensionnel déployable fabriqué par PIT-RADWAR pour les forces armées polonaises, monté sur un véhicule Zubr-P. Un contrat pour 16 stations a été signé en septembre 2019, et 22 radars supplémentaires ont été commandés en mars 2023 pour le système Pilica+. Selon la liste du matériel de l'armée polonaise, 8 sur 38 avaient été livrés.
+
+Le radar fonctionne en bande C avec une antenne active à balayage électronique qui couvre 360 degrés en azimut et jusqu'à 70 degrés en site. Sa portée instrumentée est de 80 km. Selon le constructeur, il détecte les avions de combat, les hélicoptères (y compris en vol stationnaire), les missiles, les drones et les obus de mortier. L'équipage est de deux personnes. Les véhicules de l'armée polonaise emploient des radios PR4G F@stnet de Radmor, mais la radio propre au radar n'est pas publiée.
+
+Dans STORM, Bystra est le capteur de veille aérienne à courte portée pour les forces armées polonaises, et sa principale limite est d'être un émetteur puissant qui trahit sa position, avec une portée modeste de 80 km : il doit être protégé par d'autres systèmes.'''
+
+[image]
+file = "images/ground/bystra.webp"
+title = "ZDPSR Bystra mobile radar on Żubr-P - MSPO 2026, Poland, Kielce.jpg"
+author = "Krzysztof Popławski"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:ZDPSR_Bystra_mobile_radar_on_%C5%BBubr-P_-_MSPO_2026,_Poland,_Kielce.jpg"
+illustration = true
+note = "radar Bystra sur Żubr-P, MSPO 2026"

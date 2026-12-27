@@ -1,0 +1,15 @@
+key = "dk-nasams-fire-unit"
+name = "NASAMS-ildenhed"
+nations = ["DK"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:nasams-launcher"
+role = "launcher"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:fi-nasams-fire-unit"
+why = "Composition des unités danoises non détaillée ; standard NASAMS de 3 lanceurs par unité de tir."

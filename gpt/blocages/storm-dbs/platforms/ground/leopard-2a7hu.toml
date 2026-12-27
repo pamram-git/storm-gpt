@@ -1,0 +1,206 @@
+key = "leopard-2a7hu"
+name = "Leopard 2A7HU"
+category = "main-battle-tank"
+nations = ["HU"]
+manufacturer = "KNDS Deutschland (Krauss-Maffei Wegmann)"
+official = "Leopard 2A7HU"
+derived_from = "dbs:ground:leopard-2a7v"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "armyrecognition-leopard-2a7hu-2025"
+ref = "Livraisons"
+note = "contrat de 2018 pour 44 chars ; première livraison en août 2023, dernière le 12 décembre 2025 à la 1re brigade blindée de Tata ; 12 Leopard 2A4HU d'instruction livrés en décembre 2020 ; version fondée sur le Leopard 2A7+"
+
+[length]
+value = 11.0
+unit = "m"
+class = "P"
+source = "thedefensepost-leopard-2a7hu-2025"
+note = "environ 11 m canon vers l'avant (caisse de 7,7 m)"
+
+[width]
+value = 3.7
+unit = "m"
+class = "P"
+source = "thedefensepost-leopard-2a7hu-2025"
+note = "sans blindage additionnel"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "thedefensepost-leopard-2a7hu-2025"
+note = "environ 3 m"
+
+[mass_combat]
+value = 67500.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-leopard-2a7hu-details"
+note = "environ 67,5 t ; 66,5 t pour le 2A7V selon Wikipedia"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Specifications (2A7V)"
+note = "chef de char, tireur, chargeur, pilote"
+
+[power]
+value = 1100000.0
+unit = "W"
+class = "P"
+source = "armyrecognition-leopard-2a7hu-details"
+note = "1 500 ch ; MTU MB 873 Ka-501"
+
+[speed_max_road]
+value = 20.0
+unit = "m/s"
+class = "P"
+source = "armyrecognition-leopard-2a7hu-details"
+note = "72 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-leopard-2a7hu-details"
+
+[armour_turret_front_ke]
+value = 0.93
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a7v"
+why = "blindage non publié ; protection frontale de tourelle du 2A7V reprise (même base Leopard 2A7, toit renforcé ; modules additionnels de la version 2A7+ non chiffrés)"
+
+[armour_hull_front_ke]
+value = 0.62
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a7v"
+why = "même raisonnement que pour la tourelle : protection de caisse du 2A7V reprise"
+
+[armour_turret_front_ce]
+value = 1.45
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "aucune protection contre les charges creuses publiée en source admise pour les Leopard 2 à modules en coin (2A5 et suivants) : rapport charge creuse / flèche du 2A4 (1 000 mm FAS / 640 mm, soit 1,56) appliqué à la protection de tourelle contre les flèches retenue pour cette version (0,93 m), arrondi à 1,45 m"
+
+[armour_hull_front_ce]
+value = 1.03
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "même raisonnement que pour la tourelle : rapport charge creuse / flèche de la caisse du 2A4 (1 000 mm / 600 mm, soit 1,67) appliqué à la protection de caisse contre les flèches retenue pour cette version (0,62 m), arrondi à 1,03 m"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Fire control"
+note = "télémètre laser du viseur du Leopard 2 ; conduite de tir améliorée avec poursuite automatique de cible et viseur de chef de char stabilisé PERI RTWL (Army Recognition)"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 598.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 897.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 598.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 897.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l55"
+source = "thedefensepost-leopard-2a7hu-2025"
+note = "canon de 120 mm L55A1 de Rheinmetall, portée de tir jusqu'à 5 000 m avec les munitions cinétiques à portée étendue"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Specifications (2A7V)"
+note = "42 coups pour le Leopard 2A7 en général ; dotation hongroise non publiée"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "thedefensepost-leopard-2a7hu-2025"
+note = "mitrailleuse coaxiale de 7,62 mm, modèle non publié"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "armyrecognition-leopard-2a7hu-2025"
+note = "mitrailleuse de 12,7 mm sur station téléopérée FN Herstal (le 2A7V porte deux MG 3 de 7,62 mm) ; modèle non publié"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["armyrecognition-leopard-2a7hu-2025", "armyrecognition-leopard-2a7hu-details", "thedefensepost-leopard-2a7hu-2025", "wikipedia-leopard-2"]
+updated = "2026-12-02"
+en = '''The Leopard 2A7HU is the Hungarian version of the German main battle tank, built by KNDS Deutschland (Krauss-Maffei Wegmann) on the basis of the Leopard 2A7+. Hungary signed a contract in 2018 for 44 tanks. The first was delivered in August 2023 and the last on 12 December 2025 to the 1st Armoured Brigade at Tata. Twelve Leopard 2A4HU training tanks had already arrived in December 2020.
+
+The tank is about 11 m long with the gun forward, with a 7.7 m hull, 3.7 m wide without add-on armour and about 3 m high. Combat weight is about 67.5 t. The crew is four: commander, gunner, loader and driver. An MTU MB 873 Ka-501 diesel of 1 500 horsepower gives 72 km/h and a road range of 450 km. The main gun is a 120 mm Rheinmetall L55A1 with a firing range up to 5 000 m using extended-range kinetic ammunition, with a coaxial 7.62 mm machine gun and a 12.7 mm gun on a remote station. The fire control has automatic target tracking and a stabilised commander's sight.
+
+In STORM the Leopard 2A7HU is a heavy tank for decisive combat. Its main limit is that its armour is not published: the values are estimated from the Leopard 2A7V and add-on modules are not counted.'''
+fr = '''Le Leopard 2A7HU est la version hongroise du char de combat allemand, construite par KNDS Deutschland (Krauss-Maffei Wegmann) sur la base du Leopard 2A7+. La Hongrie a signé en 2018 un contrat pour 44 chars. Le premier a été livré en août 2023 et le dernier le 12 décembre 2025 à la 1re brigade blindée de Tata. Douze chars d'instruction Leopard 2A4HU étaient déjà arrivés en décembre 2020.
+
+Le char mesure environ 11 m de long canon vers l'avant, pour une caisse de 7,7 m, 3,7 m de large sans blindage additionnel et environ 3 m de haut. La masse en combat est d'environ 67,5 t. L'équipage est de quatre hommes : chef de char, tireur, chargeur et pilote. Un diesel MTU MB 873 Ka-501 de 1 500 ch lui donne 72 km/h et un rayon de 450 km sur route. L'armement principal est un canon Rheinmetall L55A1 de 120 mm, tirant jusqu'à 5 000 m avec des munitions cinétiques à portée étendue, avec une mitrailleuse coaxiale de 7,62 mm et une mitrailleuse de 12,7 mm sur station téléopérée. La conduite de tir offre la poursuite automatique de cible et un viseur de chef de char stabilisé.
+
+Dans STORM, le Leopard 2A7HU est un char lourd pour le combat décisif. Sa principale limite est que son blindage n'est pas publié : les valeurs sont estimées d'après le Leopard 2A7V et les modules additionnels ne sont pas comptés.'''
+
+[image]
+file = "images/ground/leopard-2a7hu.webp"
+title = "Hungary Leopard 2A7HU tank.jpg"
+author = "Ohana United"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Hungary_Leopard_2A7HU_tank.jpg"
+illustration = true
+note = "Leopard 2A7HU hongrois"

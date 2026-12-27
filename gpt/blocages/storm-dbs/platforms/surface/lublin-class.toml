@@ -1,0 +1,259 @@
+key = "lublin-class"
+name = "Lublin (projet 767)"
+category = "amphibious"
+nations = ["PL"]
+manufacturer = "Stocznia Północna (Gdańsk)"
+official = "Okręt desantowo-minowy typu Lublin (projekt 767)"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-lublin-class"
+note = "ORP Lublin le 12 octobre 1989, ORP Toruń le 24 mai 1991 ; cinq navires achevés sur douze prévus ; Wikipedia et Navypedia donnent les mêmes dates, présentées comme mise en service par l une et comme lancement par l autre"
+
+[length]
+value = 95.8
+unit = "m"
+class = "P"
+source = "wikipedia-lublin-class"
+note = "hors tout ; 81 m entre perpendiculaires (Navypedia)"
+
+[beam]
+value = 10.8
+unit = "m"
+class = "P"
+source = "wikipedia-lublin-class"
+
+[draught]
+value = 2.38
+unit = "m"
+class = "P"
+source = "wikipedia-lublin-class"
+note = "2,40 m selon Navypedia"
+
+[displacement_full]
+value = 1745000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-lublin-class"
+note = "1 745 t à pleine charge (Navypedia aussi) ; 1 350 t standard ; 2 160 t à pleine charge pour l ORP Poznań selon Naval Today"
+
+[power]
+value = 3960000.0
+unit = "W"
+class = "P"
+source = "wikipedia-lublin-class"
+note = "trois diesels Cegielski-Sulzer 6ATL25D de 1 320 kW ; 5 390 ch selon Navypedia"
+
+[speed_max]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "navypedia-lublin"
+note = "16 nœuds ; 16,5 nœuds selon Wikipedia"
+
+[range_cruise]
+value = 2592800.0
+unit = "m"
+class = "P"
+source = "navypedia-lublin"
+note = "1 400 milles marins à 16 nœuds ; 850 milles marins selon Wikipedia"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "navypedia-lublin"
+note = "16 nœuds"
+
+[crew]
+value = 37
+unit = "persons"
+class = "P"
+source = "wikipedia-lublin-class"
+
+[transport_vehicles]
+value = 9
+unit = "1"
+class = "P"
+source = "wikipedia-lublin-class"
+note = "jusqu à neuf chars T-72 ou 17 véhicules de transport (navires 824 et 825)"
+
+[troops]
+value = 135
+unit = "persons"
+class = "P"
+source = "wikipedia-lublin-class"
+note = "135 soldats et jusqu à neuf chars T-72 ou 17 véhicules de transport (Star 266) sur les navires 824 et 825 ; 80 soldats sur les navires 821 à 823 (Navypedia) ; 134 mines marines en capacité de pose, non saisies ; neuf tubes ŁWD 100/5000 de déminage de plage non saisis"
+
+[visual_range]
+value = 29200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 6570.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 3290.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 13100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 3940.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 6570.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 123.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 16.96
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:2a14"
+source = "wikipedia-lublin-class"
+note = "affûts bitubes ZU-23-2MR Wróbel de 23 mm, chacun associé à deux lanceurs de missiles Strela-2M"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-lublin-class"
+note = "quatre affûts doubles (Wikipedia) ; Navypedia compte en plus deux ZU-23-2MR Wróbel-2MR"
+
+[[store]]
+key = "dbs:munition:9m32m-strela-2m"
+nations = ["PL"]
+source = "navypedia-lublin"
+note = "lanceurs de missiles sol-air portables Strela-2M associés aux affûts de 23 mm"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "navypedia-lublin"
+note = "24 missiles Strela-2M au total"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Lublin"
+pennant = "821"
+commissioned = 1989
+status = "active"
+source = "wikipedia-lublin-class"
+note = "remise en service fin janvier 2025 après une réparation commencée en 2017 (xyz.pl)"
+
+[[ship]]
+name = "Gniezno"
+pennant = "822"
+commissioned = 1990
+status = "reserve"
+source = "wikipedia-lublin-class"
+note = "immobilisé depuis son dernier appareillage d août 2020 après un échouage sur obstacle en 2019 ; réparations principales prévues en 2026 (xyz.pl)"
+
+[[ship]]
+name = "Kraków"
+pennant = "823"
+commissioned = 1990
+status = "active"
+source = "wikipedia-lublin-class"
+note = "état individuel non publié ; quatre navires sur cinq en service ces dernières années (xyz.pl)"
+
+[[ship]]
+name = "Poznań"
+pennant = "824"
+commissioned = 1991
+status = "refit"
+source = "navaltoday-lublin-overhaul-2026"
+note = "en réparation et passage au bassin depuis février 2026, 200 jours prévus"
+
+[[ship]]
+name = "Toruń"
+pennant = "825"
+commissioned = 1991
+status = "active"
+source = "wikipedia-lublin-class"
+note = "appel d offres de réparation et de passage au bassin lancé en mai 2026, jusqu à 200 jours (Spider's Web)"
+
+[description]
+sources = ["wikipedia-lublin-class", "navypedia-lublin", "navaltoday-lublin-overhaul-2026"]
+updated = "2026-12-02"
+en = '''The Lublin class (Project 767) is a type of minelayer-landing ship of the Polish Navy, built by Stocznia Północna in Gdańsk. Five ships were completed out of twelve planned, the rest being cancelled after the fall of Communism. ORP Lublin entered service on 12 October 1989 and ORP Toruń on 24 May 1991. The ships are Lublin, Gniezno, Kraków, Poznań and Toruń; in 2026 Poznań and Toruń were scheduled for long repairs and dry-dockings.
+
+Each ship is 95.8 m long, 10.8 m in beam and displaces about 1,745 tonnes at full load. Three Cegielski-Sulzer diesels totalling about 3.96 MW give 16 knots, with a range of 1,400 nautical miles at that speed according to Navypedia (Wikipedia gives 850). The crew is 37. The ship can carry 135 soldiers and up to nine T-72 tanks or 17 transport vehicles, or alternatively 134 naval mines. Self-defence relies on four twin 23 mm mounts, each paired with two Strela-2M missile launchers.
+
+In STORM the Lublin is a slow amphibious transport and minelayer for short coastal landings, and its main limit is its very weak air defence and its lack of any anti-ship weapon, which makes it dependent on escort.'''
+fr = '''La classe Lublin (projet 767) est un type de bâtiment de débarquement et de mouillage de mines de la marine polonaise, construit par Stocznia Północna à Gdańsk. Cinq navires ont été achevés sur douze prévus, les autres ayant été annulés après la chute du communisme. L'ORP Lublin est entré en service le 12 octobre 1989 et l'ORP Toruń le 24 mai 1991. Les navires sont Lublin, Gniezno, Kraków, Poznań et Toruń ; en 2026, Poznań et Toruń devaient subir de longues réparations et des passages au bassin.
+
+Chaque navire mesure 95,8 m de long pour 10,8 m de large et déplace environ 1 745 tonnes à pleine charge. Trois diesels Cegielski-Sulzer totalisant environ 3,96 MW lui donnent 16 nœuds, avec une autonomie de 1 400 milles marins à cette vitesse selon Navypedia (Wikipedia en donne 850). L'équipage est de 37 hommes. Le navire peut emporter 135 soldats et jusqu'à neuf chars T-72 ou 17 véhicules de transport, ou bien 134 mines marines. L'autodéfense repose sur quatre affûts doubles de 23 mm, chacun associé à deux lanceurs de missiles Strela-2M.
+
+Dans STORM, le Lublin est un transport amphibie lent et mouilleur de mines pour des débarquements côtiers courts, et sa principale limite est sa défense aérienne très faible et l'absence de toute arme antinavire, qui le rend dépendant d'une escorte.'''
+
+[image]
+file = "images/surface/lublin-class.webp"
+title = "Lublin class ship ORP Toruń.jpg"
+author = "włodi from Szczecin, Poland"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Lublin_class_ship_ORP_Toru%C5%84.jpg"
+illustration = true
+note = "ORP Toruń, classe Lublin (1024 px)"

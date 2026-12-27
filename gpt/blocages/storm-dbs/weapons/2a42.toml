@@ -1,0 +1,97 @@
+key = "2a42"
+name = "2A42 30 mm"
+kind = "gun"
+manufacturer = "Tula KBP"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+
+[rate_of_fire]
+value = 9.17
+unit = "Hz"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+note = "550 coups par minute en cadence rapide, 200 à 300 en cadence lente"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+note = "1 500 m contre blindés, 4 000 m contre objectifs terrestres, 2 500 m contre aéronefs"
+
+[magazine]
+value = 500
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+
+[ap_rounds]
+value = 160
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+note = "dotation type : 160 perforants, 340 explosifs"
+
+[penetration_oblique]
+value = 0.015
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+note = "obus perforant traceur : 15 mm à 60° à 1 500 m (25 mm pour l obus à sabot)"
+
+[penetration_angle]
+value = 1.0472
+unit = "rad"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+note = "60°"
+
+[penetration_range]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+
+[muzzle_velocity]
+value = 960.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-2a42"
+ref = "Specifications"
+note = "obus explosifs 3UOF8 et 3UOR6"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[penetration_kinetic]
+value = 0.03
+unit = "m"
+class = "C"
+model = "obliquity-v1"
+inputs = ["penetration_oblique", "penetration_angle"]
+note = "15 mm / cos 60°"

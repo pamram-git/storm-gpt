@@ -1,0 +1,48 @@
+key = "es-juan-carlos-i-group"
+name = "Grupo Anfibio y de Proyección de la Flota (Dédalo 25)"
+nations = ["ES"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:juan-carlos-i"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "emad-dedalo-25"
+note = "LHD amiral du groupe, avec un bataillon de débarquement renforcé."
+
+[[member]]
+key = "dbs:surface:galicia-class"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "emad-dedalo-25"
+note = "Transport de chalands de débarquement Galicia."
+
+[[member]]
+key = "dbs:surface:alvaro-de-bazan"
+role = "support"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "emad-dedalo-25"
+note = "Frégate F100 Blas de Lezo."
+
+[[member]]
+key = "dbs:surface:cantabria"
+role = "support"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "emad-dedalo-25"
+note = "Ravitailleur Cantabria."

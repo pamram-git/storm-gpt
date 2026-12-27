@@ -1,0 +1,191 @@
+key = "warrior"
+name = "Warrior (FV510)"
+category = "infantry-fighting-vehicle"
+nations = ["GB"]
+manufacturer = "GKN Defence (BAE Systems)"
+official = "Warrior tracked armoured vehicle"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-warrior"
+note = "programme de modernisation annulé en mars 2021 ; remplacement par le Boxer prévu au milieu de la décennie"
+
+[length]
+value = 6.3
+unit = "m"
+class = "P"
+source = "wikipedia-warrior"
+
+[width]
+value = 3.03
+unit = "m"
+class = "P"
+source = "wikipedia-warrior"
+
+[height]
+value = 2.8
+unit = "m"
+class = "P"
+source = "wikipedia-warrior"
+
+[mass_combat]
+value = 25400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-warrior"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-warrior"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-warrior"
+
+[power]
+value = 410000.0
+unit = "W"
+class = "P"
+source = "wikipedia-warrior"
+note = "Perkins-Rolls-Royce V8 Condor, 550 ch"
+
+[speed_max_road]
+value = 20.56
+unit = "m/s"
+class = "P"
+source = "wikipedia-warrior"
+note = "74 km/h selon le texte (75 km/h dans le tableau)"
+
+[range_road]
+value = 660000.0
+unit = "m"
+class = "P"
+source = "wikipedia-warrior"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "E"
+like = "dbs:ground:cv9040c"
+why = "aluminium arrêtant les balles ordinaires, avec le surblindage habituellement posé en opérations (source) ; protection frontale prise égale à celle publiée du CV9040C (perforants de 14,5 mm), véhicule de combat d infanterie occidental de même époque"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-warrior"
+note = "deux groupes de quatre lance-grenades fumigènes de 66 mm"
+
+[visual_range]
+value = 4800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 196.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 294.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 196.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 294.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:l21a1-rarden"
+source = "wikipedia-warrior"
+note = "mitrailleuse coaxiale L94A1 de 7,62 mm non saisie"
+
+[weapon.count]
+value = 234
+unit = "1"
+class = "E"
+like = "dbs:ground:cv9040c"
+why = "dotation de 30 mm non publiée par la source ; reprise de la dotation publiée du canon du CV9040C, véhicule de combat d infanterie de même époque"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-warrior"
+note = "chaîne L94A1 de 7,62 mm coaxiale (caractéristiques non publiées) ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/warrior.webp"
+title = "FV510 Warrior Applique Armor.jpg"
+author = "KyūMaruOtami"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:FV510_Warrior_Applique_Armor.jpg"
+
+[description]
+sources = ["wikipedia-warrior"]
+updated = "2026-11-30"
+en = '''The Warrior (FV510) is the tracked infantry fighting vehicle of the British Army, built by GKN Defence from 1987 and used in the Gulf War, the Balkans, Iraq and Afghanistan. A planned upgrade programme was cancelled in 2021, and the Warrior is to be replaced by the Boxer later this decade.
+
+Weighing about 25 to 28 tonnes, the Warrior carries a crew of three and seven soldiers. Its two-man turret is armed with the 30 mm L21A1 RARDEN cannon, accurate but fed by three-round clips, which limits its rate of fire, and a 7.62 mm chain gun. Its aluminium armour, which can receive add-on armour packs, protects well against heavy machine guns and fragments. The Warrior is reliable and well liked by its crews, but its fire-control system and armament are dated.
+
+In STORM the Warrior is a British infantry fighting vehicle with an accurate but slow-firing 30 mm cannon.'''
+fr = '''Le Warrior (FV510) est le véhicule de combat d'infanterie chenillé de la British Army, construit par GKN Defence à partir de 1987 et employé pendant la guerre du Golfe, dans les Balkans, en Irak et en Afghanistan. Un programme de modernisation prévu a été annulé en 2021, et le Warrior doit être remplacé par le Boxer d'ici la fin de la décennie.
+
+D'environ 25 à 28 tonnes, le Warrior transporte un équipage de trois et sept soldats. Sa tourelle biplace est armée du canon L21A1 RARDEN de 30 mm, précis mais alimenté par lames de trois coups, ce qui limite sa cadence, et d'une mitrailleuse à chaîne de 7,62 mm. Son blindage en aluminium, qui peut recevoir des kits additionnels, protège bien contre les mitrailleuses lourdes et les éclats. Fiable et apprécié de ses équipages, le Warrior a toutefois une conduite de tir et un armement datés.
+
+Dans STORM, le Warrior est un véhicule de combat d'infanterie britannique doté d'un canon de 30 mm précis mais à cadence lente.'''

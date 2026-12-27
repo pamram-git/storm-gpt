@@ -1,0 +1,25 @@
+key = "tay-611-8"
+name = "Rolls-Royce Tay Mk 611-8"
+kind = "turbofan"
+manufacturer = "Rolls-Royce"
+
+[thrust_dry]
+value = 61600.0
+unit = "N"
+class = "P"
+source = "wikipedia-rolls-royce-tay"
+note = "13 850 lbf (62 kN) ; 61,6 kN dans la fiche du Gulfstream IV (Wikipedia, avrosys), 63 kN de poussée maximale dans l encadré de l article moteur"
+
+[bypass_ratio]
+value = 3.04
+unit = "1"
+class = "P"
+source = "wikipedia-rolls-royce-tay"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

@@ -1,0 +1,71 @@
+key = "cgr-080"
+name = "CGR-080 (Chunmoo, Homar-K)"
+kind = "guided-rocket"
+nations = ["KR", "PL"]
+manufacturer = "Hanwha Aerospace"
+
+[length]
+value = 3.96
+unit = "m"
+class = "P"
+source = "wikipedia-chunmoo"
+
+[diameter]
+value = 0.239
+unit = "m"
+class = "P"
+source = "hanwha-cgr-080-2025"
+
+[warhead_mass]
+value = 91.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:m31-gmlrs"
+why = "roquette guidée de même gabarit (3,96 m contre 3,94 m, 239 mm contre 227 mm) et de même emploi, charge explosive pénétrante ; masse de la charge du CGR-080 non publiée dans une source admise"
+
+[range_max]
+value = 80000.0
+unit = "m"
+class = "P"
+source = "hanwha-cgr-080-2025"
+
+[range_min]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "edr-cgr-080-2025"
+note = "30 à 80 km"
+
+[cep]
+value = 15.0
+unit = "m"
+class = "P"
+source = "hanwha-cgr-080-2025"
+
+[guidance]
+value = "inertial, GPS"
+class = "P"
+source = "hanwha-cgr-080-2025"
+
+[launch_interval]
+value = 5.0
+unit = "s"
+class = "P"
+source = "wikipedia-chunmoo"
+note = "six roquettes en 30 s"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 34.5
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

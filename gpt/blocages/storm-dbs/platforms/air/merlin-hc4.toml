@@ -1,0 +1,213 @@
+key = "merlin-hc4"
+name = "Merlin HC4"
+category = "utility-helicopter"
+nations = ["GB"]
+manufacturer = "Leonardo Helicopters (AgustaWestland)"
+official = "Merlin HC4 / HC4A (Commando Merlin)"
+derived_from = "dbs:air:merlin-hm2"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-aw101"
+note = "premier HC4 livré à Yeovilton le 25 mai 2018, tous convertis fin 2022 ; 25 appareils (845 et 846 NAS), retrait prévu en 2040 (DE&S)"
+
+[length]
+value = 19.53
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+note = "fuselage, valeur de la famille AW101"
+
+[rotor_diameter]
+value = 18.59
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+
+[height]
+value = 6.62
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+
+[mass_empty]
+value = 10500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aw101"
+
+[mass_max]
+value = 15600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aw101"
+
+[fuel_volume]
+value = 3.222
+unit = "m3"
+class = "P"
+source = "wikipedia-aw101"
+note = "un réservoir de 1 074 litres par moteur, trois moteurs"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-aw101"
+
+[speed_max]
+value = 85.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw101"
+note = "vitesse à ne jamais dépasser, 309 km/h"
+
+[speed_cruise]
+value = 77.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw101"
+note = "278 km/h"
+
+[range_internal]
+value = 1389000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+note = "750 milles nautiques"
+
+[endurance]
+value = 18000.0
+unit = "s"
+class = "P"
+source = "wikipedia-aw101"
+note = "environ 5 heures"
+
+[ceiling]
+value = 4575.0
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-aw101"
+note = "3 ou 4 ; 24 soldats assis ou 45 debout, 16 civières"
+
+[troops]
+value = 24
+unit = "persons"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "24 soldats assis ou 45 debout"
+
+[rcs_front]
+value = 6.17
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 12.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 18.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 11400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 2580.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:rtm322-01"
+count = 3
+source = "wikipedia-aw101"
+note = "trois RTM322-01"
+
+[[sensor]]
+key = "dbs:sensor:helicopter-nvg"
+source = "wikipedia-aw101"
+note = "cockpit du HM2, rotor et poutre de queue repliables pour les navires ; capteurs propres au HC4 non publiés"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-aw101"
+note = "mitrailleuses de sabord de 7,62 mm (GPMG) des versions de transport ; installation du HC4 non publiée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-aw101"]
+updated = "2026-12-02"
+en = '''The Merlin HC4 is the Royal Navy's Commando Merlin, a three-engined medium transport helicopter built by Leonardo Helicopters (AgustaWestland) from the AW101. It is a conversion of the Merlin HM2 airframe for the Commando Helicopter Force: the first HC4 was delivered to Yeovilton on 25 May 2018, all conversions were finished at the end of 2022, and 25 aircraft serve with 845 and 846 Naval Air Squadrons. Retirement is planned for 2040.
+
+Three RTM322 engines drive a rotor of 18.59 m. The AW101 family has a maximum mass of 15.6 tonnes, a cruising speed of about 280 km/h, a range of 750 nautical miles (1 389 km) and an endurance of about five hours. The crew is three or four, and the cabin takes 24 seated or 45 standing troops, or 16 stretchers. The rotor and tail boom fold for use aboard ships. The sensors and cabin-door guns fitted to the HC4 are not published.
+
+In STORM the Merlin HC4 is the ship-based assault transport helicopter for moving Royal Marines, and its main limitation is that it is unarmed and exposed to air defences.'''
+fr = '''Le Merlin HC4 est le Commando Merlin de la Royal Navy, un hélicoptère de transport moyen à trois turbines construit par Leonardo Helicopters (AgustaWestland) à partir de l'AW101. C'est une conversion de la cellule du Merlin HM2 pour la Commando Helicopter Force : le premier HC4 a été livré à Yeovilton le 25 mai 2018, toutes les conversions étaient terminées fin 2022, et 25 appareils servent dans les 845 et 846 Naval Air Squadrons. Le retrait est prévu en 2040.
+
+Trois turbines RTM322 entraînent un rotor de 18,59 m. La famille AW101 a une masse maximale de 15,6 tonnes, une vitesse de croisière d'environ 280 km/h, un rayon d'action de 750 milles marins (1 389 km) et une endurance d'environ cinq heures. L'équipage est de trois ou quatre personnes, et la cabine reçoit 24 soldats assis ou 45 debout, ou 16 civières. Le rotor et la poutre de queue se replient pour l'usage à bord des navires. Les capteurs et les armes de porte du HC4 ne sont pas publiés.
+
+Dans STORM, le Merlin HC4 est l'hélicoptère de transport d'assaut embarqué qui déplace les Royal Marines, et sa principale limite est de ne pas être armé et d'être exposé à la défense aérienne.'''
+
+[image]
+file = "images/air/merlin-hc4.webp"
+title = "Westland Merlin HC.4 ‘ZJ121 E’ (52121330442).jpg"
+author = "Alan Wilson from Peterborough, Cambs, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Westland_Merlin_HC.4_%E2%80%98ZJ121_E%E2%80%99_%2852121330442%29.jpg"

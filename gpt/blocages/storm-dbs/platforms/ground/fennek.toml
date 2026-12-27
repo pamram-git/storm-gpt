@@ -1,0 +1,179 @@
+key = "fennek"
+name = "Fennek (reconnaissance)"
+category = "reconnaissance-vehicle"
+nations = ["NL", "DE"]
+manufacturer = "Krauss-Maffei Wegmann - Dutch Defence Vehicle Systems"
+official = "Fennek"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-fennek"
+note = "premier véhicule néerlandais livré en juillet 2003 (410 commandés), allemand en décembre 2003"
+
+[length]
+value = 5.58
+unit = "m"
+class = "P"
+source = "wikipedia-fennek"
+
+[width]
+value = 2.55
+unit = "m"
+class = "P"
+source = "wikipedia-fennek"
+
+[height]
+value = 2.29
+unit = "m"
+class = "P"
+source = "wikipedia-fennek"
+note = "hors tout (1,79 m au toit)"
+
+[mass_combat]
+value = 10400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fennek"
+note = "9,7 à 10,4 t selon la version, valeur haute"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-fennek"
+
+[power]
+value = 179000.0
+unit = "W"
+class = "P"
+source = "wikipedia-fennek"
+note = "Deutz, 239 ch"
+
+[speed_max_road]
+value = 31.94
+unit = "m/s"
+class = "P"
+source = "wikipedia-fennek"
+note = "115 km/h"
+
+[range_road]
+value = 860000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fennek"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-fennek"
+note = "mât d observation avec caméra thermique, caméra de jour et télémètre laser"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; Wikipedia le donne protégé tout autour contre le 7,62 mm, comme le M113 (aluminium conçu contre le 7,62 mm et les éclats) : équivalent acier calculé du M113 repris"
+
+[armour_hull_front_ce]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; Wikipedia le donne protégé tout autour contre le 7,62 mm, comme le M113 (aluminium conçu contre le 7,62 mm et les éclats) : équivalent acier calculé du M113 repris"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; Wikipedia le donne protégé tout autour contre le 7,62 mm, comme le M113 (aluminium conçu contre le 7,62 mm et les éclats) : équivalent acier calculé du M113 repris"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fennek"
+note = "deux lance-pots à trois tubes"
+
+[visual_range]
+value = 3900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 154.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 231.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 154.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 231.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[thermal_generation]
+value = 2.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 5 plateforme(s) entrée(s) en service dans les années 2000"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-fennek"
+note = "version néerlandaise de reconnaissance : mitrailleuse de 12,7 mm (lance-grenades de 40 mm sur la version allemande, non saisi)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/fennek.webp"
+title = "Fennek-highres.jpg"
+author = "Ministerie van Defensie/Hennie Keeris"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Fennek-highres.jpg"
+
+[description]
+sources = ["wikipedia-fennek"]
+updated = "2026-11-30"
+en = '''The Fennek is a German-Dutch light armoured reconnaissance vehicle developed by Krauss-Maffei Wegmann and Dutch Defence Vehicle Systems, and in service since 2003 with the German and Dutch armies. Small, four-wheeled and weighing about 10 tonnes, it is designed to observe the enemy without being seen.
+
+Its low silhouette, quiet diesel engine and reduced thermal and radar signatures help it stay hidden. Its main asset is a mast-mounted sensor head combining a daylight camera, a thermal camera and a laser rangefinder, which can be raised to look over cover or deployed away from the vehicle on a tripod. The crew of three can locate targets precisely and transmit them to artillery and headquarters. The Fennek is armed only with a 12.7 mm heavy machine gun or a grenade launcher for self-defence, and its armour protects against small arms and fragments.
+
+In STORM the Fennek is a discreet German reconnaissance vehicle that sees far with its sensors while staying hidden.'''
+fr = '''Le Fennek est un véhicule blindé léger de reconnaissance germano-néerlandais développé par Krauss-Maffei Wegmann et Dutch Defence Vehicle Systems, et en service depuis 2003 dans les armées allemande et néerlandaise. Petit, à quatre roues et d'environ 10 tonnes, il est conçu pour observer l'ennemi sans être vu.
+
+Sa silhouette basse, son moteur diesel silencieux et ses signatures thermique et radar réduites l'aident à rester caché. Son principal atout est une tête de capteurs sur mât associant caméra de jour, caméra thermique et télémètre laser, qu'on peut élever pour regarder par-dessus un couvert ou déporter loin du véhicule sur un trépied. Ses trois membres d'équipage localisent les cibles avec précision et les transmettent à l'artillerie et aux états-majors. Le Fennek n'est armé que d'une mitrailleuse lourde de 12,7 mm ou d'un lance-grenades pour l'autodéfense, et son blindage protège des armes légères et des éclats.
+
+Dans STORM, le Fennek est un véhicule de reconnaissance allemand discret, qui voit loin avec ses capteurs tout en restant caché.'''

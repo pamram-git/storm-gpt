@@ -1,0 +1,180 @@
+key = "wiesel-1-mk20"
+name = "Wiesel 1 MK 20"
+category = "reconnaissance-vehicle"
+nations = ["DE"]
+manufacturer = "Rheinmetall Landsysteme (conception Porsche)"
+official = "Waffenträger Wiesel 1 MK 20 A1"
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "1990 pour les versions MK 20 et TOW ; modernisation A5 depuis 2023 ; 343 Wiesel 1 commandés dont 133 à canon Mk 20 (Wikipedia), 345 livrés de 1989 à 1992 toutes versions (Army Guide) ; effectif actuel non publié"
+
+[length]
+value = 3.5
+unit = "m"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "3,55 m dans la légende de la photo"
+
+[width]
+value = 1.8
+unit = "m"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "1,82 m dans la légende de la photo"
+
+[height]
+value = 1.7
+unit = "m"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "1,79 m dans la légende de la photo"
+
+[mass_combat]
+value = 3300.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "poids au combat"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "chef et pilote"
+
+[power]
+value = 64000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "moteur diesel à cinq cylindres 069.4/DE, 87 ch"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "80 km/h"
+
+[range_road]
+value = 286000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "286 km"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié en valeur ; caisse en acier soudé protégeant contre les armes de 7,62 mm et les éclats (Army Guide) : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[armour_hull_front_ce]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même raisonnement : protection contre le 7,62 mm et les éclats"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même raisonnement : protection contre le 7,62 mm et les éclats"
+
+[visual_range]
+value = 2900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 60.5
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 90.8
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 60.5
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 90.8
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:rh-202"
+source = "bundeswehr-wiesel-1-mk"
+note = "canon de 20 mm MK 20 DM 6A1 en tourelle monoplace, double alimentation (perforant ou explosif incendiaire)"
+
+[weapon.count]
+value = 160
+unit = "1"
+class = "P"
+source = "army-guide-wiesel-1"
+note = "160 coups prêts au tir (60 à gauche, 100 à droite) ; dotation totale non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-wiesel-awc", "bundeswehr-wiesel-1-mk", "army-guide-wiesel-1"]
+updated = "2026-12-02"
+en = '''The Wiesel 1 is a very small tracked armoured weapons carrier designed by Porsche for the German airborne troops, who needed a vehicle light enough to be flown in by helicopter or transport aircraft: a CH-53 can lift two. Prototypes appeared in 1975, the Bundeswehr ordered 343 in 1985, and deliveries ran from 1989 to 1992, with service from 1990. Of these, 133 carry a 20 mm cannon and the rest the TOW anti-tank missile. Rheinmetall now supports the vehicle, and an A5 life-extension standard has been fielded since 2023. The current fleet size is not published.
+
+The Wiesel 1 MK 20 is 3.5 m long, 1.8 m wide and 1.7 m high, and weighs only 3.3 tonnes. An 87 hp (64 kW) five-cylinder diesel gives 80 km/h on road and a range of 286 km. The crew is two, commander and driver, the commander also operating the one-man turret. This turret carries the 20 mm Rh 202 cannon, designated MK 20 by the Bundeswehr, with dual feed for armour-piercing or high-explosive incendiary rounds and 160 ready rounds. The welded steel hull protects only against 7.62 mm fire and shell fragments, and its exact armour is not published.
+
+In STORM the Wiesel 1 MK 20 is a fast, discreet fire-support and reconnaissance vehicle for light and airborne infantry, and its main limitation is its very thin armour and small ammunition load.'''
+fr = '''Le Wiesel 1 est un très petit porte-armes blindé à chenilles conçu par Porsche pour les troupes aéroportées allemandes, qui voulaient un véhicule assez léger pour être amené par hélicoptère ou avion de transport : un CH-53 en emporte deux. Les prototypes apparaissent en 1975, la Bundeswehr en commande 343 en 1985, et les livraisons s'étalent de 1989 à 1992, pour un service à partir de 1990. 133 portent un canon de 20 mm, les autres le missile antichar TOW. Rheinmetall soutient aujourd'hui le véhicule, et un standard de prolongation A5 est mis en service depuis 2023. L'effectif actuel n'est pas publié.
+
+Le Wiesel 1 MK 20 mesure 3,5 m de long, 1,8 m de large et 1,7 m de haut, et ne pèse que 3,3 tonnes. Un diesel à cinq cylindres de 87 ch (64 kW) lui donne 80 km/h sur route et une autonomie de 286 km. L'équipage est de deux, chef et pilote, le chef servant aussi la tourelle monoplace. Celle-ci porte le canon Rh 202 de 20 mm, appelé MK 20 dans la Bundeswehr, à double alimentation pour obus perforants ou explosifs incendiaires, avec 160 coups prêts au tir. La caisse en acier soudé ne protège que contre le 7,62 mm et les éclats, et son blindage exact n'est pas publié.
+
+Dans STORM, le Wiesel 1 MK 20 est un véhicule d'appui-feu et de reconnaissance rapide et discret pour l'infanterie légère et aéroportée, et sa principale limite est son blindage très mince et sa faible dotation en munitions.'''
+
+[image]
+file = "images/ground/wiesel-1-mk20.webp"
+title = "Wiesel MK20 (39245782341).jpg"
+author = "Triple-green"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Wiesel_MK20_%2839245782341%29.jpg"
+illustration = true
+note = "Wiesel 1 MK20 de musée en livrée sable"

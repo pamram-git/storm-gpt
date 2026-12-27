@@ -1,0 +1,192 @@
+key = "jacques-chevallier"
+name = "BRF Jacques Chevallier (ravitailleur)"
+official = "Bâtiment ravitailleur de forces (BRF)"
+category = "auxiliary"
+nations = ["FR"]
+manufacturer = "Chantiers de l'Atlantique et Fincantieri"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "wikipedia-fr-jacques-chevallier"
+note = "admis au service actif le 20 novembre 2024 ; quatre prévus, le second livré en 2025"
+
+[length]
+value = 194.0
+unit = "m"
+class = "P"
+source = "wikipedia-brf"
+
+[beam]
+value = 27.4
+unit = "m"
+class = "P"
+source = "wikipedia-brf"
+note = "27,6 m hors tout selon Baird Maritime"
+
+[draught]
+value = 9.0
+unit = "m"
+class = "P"
+source = "wikipedia-brf"
+
+[displacement_full]
+value = 31000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-brf"
+note = "31 000 t en charge, 16 000 t lège ; 13 000 m³ de carburant et 1 500 t de fret (munitions, rechanges, vivres)"
+
+[cargo_fuel]
+value = 10800000.0
+unit = "kg"
+class = "P"
+source = "janes-jacques-chevallier"
+note = "jusqu'à 10 800 t de carburant pour les navires et les aéronefs (13 000 m³), et 1 500 t de fret"
+
+[power]
+value = 24000000.0
+unit = "W"
+class = "P"
+source = "baird-jacques-chevallier"
+note = "propulsion diesel-électrique de 24 MW installés ; 10 nœuds sur moteurs électriques seuls"
+
+[speed_max]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "baird-jacques-chevallier"
+note = "20 nœuds"
+
+[range_cruise]
+value = 12964000.0
+unit = "m"
+class = "P"
+source = "baird-jacques-chevallier"
+note = "7 000 milles nautiques à 16 nœuds, 30 jours d autonomie"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "baird-jacques-chevallier"
+
+[crew]
+value = 130
+unit = "persons"
+class = "P"
+source = "baird-jacques-chevallier"
+note = "et 60 passagers"
+
+[visual_range]
+value = 59000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 492000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 246000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 984000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 295000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 492000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 134.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 34.35
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/jacques-chevallier.webp"
+title = "Jacques Chevallier A725-IMG 1202.JPG"
+author = "Rama"
+license = "CC BY-SA 3.0 fr"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Jacques_Chevallier_A725-IMG_1202.JPG"
+
+[description]
+sources = ["wikipedia-brf", "wikipedia-fr-jacques-chevallier"]
+updated = "2026-11-30"
+en = '''The Jacques Chevallier is the lead ship of the French Navy's new fleet replenishment ships, known as BRF (bâtiments ravitailleurs de forces), delivered in 2023. Four ships are planned to replace the old Durance-class tankers, with the Jacques Stosskopf, Émile Bertin and Gustave Zédé following. They derive from the Italian Vulcano design and were built by Chantiers de l'Atlantique at Saint-Nazaire, in cooperation with Fincantieri, under the European LSS programme managed by OCCAR.
+
+With a full-load displacement of about 31,000 tonnes and a double hull that meets current environmental rules, the ship carries fuel for ships and aircraft, fresh water, ammunition, food and spare parts, which it transfers at sea to warships sailing alongside through replenishment rigs on both sides, or by helicopter. This lets the carrier group and frigates remain at sea far from their bases for long periods. It has a flight deck and hangar, medical facilities and light self-defence weapons.
+
+The Jacques Chevallier joined the French carrier group for its first deployments in 2024. In STORM the BRF is the logistic support ship that resupplies French naval forces at sea, a high-value target for the enemy.'''
+fr = '''Le Jacques Chevallier est le navire de tête des nouveaux bâtiments ravitailleurs de forces (BRF) de la Marine nationale, livré en 2023. Quatre navires sont prévus pour remplacer les anciens pétroliers de la classe Durance, le Jacques Stosskopf, l'Émile Bertin et le Gustave Zédé devant suivre. Ils dérivent du modèle italien Vulcano et sont construits par les Chantiers de l'Atlantique à Saint-Nazaire, en coopération avec Fincantieri, dans le cadre du programme européen LSS géré par l'OCCAR.
+
+D'un déplacement à pleine charge d'environ 31 000 tonnes, avec une double coque conforme aux règles environnementales actuelles, le navire transporte carburant pour navires et aéronefs, eau douce, munitions, vivres et pièces de rechange, qu'il transfère à la mer aux bâtiments de guerre naviguant à couple grâce à des postes de ravitaillement sur ses deux bords, ou par hélicoptère. Il permet ainsi au groupe aéronaval et aux frégates de rester longtemps à la mer loin de leurs bases. Il dispose d'un pont d'envol et d'un hangar, d'installations médicales et d'armes légères d'autodéfense.
+
+Le Jacques Chevallier rejoint le groupe aéronaval français pour ses premiers déploiements en 2024. Dans STORM, le BRF est le navire de soutien logistique qui ravitaille les forces navales françaises à la mer, une cible de grande valeur pour l'ennemi.'''
+
+[[ship]]
+name = "Jacques Chevallier"
+pennant = "A725"
+commissioned = 2024
+status = "active"
+source = "wikipedia-fr-jacques-chevallier"
+note = "admis au service actif le 20 novembre 2024"

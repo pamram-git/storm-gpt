@@ -1,0 +1,251 @@
+key = "t-90m"
+name = "T-90M Proryv"
+category = "main-battle-tank"
+nations = ["RU"]
+manufacturer = "Uralvagonzavod"
+official = "Т-90М «Прорыв»"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "bigenc-t-90m"
+note = "livré aux troupes depuis 2020"
+
+[length]
+value = 9.63
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+
+[width]
+value = 3.78
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+
+[height]
+value = 2.22
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+
+[mass_combat]
+value = 50000.0
+unit = "kg"
+class = "P"
+source = "360-t-90m-2020"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "bigenc-t-90m"
+
+[power]
+value = 831000.0
+unit = "W"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Variants"
+note = "V-92S2F, 1 130 ch"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "armyrecognition-t-90m"
+note = "60 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+note = "sans fûts supplémentaires"
+
+[armour_turret_front_ke]
+value = 1.15
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+note = "T-90M/MS : 1 100 à 1 200 mm contre les flèches, milieu retenu"
+
+[armour_turret_front_ce]
+value = 1.9
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+note = "T-90M/MS : environ 1 900 mm contre les charges creuses"
+
+[armour_hull_front_ke]
+value = 1.15
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+note = "valeur unique publiée pour l avant"
+
+[armour_hull_front_ce]
+value = 1.9
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+note = "valeur unique publiée pour l avant"
+
+[era]
+value = "relikt"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-sosna-u"
+note = "viseur PNM-T, remplaçant russe du Sosna-U (voie jour, voie thermique, télémètre laser)"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Variants"
+note = "stabilisateur 2E42-4 ou 2E58 du 2A46M-5, deux plans"
+
+[thermal_generation]
+value = 2
+unit = "1"
+class = "P"
+source = "altair-sosna-u-2020"
+note = "caméras Thales Catherine FC montées sur les T-90M neufs ; Catherine-FC de deuxième génération (wikipedia-t-90)"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 458.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 687.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 458.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 687.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a46m-5"
+source = "wikipedia-t-90"
+ref = "Variants"
+
+[weapon.count]
+value = 40
+unit = "1"
+class = "P"
+source = "bigenc-t-90m"
+note = "боекомплект 40 снарядов ; Wikipédia (T-90, infobox) : 42 obus pour le T-90A, 40 pour le T-90M ; 6 de ces coups sont les missiles ci-dessous"
+
+[[store]]
+key = "dbs:munition:9m119m"
+source = "360-t-90m-2026"
+note = "missiles Refleks-M et Invar-M (9M119M1) à charge tandem tirés par le canon, jusqu à 5 km, compris dans les 40 coups ; Wikipédia (T-90) : 9M119M Invar, 75 à 5 000 m, 700 mm, mêmes valeurs que le Refleks-M de la base ; l Invar (3UBK20) de Bharat Dynamics : 5 000 m, 700 mm derrière un blindage réactif, missile de 17,2 kg, mêmes valeurs ; rien de propre au 9M119M1 n est publié en source admise"
+
+[store.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:ground:t-72b3"
+why = "nombre de missiles du T-90M non publié (ni Wikipédia, ni la Grande Encyclopédie russe) ; même canon 2A46M-5 et même chargeur à carrousel de 22 coups que la série T-72B, qui emporte 6 missiles (Jane's)"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-fr-t-90"
+note = "PKTM coaxiale"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-fr-t-90"
+note = "« elle est alimentée à raison de 2 000 coups »"
+
+[[weapon]]
+key = "dbs:weapon:kord"
+source = "wikipedia-fr-t-90"
+note = "Kord de 12,7 mm sur le viseur panoramique armé du chef de char (T-90M)"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation de la Kord du T-90M non publiée (300 coups sur le T-90A, Wikipédia) ; 300 coups comme la NSVT du T-64B"
+
+[[comm]]
+key = "dbs:comm:r-168-25u-2"
+source = "mirea-svyaz-tactical-2-3"
+note = "radio de véhicule du complexe R-168, qui arme les réseaux du bataillon motorisé, du bataillon de chars et du groupe d artillerie"
+
+[image]
+file = "images/ground/t-90m.webp"
+title = "The 80th Air Assault Brigade captured a T-90M Proryv tank in the Kursk region.jpg"
+author = "Roman Pilipey"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AThe_80th_Air_Assault_Brigade_captured_a_T-90M_Proryv_tank_in_the_Kursk_region.jpg"
+
+[description]
+sources = ["wikipedia-t-90", "armyrecognition-t-90m", "bigenc-t-90m", "wikipedia-sosna-u"]
+updated = "2026-11-30"
+en = '''The T-90M Proryv is the most modern Russian main battle tank in series production, developed by Uralvagonzavod from the T-90A and delivered from 2020. It is a deep modernisation: new turret with a rear bustle that stores part of the ammunition away from the crew, Relikt reactive armour, side screens and a remotely operated Kord heavy machine gun.
+
+Its fire-control system is built around the Sosna-U multichannel sight, with a thermal channel, and a panoramic commander's sight, and its 125 mm 2A46M-5 gun can fire new armour-piercing rounds and the 9M119M Refleks laser-guided missile. A more powerful engine and digital communications complete the package. Weighing about 48 tonnes, the T-90M has been used in Ukraine since 2022, where it has proved more survivable than older Russian tanks, although many have been lost to mines, missiles and drones.
+
+In STORM the T-90M is the best Russian tank: well protected, accurate by day and night, and armed with guided missiles fired through the gun.'''
+fr = '''Le T-90M Proryv est le char de combat russe le plus moderne produit en série, développé par Ouralvagonzavod à partir du T-90A et livré depuis 2020. C'est une modernisation profonde : nouvelle tourelle avec une niche arrière qui range une partie des munitions loin de l'équipage, blindage réactif Relikt, écrans latéraux et mitrailleuse lourde Kord téléopérée.
+
+Sa conduite de tir s'articule autour du viseur multicanal Sosna-U, avec voie thermique, et d'un viseur panoramique pour le chef, et son canon 2A46M-5 de 125 mm tire de nouveaux obus perforants et le missile 9M119M Refleks à guidage laser. Un moteur plus puissant et des transmissions numériques complètent l'ensemble. D'environ 48 tonnes, le T-90M est employé en Ukraine depuis 2022, où il s'est montré plus résistant que les chars russes plus anciens, même si beaucoup ont été perdus face aux mines, aux missiles et aux drones.
+
+Dans STORM, le T-90M est le meilleur char russe : bien protégé, précis de jour comme de nuit et armé de missiles guidés tirés par le canon.'''

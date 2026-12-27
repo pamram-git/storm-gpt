@@ -1,0 +1,11 @@
+key = "gem-2-1004d"
+name = "Rolls-Royce Gem 2-1004D"
+kind = "turboshaft"
+manufacturer = "Rolls-Royce / Piaggio (licence)"
+
+[power_max]
+value = 664000.0
+unit = "W"
+class = "P"
+source = "wikipedia-a129"
+note = "664 kW (890 ch) par moteur, construit sous licence par Piaggio"

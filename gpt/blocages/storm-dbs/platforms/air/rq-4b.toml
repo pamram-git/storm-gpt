@@ -1,0 +1,183 @@
+key = "rq-4b"
+name = "RQ-4B Global Hawk"
+category = "male-drone"
+nations = ["US"]
+manufacturer = "Northrop Grumman"
+official = "RQ-4B Global Hawk"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+note = "premiers déploiements opérationnels en novembre 2001 ; capacité opérationnelle initiale du Block 30 en 2011 ; à ne pas confondre avec le RQ-4D de l'OTAN"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+note = "aéronef piloté à distance"
+
+[length]
+value = 14.5
+unit = "m"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+
+[span]
+value = 39.8
+unit = "m"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+
+[height]
+value = 4.7
+unit = "m"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+
+[mass_empty]
+value = 6781.0
+unit = "kg"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+
+[mass_max]
+value = 14628.0
+unit = "kg"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+
+[payload_max]
+value = 1360.0
+unit = "kg"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+note = "charge utile publiée ; l'appareil n'est pas armé"
+
+[speed_max]
+value = 159.44
+unit = "m/s"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+note = "310 nœuds, soit environ 574 km/h"
+
+[ceiling]
+value = 18288.0
+unit = "m"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+note = "60 000 pieds"
+
+[endurance]
+value = 122400
+unit = "s"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+note = "plus de 34 heures ; 34 h retenues"
+
+[range_ferry]
+value = 22780000.0
+unit = "m"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+note = "12 300 milles nautiques annoncés ; distance et non rayon d'action"
+
+[fuel_internal]
+value = 7847.0
+unit = "kg"
+class = "P"
+source = "afrc-940arw-rq-4b"
+note = "17 300 livres"
+
+[wing_area]
+value = 50.17
+unit = "m2"
+class = "P"
+source = "defensepost-rq-4-guide"
+note = "environ 540 pieds carrés, donnés avec les dimensions du RQ-4B (envergure 39,9 m, longueur 14,5 m)"
+
+[rcs_front]
+value = 2.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 8.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 3.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 10.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000344
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[[engine]]
+key = "dbs:engine:f137-rr-100"
+count = 1
+source = "af-rq-4b-fact-sheet"
+note = "turboréacteur double flux Rolls-Royce F137-RR-100"
+
+[[sensor]]
+key = "dbs:sensor:rq-4b-eo"
+source = "af-rq-4b-fact-sheet"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/air/rq-4b.webp"
+title = "Northrop Grumman Block 20 RQ-4B Global Hawk 05-2023.jpg"
+author = "United States Air Force"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Northrop_Grumman_Block_20_RQ-4B_Global_Hawk_05-2023.jpg"
+
+[description]
+sources = ["af-rq-4b-fact-sheet"]
+updated = "2026-12-04"
+en = '''The RQ-4B Global Hawk is a large unarmed reconnaissance drone built by Northrop Grumman for the United States Air Force. It has a wingspan of 39.8 metres and a maximum take-off mass of about 14.6 tonnes, with a single Rolls-Royce turbofan engine, and takes off and lands conventionally on a runway.
+
+According to the US Air Force, it flies up to 60,000 feet, stays airborne for more than 34 hours and has a published range of 12,300 nautical miles. Its radar and electro-optical/infrared sensors survey very large areas from above the weather and most airspace, and send the data to analysts on the ground by satellite link.
+
+The Global Hawk has been deployed operationally since November 2001. It is unarmed and cannot defend itself, so it relies on remaining outside the reach of air defences. In STORM it provides very long-range persistent surveillance.'''
+fr = '''Le RQ-4B Global Hawk est un grand drone de reconnaissance non armé construit par Northrop Grumman pour l'US Air Force. Il a 39,8 mètres d'envergure et une masse maximale au décollage d'environ 14,6 tonnes, avec un seul turboréacteur double flux Rolls-Royce, et décolle et atterrit de façon classique sur une piste.
+
+Selon l'US Air Force, il vole jusqu'à 60 000 pieds, reste en l'air plus de 34 heures et a une distance publiée de 12 300 milles nautiques. Ses capteurs radar et électro-optiques/infrarouges surveillent de très vastes zones au-dessus des intempéries et de la plupart de l'espace aérien, et transmettent les données aux analystes au sol par liaison satellite.
+
+Le Global Hawk est déployé en opérations depuis novembre 2001. Il est non armé et ne peut pas se défendre : il compte sur le fait de rester hors de portée des défenses aériennes. Dans STORM, il assure une surveillance persistante à très longue portée.'''

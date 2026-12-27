@@ -1,0 +1,130 @@
+key = "kh-35u"
+name = "Kh-35U (AS-20 Kayak)"
+official = "Kh-35U"
+nato = "AS-20 Kayak"
+kind = "anti-ship-missile"
+nations = ["RU"]
+manufacturer = "Tactical Missiles Corporation"
+
+[mass]
+value = 550.0
+unit = "kg"
+class = "P"
+source = "fsvts-kh-35ue"
+ref = "Launch weight, aircraft version (Kh-35UE)"
+note = "550 kg ± 10"
+
+[length]
+value = 3.85
+unit = "m"
+class = "P"
+source = "wikipedia-kh-35"
+ref = "Specifications, aircraft-launched"
+
+[diameter]
+value = 0.42
+unit = "m"
+class = "P"
+source = "wikipedia-kh-35"
+ref = "Specifications"
+
+[span]
+value = 1.33
+unit = "m"
+class = "P"
+source = "wikipedia-kh-35"
+ref = "Specifications"
+
+[warhead_mass]
+value = 145.0
+unit = "kg"
+class = "P"
+source = "fsvts-kh-35ue"
+ref = "Warhead weight"
+
+[warhead_type]
+value = "fragmentation high-explosive penetrating"
+class = "P"
+source = "fsvts-kh-35ue"
+ref = "Warhead type"
+
+[guidance]
+value = "inertial, satellite and active-passive radar homing"
+class = "P"
+source = "fsvts-kh-35ue"
+ref = "Guidance system"
+
+[range_max]
+value = 260000.0
+unit = "m"
+class = "P"
+source = "fsvts-kh-35ue"
+ref = "Maximum launch range (Kh-35UE)"
+
+[range_min]
+value = 7000.0
+unit = "m"
+class = "P"
+source = "bigenc-kh-35ue"
+ref = "Launch range envelope"
+
+[launch_altitude_max]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "bigenc-kh-35ue"
+ref = "Launch altitude envelope"
+
+[speed_cruise]
+value = 279.0
+unit = "m/s"
+class = "P"
+source = "fsvts-kh-35ue"
+ref = "Flight speed"
+note = "Mach 0,8 à 0,85, milieu retenu, converti au niveau de la mer (atmosphère type)"
+
+[cruise_altitude]
+value = 12.5
+unit = "m"
+class = "P"
+source = "fsvts-kh-35ue"
+ref = "Missile flight altitude, transit section"
+note = "10 à 15 m"
+
+[terminal_altitude]
+value = 4.0
+unit = "m"
+class = "P"
+source = "fsvts-kh-35ue"
+ref = "Missile flight altitude, end section (Kh-35UE)"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "izvestia-kh-35u-2017"
+note = "entrée officielle dans l armement du Su-35S"
+
+[seeker_range]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "bigenc-kh-35ue"
+ref = "Тактико-технические характеристики"
+note = "portée maximale de détection et d accrochage de l autodirecteur (Kh-35UE)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 54.9
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

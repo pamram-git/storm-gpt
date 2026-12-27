@@ -1,0 +1,160 @@
+key = "centauro-2"
+name = "Centauro II"
+category = "tank-destroyer"
+nations = ["IT"]
+manufacturer = "Consorzio Iveco - Oto Melara (IDV, Leonardo)"
+official = "Centauro II (VBC 120)"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "armyrecognition-centauro-ii"
+note = "premiers véhicules livrés à l Esercito au premier trimestre 2021 ; besoin de 150 couvert par le contrat du 27 juin 2024 (Leonardo)"
+
+[length]
+value = 8.25
+unit = "m"
+class = "P"
+source = "armyrecognition-centauro-ii"
+
+[width]
+value = 3.38
+unit = "m"
+class = "P"
+source = "armyrecognition-centauro-ii"
+
+[height]
+value = 3.65
+unit = "m"
+class = "P"
+source = "armyrecognition-centauro-ii"
+
+[mass_combat]
+value = 30000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-centauro-ii"
+note = "30 t, comme Wikipedia"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "armyrecognition-centauro-ii"
+
+[power]
+value = 530000.0
+unit = "W"
+class = "P"
+source = "leonardo-centauro-ii-2024"
+note = "groupe motopropulseur de 720 ch (Iveco Vector 8V selon Army Recognition)"
+
+[speed_max_road]
+value = 29.17
+unit = "m/s"
+class = "P"
+source = "armyrecognition-centauro-ii"
+note = "105 km/h"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-centauro-ii"
+note = "800 km"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "armyrecognition-centauro-ii"
+note = "télémètre laser de la conduite de tir numérique"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "armyrecognition-centauro-ii"
+note = "deux lance-pots électriques à quatre tubes de 81 mm, un de chaque côté de la tourelle, tirant vers l avant"
+
+[visual_range]
+value = 6300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 336.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 504.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 336.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 504.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:oto-120-l45"
+source = "armyrecognition-centauro-ii"
+note = "canon de 120/45 mm de troisième génération dans la tourelle HITFACT ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "armyrecognition-centauro-ii"
+note = "mitrailleuse coaxiale de 7,62 mm, modèle et dotation non publiés"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "armyrecognition-centauro-ii"
+note = "tourelleau téléopéré HITROLE Light avec mitrailleuse de 12,7 mm (7,62 mm ou lance-grenades de 40 mm en option) ; modèle et dotation non publiés"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["armyrecognition-centauro-ii", "leonardo-centauro-ii-2024"]
+updated = "2026-12-02"
+en = '''The Centauro II is an 8 × 8 wheeled tank destroyer built by the Iveco–Oto Melara Consortium as the successor to the Centauro I, which carried a 105 mm gun. It was unveiled at Eurosatory in June 2016. A first contract for ten vehicles was announced in July 2018, further batches followed in 2020, and deliveries to the Italian Army began in the first quarter of 2021. A contract signed on 27 June 2024 for 28 more vehicles, with ten years of logistic support, completed the Army's requirement of 150. Brazil selected the vehicle in November 2022.
+
+The vehicle weighs 30 tonnes and measures 8.25 m long, 3.38 m wide and 3.65 m high, with a crew of four. A 720 hp power pack, an Iveco Vector 8V diesel, gives a road speed of 105 km/h and a range of 800 km. The HITFACT turret carries a third-generation 120/45 mm gun that fires NATO 120 mm ammunition; a 105/52 mm gun can be fitted instead. There is a coaxial 7.62 mm machine gun, and a HITROLE Light remote weapon station can take a 12.7 mm machine gun. The digital fire control includes a laser rangefinder and laser warning, and two banks of four 81 mm smoke dischargers fire forward. The hull and turret are of welded steel with an add-on armour kit against mines, IEDs and kinetic rounds.
+
+In STORM the Centauro II is a fast wheeled vehicle with tank firepower for reconnaissance in force and anti-tank work, and its main limitation is protection well below that of a main battle tank, which public sources do not quantify.'''
+fr = '''Le Centauro II est un chasseur de chars à roues 8 × 8 construit par le consortium Iveco–Oto Melara pour succéder au Centauro I, armé d'un canon de 105 mm. Il a été présenté à Eurosatory en juin 2016. Un premier contrat de dix véhicules a été annoncé en juillet 2018, d'autres tranches ont suivi en 2020, et les livraisons à l'armée de Terre italienne ont commencé au premier trimestre 2021. Un contrat signé le 27 juin 2024 pour 28 véhicules de plus, avec dix ans de soutien logistique, a complété le besoin de 150 exemplaires. Le Brésil l'a choisi en novembre 2022.
+
+Le véhicule pèse 30 tonnes et mesure 8,25 m de long, 3,38 m de large et 3,65 m de haut, pour un équipage de quatre. Un groupe motopropulseur de 720 ch, un diesel Iveco Vector 8V, lui donne 105 km/h sur route et 800 km d'autonomie. La tourelle HITFACT porte un canon de 120/45 mm de troisième génération qui tire les munitions OTAN de 120 mm ; un canon de 105/52 mm peut le remplacer. S'y ajoutent une mitrailleuse coaxiale de 7,62 mm et un tourelleau téléopéré HITROLE Light pouvant recevoir une mitrailleuse de 12,7 mm. La conduite de tir numérique comprend un télémètre laser et un détecteur d'alerte laser, et deux groupes de quatre lance-pots de 81 mm tirent vers l'avant. Caisse et tourelle sont en acier soudé, avec un surblindage contre les mines, les engins explosifs et les projectiles cinétiques.
+
+Dans STORM, le Centauro II est un véhicule à roues rapide doté de la puissance de feu d'un char, pour la reconnaissance offensive et la lutte antichar, et sa principale limite est une protection bien inférieure à celle d'un char de bataille, que les sources publiques ne chiffrent pas.'''
+
+[image]
+file = "images/ground/centauro-2.webp"
+title = "Centauro 2 (22-02-2024).jpg"
+author = "Italian Army"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:Centauro_2_%2822-02-2024%29.jpg"

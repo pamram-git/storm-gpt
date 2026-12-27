@@ -1,0 +1,251 @@
+key = "leopard-2a7v"
+name = "Leopard 2A7V"
+category = "main-battle-tank"
+nations = ["DE", "DK"]
+manufacturer = "Krauss-Maffei Wegmann (KNDS Deutschland)"
+official = "Kampfpanzer Leopard 2 A7V"
+derived_from = "dbs:ground:leopard-2a6"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "bundeswehr-leopard-2"
+ref = "Variantes"
+note = "livraison de la version A7V depuis 2021 ; 104 Leopard 2A7V livrés en novembre 2023 selon Wikipedia (68 Leopard 2A4 modernisés, 16 Leopard 2A6, 20 Leopard 2A7 venus des Pays-Bas) ; 17 Leopard 2A7A1 à protection active Trophy commandés en novembre 2021"
+
+[length]
+value = 10.97
+unit = "m"
+class = "P"
+source = "knds-leopard-2a7v"
+ref = "Technical data"
+note = "canon à 12 heures"
+
+[width]
+value = 3.77
+unit = "m"
+class = "P"
+source = "knds-leopard-2a7v"
+ref = "Technical data"
+note = "3,77 à 4,00 m selon le blindage additionnel ; la Bundeswehr donne 3,75 m pour le Leopard 2 en général"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "bundeswehr-leopard-2"
+ref = "Technische Daten"
+note = "hauteur du Leopard 2 en général ; KNDS donne 2,64 m au toit de tourelle"
+
+[mass_combat]
+value = 66500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Specifications (2A7V)"
+note = "66,5 t ; KNDS indique moins de 69 t, la Bundeswehr 63,9 t pour le Leopard 2 en général"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "bundeswehr-leopard-2"
+ref = "Technische Daten"
+note = "chef de char, tireur, chargeur, pilote"
+
+[power]
+value = 1100000.0
+unit = "W"
+class = "P"
+source = "knds-leopard-2a7v"
+ref = "Technical data"
+note = "1 500 ch ; MTU MB 873 Ka-501"
+
+[speed_max_road]
+value = 18.89
+unit = "m/s"
+class = "P"
+source = "bundeswehr-leopard-2"
+ref = "Technische Daten"
+note = "68 km/h ; KNDS indique 70 km/h au plus"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "knds-leopard-2a7v"
+ref = "Technical data"
+note = "450 km ; Wikipedia donne 340 à 500 km selon l encadré ou le texte"
+
+[armour_turret_front_ke]
+value = 0.93
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "blindage non publié ; le 2A7V reçoit un module de protection frontale supplémentaire contre les munitions perforantes (Wikipedia) mais sans valeur publiée : protection du 2A6 reprise, sans gain supposé"
+
+[armour_hull_front_ke]
+value = 0.62
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "même raisonnement que pour la tourelle : protection de caisse du 2A6 reprise"
+
+[armour_turret_front_ce]
+value = 1.45
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "aucune protection contre les charges creuses publiée en source admise pour les Leopard 2 à modules en coin (2A5 et suivants) : rapport charge creuse / flèche du 2A4 (1 000 mm FAS / 640 mm, soit 1,56) appliqué à la protection de tourelle contre les flèches retenue pour cette version (0,93 m), arrondi à 1,45 m"
+
+[armour_hull_front_ce]
+value = 1.03
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "même raisonnement que pour la tourelle : rapport charge creuse / flèche de la caisse du 2A4 (1 000 mm / 600 mm, soit 1,67) appliqué à la protection de caisse contre les flèches retenue pour cette version (0,62 m), arrondi à 1,03 m"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Fire control"
+note = "télémètre laser Nd:YAG du viseur EMES 15 ; le 2A7V reçoit des caméras améliorées pour le chef et le tireur"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "canon entièrement stabilisé"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "deux groupes de quatre lance-pots Wegmann de 76 mm sur la plupart des modèles"
+
+[threat_hull_side]
+value = 0.022
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "flancs du Leopard 2 arrêtant les obus de moyen calibre (Wikipedia) : obus perforant de 30 mm à 500 m, 22 mm à 60° ; le 2A7V n ajoute pas de blindage latéral publié (blindage latéral prévu mais non monté sur le 2A7)"
+
+[threat_angle_hull_side]
+value = 1.0472
+unit = "rad"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "60°, même menace que pour le 2A6"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 594.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 891.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 594.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 891.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.044
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side", "threat_angle_hull_side"]
+note = "pénétration de la menace arrêtée, 22 mm à 60°"
+
+[thermal_generation]
+value = 3.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 4 plateforme(s) entrée(s) en service dans les années 2020"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l55"
+source = "wikipedia-leopard-2"
+note = "canon de 120 mm L55 durci pour les munitions à portée étendue (jusqu à 5 000 m) et les obus programmables DM11 (Wikipedia, Bundeswehr)"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "27 coups dans la caisse, 15 dans la nuque de tourelle"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "bundeswehr-leopard-2"
+note = "deux MG 3 (coaxiale et antiaérienne) ; le 2A7+ KMW reçoit une station FLW 200, non retenue ici"
+
+[weapon.count]
+value = 4750
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "4 750 coups en tout, dont 2 000 pour la coaxiale (Leopard 2 en général)"
+
+[[comm]]
+key = "dbs:comm:sem-80-90"
+source = "tonline-sem-80-90-2021"
+note = "radio standard des forces terrestres, montée dans la plupart des véhicules de la Bundeswehr"
+
+[description]
+sources = ["bundeswehr-leopard-2", "knds-leopard-2a7v", "wikipedia-leopard-2"]
+updated = "2026-12-02"
+en = '''The Leopard 2A7V is the current German standard of the Leopard 2 main battle tank, built by Krauss-Maffei Wegmann, now KNDS Deutschland. The Leopard 2 itself entered Bundeswehr service in 1979. The A7V is not a new build: older tanks are rebuilt to it, and deliveries began in 2021. By November 2023, 104 had been handed over, converted from 68 Leopard 2A4, 16 Leopard 2A6 and 20 Leopard 2A7 taken over from the Netherlands. A further 17 Leopard 2A7A1 with the Trophy active protection system were ordered in November 2021.
+
+The tank is 10.97 m long with the gun forward and 3.77 m wide, and weighs about 66.5 tonnes in combat order. A 1 100 kW (1 500 hp) MTU diesel gives about 68 km/h on road and a range of 450 km. The crew is four: commander, gunner, loader and driver. The main armament is a stabilised 120 mm L55 smooth-bore gun, strengthened for higher-pressure and programmable ammunition, with 42 rounds; two 7.62 mm MG3 complete it. The upgrade adds mine and IED protection under the hull, overhead protection for the turret crew, better day and night optics for the commander and gunner, cooling and an auxiliary generator. Armour values are not published, so the protection is taken from the Leopard 2A6 with no assumed gain.
+
+In STORM the Leopard 2A7V is a heavy tank with accurate long-range fire and good protection, and its main limitation is its weight, which restricts bridges and transport and increases fuel needs.'''
+fr = '''Le Leopard 2A7V est le standard allemand actuel du char de combat Leopard 2, construit par Krauss-Maffei Wegmann, aujourd'hui KNDS Deutschland. Le Leopard 2 est entré en service dans la Bundeswehr en 1979. Le A7V n'est pas un char neuf : des chars plus anciens sont reconstruits à ce standard, et les livraisons ont commencé en 2021. En novembre 2023, 104 avaient été remis, issus de 68 Leopard 2A4, 16 Leopard 2A6 et 20 Leopard 2A7 repris des Pays-Bas. 17 Leopard 2A7A1 dotés de la protection active Trophy ont en outre été commandés en novembre 2021.
+
+Le char mesure 10,97 m de long canon vers l'avant et 3,77 m de large, et pèse environ 66,5 tonnes en ordre de combat. Un diesel MTU de 1 100 kW (1 500 ch) lui donne environ 68 km/h sur route et une autonomie de 450 km. L'équipage est de quatre : chef de char, tireur, chargeur et pilote. L'armement principal est un canon lisse stabilisé de 120 mm L55, renforcé pour les munitions à plus forte pression et programmables, avec 42 coups ; deux mitrailleuses MG3 de 7,62 mm le complètent. La modernisation ajoute une protection contre les mines et les engins explosifs sous la caisse, une protection de toit pour l'équipage de tourelle, de meilleures optiques jour et nuit pour le chef et le tireur, une climatisation et un groupe électrogène auxiliaire. Le blindage n'étant pas publié, la protection est reprise du Leopard 2A6, sans gain supposé.
+
+Dans STORM, le Leopard 2A7V est un char lourd au tir précis à grande distance et bien protégé, et sa principale limite est sa masse, qui restreint ponts et transports et accroît la consommation.'''
+
+[image]
+file = "images/ground/leopard-2a7v.webp"
+title = "Leopard 2 A7V 001 Wettin Sword 2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Leopard_2_A7V_001_Wettin_Sword_2022.jpg"

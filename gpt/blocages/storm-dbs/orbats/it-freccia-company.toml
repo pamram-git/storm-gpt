@@ -1,0 +1,15 @@
+key = "it-freccia-company"
+name = "Compagnia fucilieri Freccia"
+nations = ["IT"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:freccia"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "14 Freccia Combat plus 2 Freccia antichars Spike LR par compagnie de fusiliers (page lue)."

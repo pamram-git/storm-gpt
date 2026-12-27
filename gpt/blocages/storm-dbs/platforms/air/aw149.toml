@@ -1,0 +1,219 @@
+key = "aw149"
+name = "Leonardo AW149"
+category = "utility-helicopter"
+nations = ["PL"]
+manufacturer = "Leonardo (PZL-Świdnik en Pologne)"
+official = "AW149"
+rotor_layout = "single"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "defence24-aw149-delivery-2023"
+note = "deux premiers appareils remis le 31 octobre 2023 à la 7e escadrille de l aviation de la 25e brigade de cavalerie aérienne ; 32 commandés, livraisons jusqu en 2029"
+
+[length]
+value = 17.57
+unit = "m"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+
+[height]
+value = 5.14
+unit = "m"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 14.6
+unit = "m"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+
+[mass_max]
+value = 8600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+
+[speed_max]
+value = 86.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+note = "310 km/h"
+
+[speed_cruise]
+value = 77.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+note = "278 km/h ; le texte de la même page cite 160 nœuds"
+
+[range_internal]
+value = 1009000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+note = "545 milles marins"
+
+[endurance]
+value = 18300.0
+unit = "s"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+note = "5 h 05"
+
+[ceiling]
+value = 4600.0
+unit = "m"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+note = "plafond pratique donné par la source ; stationnaire hors effet de sol 1 770 m"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+note = "deux pilotes ; 16 soldats au combat ou 19 avec équipement léger"
+
+[troops]
+value = 16
+unit = "persons"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+note = "16 soldats au combat ou 19 avec équipement léger"
+
+[rcs_front]
+value = 4.13
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 8.26
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 4.95
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 12.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 8800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 1330.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:ct7-2e1"
+count = 2
+source = "wikipedia-aw149"
+ref = "Specifications"
+
+[[store]]
+key = "dbs:munition:agm-114r"
+nations = ["PL"]
+source = "shephard-poland-aw149-hellfire-2023"
+note = "Hellfire II AGM-114R2 commandés par la Pologne pour armer les AW149 ; intégration et tirs réels rapportés en juin 2025"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Armament"
+note = "deux nacelles de quatre missiles Hellfire II (configuration de la source avec deux nacelles de missiles et deux de roquettes) ; dotation exacte de l armée polonaise non publiée"
+
+[[loadout]]
+key = "antichar"
+name = "Antichar : 8 Hellfire"
+items = [{ store = "dbs:munition:agm-114r", count = 8 }]
+source = "defence24-aw149-delivery-2023"
+ref = "Armament"
+note = "la source précise que la Pologne a choisi l'AGM-114R2 Hellfire II"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-aw149", "defence24-aw149-delivery-2023", "shephard-poland-aw149-hellfire-2023"]
+updated = "2026-12-02"
+en = '''The AW149 is a medium twin-engine utility helicopter designed by Leonardo and built in Poland by PZL-Świdnik. The Polish Army is its user in STORM: the first two aircraft were handed over on 31 October 2023 to the 7th squadron of the 25th Air Cavalry Brigade, and 32 are on order, with deliveries running until 2029.
+
+The helicopter is 17.57 m long and 5.14 m high, with a main rotor of 14.6 m and a maximum mass of 8,600 kg. Two General Electric CT7-2E1 turboshafts give a maximum speed of 310 km/h and a cruising speed of 278 km/h. Range is 545 nautical miles (about 1,009 km), endurance just over five hours and the practical ceiling 4,600 m. Two pilots fly it, and the cabin takes 16 soldiers in combat order or 19 with light equipment. Poland has ordered Hellfire II AGM-114R2 missiles to arm it, and firings were reported in June 2025.
+
+In STORM the AW149 is a troop transport and light armed helicopter for the Polish air cavalry. Its main limit is the armament: the file assumes two pods of four Hellfire missiles, taken from the manufacturer configuration, because the exact load of the Polish army is not published.'''
+fr = '''L'AW149 est un hélicoptère de transport moyen à deux moteurs conçu par Leonardo et construit en Pologne par PZL-Świdnik. Dans STORM, son utilisateur est l'armée de terre polonaise : les deux premiers appareils ont été remis le 31 octobre 2023 à la 7e escadrille de la 25e brigade de cavalerie aérienne, 32 sont commandés et les livraisons se poursuivent jusqu'en 2029.
+
+L'hélicoptère mesure 17,57 m de long et 5,14 m de haut, avec un rotor principal de 14,6 m et une masse maximale de 8 600 kg. Deux turbomoteurs General Electric CT7-2E1 lui donnent une vitesse maximale de 310 km/h et une vitesse de croisière de 278 km/h. Le rayon d'action est de 545 milles marins (environ 1 009 km), l'autonomie d'un peu plus de cinq heures et le plafond pratique de 4 600 m. Deux pilotes le conduisent, et la cabine reçoit 16 soldats en tenue de combat ou 19 avec un équipement léger. La Pologne a commandé des missiles Hellfire II AGM-114R2 pour l'armer, et des tirs ont été rapportés en juin 2025.
+
+Dans STORM, l'AW149 est un hélicoptère de transport de troupes et d'appui léger armé pour la cavalerie aérienne polonaise. Sa principale limite est l'armement : la fiche retient deux nacelles de quatre Hellfire, d'après la configuration du constructeur, car la dotation exacte de l'armée polonaise n'est pas publiée.'''
+
+[image]
+file = "images/air/aw149.webp"
+title = "AW149 - RIAT 2015 (20119463305).jpg"
+author = "Airwolfhound"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:AW149_-_RIAT_2015_(20119463305).jpg"
+illustration = true
+note = "AW149 en vol au RIAT 2015, trois-quarts"

@@ -1,0 +1,25 @@
+key = "5n63s"
+name = "5N63S Flap Lid B (S-300PS)"
+official = "5Н63С (famille 30N6)"
+kind = "radar-ground-air-search"
+manufacturer = "NPO Almaz"
+
+[band]
+value = "X"
+class = "P"
+source = "radartutorial-30n6e"
+note = "bandes OTAN I/J (8 à 20 GHz) ; 8 à 12 GHz selon d autres fiches"
+
+[range_max]
+value = 300000.0
+unit = "m"
+class = "P"
+source = "radartutorial-30n6e"
+note = "portée instrumentée de la famille 30N6E"
+
+[tracks_max]
+value = 6
+unit = "1"
+class = "P"
+source = "armyrecognition-flap-lid"
+note = "six cibles engagées à la fois, deux missiles par cible"

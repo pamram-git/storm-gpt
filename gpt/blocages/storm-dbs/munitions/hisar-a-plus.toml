@@ -1,0 +1,51 @@
+key = "hisar-a-plus"
+name = "Hisar-A+ (missile sol-air à courte portée)"
+official = "HİSAR-A+"
+kind = "surface-to-air-missile"
+nations = ["TR"]
+manufacturer = "Roketsan"
+
+[diameter]
+value = 0.185
+unit = "m"
+class = "P"
+source = "roketsan-hisar-catalogue-2024"
+
+[length]
+value = 3.95
+unit = "m"
+class = "P"
+source = "roketsan-hisar-catalogue-2024"
+
+[guidance]
+value = "inertial with data link midcourse, imaging infrared terminal"
+class = "P"
+source = "roketsan-hisar-catalogue-2024"
+
+[range_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "roketsan-hisar-catalogue-2024"
+note = "plus de 15 km"
+
+[range_min]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-hisar-missile-family"
+
+[altitude_max]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "roketsan-hisar-catalogue-2024"
+note = "plus de 10 km selon le constructeur ; Wikipedia (texte) : 8 km pour la version A+, 5 km pour la version A"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

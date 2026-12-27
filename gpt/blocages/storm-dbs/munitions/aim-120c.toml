@@ -1,0 +1,102 @@
+key = "aim-120c"
+name = "AIM-120C AMRAAM"
+official = "AIM-120C"
+kind = "air-to-air-missile"
+nations = ["US", "IT", "ES", "GR", "PL"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "usaf-aim-120"
+ref = "Date deployed"
+note = "AIM-120, septembre 1991"
+
+[mass]
+value = 161.5
+unit = "kg"
+class = "P"
+source = "usn-aim-120-2004"
+ref = "Launch weight"
+note = "356 lb convertis en kg"
+
+[length]
+value = 3.658
+unit = "m"
+class = "P"
+source = "usn-aim-120-2004"
+ref = "Length"
+note = "12 ft convertis en m"
+
+[diameter]
+value = 0.1778
+unit = "m"
+class = "P"
+source = "usaf-aim-120"
+ref = "Diameter"
+
+[span]
+value = 0.3175
+unit = "m"
+class = "P"
+source = "usn-aim-120-2004"
+ref = "Wing span, AIM-120C"
+note = "12,5 in convertis en m"
+
+[warhead_mass]
+value = 20.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aim-120"
+ref = "Specifications (AIM-120C-5/6/7)"
+
+[warhead_type]
+value = "blast fragmentation"
+class = "P"
+source = "usaf-aim-120"
+
+[guidance]
+value = "inertial midcourse and active radar terminal"
+class = "P"
+source = "usaf-aim-120"
+
+[range_max]
+value = 90000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aim-120"
+ref = "Specifications (AIM-120C-5/6/7)"
+note = "49 nmi (90 km) ; la fiche de l USAF (usaf-aim-120) ne donne qu un plancher de plus de 20 milles"
+
+[speed_max]
+value = 1372.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-aim-120"
+ref = "Specifications (AIM-120C-5/6/7)"
+note = "Mach 4"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 15000.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 178 mm × 84.3 km par mètre, moyenne des autodirecteurs radar actifs publiés (r-37m, r-77-1) contre un aéronef"
+
+[explosive_mass]
+value = 7.02
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

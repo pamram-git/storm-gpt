@@ -1,0 +1,216 @@
+key = "walrus"
+name = "Walrus"
+category = "ssk"
+nations = ["NL"]
+manufacturer = "RDM"
+official = "Walrusklasse"
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "wikipedia-walrus"
+note = "en service depuis 1990 ; 3 actifs, Walrus retiré le 12 octobre 2023"
+
+[length]
+value = 67.725
+unit = "m"
+class = "P"
+source = "wikipedia-walrus"
+
+[beam]
+value = 8.4
+unit = "m"
+class = "P"
+source = "wikipedia-walrus"
+
+[draught]
+value = 6.6
+unit = "m"
+class = "P"
+source = "wikipedia-walrus"
+
+[displacement_surfaced]
+value = 2450000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-walrus"
+
+[displacement_submerged]
+value = 2800000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-walrus"
+
+[speed_max_surfaced]
+value = 6.69
+unit = "m/s"
+class = "P"
+source = "wikipedia-walrus"
+note = "13 nœuds"
+
+[speed_max_submerged]
+value = 10.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-walrus"
+note = "21 nœuds"
+
+[depth_operational]
+value = 300.0
+unit = "m"
+class = "P"
+source = "wikipedia-walrus"
+note = "plus de 300 m (profondeur d essai)"
+
+[range_snorkel]
+value = 18500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-walrus"
+note = "10 000 milles nautiques à 9 nœuds"
+
+[range_snorkel_speed]
+value = 4.63
+unit = "m/s"
+class = "P"
+source = "wikipedia-walrus"
+note = "9 nœuds"
+
+[range_submerged]
+value = 740800.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:project-877"
+why = "distance en plongée non publiée ; plus de six jours en plongée sans schnorchel à petite vitesse (Naval Submarine League), soit environ 430 milles à 3 nœuds, comme le Kilo, sous-marin diesel-électrique sans propulsion anaérobie de la même époque"
+
+[crew]
+value = 50
+unit = "persons"
+class = "P"
+source = "wikipedia-walrus"
+note = "49 à 52"
+
+[power]
+value = 4700000.0
+unit = "W"
+class = "P"
+source = "wikipedia-walrus"
+note = "trois diesels SEMT Pielstick de 6 300 ch au total ; puissance du moteur électrique non publiée"
+
+[rcs_mean]
+value = 47.2
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 350 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 23.6
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 94.4
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 28.3
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 47.2
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store]]
+key = "dbs:munition:mk-48-adcap"
+source = "wikipedia-walrus"
+note = "quatre tubes de 533 mm ; 20 Mk 48 (ou NT 37) ; Harpoon et 40 mines non saisis"
+
+[store.count]
+value = 20
+unit = "1"
+class = "P"
+source = "wikipedia-walrus"
+
+[[sensor]]
+key = "dbs:sensor:walrus-sonar-suite"
+source = "wikipedia-walrus"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/walrus.webp"
+title = "Dutch submarine HNLMS Walrus (SSK S802).jpg"
+author = "Xander Gamble (U.S. Navy)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Dutch_submarine_HNLMS_Walrus_(SSK_S802).jpg"
+
+[description]
+sources = ["wikipedia-walrus"]
+updated = "2026-11-30"
+en = '''The Walrus class comprises four diesel-electric submarines of the Royal Netherlands Navy, built by the RDM shipyard in Rotterdam and commissioned between 1990 and 1994. Derived from the earlier Zwaardvis class, they are large ocean-going conventional submarines, about 68 metres long and 2,800 tonnes submerged.
+
+Their teardrop hull, built of high-tensile steel, allows a deep diving depth, and their X-shaped stern planes improve manoeuvrability. A high degree of automation reduces the crew to about 50. Without air-independent propulsion, they must snorkel regularly to recharge their batteries, but they have long transit range and have taken part in many NATO operations and exercises, often proving difficult to detect.
+
+The boats were modernised in the 2010s, receiving new sonar, periscopes and combat system to extend their service until their replacement by the Orka class, ordered from Naval Group, in the 2030s. They fire American Mk 48 heavyweight torpedoes from four 533 mm tubes and can lay mines.
+
+In STORM the Walrus is a Dutch ocean-going conventional submarine, well armed with Mk 48 torpedoes, at home in the North Sea and the Atlantic.'''
+fr = '''La classe Walrus compte quatre sous-marins diesel-électriques de la marine royale néerlandaise, construits par le chantier RDM de Rotterdam et mis en service entre 1990 et 1994. Dérivés de la classe Zwaardvis, ce sont de grands sous-marins classiques océaniques, d'environ 68 mètres pour 2 800 tonnes en plongée.
+
+Leur coque en forme de goutte d'eau, en acier à haute résistance, autorise une grande profondeur d'immersion, et leurs gouvernails arrière en X améliorent la manœuvrabilité. Une forte automatisation réduit l'équipage à une cinquantaine de personnes. Sans propulsion anaérobie, ils doivent utiliser régulièrement leur schnorchel pour recharger les batteries, mais ils ont un long rayon de transit et ont participé à de nombreuses opérations et exercices de l'OTAN, où ils se sont souvent montrés difficiles à détecter.
+
+Les bâtiments ont été modernisés dans les années 2010, avec un nouveau sonar, de nouveaux périscopes et un nouveau système de combat, pour prolonger leur service jusqu'à leur remplacement par la classe Orka, commandée à Naval Group, dans les années 2030. Ils tirent des torpilles lourdes américaines Mk 48 depuis quatre tubes de 533 mm et peuvent poser des mines.
+
+Dans STORM, le Walrus est un sous-marin classique océanique néerlandais, bien armé de torpilles Mk 48, à l'aise en mer du Nord et dans l'Atlantique.'''
+
+[[ship]]
+name = "Zeeleeuw"
+pennant = "S803"
+commissioned = 1990
+status = "active"
+source = "wikipedia-walrus"
+note = "état en 2026 non confirmé"
+
+[[ship]]
+name = "Dolfijn"
+pennant = "S808"
+commissioned = 1993
+status = "active"
+source = "wikipedia-walrus"
+note = "état en 2026 non confirmé"
+
+[[ship]]
+name = "Bruinvis"
+pennant = "S810"
+commissioned = 1994
+status = "active"
+source = "wikipedia-walrus"
+note = "état en 2026 non confirmé"

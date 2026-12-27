@@ -1,0 +1,15 @@
+key = "cz-jas-39c-squadron"
+name = "211. taktická peruť"
+nations = ["CZ"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:jas-39c"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-en-czech-air-force"
+note = "la liste des unités donne 14 Gripen C/D pour la 211e peruť (le tableau de flotte en indique 12)"

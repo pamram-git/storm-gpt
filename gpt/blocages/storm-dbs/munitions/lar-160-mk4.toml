@@ -1,0 +1,57 @@
+key = "lar-160-mk4"
+name = "LAR-160 Mk IV (roquette de 160 mm du LAROM)"
+official = "LAR Mk IV"
+kind = "artillery-rocket"
+nations = ["RO"]
+manufacturer = "Israel Military Industries (LAR-160)"
+
+[diameter]
+value = 0.16
+unit = "m"
+class = "P"
+source = "wikipedia-lar-160"
+note = "roquette de 160 mm"
+
+[range_max]
+value = 45000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-larom"
+note = "10 à 45 km pour la roquette LAR Mk IV"
+
+[range_min]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-larom"
+note = "10 km (12 km pour la famille LAR-160 selon Wikipedia)"
+
+[warhead_mass]
+value = 46.0
+unit = "kg"
+class = "P"
+source = "wikipedia-lar-160"
+ref = "Mk II"
+note = "charge de la roquette LAR-160 Mk II (HE-COFRAM ou 104 sous-munitions) ; masse du Mk IV non publiée dans une source admise, la famille est retenue"
+
+[warhead_type]
+value = "HE-COFRAM or cluster (104 submunitions)"
+class = "P"
+source = "armyrecognition-larom"
+note = "charge explosive à fragmentation contrôlée ou sous-munitions (104 bombelettes sur 31 400 m2)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 17.4
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

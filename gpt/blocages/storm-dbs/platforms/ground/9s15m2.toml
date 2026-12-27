@@ -1,0 +1,76 @@
+key = "9s15m2"
+name = "9S15M2 Bill Board (veille du S-300V4)"
+official = "9С15М2"
+nato = "Bill Board"
+category = "ground-radar"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "armyrecognition-s-300v4-ukraine"
+note = "livraisons de l S-300V4 à l armée russe à partir de 2014 (armyrecognition-s-300v4-ukraine)"
+
+[chassis]
+value = "MT-T"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "tracteur chenillé MT-T"
+
+[mass_combat]
+value = 46000.0
+unit = "kg"
+class = "P"
+source = "missilery-9s15m"
+note = "46 t ; valeur du 9S15M d'origine"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "tracteur chenillé MT-T nu ; le châssis du radar en dérive et peut être plus long ; 65 km/h (S-300V TELAR and TEL/TL vehicles)"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:9s15m2"
+source = "wikipedia-s-300v"
+ref = "Radar"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-s-300v", "armyrecognition-s-300vm"]
+updated = "2026-12-17"
+en = '''The 9S15M2, known to NATO as Bill Board, is the all-round surveillance radar of the S-300V and S-300VM families, mounted on a tracked chassis. It searches the whole horizon and passes the tracks of up to 200 targets to the battery command post, which allocates them to the multichannel guidance station.
+
+For the original 9S15M, the published detection range is about 330 kilometres against a target of ten square metres and 240 kilometres against three square metres; the whole system gives a maximum detection range of about 250 kilometres for the S-300VM. It is designed to detect ballistic missiles as well as aircraft, and works with the 9S19 sector radar, which concentrates on the threatened direction against missiles.
+
+In STORM the 9S15M2 is the long-range search radar of the S-300V4 battery.'''
+fr = '''Le 9S15M2, connu de l'OTAN sous le nom de Bill Board, est le radar de veille circulaire des familles S-300V et S-300VM, monté sur un châssis chenillé. Il balaie tout l'horizon et transmet au poste de commandement de la batterie les pistes de jusqu'à 200 cibles, qui les répartit à la station de guidage multivoie.
+
+Pour le 9S15M d'origine, la portée de détection publiée est d'environ 330 kilomètres contre une cible de dix mètres carrés et 240 kilomètres contre trois mètres carrés ; l'ensemble du système donne une portée maximale de détection d'environ 250 kilomètres pour le S-300VM. Il est conçu pour détecter les missiles balistiques comme les avions, et travaille avec le radar sectoriel 9S19, qui se concentre sur la direction menacée par les missiles.
+
+Dans STORM, le 9S15M2 est le radar de recherche à longue portée de la batterie de S-300V4.'''
+
+[image]
+file = "images/ground/9s15m2.webp"
+title = "9S15M Obzor-3 radar.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:9S15M_Obzor-3_radar.jpg"
+illustration = true
+note = "9S15M Obzor-3 du S-300V, à défaut d'une photo libre du 9S15M2"

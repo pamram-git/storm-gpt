@@ -1,0 +1,28 @@
+key = "gr-leopard-2a6-battalion"
+name = "Επιλαρχία/Τάγμα Αρμάτων Leopard 2A6HEL"
+nations = ["GR"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:gr-leopard-2a6-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:de-leopard-2a6-battalion"
+why = "Organisation OTAN à trois compagnies de chars."
+note = "Trois compagnies de chars, par analogie avec le bataillon allemand."
+
+[[member]]
+key = "dbs:ground:leopard-2a6"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:formation:de-leopard-2a6-battalion"
+why = "Même matériel, même section de commandement."
+note = "Deux chars de commandement, par analogie avec le bataillon allemand."

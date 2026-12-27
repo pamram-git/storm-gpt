@@ -1,0 +1,76 @@
+key = "a-190"
+name = "A-190 100 mm"
+kind = "gun"
+manufacturer = "Burevestnik"
+
+[caliber]
+value = 0.1
+unit = "m"
+class = "P"
+source = "wikipedia-ak-100"
+
+[rate_of_fire]
+value = 1.333
+unit = "Hz"
+class = "P"
+source = "wikipedia-ak-100"
+ref = "Specifications"
+note = "80 coups par minute"
+
+[mass]
+value = 15000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ak-100"
+ref = "Specifications"
+
+[range_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ak-100"
+note = "plus de 20 km"
+
+[muzzle_velocity]
+value = 980.0
+unit = "m/s"
+class = "E"
+like = "dbs:weapon:ak-176ma"
+why = "canon naval polyvalent russe moderne du même constructeur (Bourevestnik) ; vitesse initiale de l A-190 non publiée dans une source admise"
+
+[ready_rounds]
+value = 80
+unit = "1"
+class = "P"
+source = "roe-a-190e"
+note = "80 coups dans le compartiment sous la tourelle"
+
+[range_effective]
+value = 12700.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:ak-176ma"
+why = "même constructeur (Bourevestnik) : rapport portée efficace sur portée maximale de l AK-176MA (10 km sur 15,7 km, 0,64) appliqué aux 20 km de l A-190 ; aucune portée efficace publiée"
+
+[magazine]
+value = 350
+unit = "1"
+class = "E"
+like = "dbs:weapon:ak-176ma"
+why = "dotation publiée de l AK-100 dont l A-190 dérive (Wikipedia, AK-100 : 350 coups sur une frégate de 4 000 t) ; aucune soute publiée pour l A-190"
+
+[shell_explosive_mass]
+value = 1.45
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

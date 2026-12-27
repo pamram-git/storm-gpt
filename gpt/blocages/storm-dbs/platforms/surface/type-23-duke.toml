@@ -1,0 +1,316 @@
+key = "type-23-duke"
+name = "Frégate Type 23 Duke"
+official = "Type 23 frigate (Duke class)"
+category = "frigate"
+nations = ["GB"]
+manufacturer = "Yarrow et Swan Hunter"
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "wikipedia-type-23"
+note = "HMS Norfolk admis au service le 1er juin 1990 ; cinq frégates restent en service (Somerset, Sutherland, Kent, Portland, St Albans), huit retirées depuis 2021"
+
+[length]
+value = 133.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-23"
+
+[beam]
+value = 16.1
+unit = "m"
+class = "P"
+source = "wikipedia-type-23"
+
+[draught]
+value = 7.3
+unit = "m"
+class = "P"
+source = "wikipedia-type-23"
+
+[displacement_full]
+value = 4900000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-type-23"
+
+[power]
+value = 19500000.0
+unit = "W"
+class = "P"
+source = "wikipedia-type-23"
+note = "CODLAG : deux turbines Spey SM1C, 19,5 MW à elles deux ; quatre diesels-générateurs et deux moteurs électriques de 2,98 MW"
+
+[speed_max]
+value = 14.40
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-23"
+note = "plus de 28 nœuds"
+
+[range_cruise]
+value = 13890000.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-23"
+note = "7 500 milles nautiques à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-23"
+
+[crew]
+value = 185
+unit = "persons"
+class = "P"
+source = "wikipedia-type-23"
+
+[helicopters]
+value = "1 Wildcat HMA2 ou 1 Merlin HM2"
+class = "P"
+source = "wikipedia-type-23"
+
+[visual_range]
+value = 40500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 30900.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 15500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 61800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 18500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 30900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 127.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 23.55
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:camm"
+source = "wikipedia-type-23"
+note = "Sea Ceptor (GWS 35)"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-type-23"
+
+[[store]]
+key = "dbs:munition:nsm"
+source = "gov-uk-nsm-2022"
+note = "NSM à la place du Harpoon, onze Type 23 et Type 45 équipés progressivement depuis 2023"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "naval-technology-portland-nsm"
+note = "deux lanceurs quadruples à la place des Harpoon (HMS Somerset) ; huit missiles embarqués par HMS Portland"
+
+[[store]]
+key = "dbs:munition:sting-ray"
+source = "wikipedia-type-23"
+note = "deux tubes doubles de 324 mm ; rechargements non publiés"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-type-23"
+
+[[weapon]]
+key = "dbs:weapon:mk8-114"
+source = "wikipedia-type-23"
+note = "un canon de 4,5 pouces"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:ds30b"
+source = "wikipedia-type-23"
+note = "deux canons de 30 mm DS30M Mk2, rattachés au DS30B de la base (même canon Bushmaster sur un autre affût)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-type-23"
+
+[[sensor]]
+key = "dbs:sensor:type-997"
+source = "wikipedia-type-23"
+
+[[sensor]]
+key = "dbs:sensor:type-2087"
+source = "wikipedia-type-23"
+
+[[sensor]]
+key = "dbs:sensor:type-2050"
+source = "wikipedia-type-23"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-type-23"
+note = "deux Browning de 12,7 mm, qui remplacent les miniguns depuis 2023"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-type-23"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-type-23"
+note = "4 mitrailleuses polyvalentes (GPMG L7 de la Royal Navy, famille FN MAG)"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-type-23"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "des-mml-phase-2c"
+note = "mise à jour des messages Link 11 et Link 16 des frégates Type 23, destroyers Type 45 et porte-avions Queen Elizabeth"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/type-23-duke.webp"
+title = "HMS Portland (F79).jpg"
+author = "Cavernia"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:HMS_Portland_(F79).jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-type-23", "wikipedia-camm"]
+updated = "2026-11-30"
+en = '''The Type 23 or Duke class are British frigates, all named after dukes, designed at the end of the Cold War to hunt Soviet submarines in the North Atlantic. Sixteen ships were commissioned between 1990 and 2002; three were later sold to Chile. With a displacement of about 4,900 tonnes, they were among the first warships designed with reduced radar signature, and their combined diesel-electric and gas turbine propulsion allows very quiet operation at low speed, essential when listening for submarines.
+
+Their anti-submarine suite combines a hull sonar, the Sonar 2087 low-frequency towed active sonar, one of the best in its class, lightweight torpedo tubes and a Merlin or Wildcat helicopter. They have been extensively modernised: the Sea Wolf missiles were replaced by the Sea Ceptor system with CAMM missiles in vertical launchers, the Type 997 Artisan radar was fitted, and Harpoon anti-ship missiles are giving way to the Naval Strike Missile. A 114 mm Mk 8 gun completes the armament.
+
+The Type 23s are gradually being replaced by the Type 26 and Type 31 frigates. In STORM the Type 23 is the main British anti-submarine frigate, very quiet and with modern air defence missiles.'''
+fr = '''Les Type 23, ou classe Duke, sont des frégates britanniques portant toutes des noms de ducs, conçues à la fin de la guerre froide pour chasser les sous-marins soviétiques dans l'Atlantique Nord. Seize navires entrent en service entre 1990 et 2002 ; trois sont ensuite vendus au Chili. D'un déplacement d'environ 4 900 tonnes, elles comptent parmi les premiers navires de guerre conçus pour réduire la signature radar, et leur propulsion combinant diesel-électrique et turbines à gaz permet une marche très silencieuse à faible vitesse, essentielle pour écouter les sous-marins.
+
+Leur dispositif anti-sous-marin associe un sonar de coque, le sonar remorqué actif basse fréquence Sonar 2087, l'un des meilleurs de sa catégorie, des tubes lance-torpilles légères et un hélicoptère Merlin ou Wildcat. Elles ont été largement modernisées : les missiles Sea Wolf sont remplacés par le système Sea Ceptor et ses missiles CAMM en lanceurs verticaux, le radar Type 997 Artisan est installé, et les missiles antinavires Harpoon cèdent la place au Naval Strike Missile. Un canon de 114 mm Mk 8 complète l'armement.
+
+Les Type 23 sont progressivement remplacées par les frégates Type 26 et Type 31. Dans STORM, la Type 23 est la principale frégate anti-sous-marine britannique, très silencieuse et dotée de missiles antiaériens modernes.'''
+
+[[ship]]
+name = "Somerset"
+pennant = "F82"
+commissioned = 1996
+status = "active"
+source = "wikipedia-type-23"
+
+[[ship]]
+name = "Sutherland"
+pennant = "F81"
+commissioned = 1997
+status = "active"
+source = "wikipedia-type-23"
+
+[[ship]]
+name = "Kent"
+pennant = "F78"
+commissioned = 2000
+status = "refit"
+source = "wikipedia-type-23"
+note = "en refonte à Devonport"
+
+[[ship]]
+name = "Portland"
+pennant = "F79"
+commissioned = 2001
+status = "active"
+source = "wikipedia-type-23"
+
+[[ship]]
+name = "St Albans"
+pennant = "F83"
+commissioned = 2002
+status = "active"
+source = "wikipedia-type-23"

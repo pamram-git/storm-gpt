@@ -1,0 +1,77 @@
+key = "set-65"
+name = "SET-65 Yenot-2"
+official = "СЭТ-65"
+kind = "heavyweight-torpedo"
+nations = ["RU"]
+manufacturer = "Dagdizel"
+
+[in_service]
+value = 1965
+unit = "year"
+class = "P"
+source = "navweaps-ru-torpedoes"
+
+[mass]
+value = 1740.0
+unit = "kg"
+class = "P"
+source = "navweaps-ru-torpedoes"
+
+[length]
+value = 7.8
+unit = "m"
+class = "P"
+source = "navweaps-ru-torpedoes"
+
+[diameter]
+value = 0.533
+unit = "m"
+class = "P"
+source = "navweaps-ru-torpedoes"
+
+[warhead_mass]
+value = 205.0
+unit = "kg"
+class = "P"
+source = "navweaps-ru-torpedoes"
+note = "452 livres d explosif"
+
+[explosive_mass]
+value = 205.0
+unit = "kg"
+class = "P"
+source = "navweaps-ru-torpedoes"
+
+[guidance]
+value = "active acoustic homing"
+class = "P"
+source = "navweaps-ru-torpedoes"
+
+[seeker_range]
+value = 800.0
+unit = "m"
+class = "P"
+source = "navweaps-ru-torpedoes"
+note = "portée d autoguidage d environ 880 yards"
+
+[range_max]
+value = 16000.0
+unit = "m"
+class = "P"
+source = "navweaps-ru-torpedoes"
+note = "17 500 yards à 40 nœuds"
+
+[speed_max]
+value = 20.58
+unit = "m/s"
+class = "P"
+source = "navweaps-ru-torpedoes"
+note = "40 nœuds"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"

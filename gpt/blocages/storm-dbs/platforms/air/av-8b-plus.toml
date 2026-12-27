@@ -1,0 +1,333 @@
+key = "av-8b-plus"
+name = "AV-8B Harrier II Plus"
+category = "attack"
+nations = ["IT", "ES"]
+manufacturer = "McDonnell Douglas (Boeing) / BAE Systems ; Alenia (assemblage italien)"
+official = "AV-8B+ (EAV-8B+ en Espagne)"
+
+[in_service]
+value = 1993
+unit = "year"
+class = "P"
+source = "wikipedia-av-8b"
+note = "AV-8B Plus neufs livrés à l USMC d avril 1993 à 1995 ; Italie : 16 AV-8B Plus et 2 TAV-8B (biplaces livrés en août 1991), assemblés par Alenia, déployés sur le Garibaldi dès 1995, remplacés par 20 F-35B ; Espagne : EAV-8B Plus livrés à partir de 1996, vie prolongée au-delà de 2025, embarqués sur le Juan Carlos I"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+
+[length]
+value = 14.12
+unit = "m"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "fiche générale de l AV-8B ; nez allongé de la version Plus pour le radar"
+
+[span]
+value = 9.25
+unit = "m"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+
+[height]
+value = 3.55
+unit = "m"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+
+[wing_area]
+value = 22.61
+unit = "m2"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+
+[mass_empty]
+value = 6340.0
+unit = "kg"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+
+[mass_normal]
+value = 10410.0
+unit = "kg"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "masse brute"
+
+[mass_max]
+value = 14100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "décollage avec roulage ; 9 415 kg au décollage vertical"
+
+[fuel_internal]
+value = 3400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "7 500 livres"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-av-8b"
+note = "turbofan Pegasus"
+
+[speed_max]
+value = 300.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "585 nœuds (1 083 km/h), Mach 0,9"
+
+[range_internal]
+value = 2222000.0
+unit = "m"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "1 200 milles nautiques"
+
+[range_ferry]
+value = 3334000.0
+unit = "m"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "1 800 milles nautiques"
+
+[radius_max]
+value = 556000.0
+unit = "m"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "rayon d action de 300 milles nautiques"
+
+[climb_rate]
+value = 75.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "14 700 pieds par minute"
+
+[payload_max]
+value = 4200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "six points d emport sous voilure et un sous le fuselage, 9 200 livres"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "armada-av-8b-plus"
+note = "plafond publié par l Armada espagnole"
+
+[rcs_front]
+value = 1.94
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 9.68
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 11.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00102
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 6100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f402-rr-408"
+count = 1
+source = "wikipedia-av-8b"
+ref = "Specifications"
+
+[[sensor]]
+key = "dbs:sensor:apg-65"
+source = "wikipedia-apg-65-73"
+note = "radar adapté à l AV-8B Plus de l USMC et des marines espagnole et italienne ; permet le tir de l AIM-120"
+
+[[sensor]]
+key = "dbs:sensor:litening-at"
+source = "wikipedia-av-8b"
+ref = "Specifications (Avionics)"
+note = "nacelle AN/AAQ-28(V) LITENING (version exacte des nacelles italiennes et espagnoles non publiée)"
+
+[[weapon]]
+key = "dbs:weapon:gau-12"
+source = "wikipedia-gau-12"
+note = "canon dans la nacelle ventrale gauche, munitions dans la nacelle droite ; employé par les marines italienne et espagnole"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "wikipedia-av-8b"
+note = "AMRAAM sur les versions à radar ; version exacte non publiée"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+note = "quatre AIM-120 sur les versions Plus ; quatre AMRAAM permis par la reconstruction espagnole"
+
+[[store]]
+key = "dbs:munition:aim-9m"
+source = "wikipedia-av-8b"
+note = "Sidewinder : l Armada cite l AIM-9L (armada-av-8b-plus), version non publiée pour l Italie ; AIM-9M retenu, de mêmes masse, dimensions et charge que l AIM-9L (wikipedia-aim-9), l autodirecteur plus récent n étant pas modélisé à part"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-av-8b"
+ref = "Specifications"
+
+[[store]]
+key = "dbs:munition:gbu-12"
+source = "wikipedia-av-8b"
+note = "bombes guidées laser employées par la Marine italienne ; nombre non publié"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "wikipedia-av-8b"
+note = "JDAM employée par la Marine italienne ; GBU-38/32/54 dans la liste d armement ; nombre non publié"
+
+[[loadout]]
+key = "air-air"
+name = "Air-air : 4 AIM-120"
+items = [{ store = "dbs:munition:aim-120c", count = 4 }]
+source = "wikipedia-av-8b"
+ref = "Specifications, armament"
+note = "charge maximale publiée (versions à radar). Version de l'AIM-120 non précisée"
+
+[[loadout]]
+key = "appui-maverick"
+name = "Appui : 4 Maverick"
+items = [{ store = "dbs:munition:agm-65e", count = 4 }]
+source = "wikipedia-av-8b"
+ref = "Specifications, armament"
+nations = ["ES"]
+note = "charge maximale publiée. AGM-65E ou F : E retenu"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-av-8b", "wikipedia-apg-65-73", "wikipedia-gau-12"]
+updated = "2026-12-02"
+en = '''The AV-8B Harrier II Plus is the radar-equipped version of the AV-8B vertical and short take-off attack aircraft, developed by McDonnell Douglas, now Boeing, with British Aerospace. The Spanish and Italian navies needed air-defence Harriers, and the two countries signed a memorandum with the United States in September 1990; the prototype flew in September 1992. Italy bought 16 single-seat AV-8B Plus and two TAV-8B trainers, most of them assembled by Alenia at Turin. Its Harriers first deployed aboard the Garibaldi to Somalia in 1995, later supported operations over Kosovo, Afghanistan and Libya, and are to be replaced by F-35Bs. Spain, the first foreign AV-8B operator, received EAV-8B Plus aircraft from 1996, now flies them from the Juan Carlos I and has extended their life beyond 2025.
+
+A single Pegasus F402-RR-408 vectored-thrust turbofan of 105 kN allows short take-off and vertical landing. The maximum take-off mass is 14.1 tonnes with a rolling take-off, the maximum speed 1 083 km/h (Mach 0.9), the combat radius about 556 km and the ferry range 3 334 km. The APG-65 radar in a lengthened nose allows the AIM-120 AMRAAM to be fired, and up to four AMRAAM and four Sidewinders can be carried. A 25 mm GAU-12 cannon with 300 rounds sits in two under-fuselage pods, and seven stations take up to 4 200 kg of stores, including laser-guided bombs and JDAM, with a Litening targeting pod.
+
+In STORM the AV-8B Plus is the ship-based strike and air-defence aircraft of the Italian and Spanish navies, able to operate from small decks, and its main limitation is its subsonic speed and modest combat radius.'''
+fr = '''L'AV-8B Harrier II Plus est la version à radar de l'avion d'attaque à décollage court et atterrissage vertical AV-8B, développé par McDonnell Douglas, aujourd'hui Boeing, avec British Aerospace. Les marines espagnole et italienne avaient besoin de Harrier de défense aérienne, et les deux pays ont signé un mémorandum avec les États-Unis en septembre 1990 ; le prototype a volé en septembre 1992. L'Italie a acheté 16 AV-8B Plus monoplaces et deux biplaces d'entraînement TAV-8B, pour la plupart assemblés par Alenia à Turin. Ses Harrier ont été déployés pour la première fois sur le Garibaldi en Somalie en 1995, ont ensuite participé aux opérations au-dessus du Kosovo, de l'Afghanistan et de la Libye, et doivent être remplacés par des F-35B. L'Espagne, premier utilisateur étranger de l'AV-8B, a reçu des EAV-8B Plus à partir de 1996, les met en œuvre depuis le Juan Carlos I et a prolongé leur vie au-delà de 2025.
+
+Un unique turboréacteur à poussée vectorielle Pegasus F402-RR-408 de 105 kN permet le décollage court et l'atterrissage vertical. La masse maximale au décollage est de 14,1 tonnes avec roulage, la vitesse maximale de 1 083 km/h (Mach 0,9), le rayon d'action d'environ 556 km et la distance de convoyage de 3 334 km. Le radar APG-65, logé dans un nez allongé, permet le tir de l'AIM-120 AMRAAM, et l'avion peut emporter jusqu'à quatre AMRAAM et quatre Sidewinder. Un canon GAU-12 de 25 mm et ses 300 obus occupent deux nacelles ventrales, et sept points d'emport reçoivent jusqu'à 4 200 kg de charges, dont des bombes guidées laser et des JDAM, avec une nacelle de désignation Litening.
+
+Dans STORM, l'AV-8B Plus est l'avion embarqué d'attaque et de défense aérienne des marines italienne et espagnole, capable d'opérer depuis de petits ponts, et sa principale limite est sa vitesse subsonique et son rayon d'action modeste.'''
+
+[[store]]
+key = "dbs:munition:agm-65e"
+nations = ["ES"]
+source = "armada-av-8b-plus"
+note = "Maverick cité par l Armada sans version ; version laser retenue, celle que l US Navy donne pour l AV-8 (navy-agm-65)"
+
+[[store]]
+key = "dbs:munition:agm-65f"
+nations = ["IT"]
+source = "janes-italian-harrier-2025"
+note = "AGM-65F cité par Janes pour l AV-8B+ italien"
+
+[[store]]
+key = "dbs:munition:fuel-tank-300gal-av-8b"
+source = "aerospaceweb-av-8b"
+ref = "Fuel Capacity"
+note = "quatre réservoirs de 300 gallons sur les points humides de voilure ; emport choisi par le scénario"
+
+[image]
+file = "images/air/av-8b-plus.webp"
+title = "AV-8B (53338986907).jpg"
+author = "Airwolfhound from Hertfordshire, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:AV-8B_(53338986907).jpg"
+illustration = true
+note = "AV-8B Harrier II Plus de la Marina Militare (1-04, radar de nez) en vol stationnaire, appareil entier"

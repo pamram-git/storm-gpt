@@ -1,0 +1,239 @@
+key = "felix-eboue"
+name = "Félix Éboué (patrouilleur outre-mer)"
+official = "Patrouilleur outre-mer classe Félix Éboué"
+category = "patrol-vessel"
+nations = ["FR"]
+manufacturer = "Socarenam"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-pom"
+note = "Auguste Bénébig admis en juillet 2023 à Nouméa ; six patrouilleurs, le dernier en 2027"
+
+[length]
+value = 80.0
+unit = "m"
+class = "P"
+source = "armyrecognition-pom-2025"
+
+[beam]
+value = 11.8
+unit = "m"
+class = "P"
+source = "armyrecognition-pom-2025"
+
+[draught]
+value = 3.5
+unit = "m"
+class = "P"
+source = "armyrecognition-pom-2025"
+
+[displacement_full]
+value = 1300000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-pom-2025"
+
+[speed_max]
+value = 12.35
+unit = "m/s"
+class = "P"
+source = "wikipedia-pom"
+note = "24 nœuds"
+
+[range_cruise]
+value = 10186000.0
+unit = "m"
+class = "P"
+source = "wikipedia-pom"
+note = "5 500 milles nautiques, vitesse non précisée"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "E"
+like = "dbs:surface:floreal"
+why = "vitesse de la distance franchissable non publiée ; patrouilleur hauturier à diesels, vitesse économique de 15 nœuds de la frégate de surveillance Floréal"
+
+[power]
+value = 6580000.0
+unit = "W"
+class = "E"
+like = "dbs:surface:floreal"
+why = "puissance non publiée dans une source admise ; navire de surveillance outre-mer à diesels de vitesse comparable (24 nœuds contre 20)"
+
+[crew]
+value = 30
+unit = "persons"
+class = "P"
+source = "wikipedia-pom"
+note = "plus 29 passagers"
+
+[visual_range]
+value = 24400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 4220.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 2110.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 8440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 2530.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 4220.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 122.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 14.17
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:narwhal-20b"
+source = "wikipedia-pom"
+note = "un tourelleau Narwhal de 20 mm ; drone Aliaca non saisi"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-pom"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-pom"
+note = "deux mitrailleuses de 12,7 mm ; deux FN MAG non saisies"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-pom"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/surface/felix-eboue.webp"
+title = "The French Navy patrol ship Auguste Bénébig (P779) during exercise Kakadu 2024.jpg"
+author = "Petty Officer 1st Class Gregory Johnson"
+license = "Public domain"
+license_url = ""
+page = "https://commons.wikimedia.org/wiki/File:The_French_Navy_patrol_ship_Auguste_B%C3%A9n%C3%A9big_(P779)_during_exercise_Kakadu_2024.jpg"
+
+[description]
+sources = ["wikipedia-pom", "armyrecognition-pom-2025"]
+updated = "2026-12-01"
+en = '''The Félix Éboué class, or POM (patrouilleurs outre-mer), are French offshore patrol vessels built by Socarenam to replace the old P400 patrol boats in the overseas territories. The first, Auguste Bénébig, entered service at Nouméa in 2023; six ships are planned, based in New Caledonia, French Polynesia and La Réunion, the last due in 2027.
+
+Displacing about 1,300 tonnes, four times as much as the P400, they are 80 metres long and reach 24 knots, with a range of 5,500 nautical miles. They have a crew of 30 and can carry 29 additional passengers, as well as two fast boats and a small Aliaca drone for surveillance. Designed for sovereignty and coast guard missions rather than combat, they are armed with a 20 mm Narwhal remote weapon station and machine guns. They monitor exclusive economic zones, fight illegal fishing and drug trafficking, and take part in search and rescue and disaster relief.
+
+In STORM the Félix Éboué is a lightly armed offshore patrol vessel, useful for surveillance and presence, not for combat.'''
+fr = '''La classe Félix Éboué, ou POM (patrouilleurs outre-mer), regroupe des patrouilleurs hauturiers français construits par Socarenam pour remplacer les anciens patrouilleurs P400 outre-mer. Le premier, l'Auguste Bénébig, entre en service à Nouméa en 2023 ; six navires sont prévus, basés en Nouvelle-Calédonie, en Polynésie française et à La Réunion, le dernier en 2027.
+
+Déplaçant environ 1 300 tonnes, quatre fois plus que les P400, ils mesurent 80 mètres et atteignent 24 nœuds, avec une distance franchissable de 5 500 milles nautiques. Ils ont un équipage de 30 marins et peuvent embarquer 29 passagers, ainsi que deux embarcations rapides et un petit drone Aliaca pour la surveillance. Conçus pour les missions de souveraineté et de garde-côtes plutôt que pour le combat, ils sont armés d'un tourelleau téléopéré Narwhal de 20 mm et de mitrailleuses. Ils surveillent les zones économiques exclusives, luttent contre la pêche illégale et le trafic de drogue, et participent au sauvetage en mer et à l'aide aux populations.
+
+Dans STORM, le Félix Éboué est un patrouilleur hauturier faiblement armé, utile pour la surveillance et la présence, pas pour le combat.'''
+
+[[ship]]
+name = "Auguste Bénébig"
+pennant = "P779"
+commissioned = 2023
+status = "active"
+source = "wikipedia-pom"
+
+[[ship]]
+name = "Teriieroo a Teriierooiterai"
+pennant = "P780"
+commissioned = 2024
+status = "active"
+source = "wikipedia-pom"
+
+[[ship]]
+name = "Auguste Techer"
+pennant = "P781"
+commissioned = 2025
+status = "active"
+source = "wikipedia-pom"
+
+[[ship]]
+name = "Jean Tranape"
+pennant = "P782"
+commissioned = 2026
+status = "active"
+source = "wikipedia-pom"
+
+[[ship]]
+name = "Philippe Bernardino"
+pennant = "P783"
+commissioned = 2027
+status = "trials"
+source = "wikipedia-pom"
+note = "essais prévus à l été 2026, livraison attendue en 2027 ; début des essais non confirmé"

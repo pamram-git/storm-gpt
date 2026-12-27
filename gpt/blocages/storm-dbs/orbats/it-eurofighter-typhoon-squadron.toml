@@ -1,0 +1,16 @@
+key = "it-eurofighter-typhoon-squadron"
+name = "Gruppo Eurofighter Typhoon"
+nations = ["IT"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:eurofighter-typhoon"
+role = "line"
+
+[member.count]
+value = 18
+unit = "1"
+class = "E"
+like = "dbs:formation:es-eurofighter-typhoon-squadron"
+why = "Escadron de chasse européen de même appareil, effectif type de 18 à 24 appareils."
+note = "Effectif italien non publié dans les pages lues ; analogie avec l'escadron espagnol."

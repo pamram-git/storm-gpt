@@ -1,0 +1,221 @@
+key = "patino"
+name = "Ravitailleur Patiño (A14)"
+official = "Buque de Aprovisionamiento de Combate (BAC) Patiño (A-14)"
+category = "auxiliary"
+nations = ["ES"]
+manufacturer = "Empresa Nacional Bazán (Ferrol)"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "wikipedia-es-patino"
+note = "admis le 16 juin 1995 ; navire unique, conçu avec les Pays-Bas (navire jumeau Amsterdam) ; remplacement par un nouveau ravitailleur dérivé du Cantabria prévu vers 2030"
+
+[length]
+value = 166.0
+unit = "m"
+class = "P"
+source = "armada-patino-a14"
+note = "165,84 m selon Wikipedia en espagnol"
+
+[beam]
+value = 22.0
+unit = "m"
+class = "P"
+source = "armada-patino-a14"
+note = "23,7 m selon Wikipedia en espagnol"
+
+[draught]
+value = 8.2
+unit = "m"
+class = "P"
+source = "armada-patino-a14"
+note = "8 m selon Wikipedia en espagnol"
+
+[displacement_full]
+value = 17040000.0
+unit = "kg"
+class = "P"
+source = "armada-patino-a14"
+note = "17 040 t ; 5 762 t lège selon Wikipedia en espagnol"
+
+[cargo_fuel]
+value = 8360000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-es-patino"
+note = "6 700 t de combustible pour navires et 1 660 t de JP-5, somme des deux ; 7 000 m³ de F76 et 2 000 m³ de F44 selon la Armada ; plus 200 t d eau douce, 20 t de munitions, 100 t de vivres ; cinq postes de ravitaillement en liquides et quatre en solides"
+
+[power]
+value = 17652000.0
+unit = "W"
+class = "P"
+source = "wikipedia-es-patino"
+note = "24 000 ch : deux diesels Bazán / Burmeister & Wain 16V40/45, une hélice à pas variable ; la Armada indique « 2 moteurs diesel de 10 890 kW » sans préciser s il s agit d un total ou de chaque moteur"
+
+[speed_max]
+value = 11.32
+unit = "m/s"
+class = "P"
+source = "armada-patino-a14"
+note = "22 nœuds ; 20 nœuds soutenus selon Wikipedia en espagnol"
+
+[range_cruise]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "armada-patino-a14"
+note = "6 000 milles nautiques à 13 nœuds ; 13 440 milles à 20 nœuds selon Wikipedia en espagnol"
+
+[range_cruise_speed]
+value = 6.69
+unit = "m/s"
+class = "P"
+source = "armada-patino-a14"
+note = "13 nœuds"
+
+[crew]
+value = 150
+unit = "persons"
+class = "P"
+source = "armada-patino-a14"
+note = "jusqu à 190 avec le détachement aérien embarqué et une équipe de sécurité"
+
+[helicopters]
+value = "2 SH-3D ou SH-60B (hangar pour 2 hélicoptères lourds ou 3 légers)"
+class = "P"
+source = "armada-patino-a14"
+
+[visual_range]
+value = 50500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 200000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 100000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 400000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 120000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 200000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 132.1
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 29.39
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "armada-patino-a14"
+note = "deux mitrailleuses Browning de 12,7 mm ; deux tourelleaux téléopérés (RWS) de modèle non précisé non saisis ; les deux canons Oerlikon de 20 mm cités par Wikipedia en espagnol ne figurent plus sur la fiche de la Armada ; pas de système d arme rapproché"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "armada-patino-a14"
+
+[[weapon]]
+key = "dbs:weapon:mg42-59"
+source = "armada-patino-a14"
+note = "quatre mitrailleuses légères MG-42 (7,62 mm), MG 42/59 de la base retenue"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "armada-patino-a14"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Patiño"
+pennant = "A14"
+commissioned = 1995
+status = "active"
+source = "wikipedia-es-patino"
+
+[description]
+sources = ["armada-patino-a14", "wikipedia-es-patino"]
+updated = "2026-12-02"
+en = '''The Patiño (A-14) is a combat supply ship of the Spanish Navy, designed jointly with the Netherlands, whose sister ship Amsterdam later passed to Peru. Built by Bazán at Ferrol, now Navantia, it was laid down on 1 July 1993, launched on 22 June 1994 and entered service in June 1995. It is named after José Patiño Rosales, who rebuilt the navy under Philip V. The ship took part in Sharp Guard off former Yugoslavia in 1996, helped board the So San, which carried Scud missiles, in 2002, and led an Atalanta anti-piracy task force in 2010-2011. It is based at Ferrol.
+
+The ship is 166 m long, 22 m wide, draws 8.2 m and displaces 17 040 tonnes. Two diesels drive a single variable-pitch propeller, for 22 knots and a range of 6 000 nautical miles at 13 knots. The crew is 150, up to 190 with the air detachment and a security team. It carries 7 000 m3 of ship fuel, 2 000 m3 of aviation fuel and 200 tonnes of fresh water, with five stations for liquids and four for solids. The hangar takes two heavy or three light helicopters, and a small hospital has eight beds. Defence is limited to machine guns and two remote weapon stations, with no close-in weapon system.
+
+In STORM the Patiño is the replenishment ship that keeps a naval group supplied at sea, and its main limitation is its weak self-defence, which makes it rely on its escorts.'''
+fr = '''Le Patiño (A-14) est un ravitailleur d'escadre de la marine espagnole, conçu avec les Pays-Bas, dont le navire jumeau Amsterdam est ensuite passé au Pérou. Construit par Bazán à Ferrol, aujourd'hui Navantia, il a été mis sur cale le 1er juillet 1993, lancé le 22 juin 1994 et admis au service en juin 1995. Il porte le nom de José Patiño Rosales, qui reconstruisit la marine sous Philippe V. Le navire a participé à l'opération Sharp Guard au large de l'ex-Yougoslavie en 1996, à l'arraisonnement du So San, chargé de missiles Scud, en 2002, et a commandé une force anti-piraterie de l'opération Atalante en 2010-2011. Il est basé à Ferrol.
+
+Le navire mesure 166 m de long pour 22 m de large et 8,2 m de tirant d'eau, et déplace 17 040 tonnes. Deux diesels entraînent une seule hélice à pas variable, pour 22 nœuds et une distance franchissable de 6 000 milles marins à 13 nœuds. L'équipage compte 150 personnes, jusqu'à 190 avec le détachement aérien et une équipe de sécurité. Il emporte 7 000 m3 de combustible pour navires, 2 000 m3 de carburéacteur et 200 tonnes d'eau douce, avec cinq postes pour les liquides et quatre pour les solides. Le hangar reçoit deux hélicoptères lourds ou trois légers, et un petit hôpital compte huit lits. La défense se limite à des mitrailleuses et deux tourelleaux téléopérés, sans système d'arme rapproché.
+
+Dans STORM, le Patiño est le ravitailleur qui approvisionne un groupe naval à la mer, et sa principale limite est une autodéfense faible, qui le rend dépendant de ses escorteurs.'''
+
+[image]
+file = "images/surface/patino.webp"
+title = "A14 Patiño.jpg"
+author = "Bene Riobó"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:A14_Pati%C3%B1o.jpg"

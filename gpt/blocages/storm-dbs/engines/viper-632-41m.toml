@@ -1,0 +1,19 @@
+key = "viper-632-41m"
+name = "Rolls-Royce Viper Mk 632-41M (Turbomecanica)"
+kind = "turbojet"
+manufacturer = "Turbomecanica (licence Rolls-Royce)"
+
+[thrust_dry]
+value = 17790.0
+unit = "N"
+class = "P"
+source = "wikipedia-iar-99"
+note = "17,79 kN (4 000 lbf), turboréacteur sans postcombustion"
+
+[sfc_dry]
+value = 0.0000244
+unit = "kg/(N.s)"
+class = "C"
+model = "turbojet-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 1 turboréacteur(s)"

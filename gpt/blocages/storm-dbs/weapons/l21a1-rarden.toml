@@ -1,0 +1,71 @@
+key = "l21a1-rarden"
+name = "L21A1 RARDEN 30 mm (Warrior)"
+kind = "gun"
+nations = ["GB", "LV"]
+manufacturer = "Royal Ordnance"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-warrior"
+note = "canon non stabilisé, tir par chargeurs de trois coups"
+
+[range_max]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "wikipedia-warrior"
+note = "capable de détruire certains véhicules de transport de troupes jusqu à 1 500 m"
+
+[rate_of_fire]
+value = 1.5
+unit = "Hz"
+class = "E"
+like = "dbs:weapon:2a72"
+why = "cadence non publiée par la source ; le RARDEN, alimenté par chargeurs de trois coups, tire nettement moins vite que le 2A72 de même calibre (5 coups par seconde) : un tiers de sa cadence"
+
+[penetration_oblique]
+value = 0.018
+unit = "m"
+class = "E"
+like = "dbs:weapon:2a72"
+why = "obus perforants de 30 mm de génération comparable à ceux du 2A72 ; pénétration non publiée"
+
+[penetration_angle]
+value = 1.0472
+unit = "rad"
+class = "E"
+like = "dbs:weapon:2a72"
+why = "angle de référence de la pénétration publiée du 2A72"
+
+[penetration_range]
+value = 1000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:2a72"
+why = "distance de référence des obus perforants de 30 mm de la base"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[penetration_kinetic]
+value = 0.036
+unit = "m"
+class = "C"
+model = "obliquity-v1"
+inputs = ["penetration_oblique", "penetration_angle"]
+note = "18 mm / cos 60°"

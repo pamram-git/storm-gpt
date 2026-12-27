@@ -1,0 +1,264 @@
+key = "cavour"
+name = "Porte-avions Cavour"
+official = "Portaerei Cavour (C 550)"
+category = "aircraft-carrier"
+nations = ["IT"]
+manufacturer = "Fincantieri"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-cavour"
+note = "admis au service le 27 mars 2008"
+
+[length]
+value = 244.0
+unit = "m"
+class = "P"
+source = "wikipedia-cavour"
+
+[beam]
+value = 29.1
+unit = "m"
+class = "P"
+source = "wikipedia-cavour"
+
+[draught]
+value = 8.7
+unit = "m"
+class = "P"
+source = "wikipedia-cavour"
+
+[displacement_full]
+value = 30000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cavour"
+
+[power]
+value = 88000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-cavour"
+note = "quatre turbines LM2500+, environ 88 MW"
+
+[speed_max]
+value = 14.92
+unit = "m/s"
+class = "P"
+source = "wikipedia-cavour"
+note = "29 nœuds soutenus"
+
+[range_cruise]
+value = 12964000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cavour"
+note = "7 000 milles nautiques à 16 nœuds"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-cavour"
+
+[crew]
+value = 1202
+unit = "persons"
+class = "P"
+source = "wikipedia-cavour"
+note = "dont 486 marins et 211 personnels du groupe aérien"
+
+[catapults]
+value = 0
+unit = "1"
+class = "P"
+source = "wikipedia-cavour"
+note = "porte-aéronefs pour avions à décollage court (F-35B, AV-8B)"
+
+[launch_interval]
+value = 30.0
+unit = "s"
+class = "E"
+like = "dbs:surface:charles-de-gaulle"
+why = "cadence de décollage non publiée ; prise égale à l intervalle publié des catapultes du Charles de Gaulle"
+
+[aircraft_max]
+value = 30
+unit = "1"
+class = "P"
+source = "wikipedia-cavour"
+note = "20 à 30 aéronefs ; 10 F-35B au hangar et 6 de plus sur le pont ; 12 AW101"
+
+[visual_range]
+value = 74300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 468000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 234000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 936000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 281000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 468000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 134.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 43.2
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[air_wing]]
+key = "dbs:aircraft:f-35b"
+source = "wikipedia-cavour"
+note = "F-35B remplaçant 16 AV-8B ; AW101 non saisis"
+
+[air_wing.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-cavour"
+
+[[store]]
+key = "dbs:munition:aster-15"
+source = "wikipedia-cavour"
+note = "quatre lanceurs Sylver de 8 cellules"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-cavour"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-cavour"
+note = "deux 76/62"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-cavour"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-cavour"
+note = "trois canons de 25 mm Oerlikon KBA"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-cavour"
+
+[[sensor]]
+key = "dbs:sensor:ran-40l"
+source = "wikipedia-cavour"
+
+[[sensor]]
+key = "dbs:sensor:empar"
+source = "wikipedia-cavour"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "Italie : porte-avions Cavour"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/cavour.webp"
+title = "Italian aircraft carrier Cavour (550) underway in the Adriatic Sea on 2 February 2022 (220202-N-ED646-0287).JPG"
+author = "U.S. Navy photo by Mass Communication Specialist Seaman Moises Sandoval"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Italian_aircraft_carrier_Cavour_(550)_underway_in_the_Adriatic_Sea_on_2_February_2022_(220202-N-ED646-0287).JPG"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-cavour"]
+updated = "2026-11-30"
+en = '''The Cavour (C 550) is the flagship of the Italian Navy, an aircraft carrier built by Fincantieri and commissioned in 2009. With a full-load displacement of about 30,000 tonnes, it has a ski-jump flight deck for short take-off and vertical landing aircraft and a hangar that can also be used as a vehicle deck, accessed by ramps, giving it a secondary amphibious and humanitarian role with room for several hundred troops. It took part in relief operations after the 2010 Haiti earthquake.
+
+Its air group initially consisted of AV-8B Harrier II jets and helicopters such as the NH90 and AW101. After modifications to its deck and facilities, it was qualified to operate the F-35B, which reached initial operational capability aboard the ship in the mid-2020s. Its self-defence relies on the Aster 15 missile system with the EMPAR radar, 76 mm guns and smaller guns, while escorts provide area defence.
+
+The Cavour regularly leads Italian and allied carrier groups in the Mediterranean and has deployed as far as the Indo-Pacific. In STORM it is the Italian aircraft carrier, operating F-35Bs and helicopters for power projection and sea control.'''
+fr = '''Le Cavour (C 550) est le navire amiral de la marine italienne, un porte-avions construit par Fincantieri et mis en service en 2009. D'un déplacement à pleine charge d'environ 30 000 tonnes, il dispose d'un pont d'envol avec tremplin pour avions à décollage court et atterrissage vertical, et d'un hangar utilisable aussi comme garage à véhicules, desservi par des rampes, qui lui donne un rôle secondaire amphibie et humanitaire, avec de la place pour plusieurs centaines de soldats. Il a participé aux secours après le séisme de 2010 en Haïti.
+
+Son groupe aérien se composait d'abord d'AV-8B Harrier II et d'hélicoptères comme le NH90 et l'AW101. Après modification de son pont et de ses installations, il est qualifié pour mettre en œuvre le F-35B, qui atteint sa capacité opérationnelle initiale à bord au milieu des années 2020. Son autodéfense repose sur le système de missiles Aster 15 avec le radar EMPAR, des canons de 76 mm et des canons plus légers, les escorteurs assurant la défense de zone.
+
+Le Cavour dirige régulièrement des groupes aéronavals italiens et alliés en Méditerranée et s'est déployé jusque dans l'Indo-Pacifique. Dans STORM, c'est le porte-avions italien, qui met en œuvre F-35B et hélicoptères pour la projection de puissance et le contrôle des mers.'''
+
+[[ship]]
+name = "Cavour"
+pennant = "550"
+commissioned = 2008
+status = "active"
+source = "wikipedia-cavour"

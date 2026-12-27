@@ -1,0 +1,12 @@
+key = "vk-800s"
+name = "Klimov VK-800S"
+official = "ВК-800С"
+kind = "turboprop"
+manufacturer = "Klimov"
+
+[power_max]
+value = 372850.0
+unit = "W"
+class = "P"
+source = "esd-altius-2021"
+note = "500 ch par moteur, deux turbopropulseurs VK-800S sur l'Altius"

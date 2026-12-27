@@ -1,0 +1,190 @@
+key = "vilkas"
+name = "Vilkas (Boxer, Lituanie)"
+category = "infantry-fighting-vehicle"
+nations = ["LT"]
+manufacturer = "ARTEC (Rheinmetall, KNDS)"
+official = "Vilkas"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-boxer"
+note = "deux premiers en 2019 ; 89 véhicules de combat à tourelle Samson, commande close en janvier 2024"
+
+[length]
+value = 7.93
+unit = "m"
+class = "P"
+source = "wikipedia-boxer"
+note = "caisse"
+
+[width]
+value = 2.99
+unit = "m"
+class = "P"
+source = "wikipedia-boxer"
+
+[height]
+value = 2.38
+unit = "m"
+class = "P"
+source = "wikipedia-boxer"
+note = "caisse, sans la tourelle"
+
+[mass_combat]
+value = 38500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-boxer"
+note = "masse en charge des versions tactiques A2 et A3 ; 36,5 t pour l A1"
+
+[power]
+value = 530000.0
+unit = "W"
+class = "P"
+source = "wikipedia-boxer"
+note = "720 ch (A0)"
+
+[speed_max_road]
+value = 28.61
+unit = "m/s"
+class = "P"
+source = "wikipedia-boxer"
+note = "103 km/h"
+
+[range_road]
+value = 1050000.0
+unit = "m"
+class = "P"
+source = "wikipedia-boxer"
+note = "maximum ; 650 km en moyenne"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection de base tout autour au niveau 4 STANAG 4569 (Wikipedia, Boxer) : 14,5 mm B-32, 32 mm à 500 m ; avant au niveau 6, non retenu faute de menace de référence publiée"
+
+[visual_range]
+value = 4100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 467.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 467.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 29 véhicule(s) de la même catégorie"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "wikipedia-boxer"
+note = "Mk44 de 30 mm à double alimentation, tourelle téléopérée Samson Mk II"
+
+[[store]]
+key = "dbs:munition:spike-lr"
+source = "wikipedia-boxer"
+note = "nombre de missiles non publié"
+
+[store.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:ground:borsuk"
+why = "tourelle téléopérée de 30 mm à lanceur double de Spike-LR comme la ZSSW-30 du Borsuk (deux missiles publiés) ; nombre non publié pour la Samson Mk II du Vilkas"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-boxer"
+note = "mitrailleuse coaxiale de 7,62 mm de la tourelle Samson Mk II, modèle et dotation non publiés (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/vilkas.webp"
+title = "VILKAS Prototype June 2016.jpg"
+author = "http://www.rheinmetall-defence.com"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:VILKAS_Prototype_June_2016.jpg"
+
+[description]
+sources = ["wikipedia-boxer"]
+updated = "2026-11-30"
+en = '''The Vilkas is the Lithuanian version of the Boxer eight-wheeled armoured vehicle, built by ARTEC and delivered to the Lithuanian Army from 2019; 91 vehicles were ordered. It was the first infantry fighting vehicle of the Lithuanian armed forces, and a key element of their reinforcement against Russia.
+
+The Vilkas combines the Boxer drive module with an infantry fighting vehicle mission module fitted with the Israeli Samson Mk II remote turret, armed with a 30 mm Mk44 cannon, a coaxial machine gun and Spike-LR anti-tank missiles. Weighing about 35 to 38 tonnes, it carries a crew of three and eight soldiers and offers high protection for a wheeled vehicle against mines, anti-tank weapons and fragments, with good road mobility.
+
+In STORM the Vilkas is a Lithuanian wheeled infantry fighting vehicle, well protected and armed with a 30 mm cannon and Spike missiles.'''
+fr = '''Le Vilkas est la version lituanienne du blindé à huit roues Boxer, construite par ARTEC et livrée à l'armée de terre lituanienne à partir de 2019 ; 91 véhicules ont été commandés. Ce fut le premier véhicule de combat d'infanterie des forces armées lituaniennes, et un élément clé de leur renforcement face à la Russie.
+
+Le Vilkas associe le module de conduite du Boxer à un module de mission de véhicule de combat d'infanterie doté de la tourelle téléopérée israélienne Samson Mk II, armée d'un canon Mk44 de 30 mm, d'une mitrailleuse coaxiale et de missiles antichars Spike-LR. D'environ 35 à 38 tonnes, il transporte un équipage de trois et huit soldats et offre une protection élevée pour un véhicule à roues contre les mines, les armes antichars et les éclats, avec une bonne mobilité sur route.
+
+Dans STORM, le Vilkas est un véhicule de combat d'infanterie lituanien à roues, bien protégé et armé d'un canon de 30 mm et de missiles Spike.'''

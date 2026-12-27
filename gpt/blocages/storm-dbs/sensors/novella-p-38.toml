@@ -1,0 +1,18 @@
+key = "novella-p-38"
+name = "Novella-P-38 (Il-38N)"
+official = "Новелла-П-38"
+kind = "radar-airborne-maritime"
+manufacturer = "Leninets"
+
+[range_max]
+value = 320000.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-38"
+note = "suivi des objets de surface dans un rayon de 320 km ; cibles aériennes jusqu à 90 km ; 32 pistes de surface et sous-marines"
+
+[tracks_max]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-il-38"

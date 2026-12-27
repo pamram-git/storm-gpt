@@ -1,0 +1,31 @@
+# English names of storm-dbs objects (lot ML1.4). Reference names stay in the data files.
+
+["dbs:comm:an-arc-190"]
+name = "AN/ARC-190 (aircraft HF radio)"
+
+["dbs:comm:an-arc-210"]
+name = "AN/ARC-210 (aircraft V/UHF radio)"
+
+["dbs:comm:cnr-average"]
+name = "Average VHF combat net radio (radio not published)"
+
+["dbs:comm:hf-average"]
+name = "Average HF radio (radio not published)"
+
+["dbs:comm:leonardo-rt-400"]
+name = "Leonardo RT-400 (aircraft HF radio)"
+
+["dbs:comm:milsatcom-terminal"]
+name = "Military satellite terminal (generic, X band)"
+
+["dbs:comm:rs-m3ar"]
+name = "R&S M3AR (aircraft V/UHF radio)"
+
+["dbs:comm:sincgars-vehicular"]
+name = "SINCGARS, long-range vehicle version (AN/VRC-90 to 92)"
+
+["dbs:comm:starlink"]
+name = "Starlink (satellite terminal)"
+
+["dbs:comm:vuhf-average"]
+name = "Average aircraft or ship V/UHF radio (radio not published)"

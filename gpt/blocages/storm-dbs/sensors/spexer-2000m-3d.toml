@@ -1,0 +1,17 @@
+key = "spexer-2000m-3d"
+name = "Hensoldt Spexer 2000M 3D MkIII"
+kind = "radar-ground-air-search"
+manufacturer = "Hensoldt"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-skyranger-30"
+note = "radar AESA tridimensionnel en bande X, retenu pour les variantes allemande, néerlandaise, autrichienne, hongroise et danoise du Skyranger 30"
+
+[range_max]
+value = 35000.0
+unit = "m"
+class = "P"
+source = "rheinmetall-skyranger-30-piranha"
+note = "portée instrumentée de 35 km de la brochure Skyranger 30 pour Piranha (20 km dans l autre brochure) ; détection de 36 km pour un hélicoptère à basse altitude, 27 km pour un avion léger, 9 km pour un drone et 6 km pour un micro-drone (Wikipedia)"

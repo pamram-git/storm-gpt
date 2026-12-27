@@ -1,0 +1,226 @@
+key = "s-80-plus"
+name = "S-80 Plus (Isaac Peral)"
+category = "ssk"
+nations = ["ES"]
+manufacturer = "Navantia"
+official = "Clase S-80 Plus"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "Isaac Peral admis le 30 novembre 2023 ; 4 prévus"
+
+[length]
+value = 81.05
+unit = "m"
+class = "P"
+source = "wikipedia-s-80-plus"
+
+[beam]
+value = 11.68
+unit = "m"
+class = "P"
+source = "wikipedia-s-80-plus"
+
+[draught]
+value = 7.3
+unit = "m"
+class = "P"
+source = "wikipedia-s-80-plus"
+
+[displacement_submerged]
+value = 2965000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-s-80-plus"
+
+[speed_max_surfaced]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "12 nœuds"
+
+[speed_max_submerged]
+value = 9.77
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "19 nœuds"
+
+[depth_operational]
+value = 460.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "profondeur d essai"
+
+[range_snorkel]
+value = 8000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "8 000 km"
+
+[range_submerged]
+value = 5333760.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:type-212a"
+why = "distance en plongée non publiée ; sous-marin anaérobie dont l autonomie publiée (28 jours sur le module BEST) est du même ordre que celle des Type 212A sur piles à combustible (15 jours à 8 nœuds)"
+
+[range_submerged_speed]
+value = 4.12
+unit = "m/s"
+class = "E"
+like = "dbs:subsurface:type-212a"
+why = "même vitesse de patrouille anaérobie de 8 nœuds du Type 212A"
+
+[endurance]
+value = 2419200.0
+unit = "s"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "autonomie du module anaérobie : 28 jours ; 30 à 55 jours en immersion"
+
+[aip_type]
+value = "reformer-fuel-cell"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "module BEST : hydrogène produit à bord par reformage de bioéthanol pour une pile à combustible"
+
+[aip_power]
+value = 300000.0
+unit = "W"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "module anaérobie BEST d'au moins 300 kW : borne basse"
+
+[aip_endurance]
+value = 2419200.0
+unit = "s"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "autonomie du module anaérobie : 28 jours"
+
+[aip_speed]
+value = 2.06
+unit = "m/s"
+class = "P"
+source = "usni-s-80-plus-2024"
+note = "croisière silencieuse en plongée pendant trois semaines à 4 nœuds sur le module anaérobie"
+
+[range_battery]
+value = 740800.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "sous-marin anaérobie : la distance sur batterie seule n'est pas publiée (l'autonomie publiée est celle du module BEST) ; Kilo (projet 636.3), sous-marin diesel-électrique de déplacement voisin (environ 3 000 t en plongée) à batterie au plomb, dont la distance sur batterie est publiée"
+
+[range_battery_speed]
+value = 1.54
+unit = "m/s"
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "vitesse de la distance sur batterie du Kilo (3 nœuds)"
+
+[crew]
+value = 32
+unit = "persons"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "plus 8 commandos"
+
+[power]
+value = 3500000.0
+unit = "W"
+class = "P"
+source = "wikipedia-s-80-plus"
+note = "moteur électrique de 3 500 kW ; module anaérobie BEST d au moins 300 kW"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[aip_energy]
+value = 79400000000.0
+unit = "J"
+class = "C"
+model = "aip-reserve-v1"
+inputs = ["power", "speed_max_submerged", "aip_speed", "aip_endurance"]
+note = "puissance de propulsion à la vitesse sous AIP par la loi du cube (33 kW) × endurance sous AIP (28,0 jours) ; réserve du modèle, pas l'énergie de l'oxygène et du combustible emportés"
+
+[range_snorkel_speed]
+value = 4.37
+unit = "m/s"
+class = "C"
+model = "snorkel-range-v1"
+inputs = []
+note = "moyenne des vitesses au schnorchel publiées de galerna-class, project-636-3, type-209, type-212a, ula-class, walrus"
+
+[[store]]
+key = "dbs:munition:dm2a4"
+source = "wikipedia-s-80-plus"
+note = "six tubes de 533 mm ; Sub-Harpoon et Tomahawk en option, non saisis"
+
+[store.count]
+value = 18
+unit = "1"
+class = "P"
+source = "naval-technology-s-80"
+note = "18 armes : torpilles DM2A4 et Mk 48, missiles et mines"
+[[sensor]]
+key = "dbs:sensor:s-80-sonar-suite"
+source = "wikipedia-s-80-plus"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/s-80-plus.webp"
+title = "20231229 - Isaac Peral en el puerto de Cartagena (cropped).jpg"
+author = "Ismael Olea"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:20231229_-_Isaac_Peral_en_el_puerto_de_Cartagena_(cropped).jpg"
+
+[description]
+sources = ["wikipedia-s-80-plus", "naval-technology-s-80"]
+updated = "2026-11-30"
+en = '''The S-80 Plus, or Isaac Peral class, is the first submarine entirely designed and built in Spain, by Navantia at Cartagena, for the Spanish Navy. Four boats are planned; the first, Isaac Peral, was commissioned in 2023 after a long development. In 2013 calculations showed that the design was too heavy to surface safely, and the hull had to be lengthened by about ten metres, which gave the "Plus" version.
+
+At about 81 metres and nearly 3,000 tonnes submerged, it is one of the largest conventional submarines in Europe, with a deep diving depth and a modern combat system. Its distinctive feature is the BEST air-independent propulsion system, which produces hydrogen on board from bioethanol to feed a fuel cell, allowing several weeks submerged at low speed. It is to equip the third boat first and then be fitted to the first two.
+
+The boat carries German DM2A4 heavyweight torpedoes in its six 533 mm tubes and is designed to fire anti-ship and, in future, land-attack missiles, and to support special forces. The crew numbers about 32.
+
+In STORM the S-80 Plus is a large, modern Spanish conventional submarine with long submerged endurance.'''
+fr = '''Le S-80 Plus, ou classe Isaac Peral, est le premier sous-marin entièrement conçu et construit en Espagne, par Navantia à Carthagène, pour la marine espagnole. Quatre unités sont prévues ; la première, l'Isaac Peral, est entrée en service en 2023 après un long développement. En 2013, des calculs ont montré que le dessin était trop lourd pour faire surface en sécurité, et la coque a dû être allongée d'une dizaine de mètres, d'où la version « Plus ».
+
+Avec environ 81 mètres et près de 3 000 tonnes en plongée, c'est l'un des plus grands sous-marins classiques d'Europe, avec une grande profondeur d'immersion et un système de combat moderne. Sa particularité est le système de propulsion anaérobie BEST, qui produit à bord de l'hydrogène à partir de bioéthanol pour alimenter une pile à combustible, ce qui permet plusieurs semaines en plongée à petite vitesse. Il doit équiper d'abord la troisième unité, puis être installé sur les deux premières.
+
+Le sous-marin emporte des torpilles lourdes allemandes DM2A4 dans ses six tubes de 533 mm et est conçu pour tirer des missiles antinavires puis, à terme, des missiles contre la terre, et pour soutenir les forces spéciales. L'équipage compte environ 32 personnes.
+
+Dans STORM, le S-80 Plus est un grand sous-marin classique espagnol moderne, à longue autonomie en plongée.'''
+
+[[ship]]
+name = "Isaac Peral"
+pennant = "S-81"
+commissioned = 2023
+status = "active"
+source = "wikipedia-s-80-plus"
+
+[[ship]]
+name = "Narciso Monturiol"
+pennant = "S-82"
+commissioned = 2026
+status = "trials"
+source = "wikipedia-s-80-plus"
+note = "essais à la mer depuis juin 2026 ; année d admission prévue"

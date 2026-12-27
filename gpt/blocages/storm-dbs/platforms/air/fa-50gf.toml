@@ -1,0 +1,238 @@
+key = "fa-50gf"
+name = "KAI FA-50GF (Pologne)"
+category = "fighter"
+nations = ["PL", "KR"]
+manufacturer = "Korea Aerospace Industries"
+official = "FA-50GF Fighting Eagle"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-t-50"
+
+[length]
+value = 13.14
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+
+[span]
+value = 9.45
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+note = "avec missiles en bout d aile"
+
+[height]
+value = 4.82
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+
+[wing_area]
+value = 23.69
+unit = "m2"
+class = "P"
+source = "wikipedia-t-50"
+
+[mass_empty]
+value = 6454.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-50"
+note = "FA-50 Block 10, version des FA-50GF polonais selon Wikipedia"
+
+[mass_max]
+value = 12215.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-50"
+note = "FA-50 Block 10"
+
+[fuel_volume]
+value = 2.655
+unit = "m3"
+class = "P"
+source = "wikipedia-t-50"
+note = "2 655 L internes"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-t-50"
+
+[speed_max_altitude]
+value = 511.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-t-50"
+note = "1 840 km/h (Mach 1,5) à 9 150 m"
+
+[ceiling]
+value = 14630.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+
+[range_ferry]
+value = 2592000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+
+[load_factor_max]
+value = 8.0
+unit = "1"
+class = "P"
+source = "wikipedia-t-50"
+
+[rcs_front]
+value = 1.77
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 8.85
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.65
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 10.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000818
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 2120.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 2822.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:f404-ge-102"
+source = "wikipedia-t-50"
+
+[[weapon]]
+key = "dbs:weapon:m197"
+source = "wikipedia-t-50"
+note = "canon M197 de 20 mm, 205 coups"
+
+[weapon.count]
+value = 205
+unit = "1"
+class = "P"
+source = "wikipedia-t-50"
+
+[[sensor]]
+key = "dbs:sensor:el-m-2032"
+source = "wikipedia-t-50"
+note = "radar des FA-50 hors Block 70 ; l intégration du PhantomStrike sur le FA-50PL n est pas confirmée"
+
+[[store]]
+key = "dbs:munition:aim-9m"
+source = "wikipedia-t-50"
+note = "AIM-9L/M ; la Pologne a acheté 24 AIM-9L/I-1 modernisés (AIM-9M de la base retenu) ; AIM-120 non intégré sans accord supplémentaire"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "wikipedia-t-50"
+
+[[store]]
+key = "dbs:munition:fuel-tank-150gal-t-50"
+source = "aircraftpilots-t-50"
+ref = "Fuel"
+note = "trois réservoirs externes ; emport choisi par le scénario"
+
+[[loadout]]
+key = "bidons"
+name = "Convoyage : 3 réservoirs de 150 gal"
+items = [{ store = "dbs:munition:fuel-tank-150gal-t-50", count = 3 }]
+source = "wikipedia-t-50"
+ref = "specifications, FA-50 Block 10"
+note = "charge maximale publiée en réservoirs, pour le FA-50 Block 10 ; la source ne nomme pas le FA-50GF. Aucune configuration armée chiffrée trouvée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/fa-50gf.webp"
+title = "FA-50 PAF 5001 at NATO Days 2023.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0 de"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:FA-50_PAF_5001_at_NATO_Days_2023.jpg"
+
+[description]
+sources = ["wikipedia-t-50"]
+updated = "2026-11-30"
+en = '''The KAI FA-50 is a light combat aircraft developed by Korea Aerospace Industries from the T-50 Golden Eagle supersonic trainer, itself designed with the help of Lockheed Martin and first flown in 2002. Powered by a single General Electric F404 turbofan, the same engine as the F/A-18 Hornet, the FA-50 adds a fire-control radar, a cannon, self-protection systems and the ability to carry air-to-air missiles and guided bombs. It entered service with the Republic of Korea Air Force in the 2010s and has been exported to the Philippines, Iraq, Malaysia and Poland.
+
+After its donations to Ukraine in 2022, Poland ordered 48 FA-50s to replace its MiG-29 and Su-22 fleet quickly. The first 12, called FA-50GF (Gap Filler), were delivered in 2023 to the Korean standard; the 36 FA-50PL that follow receive a more capable electronically scanned radar, AIM-120 missiles and aerial refuelling.
+
+In STORM the FA-50GF is a light fighter for air policing, close air support and training, much cheaper to operate than front-line fighters but limited in range and weapons.'''
+fr = '''Le KAI FA-50 est un avion de combat léger développé par Korea Aerospace Industries à partir du T-50 Golden Eagle, avion d'entraînement supersonique conçu avec l'aide de Lockheed Martin et dont le premier vol date de 2002. Propulsé par un seul turboréacteur General Electric F404, le même que celui du F/A-18 Hornet, le FA-50 reçoit un radar de conduite de tir, un canon, des systèmes d'autoprotection et la capacité d'emporter missiles air-air et bombes guidées. Il entre en service dans l'armée de l'air sud-coréenne dans les années 2010 et est exporté aux Philippines, en Irak, en Malaisie et en Pologne.
+
+Après ses dons à l'Ukraine en 2022, la Pologne commande 48 FA-50 pour remplacer rapidement ses MiG-29 et Su-22. Les 12 premiers, appelés FA-50GF (Gap Filler), sont livrés en 2023 au standard coréen ; les 36 FA-50PL suivants reçoivent un radar à balayage électronique plus performant, des missiles AIM-120 et le ravitaillement en vol.
+
+Dans STORM, le FA-50GF est un chasseur léger de police du ciel, d'appui rapproché et d'entraînement, bien moins coûteux à mettre en œuvre qu'un chasseur de premier rang, mais limité en rayon d'action et en armement.'''

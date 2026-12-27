@@ -1,0 +1,121 @@
+key = "r-73"
+name = "R-73 (AA-11 Archer)"
+official = "R-73 (export R-73E)"
+nato = "AA-11 Archer"
+kind = "air-to-air-missile"
+nations = ["RU"]
+manufacturer = "Vympel (Tactical Missiles Corporation)"
+
+[in_service]
+value = 1984
+unit = "year"
+class = "P"
+source = "wikipedia-r-73"
+
+[mass]
+value = 105.0
+unit = "kg"
+class = "P"
+source = "roe-r-73e"
+ref = "Launch weight"
+
+[length]
+value = 2.9
+unit = "m"
+class = "P"
+source = "roe-r-73e"
+
+[diameter]
+value = 0.17
+unit = "m"
+class = "P"
+source = "roe-r-73e"
+
+[span]
+value = 0.51
+unit = "m"
+class = "P"
+source = "roe-r-73e"
+
+[warhead_mass]
+value = 8.0
+unit = "kg"
+class = "P"
+source = "roe-r-73e"
+ref = "Warhead weight"
+
+[explosive_mass]
+value = 2.45
+unit = "kg"
+class = "P"
+source = "missilery-r-73"
+ref = "Characteristics"
+note = "2,45 kg d explosif dans une charge à tiges de 7,4 kg"
+
+[warhead_type]
+value = "rod"
+class = "P"
+source = "roe-r-73e"
+
+[guidance]
+value = "all-aspect passive infrared homing"
+class = "P"
+source = "roe-r-73e"
+
+[range_max]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "roe-r-73e"
+ref = "Maximum firing range, front hemisphere"
+
+[range_min]
+value = 300.0
+unit = "m"
+class = "P"
+source = "roe-r-73e"
+ref = "Minimum firing range, rear hemisphere"
+
+[target_altitude_min]
+value = 20.0
+unit = "m"
+class = "P"
+source = "roe-r-73e"
+ref = "Engagement altitude"
+
+[target_altitude_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "roe-r-73e"
+ref = "Engagement altitude"
+
+[target_g_max]
+value = 12.0
+unit = "1"
+class = "P"
+source = "roe-r-73e"
+ref = "Target load factor"
+
+[off_boresight]
+value = 0.7854
+unit = "rad"
+class = "P"
+source = "roe-r-73e"
+ref = "Off-boresight angle"
+note = "±45° convertis en radians"
+
+[speed_max]
+value = 850.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-r-73"
+note = "Mach 2,5, converti au niveau de la mer (atmosphère type)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

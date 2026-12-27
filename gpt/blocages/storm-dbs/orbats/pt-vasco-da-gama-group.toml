@@ -1,0 +1,15 @@
+key = "pt-vasco-da-gama-group"
+name = "Fragatas classe Vasco da Gama"
+nations = ["PT"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:vasco-da-gama-class"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-vasco-da-gama-class"
+note = "Page lue : 3 frégates (Vasco da Gama en modernisation)."

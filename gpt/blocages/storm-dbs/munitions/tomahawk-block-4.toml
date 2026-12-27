@@ -1,0 +1,101 @@
+key = "tomahawk-block-4"
+name = "Tomahawk Block IV (RGM-109E)"
+official = "RGM-109E TLAM-E"
+kind = "land-attack-cruise-missile"
+nations = ["US", "GB", "AU", "JP", "NL"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "usn-tomahawk-2004"
+ref = "Features"
+note = "Block IV opérationnel mi-2004"
+
+[mass]
+value = 1510.5
+unit = "kg"
+class = "P"
+source = "navair-tomahawk"
+ref = "Weight"
+note = "3 330 livres avec le moteur-fusée"
+
+[length]
+value = 6.25
+unit = "m"
+class = "P"
+source = "usn-tomahawk-2004"
+ref = "Length"
+note = "avec l accélérateur"
+
+[diameter]
+value = 0.5334
+unit = "m"
+class = "P"
+source = "navair-tomahawk"
+ref = "Diameter"
+note = "21 pouces"
+
+[span]
+value = 2.591
+unit = "m"
+class = "P"
+source = "navair-tomahawk"
+ref = "Wingspan"
+note = "8 pieds 6 pouces"
+
+[warhead_mass]
+value = 453.6
+unit = "kg"
+class = "P"
+source = "usn-tomahawk"
+ref = "Warhead"
+note = "charge unitaire de la classe 1 000 livres"
+
+[range_max]
+value = 1600000.0
+unit = "m"
+class = "P"
+source = "usn-tomahawk"
+ref = "Range"
+note = "900 milles nautiques"
+
+[speed_cruise]
+value = 244.4
+unit = "m/s"
+class = "P"
+source = "globalspec-tomahawk"
+ref = "Speed"
+note = "subsonique, environ 880 km/h (fiche U.S. Navy 2017)"
+
+[launch_interval]
+value = 1.0
+unit = "s"
+class = "P"
+source = "weaponsystems-mk41"
+note = "lanceur vertical Mk 41 : un missile par seconde"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 63500.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 533 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[explosive_mass]
+value = 172.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

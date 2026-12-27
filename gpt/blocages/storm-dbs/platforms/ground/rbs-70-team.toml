@@ -1,0 +1,59 @@
+key = "rbs-70-team"
+name = "Équipe RBS 70"
+category = "infantry-team"
+nations = ["SE", "FI", "LV", "LT", "CZ"]
+manufacturer = "Saab Dynamics"
+official = "Robotsystem 70 (RBS 70, RBS 70 NG)"
+
+[in_service]
+value = 1977
+unit = "year"
+class = "P"
+source = "wikipedia-rbs-70"
+note = "RBS 70 d origine en 1977, Mk 1 en 1982, Mk 2 en 1990, Bolide en 2003 (livraisons en 2005), version NG annoncée en 2011"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-rbs-70"
+note = "un opérateur et un troisième servant porteur des missiles ; une seule personne peut servir le système (Saab) qui se porte à trois"
+
+[[store]]
+key = "dbs:munition:rbs-70-bolide"
+source = "saab-rbs-70-ng-laad"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "saab-rbs-70-ng-laad"
+note = "un missile prêt au tir dans son conteneur de lancement sur le trépied ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-rbs-70", "armyrecognition-rbs-70", "saab-rbs-70-ng-laad"]
+updated = "2026-12-02"
+en = '''The RBS 70 (Robotsystem 70) is a man-portable short-range air defence missile system made by Saab Dynamics and used by Sweden, Finland, Latvia, Lithuania and the Czech Republic. The original version entered service in 1977, followed by the Mk 1 in 1982, the Mk 2 in 1990, the Bolide missile in 2003 and the RBS 70 NG announced in 2011.
+
+The missile uses laser beam-riding guidance, so the operator keeps the target in the beam. The launcher sits on a tripod, with one missile in its launch container ready to fire. Saab says one person can operate the system, but it is carried by three: an operator and a third crew member who carries the missiles. The number of missiles held by a team is not published.
+
+In STORM the RBS 70 team is a light air defence unit that protects a position against aircraft, helicopters and drones. Its main limit is its short range and its small load of missiles, and the operator must keep the target in the beam until impact.'''
+fr = '''Le RBS 70 (Robotsystem 70) est un système sol-air portable à courte portée produit par Saab Dynamics et employé par la Suède, la Finlande, la Lettonie, la Lituanie et la République tchèque. La version d'origine est entrée en service en 1977, suivie du Mk 1 en 1982, du Mk 2 en 1990, du missile Bolide en 2003 et du RBS 70 NG annoncé en 2011.
+
+Le missile est guidé par faisceau laser, l'opérateur maintenant la cible dans le faisceau. Le lanceur repose sur un trépied, avec un missile prêt au tir dans son conteneur. Saab indique qu'une seule personne peut servir le système, mais il se porte à trois : un opérateur et un troisième servant qui porte les missiles. La dotation en missiles d'une équipe n'est pas publiée.
+
+Dans STORM, l'équipe RBS 70 est une unité légère de défense aérienne, qui protège une position contre les avions, les hélicoptères et les drones. Ses principales limites sont sa courte portée et sa faible dotation en missiles, et l'opérateur doit garder la cible dans le faisceau jusqu'à l'impact.'''
+
+[image]
+file = "images/ground/rbs-70-team.webp"
+title = "16 AD Regt2.jpg"
+author = "Specialist Eric Hughes, United States Army"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:16_AD_Regt2.jpg"
+illustration = true
+note = "Équipe RBS 70 (Australie, 16th AD Regt)"

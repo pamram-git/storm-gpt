@@ -1,0 +1,34 @@
+key = "bofors-40-l70bb"
+name = "Bofors 40 mm L/70Bb (Strf 9040)"
+kind = "gun"
+nations = ["SE"]
+manufacturer = "BAE Systems Bofors"
+
+[caliber]
+value = 0.04
+unit = "m"
+class = "P"
+source = "wikipedia-cv90"
+
+[rate_of_fire]
+value = 5.0
+unit = "Hz"
+class = "E"
+like = "dbs:weapon:bofors-40-mk4"
+why = "même canon Bofors de 40 mm L/70 (300 coups par minute publiés pour le Mk4) ; cadence du canon du Strf 9040 non publiée dans une source admise"
+
+[shell_explosive_mass]
+value = 0.093
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

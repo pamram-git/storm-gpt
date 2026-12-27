@@ -1,0 +1,132 @@
+key = "patriot-m903-mse"
+name = "Patriot (lanceur M903, PAC-3 MSE)"
+category = "long-range-air-defence"
+nations = ["US", "PL", "DE", "NL", "SE", "RO"]
+manufacturer = "Raytheon"
+official = "M903 Launching Station"
+
+[in_service]
+value = 1984
+unit = "year"
+class = "P"
+source = "wikipedia-patriot"
+note = "le Patriot remplace le Nike Hercules à partir de 1984"
+
+[chassis]
+value = "semi-remorque M860, tracteur M983 HEMTT"
+class = "P"
+source = "armyrecognition-m901"
+note = "le M903 est la conversion du lanceur M901 sur la même semi-remorque"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "armyrecognition-m901"
+note = "90 km/h, ensemble tracteur et semi-remorque"
+
+[length]
+value = 10.24
+unit = "m"
+class = "P"
+source = "armyrecognition-m901"
+note = "lanceur sur semi-remorque, chiffre publié pour le M901 dont le M903 est la conversion"
+
+[width]
+value = 2.78
+unit = "m"
+class = "P"
+source = "armyrecognition-m901"
+note = "chiffre publié pour le M901"
+
+[height]
+value = 3.96
+unit = "m"
+class = "P"
+source = "tm-9-2330-357-14p"
+note = "sommet du lanceur sur la semi-remorque M860A1"
+
+[mass_combat]
+value = 22330.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-m901"
+note = "lanceur M901 avec quatre missiles PAC-2 (15 399 kg à vide)"
+
+[visual_range]
+value = 6800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 518.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 777.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 518.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 777.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:pac-3-mse"
+source = "wikipedia-patriot"
+ref = "M903"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-patriot"
+note = "douze conteneurs PAC-3 MSE (trois rangées de quatre) ; masse au combat reprise de la version à quatre PAC-2"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/patriot-m903.webp"
+title = "Tenacious Archer 25 Patriot Live Fire Exercise Day Two (9277912).jpg"
+author = "U.S. Army photo by Capt. Frank Spatt"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3ATenacious_Archer_25_Patriot_Live_Fire_Exercise_Day_Two_%289277912%29.jpg"
+
+[description]
+sources = ["wikipedia-patriot", "armyrecognition-m901"]
+updated = "2026-11-30"
+en = '''This entry is the Patriot M903 launcher loaded with PAC-3 MSE (Missile Segment Enhancement) interceptors, the most capable missile of the American Patriot system, built by Lockheed Martin. The M903 can carry up to twelve PAC-3 MSE missiles, much smaller than the GEM-T, so that a battery can engage many more targets.
+
+The PAC-3 MSE uses active radar homing and hit-to-kill: it destroys its target by direct impact, which is particularly effective against ballistic missiles, whose warhead must be destroyed rather than merely damaged. Its improved two-pulse motor gives it a range of the order of 60 kilometres and better manoeuvrability against fast, high targets. In Ukraine, PAC-3 interceptors have shot down Iskander and Kinzhal missiles, and demand for them far exceeds production.
+
+In STORM the Patriot launcher with PAC-3 MSE fires hit-to-kill interceptors, the most effective Western weapon against ballistic missiles.'''
+fr = '''Cette fiche est le lanceur Patriot M903 chargé d'intercepteurs PAC-3 MSE (Missile Segment Enhancement), le missile le plus performant du système américain Patriot, construit par Lockheed Martin. Le M903 peut emporter jusqu'à douze PAC-3 MSE, bien plus petits que le GEM-T, si bien qu'une batterie peut engager beaucoup plus de cibles.
+
+Le PAC-3 MSE utilise un autoguidage radar actif et la destruction par impact direct (hit-to-kill) : il détruit sa cible en la percutant, ce qui est particulièrement efficace contre les missiles balistiques, dont il faut détruire la charge et pas seulement l'endommager. Son moteur amélioré à deux impulsions lui donne une portée de l'ordre de 60 kilomètres et une meilleure manœuvrabilité contre des cibles rapides et hautes. En Ukraine, des intercepteurs PAC-3 ont abattu des missiles Iskander et Kinjal, et la demande dépasse largement la production.
+
+Dans STORM, le lanceur Patriot à PAC-3 MSE tire des intercepteurs à impact direct, l'arme occidentale la plus efficace contre les missiles balistiques.'''

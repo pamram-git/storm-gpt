@@ -1,0 +1,157 @@
+key = "vab"
+name = "VAB Ultima (VTT)"
+category = "armoured-personnel-carrier"
+nations = ["FR"]
+manufacturer = "Renault Trucks Defense (Arquus)"
+official = "Véhicule de l avant blindé"
+
+[in_service]
+value = 1979
+unit = "year"
+class = "P"
+source = "wikipedia-vab"
+note = "environ 5 000 construits ; remplacé par le Griffon et le Serval"
+
+[length]
+value = 5.98
+unit = "m"
+class = "P"
+source = "wikipedia-vab"
+
+[width]
+value = 2.49
+unit = "m"
+class = "P"
+source = "wikipedia-vab"
+
+[height]
+value = 2.06
+unit = "m"
+class = "P"
+source = "wikipedia-vab"
+
+[mass_combat]
+value = 15800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-vab"
+note = "VAB Ultima en charge ; 13 t en ordre de combat pour la version d origine"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-vab"
+
+[troops]
+value = 10
+unit = "persons"
+class = "P"
+source = "wikipedia-vab"
+
+[power]
+value = 235000.0
+unit = "W"
+class = "P"
+source = "wikipedia-vab"
+note = "diesel Renault MIDS 062045 de 320 ch"
+
+[speed_max_road]
+value = 30.56
+unit = "m/s"
+class = "P"
+source = "wikipedia-vab"
+note = "110 km/h"
+
+[range_road]
+value = 1200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-vab"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; Wikipedia le donne protégé contre le 7,62 mm, les éclats et les mines antipersonnel, comme le M113 : équivalent acier calculé du M113 repris ; surblindage MEXAS contre le 12,7 mm à l avant non compté"
+
+[visual_range]
+value = 3500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 177.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 266.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 177.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 266.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-vab"
+note = "mitrailleuse de 12,7 mm (ou AA52 de 7,62 mm) ; tourelleau téléopéré Protector en option sur l Ultima"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-vab"]
+updated = "2026-12-01"
+en = '''The VAB (véhicule de l'avant blindé) is a French wheeled armoured personnel carrier designed by Renault and in service since 1979. About 5,000 were built in four-wheeled and six-wheeled versions, and it was for four decades the most common armoured vehicle of the French Army, used in a large number of variants: troop carrier, ambulance, command post, mortar carrier, anti-tank, engineer and electronic warfare.
+
+The basic four-wheeled version weighs about 13 tonnes and carries a crew of two and ten soldiers. Its steel armour protects against 7.62 mm rifle fire, shell splinters and anti-personnel mines; MEXAS composite armour was later added at the front, at the cost of its amphibious capability. The VAB Ultima upgrade, prompted by improvised explosive devices in Afghanistan, adds blast-protected seats, digital communications and a remotely operated weapon station. It is usually armed with a 12.7 mm or 7.62 mm machine gun.
+
+The VAB served in Lebanon, the Gulf War, the Balkans, Afghanistan and the Sahel. It is being replaced by the Griffon and the Serval, and several hundred were transferred to Ukraine from 2022. In STORM the VAB is a lightly protected troop carrier, mobile but vulnerable to heavy weapons.'''
+fr = '''Le VAB (véhicule de l'avant blindé) est un véhicule de transport de troupes blindé français à roues conçu par Renault et en service depuis 1979. Environ 5 000 exemplaires sont construits en versions à quatre et six roues, et il est pendant quatre décennies le blindé le plus répandu de l'armée de Terre, décliné en très nombreuses variantes : transport de troupes, ambulance, poste de commandement, porte-mortier, antichar, génie et guerre électronique.
+
+La version de base à quatre roues pèse environ 13 tonnes et emporte un équipage de deux et dix soldats. Son blindage d'acier protège contre les balles de 7,62 mm, les éclats d'obus et les mines antipersonnel ; un surblindage composite MEXAS est ensuite ajouté à l'avant, au prix de la capacité amphibie. La rénovation VAB Ultima, motivée par les engins explosifs improvisés en Afghanistan, ajoute des sièges protégés contre les explosions, des transmissions numériques et un tourelleau téléopéré. Il est généralement armé d'une mitrailleuse de 12,7 mm ou de 7,62 mm.
+
+Le VAB sert au Liban, pendant la guerre du Golfe, dans les Balkans, en Afghanistan et au Sahel. Il est remplacé par le Griffon et le Serval, et plusieurs centaines sont cédés à l'Ukraine à partir de 2022. Dans STORM, le VAB est un transport de troupes faiblement protégé, mobile mais vulnérable aux armes lourdes.'''
+
+[image]
+file = "images/ground/vab.webp"
+title = "RenaultTrucksDefenseVAB.jpg"
+author = "Kuruma33"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:RenaultTrucksDefenseVAB.jpg"

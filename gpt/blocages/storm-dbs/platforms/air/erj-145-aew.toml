@@ -1,0 +1,224 @@
+key = "erj-145-aew"
+name = "Embraer EMB-145H AEW&C (Erieye)"
+category = "aew"
+nations = ["GR"]
+manufacturer = "Embraer (radar Saab)"
+official = "EMB-145H AEW&C Erieye (R-99A)"
+derived_from = "Embraer ERJ 145"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "airforce-technology-emb-145-aew"
+note = "quatre appareils commandés par la Hellenic Air Force, le premier livré en décembre 2003 et les livraisons terminées en mai 2005 ; service opérationnel en février 2009 à Elefsina selon aerocorner-greek-air-force-2026 ; toujours en service en 2025-2026"
+
+[crew]
+value = 7
+unit = "persons"
+class = "P"
+source = "airforce-technology-emb-145-aew"
+note = "pilote, copilote et cinq spécialistes des systèmes de mission (jusqu'à trois personnels de réserve en plus) ; données du type EMB-145 AEW&C"
+
+[length]
+value = 29.87
+unit = "m"
+class = "P"
+source = "airforce-technology-emb-145-aew"
+note = "98 pieds ; le carénage dorsal de l'antenne Erieye est inclus dans le type"
+
+[span]
+value = 21.0
+unit = "m"
+class = "P"
+source = "airforce-technology-emb-145-aew"
+note = "68,89 pieds ; 20,04 m pour le ERJ 145 de ligne (wikipedia-embraer-erj-145-family)"
+
+[height]
+value = 6.75
+unit = "m"
+class = "P"
+source = "airforce-technology-emb-145-aew"
+note = "22 pieds 2 pouces"
+
+[wing_area]
+value = 51.18
+unit = "m2"
+class = "P"
+source = "wikipedia-embraer-erj-145-family"
+ref = "Specifications (ERJ 145XR)"
+note = "cellule d'origine ERJ 145"
+
+[mass_max]
+value = 24100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-embraer-erj-145-family"
+ref = "Specifications (ERJ 145XR)"
+note = "cellule d'origine ; la masse maximale de l'EMB-145 AEW&C n'est pas publiée"
+
+[fuel_internal]
+value = 5973.0
+unit = "kg"
+class = "P"
+source = "wikipedia-embraer-erj-145-family"
+ref = "Specifications (ERJ 145XR)"
+note = "cellule d'origine ; la capacité de carburant a été augmentée sur la version de guet, sans valeur publiée"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-embraer-r-99"
+note = "turboréacteurs à double flux Rolls-Royce AE 3007"
+
+[speed_cruise]
+value = 236.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-embraer-erj-145-family"
+ref = "Specifications (ERJ 145XR)"
+note = "852 km/h (Mach 0,8), croisière maximale de la cellule d'origine"
+
+[ceiling]
+value = 11000.0
+unit = "m"
+class = "P"
+source = "wikipedia-embraer-erj-145-family"
+ref = "Specifications (ERJ 145XR)"
+note = "37 000 pieds, cellule d'origine"
+
+[range_ferry]
+value = 3700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-embraer-erj-145-family"
+ref = "Specifications (ERJ 145XR)"
+note = "2 000 milles marins, cellule d'origine ; distance de l'EMB-145 AEW&C non publiée"
+
+[mass_empty]
+value = 12591.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:saab-340-aew"
+why = "masse à vide de la version de surveillance non publiée ; masse à vide en ordre d'exploitation de l'ERJ 145XR (12 591 kg, wikipedia-embraer-erj-145-family), sans le radar Erieye ni les consoles"
+
+[speed_max]
+value = 236.7
+unit = "m/s"
+class = "E"
+like = "dbs:aircraft:saab-340-aew"
+why = "vitesse maximale non publiée ; vitesse maximale de croisière de l'ERJ 145XR (Mach 0,8, 852 km/h, wikipedia-embraer-erj-145-family), borne basse"
+
+[rcs_front]
+value = 36.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 110.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 44.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 147.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00161
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 11600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:ae-3007a1e"
+count = 2
+source = "wikipedia-embraer-erj-145-family"
+ref = "Specifications (ERJ 145XR)"
+note = "deux AE 3007 ; les versions militaires donnent environ 20 % de poussée en plus (wikipedia-embraer-r-99)"
+
+[[sensor]]
+key = "dbs:sensor:ps-890-erieye"
+source = "wikipedia-erieye"
+ref = "Platforms"
+note = "radar Erieye à antenne active en bande S, détection jusqu'à 450 km (armyrecognition-erieye-emb-145h) ; le modèle d'amélioration à plus de 550 km est une proposition, non retenue ici"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["airforce-technology-emb-145-aew", "wikipedia-embraer-erj-145-family", "wikipedia-erieye", "armyrecognition-erieye-emb-145h"]
+updated = "2026-12-02"
+en = '''The Embraer EMB-145H AEW&C is an airborne early warning aircraft built on the ERJ 145 regional jet, carrying the Saab Erieye radar in a dorsal fairing. The Hellenic Air Force ordered four: the first was delivered in December 2003 and deliveries ended in May 2005. They are still in service.
+
+The aircraft is 29.87 m long, 21.0 m in span and 6.75 m high. Two Rolls-Royce AE 3007 turbofans power it; the figures for mass, wing area and cruise speed (about 237 m/s) come from the airliner it is derived from, since the surveillance version's own values are not published. The crew is seven: two pilots and five mission-system specialists. The Erieye is an active electronically scanned array radar in S band, with detection out to 450 km.
+
+In STORM the aircraft is a long-range surveillance platform that extends radar cover well beyond ground sensors and passes tracks to fighters. Its main limit is that it is an unarmed airliner-sized jet, vulnerable if enemy fighters reach it, and that its endurance and fuel are only estimated from the civil airframe.'''
+fr = '''L'Embraer EMB-145H AEW&C est un avion de guet aérien dérivé du biréacteur régional ERJ 145, portant le radar Saab Erieye dans un carénage dorsal. L'armée de l'air hellénique en a commandé quatre : le premier a été livré en décembre 2003 et les livraisons se sont achevées en mai 2005. Ils sont toujours en service.
+
+L'avion mesure 29,87 m de long, 21,0 m d'envergure et 6,75 m de haut. Il est propulsé par deux turboréacteurs Rolls-Royce AE 3007 ; les valeurs de masse, de surface alaire et de vitesse de croisière (environ 237 m/s) viennent de l'avion de ligne dont il est dérivé, faute de publication pour la version de guet. L'équipage compte sept personnes : deux pilotes et cinq spécialistes des systèmes de mission. L'Erieye est un radar à antenne active à balayage électronique en bande S, avec une détection jusqu'à 450 km.
+
+Dans STORM, l'avion est une plateforme de surveillance à longue portée qui étend la couverture radar bien au-delà des capteurs au sol et transmet les pistes aux chasseurs. Sa principale limite est d'être un jet non armé de la taille d'un avion de ligne, vulnérable si des chasseurs adverses l'atteignent, et d'avoir une autonomie et un carburant seulement estimés d'après la cellule civile.'''
+
+[image]
+file = "images/air/erj-145-aew.webp"
+title = "EGVA - Embraer 145SA - Hellenic Air Force - 729 (30186004888).jpg"
+author = "Steve Lynes from Sandshurst, United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0/"
+page = "https://commons.wikimedia.org/wiki/File:EGVA_-_Embraer_145SA_-_Hellenic_Air_Force_-_729_(30186004888).jpg"
+illustration = true
+note = "EMB-145H Erieye grec n° 729"

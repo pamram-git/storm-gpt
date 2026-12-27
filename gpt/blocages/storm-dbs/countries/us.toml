@@ -1,0 +1,13 @@
+key = "us"
+name = "États-Unis"
+
+# Qualité de la lutte contre les avaries de la marine (registre 26.79, décision de P du 10/12/2026) :
+# multiplicateur de l'efficacité de la lutte contre les avaries du modèle de compartiments de
+# STORM (feux combattus, voies d'eau aveuglées, cloisons étayées), 1 pour une marine moyenne.
+[damage_control]
+value = 1.5
+unit = "1"
+class = "E"
+like = "dbs:surface:oliver-hazard-perry"
+why = "Deux frégates de la classe Oliver Hazard Perry de l'US Navy sauvées par leur équipage : l'USS Stark (1987), deux Exocet, incendie combattu près d'un jour sans aide extérieure, lutte contre les avaries jugée remarquable ; l'USS Samuel B. Roberts (1988), quille brisée par une mine, salle des machines noyée, sauvée après cinq heures d'étaiement et de pompage. Valeur réglée sur ces deux cas pour que chacun finisse comme dans les faits dans 70 % des tirages au moins."
+sources = ["usni-proceedings-stark-report-1988", "usni-news-samuel-b-roberts-2015", "wikipedia-uss-stark-incident"]

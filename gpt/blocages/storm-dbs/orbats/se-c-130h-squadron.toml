@@ -1,0 +1,15 @@
+key = "se-c-130h-squadron"
+name = "Transportflygdivision Tp 84 (71e escadron)"
+nations = ["SE"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:c-130h"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-en-swedish-air-force"
+note = "5 C-130H (Tp 84D) en service, tous au 71e escadron de transport de Såtenäs."

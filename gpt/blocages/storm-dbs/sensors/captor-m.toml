@@ -1,0 +1,41 @@
+key = "captor-m"
+name = "CAPTOR-M"
+kind = "radar-airborne-fire-control"
+manufacturer = "Euroradar"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-captor"
+ref = "Frequency"
+note = "antenne à balayage mécanique"
+
+[mass]
+value = 193.0
+unit = "kg"
+class = "P"
+source = "defensearchives-captor-m"
+note = "masse du système, six unités remplaçables"
+
+[nctr]
+value = "yes"
+class = "P"
+source = "wikipedia-captor"
+ref = "Non Cooperative Target Identification"
+note = "le pilote voit l'abréviation du type d'avion ; demi-angle de 30° autour du nez du modèle nctr-v1 (french-2010-ucl-thesis), seuil de portée du moteur (hypothèse)"
+
+[range_max]
+value = 106000.0
+unit = "m"
+class = "C"
+model = "radar-family-v1"
+inputs = ["kind"]
+note = "moyenne des portées contre 1 m2 de 14 radars de conduite de tir aéroportés, arrondie au km ; cible de 1 m2"
+
+[range_1m2]
+value = 106000.0
+unit = "m"
+class = "C"
+model = "radar-family-v1"
+inputs = ["kind"]
+note = "moyenne des portées contre 1 m2 de 14 radars de conduite de tir aéroportés, arrondie au km"

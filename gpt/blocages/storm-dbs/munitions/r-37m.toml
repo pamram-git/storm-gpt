@@ -1,0 +1,91 @@
+key = "r-37m"
+name = "R-37M (AA-13 Axehead)"
+official = "Р-37М (РВВ-БД à l export)"
+kind = "air-to-air-missile"
+nations = ["RU"]
+manufacturer = "Vympel"
+
+[mass]
+value = 510.0
+unit = "kg"
+class = "P"
+source = "gazeta-rvv-bd-2021"
+ref = "стартовая масса"
+note = "RVV-BD : pas plus de 510 kg"
+
+[length]
+value = 4.06
+unit = "m"
+class = "P"
+source = "gazeta-rvv-bd-2021"
+ref = "длина ракеты"
+
+[diameter]
+value = 0.38
+unit = "m"
+class = "P"
+source = "gazeta-rvv-bd-2021"
+ref = "калибр"
+
+[warhead_mass]
+value = 60.0
+unit = "kg"
+class = "P"
+source = "gazeta-rvv-bd-2021"
+ref = "масса боевой части"
+
+[warhead_type]
+value = "fragmentation high-explosive"
+class = "P"
+source = "gazeta-rvv-bd-2021"
+
+[guidance]
+value = "inertial with active radar terminal homing"
+class = "P"
+source = "www1-mig-31bm-2024"
+
+[range_max]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "gazeta-rvv-bd-2021"
+ref = "дальность пуска в переднюю полусферу"
+note = "version d exportation RVV-BD ; plus pour la R-37M russe"
+
+[range_min]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "gazeta-rvv-bd-2021"
+ref = "минимальная дальность пуска в заднюю полусферу"
+
+[speed_max]
+value = 1777.8
+unit = "m/s"
+class = "P"
+source = "www1-mig-31bm-2024"
+ref = "гиперзвуковая скорость"
+note = "environ 6 400 km/h"
+
+[seeker_range]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "gazeta-rvv-bd-2021"
+ref = "дальность захвата цели ГСН"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 21.1
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

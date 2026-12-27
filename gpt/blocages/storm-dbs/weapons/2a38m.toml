@@ -1,0 +1,64 @@
+key = "2a38m"
+name = "2A38M 30 mm (bitube)"
+kind = "gun"
+manufacturer = "Tula KBP"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "Armament"
+
+[rate_of_fire]
+value = 41.67
+unit = "Hz"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "Armament"
+note = "2 500 coups par minute par canon"
+
+[muzzle_velocity]
+value = 960.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "Armament"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "Armament"
+
+[range_min]
+value = 200.0
+unit = "m"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "Armament"
+
+[magazine]
+value = 700
+unit = "1"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "Armament"
+note = "700 coups par canon"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

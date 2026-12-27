@@ -1,0 +1,330 @@
+key = "gabya-class"
+name = "Frégate Gabya (ex-Oliver Hazard Perry modernisée)"
+official = "G sınıfı fırkateyn (Gabya)"
+category = "frigate"
+nations = ["TR"]
+manufacturer = "Chantiers américains (classe Oliver Hazard Perry) ; modernisation HAVELSAN et marine turque"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "TCG Gaziantep, ex-USS Clifton Sprague, première frégate transférée ; huit frégates cédées par les États-Unis entre 1997 et 2003 (liste Wikipedia des navires turcs)"
+
+[length]
+value = 135.6
+unit = "m"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "444 pieds 11 pouces"
+
+[beam]
+value = 13.7
+unit = "m"
+class = "P"
+source = "wikipedia-g-class-frigate"
+
+[draught]
+value = 6.7
+unit = "m"
+class = "P"
+source = "wikipedia-g-class-frigate"
+
+[displacement_full]
+value = 4166000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "4 100 tonnes longues en charge"
+
+[power]
+value = 30574000.0
+unit = "W"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "deux turbines à gaz General Electric LM2500 de 41 000 ch (31 MW selon la page), un arbre à pas variable et deux propulseurs d'étrave"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "30 nœuds"
+
+[range_cruise]
+value = 9260000.0
+unit = "m"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "5 000 milles marins à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "18 nœuds"
+
+[crew]
+value = 222
+unit = "persons"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "19 officiers et 203 hommes"
+
+[helicopters]
+value = "1 S-70B Seahawk ou AB 212"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "le système d'appontage ASIST équipe les bâtiments à coque courte"
+
+[visual_range]
+value = 41300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 24200.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 12100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 48400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 14500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 24200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.6
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 24.01
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+source = "wikipedia-g-class-frigate"
+note = "canon OTO Melara de 76 mm à double emploi"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:phalanx"
+source = "wikipedia-g-class-frigate"
+note = "un système Phalanx Mk 15 de 20 mm"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-g-class-frigate"
+
+[[store]]
+key = "dbs:munition:sm-1mr"
+source = "wikipedia-g-class-frigate"
+note = "missiles Standard SM-1 MR du lanceur Mk 13 ; le Harpoon se tire du même lanceur"
+
+[store.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "quarante SM-1 MR selon la page ; capacité du magasin du lanceur Mk 13, partagée avec les Harpoon"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "wikipedia-g-class-frigate"
+note = "cellules Mk 41 de 8 avec quadruple support Mk 25, installées avant le lanceur Mk 13 sur les bâtiments modernisés (Gediz, premier équipé) ; l'Atmaca doit équiper quatre frégates Gabya modernisées (liste Wikipedia de l'équipement de la marine)"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "32 ESSM (huit cellules, quatre missiles par cellule) sur les bâtiments qui ont reçu le Mk 41"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-g-class-frigate"
+note = "Harpoon (version non précisée)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-g-class-frigate"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "wikipedia-g-class-frigate"
+note = "deux lance-torpilles triples Mk 32 de 324 mm, torpilles Mk 46 ou Mk 50 ; rechargements non publiés"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-g-class-frigate"
+note = "deux supports triples, donc six tubes"
+
+[[sensor]]
+key = "dbs:sensor:smart-s-mk2"
+source = "wikipedia-g-class-frigate"
+note = "radar 3D de veille qui remplace l'AN/SPS-49 sur les bâtiments modernisés ; sonar de grande portée neuf et conduite de tir Mk 92 modernisée non saisis"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-g-class-frigate"
+note = "système de combat GENESIS (HAVELSAN) intégrant les liaisons Link 16 et Link 22"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Gaziantep"
+pennant = "F490"
+commissioned = 1997
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "ex-USS Clifton Sprague (FFG-16) ; modernisée (GENESIS, SMART-S Mk2, Mk 41)"
+
+[[ship]]
+name = "Giresun"
+pennant = "F491"
+commissioned = 1997
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "ex-USS Antrim (FFG-20)"
+
+[[ship]]
+name = "Gemlik"
+pennant = "F492"
+commissioned = 1998
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "ex-USS Flatley (FFG-21)"
+
+[[ship]]
+name = "Gelibolu"
+pennant = "F493"
+commissioned = 1999
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "ex-USS Reid (FFG-30)"
+
+[[ship]]
+name = "Gökçeada"
+pennant = "F494"
+commissioned = 1999
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "ex-USS Mahlon S. Tisdale (FFG-27)"
+
+[[ship]]
+name = "Gediz"
+pennant = "F495"
+commissioned = 2000
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "ex-USS John A. Moore (FFG-19) ; première frégate dotée du Mk 41 ; modernisée"
+
+[[ship]]
+name = "Gökova"
+pennant = "F496"
+commissioned = 2002
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "ex-USS Samuel Eliot Morison (FFG-13) ; modernisée"
+
+[[ship]]
+name = "Göksu"
+pennant = "F497"
+commissioned = 2003
+status = "active"
+source = "wikipedia-turkish-navy-active-ships"
+note = "ex-USS Estocin (FFG-15) ; modernisée"
+
+[description]
+sources = ["wikipedia-g-class-frigate"]
+updated = "2026-12-02"
+en = '''The Gabya class consists of former United States Oliver Hazard Perry frigates transferred to the Turkish Navy; eight were handed over between 1997 and 2003, the first being TCG Gaziantep, ex-USS Clifton Sprague. Several have since been modernised with Turkish systems.
+
+A ship is 135.6 m long, 13.7 m in beam, with a draught of 6.7 m and a full-load displacement of about 4 166 tonnes. Two General Electric LM2500 gas turbines drive one controllable-pitch shaft, giving 30 knots and a range of 5 000 nautical miles at 18 knots. The crew is 222, and the ship can embark one S-70B Seahawk or AB 212 helicopter. Armament is an OTO Melara 76 mm dual-purpose gun, a Phalanx 20 mm close-in system, a Mk 13 launcher with up to 40 SM-1 MR missiles shared with Harpoon, and two triple 324 mm torpedo tube mounts. Modernised ships add Mk 41 cells with 32 ESSM and the SMART-S Mk2 radar.
+
+In STORM the Gabya class is a mid-sized escort frigate for anti-submarine and air-defence tasks. Its main limit is its old hull and the short reach of its SM-1 missiles, which are weak against modern anti-ship missiles.'''
+fr = '''La classe Gabya est formée d'anciennes frégates américaines de la classe Oliver Hazard Perry cédées à la marine turque ; huit ont été transférées entre 1997 et 2003, la première étant le TCG Gaziantep, ex-USS Clifton Sprague. Plusieurs ont depuis été modernisées avec des systèmes turcs.
+
+Un bâtiment mesure 135,6 m de long, 13,7 m de large, avec un tirant d'eau de 6,7 m et un déplacement en charge d'environ 4 166 tonnes. Deux turbines à gaz General Electric LM2500 entraînent un arbre à pas variable, pour 30 nœuds et une autonomie de 5 000 milles marins à 18 nœuds. L'équipage est de 222 hommes et le navire peut embarquer un hélicoptère S-70B Seahawk ou AB 212. L'armement comprend un canon OTO Melara de 76 mm à double emploi, un système rapproché Phalanx de 20 mm, un lanceur Mk 13 avec jusqu'à 40 missiles SM-1 MR partagés avec le Harpoon, et deux supports triples de tubes lance-torpilles de 324 mm. Les bâtiments modernisés ajoutent des cellules Mk 41 avec 32 ESSM et le radar SMART-S Mk2.
+
+Dans STORM, la classe Gabya est une frégate d'escorte de taille moyenne pour la lutte anti-sous-marine et la défense aérienne. Sa principale limite est sa coque ancienne et la faible allonge de ses missiles SM-1, peu efficaces contre les missiles antinavires modernes.'''
+
+[image]
+file = "images/surface/gabya-class.webp"
+title = "TCG Gaziantep (F490).jpg"
+author = "GBRN LPhot Paul Hall"
+license = "Public domain"
+license_url = "https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain"
+page = "https://commons.wikimedia.org/wiki/File:TCG_Gaziantep_(F490).jpg"
+illustration = true
+note = "TCG Gaziantep F-490"

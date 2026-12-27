@@ -1,0 +1,264 @@
+key = "tarantul"
+name = "Corvette lance-missiles Tarantul (projet 1241)"
+official = "Project 1241RE / 1241.1 Molniya (Tarantul I)"
+category = "corvette"
+nations = ["RO"]
+manufacturer = "Almaz (Leningrad) ; chantier naval de Iaroslavl"
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "navypedia-zborul"
+note = "Zborul admis en décembre 1990 (version 1241RE roumaine, la plus nombreuse) ; Mulniya bulgare (projet 12411T) admis en 1989 ; le projet 1241 est en service en URSS depuis les années 1980"
+
+[length]
+value = 56.1
+unit = "m"
+class = "P"
+source = "navypedia-zborul"
+note = "56,0 m pour la classe selon Wikipedia ; 56,1 m aussi pour le Mulniya bulgare"
+
+[beam]
+value = 10.2
+unit = "m"
+class = "P"
+source = "navypedia-zborul"
+note = "10,5 m selon Wikipedia"
+
+[draught]
+value = 2.2
+unit = "m"
+class = "P"
+source = "navypedia-zborul"
+note = "2,5 m selon Wikipedia"
+
+[displacement_full]
+value = 455000.0
+unit = "kg"
+class = "P"
+source = "navypedia-zborul"
+note = "455 t en charge (385 t standard) pour la version roumaine ; 469 t pour le Mulniya ; 540 t selon Wikipedia"
+
+[power]
+value = 25354000.0
+unit = "W"
+class = "P"
+source = "navypedia-zborul"
+note = "34 000 ch : deux groupes de turbines à gaz M-15E, chacun une turbine de pointe M-70 (24 000 ch au total) et une turbine de croisière M-75 (10 000 ch au total)"
+
+[speed_max]
+value = 22.12
+unit = "m/s"
+class = "P"
+source = "navypedia-zborul"
+note = "43 nœuds ; 42 nœuds pour le Mulniya ; 38 nœuds selon le texte de Wikipedia"
+
+[range_cruise]
+value = 4074400.0
+unit = "m"
+class = "P"
+source = "navypedia-zborul"
+note = "2 200 milles nautiques à 14 nœuds ; 1 600 milles pour le Mulniya ; 2 400 milles à 12 nœuds selon Wikipedia"
+
+[range_cruise_speed]
+value = 7.2
+unit = "m/s"
+class = "P"
+source = "navypedia-zborul"
+note = "14 nœuds"
+
+[crew]
+value = 41
+unit = "persons"
+class = "P"
+source = "navypedia-zborul"
+note = "41 ; 50 selon Wikipedia"
+
+[visual_range]
+value = 17100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 874.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 437.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1750.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 524.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 874.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 117.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.93
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:p-15-termit"
+source = "navypedia-zborul"
+note = "deux lanceurs doubles ; P-20M sur les Zborul, P-15M sur le Mulniya bulgare"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "navypedia-zborul"
+note = "quatre missiles (2 x 2)"
+
+[[store]]
+key = "dbs:munition:9m32m-strela-2m"
+source = "navypedia-zborul"
+note = "lanceur quadruple SA-N-5 : 16 missiles sur les navires roumains ; le Mulniya emporte 16 Strela-3M (9M36M), non saisis"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "navypedia-zborul"
+note = "16 missiles 9M32M"
+
+[[weapon]]
+key = "dbs:weapon:ak-176ma"
+source = "navypedia-zborul"
+note = "un canon de 76/59 AK-176M ; le fichier d'arme porte l'AK-176MA"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "navypedia-zborul"
+note = "deux affûts de 30 mm AK-630M à six tubes"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "navypedia-zborul"
+
+[[sensor]]
+key = "dbs:sensor:garpun-bal"
+source = "wikipedia-tarantul"
+note = "Garpun-Bal (Plank Shave), conduite de tir des missiles ; MR-123 Vympel (conduite de tir des canons) et Kivach-2 (navigation) non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Zborul"
+pennant = "188"
+commissioned = 1990
+status = "active"
+source = "wikipedia-romanian-naval-forces"
+note = "Mangalia ; numéro de coque tiré de la page ; entrée en service en décembre 1990 selon Navypedia"
+
+[[ship]]
+name = "Pescărușul"
+pennant = "189"
+commissioned = 1991
+status = "active"
+source = "wikipedia-romanian-naval-forces"
+note = "Mangalia ; entrée en service en décembre 1991 selon Navypedia"
+
+[[ship]]
+name = "Lăstunul"
+pennant = "190"
+commissioned = 1992
+status = "active"
+source = "wikipedia-romanian-naval-forces"
+note = "Mangalia ; entrée en service en février 1992 selon Navypedia (1991 selon Wikipedia Tarantul)"
+
+[[ship]]
+name = "Mulniya"
+pennant = "101"
+commissioned = 1989
+status = "active"
+source = "navypedia-mulniya"
+note = "marine bulgare ; projet 12411T, ex-Poltavskiy Komsomolets (R-256) ; admis en décembre 1989 ; en service en 2019"
+
+[description]
+sources = ["wikipedia-tarantul", "navypedia-zborul", "navypedia-mulniya", "wikipedia-romanian-naval-forces"]
+updated = "2026-12-02"
+en = '''The Tarantul, Soviet project 1241, is a class of missile corvettes built by Almaz in Leningrad and at the Yaroslavl yard. STORM models the Romanian Project 1241RE, the most numerous version, whose Zborul entered service in December 1990, with the Pescărușul and the Lăstunul following. The Bulgarian Mulniya, a project 12411T boat commissioned in December 1989, shares most of the file.
+
+The ship is about 56.1 m long and 10.2 m wide, with a draught of 2.2 m, and displaces 455 tonnes at full load. Two gas-turbine groups, each with a boost turbine and a cruise turbine, give about 25 MW, a maximum speed of 43 knots and a range of 2,200 nautical miles at 14 knots. The crew is 41. Armament is two twin launchers for four P-20M anti-ship missiles, a quadruple SA-N-5 launcher with 16 Strela-2M missiles, a 76 mm AK-176M gun and two 30 mm AK-630M six-barrel guns. The Garpun-Bal radar guides the missiles.
+
+In STORM the Tarantul is a fast surface-attack vessel for the Romanian and Bulgarian navies, built around four anti-ship missiles. Its main limit is its air defence, which relies on guns and short-range Strela missiles, and no sonar or anti-submarine weapon is entered for it.'''
+fr = '''Le Tarantul, projet soviétique 1241, est une classe de corvettes lance-missiles construites par Almaz à Leningrad et au chantier de Iaroslavl. STORM modélise le projet 1241RE roumain, version la plus nombreuse, dont le Zborul est entré en service en décembre 1990, suivi du Pescărușul et du Lăstunul. Le Mulniya bulgare, bateau du projet 12411T admis en décembre 1989, partage l'essentiel de la fiche.
+
+Le navire mesure environ 56,1 m de long et 10,2 m de large, avec un tirant d'eau de 2,2 m, et déplace 455 tonnes en charge. Deux groupes de turbines à gaz, chacun avec une turbine de pointe et une turbine de croisière, donnent environ 25 MW, une vitesse maximale de 43 nœuds et une autonomie de 2 200 milles marins à 14 nœuds. L'équipage est de 41 personnes. L'armement comprend deux lanceurs doubles pour quatre missiles antinavires P-20M, un lanceur quadruple SA-N-5 avec 16 missiles Strela-2M, un canon AK-176M de 76 mm et deux canons AK-630M de 30 mm à six tubes. Le radar Garpun-Bal guide les missiles.
+
+Dans STORM, le Tarantul est un bâtiment d'attaque de surface rapide des marines roumaine et bulgare, construit autour de quatre missiles antinavires. Sa principale limite est sa défense aérienne, fondée sur des canons et des missiles Strela, et aucun sonar ni arme anti-sous-marine ne lui est attribué.'''
+
+[image]
+file = "images/surface/tarantul.webp"
+title = "Lastunul.jpg"
+author = "Alin2808"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ALastunul.jpg"

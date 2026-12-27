@@ -1,0 +1,230 @@
+key = "esploratore-class"
+name = "Esploratore (patrouilleur côtier)"
+official = "Pattugliatori costieri classe Esploratore"
+category = "patrol-vessel"
+nations = ["IT"]
+manufacturer = "Cantiere navale di Cadimare (Istria-CLEMNA) ; Siman (Staffetta)"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-esploratore-class"
+note = "Esploratore admis le 14 juillet 1997 ; quatre bateaux, longtemps déployés en mer Rouge pour la Force multinationale et observateurs du Sinaï"
+
+[length]
+value = 37.16
+unit = "m"
+class = "P"
+source = "wikipedia-esploratore-class"
+note = "hors tout ; 34,65 m entre perpendiculaires"
+
+[beam]
+value = 7.06
+unit = "m"
+class = "P"
+source = "wikipedia-esploratore-class"
+
+[draught]
+value = 1.9
+unit = "m"
+class = "P"
+source = "wikipedia-esploratore-class"
+
+[displacement_full]
+value = 211000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-esploratore-class"
+note = "211 t en charge, 181,5 t standard"
+
+[power]
+value = 2795000.0
+unit = "W"
+class = "P"
+source = "wikipedia-it-esploratore-class"
+note = "deux diesels Isotta Fraschini M-712-T2, 2 795 kW au total, deux hélices à pas variable ; Wikipedia en anglais donne 3 260 kW par moteur, valeur non retenue (vitesse de 20 nœuds pour 211 t)"
+
+[speed_max]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-esploratore-class"
+note = "20 nœuds"
+
+[range_cruise]
+value = 3704000.0
+unit = "m"
+class = "P"
+source = "wikipedia-esploratore-class"
+note = "2 000 milles nautiques à 8 nœuds ; 1 200 milles selon Wikipedia en italien"
+
+[range_cruise_speed]
+value = 4.12
+unit = "m/s"
+class = "P"
+source = "wikipedia-esploratore-class"
+note = "8 nœuds"
+
+[crew]
+value = 16
+unit = "persons"
+class = "P"
+source = "wikipedia-esploratore-class"
+note = "2 officiers et 14 marins ; 14 selon Wikipedia en italien"
+
+[visual_range]
+value = 11300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 276.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 138.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 552.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 166.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 276.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 114.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 6.58
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-esploratore-class"
+note = "une Browning M2HB de 12,7 mm ; Wikipedia en italien donne un canon Oerlikon de 20 mm ; deux radars de navigation GEM non modélisés"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-esploratore-class"
+
+[[weapon]]
+key = "dbs:weapon:mg42-59"
+source = "wikipedia-esploratore-class"
+note = "deux MG 42/59 de 7,62 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-esploratore-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Esploratore"
+pennant = "P405"
+commissioned = 1997
+status = "active"
+source = "wikipedia-esploratore-class"
+
+[[ship]]
+name = "Sentinella"
+pennant = "P406"
+commissioned = 1998
+status = "active"
+source = "wikipedia-esploratore-class"
+
+[[ship]]
+name = "Vedetta"
+pennant = "P407"
+commissioned = 1999
+status = "active"
+source = "wikipedia-esploratore-class"
+
+[[ship]]
+name = "Staffetta"
+pennant = "P408"
+commissioned = 2005
+status = "active"
+source = "wikipedia-esploratore-class"
+
+[description]
+sources = ["wikipedia-esploratore-class", "wikipedia-it-esploratore-class"]
+updated = "2026-12-02"
+en = '''The Esploratore class are four small patrol boats built at Cadimare, near La Spezia, for the Italian Navy's contribution to the Multinational Force and Observers in the Sinai. Their task in the Red Sea is to guarantee freedom of navigation through the Strait of Tiran, protect life at sea and safeguard the marine environment. They replaced the Alberi class, with less weight, more speed and range, and a smaller crew. Esploratore entered service in July 1997, Sentinella in 1998, Vedetta in 1999 and Staffetta in 2005.
+
+The boats are 37.16 m long and displace 211 t at full load. Two Isotta Fraschini diesels, 2 795 kW in total, drive two variable-pitch propellers for a top speed of 20 knots, and range is 2 000 nautical miles at 8 knots. The crew is 16, two officers and fourteen sailors. Armament is one 12.7 mm Browning machine gun and two 7.62 mm MG 42/59 machine guns, and two navigation radars are carried.
+
+In STORM the Esploratore class is a small patrol boat for surveillance and policing of narrow waters, and its main limitation is its machine-gun armament and small size, which give it no real combat value against warships or aircraft.'''
+fr = '''Les Esploratore sont quatre petits patrouilleurs construits à Cadimare, près de La Spezia, pour la participation de la marine italienne à la Force multinationale et observateurs du Sinaï. Leur mission en mer Rouge est de garantir la liberté de navigation dans le détroit de Tiran, de sauvegarder la vie humaine en mer et de protéger le milieu marin. Ils ont remplacé la classe Alberi : plus légers, plus rapides, d'une autonomie plus grande et servis par un équipage réduit. L'Esploratore est entré en service en juillet 1997, le Sentinella en 1998, le Vedetta en 1999 et le Staffetta en 2005.
+
+Les bateaux mesurent 37,16 m et déplacent 211 t en charge. Deux diesels Isotta Fraschini d'une puissance totale de 2 795 kW entraînent deux hélices à pas variable, pour une vitesse maximale de 20 nœuds, et l'autonomie atteint 2 000 milles nautiques à 8 nœuds. L'équipage compte 16 personnes, deux officiers et quatorze marins. L'armement comprend une mitrailleuse Browning de 12,7 mm et deux mitrailleuses MG 42/59 de 7,62 mm, et deux radars de navigation sont installés.
+
+Dans STORM, la classe Esploratore est un petit patrouilleur de surveillance et de police des eaux resserrées, et sa principale limite est son armement de mitrailleuses et sa petite taille, qui ne lui donnent aucune valeur de combat contre des navires de guerre ou des aéronefs.'''
+
+[image]
+file = "images/surface/esploratore-class.webp"
+title = "MFOship (cropped).jpg"
+author = "James \"Doc\" Crabtree"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:MFOship_(cropped).jpg"
+illustration = true
+note = "Vedetta (P 407), classe Esploratore, en livrée blanche de la MFO (Sinaï), trois quarts arrière"

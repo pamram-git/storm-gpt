@@ -1,0 +1,15 @@
+key = "ee-k9-battery"
+name = "K9 patarei"
+nations = ["EE"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:k9"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:lt-pzh-2000-battery"
+why = "36 K9 commandés pour deux bataillons d'artillerie, soit des batteries de 6 par analogie avec les automoteurs baltes."

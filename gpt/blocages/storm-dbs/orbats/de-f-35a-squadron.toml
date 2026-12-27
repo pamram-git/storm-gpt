@@ -1,0 +1,15 @@
+key = "de-f-35a-squadron"
+name = "F-35A-Staffel"
+nations = ["DE"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-35a"
+role = "line"
+
+[member.count]
+value = 18
+unit = "1"
+class = "E"
+like = "dbs:formation:us-f-35a-squadron"
+why = "35 F-35A commandés pour un geschwader, soit deux escadrilles d'environ 18 ; analogie avec l'escadron USAF (24)."

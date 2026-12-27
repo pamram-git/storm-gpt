@@ -1,0 +1,326 @@
+key = "udaloy"
+name = "Udaloy class (Project 1155)"
+category = "destroyer"
+nations = ["RU"]
+manufacturer = "Yantar Shipyard / Zhdanov Shipyard"
+official = "Проект 1155 «Фрегат»"
+nato = "Udaloy"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-udaloy"
+ref = "Ships"
+note = "plus ancien navire de la série encore en service en 2026 (Admiral Tributs et Marshal Shaposhnikov, 30 décembre 1985). Marshal Shaposhnikov, modernisé et reclassé frégate en 2020-2021 (retour au service le 27 avril 2021), porte une autre configuration : 16 cellules UKSK (Kalibr, Oniks, Tsirkon, Otvet), 8 missiles 3M24 Uran (2 × 4), 64 cellules Kinjal, un A-190 de 100 mm, 4 AK-630 et 2 RBU-6000 selon wikipedia-marshal-shaposhnikov ; non décrit ici"
+
+[length]
+value = 163.0
+unit = "m"
+class = "P"
+source = "wikipedia-udaloy"
+ref = "General characteristics"
+
+[beam]
+value = 19.3
+unit = "m"
+class = "P"
+source = "wikipedia-udaloy"
+
+[draught]
+value = 6.2
+unit = "m"
+class = "P"
+source = "wikipedia-udaloy"
+
+[displacement_full]
+value = 7570000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-udaloy"
+note = "7 570 t à pleine charge (6 930 t standard)"
+
+[power]
+value = 89000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-udaloy"
+note = "COGAG, deux turbines D090 de 6,7 MW et deux DT59 de 16,7 MW, 120 000 ch (89 MW) au total"
+
+[speed_max]
+value = 14.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-udaloy"
+note = "plus de 28 nœuds publiés"
+
+[range_cruise]
+value = 19446000.0
+unit = "m"
+class = "P"
+source = "wikipedia-udaloy"
+note = "10 500 milles à 14 nœuds"
+
+[range_cruise_speed]
+value = 7.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-udaloy"
+note = "14 nœuds"
+
+[crew]
+value = 300
+unit = "persons"
+class = "P"
+source = "wikipedia-udaloy"
+note = "deux hélicoptères Ka-27 (hangar), non modélisés ici ; huit missiles SS-N-14 Silex (2 × 4) et canons antiaériens 21KM publiés, non modélisés (pas de fiche de missile publiée en détail)"
+
+[visual_range]
+value = 49600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 59300.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 29700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 119000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 35600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 59300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 28.86
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:9m330"
+source = "wikipedia-udaloy"
+ref = "Armament"
+note = "missiles SA-N-9 Gauntlet (Kinjal) de 64 cellules de lancement vertical (8 × 8)"
+
+[store.count]
+value = 64
+unit = "1"
+class = "P"
+source = "wikipedia-udaloy"
+ref = "Armament"
+note = "64 cellules (8 × 8)"
+
+[[store_group]]
+key = "tubes-533"
+name = "2 × 4 tubes lance-torpilles de 533 mm"
+members = ["dbs:munition:set-65", "dbs:munition:53-65k"]
+default = "dbs:munition:set-65"
+
+[store_group.capacity]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-udaloy"
+ref = "Armament"
+note = "deux affûts quadruples de 533 mm (type 53) ; torpille SET-65 ou 53-65K selon la dotation, répartition donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:set-65"
+source = "wikipedia-udaloy"
+ref = "Armament"
+group = "tubes-533"
+
+[[store]]
+key = "dbs:munition:53-65k"
+source = "wikipedia-udaloy"
+ref = "Armament"
+group = "tubes-533"
+
+[[store]]
+key = "dbs:munition:rgb-60"
+source = "wikipedia-udaloy"
+ref = "Armament"
+note = "deux RBU-6000 Smerch-2 de 12 tubes"
+
+[store.count]
+value = 120
+unit = "1"
+class = "E"
+like = "dbs:surface:neustrashimy"
+why = "nombre de grenades non publié ; 60 par lanceur RBU-6000 comme sur le Neoustrachimy, multiplié par les deux lanceurs"
+
+[[weapon]]
+key = "dbs:weapon:ak-100"
+source = "wikipedia-udaloy"
+ref = "Armament"
+note = "deux affûts simples AK-100 de 100 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-udaloy"
+ref = "Armament"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "wikipedia-udaloy"
+ref = "Armament"
+note = "quatre systèmes AK-630 (indiqués « 4 x 6 » par la source : quatre affûts à six tubes)"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-udaloy"
+ref = "Armament"
+
+[[sensor]]
+key = "dbs:sensor:mr-750"
+source = "wikipedia-udaloy"
+ref = "Sensors"
+note = "veille aérienne tridimensionnelle MR-760MA Fregat-MA (Top Plate), rattachée à la fiche du MR-750 Fregat-MA de la même famille"
+
+[[sensor]]
+key = "dbs:sensor:mr-320m-topaz-v"
+source = "wikipedia-udaloy"
+ref = "Sensors"
+note = "veille air/surface MR-320M Topaz-V (Strut Pair)"
+
+[[sensor]]
+key = "dbs:sensor:garpun-bal"
+source = "wikipedia-udaloy"
+ref = "Sensors"
+note = "désignation d'objectifs Garpun-BAL"
+
+[[sensor]]
+key = "dbs:sensor:horse-jaw"
+source = "wikipedia-udaloy"
+ref = "Sensors"
+note = "sonar d'étrave basse fréquence (désignation OTAN)"
+
+[[sensor]]
+key = "dbs:sensor:horse-tail"
+source = "wikipedia-udaloy"
+ref = "Sensors"
+note = "sonar remorqué basse fréquence (désignation OTAN)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Admiral Levchenko"
+pennant = ""
+commissioned = 1988
+status = "active"
+source = "wikipedia-udaloy"
+note = "flotte du Nord"
+
+[[ship]]
+name = "Admiral Vinogradov"
+pennant = ""
+commissioned = 1988
+status = "refit"
+source = "wikipedia-udaloy"
+note = "en modernisation au standard du Marshal Shaposhnikov, doit rejoindre la flotte du Pacifique"
+
+[[ship]]
+name = "Admiral Tributs"
+pennant = ""
+commissioned = 1985
+status = "active"
+source = "wikipedia-udaloy"
+note = "flotte du Pacifique"
+
+[[ship]]
+name = "Admiral Panteleyev"
+pennant = ""
+commissioned = 1992
+status = "active"
+source = "wikipedia-udaloy"
+note = "flotte du Pacifique"
+
+[description]
+sources = ["wikipedia-udaloy"]
+updated = "2026-12-03"
+en = '''The Udaloy class (Project 1155) is a Soviet-designed large anti-submarine destroyer class, built at the Yantar and Zhdanov shipyards and operated by Russia. The oldest ships still in service are Admiral Tributs and Marshal Shaposhnikov, commissioned on 30 December 1985. Marshal Shaposhnikov was modernised and reclassified as a frigate in 2020-2021 with a different weapon fit, which this record does not describe. The record covers Admiral Levchenko, Admiral Vinogradov (in refit), Admiral Tributs and Admiral Panteleyev.
+
+The ship is 163 m long, 19.3 m in beam and 6.2 m in draught, displacing 6 930 tonnes standard and 7 570 tonnes full load. A COGAG plant of two D090 and two DT59 gas turbines delivers 89 MW for over 28 knots. Range is 10 500 nautical miles at 14 knots and the crew is 300. Armament is 64 vertical cells for 9M330 air defence missiles, two single 100 mm AK-100 guns, four AK-630 mounts, two quadruple 533 mm torpedo launchers and rocket launchers for depth charges. Sensors include Fregat-MA and Topaz-V radars, a Garpun-BAL targeting radar, a bow sonar and a towed sonar. Two Ka-27 helicopters and eight anti-submarine missiles are not modelled.
+
+In STORM the Udaloy is an ocean-going anti-submarine escort with sonars and helicopters, and its main limit is its short-range air defence against saturation attacks.'''
+fr = '''La classe Oudaloï (projet 1155) est une classe de grands destroyers anti-sous-marins de conception soviétique, construits aux chantiers Yantar et Jdanov et employés par la Russie. Les plus anciens navires encore en service sont l'Amiral Tributs et le Maréchal Chapochnikov, admis au service le 30 décembre 1985. Le Maréchal Chapochnikov a été modernisé et reclassé frégate en 2020-2021, avec un armement différent que la fiche ne décrit pas. La fiche couvre l'Amiral Levtchenko, l'Amiral Vinogradov (en refonte), l'Amiral Tributs et l'Amiral Panteleïev.
+
+Le navire mesure 163 m de long, 19,3 m de large et 6,2 m de tirant d'eau, pour 6 930 tonnes standard et 7 570 tonnes à pleine charge. Une installation COGAG de deux turbines à gaz D090 et deux DT59 délivre 89 MW pour plus de 28 nœuds. L'autonomie est de 10 500 milles à 14 nœuds et l'équipage de 300 personnes. L'armement comprend 64 cellules verticales pour missiles antiaériens 9M330, deux canons simples AK-100 de 100 mm, quatre affûts AK-630, deux lance-torpilles quadruples de 533 mm et des lance-roquettes de grenades anti-sous-marines. Les capteurs comprennent les radars Fregat-MA et Topaz-V, un radar de désignation Garpun-BAL, un sonar d'étrave et un sonar remorqué. Deux hélicoptères Ka-27 et huit missiles anti-sous-marins ne sont pas modélisés.
+
+Dans STORM, l'Oudaloï est une escorte anti-sous-marine océanique dotée de sonars et d'hélicoptères, et sa principale limite est sa défense aérienne à courte portée face aux attaques saturantes.'''
+
+[image]
+file = "images/surface/udaloy.webp"
+title = "БПК Северного флота «Вице-адмирал Кулаков».jpg"
+author = "Ministry of Defense of Russia"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:%D0%91%D0%9F%D0%9A_%D0%A1%D0%B5%D0%B2%D0%B5%D1%80%D0%BD%D0%BE%D0%B3%D0%BE_%D1%84%D0%BB%D0%BE%D1%82%D0%B0_%C2%AB%D0%92%D0%B8%D1%86%D0%B5-%D0%B0%D0%B4%D0%BC%D0%B8%D1%80%D0%B0%D0%BB_%D0%9A%D1%83%D0%BB%D0%B0%D0%BA%D0%BE%D0%B2%C2%BB.jpg"

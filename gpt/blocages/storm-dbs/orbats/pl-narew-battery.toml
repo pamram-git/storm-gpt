@@ -1,0 +1,26 @@
+key = "pl-narew-battery"
+name = "Bateria przeciwlotnicza Narew"
+nations = ["PL"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:narew-launcher"
+role = "launcher"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "defence24-mala-narew-jednostka"
+note = "une jednostka ogniowa compte trois lanceurs iLauncher (plus véhicules de chargement et poste Zenit non listés)"
+
+[[member]]
+key = "dbs:ground:sola"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "defence24-mala-narew-jednostka"
+note = "une station radar Soła par jednostka ogniowa"

@@ -1,0 +1,60 @@
+key = "ukm-2000"
+name = "UKM-2000C 7,62 mm"
+kind = "gun"
+nations = ["PL"]
+manufacturer = "Zakłady Mechaniczne Tarnów"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-ukm-2000"
+
+[rate_of_fire]
+value = 14.17
+unit = "Hz"
+class = "P"
+source = "wikipedia-ukm-2000"
+note = "700 à 850 coups par minute, valeur haute"
+
+[muzzle_velocity]
+value = 850
+unit = "m/s"
+class = "P"
+source = "wikipedia-ukm-2000"
+note = "version C/CL"
+
+[range_max]
+value = 1500
+unit = "m"
+class = "P"
+source = "wikipedia-ukm-2000"
+note = "portée efficace"
+
+[mass]
+value = 10.7
+unit = "kg"
+class = "P"
+source = "wikipedia-ukm-2000"
+
+[bullet_mass]
+value = 0.0095
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x51"
+note = "balle M80"
+
+[ready_rounds]
+value = 250
+unit = "1"
+class = "P"
+source = "wikipedia-ukm-2000"
+note = "caisses de 250 coups (C/CL)"
+
+[round_energy_tnt]
+value = 0.00082
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,4 kJ comptée en équivalent TNT (4,184 MJ/kg)"

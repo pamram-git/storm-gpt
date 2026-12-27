@@ -1,0 +1,15 @@
+key = "ru-tor-m2-battery"
+name = "Батарея ЗРК «Тор-М2»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:tor-m2"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-tor"
+note = "batterie de quatre véhicules Tor, généralement avec un poste de commandement Ranzhir-M (non listé)"

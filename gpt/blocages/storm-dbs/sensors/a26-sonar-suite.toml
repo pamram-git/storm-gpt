@@ -1,0 +1,10 @@
+key = "a26-sonar-suite"
+name = "Suite sonar de l A26 (Atlas Elektronik, Kongsberg)"
+kind = "sonar-submarine"
+manufacturer = "Atlas Elektronik"
+
+[arrays]
+value = "sonar d étrave, antenne de flanc conforme, antennes d interception HF ; sonars Kongsberg d évitement de mines"
+class = "P"
+source = "wikipedia-blekinge"
+ref = "Sensors"

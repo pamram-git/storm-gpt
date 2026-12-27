@@ -1,0 +1,65 @@
+key = "gsh-30-2"
+name = "GSh-30-2 30 mm"
+kind = "gun"
+manufacturer = "KBP Instrument Design Bureau"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-gsh-30-2"
+ref = "Specifications"
+note = "cartouche 30 × 165 mm"
+
+[rate_of_fire]
+value = 50.0
+unit = "Hz"
+class = "P"
+source = "visnyk-su-25"
+note = "3 000 coups par minute sur le Su-25 ; 1 000 à 3 000 selon Wikipedia"
+
+[muzzle_velocity]
+value = 870.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-gsh-30-2"
+ref = "Specifications"
+
+[range_max]
+value = 1800.0
+unit = "m"
+class = "P"
+source = "wikipedia-gsh-30-2"
+ref = "Specifications"
+note = "portée maximale de tir"
+
+[mass]
+value = 105.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gsh-30-2"
+ref = "Specifications"
+
+[shell_mass]
+value = 0.39
+unit = "kg"
+class = "P"
+source = "wikipedia-gsh-30-2"
+ref = "Specifications"
+note = "masse du projectile"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

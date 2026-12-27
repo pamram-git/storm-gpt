@@ -1,0 +1,15 @@
+key = "ru-su-34-squadron"
+name = "Эскадрилья Су-34"
+nations = ["RU"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:su-34"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-aviation-regiment-soviet"
+note = "escadrille de 12 appareils de l'organisation soviétique des régiments de bombardement, régiments conservés par l'armée de l'air russe après 1991 ; effectif 2026 non publié"

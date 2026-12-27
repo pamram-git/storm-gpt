@@ -1,0 +1,50 @@
+key = "40n6m"
+name = "40N6M (S-500)"
+official = "40Н6М"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "Fakel (Almaz-Antey)"
+
+[range_max]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "csis-s-500"
+note = "400 km contre avions et missiles de croisière (500 km pour le système selon wikipedia-s-500)"
+
+[mass]
+value = 1900.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:48n6dm"
+why = "missile à longue portée de la famille S-400 (40N6E : 1 893 kg selon wikipedia-s-400) ; masse de la 40N6M non publiée"
+
+[warhead_mass]
+value = 180.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:48n6dm"
+why = "charge de la famille 48N6, ogive à éclats dirigés des missiles S-400 ; 40N6M non publiée"
+
+[speed_max]
+value = 2000.0
+unit = "m/s"
+class = "E"
+like = "dbs:munition:48n6dm"
+why = "vitesse de la famille S-400 (1 190 m/s pour la 40N6E selon wikipedia-s-400 mais 2 000 m/s pour la 48N6DM) ; 40N6M non publiée"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 63.2
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

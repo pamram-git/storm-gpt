@@ -1,0 +1,303 @@
+key = "gotland"
+name = "Gotland (A19, après modernisation)"
+category = "ssk"
+nations = ["SE"]
+manufacturer = "Kockums (Saab Kockums)"
+official = "Gotland-klass"
+
+[in_service]
+value = 1996
+unit = "year"
+class = "P"
+source = "wikipedia-gotland"
+note = "trois unités admises en 1996 ; Gotland modernisé en 2018, Uppland en 2020"
+
+[length]
+value = 62.4
+unit = "m"
+class = "P"
+source = "wikipedia-gotland"
+ref = "Mid-life upgrade"
+note = "60,4 m allongés de 2 m lors de la modernisation"
+
+[beam]
+value = 6.2
+unit = "m"
+class = "P"
+source = "wikipedia-gotland"
+
+[draught]
+value = 5.6
+unit = "m"
+class = "P"
+source = "wikipedia-gotland"
+
+[displacement_surfaced]
+value = 1494000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gotland"
+note = "valeur d avant modernisation"
+
+[displacement_submerged]
+value = 1599000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gotland"
+note = "valeur d avant modernisation"
+
+[speed_max_surfaced]
+value = 5.66
+unit = "m/s"
+class = "P"
+source = "wikipedia-gotland"
+note = "11 nœuds"
+
+[speed_max_submerged]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-gotland"
+note = "20 nœuds sur batteries ; 5 nœuds sur AIP Stirling"
+
+[range_submerged]
+value = 3111360
+unit = "m"
+class = "P"
+source = "naval-technology-gotland"
+ref = "Performance"
+note = "deux semaines sans schnorchel à 5 nœuds (AIP)"
+
+[range_submerged_speed]
+value = 2.57
+unit = "m/s"
+class = "P"
+source = "naval-technology-gotland"
+ref = "Performance"
+
+[depth_operational]
+value = 150.0
+unit = "m"
+class = "P"
+source = "wikipedia-hswms-gotland"
+note = "profondeur d essai, 500 pieds"
+
+[aip_type]
+value = "stirling"
+class = "P"
+source = "wikipedia-gotland"
+note = "deux moteurs Stirling Kockums brûlant du gazole avec de l'oxygène liquide"
+
+[aip_power]
+value = 150000.0
+unit = "W"
+class = "P"
+source = "wikipedia-gotland"
+note = "deux moteurs Stirling Kockums V4-275R entraînant chacun une génératrice de 75 kW"
+
+[aip_endurance]
+value = 1209600.0
+unit = "s"
+class = "P"
+source = "naval-technology-gotland"
+ref = "Performance"
+note = "deux semaines en plongée sans schnorchel sur AIP"
+
+[aip_speed]
+value = 2.57
+unit = "m/s"
+class = "P"
+source = "naval-technology-gotland"
+ref = "Performance"
+note = "5 nœuds sur AIP"
+
+[range_battery]
+value = 740800.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "sous-marin anaérobie : la distance sur batterie seule n'est pas publiée (la distance en plongée publiée est celle de la propulsion anaérobie) ; Type 209, sous-marin diesel-électrique allemand de déplacement voisin à batterie au plomb, dont la distance sur batterie est publiée"
+
+[range_battery_speed]
+value = 2.06
+unit = "m/s"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "vitesse de la distance sur batterie du Type 209 (4 nœuds)"
+
+[crew]
+value = 28
+unit = "persons"
+class = "P"
+source = "naval-technology-gotland"
+note = "dont 5 officiers"
+
+[rcs_mean]
+value = 7.75
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 105 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 3.88
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 15.5
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 4.65
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 7.75
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[aip_energy]
+value = 46400000000.0
+unit = "J"
+class = "C"
+model = "aip-reserve-v1"
+inputs = ["power", "speed_max_submerged", "aip_speed", "aip_endurance"]
+note = "puissance de propulsion à la vitesse sous AIP par la loi du cube (38 kW) × endurance sous AIP (14,0 jours) ; réserve du modèle, pas l'énergie de l'oxygène et du combustible emportés"
+
+[power]
+value = 2460000.0
+unit = "W"
+class = "C"
+model = "admiralty-power-v1"
+inputs = ["displacement_submerged", "speed_max_submerged"]
+note = "coefficient de l'Amirauté, moyenne géométrique des sous-marins astute, galerna-class, project-636-3, project-877, project-885m, project-955, project-955a, project-971, rubis, s-80-plus, sauro-class, suffren, triomphant, type-209, type-212a, type-214, ula-class, vanguard-class, walrus"
+
+[range_snorkel]
+value = 10100000.0
+unit = "m"
+class = "C"
+model = "snorkel-range-v1"
+inputs = ["displacement_submerged"]
+note = "distance par tonne de déplacement en plongée, moyenne géométrique des sous-marins galerna-class, project-636-3, project-877, s-80-plus, type-209, type-212a, type-214, ula-class, walrus"
+
+[range_snorkel_speed]
+value = 4.37
+unit = "m/s"
+class = "C"
+model = "snorkel-range-v1"
+inputs = []
+note = "moyenne des vitesses au schnorchel publiées de galerna-class, project-636-3, type-209, type-212a, ula-class, walrus"
+
+[[store]]
+key = "dbs:munition:tp-62"
+source = "naval-technology-gotland"
+ref = "Torpedoes"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "naval-technology-gotland"
+ref = "Torpedoes"
+note = "quatre tubes de 533 mm, capacité de seize Torpedo 2000"
+
+[[store]]
+key = "dbs:munition:tp-47"
+source = "wikipedia-torped-45"
+note = "la Tp 47 remplace la Tp 45 dans la marine suédoise depuis 2024"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "naval-technology-gotland"
+ref = "Torpedoes"
+note = "deux tubes de 400 mm à deux torpilles chacun"
+
+[[sensor]]
+key = "dbs:sensor:csu-90-2"
+source = "naval-technology-gotland"
+ref = "Sonar"
+note = "nouveau sonar Kongsberg SA9510S depuis la modernisation"
+
+[[sensor]]
+key = "dbs:sensor:es-3701"
+source = "wikipedia-gotland"
+ref = "Mid-life upgrade"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/gotland.webp"
+title = "Swedish attack submarine HMS Gotland.jpg"
+author = "Mate 2nd Class Patricia R. Totemeier, U.S. Navy Photo"
+license = "Public domain"
+license_url = "https://creativecommons.org/publicdomain/mark/1.0/"
+page = "https://commons.wikimedia.org/wiki/File%3ASwedish_attack_submarine_HMS_Gotland.jpg"
+
+[description]
+sources = ["wikipedia-gotland", "wikipedia-hswms-gotland", "naval-technology-gotland"]
+updated = "2026-11-30"
+en = '''The three Gotland-class submarines of the Swedish Navy, built by Kockums and commissioned in 1996 and 1997, were the first operational submarines in the world designed from the outset with air-independent propulsion. Two Stirling engines, burning diesel fuel with liquid oxygen, let them patrol submerged at low speed for about two weeks without snorkelling, which considerably reduces the risk of detection.
+
+The boats are small, about 60 metres long and 1,500 tonnes, and optimised for the shallow, brackish and noisy waters of the Baltic: low acoustic and magnetic signatures, hull mounted on shock-absorbing cradles and very good manoeuvrability. Their reputation was established when HSwMS Gotland was leased to the US Navy from 2005 to 2007 to train American anti-submarine forces, which found it very hard to detect. A mid-life upgrade in the late 2010s and early 2020s lengthened the hull and renewed the Stirling system, sensors and combat systems.
+
+They fire heavy Tp 62 and lighter Tp 47 torpedoes and can carry mines.
+
+In STORM the Gotland is a small Swedish submarine with air-independent propulsion, discreet and well suited to the Baltic.'''
+fr = '''Les trois sous-marins de la classe Gotland de la marine suédoise, construits par Kockums et mis en service en 1996 et 1997, ont été les premiers sous-marins opérationnels au monde conçus dès l'origine avec une propulsion anaérobie. Deux moteurs Stirling, brûlant du gazole avec de l'oxygène liquide, leur permettent de patrouiller en plongée à petite vitesse pendant environ deux semaines sans schnorchel, ce qui réduit fortement le risque d'être détecté.
+
+Les bâtiments sont petits, une soixantaine de mètres pour 1 500 tonnes, et optimisés pour les eaux peu profondes, saumâtres et bruyantes de la Baltique : faibles signatures acoustique et magnétique, équipements montés sur berceaux amortis et très bonne manœuvrabilité. Leur réputation s'est faite quand le HMS Gotland a été loué à l'US Navy de 2005 à 2007 pour entraîner les forces anti-sous-marines américaines, qui ont eu beaucoup de mal à le détecter. Une modernisation à mi-vie, à la fin des années 2010 et au début des années 2020, a allongé la coque et renouvelé le système Stirling, les capteurs et le système de combat.
+
+Ils tirent des torpilles lourdes Tp 62 et légères Tp 47 et peuvent emporter des mines.
+
+Dans STORM, le Gotland est un petit sous-marin suédois à propulsion anaérobie, discret et taillé pour la Baltique.'''
+
+[[ship]]
+name = "Gotland"
+pennant = "Gtd"
+commissioned = 1996
+status = "active"
+source = "wikipedia-gotland"
+
+[[ship]]
+name = "Uppland"
+pennant = "Upd"
+commissioned = 1996
+status = "active"
+source = "wikipedia-gotland"
+
+[[ship]]
+name = "Halland"
+pennant = "Hnd"
+commissioned = 1996
+status = "active"
+source = "wikipedia-gotland"
+note = "remis à l eau en février 2025 après modernisation à mi-vie"

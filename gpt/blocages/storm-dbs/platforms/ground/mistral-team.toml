@@ -1,0 +1,57 @@
+key = "mistral-team"
+name = "Équipe Mistral"
+category = "infantry-team"
+nations = ["FR", "BE", "CY", "EE", "HU", "ES", "DK", "HR", "MK"]
+manufacturer = "MBDA"
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "wikipedia-mistral"
+note = "Mistral 1 en 1990, Mistral 3 en 2013"
+
+[crew]
+value = 2
+unit = "persons"
+class = "E"
+like = "dbs:ground:stinger-team"
+why = "effectif de l équipe non publié par la source ; équipe de missile sol-air très courte portée comme l équipe Stinger"
+
+[[store]]
+key = "dbs:munition:mistral"
+source = "wikipedia-mistral"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-mistral"
+note = "un missile prêt au tir sur le poste de tir ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mistral"]
+updated = "2026-12-01"
+en = '''This entry is an infantry air defence team armed with the Mistral, a French very short-range surface-to-air missile built by MBDA and in service since 1990. Mistral 2 followed in 1998 and Mistral 3 in 2013. Unlike shoulder-fired missiles, the Mistral is fired from a light tripod firing post, which carries the missile, its sight and its electronics, and is often mounted on vehicles or ships.
+
+The missile weighs about 20 kilograms. Its cooled infrared seeker locks onto aircraft, helicopters and, in its latest version, small drones and cruise missiles, and it flies at nearly 930 m/s to about 8 kilometres and 6,000 metres altitude. Its laser proximity fuze and tungsten ball warhead make a direct hit unnecessary. The Mistral equips the French Army, Navy and Air and Space Force and has been widely exported, including to Belgium, Cyprus, Estonia, Hungary, Norway and Spain.
+
+In STORM the Mistral team is a very short-range air defence unit: discreet and easy to deploy, it threatens helicopters, low-flying aircraft and drones within a few kilometres.'''
+fr = '''Cette entrée est une équipe de défense sol-air d'infanterie armée du Mistral, missile sol-air français à très courte portée construit par MBDA et en service depuis 1990. Le Mistral 2 suit en 1998 et le Mistral 3 en 2013. Contrairement aux missiles tirés à l'épaule, le Mistral est tiré depuis un poste de tir léger sur trépied, qui porte le missile, son viseur et son électronique, et il est souvent monté sur véhicules ou navires.
+
+Le missile pèse environ 20 kilogrammes. Son autodirecteur infrarouge refroidi accroche avions, hélicoptères et, dans sa dernière version, petits drones et missiles de croisière, et il vole à près de 930 m/s jusqu'à environ 8 kilomètres et 6 000 mètres d'altitude. Sa fusée de proximité laser et sa charge à billes de tungstène dispensent d'un coup direct. Le Mistral équipe l'armée de Terre, la Marine nationale et l'armée de l'Air et de l'Espace et est largement exporté, notamment vers la Belgique, Chypre, l'Estonie, la Hongrie, la Norvège et l'Espagne.
+
+Dans STORM, l'équipe Mistral est une unité de défense sol-air à très courte portée : discrète et facile à déployer, elle menace hélicoptères, avions volant bas et drones à quelques kilomètres.'''
+
+[image]
+file = "images/ground/mistral-team.webp"
+title = "거치식 미스트랄 사격 (7438352412).jpg"
+author = "대한민국 국군 Republic of Korea Armed Forces"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:%EA%B1%B0%EC%B9%98%EC%8B%9D_%EB%AF%B8%EC%8A%A4%ED%8A%B8%EB%9E%84_%EC%82%AC%EA%B2%A9_(7438352412).jpg"

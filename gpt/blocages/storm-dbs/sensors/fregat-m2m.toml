@@ -1,0 +1,18 @@
+key = "fregat-m2m"
+name = "Fregat-M2M (Top Plate)"
+official = "Фрегат-М2М (export Fregat-M2EM)"
+kind = "radar-naval-volume-search"
+manufacturer = "Salyut"
+
+[band]
+value = "E"
+class = "E"
+like = "dbs:sensor:mr-750"
+why = "caractéristiques non publiées dans une source admise ; développement de la famille Fregat, dont le MR-750 Fregat-MA (bandes D et E publiées)"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:mr-750"
+why = "portée non publiée dans une source admise ; portée instrumentée basse du MR-750 Fregat-MA, même famille et même rôle"

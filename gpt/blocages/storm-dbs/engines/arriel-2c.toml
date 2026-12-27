@@ -1,0 +1,11 @@
+key = "arriel-2c"
+name = "Turboméca Arriel 2C"
+kind = "turboshaft"
+manufacturer = "Safran Helicopter Engines (Turboméca)"
+
+[power_max]
+value = 635000.0
+unit = "W"
+class = "P"
+source = "wikipedia-as565"
+note = "635 kW (852 ch) ; 625 kW au décollage selon la fiche du Dauphin N3"

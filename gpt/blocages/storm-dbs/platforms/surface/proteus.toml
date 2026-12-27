@@ -1,0 +1,183 @@
+key = "proteus"
+name = "Proteus (surveillance des fonds marins)"
+official = "RFA Proteus (Multi-Role Ocean Surveillance Ship)"
+category = "auxiliary"
+nations = ["GB"]
+manufacturer = "Vard (coque à Tulcea), conversion Cammell Laird"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-proteus"
+note = "ex-MV Topaz Tangaroa acheté en janvier 2023, en service le 10 octobre 2023"
+
+[length]
+value = 98.1
+unit = "m"
+class = "P"
+source = "wikipedia-proteus"
+
+[beam]
+value = 20.05
+unit = "m"
+class = "P"
+source = "wikipedia-proteus"
+
+[draught]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-proteus"
+
+[displacement_full]
+value = 6000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-proteus"
+
+[power]
+value = 9840000.0
+unit = "W"
+class = "P"
+source = "wikipedia-proteus"
+note = "diesel-électrique : deux Cat 3516C de 2 250 kW, un 3512C de 1 700 kW, deux C32 de 1 820 kW (somme calculée)"
+
+[speed_max]
+value = 7.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-proteus"
+note = "14 nœuds, environ 11 en croisière"
+
+[range_cruise]
+value = 14816000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:elettra"
+why = "distance franchissable non publiée ; navire de surveillance à diesels de vitesse voisine (16,5 nœuds contre 14), au rayon d'action océanique : distance publiée (8 000 milles) reprise"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:elettra"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée de l'Elettra (12 nœuds), voisine de la vitesse de croisière publiée du Proteus (11 nœuds), reprise"
+
+[crew]
+value = 86
+unit = "persons"
+class = "P"
+source = "naval-technology-proteus"
+note = "24 à 26 marins de la RFA et environ 60 spécialistes de la Royal Navy"
+
+[visual_range]
+value = 29900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 41900.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 21000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 83800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 25100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 41900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 17.37
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées ; sondeur multifaisceaux, grue de 120 t, puits central, hangar à robots sous-marins et drones sous-marins non modélisés ; plate-forme pour hélicoptère, pas d armement"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-proteus", "naval-technology-proteus"]
+updated = "2026-12-02"
+en = '''RFA Proteus is the Royal Navy's multi-role ocean surveillance ship, a converted offshore support vessel, formerly MV Topaz Tangaroa. Its hull was built by Vard at Tulcea and the conversion done by Cammell Laird. The ship was bought in January 2023 and entered service on 10 October 2023, to protect undersea cables and pipelines.
+
+It is 98.1 m long with a beam of 20.05 m and displaces about 6 000 tonnes. A diesel-electric plant of about 9.8 MW gives 14 knots (about 26 km/h), with about 11 knots when cruising. The crew is 86, made up of 24 to 26 Royal Fleet Auxiliary sailors and about 60 Royal Navy specialists. It has a multibeam echo sounder, a 120-tonne crane, a central moon pool and a hangar for underwater robots and drones. It has a helicopter platform and no armament.
+
+In STORM the Proteus is a surveillance and support ship that watches the seabed, and its main limitation is that it is unarmed, with its seabed equipment not modelled.'''
+fr = '''Le RFA Proteus est le navire polyvalent de surveillance des fonds marins de la Royal Navy, un navire de soutien offshore transformé, ancien MV Topaz Tangaroa. Sa coque a été construite par Vard à Tulcea et la transformation réalisée par Cammell Laird. Le navire a été acheté en janvier 2023 et est entré en service le 10 octobre 2023, pour protéger les câbles et les pipelines sous-marins.
+
+Il mesure 98,1 m de long pour 20,05 m de large et déplace environ 6 000 tonnes. Une installation diesel-électrique d'environ 9,8 MW lui donne 14 nœuds (environ 26 km/h), avec environ 11 nœuds en croisière. L'équipage est de 86 personnes, dont 24 à 26 marins de la Royal Fleet Auxiliary et environ 60 spécialistes de la Royal Navy. Il dispose d'un sondeur multifaisceaux, d'une grue de 120 tonnes, d'un puits central et d'un hangar pour robots et drones sous-marins. Il a une plate-forme pour hélicoptère et aucun armement.
+
+Dans STORM, le Proteus est un navire de surveillance et de soutien qui veille sur les fonds marins, et sa principale limite est de ne pas être armé, son équipement de fonds marins n'étant pas modélisé.'''
+
+[[ship]]
+name = "Proteus"
+pennant = "K60"
+commissioned = 2023
+status = "active"
+source = "wikipedia-proteus"
+
+[image]
+file = "images/surface/proteus.webp"
+title = "RFA Proteus in Cammell Laird.webp"
+author = "Montreuxconvention"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:RFA_Proteus_in_Cammell_Laird.webp"

@@ -1,0 +1,148 @@
+key = "bm-30"
+name = "BM-30 Smerch (9A52-2)"
+category = "rocket-artillery"
+nations = ["RU"]
+official = "9К58 «Смерч» (9А52-2)"
+manufacturer = "NPO Splav"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-bm-30"
+note = "1987 selon Army Recognition ; Biélorussie en service d'après la liste des utilisateurs de l'article (non confirmé par un effectif)"
+
+[chassis]
+value = "MAZ-543M 8×8"
+class = "P"
+source = "wikipedia-bm-30"
+
+[length]
+value = 12.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-30"
+
+[width]
+value = 3.05
+unit = "m"
+class = "P"
+source = "wikipedia-bm-30"
+
+[height]
+value = 3.05
+unit = "m"
+class = "P"
+source = "wikipedia-bm-30"
+
+[mass_combat]
+value = 43700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-30"
+note = "masse du lanceur donnée sans précision de chargement"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-bm-30"
+
+[power]
+value = 391000.0
+unit = "W"
+class = "P"
+source = "wikipedia-bm-30"
+note = "diesel V12 D12A-525A de 525 ch"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-bm-30"
+note = "60 km/h"
+
+[range_road]
+value = 850000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-30"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 711.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1070.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 711.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1070.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:9m55k"
+source = "wikipedia-bm-30"
+note = "roquette à sous-munitions de 300 mm ; les autres roquettes (9M55F, 9M55K1, 9M55K4, 9M55K5, 9M528, roquettes guidées) ne sont pas saisies"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-bm-30"
+note = "12 tubes ; la durée de salve et le rechargement ne sont pas publiés dans la source"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/bm-30.webp"
+title = "BM-30 Smerch-5175.JPG"
+author = "ShinePhantom"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:BM-30_Smerch-5175.JPG"
+
+[description]
+sources = ["wikipedia-bm-30"]
+updated = "2026-12-03"
+en = '''The BM-30 Smerch (9K58, launcher 9A52-2) is a Soviet 300 mm multiple rocket launcher built by NPO Splav on a MAZ-543M 8x8 chassis. It entered service in 1989, or 1987 according to one source. Russia fields it, and the article's list of users also names Belarus.
+
+The launcher is 12.0 m long, 3.05 m wide and 3.05 m high, and weighs 43.7 tonnes, with a crew of three. A 525 hp V12 diesel delivering 391 kW gives 60 km/h on roads and a range of 850 km. It has 12 tubes. The 9M55K cluster rocket carries a warhead of 243 kg holding 72 anti-personnel submunitions and reaches 70 km, with a minimum range of 20 km; its circular error probable is about 150 m, as the rocket is unguided. Other rockets exist, including guided ones, but are not entered here, and the source gives no salvo time or reload time.
+
+In STORM the BM-30 is a long-range area-fire rocket system, well beyond the reach of tube artillery, and its main limitation is its low accuracy with unguided rockets, which suits it to area targets rather than point ones.'''
+fr = '''Le BM-30 Smerch (9K58, lanceur 9A52-2) est un lance-roquettes multiple soviétique de 300 mm, produit par NPO Splav sur un châssis MAZ-543M 8x8. Il est entré en service en 1989, ou en 1987 selon une source. La Russie l'emploie, et la liste des utilisateurs de l'article cite aussi la Biélorussie.
+
+Le lanceur mesure 12,0 m de long, 3,05 m de large et 3,05 m de haut, pour 43,7 tonnes, avec un équipage de trois hommes. Un diesel V12 de 525 ch, soit 391 kW, donne 60 km/h sur route et 850 km d'autonomie. Il compte 12 tubes. La roquette à sous-munitions 9M55K emporte une tête de 243 kg contenant 72 sous-munitions antipersonnel et porte à 70 km, pour une portée minimale de 20 km ; son écart circulaire probable est d'environ 150 m, la roquette n'étant pas guidée. D'autres roquettes existent, y compris guidées, mais ne sont pas saisies ici, et la source ne donne ni durée de salve ni temps de rechargement.
+
+Dans STORM, le BM-30 est un système de roquettes à tir de zone de longue portée, bien au-delà de l'artillerie à tube, et sa principale limite est sa faible précision avec des roquettes non guidées, ce qui le réserve aux objectifs de zone plutôt qu'aux objectifs ponctuels.'''

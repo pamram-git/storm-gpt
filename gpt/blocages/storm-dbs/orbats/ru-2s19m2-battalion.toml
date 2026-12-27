@@ -1,0 +1,15 @@
+key = "ru-2s19m2-battalion"
+name = "Самоходный артиллерийский дивизион 2С19М2"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-2s19m2-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "dix-huit obusiers 2S19 Msta-S par divizion de brigade, soit trois batteries de six (p. 235)"

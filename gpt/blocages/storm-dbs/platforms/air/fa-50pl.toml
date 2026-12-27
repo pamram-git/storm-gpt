@@ -1,0 +1,256 @@
+key = "fa-50pl"
+name = "KAI FA-50PL (Pologne)"
+category = "fighter"
+nations = ["PL"]
+manufacturer = "Korea Aerospace Industries"
+official = "FA-50PL Fighting Eagle"
+derived_from = "FA-50GF"
+
+[in_service]
+value = 2027
+unit = "year"
+class = "P"
+source = "militarnyi-fa-50pl-delay-2026"
+note = "avenant du 9 janvier 2026 : premiers appareils attendus à mi-2027, les 36 FA-50PL au plus tard début 2029 (theaviationist-fa-50pl-aim-9x-2026) ; fiche saisie malgré la livraison tardive, sur décision de P du 03/12/2026"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-t-50"
+
+[length]
+value = 13.14
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+
+[span]
+value = 9.45
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+note = "avec missiles en bout d aile"
+
+[height]
+value = 4.82
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+
+[wing_area]
+value = 23.69
+unit = "m2"
+class = "P"
+source = "wikipedia-t-50"
+
+[mass_empty]
+value = 6454.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-50"
+note = "FA-50 Block 10 ; la masse à vide du FA-50PL (radar, perche de ravitaillement, réservoirs) n'est pas publiée"
+
+[mass_max]
+value = 12215.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-50"
+note = "FA-50 Block 10 ; la page donne aussi 10 722 kg dans ses caractéristiques principales"
+
+[fuel_volume]
+value = 2.655
+unit = "m3"
+class = "P"
+source = "wikipedia-t-50"
+note = "2 655 L internes ; le FA-50PL reçoit une capacité externe accrue, sans chiffre publié"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-t-50"
+
+[speed_max_altitude]
+value = 511.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-t-50"
+note = "1 840 km/h (Mach 1,5) à 9 150 m"
+
+[ceiling]
+value = 14630.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+
+[range_ferry]
+value = 2592000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-50"
+
+[load_factor_max]
+value = 8.0
+unit = "1"
+class = "P"
+source = "wikipedia-t-50"
+
+[rcs_front]
+value = 1.77
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 8.85
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.65
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 10.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000818
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 2120.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 2822.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:f404-ge-102"
+source = "wikipedia-t-50"
+
+[[weapon]]
+key = "dbs:weapon:m197"
+source = "armyrecognition-fa-50pl-aim-120-2026"
+note = "canon M197 de 20 mm interne ; 205 coups publiés pour le FA-50 de base (wikipedia-t-50)"
+
+[weapon.count]
+value = 205
+unit = "1"
+class = "P"
+source = "wikipedia-t-50"
+
+[[sensor]]
+key = "dbs:sensor:phantomstrike"
+source = "theaviationist-fa-50pl-aim-9x-2026"
+note = "radar à antenne active Raytheon PhantomStrike, premier jeu livré à KAI en octobre 2025 (armyrecognition-fa-50pl-aim-120-2026)"
+
+[[sensor]]
+key = "dbs:sensor:sniper-atp"
+source = "theaviationist-fa-50pl-aim-9x-2026"
+note = "nacelle de désignation AN/AAQ-33 Sniper, prévue au programme"
+
+[[store]]
+key = "dbs:munition:aim-9x"
+source = "theaviationist-fa-50pl-aim-9x-2026"
+note = "accord du 13 janvier 2026 avec les États-Unis pour l'intégration de l'AIM-9X sur le FA-50PL ; la Pologne a aussi acheté 24 AIM-9L/I-1 modernisés (wikipedia-t-50)"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "armyrecognition-fa-50pl-aim-120-2026"
+note = "intégration AIM-120C-5, C-7 et C-8 approuvée par les États-Unis le 8 avril 2026 ; voie d'acquisition (FMS ou vente commerciale directe) encore en discussion"
+
+[[store]]
+key = "dbs:munition:gbu-12"
+source = "theaviationist-fa-50pl-aim-9x-2026"
+note = "bombes guidées laser GBU-12 citées parmi les armes du FA-50PL"
+
+[[store]]
+key = "dbs:munition:fuel-tank-150gal-t-50"
+source = "aircraftpilots-t-50"
+ref = "Fuel"
+note = "trois réservoirs externes ; emport choisi par le scénario"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-t-50"
+note = "Link 16 prévu sur le FA-50PL ; son intégration est jugée difficile surtout pour le calendrier (wikipedia-t-50)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["theaviationist-fa-50pl-aim-9x-2026", "militarnyi-fa-50pl-delay-2026", "armyrecognition-fa-50pl-aim-120-2026", "wikipedia-t-50"]
+updated = "2026-12-02"
+en = '''The FA-50PL is the Polish version of the FA-50 Fighting Eagle, the light combat aircraft developed by Korea Aerospace Industries from the T-50 trainer. Poland ordered 48 FA-50 in total: 12 interim FA-50GF aircraft with limited combat ability, and 36 FA-50PL, which add an active electronically scanned radar, a refuelling probe, a targeting pod, a helmet-mounted display and more external fuel. An annex signed on 9 January 2026 moved the first deliveries to mid-2027 and the last to early 2029.
+
+The two-seat aircraft is 13.14 m long, 9.45 m across the wings with missiles at the tips, and 4.82 m high. The FA-50 Block 10 weighs 6.45 tonnes empty and up to 12.2 tonnes at take-off. One General Electric F404 turbofan gives a top speed of Mach 1.5 and a ceiling of 14 630 m, with a load factor of 8 g. Planned equipment is the Raytheon PhantomStrike radar, an AN/AAQ-33 Sniper pod and Link 16. Weapons are an internal 20 mm cannon, AIM-9X and AIM-120C missiles and GBU-12 laser-guided bombs; the missile integrations still depend on agreements with the United States.
+
+In STORM the FA-50PL is a light multirole fighter and trainer-derived strike aircraft, and its main limit is that its mass and fuel figures are those of the base FA-50, since those of the Polish version are not published.'''
+fr = '''Le FA-50PL est la version polonaise du FA-50 Fighting Eagle, l'avion de combat léger de Korea Aerospace Industries dérivé de l'avion d'entraînement T-50. La Pologne a commandé 48 FA-50 au total : 12 FA-50GF intérimaires aux capacités de combat limitées, et 36 FA-50PL, qui ajoutent un radar à antenne active, une perche de ravitaillement, une nacelle de désignation, un viseur de casque et davantage de carburant externe. Un avenant signé le 9 janvier 2026 a reporté les premières livraisons à mi-2027 et les dernières à début 2029.
+
+L'avion biplace mesure 13,14 m de long, 9,45 m d'envergure avec les missiles en bout d'aile, et 4,82 m de haut. Le FA-50 Block 10 pèse 6,45 tonnes à vide et jusqu'à 12,2 tonnes au décollage. Un turboréacteur General Electric F404 lui donne une vitesse maximale de Mach 1,5 et un plafond de 14 630 m, avec un facteur de charge de 8 g. L'équipement prévu comprend le radar Raytheon PhantomStrike, une nacelle Sniper AN/AAQ-33 et Link 16. L'armement comprend un canon interne de 20 mm, des missiles AIM-9X et AIM-120C et des bombes guidées laser GBU-12 ; l'intégration des missiles dépend encore d'accords avec les États-Unis.
+
+Dans STORM, le FA-50PL est un chasseur multirôle léger dérivé d'un avion d'entraînement, et sa principale limite est que ses masses et sa capacité de carburant sont celles du FA-50 de base, celles de la version polonaise n'étant pas publiées.'''
+
+[image]
+file = "images/air/fa-50pl.webp"
+title = "FA-50 PAF 5001 at NATO Days 2023.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0 de"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:FA-50_PAF_5001_at_NATO_Days_2023.jpg"
+illustration = true
+note = "FA-50GF polonais (version initiale), Pologne"

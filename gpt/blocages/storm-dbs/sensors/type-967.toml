@@ -1,0 +1,18 @@
+key = "type-967"
+name = "Marconi Type 967"
+official = "Type 967"
+kind = "radar-naval-volume-search"
+manufacturer = "Marconi Radar"
+
+[band]
+value = "D"
+class = "P"
+source = "wikipedia-sea-wolf"
+note = "veille lointaine en bande D, dos à dos avec le Type 968"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:mr-750"
+why = "portée non publiée dans une source admise ; radar de veille aérienne de frégate de la même époque (années 1980), pris égal au MR-750 Fregat-MA"

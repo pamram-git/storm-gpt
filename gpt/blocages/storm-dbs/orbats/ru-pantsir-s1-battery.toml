@@ -1,0 +1,15 @@
+key = "ru-pantsir-s1-battery"
+name = "Батарея ЗРПК «Панцирь-С1»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:pantsir-s1"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-pantsir"
+note = "jusqu'à six véhicules en réseau numérique (un maître, trois à cinq esclaves) ; maximum publié retenu"

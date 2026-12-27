@@ -1,0 +1,15 @@
+key = "tr-s-400-battery"
+name = "S-400 bataryası"
+nations = ["TR"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:s-400-tel"
+role = "launcher"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-s-400"
+note = "Unité de tir S-400 standard : 6 lanceurs, un radar et un poste de commandement ; effectif turc propre non publié, radar et PC absents de la base."

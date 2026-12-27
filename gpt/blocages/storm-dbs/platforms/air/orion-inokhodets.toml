@@ -1,0 +1,179 @@
+key = "orion-inokhodets"
+name = "Orion (Inokhodets)"
+category = "male-drone"
+nations = ["RU"]
+manufacturer = "Kronshtadt JSC"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "gur-orion"
+note = "drone sans pilote"
+
+[length]
+value = 8.0
+unit = "m"
+class = "P"
+source = "gur-orion"
+
+[span]
+value = 16.0
+unit = "m"
+class = "P"
+source = "gur-orion"
+
+[mass_max]
+value = 1150.0
+unit = "kg"
+class = "P"
+source = "gur-orion"
+
+[payload_max]
+value = 250.0
+unit = "kg"
+class = "P"
+source = "gur-orion"
+note = "charge utile maximale (charge cible)"
+
+[fuel_internal]
+value = 288.0
+unit = "kg"
+class = "E"
+like = "dbs:engine:rotax-914f"
+why = "valeur indiquée par P, cohérente avec l'endurance publiée × la consommation du moteur : 400 L d'essence aviation, soit 288 kg à 0,72 kg/L (masse volumique de l'avgas selon Wikipédia) ; endurance de 24 h avec 64 kg de charge utile selon RedStar, soit 16,7 L/h (12,0 kg/h) ; le Rotax 914 F de 115 ch, que RedStar donne comme moteur de l'Orion (APD-115T dans cette base, même classe de puissance), consomme 20,4 L/h à 75 % de la puissance continue, 27,2 L/h à la puissance maximale continue et 33,0 L/h au décollage selon son manuel d'utilisation : 16,7 L/h correspondent à un vol d'attente vers 60 % de la puissance ; aucune source lue ne publie à la fois l'endurance et la consommation de l'Orion"
+
+[speed_max]
+value = 55.56
+unit = "m/s"
+class = "P"
+source = "airforce-technology-russian-long-range-drones"
+note = "200 km/h, vitesse maximale selon Airforce Technology (même valeur sur Wikipédia, d'après Kronstadt) ; le GUR donne 200 km/h comme vitesse de croisière, Wikipédia 120 km/h"
+
+[speed_cruise]
+value = 55.56
+unit = "m/s"
+class = "P"
+source = "gur-orion-uav"
+note = "200 km/h, vitesse de croisière déclarée"
+
+[ceiling]
+value = 7000.0
+unit = "m"
+class = "P"
+source = "gur-orion-uav"
+
+[endurance]
+value = 86400
+unit = "s"
+class = "P"
+source = "gur-orion-uav"
+note = "24 à 30 heures déclarées ; 24 h retenues"
+
+[range_combat]
+value = 250000.0
+unit = "m"
+class = "P"
+source = "gur-orion-uav"
+note = "distance de communication déclarée : 250 km (300 km entre parenthèses)"
+
+[rcs_front]
+value = 0.929
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 3.72
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 1.39
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 4.65
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.00006
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 4800000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 2.45
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:apd-115t"
+count = 1
+source = "gur-orion"
+
+[[sensor]]
+key = "dbs:sensor:orion-moes"
+source = "gur-orion"
+note = "système optronique gyrostabilisé MOES et système de surveillance OES-Obzornaya selon la liste de composants du GUR"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/air/orion-inokhodets.webp"
+title = "Army-2020-209.JPG"
+author = "Nickel nitride"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Army-2020-209.JPG"
+
+[description]
+sources = ["gur-orion", "gur-orion-uav"]
+updated = "2026-12-04"
+en = '''The Orion, also known by the name Inokhodets, is a Russian medium-altitude long-endurance drone built by Kronshtadt, a company of the Russian aerospace industry. It is a straight-winged aircraft 8 metres long with a 16-metre wingspan, driven by a piston engine of the APD-115T type that turns a variable-pitch propeller. Its maximum take-off mass is 1,150 kg, of which 250 kg can be payload.
+
+Ukrainian intelligence gives it an endurance of 24 to 30 hours, a ceiling of 7,000 metres, a cruise speed of 200 km/h and a data link of 250 to 300 km. A stabilised electro-optical system and an observation system give it its reconnaissance capability, and a strike version carrying guided weapons has been shown by its manufacturer.
+
+The Orion was developed from the early 2010s and has been reported in Syria and then in Ukraine. In STORM it provides Russian forces with persistent reconnaissance and a light strike capability in the same class as the Forpost-R.'''
+fr = '''L'Orion, aussi connu sous le nom d'Inokhodets, est un drone russe de moyenne altitude et de longue endurance construit par Kronshtadt, une société de l'industrie aérospatiale russe. C'est un appareil à aile droite de 8 mètres de long et de 16 mètres d'envergure, entraîné par un moteur à pistons de type APD-115T qui fait tourner une hélice à pas variable. Sa masse maximale au décollage est de 1 150 kg, dont 250 kg de charge utile.
+
+Le renseignement ukrainien lui attribue 24 à 30 heures d'endurance, un plafond de 7 000 mètres, une vitesse de croisière de 200 km/h et une liaison de données de 250 à 300 km. Un système optronique stabilisé et un système d'observation lui donnent sa capacité de reconnaissance, et le constructeur a présenté une version de frappe emportant des armes guidées.
+
+L'Orion a été développé à partir du début des années 2010 et a été signalé en Syrie puis en Ukraine. Dans STORM, il donne aux forces russes une reconnaissance persistante et une capacité de frappe légère, dans la même classe que le Forpost-R.'''

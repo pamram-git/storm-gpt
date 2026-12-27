@@ -1,0 +1,57 @@
+key = "zhuk-me"
+name = "Zhuk-ME"
+official = "Жук-МЭ"
+kind = "radar-airborne-fire-control"
+manufacturer = "Phazotron-NIIR"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-zhuk"
+
+[range_ref_rcs]
+value = 5.0
+unit = "m2"
+class = "P"
+source = "wikipedia-zhuk"
+ref = "Zhuk-ME"
+note = "cible de référence de 5 m2"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "wikipedia-zhuk"
+ref = "Zhuk-ME"
+note = "détection jusqu'à 120 km contre une cible de 5 m2 (antenne à balayage mécanique de 624 mm)"
+
+[targets_tracked]
+value = 10
+unit = "1"
+class = "P"
+source = "wikipedia-zhuk"
+ref = "Zhuk-ME"
+note = "dix cibles aériennes suivies"
+
+[targets_engaged]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-zhuk"
+ref = "Zhuk-ME"
+note = "quatre cibles aériennes engagées simultanément"
+
+[antenna_diameter]
+value = 0.624
+unit = "m"
+class = "P"
+source = "wikipedia-zhuk"
+ref = "Zhuk-ME"
+
+[range_1m2]
+value = 80200.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

@@ -1,0 +1,63 @@
+key = "hydra-70-m151"
+name = "Hydra 70 (Mk 66, tête M151)"
+kind = "aircraft-rocket"
+nations = ["US"]
+manufacturer = "General Dynamics OTS"
+
+[mass]
+value = 10.4
+unit = "kg"
+class = "P"
+source = "gdots-hydra-70"
+note = "moteur Mk 66 (6,2 kg) et tête M151 avec fusée (4,2 kg)"
+
+[length]
+value = 1.472
+unit = "m"
+class = "P"
+source = "gdots-hydra-70"
+note = "moteur 106 cm et tête M151 de 41,2 cm"
+
+[diameter]
+value = 0.07
+unit = "m"
+class = "P"
+source = "gdots-hydra-70"
+note = "2,75 pouces"
+
+[warhead_mass]
+value = 4.2
+unit = "kg"
+class = "P"
+source = "gdots-hydra-70"
+ref = "M151 High Explosive"
+note = "avec fusée"
+
+[explosive_mass]
+value = 1.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hydra-70"
+ref = "Warheads"
+note = "Composition B-4"
+
+[range_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "wikipedia-hydra-70"
+ref = "Specifications"
+note = "portée efficace ; 10,5 km au maximum"
+
+[speed_max]
+value = 739.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-hydra-70"
+ref = "Specifications"
+
+[guidance]
+value = "unguided"
+class = "P"
+source = "wikipedia-hydra-70"
+note = "roquette non guidée à empennage repliable"

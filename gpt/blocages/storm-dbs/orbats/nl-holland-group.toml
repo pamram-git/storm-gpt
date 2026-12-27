@@ -1,0 +1,15 @@
+key = "nl-holland-group"
+name = "Patrouilleschepen Holland-klasse"
+nations = ["NL"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:holland-class"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-holland-class-opv"
+note = "Page lue : 4 bâtiments (Zeeland immobilisé après incendie, compté)."

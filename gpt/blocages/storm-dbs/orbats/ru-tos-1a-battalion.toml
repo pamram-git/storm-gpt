@@ -1,0 +1,15 @@
+key = "ru-tos-1a-battalion"
+name = "Дивизион ТОС-1А «Солнцепёк»"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-tos-1a-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "chaque groupe compte trois batteries (Grau et Bartles, p. 320)"

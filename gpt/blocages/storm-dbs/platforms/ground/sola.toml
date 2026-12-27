@@ -1,0 +1,132 @@
+key = "sola"
+name = "Soła (radar de la Mała Narew)"
+category = "ground-radar"
+nations = ["PL"]
+manufacturer = "PIT-RADWAR"
+official = "Zdolna do Przerzutu Stacja Radiolokacyjna Soła"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "wikipedia-camm"
+note = "Mała Narew opérationnelle le 4 octobre 2022 ; une Soła par batterie"
+
+[chassis]
+value = "Żubr-P"
+class = "P"
+source = "wikiwand-sola"
+
+[length]
+value = 6.95
+unit = "m"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[width]
+value = 2.45
+unit = "m"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[height]
+value = 2.65
+unit = "m"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[mass_combat]
+value = 15000.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "E"
+like = "dbs:ground:poprad"
+why = "radar monté sur le même véhicule Żubr-P que le Poprad : valeurs du Poprad reprises, l’antenne repliée peut dépasser"
+
+[visual_range]
+value = 4600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:sola"
+source = "wikiwand-sola"
+
+[[comm]]
+key = "dbs:comm:rrc-9310ap"
+source = "altair-radmor-2010"
+note = "radios PR4G F@stnet des véhicules polonais (constructeur Radmor) ; radio du radar non publiée"
+
+[image]
+file = "images/ground/sola.webp"
+title = "Warszawa – defilada „Silni w sojuszach” (4).JPG"
+author = "Kancelaria Sejmu / Rafał Zambrzycki"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Warszawa_%E2%80%93_defilada_%E2%80%9ESilni_w_sojuszach%E2%80%9D_(4).JPG"
+
+[description]
+sources = ["wikiwand-sola", "wikipedia-camm"]
+updated = "2026-11-30"
+en = '''Soła is a Polish three-dimensional surveillance radar developed by PIT-RADWAR, used notably with the Mała Narew air defence system and its CAMM missiles. Compact and mounted on a vehicle, it can be set up quickly and move often.
+
+Operating with an active electronically scanned antenna, Soła detects aircraft, helicopters, cruise missiles and drones at ranges of several tens of kilometres, and passes its tracks to the battery's command system, which assigns targets to the launchers. It is designed for short- and medium-range air defence of forces and sites, and is part of the Polish effort to produce its own radars for its new air defence architecture.
+
+In STORM Soła is the Polish surveillance radar of the Narew battery, which detects targets for its CAMM launchers.'''
+fr = '''Soła est un radar de veille tridimensionnel polonais développé par PIT-RADWAR, employé notamment avec le système de défense aérienne Mała Narew et ses missiles CAMM. Compact et monté sur véhicule, il se met en œuvre rapidement et peut changer souvent de position.
+
+Doté d'une antenne active à balayage électronique, le Soła détecte avions, hélicoptères, missiles de croisière et drones à plusieurs dizaines de kilomètres, et transmet ses pistes au système de commandement de la batterie, qui attribue les cibles aux lanceurs. Il est conçu pour la défense aérienne de courte et moyenne portée des forces et des sites, et s'inscrit dans l'effort polonais pour produire ses propres radars dans sa nouvelle architecture de défense aérienne.
+
+Dans STORM, le Soła est le radar de veille polonais de la batterie Narew, qui détecte les cibles pour ses lanceurs de CAMM.'''

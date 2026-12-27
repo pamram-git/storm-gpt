@@ -1,0 +1,16 @@
+key = "es-eurofighter-typhoon-squadron"
+name = "Escuadrón Eurofighter Typhoon"
+nations = ["ES"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:eurofighter-typhoon"
+role = "line"
+
+[member.count]
+value = 18
+unit = "1"
+class = "E"
+like = "dbs:formation:es-f-a-18c-squadron"
+why = "Même arme et mêmes escadrons de chasse ; la page donne 18 à 24 appareils par escadron espagnol."
+note = "Effectif non publié par escadron Typhoon ; analogie avec les escadrons F/A-18."

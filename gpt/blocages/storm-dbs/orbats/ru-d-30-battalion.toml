@@ -1,0 +1,15 @@
+key = "ru-d-30-battalion"
+name = "Дивизион гаубиц Д-30"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-d-30-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-d-30-battery"
+why = "trois batteries de six du groupe régimentaire ; la source ne donne pas l'effectif du groupe divisionnaire"

@@ -1,0 +1,153 @@
+key = "ridgback"
+name = "Ridgback"
+category = "armoured-personnel-carrier"
+nations = ["GB"]
+manufacturer = "Force Protection, NP Aerospace"
+official = "Protected Patrol Vehicle (Cougar 4×4)"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "army-mod-uk-ridgback"
+note = "premier déploiement à l été 2009 ; intégré au parc permanent en 2013"
+
+[length]
+value = 5.91
+unit = "m"
+class = "P"
+source = "wikipedia-cougar-mrap"
+note = "Cougar 4×4 américain"
+
+[width]
+value = 2.74
+unit = "m"
+class = "P"
+source = "wikipedia-cougar-mrap"
+
+[height]
+value = 2.64
+unit = "m"
+class = "P"
+source = "wikipedia-cougar-mrap"
+
+[mass_combat]
+value = 17200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cougar-mrap"
+note = "Cougar 4×4 en charge ; 14,5 t à vide"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "army-mod-uk-ridgback"
+
+[power]
+value = 243000.0
+unit = "W"
+class = "P"
+source = "wikipedia-cougar-mrap"
+note = "Caterpillar C-7 de 330 ch"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "army-mod-uk-ridgback"
+note = "90 km/h ; Wikipedia donne 105 km/h pour le Cougar"
+
+[range_road]
+value = 966000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cougar-mrap"
+note = "600 milles"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "Wikipedia (Cougar) donne une protection jusqu au niveau 3 STANAG 4569 sans pénétration de référence publiée ; caisse en V résistant aux mines : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 172.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 258.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 172.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 258.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "army-mod-uk-ridgback"
+note = "mitrailleuse lourde de 12,7 mm (ou 7,62 mm, ou lance-grenades), en poste protégé ou téléopéré"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["army-mod-uk-ridgback", "wikipedia-cougar-mrap", "army-technology-cougar-ridgback"]
+updated = "2026-12-01"
+en = '''The Ridgback is the British version of the American Cougar 4x4 mine-resistant vehicle, smaller than the Mastiff. It was first deployed in the summer of 2009 and was taken into the British Army's core equipment programme in 2013.
+
+The Cougar 4x4 weighs about 14.5 tonnes empty and 17 tonnes loaded. Its V-shaped hull protects against mines, and its armour against rifle fire up to STANAG 4569 level 3. A 330 hp Caterpillar engine gives the Ridgback 90 km/h on the road and a range of several hundred kilometres. It can carry a heavy machine gun, a 7.62 mm general-purpose machine gun or a grenade launcher, in a protected position or a remote weapon station.
+
+In STORM the Ridgback is a medium protected patrol vehicle: well protected against mines but lightly armed, it moves troops through threatened areas.'''
+fr = '''Le Ridgback est la version britannique du véhicule américain résistant aux mines Cougar 4x4, plus petit que le Mastiff. Il est déployé pour la première fois à l'été 2009 et intégré au programme d'équipement permanent de la British Army en 2013.
+
+Le Cougar 4x4 pèse environ 14,5 tonnes à vide et 17 tonnes en charge. Sa caisse en V protège contre les mines, et son blindage contre les tirs de fusil jusqu'au niveau 3 de la norme STANAG 4569. Un moteur Caterpillar de 330 ch donne au Ridgback 90 km/h sur route et une autonomie de plusieurs centaines de kilomètres. Il peut porter une mitrailleuse lourde, une mitrailleuse polyvalente de 7,62 mm ou un lance-grenades, en poste protégé ou sur tourelleau téléopéré.
+
+Dans STORM, le Ridgback est un véhicule de patrouille protégé de taille moyenne : bien protégé contre les mines mais faiblement armé, il déplace des troupes dans les zones menacées.'''
+
+[image]
+file = "images/ground/ridgback.webp"
+title = "Ridgback TAK-4-crop.jpg"
+author = "Graham Robson-Parker"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Ridgback_TAK-4-crop.jpg"

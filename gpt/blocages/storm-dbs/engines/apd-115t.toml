@@ -1,0 +1,12 @@
+key = "apd-115t"
+name = "APD-115T"
+kind = "piston"
+manufacturer = "inconnu"
+
+[power_max]
+value = 86000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ru-orion-bpla"
+ref = "section « Тактико-технические характеристики »"
+note = "86 kW (115 ch) selon Wikipédia en russe (caractéristiques de l'Orion-E données par Kronshtadt) ; moteur APD-115T de série selon la même page et le GUR"

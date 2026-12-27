@@ -1,0 +1,15 @@
+key = "pl-homar-k-battalion"
+name = "Dywizjon artylerii rakietowej Homar-K"
+nations = ["PL"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:ground:k239-chunmoo"
+role = "launcher"
+
+[member.count]
+value = 18
+unit = "1"
+class = "P"
+source = "defence24-homar-k-18-wyrzutni"
+note = "le premier dywizjon Homar-K compte 18 lanceurs au total (découpage en batteries non publié)"

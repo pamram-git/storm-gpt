@@ -1,0 +1,26 @@
+key = "ru-t-90m-battalion"
+name = "Танковый батальон T-90M"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-t-90m-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "trois compagnies de 10 chars ; bataillon de 31 chars (Grau et Bartles, p. 224)"
+
+[[member]]
+key = "dbs:ground:t-90m"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "31e char : char du commandant de bataillon (31 chars au total)"

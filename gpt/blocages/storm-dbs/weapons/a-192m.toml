@@ -1,0 +1,42 @@
+key = "a-192m"
+name = "A-192M Armat 130 mm"
+official = "А-192М «Армат»"
+kind = "gun"
+manufacturer = "Burevestnik (design bureau Arsenal/Armat)"
+
+[caliber]
+value = 0.13
+unit = "m"
+class = "P"
+source = "roe-armat-puma"
+note = "calibre 130 mm, affût monotube léger A-192"
+
+[rate_of_fire]
+value = 0.5
+unit = "Hz"
+class = "P"
+source = "globalsecurity-22350-design"
+note = "30 coups par minute"
+
+[range_max]
+value = 22000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-22350-design"
+note = "jusqu'à 22 km"
+
+[shell_explosive_mass]
+value = 3.19
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

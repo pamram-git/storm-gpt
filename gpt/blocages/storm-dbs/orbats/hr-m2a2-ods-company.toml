@@ -1,0 +1,15 @@
+key = "hr-m2a2-ods-company"
+name = "Mehanizirana satnija M2A2 ODS"
+nations = ["HR"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:m2a2-ods"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:us-m2a2-ods-company"
+why = "même véhicule, organisation de compagnie américaine reprise"

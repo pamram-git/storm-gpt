@@ -1,0 +1,65 @@
+key = "yakb-12-7"
+name = "YakB-12.7 (mitrailleuse rotative de 12,7 mm)"
+official = "ЯкБ-12,7"
+kind = "gun"
+nations = ["RU", "PL", "BG"]
+
+[caliber]
+value = 0.0127
+unit = "m"
+class = "P"
+source = "wikipedia-yakb-12-7"
+ref = "Specifications"
+note = "cartouche 12,7 × 108 mm, quatre tubes"
+
+[rate_of_fire]
+value = 66.67
+unit = "Hz"
+class = "P"
+source = "wikipedia-yakb-12-7"
+ref = "Specifications"
+note = "4 000 à 5 000 coups par minute, bas de la plage"
+
+[muzzle_velocity]
+value = 810.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-yakb-12-7"
+ref = "Specifications"
+
+[range_max]
+value = 2000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:nsvt"
+why = "même cartouche de 12,7 × 108 mm et même emploi contre le sol ; la portée du YakB n est pas publiée dans la source"
+
+[mass]
+value = 45.0
+unit = "kg"
+class = "P"
+source = "wikipedia-yakb-12-7"
+ref = "Specifications"
+
+[bullet_mass]
+value = 0.048
+unit = "kg"
+class = "P"
+source = "wikipedia-yakb-12-7"
+ref = "Specifications"
+
+[ready_rounds]
+value = 1470
+unit = "1"
+class = "P"
+source = "wikipedia-yakb-12-7"
+ref = "Specifications"
+note = "dotation sur Mi-24"
+
+[round_energy_tnt]
+value = 0.00376
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 15,7 kJ comptée en équivalent TNT (4,184 MJ/kg)"

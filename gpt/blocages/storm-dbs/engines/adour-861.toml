@@ -1,0 +1,19 @@
+key = "adour-861"
+name = "Rolls-Royce Turbomeca Adour Mk 861"
+kind = "turbofan"
+manufacturer = "Rolls-Royce Turbomeca"
+
+[thrust_dry]
+value = 25400.0
+unit = "N"
+class = "P"
+source = "flightglobal-directory-bae"
+note = "25,4 kN à sec, moteur du Hawk 60"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

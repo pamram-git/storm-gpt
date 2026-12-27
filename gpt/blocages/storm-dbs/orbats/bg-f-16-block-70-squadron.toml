@@ -1,0 +1,16 @@
+key = "bg-f-16-block-70-squadron"
+name = "Изтребителна ескадрила F-16"
+nations = ["BG"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-16-block-70"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-f-16c-block-52-squadron"
+why = "Escadron de F-16 à 16 appareils, égal à la flotte bulgare commandée pour une seule escadrille."
+note = "Seize F-16C/D Block 70 commandés, destinés à la 1re escadrille de chasse qui remplace les MiG-29."

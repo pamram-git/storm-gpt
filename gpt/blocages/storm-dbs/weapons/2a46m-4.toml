@@ -1,0 +1,88 @@
+key = "2a46m-4"
+name = "2A46M-4 125 mm"
+kind = "gun"
+manufacturer = "Motovilikha Plants (design Spetstekhnika)"
+
+[caliber]
+value = 0.125
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+
+[barrel_length]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Specifications"
+note = "L48"
+
+[mass]
+value = 2400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Specifications"
+note = "2A46M ; masse du M-4 non publiée à part"
+
+[ready_rounds]
+value = 28
+unit = "1"
+class = "P"
+source = "wikipedia-t-80"
+note = "convoyeur du chargeur automatique de la famille T-80"
+
+[muzzle_velocity]
+value = 1650.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-125mm-ammo"
+ref = "3VBM22/3BM59"
+note = "flèche du 2A46M-4/5"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Specifications"
+note = "portée efficace des flèches et obus à charge creuse"
+
+[penetration_kinetic]
+value = 0.45
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Ammunition"
+note = "flèche 3BM42 Mango, 450 mm à 0° à 2 km ; mêmes munitions que le 2A46M-5"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Ammunition"
+
+[penetration_shaped]
+value = 0.7
+unit = "m"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Comparison"
+note = "missile 9M119M Refleks-M tiré par le canon (Wikipedia T-80) : borne basse retenue"
+
+[shell_explosive_mass]
+value = 2.84
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

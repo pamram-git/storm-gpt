@@ -1,0 +1,91 @@
+key = "martlet"
+name = "Martlet (LMM)"
+kind = "air-to-surface-missile"
+nations = ["GB", "UA"]
+manufacturer = "Thales Air Defence"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-martlet"
+note = "capacité opérationnelle initiale en 2021, pleine capacité à partir d octobre 2025 ; Royal Navy, British Army, RAF Regiment, Royal Marines"
+
+[mass]
+value = 13.0
+unit = "kg"
+class = "P"
+source = "wikipedia-martlet"
+
+[length]
+value = 1.3
+unit = "m"
+class = "P"
+source = "wikipedia-martlet"
+
+[diameter]
+value = 0.076
+unit = "m"
+class = "P"
+source = "wikipedia-martlet"
+
+[warhead_mass]
+value = 3.0
+unit = "kg"
+class = "P"
+source = "wikipedia-martlet"
+
+[warhead_type]
+value = "blast fragmentation and shaped charge"
+class = "P"
+source = "wikipedia-martlet"
+
+[range_max]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-martlet"
+note = "plus de 6 km"
+
+[range_min]
+value = 400.0
+unit = "m"
+class = "P"
+source = "wikipedia-martlet"
+
+[speed_max]
+value = 510.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-martlet"
+note = "plus de Mach 1,5"
+
+[guidance]
+value = "laser beam riding"
+class = "P"
+source = "wikipedia-martlet"
+note = "mode A : guidage par faisceau laser et laser semi-actif ; modes B à D à autodirecteur infrarouge, imageur ou GPS"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[penetration_shaped]
+value = 0.435
+unit = "m"
+class = "C"
+model = "shaped-charge-calibre-v1"
+inputs = ["diameter"]
+note = "5,73 diamètres, moyenne géométrique de 9m112, 9m117m1, 9m119-svir, 9m119m, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, akeron-mp, alcotan-100-at, at4, baryer, carl-gustaf, eryx, fgm-148-javelin, hot-3, kombat, nlaw, panzerfaust-3, rpg-7, s-8kom, spike-er, spike-lr, tow-2a, 2a28, 2a46m-4, 2a46m-5, 2a70"
+
+[explosive_mass]
+value = 1.14
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

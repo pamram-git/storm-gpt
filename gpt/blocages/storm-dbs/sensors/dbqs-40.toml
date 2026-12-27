@@ -1,0 +1,10 @@
+key = "dbqs-40"
+name = "STN Atlas DBQS-40 (ISUS 90)"
+kind = "sonar-submarine"
+manufacturer = "Atlas Elektronik"
+
+[arrays]
+value = "antenne remorquée TAS-3, antennes de flanc FAS-3, sonar d évitement de mines MOA 3070"
+class = "P"
+source = "wikipedia-type-212"
+ref = "Sensors"

@@ -1,0 +1,220 @@
+key = "katanpaa-class"
+name = "Katanpää (chasseur de mines côtier)"
+official = "Katanpää-luokka"
+category = "mine-warfare"
+nations = ["FI"]
+manufacturer = "Intermarine"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-katanpaa-class"
+note = "Katanpää (40) remis le 4 mai 2012, Purunpää en 2013, Vahterpää en novembre 2016 ; maintien prévu jusqu'en 2040-2042"
+
+[length]
+value = 52.45
+unit = "m"
+class = "P"
+source = "wikipedia-katanpaa-class"
+
+[beam]
+value = 9.47
+unit = "m"
+class = "P"
+source = "naval-technology-katanpaa"
+note = "9,87 m dans l'infobox de Wikipedia (conflit)"
+
+[draught]
+value = 3.15
+unit = "m"
+class = "P"
+source = "wikipedia-katanpaa-class"
+
+[displacement_full]
+value = 680000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-katanpaa-class"
+note = "680 t"
+
+[power]
+value = 2000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-katanpaa-class"
+note = "diesel-électrique : deux MTU 8V 396 TE74 de 1 000 kW, hélices Voith-Schneider"
+
+[speed_max]
+value = 6.69
+unit = "m/s"
+class = "P"
+source = "wikipedia-katanpaa-class"
+note = "13 nœuds de vitesse de service"
+
+[range_cruise]
+value = 2778000
+unit = "m"
+class = "P"
+source = "wikipedia-katanpaa-class"
+note = "1 500 milles marins"
+
+[range_cruise_speed]
+value = 3.09
+unit = "m/s"
+class = "E"
+like = "dbs:surface:gaeta-class"
+why = "vitesse de la distance franchissable non publiée ; chasseur de mines construit par le même chantier (Intermarine), de même distance franchissable publiée (1 500 milles) : vitesse publiée du Gaeta (6 nœuds) reprise"
+
+[crew]
+value = 36
+unit = "persons"
+class = "P"
+source = "wikipedia-katanpaa-class"
+note = "34 à 38 personnes"
+
+[visual_range]
+value = 16000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1600.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 3200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 960.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 119.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.29
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:bofors-40-mk4"
+source = "naval-technology-katanpaa"
+ref = "Guns"
+note = "canon Bofors de 40 mm L/70 sous conduite de tir Atlas Elektronik"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:hms-12m"
+source = "wikipedia-katanpaa-class"
+ref = "Sensors"
+note = "sonar de coque Atlas HMS-12M ; sonar latéral remorqué Klein 5500, drones sous-marins Hugin 1000 et REMUS 100 et robots Double Eagle Mk II et SeaFox I non modélisés"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Katanpää"
+pennant = "40"
+commissioned = 2012
+status = "active"
+source = "wikipedia-katanpaa-class"
+
+[[ship]]
+name = "Purunpää"
+pennant = "41"
+commissioned = 2013
+status = "active"
+source = "wikipedia-katanpaa-class"
+
+[[ship]]
+name = "Vahterpää"
+pennant = "42"
+commissioned = 2016
+status = "active"
+source = "wikipedia-katanpaa-class"
+note = "remis en novembre 2016 selon Wikipedia (2015 selon Naval Technology)"
+
+[description]
+sources = ["wikipedia-katanpaa-class", "naval-technology-katanpaa"]
+updated = "2026-12-02"
+en = '''The Katanpaa class consists of three coastal minehunters built by Intermarine for the Finnish Navy. Katanpaa (40) was handed over on 4 May 2012, Purunpaa followed in 2013 and Vahterpaa in November 2016. The ships are expected to stay in service until 2040 to 2042.
+
+Each ship is 52.45 m long, about 9.5 m in beam and 3.15 m in draught, displacing 680 tonnes. Propulsion is diesel-electric, with two MTU 8V 396 TE74 engines of 1,000 kW each driving Voith-Schneider propellers, for a service speed of 13 knots and a range of 1,500 nautical miles. The crew is 34 to 38. A Bofors 40 mm L/70 gun under Atlas Elektronik fire control serves as the only weapon, and an Atlas HMS-12M hull sonar is the main sensor. The minehunting kit includes a Klein 5500 towed side-scan sonar, Hugin 1000 and REMUS 100 underwater vehicles, and Double Eagle Mk II and SeaFox I mine disposal vehicles; these are not modelled.
+
+In STORM the Katanpaa is a mine countermeasures ship that detects mines with its hull sonar for the Finnish Navy. Its main limit is that the underwater vehicles and disposal robots are absent, so it is represented mainly by its sonar, and its slow speed and single gun leave it with almost no self-defence.'''
+fr = '''La classe Katanpää comprend trois chasseurs de mines côtiers construits par Intermarine pour la marine finlandaise. Le Katanpää (40) a été remis le 4 mai 2012, le Purunpää a suivi en 2013 et le Vahterpää en novembre 2016. Les navires doivent rester en service jusqu'en 2040-2042.
+
+Chaque navire mesure 52,45 m de long, environ 9,5 m de large et 3,15 m de tirant d'eau, pour un déplacement de 680 tonnes. La propulsion est diesel-électrique, avec deux moteurs MTU 8V 396 TE74 de 1 000 kW chacun entraînant des hélices Voith-Schneider, pour une vitesse de service de 13 nœuds et un rayon d'action de 1 500 milles marins. L'équipage est de 34 à 38 personnes. Un canon Bofors de 40 mm L/70 sous conduite de tir Atlas Elektronik est la seule arme, et un sonar de coque Atlas HMS-12M le principal capteur. L'équipement de chasse aux mines comprend un sonar latéral remorqué Klein 5500, des drones sous-marins Hugin 1000 et REMUS 100 et des robots de destruction Double Eagle Mk II et SeaFox I ; ils ne sont pas modélisés.
+
+Dans STORM, le Katanpää est un bâtiment de guerre des mines qui détecte les mines avec son sonar de coque pour la marine finlandaise. Sa principale limite est l'absence des drones sous-marins et des robots de destruction : il est surtout représenté par son sonar, et sa faible vitesse et son canon unique ne lui laissent presque aucune autodéfense.'''
+
+[image]
+file = "images/surface/katanpaa-class.webp"
+title = "FNS Purunpää (41) and the ENS Sakala (M314) underway - 220608-N-NO901-1002.jpg"
+author = "USN"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:FNS_Purunp%C3%A4%C3%A4_%2841%29_and_the_ENS_Sakala_%28M314%29_underway_-_220608-N-NO901-1002.jpg"
+illustration = true
+note = "Choix automatique sur titre et description Commons, non vérifié visuellement : FNS Purunpää (41) and the ENS Sakala (M314) underway - 220608-N-NO901-1002.jpg"

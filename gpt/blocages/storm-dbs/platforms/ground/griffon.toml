@@ -1,0 +1,174 @@
+key = "griffon"
+name = "VBMR Griffon (VTT)"
+category = "armoured-personnel-carrier"
+nations = ["FR", "BE", "LU"]
+manufacturer = "KNDS France, Arquus, Thales"
+official = "Véhicule blindé multi-rôles Griffon"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-griffon"
+note = "575 livrés au 31 décembre 2023"
+
+[length]
+value = 7.6
+unit = "m"
+class = "P"
+source = "wikipedia-griffon"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-griffon"
+
+[height]
+value = 3.7
+unit = "m"
+class = "P"
+source = "wikipedia-griffon"
+
+[mass_combat]
+value = 25000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-griffon"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-griffon"
+note = "pilote et tireur"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-griffon"
+
+[power]
+value = 300000.0
+unit = "W"
+class = "P"
+source = "wikipedia-griffon"
+note = "diesel Renault Trucks de 400 ch"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-griffon"
+note = "90 km/h"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-griffon"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "niveau 4 STANAG 4569 de série (Wikipedia, Griffon), kits de surblindage en option : 14,5 mm B-32, 32 mm à 500 m"
+
+[visual_range]
+value = 6400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 285.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 428.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 285.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 428.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-griffon"
+note = "tourelleau téléopéré T1 Hornet, mitrailleuse de 12,7 mm (ou 7,62 mm, ou lance-grenades de 40 mm)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-griffon"]
+updated = "2026-12-01"
+en = '''The VBMR Griffon (véhicule blindé multi-rôles) is the French six-wheeled armoured personnel carrier of the Scorpion programme, built by KNDS France, Arquus and Thales. It replaces the VAB, which had served for four decades, and was delivered to the French Army from 2019; 575 had been built by the end of 2023, and Belgium has also ordered it.
+
+Weighing about 25 tonnes, the troop-carrying version transports a crew of two and eight soldiers. Its armour meets STANAG 4569 level 4 as standard, protecting against 14.5 mm heavy machine-gun fire, and can be reinforced with additional kits. A remotely operated weapon station carries a 12.7 mm or 7.62 mm machine gun or a 40 mm grenade launcher. Variants include command posts, ambulances, engineer vehicles, a 120 mm mortar carrier and an anti-tank version armed with Akeron MP missiles. The Griffon shares its digital vetronics with the other Scorpion vehicles, which exchange positions and targets automatically.
+
+In STORM the Griffon is the French army's main armoured troop carrier: well protected for a wheeled vehicle, lightly armed, it brings infantry to the fight.'''
+fr = '''Le VBMR Griffon (véhicule blindé multi-rôles) est le véhicule de transport de troupes français à six roues du programme Scorpion, construit par KNDS France, Arquus et Thales. Il remplace le VAB, en service depuis quatre décennies, et est livré à l'armée de Terre à partir de 2019 ; 575 exemplaires sont construits fin 2023, et la Belgique l'a également commandé.
+
+D'environ 25 tonnes, la version de transport de troupes emporte un équipage de deux et huit soldats. Son blindage atteint de série le niveau 4 de la norme STANAG 4569, qui protège contre les tirs de mitrailleuse lourde de 14,5 mm, et peut être renforcé par des kits. Un tourelleau téléopéré porte une mitrailleuse de 12,7 mm ou de 7,62 mm ou un lance-grenades de 40 mm. Les variantes comprennent postes de commandement, ambulances, véhicules du génie, porte-mortier de 120 mm et version antichar armée de missiles Akeron MP. Le Griffon partage avec les autres véhicules Scorpion une vétronique numérique qui échange automatiquement positions et cibles.
+
+Dans STORM, le Griffon est le principal transport de troupes blindé de l'armée de Terre : bien protégé pour un véhicule à roues, faiblement armé, il amène l'infanterie au combat.'''
+
+[image]
+file = "images/ground/griffon.webp"
+title = "VBMR Griffon disposant d'un nouveau camouflage (défilé 14 Juillet 2023).jpg"
+author = "Robinsauveur"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:VBMR_Griffon_disposant_d%27un_nouveau_camouflage_(d%C3%A9fil%C3%A9_14_Juillet_2023).jpg"

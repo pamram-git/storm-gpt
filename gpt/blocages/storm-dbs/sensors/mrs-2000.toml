@@ -1,0 +1,4 @@
+key = "mrs-2000"
+name = "Kongsberg MRS 2000"
+kind = "sonar-hull"
+manufacturer = "Kongsberg"

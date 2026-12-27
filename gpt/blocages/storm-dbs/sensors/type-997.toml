@@ -1,0 +1,24 @@
+key = "type-997"
+name = "BAE Artisan 3D (Type 997)"
+kind = "radar-naval-volume-search"
+manufacturer = "BAE Systems"
+
+[range_max]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-artisan"
+note = "de 200 m à 200 km à 30 tours par minute ; plus de 900 pistes"
+
+[rotation_rate]
+value = 3.1416
+unit = "rad/s"
+class = "P"
+source = "wikipedia-artisan"
+note = "30 tours par minute"
+
+[tracks_max]
+value = 900
+unit = "1"
+class = "P"
+source = "wikipedia-artisan"

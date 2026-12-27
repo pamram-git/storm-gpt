@@ -1,0 +1,15 @@
+key = "cz-mi-17-squadron"
+name = "222. vrtulníková peruť"
+nations = ["CZ"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:mi-17"
+role = "line"
+
+[member.count]
+value = 15
+unit = "1"
+class = "P"
+source = "wikipedia-en-czech-air-force"
+note = "la liste des unités donne 15 Mi-171Sh pour la 222e escadrille d'hélicoptères de Náměšť"

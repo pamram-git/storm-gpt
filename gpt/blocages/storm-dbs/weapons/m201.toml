@@ -1,0 +1,55 @@
+key = "m201"
+name = "M201 203 mm L/25 (M110A2)"
+kind = "howitzer"
+nations = ["US", "GR", "TR"]
+
+[caliber]
+value = 0.203
+unit = "m"
+class = "P"
+source = "wikipedia-m110"
+
+[barrel_length]
+value = 5.1
+unit = "m"
+class = "P"
+source = "wikipedia-m110"
+note = "25 calibres"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m110"
+note = "projectiles standard : 16,8 à 25 km selon l obus (retenu : 25 km) ; jusqu à 30 km avec obus additionné d un propulseur (M650 RAP) ; les obus atomiques ne sont pas modélisés"
+
+[rate_of_fire]
+value = 0.0083
+unit = "Hz"
+class = "P"
+source = "wikipedia-m110"
+note = "un coup toutes les 2 minutes en tir soutenu ; 3 coups en 2 minutes en tir rapide"
+
+[shell_explosive_mass]
+value = 12.2
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 160.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

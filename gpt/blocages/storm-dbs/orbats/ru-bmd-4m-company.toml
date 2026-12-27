@@ -1,0 +1,15 @@
+key = "ru-bmd-4m-company"
+name = "Рота БМД-4М"
+nations = ["RU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:bmd-4m"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-t-72b3-company"
+why = "31 BMD-4M par bataillon = 3 compagnies de 10 plus 1 véhicule de commandement, même arithmétique que le bataillon de 31 chars"

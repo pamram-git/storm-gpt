@@ -1,0 +1,26 @@
+key = "gb-sky-sabre-fire-unit"
+name = "Sky Sabre fire group"
+nations = ["GB"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:sky-sabre"
+role = "launcher"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-sky-sabre"
+note = "chaque batterie du 16e régiment d artillerie royale compte deux groupes de tir, chacun avec un poste SAMOC, un radar Giraffe AMB et trois lanceurs iLauncher (rapports récents cités par l article ; les plus anciens donnaient un SAMOC, un radar et quatre à six lanceurs par batterie) ; poste SAMOC non listé"
+
+[[member]]
+key = "dbs:ground:giraffe-amb-radar"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-sky-sabre"
+note = "un radar Giraffe AMB par groupe de tir, sur son propre camion MAN HX77"

@@ -1,0 +1,101 @@
+key = "2a46m-5"
+name = "2A46M-5 125 mm"
+kind = "gun"
+manufacturer = "Motovilikha Plants (design Spetstekhnika)"
+
+[caliber]
+value = 0.125
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+
+[barrel_length]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+note = "L48"
+
+[mass]
+value = 2400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2a46"
+note = "2A46M"
+
+[ready_rounds]
+value = 22
+unit = "1"
+class = "P"
+source = "armyrecognition-t-72b3"
+note = "carrousel du chargeur automatique"
+
+[magazine]
+value = 38
+unit = "1"
+class = "P"
+source = "armyrecognition-t-72b3"
+note = "dotation totale du T-72B3"
+
+[muzzle_velocity]
+value = 1650.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-125mm-ammo"
+ref = "3VBM22/3BM59"
+note = "flèche du 2A46M-4/5"
+
+[penetration_kinetic]
+value = 0.6
+unit = "m"
+class = "P"
+source = "wikipedia-125mm-ammo"
+ref = "APFSDS (nouveau sabot, pénétrateur de 640 mm, 1 660 m/s)"
+note = "flèche 3BM59 du 2A46M-5 (même munition que la vitesse initiale) : 300 mm sous 60° à 2 000 m, soit 600 mm d acier traversés (300 / cos 60°) ; la 3BM60 Svinets-2 du T-90M perce « 300 mm ou plus sous 60° » (Wikipédia, T-90), même valeur ; la même page donne pour la 3BM42 Mango 450 mm ou 230 mm sous 60°, ce qui confirme la conversion ; remplace la 3BM42 (450 mm), retenue jusqu au lot B5"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-125mm-ammo"
+ref = "APFSDS (nouveau sabot, pénétrateur de 640 mm, 1 660 m/s)"
+
+[penetration_shaped]
+value = 0.587
+unit = "m"
+class = "P"
+source = "wikipedia-fr-t-90"
+ref = "Armement"
+note = "obus à charge creuse 3BK18M : 3BK18 534 mm, 3BK18M « améliorant de 10 % sa capacité de perforation » (587 mm) ; jusqu au lot B5, la pénétration du missile 9M119 (700 mm), devenu une munition à part (9m119m)"
+
+[atgm_rounds]
+value = 6
+unit = "1"
+class = "P"
+source = "janes-modern-battle-tanks"
+ref = "T-72B"
+note = "45 coups dont 6 missiles AT-11 sur la série T-72B"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Specifications"
+note = "portée efficace des flèches et obus à charge creuse ; 4 000 m en explosif, 5 000 m en missile ; aucune portée propre au 2A46M-5 ni aux flèches 3BM59/3BM60 trouvée en source admise (les 4 000 m du Rh-120 sont donnés pour la DM53/DM63, autre munition et autre définition) : valeur publiée du 2A46 conservée"
+
+[shell_explosive_mass]
+value = 3.4
+unit = "kg"
+class = "P"
+source = "wikipedia-fr-t-90"
+ref = "Armement"
+note = "obus explosif 3OF26 : 23,3 kg dont 3,4 kg d explosif A-IX-2, portée maximale 12 200 m ; le nouvel obus Telnik (3VOF128, projectile 3OF82) à fusée programmable du T-90M est proche du 3OF26 en dimensions et en masse (Army Recognition, octobre 2023), sans masse d explosif publiée : valeur du 3OF26 conservée"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,15 @@
+key = "ee-sandown-group"
+name = "Miinilaevade divisjon (Sandown)"
+nations = ["EE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:sandown-class"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-estonian-navy"
+note = "trois chasseurs de mines Sandown achetés au Royaume-Uni en 2006"

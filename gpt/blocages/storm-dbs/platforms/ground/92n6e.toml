@@ -1,0 +1,106 @@
+key = "92n6e"
+name = "92N6E (radar multifonction du S-400)"
+category = "ground-radar"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+official = "92Н6Е"
+nato = "Grave Stone"
+
+[in_service]
+value = 2007
+unit = "year"
+class = "P"
+source = "wikipedia-s-400"
+
+[length]
+value = 12.7
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "chiffres du châssis MZKT-7930 donnés pour la famille 92N6 ; 12,7 m. AusAirPower place le 92N6 sur BAZ-69096 (96N6 / 92N6E Grave Stone radar)"
+
+[width]
+value = 3.0
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "chiffres du châssis MZKT-7930 donnés pour la famille 92N6 ; 3,0 m. AusAirPower place le 92N6 sur BAZ-69096 (96N6 / 92N6E Grave Stone radar)"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "chiffres du châssis MZKT-7930 donnés pour la famille 92N6 ; 70 km/h. AusAirPower place le 92N6 sur BAZ-69096 (96N6 / 92N6E Grave Stone radar)"
+
+[rcs_front]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:92n6e"
+source = "wikipedia-s-400"
+ref = "Radar"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/92n6e.webp"
+title = "92N6A radar for S-400.jpg"
+author = "vitaly kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3A92N6A_radar_for_S-400.jpg"
+
+[description]
+sources = ["wikipedia-s-400"]
+updated = "2026-11-30"
+en = '''The 92N6E, known to NATO as Grave Stone, is the multifunction fire-control radar of the Russian S-400 surface-to-air missile system, developed by Almaz-Antey. Mounted on a truck with a mast-raised phased-array antenna, it searches, tracks targets and guides the battalion's missiles in flight.
+
+Operating in the X band, the 92N6E can track many targets at once and guide several missiles simultaneously, with a range against aircraft of the order of 200 kilometres or more depending on target size. It works with the battalion's long-range surveillance radars, which cue it, and with the launchers, which cannot guide their long-range missiles without it. Like all such radars, it is a priority target for anti-radiation missiles and electronic warfare, and several have been destroyed in the war in Ukraine.
+
+In STORM the 92N6E is the fire-control radar of the S-400 battalion, which guides its long-range missiles.'''
+fr = '''Le 92N6E, connu à l'OTAN sous le nom de Grave Stone, est le radar multifonction de conduite de tir du système russe de missiles sol-air S-400, développé par Almaz-Anteï. Monté sur camion avec une antenne à balayage électronique élevée sur mât, il veille, poursuit les cibles et guide en vol les missiles du bataillon.
+
+Fonctionnant en bande X, le 92N6E peut poursuivre de nombreuses cibles et guider plusieurs missiles à la fois, avec une portée contre les avions de l'ordre de 200 kilomètres ou plus selon la taille de la cible. Il travaille avec les radars de veille à longue portée du bataillon, qui l'orientent, et avec les lanceurs, qui ne peuvent guider sans lui leurs missiles à longue portée. Comme tous ces radars, c'est une cible prioritaire des missiles antiradars et de la guerre électronique, et plusieurs ont été détruits pendant la guerre en Ukraine.
+
+Dans STORM, le 92N6E est le radar de conduite de tir du bataillon de S-400, qui guide ses missiles à longue portée.'''

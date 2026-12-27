@@ -1,0 +1,15 @@
+key = "ru-2s19m2-battery"
+name = "Батарея САУ 2С19М2 «Мста-С»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:2s19m2"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "armyrecognition-2s19"
+note = "la 2S19 est normalement déployée par batteries de six pièces, trois batteries par groupe (18 pièces, Defense Magazine)"

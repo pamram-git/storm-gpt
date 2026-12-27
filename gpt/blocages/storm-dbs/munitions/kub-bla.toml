@@ -1,0 +1,80 @@
+key = "kub-bla"
+name = "KUB-BLA"
+kind = "loitering-munition"
+nations = ["RU"]
+manufacturer = "ZALA Aero Group"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-zala-kub-bla"
+note = "Présentée à IDEX-2019 et produite dès 2019 ; année exacte d'entrée en service non publiée."
+
+[length]
+value = 0.95
+unit = "m"
+class = "P"
+source = "flank-zala-kub-bla"
+
+[span]
+value = 1.21
+unit = "m"
+class = "P"
+source = "flank-zala-kub-bla"
+
+[warhead_mass]
+value = 3.0
+unit = "kg"
+class = "P"
+source = "defensepost-kub-warhead"
+note = "Ogive d'origine à fragmentation d'environ 3 kg ; la charge utile maximale est aussi de 3 kg (Flank). Ogive OFBCh-2.5 de fin 2023 : masse non publiée."
+
+[range_max]
+value = 40000
+unit = "m"
+class = "P"
+source = "flank-zala-kub-bla"
+note = "Environ 40 km (Flank, Army Technology) ; Wikipédia ne publie pas de portée pour le Kub-BLA d'origine."
+
+[speed_max]
+value = 36.11
+unit = "m/s"
+class = "P"
+source = "flank-zala-kub-bla"
+note = "130 km/h ; plage annoncée 80-130 km/h."
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "armytechnology-zala-kub"
+note = "Moteur électrique, hélice propulsive arrière, batterie lithium-ion."
+
+[guidance]
+value = "coordinates / image target designation, GPS, terminal infrared"
+class = "P"
+source = "flank-zala-kub-bla"
+note = "Coordonnées ou image ; navigation satellitaire ; infrarouge terminal rapporté. Wikipédia indique l'absence de capteur électro-optique et d'ajustement de trajectoire autonome."
+
+[mass]
+value = 12.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:lancet-3"
+why = "masse au lancement non publiée ; même constructeur (ZALA), même rôle, même charge de 3 kg et même portée de 40 km que le Lancet-3 (12 kg), mais cellule plus petite (0,95 m contre 1,65 m d envergure) : estimation par analogie"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.14
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

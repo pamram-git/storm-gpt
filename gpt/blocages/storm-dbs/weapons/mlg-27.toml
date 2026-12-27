@@ -1,0 +1,55 @@
+key = "mlg-27"
+name = "MLG 27 27 mm (canon naval léger téléopéré)"
+kind = "gun"
+nations = ["DE"]
+manufacturer = "Rheinmetall (Mauser-Werke Oberndorf)"
+
+[caliber]
+value = 0.027
+unit = "m"
+class = "P"
+source = "wikipedia-bk-27"
+note = "27 × 145 mm, canon BK 27 de l Eurofighter adapté à la marine"
+
+[rate_of_fire]
+value = 28.33
+unit = "Hz"
+class = "P"
+source = "wikipedia-bk-27"
+note = "1 700 coups par minute (cadence choisie, 1 000 ou 1 700)"
+
+[muzzle_velocity]
+value = 1100.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-bk-27"
+
+[range_max]
+value = 2500.0
+unit = "m"
+class = "P"
+source = "wikipedia-bk-27"
+note = "portée contre avions et embarcations rapides (2 500 m, 4 000 m contre navires) ; 2 000 m sur Seaforces ; 2 500 m annoncés par Mauser contre embarcations, hélicoptères et avions"
+
+[ready_rounds]
+value = 90
+unit = "1"
+class = "P"
+source = "navweaps-mlg-27"
+note = "coups sur l affût"
+
+[shell_explosive_mass]
+value = 0.0286
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

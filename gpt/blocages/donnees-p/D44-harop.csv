@@ -1,0 +1,10 @@
+champ,cle,valeur,unite,source,remarque
+Pays et année d'entrée en service ou de premier emploi (un pays par ligne si possible),in_service,Israël — développé par IAI; premières utilisations opérationnelles rapportées au milieu des années 2000; export ultérieur,texte,https://www.iai.co.il/product/harop/,ex. Russie 2026 | La page produit officielle ne fournit pas de chronologie exhaustive par pays.
+Nombre en service ou produit en 2026 par pays,in_service_count,Non publié de façon consolidée,texte,https://www.iai.co.il/product/harop/,
+Constructeur,manufacturer,Israel Aerospace Industries (IAI),texte,https://www.iai.co.il/product/harop/,
+Désignation d'origine (alphabet d'origine),official,HAROP,texte,https://www.iai.co.il/product/harop/,
+Endurance,endurance,9,h,https://www.iai.co.il/product/harop/,Endurance publiée par IAI.
+Lancement et récupération,launch,Lancement depuis conteneur/canister monté sur camion ou navire,texte,https://www.iai.co.il/product/harop/,"ex. catapulte, piste, lancé à la main"
+"Capteurs (caméra jour, thermique, radar)",sensors,Autodirecteur électro-optique; acquisition et identification de cibles; détails du capteur non précisés sur la page produit,texte,https://www.iai.co.il/product/harop/,
+Type de charge,warhead_type,Munition rôdeuse à charge explosive; masse et type précis non indiqués sur la page officielle consultée,texte,https://www.iai.co.il/product/harop/,
+Guidage et navigation,guidance,Recherche et identification par autodirecteur EO; supervision humaine à distance; capacité d'abandon de mission; résilience annoncée au brouillage GNSS,texte,https://www.iai.co.il/product/harop/,

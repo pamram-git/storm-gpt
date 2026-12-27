@@ -1,0 +1,122 @@
+key = "coyote-block-2"
+name = "COYOTE Block 2"
+category = "interceptor-drone"
+nations = ["US"]
+manufacturer = "Raytheon (RTX)"
+official = "Coyote Block 2"
+
+[length]
+value = 1.45
+unit = "m"
+class = "P"
+source = "src-lids-brochure"
+note = "envergure non publiée"
+
+[mass_max]
+value = 22.0
+unit = "kg"
+class = "P"
+source = "src-lids-brochure"
+note = "masse de l'intercepteur (Block 2)"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "rtx-coyote"
+note = "drone sans pilote"
+
+[speed_max]
+value = 154.2
+unit = "m/s"
+class = "P"
+source = "src-lids-brochure"
+note = "plus de 555 km/h, borne basse"
+
+[range_combat]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "src-lids-brochure"
+note = "portée efficace d'environ 15 km ; interception au-delà de 10 km"
+
+[endurance]
+value = 240
+unit = "s"
+class = "P"
+source = "src-lids-brochure"
+note = "temps de vol d'environ 4 minutes"
+
+[description]
+sources = ["rtx-coyote", "src-lids-brochure"]
+updated = "2026-12-04"
+en = '''The Coyote is an American counter-drone interceptor made by Raytheon (RTX). It is a small expendable air vehicle about one and a half metres long and weighing around twenty-two kilograms, launched from a tube or a vehicle, which flies out to meet a hostile drone. A rocket booster accelerates it, then a small jet turbine sustains the flight at more than 550 km/h for about four minutes.
+
+The Block 2 version is guided by data updates from a ground command system and an onboard radar seeker, and explodes near the target with a forward-firing blast-fragmentation warhead set off by a proximity fuze. Its effective range is about fifteen kilometres. The Block 3NK variant replaces the warhead with a non-kinetic effector and can be recovered after use.
+
+The Coyote is part of the Low-cost Integrated Air Defense (LIDS) family of systems, built around the Army's radars and command systems, and was bought in numbers by the US Army and the Marine Corps against small drones. It is much cheaper than a missile, but still more expensive than the drones it was designed to stop.
+
+In STORM the Coyote is a fast, short-range interceptor for the close defence of a base or a convoy against small drones and cruise missiles.'''
+fr = '''Le Coyote est un intercepteur antidrone américain fabriqué par Raytheon (RTX). C'est un petit engin aérien consommable d'environ un mètre et demi de long pour une vingtaine de kilogrammes, lancé depuis un tube ou un véhicule, qui vole à la rencontre d'un drone hostile. Un moteur-fusée d'appoint l'accélère, puis une petite turbine à réaction soutient le vol à plus de 550 km/h pendant environ quatre minutes.
+
+La version Block 2 est guidée par des mises à jour de données d'un système de commandement au sol et par un autodirecteur radar embarqué, et explose près de la cible avec une charge à effet de souffle et à fragmentation dirigée vers l'avant, déclenchée par une fusée de proximité. Sa portée efficace est d'environ quinze kilomètres. La variante Block 3NK remplace la charge par un effecteur non cinétique et peut être récupérée après usage.
+
+Le Coyote fait partie de la famille de systèmes LIDS de défense aérienne à bas coût, organisée autour des radars et des systèmes de commandement de l'armée de terre américaine, et a été acheté en nombre par l'US Army et les Marines contre les petits drones. Il coûte bien moins qu'un missile, mais reste plus cher que les drones qu'il doit arrêter.
+
+Dans STORM, le Coyote est un intercepteur rapide et de courte portée pour la défense rapprochée d'une base ou d'un convoi contre les petits drones et les missiles de croisière.'''
+
+[image]
+file = "images/air/coyote-block-2.webp"
+title = "Raytheon Coyote Block 2 at IDEX 2025.jpg"
+author = "Mztourist"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ARaytheon_Coyote_Block_2_at_IDEX_2025.jpg"
+
+[rcs_front]
+value = 0.0305
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 0.122
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.0458
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 0.153
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[visual_range]
+value = 800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 0.44
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"

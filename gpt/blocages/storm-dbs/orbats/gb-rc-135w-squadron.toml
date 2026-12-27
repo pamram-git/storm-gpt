@@ -1,0 +1,15 @@
+key = "gb-rc-135w-squadron"
+name = "No. 51 Squadron Airseeker"
+nations = ["GB"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:rc-135w"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-no-51-squadron-raf"
+note = "Trois RC-135W Airseeker en service, tous au No. 51 Squadron."

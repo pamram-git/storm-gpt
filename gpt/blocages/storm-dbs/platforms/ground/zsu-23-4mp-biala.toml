@@ -1,0 +1,171 @@
+key = "zsu-23-4mp-biala"
+name = "ZSU-23-4MP Biała"
+category = "short-range-air-defence"
+nations = ["PL"]
+manufacturer = "Zakłady Mechaniczne Tarnów (modernisation polonaise du ZSU-23-4)"
+official = "ZSU-23-4MP Biała"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Service history"
+note = "prototype livré en février 2005, adopté en décembre 2005 ; 20 ZSU-23-4MP Biała et 2 ZSU-23-4 en service en 2024 (certains donnés à l Ukraine)"
+
+[chassis]
+value = "GM-575"
+class = "P"
+source = "spidersweb-zsu-23-4mp-biala"
+
+[length]
+value = 6.54
+unit = "m"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Specifications"
+
+[width]
+value = 2.95
+unit = "m"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Specifications"
+
+[height]
+value = 2.25
+unit = "m"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Specifications"
+
+[mass_combat]
+value = 20500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Specifications"
+note = "le ZSU-23-4 d origine compte quatre hommes, l opérateur radar n existant plus sur la Biała (visée optronique passive)"
+
+[power]
+value = 210000.0
+unit = "W"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Specifications"
+note = "V-6R, 280 ch"
+
+[speed_max_road]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Specifications"
+note = "50 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Specifications"
+
+[visual_range]
+value = 3900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 211.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 317.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 211.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 317.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:azp-23-amur"
+source = "wikipedia-zsu-23-4mp-biala"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-zsu-23-4"
+note = "2 000 coups embarqués sur le ZSU-23-4"
+
+[[store]]
+key = "dbs:munition:grom"
+source = "wikipedia-zsu-23-4mp-biala"
+note = "lanceurs de missiles Grom, portée d environ 5,5 km"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-zsu-23-4mp-biala"
+ref = "Specifications"
+note = "quatre missiles prêts au tir ; réserve non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-zsu-23-4mp-biala", "wikipedia-zsu-23-4", "spidersweb-zsu-23-4mp-biala"]
+updated = "2026-12-02"
+en = '''The ZSU-23-4MP Biała is a Polish modernisation of the Soviet ZSU-23-4 Shilka self-propelled anti-aircraft gun, carried out by Zakłady Mechaniczne Tarnów. The prototype was delivered in February 2005 and the type adopted in December 2005. In 2024 the Polish Land Forces had 20 Biała vehicles and 2 original ZSU-23-4; some were given to Ukraine.
+
+The vehicle uses the GM-575 tracked chassis, is 6.54 m long, 2.95 m wide and 2.25 m high, and weighs 20.5 tonnes. A 210 kW V-6R diesel gives 50 km/h on roads and a range of 450 km. The crew is three, as the radar operator of the original no longer exists: aiming is by a passive digital optoelectronic system. Four 23 mm AZP-23 autocannons share 2,000 rounds, with an effective anti-aircraft range of about 3.5 km. Grom missile launchers extend the reach to about 5.5 km, with four missiles ready to fire.
+
+In STORM the Biała is a tracked gun and missile vehicle accompanying armoured units against low-flying aircraft and helicopters, and its main limit is the short range of both its guns and its Grom missiles, along with the lack of a radar of its own.'''
+fr = '''Le ZSU-23-4MP Biała est une modernisation polonaise du canon antiaérien automoteur soviétique ZSU-23-4 Shilka, réalisée par Zakłady Mechaniczne Tarnów. Le prototype a été livré en février 2005 et le type adopté en décembre 2005. En 2024, les forces terrestres polonaises disposaient de 20 Biała et de 2 ZSU-23-4 d'origine ; certains ont été donnés à l'Ukraine.
+
+Le véhicule utilise le châssis chenillé GM-575, mesure 6,54 m de long, 2,95 m de large et 2,25 m de haut, et pèse 20,5 tonnes. Un diesel V-6R de 210 kW lui donne 50 km/h sur route et 450 km d'autonomie. L'équipage est de trois hommes, l'opérateur radar de l'original n'existant plus : la visée est assurée par un système optronique numérique passif. Quatre canons automatiques AZP-23 de 23 mm se partagent 2 000 coups, avec une portée antiaérienne efficace d'environ 3,5 km. Des lanceurs de missiles Grom étendent la portée à environ 5,5 km, avec quatre missiles prêts au tir.
+
+Dans STORM, le Biała est un véhicule chenillé à canons et missiles qui accompagne les unités blindées contre les aéronefs volant bas et les hélicoptères, et sa principale limite est la courte portée de ses canons comme de ses missiles Grom, ainsi que l'absence de radar propre.'''
+
+[image]
+file = "images/ground/zsu-23-4mp-biala.webp"
+title = "ZSU23-4MP MSPO2012.jpg"
+author = "Pibwl"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:ZSU23-4MP_MSPO2012.jpg"
+illustration = true
+note = "ZSU-23-4MP Biała, MSPO 2012"

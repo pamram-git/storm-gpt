@@ -1,0 +1,15 @@
+key = "pt-leopard-2a6-group"
+name = "Grupo de Carros de Combate (Brigada Mecanizada)"
+nations = ["PT"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:pt-leopard-2a6-company"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-portuguese-mech-brigade"
+note = "Page lue : le groupe de chars compte 2 escadrons de Leopard 2A6."

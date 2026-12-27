@@ -1,0 +1,45 @@
+key = "ps-890-erieye"
+name = "Saab PS-890 Erieye"
+kind = "radar-airborne-early-warning"
+manufacturer = "Saab (Ericsson Microwave Systems)"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+note = "antenne active à balayage électronique fixe, dans un carénage dorsal"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-erieye"
+note = "bande S d'après l'encadré de la page (le texte parle de bande E/F, 3 GHz)"
+
+[radiating_elements]
+value = 192
+unit = "1"
+class = "P"
+source = "wikipedia-erieye"
+note = "192 modules d'émission-réception bidirectionnels en arséniure de gallium ; le FAS en compte 200 (fas-saab-340-aew)"
+
+[range_max]
+value = 350000.0
+unit = "m"
+class = "P"
+source = "wikipedia-erieye"
+note = "portée de détection typique contre un chasseur ; portée instrumentée de 450 km ; cible de référence non précisée"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "E"
+like = "dbs:sensor:apg-66v2"
+why = "cible de référence non publiée ; chasseur de 3 m2 comme pour les radars aéroportés de recherche aérienne de la même époque"
+
+[range_1m2]
+value = 265900.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

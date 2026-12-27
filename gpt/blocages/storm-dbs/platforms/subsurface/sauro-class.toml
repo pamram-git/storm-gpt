@@ -1,0 +1,237 @@
+key = "sauro-class"
+name = "Sous-marin Salvatore Pelosi (classe Sauro améliorée)"
+official = "Sommergibile classe Sauro (III et IV serie : Pelosi, Longobardo)"
+category = "ssk"
+nations = ["IT"]
+manufacturer = "Fincantieri"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "Salvatore Pelosi le 14 juillet 1988 ; quatre sous-marins des séries III (Pelosi) et IV (Longobardo) en service ; valeurs de la série III, série IV en note"
+
+[length]
+value = 64.36
+unit = "m"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "série III ; 66,00 m pour la série IV"
+
+[beam]
+value = 6.83
+unit = "m"
+class = "P"
+source = "wikipedia-sauro-class"
+
+[draught]
+value = 5.6
+unit = "m"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "série III ; 6,3 m pour la série IV"
+
+[displacement_surfaced]
+value = 1476000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "série III ; 1 653 t pour la série IV"
+
+[displacement_submerged]
+value = 1662000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "série III ; 1 862 t pour la série IV"
+
+[speed_max_surfaced]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "12 nœuds"
+
+[speed_max_submerged]
+value = 9.77
+unit = "m/s"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "19 nœuds"
+
+[depth_operational]
+value = 300.0
+unit = "m"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "profondeur d essai ; diesels utilisables au schnorchel jusqu à 14 m (wikipedia-it-sauro)"
+
+[crew]
+value = 51
+unit = "persons"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "7 officiers et 44 hommes"
+
+[power]
+value = 2686000.0
+unit = "W"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "moteur électrique Magneti Marelli de 2 686 kW (série III ; ABB sur la série IV, puissance non publiée ; 3,14 MW pour la classe selon Wikipedia en italien) ; trois diesels-générateurs GMT 210.16 NM de 2,7 MW au total ; autonomie de 2 500 milles à 12 nœuds"
+
+[range_submerged]
+value = 740800.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "distance en plongée non publiée dans une source admise ; sous-marin diesel-électrique européen de même génération et de déplacement voisin (1 586 t contre 1 662 t en plongée) : distance publiée (400 milles) reprise"
+
+[range_submerged_speed]
+value = 2.06
+unit = "m/s"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "vitesse de la distance en plongée non publiée ; vitesse publiée du Type 209 (4 nœuds) reprise"
+
+[rcs_mean]
+value = 18.3
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 186 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 9.15
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 36.6
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 11.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 18.3
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[range_snorkel]
+value = 10500000.0
+unit = "m"
+class = "C"
+model = "snorkel-range-v1"
+inputs = ["displacement_submerged"]
+note = "distance par tonne de déplacement en plongée, moyenne géométrique des sous-marins galerna-class, project-636-3, project-877, s-80-plus, type-209, type-212a, type-214, ula-class, walrus"
+
+[range_snorkel_speed]
+value = 4.37
+unit = "m/s"
+class = "C"
+model = "snorkel-range-v1"
+inputs = []
+note = "moyenne des vitesses au schnorchel publiées de galerna-class, project-636-3, type-209, type-212a, ula-class, walrus"
+
+[[store]]
+key = "dbs:munition:a184-mod-3"
+source = "wikipedia-sauro-class"
+note = "six tubes de 533 mm ; ou 24 mines"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-sauro-class"
+
+[[sensor]]
+key = "dbs:sensor:isus-90-20"
+source = "wikipedia-sauro-class"
+note = "radar de navigation MM/BPS-704 non saisi"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Salvatore Pelosi"
+pennant = "S522"
+commissioned = 1988
+status = "active"
+source = "wikipedia-sauro-class"
+note = "série III ; remplacement par les U212 NFS à partir de la fin des années 2020"
+
+[[ship]]
+name = "Giuliano Prini"
+pennant = "S523"
+commissioned = 1989
+status = "active"
+source = "wikipedia-sauro-class"
+note = "série III ; remplacement par les U212 NFS à partir de la fin des années 2020"
+
+[[ship]]
+name = "Primo Longobardo"
+pennant = "S524"
+commissioned = 1993
+status = "active"
+source = "wikipedia-sauro-class"
+note = "série IV (66 m, 1 653 / 1 862 t)"
+
+[[ship]]
+name = "Gianfranco Gazzana Priaroggia"
+pennant = "S525"
+commissioned = 1995
+status = "active"
+source = "wikipedia-sauro-class"
+note = "série IV (66 m, 1 653 / 1 862 t)"
+
+[description]
+sources = ["wikipedia-sauro-class", "wikipedia-it-sauro"]
+updated = "2026-12-02"
+en = '''The Sauro class is a family of Italian diesel-electric attack submarines designed in the 1970s and built by Fincantieri at Monfalcone in four series of two boats. The class entered service in 1980. The first two series have been retired, and the lead boat Nazario Sauro is now a museum ship in Genoa. Four boats remain in service: Salvatore Pelosi and Giuliano Prini of the third series, commissioned in 1988 and 1989, and Primo Longobardo and Gianfranco Gazzana Priaroggia of the fourth, commissioned in 1993 and 1995. They are being succeeded by the Todaro class, derived from the Type 212.
+
+A third-series boat is 64.36 m long and 6.83 m wide and displaces 1 476 t surfaced and 1 662 t submerged; the fourth series is longer at 66 m and heavier, at 1 653 and 1 862 t. Three diesel generators charge the batteries that feed a single electric motor of 2 686 kW. Speed is 12 knots surfaced and 19 knots submerged, range 2 500 nautical miles at 12 knots, and test depth 300 m. The crew is 51, seven of them officers. Six 533 mm tubes fire A184 Mod. 3 torpedoes, 12 of which are carried; 24 mines can be loaded instead. Detection relies on the ISUS 90-20 sonar fitted during the updates of 1999 to 2005.
+
+In STORM the Sauro is a classic coastal attack submarine for the Mediterranean, and its main limitation is that it must snorkel to recharge, with a short range and a snorkel distance estimated by a STORM model.'''
+fr = '''La classe Sauro est une famille de sous-marins d'attaque diesel-électriques italiens conçus dans les années 1970 et construits par Fincantieri à Monfalcone en quatre séries de deux unités. La classe est entrée en service en 1980. Les deux premières séries ont été retirées, et le Nazario Sauro, tête de série, est devenu un navire-musée à Gênes. Quatre sous-marins restent en service : les Salvatore Pelosi et Giuliano Prini de la troisième série, admis en 1988 et 1989, et les Primo Longobardo et Gianfranco Gazzana Priaroggia de la quatrième, admis en 1993 et 1995. La classe Todaro, dérivée du Type 212, leur succède.
+
+Un sous-marin de la troisième série mesure 64,36 m de long et 6,83 m de large et déplace 1 476 t en surface et 1 662 t en plongée ; la quatrième série est plus longue, 66 m, et plus lourde, 1 653 et 1 862 t. Trois diesels-générateurs chargent les batteries qui alimentent un moteur électrique unique de 2 686 kW. La vitesse est de 12 nœuds en surface et 19 nœuds en plongée, l'autonomie de 2 500 milles nautiques à 12 nœuds et la profondeur d'essai de 300 m. L'équipage compte 51 hommes, dont sept officiers. Six tubes de 533 mm lancent des torpilles A184 Mod. 3, dont 12 sont embarquées ; 24 mines peuvent les remplacer. La détection repose sur le sonar ISUS 90-20, installé lors des mises à niveau de 1999 à 2005.
+
+Dans STORM, le Sauro est un sous-marin d'attaque côtier classique pour la Méditerranée, et sa principale limite est le besoin de remonter au schnorchel pour recharger, avec une autonomie courte et une distance au schnorchel estimée par un modèle STORM.'''
+
+[image]
+file = "images/subsurface/sauro-class.webp"
+title = "Longobardo (S524).jpg"
+author = "José María Casanova Colorado"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Longobardo_(S524).jpg"
+illustration = true
+note = "Primo Longobardo (S 524), sous-série Pelosi/Longobardo (Sauro IV), en surface près de Carthagène, profil complet ; original 1 024 × 768"

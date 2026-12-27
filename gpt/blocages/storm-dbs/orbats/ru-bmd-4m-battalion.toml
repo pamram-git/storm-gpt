@@ -1,0 +1,26 @@
+key = "ru-bmd-4m-battalion"
+name = "Парашютно-десантный батальон на БМД-4М"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-bmd-4m-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-t-72b3-battalion"
+why = "répartition du lot de 31 BMD-4M en 3 compagnies de 10 ; le total de 31 est publié, pas la répartition"
+
+[[member]]
+key = "dbs:ground:bmd-4m"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-t-72b3-battalion"
+why = "31e véhicule : commandant de bataillon ; le lot publié est de 31 BMD-4M (wikipedia-bmd-4) ; 16 BTR-MDM du lot absents de la base"

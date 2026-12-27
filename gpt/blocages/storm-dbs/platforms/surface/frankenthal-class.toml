@@ -1,0 +1,282 @@
+key = "frankenthal-class"
+name = "Frankenthal (chasseur de mines)"
+official = "Frankenthal-Klasse (Typ 332), Minenjagdboot"
+category = "mine-warfare"
+nations = ["DE"]
+manufacturer = "Lürssen ; Abeking & Rasmussen ; Krögerwerft"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-frankenthal-class"
+note = "Frankenthal admis le 16 décembre 1992 (vendu depuis aux Émirats arabes unis) ; douze navires construits, dix en service dans la Marine allemande (3e escadrille de lutte contre les mines, Kiel)"
+
+[length]
+value = 54.4
+unit = "m"
+class = "P"
+source = "bundeswehr-frankenthal-class"
+note = "hors tout"
+
+[beam]
+value = 9.2
+unit = "m"
+class = "P"
+source = "bundeswehr-frankenthal-class"
+
+[draught]
+value = 2.6
+unit = "m"
+class = "P"
+source = "bundeswehr-frankenthal-class"
+
+[displacement_full]
+value = 650000.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-frankenthal-class"
+note = "650 t"
+
+[power]
+value = 4100000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-frankenthal-class"
+note = "deux diesels MTU 16V 538 TB91 (puissance totale publiée par l'armée)"
+
+[speed_max]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "bundeswehr-frankenthal-class"
+note = "plus de 18 nœuds"
+
+[range_cruise]
+value = 5556000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:eridan"
+why = "distance franchissable non publiée dans une source admise ; chasseur de mines de même taille que le Tripartite (3 000 milles nautiques à 12 nœuds publiés) : distance publiée reprise"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:eridan"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée du Tripartite (12 nœuds) reprise"
+
+[crew]
+value = 42
+unit = "persons"
+class = "P"
+source = "bundeswehr-frankenthal-class"
+note = "équipage permanent ; plus quatre plongeurs-démineurs (versions 332C et 332CL) ou douze (332B)"
+
+[visual_range]
+value = 16600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1490.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 745.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 2980.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 894.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1490.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 119.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.63
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[sensor]]
+key = "dbs:sensor:dsqs-11m"
+source = "naval-technology-frankenthal"
+note = "sonar de chasse aux mines à coque à deux fréquences DSQS-11M (Wikipedia donne DSQS-11A) ; remplacement par le sonar HMS-12M à trois fréquences commandé en 2025 ; radar de veille et de conduite de tir WM20/2, radar de navigation, drones sous-marins Pinguin B3 ou Seefuchs et drones de surface Seehund (version 332CL) non modélisés"
+
+[[weapon]]
+key = "dbs:weapon:mlg-27"
+source = "bundeswehr-frankenthal-class"
+note = "un canon de 27 mm MLG ; deux Stinger (Fliegerfaust 2) non modélisés"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "bundeswehr-frankenthal-class"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "bundeswehr-frankenthal-class"
+note = "deux mitrailleuses lourdes de 12,7 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "bundeswehr-frankenthal-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Fulda"
+pennant = "M1058"
+commissioned = 1998
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[[ship]]
+name = "Weilheim"
+pennant = "M1059"
+commissioned = 1998
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[[ship]]
+name = "Rottweil"
+pennant = "M1061"
+commissioned = 1993
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[[ship]]
+name = "Sulzbach-Rosenberg"
+pennant = "M1062"
+commissioned = 1996
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[[ship]]
+name = "Bad Bevensen"
+pennant = "M1063"
+commissioned = 1993
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[[ship]]
+name = "Grömitz"
+pennant = "M1064"
+commissioned = 1994
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[[ship]]
+name = "Dillingen"
+pennant = "M1065"
+commissioned = 1995
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[[ship]]
+name = "Bad Rappenau"
+pennant = "M1067"
+commissioned = 1994
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[[ship]]
+name = "Datteln"
+pennant = "M1068"
+commissioned = 1994
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[[ship]]
+name = "Homburg"
+pennant = "M1069"
+commissioned = 1995
+status = "active"
+source = "bundeswehr-frankenthal-class"
+
+[description]
+sources = ["wikipedia-frankenthal-class", "bundeswehr-frankenthal-class", "naval-technology-frankenthal"]
+updated = "2026-12-02"
+en = '''The Frankenthal class (Type 332) are minehunters of the German Navy. Twelve were built by Lürssen, Abeking & Rasmussen and Krögerwerft of non-magnetic steel, with a hull, machinery and superstructure similar to those of the Type 343 Hameln-class minesweepers. The lead ship was commissioned on 16 December 1992; it and Weiden have since been sold to the United Arab Emirates. Ten remain in German service with the 3rd Mine Countermeasures Squadron at Kiel, in the 332B, 332C and 332CL versions.
+
+The ships are 54.4 m long and 9.2 m wide, with a draught of 2.6 m and a full-load displacement of about 650 tonnes. Two MTU diesels giving 4.1 MW in total drive them at more than 18 knots. The permanent crew is 42, plus a team of mine clearance divers. Mines are searched for with a hull-mounted two-frequency DSQS-11M sonar, to be replaced by a three-frequency HMS-12M ordered in 2025, and destroyed with remotely operated underwater vehicles such as Pinguin and Seefuchs; the 332CL boats can also control Seehund surface drones. These drones are not represented. Armament is one 27 mm MLG gun and two 12.7 mm machine guns, with Stinger missiles that are not represented.
+
+In STORM the Frankenthal class is the German Navy's coastal mine countermeasures vessel, with a sonar suited to small objects on the seabed, and its main limitation is its weak self-defence against aircraft and surface ships.'''
+fr = '''Les navires de la classe Frankenthal (Type 332) sont les chasseurs de mines de la Marine allemande. Douze ont été construits par Lürssen, Abeking & Rasmussen et Krögerwerft, en acier amagnétique, avec une coque, une propulsion et des superstructures proches de celles des dragueurs Type 343 de la classe Hameln. Le navire de tête a été admis au service le 16 décembre 1992 ; lui et le Weiden ont depuis été vendus aux Émirats arabes unis. Dix restent en service allemand dans la 3e escadrille de lutte contre les mines, à Kiel, dans les versions 332B, 332C et 332CL.
+
+Les navires mesurent 54,4 m de long et 9,2 m de large, pour un tirant d'eau de 2,6 m et un déplacement en charge d'environ 650 tonnes. Deux diesels MTU d'une puissance totale de 4,1 MW leur donnent plus de 18 nœuds. L'équipage permanent est de 42 marins, plus une équipe de plongeurs-démineurs. Les mines sont recherchées par un sonar de coque à deux fréquences DSQS-11M, qui doit être remplacé par un HMS-12M à trois fréquences commandé en 2025, puis détruites par des engins sous-marins téléguidés comme le Pinguin et le Seefuchs ; les bateaux 332CL peuvent aussi conduire des drones de surface Seehund. Ces drones ne sont pas représentés. L'armement comprend un canon MLG de 27 mm et deux mitrailleuses de 12,7 mm, ainsi que des missiles Stinger non représentés.
+
+Dans STORM, la classe Frankenthal est le navire de lutte contre les mines côtier de la Marine allemande, doté d'un sonar adapté aux petits objets posés sur le fond, et sa principale limite est sa faible autodéfense face aux aéronefs et aux navires de surface.'''
+
+[image]
+file = "images/surface/frankenthal-class.webp"
+title = "Bad Bevensen M 1063 W Kiel 13-03-2023 (2).jpg"
+author = "Wolfgang Fricke"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Bad_Bevensen_M_1063_W_Kiel_13-03-2023_(2).jpg"
+illustration = true
+note = "M1063 Bad Bevensen, bâtiment de la classe Frankenthal"

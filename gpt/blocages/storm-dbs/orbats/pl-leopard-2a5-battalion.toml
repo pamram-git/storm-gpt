@@ -1,0 +1,26 @@
+key = "pl-leopard-2a5-battalion"
+name = "Batalion czołgów Leopard 2A5"
+nations = ["PL"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:pl-leopard-2a5-company"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "rp-bataliony"
+note = "quatre compagnies de combat de 14 chars (standard actuel de 58 chars)"
+
+[[member]]
+key = "dbs:ground:leopard-2a5"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "rp-bataliony"
+note = "58 chars au total moins 4 x 14 : 2 chars du chef de corps et de son adjoint"

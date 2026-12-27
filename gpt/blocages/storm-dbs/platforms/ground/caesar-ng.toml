@@ -1,0 +1,152 @@
+key = "caesar-ng"
+name = "Caesar NG (Mk II, 6×6)"
+category = "self-propelled-artillery"
+nations = ["FR", "BE", "LT", "PT", "SI"]
+manufacturer = "KNDS France"
+official = "Camion équipé d un système d artillerie de nouvelle génération"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "wikipedia-caesar"
+note = "109 commandés pour l armée de Terre (janvier 2024), livraisons de 2026 à 2030"
+
+[length]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[width]
+value = 2.55
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[height]
+value = 3.6
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[mass_combat]
+value = 26700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-caesar"
+note = "moins de 26,7 t ; environ 25 t avec la nouvelle cabine blindée selon le texte"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-caesar"
+note = "5 ou 6, trois en urgence"
+
+[power]
+value = 343000.0
+unit = "W"
+class = "P"
+source = "wikipedia-caesar"
+note = "nouveau moteur de 460 ch, boîte automatique"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-caesar"
+note = "100 km/h sur route, chiffre de la famille Caesar"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+note = "chiffre de la famille Caesar"
+
+[visual_range]
+value = 6200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 494.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 741.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 494.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 741.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:caesar-155-l52"
+source = "wikipedia-caesar"
+note = "même obusier de 155 mm L52 ; cabine blindée contre les mines et les projectiles, niveau non publié"
+
+[weapon.count]
+value = 18
+unit = "1"
+class = "P"
+source = "wikipedia-caesar"
+note = "18 coups, chiffre de la famille Caesar"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/caesar-ng.webp"
+title = "CAESAR NG (Mk. II) New Generation 155mm 6x6 self-propelled howitzer.png"
+author = "Belgium MoD"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:CAESAR_NG_(Mk._II)_New_Generation_155mm_6x6_self-propelled_howitzer.png"
+
+[description]
+sources = ["wikipedia-caesar"]
+updated = "2026-12-01"
+en = '''The Caesar NG (new generation), or Caesar Mk II, is the second generation of the French Caesar truck-mounted 155 mm howitzer, built by KNDS France. The French Army ordered 109 in January 2024, with deliveries from 2026 to 2030, to replace and add to the first-generation Caesars, many of which were transferred to Ukraine. Belgium, Lithuania, Portugal and Slovenia have also ordered it.
+
+The Caesar NG keeps the 52-calibre 155 mm howitzer of its predecessor, firing about six rounds per minute to about 40 kilometres with extended-range shells, and it carries 18 rounds. The main changes are a new six-wheel-drive chassis with an armoured cabin protecting the crew against mines and small-arms fire, and a 460 hp engine, more than twice as powerful as before, with an automatic gearbox. It weighs up to about 26 tonnes and still travels at 100 km/h on roads. Like the Caesar, it can stop, fire a salvo and leave its position within a few minutes, which protects it from counter-battery fire.
+
+In STORM the Caesar NG is a mobile, better-protected 155 mm artillery system, able to fire and move quickly to escape enemy counter-fire.'''
+fr = '''Le Caesar NG (nouvelle génération), ou Caesar Mk II, est la deuxième génération du canon automoteur sur camion Caesar de 155 mm, construit par KNDS France. L'armée de Terre en commande 109 en janvier 2024, livrés de 2026 à 2030, pour remplacer et compléter les Caesar de première génération, dont beaucoup ont été cédés à l'Ukraine. La Belgique, la Lituanie, le Portugal et la Slovénie l'ont aussi commandé.
+
+Le Caesar NG conserve l'obusier de 155 mm de 52 calibres de son prédécesseur, qui tire environ six coups par minute jusqu'à environ 40 kilomètres avec des obus à portée augmentée, et emporte 18 coups. Les principaux changements sont un nouveau châssis à six roues motrices doté d'une cabine blindée qui protège l'équipage contre les mines et les tirs d'armes légères, et un moteur de 460 ch, plus de deux fois plus puissant qu'avant, avec une boîte automatique. Il pèse jusqu'à environ 26 tonnes et roule toujours à 100 km/h sur route. Comme le Caesar, il peut s'arrêter, tirer une salve et quitter sa position en quelques minutes, ce qui le protège de la contre-batterie.
+
+Dans STORM, le Caesar NG est un système d'artillerie de 155 mm mobile et mieux protégé, capable de tirer puis de se déplacer rapidement pour échapper aux tirs de contre-batterie adverses.'''

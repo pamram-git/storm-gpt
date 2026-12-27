@@ -1,0 +1,222 @@
+key = "osprey-gr"
+name = "Chasseur de mines Evniki (ex-Osprey américain)"
+official = "Evniki (Osprey-class) coastal minehunter, ex-USS Pelican (MHC-53)"
+category = "mine-warfare"
+nations = ["GR"]
+manufacturer = "Avondale Industries (La Nouvelle-Orléans)"
+
+[in_service]
+value = 2007
+unit = "year"
+class = "P"
+source = "hellenicnavy-evniki"
+note = "ex-USS Pelican (MHC-53), admis dans l US Navy le 4 janvier 1994 ; accepté par la marine grecque le 16 mars 2007 sous le nom d Evniki ; Kalypso (ex-Heron) retiré en juillet 2025, un seul bâtiment actif en 2026"
+
+[length]
+value = 57.3
+unit = "m"
+class = "P"
+source = "wikipedia-osprey-class-minehunter"
+note = "57,25 m selon la fiche de la marine grecque"
+
+[beam]
+value = 10.5
+unit = "m"
+class = "P"
+source = "wikipedia-osprey-class-minehunter"
+note = "10,95 m selon la fiche de la marine grecque ; 11 m dans l encadré de Wikipedia"
+
+[draught]
+value = 2.1
+unit = "m"
+class = "P"
+source = "wikipedia-osprey-class-minehunter"
+note = "la fiche de la marine grecque donne 22,5 m, erreur manifeste"
+
+[displacement_full]
+value = 904000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-osprey-class-minehunter"
+note = "904 t à pleine charge (895 t dans l encadré) ; 970 t selon la fiche de la marine grecque"
+
+[power]
+value = 1193000.0
+unit = "W"
+class = "P"
+source = "wikipedia-osprey-class-minehunter"
+note = "deux diesels Isotta Fraschini ID 36 SS 8V AM de 800 ch (hp) chacun, soit 1 600 ch, qui actionnent des propulseurs cycloïdaux Voith-Schneider"
+
+[speed_max]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-osprey-class-minehunter"
+note = "12 nœuds ; la fiche de la marine grecque indique 5,5 nœuds"
+
+[range_cruise]
+value = 2778000.0
+unit = "m"
+class = "P"
+source = "wikipedia-osprey-class-minehunter"
+note = "1 500 milles nautiques, vitesse non précisée"
+
+[range_cruise_speed]
+value = 3.09
+unit = "m/s"
+class = "E"
+like = "dbs:surface:gaeta-class"
+why = "vitesse de la distance franchissable non publiée ; l'Osprey dérive du chasseur de mines Lerici d'Intermarine, dont le Gaeta est la version agrandie, de même distance franchissable publiée (1 500 milles) : vitesse publiée du Gaeta (6 nœuds) reprise"
+
+[crew]
+value = 49
+unit = "persons"
+class = "P"
+source = "hellenicnavy-evniki"
+note = "51 dans l US Navy (5 officiers, 4 officiers mariniers, 42 matelots) selon Wikipedia"
+
+[visual_range]
+value = 17400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 2450.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 1230.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 4900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1470.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 2450.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 120.6
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 10.15
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[sensor]]
+key = "dbs:sensor:an-sqq-32"
+source = "wikipedia-osprey-class-minehunter"
+note = "sonar de chasse aux mines à immersion variable AN/SQQ-32 ; système de neutralisation AN/SLQ-48, système de dragage AN/SLQ-53 et radar AN/SPS-64(V)9 non saisis ; la fiche grecque cite un robot AN/SLQ-48 et deux robots d identification du commerce"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "hellenicnavy-evniki"
+note = "deux mitrailleuses Browning de 12,7 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "hellenicnavy-evniki"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "hellenicnavy-evniki"
+note = "une mitrailleuse MG 3 de 7,62 mm ; missiles Stinger portables non saisis"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "hellenicnavy-evniki"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Evniki"
+pennant = "M61"
+commissioned = 2007
+status = "active"
+source = "hellenicnavy-evniki"
+note = "ex-USS Pelican (MHC-53) ; reçu à Ingleside le 7 janvier 2007, accepté le 16 mars 2007 ; basé à Salamine"
+
+[description]
+sources = ["hellenicnavy-evniki", "wikipedia-osprey-class-minehunter"]
+updated = "2026-12-02"
+en = '''The Evniki is a coastal minehunter of the Osprey class, built by Avondale Industries in New Orleans as USS Pelican (MHC-53) and commissioned in the US Navy on 4 January 1994. The Hellenic Navy accepted it on 16 March 2007 and based it at Salamis. Its sister ship Kalypso, ex-Heron, was retired in July 2025, leaving one active ship in 2026.
+
+The Osprey class is built entirely of fibreglass and designed to withstand the shock of underwater explosions. The ship is 57.3 m long with a 10.5 m beam and a 2.1 m draught, and displaces about 904 t fully loaded. Two Isotta Fraschini diesels of 800 hp each drive Voith-Schneider cycloidal propellers for a top speed of 12 knots, and the range is 1 500 nautical miles. The crew is 49. The variable-depth AN/SQQ-32 minehunting sonar is entered. The mine disposal system, the sweeping gear and the radar are not entered. Armament is two 12.7 mm Browning machine guns and one 7.62 mm MG 3.
+
+In STORM the Evniki clears sea lanes and approaches to ports by finding and neutralising mines. Its main limit is its slow speed and light armament: it works at low speed in a threatened area and must be protected by other ships.'''
+fr = '''L'Evniki est un chasseur de mines côtier de classe Osprey, construit par Avondale Industries à La Nouvelle-Orléans sous le nom d'USS Pelican (MHC-53) et admis dans l'US Navy le 4 janvier 1994. La marine grecque l'a accepté le 16 mars 2007 et l'a basé à Salamine. Son sister-ship Kalypso, ex-Heron, a été retiré en juillet 2025, ne laissant qu'un bâtiment actif en 2026.
+
+La classe Osprey est construite entièrement en fibre de verre et conçue pour résister au choc des explosions sous-marines. Le navire mesure 57,3 m de long pour 10,5 m de large et 2,1 m de tirant d'eau, et déplace environ 904 t en charge. Deux diesels Isotta Fraschini de 800 ch chacun entraînent des propulseurs cycloïdaux Voith-Schneider pour une vitesse maximale de 12 nœuds, et l'autonomie est de 1 500 milles marins. L'équipage est de 49 hommes. Le sonar de chasse aux mines à immersion variable AN/SQQ-32 est saisi. Le système de neutralisation, le matériel de dragage et le radar ne le sont pas. L'armement comprend deux mitrailleuses Browning de 12,7 mm et une MG 3 de 7,62 mm.
+
+Dans STORM, l'Evniki dégage les routes maritimes et les approches des ports en trouvant et en neutralisant les mines. Sa principale limite est sa faible vitesse et son armement léger : il travaille lentement dans une zone menacée et doit être protégé par d'autres navires.'''
+
+[image]
+file = "images/surface/osprey-gr.webp"
+title = "USS Oriole (MHC-55).jpg"
+author = "U.S. Navy, LCdr Richard Dodson"
+license = "Public domain"
+license_url = "https://creativecommons.org/publicdomain/mark/1.0/"
+page = "https://commons.wikimedia.org/wiki/File:USS_Oriole_%28MHC-55%29.jpg"
+illustration = true
+note = "USS Oriole (MHC-55), classe Osprey americaine (pas de photo grecque trouvee) ; navire probablement cede a la Grece (Evniki) a verifier"

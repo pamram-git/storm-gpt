@@ -1,0 +1,251 @@
+key = "project-22160"
+name = "Vasily Bykov class (Project 22160)"
+category = "patrol-vessel"
+nations = ["RU"]
+manufacturer = "Zelenodolsk Shipyard (design Severnoye)"
+official = "Projet 22160 Vassili Bykov"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-22160"
+note = "Vasily Bykov admis au service le 20 décembre 2018"
+
+[length]
+value = 94.0
+unit = "m"
+class = "P"
+source = "wikipedia-22160"
+
+[beam]
+value = 14.0
+unit = "m"
+class = "P"
+source = "wikipedia-22160"
+
+[draught]
+value = 3.4
+unit = "m"
+class = "P"
+source = "wikipedia-22160"
+
+[displacement_full]
+value = 1700000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-22160"
+note = "1 300 à 1 700 t (version russe) ; environ 2 000 t chez Rosoboronexport"
+
+[power]
+value = 8900000.0
+unit = "W"
+class = "P"
+source = "wikipedia-22160"
+note = "deux diesels Kolomna 16D49 de 6 000 ch (12 000 ch, 8 900 kW)"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-22160"
+note = "27 nœuds en propulsion tout diesel (version russe)"
+
+[range_cruise]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "wikipedia-22160"
+note = "6 000 milles"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "navypedia-22160"
+note = "6 000 milles à 12 nœuds"
+
+[endurance]
+value = 5184000
+unit = "s"
+class = "P"
+source = "wikipedia-22160"
+note = "60 jours"
+
+[crew]
+value = 80
+unit = "persons"
+class = "P"
+source = "wikipedia-22160"
+
+[visual_range]
+value = 28600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 6310.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 3160.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 12600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 3790.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 6310.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 123.1
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 16.64
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-176ma"
+source = "wikipedia-22160"
+ref = "Main gun"
+note = "canon AK-176MA de 76,2 mm"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[store]]
+key = "dbs:munition:9m338"
+source = "wikipedia-22160"
+ref = "Air defence"
+note = "Tor-M2KM installé sur les navires en service en 2022 ; nombre de missiles non publié"
+
+[[sensor]]
+key = "dbs:sensor:fregat-m2m"
+source = "www1-viktor-velikiy"
+note = "radar Fregat-M2EM signalé sur le Viktor Velikiy"
+
+[[sensor]]
+key = "dbs:sensor:ship-thermal-sight"
+source = "tass-thermal-bsf-2024"
+note = "équipement anti-drones de la flotte de la mer Noire (2024) : viseurs thermiques des mitrailleuses, contre les attaques de nuit"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "armyrecognition-22160-2024"
+note = "deux mitrailleuses lourdes de 14,5 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "armyrecognition-22160-2024"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/project-22160.webp"
+title = "Sergei-Kotov 4f1-37-550.jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ASergei-Kotov_4f1-37-550.jpg"
+
+[description]
+sources = ["wikipedia-22160"]
+updated = "2026-11-30"
+en = '''The Vasily Bykov class, or Project 22160, are Russian patrol ships built at the Zelenodolsk and Zaliv shipyards and commissioned between 2018 and the early 2020s. All six ships were assigned to the Black Sea Fleet. Designed for peacetime tasks such as protecting maritime borders and exclusive economic zones, escorting shipping, fighting piracy and monitoring the sea, they have a hull of about 1,700 tonnes shaped to reduce radar signature and good endurance for long patrols.
+
+Their permanent armament is light: a 76 mm AK-176MA gun, machine guns and portable air defence missiles. The design is modular, with space and connections for containerised weapons, such as Kalibr cruise missile launchers, or for other mission equipment, and a flight deck for a Ka-27 helicopter or drones. Critics have pointed out that their weak permanent defences make them vulnerable in wartime.
+
+Since 2022 these ships have been used to enforce the Russian blockade of Ukrainian ports and to patrol the Black Sea; the Sergei Kotov was sunk by Ukrainian naval drones in 2024 and others have been damaged. In STORM the Project 22160 is a lightly armed Russian patrol ship, effective against civilian shipping but vulnerable to modern threats.'''
+fr = '''La classe Vassili Bykov, ou projet 22160, regroupe des patrouilleurs russes construits aux chantiers de Zelenodolsk et de Zaliv et mis en service entre 2018 et le début des années 2020. Les six navires sont affectés à la flotte de la mer Noire. Conçus pour des missions du temps de paix, comme la protection des frontières maritimes et des zones économiques exclusives, l'escorte des navires, la lutte contre la piraterie et la surveillance maritime, ils ont une coque d'environ 1 700 tonnes dessinée pour réduire la signature radar et une bonne endurance pour les longues patrouilles.
+
+Leur armement permanent est léger : un canon de 76 mm AK-176MA, des mitrailleuses et des missiles antiaériens portatifs. La conception est modulaire, avec de la place et des connexions pour des armes en conteneurs, comme des lanceurs de missiles de croisière Kalibr, ou pour d'autres équipements de mission, et un pont d'envol pour un hélicoptère Ka-27 ou des drones. Des critiques ont souligné que leur faible défense permanente les rend vulnérables en temps de guerre.
+
+Depuis 2022, ces navires servent à faire respecter le blocus russe des ports ukrainiens et à patrouiller en mer Noire ; le Sergueï Kotov est coulé par des drones navals ukrainiens en 2024 et d'autres ont été endommagés. Dans STORM, le projet 22160 est un patrouilleur russe légèrement armé, efficace contre la navigation civile mais vulnérable aux menaces modernes.'''
+
+[[ship]]
+name = "Vasily Bykov"
+pennant = ""
+commissioned = 2018
+status = "active"
+source = "wikipedia-22160"
+
+[[ship]]
+name = "Dmitriy Rogachev"
+pennant = ""
+commissioned = 2019
+status = "active"
+source = "wikipedia-22160"
+
+[[ship]]
+name = "Pavel Derzhavin"
+pennant = ""
+commissioned = 2020
+status = "active"
+source = "wikipedia-22160"
+note = "endommagé en octobre 2023, réparé selon la presse"
+
+[[ship]]
+name = "Viktor Velikiy"
+pennant = ""
+commissioned = 2025
+status = "active"
+source = "wikipedia-22160"

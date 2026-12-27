@@ -1,0 +1,311 @@
+key = "fremm-aquitaine"
+name = "FREMM Aquitaine (lutte anti-sous-marine)"
+official = "Frégate multimissions classe Aquitaine"
+category = "frigate"
+nations = ["FR"]
+manufacturer = "Naval Group"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-fremm"
+note = "Aquitaine en 2012 ; six frégates anti-sous-marines (Aquitaine, Provence, Languedoc, Auvergne, Bretagne, Normandie)"
+
+[length]
+value = 142.0
+unit = "m"
+class = "P"
+source = "wikipedia-fremm"
+
+[beam]
+value = 20.0
+unit = "m"
+class = "P"
+source = "wikipedia-fremm"
+
+[draught]
+value = 7.6
+unit = "m"
+class = "P"
+source = "wikipedia-fremm"
+
+[displacement_full]
+value = 6000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fremm"
+note = "6 000 t, charge non précisée"
+
+[power]
+value = 32000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-fremm"
+note = "CODLOG : turbine LM2500+G4 de 32 MW, deux moteurs électriques de 2,5 MW"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-fremm"
+note = "plus de 27 nœuds"
+
+[range_cruise]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fremm"
+note = "6 000 milles nautiques à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-fremm"
+
+[crew]
+value = 145
+unit = "persons"
+class = "P"
+source = "wikipedia-fremm"
+note = "environ 123 en moyenne, détachement aérien compris"
+
+[helicopters]
+value = "1 NH90"
+class = "P"
+source = "wikipedia-fremm"
+
+[visual_range]
+value = 43200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 41900.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 21000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 83800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 25100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 41900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 25.14
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:aster-15"
+source = "wikipedia-fremm"
+note = "Sylver A43 de 16 cellules (Bretagne et Normandie : A50, Aster 15 ou 30)"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-fremm"
+
+[[store]]
+key = "dbs:munition:mdcn"
+source = "wikipedia-fremm"
+note = "Sylver A70 de 16 cellules"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-fremm"
+
+[[store]]
+key = "dbs:munition:exocet-mm40-b3"
+source = "wikipedia-fremm"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-fremm"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-fremm"
+note = "deux lanceurs doubles B-515"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-fremm"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-fremm"
+note = "un canon de 76 mm"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:herakles"
+source = "wikipedia-fremm"
+
+[[sensor]]
+key = "dbs:sensor:ums-4110-cl"
+source = "armyrecognition-fremm-sonars-2012"
+
+[[sensor]]
+key = "dbs:sensor:captas-4"
+source = "wikipedia-fremm"
+
+[[weapon]]
+key = "dbs:weapon:narwhal-20b"
+source = "wikipedia-fremm"
+note = "deux Narwhal (section Armement ; trois dans la fiche technique)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fremm"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "frégates françaises"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/fremm-aquitaine.webp"
+title = "Frégate Aquitaine 1.jpg"
+author = "User:Matubu"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Fr%C3%A9gate_Aquitaine_1.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-fremm", "wikipedia-mdcn"]
+updated = "2026-11-30"
+en = '''The Aquitaine is the lead ship of the six French anti-submarine frigates of the FREMM (multi-mission European frigate) programme, developed jointly with Italy and built by Naval Group at Lorient. Commissioned between 2012 and 2019, the Aquitaine, Provence, Languedoc, Auvergne, Bretagne and Normandie form, with the two air defence versions, the core of the French surface fleet.
+
+With a displacement of about 6,000 tonnes and a hull designed for low radar and acoustic signatures, they excel in submarine hunting thanks to a hull sonar, the CAPTAS-4 low-frequency towed active sonar, MU90 lightweight torpedoes and an NH90 Caïman helicopter. They also carry 16 Sylver cells for Aster 15 air defence missiles, 16 cells for the MdCN naval cruise missile, which can strike land targets at long range, eight Exocet anti-ship missiles and a 76 mm gun. Their automation reduces the crew to about 110.
+
+French FREMMs fired the first MdCN missiles in combat during the 2018 strikes in Syria. Italy, Morocco and Egypt also operate FREMMs. In STORM the FREMM Aquitaine is the French anti-submarine frigate, also capable of deep strikes with cruise missiles.'''
+fr = '''L'Aquitaine est le navire de tête des six frégates anti-sous-marines françaises du programme FREMM (frégate européenne multimission), développé en commun avec l'Italie et construit par Naval Group à Lorient. Mises en service entre 2012 et 2019, l'Aquitaine, la Provence, le Languedoc, l'Auvergne, la Bretagne et la Normandie forment, avec les deux versions de défense aérienne, le cœur de la flotte de surface française.
+
+D'un déplacement d'environ 6 000 tonnes, avec une coque conçue pour de faibles signatures radar et acoustique, elles excellent dans la chasse aux sous-marins grâce à un sonar de coque, au sonar remorqué actif basse fréquence CAPTAS-4, aux torpilles légères MU90 et à un hélicoptère NH90 Caïman. Elles emportent aussi 16 cellules Sylver pour missiles de défense aérienne Aster 15, 16 cellules pour le missile de croisière naval MdCN, capable de frapper des objectifs terrestres à longue distance, huit missiles antinavires Exocet et un canon de 76 mm. Leur automatisation réduit l'équipage à environ 110 marins.
+
+Les FREMM françaises tirent les premiers MdCN au combat lors des frappes de 2018 en Syrie. L'Italie, le Maroc et l'Égypte emploient aussi des FREMM. Dans STORM, la FREMM Aquitaine est la frégate anti-sous-marine française, capable aussi de frappes dans la profondeur par missiles de croisière.'''
+
+[[ship]]
+name = "Aquitaine"
+pennant = "D650"
+commissioned = 2015
+status = "active"
+source = "wikipedia-fremm"
+
+[[ship]]
+name = "Provence"
+pennant = "D652"
+commissioned = 2016
+status = "active"
+source = "wikipedia-fremm"
+
+[[ship]]
+name = "Languedoc"
+pennant = "D653"
+commissioned = 2017
+status = "active"
+source = "wikipedia-fremm"
+
+[[ship]]
+name = "Auvergne"
+pennant = "D654"
+commissioned = 2018
+status = "active"
+source = "wikipedia-fremm"
+
+[[ship]]
+name = "Bretagne"
+pennant = "D655"
+commissioned = 2019
+status = "active"
+source = "wikipedia-fremm"
+
+[[ship]]
+name = "Normandie"
+pennant = "D651"
+commissioned = 2020
+status = "active"
+source = "wikipedia-fremm"
+note = "page incohérente pour ce navire (cession du Tahya Misr à l Égypte) ; état non confirmé"

@@ -1,0 +1,26 @@
+key = "pl-wisla-battery"
+name = "Bateria Patriot (Wisła)"
+nations = ["PL"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:patriot-m903-mse"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "P"
+source = "interia-wisla"
+note = "lanceurs à PAC-3 MSE : la phase 1 n'achète que des PAC-3 MSE (208 missiles, defence24-wisla-phase1) ; phase 1 : 16 lanceurs M903 et 4 AN/MPQ-65 pour deux batteries ; phase 2 : 48 M903 et 12 LTAMDS pour six batteries"
+
+[[member]]
+key = "dbs:ground:an-mpq-65"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "interia-wisla"
+note = "quatre AN/MPQ-65 pour les deux batteries de la phase 1"

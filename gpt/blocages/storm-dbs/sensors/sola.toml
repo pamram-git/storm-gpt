@@ -1,0 +1,17 @@
+key = "sola"
+name = "PIT-RADWAR ZDPSR Soła"
+kind = "radar-ground-air-search"
+manufacturer = "PIT-RADWAR"
+
+[band]
+value = "S"
+class = "P"
+source = "pitradwar-sola"
+note = "bande S (voie principale), bande C (voie hélicoptères)"
+
+[range_max]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "pitradwar-sola-pl"
+note = "avions de la SER d un F-16 ou d un MiG-29 : 1,5 à 40 km, 50 m à 8 km d altitude ; 16 km contre 0,05 m2"

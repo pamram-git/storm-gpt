@@ -1,0 +1,203 @@
+key = "falcon-2000-albatros"
+name = "Dassault Falcon 2000 Albatros"
+category = "maritime-patrol"
+nations = ["FR"]
+manufacturer = "Dassault Aviation"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "wikipedia-fr-falcon-2000"
+note = "premier vol du Falcon 2000 Albatros le 24 janvier 2025, entrée en service prévue en 2026 ; sept commandés, douze prévus"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-falcon-2000"
+note = "équipage de conduite ; opérateurs de mission non comptés"
+
+[length]
+value = 20.23
+unit = "m"
+class = "P"
+source = "wikipedia-falcon-2000"
+
+[span]
+value = 21.38
+unit = "m"
+class = "P"
+source = "wikipedia-falcon-2000"
+
+[height]
+value = 7.11
+unit = "m"
+class = "P"
+source = "wikipedia-falcon-2000"
+
+[wing_area]
+value = 49.0
+unit = "m2"
+class = "P"
+source = "wikipedia-fr-falcon-2000"
+
+[mass_empty]
+value = 10698.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fr-falcon-2000"
+note = "Falcon 2000LXS"
+
+[mass_max]
+value = 19414.0
+unit = "kg"
+class = "P"
+source = "wikipedia-falcon-2000"
+
+[fuel_internal]
+value = 7557.0
+unit = "kg"
+class = "P"
+source = "wikipedia-falcon-2000"
+note = "16 660 lb"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-falcon-2000"
+
+[speed_max]
+value = 291.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-falcon-2000"
+note = "Mach 0,85 à 0,862 (1 050 à 1 064 km/h)"
+
+[range_ferry]
+value = 7408000.0
+unit = "m"
+class = "P"
+source = "wikipedia-falcon-2000"
+note = "4 000 milles nautiques avec six passagers à Mach 0,80"
+
+[ceiling]
+value = 14325.0
+unit = "m"
+class = "P"
+source = "wikipedia-fr-falcon-2000"
+
+[rcs_front]
+value = 7.15
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 21.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 8.58
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 28.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00102
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 12200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.55
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:pw308c"
+count = 2
+source = "wikipedia-falcon-2000"
+note = "deux PW308C"
+
+[[sensor]]
+key = "dbs:sensor:searchmaster"
+source = "wikipedia-fr-falcon-2000"
+note = "radar sous le fuselage ; tourelle optronique non saisie"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/falcon-2000-albatros.webp"
+title = "Falcon 2000 Albatros-002.jpg"
+author = "Rama"
+license = "CC BY-SA 3.0 fr"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/fr/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Falcon_2000_Albatros-002.jpg"
+
+[description]
+sources = ["wikipedia-falcon-2000", "wikipedia-fr-falcon-2000"]
+updated = "2026-12-01"
+en = '''The Falcon 2000 Albatros is the maritime surveillance version of the Dassault Falcon 2000LXS business jet, ordered by France in 2020 under the AVSIMAR programme to replace the Falcon 50M and Falcon 200 Gardian of the French Navy. Seven aircraft are ordered and twelve planned; the first flew in January 2025 and service entry is planned for 2026.
+
+The aircraft is powered by two Pratt & Whitney Canada PW308C turbofans and has a range of more than 7,000 kilometres, allowing long patrols far from its base. It carries a Thales Searchmaster active electronically scanned radar under the fuselage, a high-performance electro-optical and infrared turret, large observation windows, a system for dropping rescue equipment and dedicated communications. Its missions are monitoring maritime approaches and exclusive economic zones, fighting illegal fishing, pollution and trafficking, search and rescue, and providing a maritime picture to the fleet.
+
+In STORM the Falcon 2000 Albatros is a modern, fast and unarmed maritime surveillance aircraft, with a powerful radar, which must keep its distance from enemy air defences.'''
+fr = '''Le Falcon 2000 Albatros est la version de surveillance maritime de l'avion d'affaires Dassault Falcon 2000LXS, commandée par la France en 2020 dans le cadre du programme AVSIMAR pour remplacer les Falcon 50M et Falcon 200 Gardian de la Marine nationale. Sept appareils sont commandés et douze prévus ; le premier vole en janvier 2025 et l'entrée en service est prévue en 2026.
+
+L'avion est propulsé par deux turboréacteurs Pratt & Whitney Canada PW308C et dispose d'un rayon d'action de plus de 7 000 kilomètres, qui permet de longues patrouilles loin de sa base. Il emporte sous le fuselage un radar à antenne active Searchmaster de Thales, une tourelle optronique jour et infrarouge à hautes performances, de grands hublots d'observation, un système de largage de matériel de sauvetage et des communications dédiées. Ses missions sont la surveillance des approches maritimes et des zones économiques exclusives, la lutte contre la pêche illégale, la pollution et les trafics, le sauvetage en mer et la fourniture d'une situation maritime à la flotte.
+
+Dans STORM, le Falcon 2000 Albatros est un avion de surveillance maritime moderne, rapide et non armé, doté d'un radar puissant, qui doit rester à distance des défenses aériennes adverses.'''

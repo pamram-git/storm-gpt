@@ -1,0 +1,144 @@
+key = "coyote"
+name = "Coyote"
+category = "logistics-vehicle"
+nations = ["GB"]
+manufacturer = "Supacat (SC Group)"
+official = "Tactical Support Vehicle (Light)"
+derived_from = "dbs:ground:jackal-2"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "army-technology-coyote"
+note = "en service en août 2009 avec le Jackal 2 ; 72 en service au 1er avril 2025 (Wikipedia, Jackal)"
+
+[length]
+value = 7.04
+unit = "m"
+class = "P"
+source = "army-mod-uk-coyote"
+
+[width]
+value = 2.0
+unit = "m"
+class = "P"
+source = "army-mod-uk-coyote"
+
+[height]
+value = 1.89
+unit = "m"
+class = "P"
+source = "army-mod-uk-coyote"
+
+[mass_combat]
+value = 10500.0
+unit = "kg"
+class = "P"
+source = "army-technology-coyote"
+note = "charge utile de 1,5 t selon Army Technology (3,9 t selon Wikipedia)"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "army-mod-uk-coyote"
+note = "4 à 5"
+
+[speed_max_road]
+value = 33.33
+unit = "m/s"
+class = "P"
+source = "army-mod-uk-coyote"
+note = "75 mph (120 km/h)"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "army-technology-coyote"
+note = "800 à 1 000 km"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:jackal-2"
+why = "protection décrite comme semblable à celle du Jackal 2 par la British Army, sans niveau publié : valeur du Jackal 2 reprise"
+
+[visual_range]
+value = 3200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 245.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 368.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 245.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 368.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "army-technology-coyote"
+note = "armement semblable à celui du Jackal 2 : mitrailleuse lourde de 12,7 mm ou lance-grenades automatique (non modélisé)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "army-technology-coyote"
+note = "mitrailleuse polyvalente L7 de 7,62 mm"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["army-technology-coyote", "army-mod-uk-coyote"]
+updated = "2026-12-02"
+en = '''The Coyote is the British Army's Tactical Support Vehicle (Light), a six-wheeled logistics vehicle built by Supacat (SC Group) on the same family as the Jackal 2. It entered service in August 2009 together with the Jackal 2, and 72 were in service on 1 April 2025.
+
+It is 7.04 m long, 2.0 m wide and 1.89 m high, weighs about 10.5 tonnes, and reaches 120 km/h (75 mph) on the road with a range of 800 to 1 000 km. The crew is four or five. The payload is 1.5 tonnes according to Army Technology and 3.9 tonnes according to Wikipedia. The army describes its protection as similar to that of the Jackal 2, with no level published. A 12.7 mm heavy machine gun or an automatic grenade launcher can be fitted, and a 7.62 mm L7 machine gun is carried as well.
+
+In STORM the Coyote is a fast light support vehicle that goes where the Jackal 2 goes, and its main limitation is its small load and light protection.'''
+fr = '''Le Coyote est le Tactical Support Vehicle (Light) de la British Army, un véhicule logistique à six roues construit par Supacat (SC Group) sur la même famille que le Jackal 2. Il est entré en service en août 2009 avec le Jackal 2, et 72 étaient en service au 1er avril 2025.
+
+Il mesure 7,04 m de long, 2,0 m de large et 1,89 m de haut, pèse environ 10,5 tonnes et atteint 120 km/h (75 mph) sur route avec une autonomie de 800 à 1 000 km. L'équipage est de quatre ou cinq personnes. La charge utile est de 1,5 tonne selon Army Technology et de 3,9 tonnes selon Wikipédia. L'armée décrit sa protection comme semblable à celle du Jackal 2, sans niveau publié. Une mitrailleuse lourde de 12,7 mm ou un lance-grenades automatique peut être installé, et une mitrailleuse L7 de 7,62 mm est aussi emportée.
+
+Dans STORM, le Coyote est un véhicule de soutien léger et rapide qui va là où va le Jackal 2, et sa principale limite est sa faible charge et sa protection légère.'''
+
+[image]
+file = "images/ground/coyote.webp"
+title = "1st Queen's Dragoon Guards (1).jpg"
+author = "Sgt. Christopher Blanton, US Army (Operations Group, National Training Center)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:1st_Queen%27s_Dragoon_Guards_(1).jpg"
+note = "Coyote du 1st The Queen's Dragoon Guards à Fort Irwin (rotation 17-01, octobre 2016)"

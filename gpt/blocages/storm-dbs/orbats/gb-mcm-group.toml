@@ -1,0 +1,26 @@
+key = "gb-mcm-group"
+name = "Mine Countermeasures Squadron"
+nations = ["GB"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:hunt-class"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-rn-ships"
+note = "Page lue : cinq Hunt actifs (Ledbury, Cattistock, Brocklesby, Middleton, Hurworth)."
+
+[[member]]
+key = "dbs:surface:sandown-class"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-rn-ships"
+note = "Page lue : HMS Bangor active (Hindostan navire-école exclu)."

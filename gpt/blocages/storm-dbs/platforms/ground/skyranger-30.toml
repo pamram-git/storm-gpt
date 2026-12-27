@@ -1,0 +1,146 @@
+key = "skyranger-30"
+name = "Skyranger 30 (Piranha V)"
+category = "short-range-air-defence"
+nations = ["DK"]
+manufacturer = "Rheinmetall Air Defence (tourelle) ; GDELS (Piranha V)"
+official = "Oerlikon Skyranger 30"
+
+[in_service]
+value = 2027
+unit = "year"
+class = "P"
+source = "rheinmetall-skyranger-denmark-2024"
+note = "Danemark : 16 tourelles commandées en septembre 2024, prototype attendu fin 2026, tourelles de série en 2027 et 2028 ; Pays-Bas : premières plates-formes à la fin de 2028 ; Belgique : 20 systèmes fixes, livraisons à partir de fin 2028 (non retenus) ; Allemagne : premier Skyranger 30 sur Boxer livré en février 2025"
+
+[chassis]
+value = "Piranha V 8x8"
+class = "P"
+source = "wikipedia-skyranger-30"
+note = "Danemark : Piranha V ; la tourelle se monte aussi sur Boxer (Allemagne), Pandur EVO (Autriche) et châssis chenillé ACSV (Pays-Bas)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-skyranger-30"
+note = "un chef et un opérateur, aux consoles dans la caisse ; conducteur non compté par la source"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "rheinmetall-skyranger-30-brochure"
+note = "télémètre laser sans danger pour l oeil (20 km), caméra de télévision haute définition et caméra thermique refroidie à poursuite vidéo"
+
+[length]
+value = 8.0
+unit = "m"
+class = "E"
+like = "dbs:ground:piranha-v"
+why = "valeur générale de la famille Piranha 8×8, variable selon la configuration ; tourelle non prise en compte ; valeur approximative (PIRANHA factsheet)"
+
+[width]
+value = 3.0
+unit = "m"
+class = "E"
+like = "dbs:ground:piranha-v"
+why = "valeur générale de la famille Piranha 8×8, variable selon la configuration ; tourelle non prise en compte ; 2,8 ou 3 m ; 3 m retenu (PIRANHA factsheet)"
+
+[mass_combat]
+value = 33000.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:piranha-v"
+why = "valeur générale de la famille Piranha 8×8, variable selon la configuration ; tourelle non prise en compte ; masse totale maximale (PIRANHA factsheet)"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "E"
+like = "dbs:ground:piranha-v"
+why = "valeur générale de la famille Piranha 8×8, variable selon la configuration ; tourelle non prise en compte ; 100 km/h au maximum (PIRANHA factsheet)"
+
+[rcs_front]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:spexer-2000m-3d"
+source = "wikipedia-skyranger-30"
+note = "radar de veille AESA intégré à la tourelle"
+
+[[weapon]]
+key = "dbs:weapon:kce-30"
+source = "rheinmetall-skyranger-30-piranha"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "P"
+source = "rheinmetall-skyranger-30-piranha"
+note = "jusqu à 300 coups prêts au tir (munition programmable AHEAD et plein calibre) ; 252 selon une autre brochure"
+
+[[store]]
+key = "dbs:munition:mistral"
+source = "wikipedia-skyranger-30"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "rheinmetall-skyranger-30-piranha"
+note = "deux à quatre missiles de très courte portée prêts au tir ; Mistral 3 retenu par le Danemark (Wikipedia), nombre danois non publié"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["rheinmetall-skyranger-denmark-2024", "wikipedia-skyranger-30", "rheinmetall-skyranger-30-piranha", "rheinmetall-skyranger-30-brochure"]
+updated = "2026-12-02"
+en = '''The Oerlikon Skyranger 30 is a turret-mounted air defence system made by Rheinmetall Air Defence. In Denmark it is mounted on the Piranha V 8x8 from General Dynamics European Land Systems. Denmark ordered 16 turrets in September 2024, with a prototype expected at the end of 2026 and series turrets in 2027 and 2028. The same turret fits other vehicles, such as the Boxer, the Pandur EVO and the tracked ACSV.
+
+The turret has a 30 mm gun with up to 300 rounds ready to fire, including AHEAD programmable ammunition, and two to four very short-range missiles; Denmark has chosen the Mistral 3. Detection is by an AESA radar built into the turret. A laser rangefinder (range 20 km), a high-definition television camera and a cooled thermal camera give optical tracking. The crew of two, commander and operator, sit at consoles in the hull.
+
+In STORM the Skyranger 30 is a modern short-range air defence vehicle able to engage drones, helicopters and aircraft while the brigade it protects is on the move. Its main limit is the short reach of the gun and of the missiles, so aircraft using stand-off weapons can attack it from outside its range.'''
+fr = '''Le Skyranger 30 d'Oerlikon est un système de défense aérienne à tourelle produit par Rheinmetall Air Defence. Au Danemark, il est monté sur le Piranha V 8x8 de General Dynamics European Land Systems. Le Danemark a commandé 16 tourelles en septembre 2024, avec un prototype attendu fin 2026 et des tourelles de série en 2027 et 2028. La même tourelle se monte sur d'autres véhicules, comme le Boxer, le Pandur EVO et l'ACSV chenillé.
+
+La tourelle porte un canon de 30 mm avec jusqu'à 300 coups prêts au tir, dont des munitions programmables AHEAD, et deux à quatre missiles de très courte portée ; le Danemark a choisi le Mistral 3. La détection est assurée par un radar AESA intégré à la tourelle. Un télémètre laser (portée de 20 km), une caméra de télévision haute définition et une caméra thermique refroidie assurent la poursuite optique. L'équipage de deux hommes, chef et opérateur, est aux consoles dans la caisse.
+
+Dans STORM, le Skyranger 30 est un véhicule moderne de défense aérienne à courte portée, capable d'engager drones, hélicoptères et avions pendant que la brigade qu'il protège est en mouvement. Sa principale limite est la courte allonge du canon et des missiles : les aéronefs dotés d'armes à distance de sécurité peuvent l'attaquer hors de sa portée.'''
+
+[image]
+file = "images/ground/skyranger-30.webp"
+title = "Skyranger 30 ACSV - Netherlands.jpg"
+author = "Defensie"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ASkyranger_30_ACSV_-_Netherlands.jpg"

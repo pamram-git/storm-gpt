@@ -1,0 +1,15 @@
+key = "us-m2a3-bradley-company"
+name = "Mechanized infantry company M2A3 Bradley"
+nations = ["US"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:m2a3-bradley"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "army-mil-atp-3-90-1"
+note = "trois pelotons de 4 Bradley et 2 véhicules de commandement (commandant et adjoint), selon l'ATP 3-90.1"

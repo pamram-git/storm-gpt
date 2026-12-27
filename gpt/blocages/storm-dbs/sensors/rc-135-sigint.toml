@@ -1,0 +1,4 @@
+key = "rc-135-sigint"
+name = "Système de renseignement électromagnétique du RC-135"
+kind = "esm-surveillance"
+manufacturer = "L3Harris"

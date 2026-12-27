@@ -1,0 +1,132 @@
+key = "s-400-tel"
+name = "S-400 (lanceur 5P85SM2-01)"
+category = "long-range-air-defence"
+nations = ["RU", "TR"]
+manufacturer = "Almaz-Antey"
+official = "5П85СМ2-01 (ЗРС С-400 «Триумф»)"
+nato = "SA-21 Growler"
+
+[in_service]
+value = 2007
+unit = "year"
+class = "P"
+source = "wikipedia-s-400"
+note = "premier régiment en service le 6 août 2007"
+
+[chassis]
+value = "MZKT-543M"
+class = "P"
+source = "zr-s-400-trucks"
+note = "châssis automoteur 8×8 MZKT-543M (MAZ-543M)"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "kolesa-maz-543"
+note = "famille MAZ-543 à pleine charge : 60 km/h sur route"
+
+[length]
+value = 11.25
+unit = "m"
+class = "E"
+like = "dbs:ground:bm-30"
+why = "valeur du châssis MAZ-543 Uragan, dont dérive le porteur MZKT-543M ; lanceur non compris ; 11 245 mm (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[width]
+value = 3.05
+unit = "m"
+class = "E"
+like = "dbs:ground:bm-30"
+why = "valeur du châssis MAZ-543 Uragan, dont dérive le porteur MZKT-543M ; lanceur non compris ; 3 050 mm (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[mass_combat]
+value = 40000.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:bm-30"
+why = "valeur du châssis MAZ-543 Uragan, dont dérive le porteur MZKT-543M ; lanceur non compris ; masse totale sur route (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[rcs_front]
+value = 625.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 938.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 625.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 938.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store_group]]
+key = "tubes"
+name = "Conteneurs-lanceurs"
+members = ["dbs:munition:48n6dm", "dbs:munition:40n6e"]
+default = "dbs:munition:48n6dm"
+
+[store_group.capacity]
+value = 4
+unit = "1"
+class = "P"
+source = "zr-s-400-trucks"
+note = "quatre conteneurs-lanceurs par lanceur ; un lanceur armé de 40N6E n'en porte que deux, en raison de leur taille (wikipedia-s-400) : le scénario en met deux au plus ; les 9M96E2 (quatre par conteneur) ne sont pas saisis sur ce lanceur, la capacité ne pouvant compter qu'un missile par emplacement"
+
+[[store]]
+key = "dbs:munition:48n6dm"
+source = "wikipedia-s-400"
+ref = "Missiles"
+group = "tubes"
+
+[[store]]
+key = "dbs:munition:40n6e"
+source = "wikipedia-s-400"
+ref = "Missiles"
+group = "tubes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/s-400-tel.webp"
+title = "51P6 launcher S-400 Triumf Army-2022 2022-08-20 2416.jpg"
+author = "Mike1979 Russia"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3A51P6_launcher_S-400_Triumf_Army-2022_2022-08-20_2416.jpg"
+
+[description]
+sources = ["wikipedia-s-400"]
+updated = "2026-12-17"
+en = '''The S-400 Triumf is the Russian long-range surface-to-air missile system developed by Almaz-Antey and in service since 2007. It is one of the most capable air defence systems in the world and the backbone of Russian air defence, deployed notably in Kaliningrad, Crimea and Syria; it has also been exported to China, India and Turkey.
+
+The 5P85SM2-01 launcher, on a semi-trailer, carries four missile tubes. The system can fire several missiles of different ranges: the 48N6DM, guided by the 92N6E multifunction radar, can engage aircraft at up to about 250 kilometres, the very long-range 40N6E reaches about 380 kilometres (only two fit on a launcher), while lighter missiles complete the short and medium range. A battalion combines surveillance radars, the 92N6E fire-control radar, a command post and several launchers. Its long range lets it deny airspace far beyond its position, although Ukraine has destroyed several S-400 components with missiles and drones since 2022.
+
+In STORM the S-400 launcher fires very long-range missiles that threaten aircraft far from the battery, especially from Kaliningrad.'''
+fr = '''Le S-400 Triumf est le système russe de missiles sol-air à longue portée développé par Almaz-Anteï et en service depuis 2007. C'est l'un des systèmes de défense aérienne les plus performants au monde et le pilier de la défense aérienne russe, déployé notamment à Kaliningrad, en Crimée et en Syrie ; il a aussi été exporté en Chine, en Inde et en Turquie.
+
+Le lanceur 5P85SM2-01, sur semi-remorque, emporte quatre tubes lance-missiles. Le système peut tirer plusieurs missiles de portées différentes : le 48N6DM, guidé par le radar multifonction 92N6E, engage les avions jusqu'à environ 250 kilomètres, le 40N6E à très longue portée atteint environ 380 kilomètres (deux seulement par lanceur), tandis que des missiles plus légers complètent la courte et la moyenne portée. Un bataillon réunit radars de veille, radar de conduite de tir 92N6E, poste de commandement et plusieurs lanceurs. Sa longue portée lui permet d'interdire l'espace aérien bien au-delà de sa position, même si l'Ukraine a détruit plusieurs éléments de S-400 avec des missiles et des drones depuis 2022.
+
+Dans STORM, le lanceur S-400 tire des missiles à très longue portée qui menacent les avions loin de la batterie, en particulier depuis Kaliningrad.'''

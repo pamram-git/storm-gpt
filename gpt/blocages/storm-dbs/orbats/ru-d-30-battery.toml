@@ -1,0 +1,15 @@
+key = "ru-d-30-battery"
+name = "Батарея гаубиц Д-30"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:d-30"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-d-30"
+note = "groupe d'artillerie régimentaire de trois batteries de six pièces par régiment motorisé ou de chars"

@@ -1,0 +1,101 @@
+key = "kab-500s-e"
+name = "KAB-500S-E"
+official = "КАБ-500С-Э"
+kind = "free-fall-bomb"
+nations = ["RU"]
+manufacturer = "Tactical Missiles Corporation"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-kab-500s-e"
+note = "production en série depuis 2019 ; employée en Syrie dès 2015"
+
+[mass]
+value = 560.0
+unit = "kg"
+class = "P"
+source = "bigenc-kab-500s-e"
+ref = "Основные тактико-технические характеристики"
+
+[length]
+value = 3.0
+unit = "m"
+class = "P"
+source = "bigenc-kab-500s-e"
+ref = "Основные тактико-технические характеристики"
+
+[diameter]
+value = 0.4
+unit = "m"
+class = "P"
+source = "bigenc-kab-500s-e"
+ref = "Основные тактико-технические характеристики"
+
+[span]
+value = 0.75
+unit = "m"
+class = "P"
+source = "bigenc-kab-500s-e"
+ref = "Основные тактико-технические характеристики"
+note = "envergure des stabilisateurs"
+
+[warhead_mass]
+value = 460.0
+unit = "kg"
+class = "P"
+source = "bigenc-kab-500s-e"
+ref = "Основные тактико-технические характеристики"
+
+[explosive_mass]
+value = 195.0
+unit = "kg"
+class = "P"
+source = "ares-kab-500s"
+ref = "KAB-500S-E Technical Specifications"
+
+[launch_altitude_max]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "ares-kab-500s"
+ref = "KAB-500S-E Technical Specifications"
+note = "largage de 500 à 5 000 m"
+
+[launch_altitude_min]
+value = 500.0
+unit = "m"
+class = "P"
+source = "ares-kab-500s"
+ref = "KAB-500S-E Technical Specifications"
+
+[launch_speed_max]
+value = 305.6
+unit = "m/s"
+class = "P"
+source = "ares-kab-500s"
+ref = "KAB-500S-E Technical Specifications"
+note = "1 100 km/h (550 à 1 100 km/h) ; Wikipedia donne 500 à 1 150 km/h"
+
+[cep]
+value = 12.0
+unit = "m"
+class = "P"
+source = "ares-kab-500s"
+ref = "KAB-500S-E Technical Specifications"
+note = "7 à 12 m, valeur haute"
+
+[guidance]
+value = "satellite (GLONASS) and inertial"
+class = "P"
+source = "ares-kab-500s"
+ref = "KAB-500S-E Technical Specifications"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "bombe : charge comptée comme du TNT faute de type d'explosif publié"

@@ -1,0 +1,84 @@
+key = "9m82md"
+name = "9M82MD (S-300V4)"
+official = "9М82МД"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "Novator"
+
+[length]
+value = 9.9
+unit = "m"
+class = "P"
+source = "wikipedia-s-300v"
+note = "9M82 de l S-300V de base ; dimensions de la 9M82MD non publiées"
+
+[diameter]
+value = 1.215
+unit = "m"
+class = "P"
+source = "wikipedia-s-300v"
+note = "9M82 de base"
+
+[mass]
+value = 4685.0
+unit = "kg"
+class = "P"
+source = "wikipedia-s-300v"
+note = "9M82 de base"
+
+[warhead_mass]
+value = 150.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "charge explosive de 150 kg (9M82M/ME)"
+
+[range_max]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-300v"
+note = "400 km à Mach 7,5 (350 km à Mach 9) pour la 9M82MD ; 380 km contre cibles aérodynamiques selon Rosoboronexport pour le système Antey-4000 (roe-antey-4000)"
+
+[altitude_max]
+value = 33000.0
+unit = "m"
+class = "P"
+source = "roe-antey-4000"
+note = "altitude maximale d engagement des cibles aérodynamiques du système Antey-4000"
+
+[speed_max]
+value = 2600.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-300v"
+note = "9M82 de base ; la 9M82MD est annoncée à Mach 7,5"
+
+[target_speed_max]
+value = 4800.0
+unit = "m/s"
+class = "P"
+source = "roe-antey-4000"
+note = "vitesse maximale des cibles balistiques engagées par l Antey-4000"
+
+[guidance]
+value = "inertial, semi-active radar terminal"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "guidage publié pour la famille 9M82M/ME"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 52.6
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

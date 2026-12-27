@@ -1,0 +1,147 @@
+key = "bal-launcher"
+name = "3K60 Bal (lanceur 3S60)"
+category = "coastal-defence"
+nations = ["RU"]
+manufacturer = "KTRV"
+official = "Береговой ракетный комплекс 3К60 «Бал»"
+nato = "SSC-6 Sennight"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "armyrecognition-bal-e-2015"
+note = "adopté en 2008 ; 24 lanceurs reçus en mars 2016"
+
+[chassis]
+value = "MZKT-7930 8×8"
+class = "P"
+source = "armyrecognition-bal-2016"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "redstar-bal-e"
+note = "60 km/h sur route, 20 km/h en tout-terrain"
+
+[range_road]
+value = 850000.0
+unit = "m"
+class = "P"
+source = "redstar-bal-e"
+
+[mass_combat]
+value = 40000.0
+unit = "kg"
+class = "P"
+source = "znanierussia-bal"
+note = "masse du lanceur, 40 t"
+
+[length]
+value = 12.7
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "dimensions du châssis MZKT-7930 nu ; châssis MZKT-7930 sans les conteneurs (MZKT-7930)"
+
+[width]
+value = 3.0
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "dimensions du châssis MZKT-7930 nu ; châssis MZKT-7930 sans les conteneurs (MZKT-7930)"
+
+[height]
+value = 3.29
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "dimensions du châssis MZKT-7930 nu ; châssis MZKT-7930 sans les conteneurs (MZKT-7930)"
+
+[visual_range]
+value = 5700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 1 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:kh-35u"
+source = "armyrecognition-bal-2016"
+note = "Kh-35 (120 km) ou Kh-35U (260 km)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "armyrecognition-bal-2016"
+note = "complexe : jusqu à 8 lanceurs et 4 véhicules de rechargement, 64 missiles ; tir en salve toutes les 3 s"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/bal-launcher.webp"
+title = "Crews of the coastal missile system Bal of the Pacific Fleet perform training firings 01.jpg"
+author = "Ildus Gilazutdinov"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Crews_of_the_coastal_missile_system_Bal_of_the_Pacific_Fleet_perform_training_firings_01.jpg"
+
+[description]
+sources = ["armyrecognition-bal-2016", "redstar-bal-e"]
+updated = "2026-11-30"
+en = '''The 3K60 Bal is a Russian mobile coastal defence missile system developed by KTRV, in service since 2008. Its 3S60 launchers, on MZKT-7930 eight-wheeled trucks, each carry eight Kh-35U anti-ship missiles in containers, and a battery also includes command, radar and resupply vehicles.
+
+The Kh-35U, often compared to the American Harpoon, is a subsonic missile that skims the sea at a few metres in its final phase, with an active radar seeker and a range of about 120 kilometres in the coastal version. A battery can fire salvoes to saturate a ship's defences. Bal batteries are deployed notably in Kaliningrad, Crimea, the Kuril Islands and the Arctic to deny the approaches to Russian coasts.
+
+In STORM the Bal launcher fires Kh-35U sea-skimming anti-ship missiles from the coast, to about 120 kilometres.'''
+fr = '''Le 3K60 Bal est un système russe mobile de défense côtière par missiles développé par KTRV, en service depuis 2008. Ses lanceurs 3S60, sur camions MZKT-7930 à huit roues, emportent chacun huit missiles antinavires Kh-35U en conteneurs, et une batterie comprend aussi des véhicules de commandement, de radar et de rechargement.
+
+Le Kh-35U, souvent comparé au Harpoon américain, est un missile subsonique qui rase la mer à quelques mètres en phase finale, avec un autodirecteur radar actif et une portée d'environ 120 kilomètres en version côtière. Une batterie peut tirer des salves pour saturer les défenses d'un navire. Des batteries Bal sont déployées notamment à Kaliningrad, en Crimée, aux îles Kouriles et dans l'Arctique pour interdire les approches des côtes russes.
+
+Dans STORM, le lanceur Bal tire depuis la côte des missiles antinavires Kh-35U au ras des vagues, jusqu'à environ 120 kilomètres.'''

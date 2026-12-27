@@ -1,0 +1,206 @@
+key = "t-72m1"
+name = "T-72M1"
+category = "main-battle-tank"
+nations = ["SK", "BG"]
+manufacturer = "Uralvagonzavod (licence ZŤS Martin, Tchécoslovaquie)"
+official = "T-72M1"
+
+[in_service]
+value = 1982
+unit = "year"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Protection"
+note = "version d'exportation du T-72A introduite en 1982 ; Slovaquie : 30 T-72M1 en 2025 ; Bulgarie : 90 T-72M1/M en 2025, modernisés en T-72M1 Mod. 2022 (viseur thermique Elbit, système de gestion du champ de bataille, détecteurs laser, groupe auxiliaire), dont la fiche ne tient pas compte"
+
+[length]
+value = 9.73
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications (T-72A)"
+note = "canon vers l'avant ; 6,67 à 6,86 m pour la caisse"
+
+[width]
+value = 3.59
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications (T-72A)"
+note = "3,40 à 3,59 m selon la configuration"
+
+[height]
+value = 2.23
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications (T-72A)"
+
+[mass_combat]
+value = 41500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications (T-72A)"
+note = "T-72A ; 41,5 t pour le T-72M1 de licence indienne"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications (T-72A)"
+note = "chef de char, tireur, pilote ; chargeur automatique"
+
+[power]
+value = 580000.0
+unit = "W"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications (T-72A)"
+note = "diesel V-46-6 de 780 ch"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications (T-72A)"
+note = "60 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications (T-72A)"
+note = "500 km ; 650 à 700 km avec fûts de carburant"
+
+[armour_turret_front_ke]
+value = 0.38
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Protection"
+note = "estimation, équivalent d'acier homogène contre flèche, T-72M1 (1982)"
+
+[armour_turret_front_ce]
+value = 0.49
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Protection"
+note = "estimation contre charge creuse, T-72M1"
+
+[armour_hull_front_ke]
+value = 0.4
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Protection"
+note = "estimation contre flèche, caisse du T-72M1"
+
+[armour_hull_front_ce]
+value = 0.49
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Protection"
+note = "estimation contre charge creuse, caisse du T-72M1"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 468.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 702.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 468.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 702.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a46m"
+source = "wikipedia-t-72"
+note = "canon lisse de 125 mm de la série 2A46 ; le T-72M1 reçoit le 2A46M de la fiche (même calibre et même longueur) ; pas de missile tiré par le canon"
+
+[weapon.count]
+value = 39
+unit = "1"
+class = "P"
+source = "wikipedia-t-72"
+note = "22 coups au chargeur automatique et 17 dans la caisse (T-72 en général) ; 44 coups pour le T-72M selon Wikipédia"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-72"
+note = "PKT coaxiale de la famille T-72 ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-t-72"
+note = "NSVT de 12,7 mm du chef de char ; dotation non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-t-72"]
+updated = "2026-12-02"
+en = '''The T-72M1 is the export version of the Soviet T-72A main battle tank, introduced in 1982 and built under licence in Czechoslovakia by ZŤS Martin, with Uralvagonzavod as the original maker. Slovakia has 30 T-72M1 (2025). Bulgaria has 90 T-72M1 and T-72M, being upgraded to the T-72M1 Mod. 2022 standard with an Elbit thermal sight, a battlefield management system, laser warning detectors and an auxiliary power unit.
+
+The tank is 9.73 m long with the gun forward, 3.59 m wide and 2.23 m high, and weighs about 41.5 tonnes. The crew is three, as an automatic loader replaces the loader. A 580 kW V-46-6 diesel gives a road speed of 60 km/h and a range of 500 km. The 125 mm smoothbore gun carries 39 rounds, 22 in the automatic loader and 17 in the hull, with a coaxial 7.62 mm PKT and a 12.7 mm NSVT on the commander's cupola.
+
+In STORM the T-72M1 is a Cold War era main battle tank still serving in Central European armies. Its armour values are estimates, and its main limit is a simple fire-control system and weak protection against modern anti-tank weapons.'''
+fr = '''Le T-72M1 est la version d'exportation du char de combat soviétique T-72A, introduite en 1982 et construite sous licence en Tchécoslovaquie par ZŤS Martin, Uralvagonzavod étant le constructeur d'origine. La Slovaquie possède 30 T-72M1 (2025). La Bulgarie en a 90, T-72M1 et T-72M, modernisés au standard T-72M1 Mod. 2022 avec un viseur thermique Elbit, un système de gestion du champ de bataille, des détecteurs d'alerte laser et un groupe auxiliaire.
+
+Le char mesure 9,73 m de long canon vers l'avant, 3,59 m de large et 2,23 m de haut, pour environ 41,5 tonnes. L'équipage est de trois hommes, un chargeur automatique remplaçant le chargeur. Un diesel V-46-6 de 580 kW lui donne 60 km/h sur route et 500 km d'autonomie. Le canon lisse de 125 mm emporte 39 coups, 22 au chargeur automatique et 17 dans la caisse, avec une PKT coaxiale de 7,62 mm et une NSVT de 12,7 mm sur la coupole du chef de char.
+
+Dans STORM, le T-72M1 est un char de combat de l'époque de la guerre froide encore en service dans les armées d'Europe centrale. Ses valeurs de blindage sont des estimations, et sa principale limite est une conduite de tir simple et une faible protection contre les armes antichars modernes.'''
+
+[image]
+file = "images/ground/t-72m1.webp"
+title = "Slovak T-72M1.webp"
+author = "Staff Sgt. Micah VanDyke, Sgt. Justin Geiger (US Army)"
+license = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+page = "https://commons.wikimedia.org/wiki/File:Slovak_T-72M1.webp"

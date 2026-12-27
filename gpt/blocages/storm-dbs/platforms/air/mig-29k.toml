@@ -1,0 +1,300 @@
+key = "mig-29k"
+name = "MiG-29K/KUB"
+official = "МиГ-29К / МиГ-29КУБ"
+category = "fighter"
+nations = ["RU"]
+manufacturer = "Mikoyan (RSK MiG)"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Operators"
+note = "entrée en service dans la marine russe en 2010 ; 20 MiG-29KR et 4 MiG-29KUBR commandés en 2012, livrés début 2016 ; la page donne 22 appareils en service"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+note = "version monoplace K ; le KUB est biplace"
+
+[length]
+value = 17.3
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[span]
+value = 11.99
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[height]
+value = 4.4
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[wing_area]
+value = 45.0
+unit = "m2"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[mass_empty]
+value = 12000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[mass_max]
+value = 24500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[fuel_internal]
+value = 4560.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+note = "contre 3 340 kg sur le MiG-29 de base"
+
+[payload_max]
+value = 4500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Armament"
+note = "4 500 kg sur porte-bombes multiples ; jusqu'à 5 500 kg pour la version modifiée indienne"
+
+[speed_max_altitude]
+value = 611.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+note = "2 200 km/h en haute altitude"
+
+[speed_max_sea_level]
+value = 388.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+note = "1 400 km/h à basse altitude"
+
+[ceiling]
+value = 17500.0
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[range_internal_altitude]
+value = 2000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+note = "700 km à basse altitude ; rayon d'action de 850 km"
+
+[range_internal_sea_level]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[g_max]
+value = 8.0
+unit = "1"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[load_factor_max]
+value = 8.0
+unit = "1"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+
+[rcs_front]
+value = 3.89
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 19.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 5.84
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 23.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00228
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 7600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:rd-33mk"
+count = 2
+
+[[sensor]]
+key = "dbs:sensor:zhuk-me"
+source = "wikipedia-mig-29k"
+ref = "Radar"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-mig-29k"
+ref = "un canon GSh-30-1 de 30 mm, 150 coups"
+
+[[store]]
+key = "dbs:munition:r-27er"
+source = "wikipedia-mig-29k"
+ref = "Armament"
+note = "R-27ER/ET cités"
+
+[[store]]
+key = "dbs:munition:r-27et"
+source = "wikipedia-mig-29k"
+ref = "Armament"
+note = "R-27ER/ET cités"
+
+[[store]]
+key = "dbs:munition:r-73"
+source = "wikipedia-mig-29k"
+ref = "Armament"
+note = "R-73E"
+
+[[store]]
+key = "dbs:munition:kh-31a"
+source = "wikipedia-mig-29k"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:kh-31p"
+source = "wikipedia-mig-29k"
+ref = "Armament"
+note = "Kh-31P/PD"
+
+[[store]]
+key = "dbs:munition:kh-35u"
+source = "wikipedia-mig-29k"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:kab-500l"
+source = "wikipedia-mig-29k"
+ref = "Armament"
+note = "bombe guidée laser KAB-500L"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-2150"
+source = "www1-mig-29k-2024"
+ref = "news of 12/07/2024"
+note = "réservoirs largables de 2 150 litres ; emport choisi par le scénario"
+
+[[loadout]]
+key = "antiradar"
+name = "Antiradar : 4 Kh-31P"
+items = [{ store = "dbs:munition:kh-31p", count = 4 }]
+source = "wikipedia-mig-29k"
+ref = "Armament"
+note = "charge maximale publiée"
+
+[[loadout]]
+key = "bombes-guidees"
+name = "Bombes guidées : 4 KAB-500L"
+items = [{ store = "dbs:munition:kab-500l", count = 4 }]
+source = "wikipedia-mig-29k"
+ref = "Armament"
+note = "charge maximale publiée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+
+[image]
+file = "images/air/mig-29k.webp"
+title = "Mikoyan-Gurevich MiG-29K ‘RF-92324 - 48 blue’ (36928677816).jpg"
+author = "Alan Wilson from Stilton, Peterborough, Cambs, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0/"
+page = "https://commons.wikimedia.org/wiki/File:Mikoyan-Gurevich_MiG-29K_%E2%80%98RF-92324_-_48_blue%E2%80%99_%2836928677816%29.jpg"
+illustration = true
+note = "MiG-29K de la marine russe, numéro 48 bleu"
+
+[description]
+sources = ["wikipedia-mig-29k"]
+updated = "2026-12-03"
+en = '''The MiG-29K is the carrier-based development of the MiG-29 fighter, built by Mikoyan (RSK MiG) and flown by the Russian Navy, which took it into service in 2010. Twenty single-seat MiG-29KR and four two-seat MiG-29KUBR were ordered in 2012 and delivered from early 2016. The KUB is the two-seat version; the record here describes the single-seat K.
+
+The aircraft is 17.3 m long with a span of 11.99 m, a height of 4.4 m and a wing area of 45 m2. Empty mass is 12 000 kg and maximum take-off mass 24 500 kg. Internal fuel is 4 560 kg, against 3 340 kg on the basic MiG-29. Two RD-33MK engines give a top speed of 2 200 km/h at altitude and 1 400 km/h at low level, with a ceiling of 17 500 m and a limit of 8 g. Range is 2 000 km at altitude and 700 km at low level. Armament is one 30 mm GSh-30-1 gun with 150 rounds, R-27ER and R-27ET and R-73E air-to-air missiles, Kh-31A, Kh-31P and Kh-35U missiles, and KAB-500L laser-guided bombs, up to 4 500 kg on multiple racks.
+
+In STORM the MiG-29K is a multirole fighter for naval aviation, and its main limit is its short range at low level, which keeps strike sorties close to the carrier.'''
+fr = '''Le MiG-29K est le développement embarqué du chasseur MiG-29, construit par Mikoyan (RSK MiG) et employé par la marine russe, qui l'a mis en service en 2010. Vingt MiG-29KR monoplaces et quatre MiG-29KUBR biplaces ont été commandés en 2012 et livrés à partir du début de 2016. Le KUB est la version biplace ; la fiche décrit le K monoplace.
+
+L'avion mesure 17,3 m de long pour 11,99 m d'envergure, 4,4 m de haut et 45 m2 de surface alaire. La masse à vide est de 12 000 kg et la masse maximale au décollage de 24 500 kg. Le carburant interne atteint 4 560 kg, contre 3 340 kg sur le MiG-29 de base. Deux moteurs RD-33MK lui donnent 2 200 km/h en altitude et 1 400 km/h à basse altitude, pour un plafond de 17 500 m et une limite de 8 g. La portée est de 2 000 km en altitude et de 700 km à basse altitude. L'armement comprend un canon GSh-30-1 de 30 mm (150 coups), des missiles air-air R-27ER, R-27ET et R-73E, des missiles Kh-31A, Kh-31P et Kh-35U, et des bombes guidées laser KAB-500L, jusqu'à 4 500 kg sur porte-bombes multiples.
+
+Dans STORM, le MiG-29K est un chasseur polyvalent de l'aviation navale, et sa principale limite est sa faible portée à basse altitude, qui garde les missions d'attaque près du porte-avions.'''

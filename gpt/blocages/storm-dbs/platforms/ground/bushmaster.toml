@@ -1,0 +1,171 @@
+key = "bushmaster"
+name = "Bushmaster IMV (Protected Mobility Vehicle)"
+official = "Thales Bushmaster Protected Mobility Vehicle (Infantry Mobility Vehicle)"
+category = "armoured-personnel-carrier"
+nations = ["NL"]
+manufacturer = "Thales Australia"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Operators"
+note = "Pays-Bas : 25 véhicules achetés en urgence en juillet 2006 (23 livrés en Afghanistan à partir du 28 août 2006), 98 commandés selon la liste des utilisateurs, 102 en service en 2024 ; douze de plus en juin 2015 et une commande de 25 à 30 véhicules en avril 2026 ; utilisateurs : armée de terre et corps des fusiliers marins"
+
+[length]
+value = 7.18
+unit = "m"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Specifications"
+
+[width]
+value = 2.48
+unit = "m"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Specifications"
+
+[height]
+value = 2.65
+unit = "m"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Specifications"
+
+[mass_combat]
+value = 15400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Specifications"
+note = "masse totale en charge ; 11 400 kg à vide (masse en ordre de marche)"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Specifications"
+note = "un conducteur ; neuf passagers"
+
+[troops]
+value = 9
+unit = "persons"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Specifications"
+note = "neuf passagers (dix places avec le conducteur)"
+
+[power]
+value = 224000.0
+unit = "W"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Specifications"
+note = "Caterpillar 3126E de 7,2 L, 300 ch à 2 200 tr/min"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Specifications"
+note = "100 km/h, vitesse bridée"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+ref = "Specifications"
+note = "800 km"
+
+[visual_range]
+value = 4600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 255.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 383.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 255.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 383.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-bushmaster-pmv"
+note = "station téléopérée ou tourelle ouverte jusqu'à une mitrailleuse de 12,7 mm (ou un lance-grenades de 40 mm, non modélisé) ; armement des véhicules néerlandais non précisé par la source ; dotation non publiée"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-bushmaster-pmv"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-bushmaster-pmv"]
+updated = "2026-12-02"
+en = '''The Bushmaster Protected Mobility Vehicle, also called the Infantry Mobility Vehicle, is a protected troop carrier made by Thales Australia. The Netherlands bought 25 in an urgent purchase in July 2006, and 23 were delivered to Afghanistan from 28 August 2006. The user list gives 98 ordered and 102 in service in 2024, with twelve more ordered in June 2015 and an order for 25 to 30 vehicles in April 2026. Users are the army and the marine corps.
+
+The vehicle is 7.18 m long, 2.48 m wide and 2.65 m high. Combat weight is 15 400 kg fully loaded, against 11 400 kg empty. A 7.2-litre Caterpillar 3126E diesel of 300 horsepower gives a governed road speed of 100 km/h and a road range of 800 km. The crew is a driver alone, with nine passengers. A remote weapon station or open turret can take a 12.7 mm machine gun or a 40 mm grenade launcher; the weapon fit of the Dutch vehicles is not published.
+
+In STORM the Bushmaster is a light protected carrier for infantry and patrol tasks. Its main limit is its modest side protection in the model, estimated from comparable vehicles.'''
+fr = '''Le Bushmaster Protected Mobility Vehicle, aussi appelé Infantry Mobility Vehicle, est un véhicule de transport de troupes protégé fabriqué par Thales Australia. Les Pays-Bas en ont acheté 25 en urgence en juillet 2006, et 23 ont été livrés en Afghanistan à partir du 28 août 2006. La liste des utilisateurs indique 98 commandés et 102 en service en 2024, avec douze de plus en juin 2015 et une commande de 25 à 30 véhicules en avril 2026. Les utilisateurs sont l'armée de terre et le corps des fusiliers marins.
+
+Le véhicule mesure 7,18 m de long, 2,48 m de large et 2,65 m de haut. La masse en combat est de 15 400 kg en charge, contre 11 400 kg à vide. Un diesel Caterpillar 3126E de 7,2 litres et 300 ch lui donne une vitesse bridée de 100 km/h sur route et un rayon de 800 km. L'équipage se limite au conducteur, avec neuf passagers. Une station téléopérée ou une tourelle ouverte peut recevoir une mitrailleuse de 12,7 mm ou un lance-grenades de 40 mm ; l'armement des véhicules néerlandais n'est pas publié.
+
+Dans STORM, le Bushmaster est un transport léger protégé pour l'infanterie et les missions de patrouille. Sa principale limite est sa protection latérale modeste dans le modèle, estimée d'après des véhicules comparables.'''
+
+[image]
+file = "images/ground/bushmaster.webp"
+title = "Royal Netherlands Army Bushmaster APV, VAU 12kN 4X4 ADI-THALES Bushmaster NLD at Amersfoort, The Netherlands. pic1.JPG"
+author = "AlfvanBeem"
+license = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0"
+page = "https://commons.wikimedia.org/wiki/File:Royal_Netherlands_Army_Bushmaster_APV,_VAU_12kN_4X4_ADI-THALES_Bushmaster_NLD_at_Amersfoort,_The_Netherlands._pic1.JPG"
+illustration = true
+note = "Bushmaster de l'armée néerlandaise"

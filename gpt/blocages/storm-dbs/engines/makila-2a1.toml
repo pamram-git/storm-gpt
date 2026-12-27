@@ -1,0 +1,11 @@
+key = "makila-2a1"
+name = "Turbomeca Makila 2A1"
+kind = "turboshaft"
+manufacturer = "Safran Helicopter Engines (Turbomeca)"
+
+[power_max]
+value = 1776000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ec725"
+note = "1 776 kW (2 382 ch)"

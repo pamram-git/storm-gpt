@@ -1,0 +1,56 @@
+key = "l30a1"
+name = "L30A1 120 mm rayé (Challenger 2)"
+kind = "gun"
+nations = ["GB"]
+manufacturer = "BAE Systems (Royal Ordnance)"
+
+[caliber]
+value = 0.12
+unit = "m"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "canon rayé ; obus flèche L27A1 (CHARM 3)"
+
+[rate_of_fire]
+value = 0.1
+unit = "Hz"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "cadence non publiée par la source ; canon de 120 mm à chargement manuel (chargeur dans l équipage de quatre), cadence pratique d environ six coups par minute comme les 120 mm à chargement manuel de la base"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "portée de tir direct des canons de char de 120 mm de même génération ; non publiée pour le L30A1"
+
+[penetration_kinetic]
+value = 0.56
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "pénétration du CHARM 3 non publiée ; obus flèche à âme en uranium appauvri de la génération du DM53 tiré par le Rh-120 L/44, même valeur"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "distance de référence de la pénétration des obus flèches de 120 mm de la base"
+
+[shell_explosive_mass]
+value = 2.51
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

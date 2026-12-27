@@ -1,0 +1,70 @@
+key = "oto-76-sr"
+name = "OTO 76/62 Super Rapid"
+kind = "gun"
+manufacturer = "Leonardo (OTO Melara)"
+
+[caliber]
+value = 0.076
+unit = "m"
+class = "P"
+source = "wikipedia-oto-76"
+
+[rate_of_fire]
+value = 2.0
+unit = "Hz"
+class = "P"
+source = "leonardo-oto-76-sr"
+ref = "Technical specifications"
+note = "120 coups par minute"
+
+[muzzle_velocity]
+value = 915.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-oto-76"
+
+[range_max]
+value = 16000.0
+unit = "m"
+class = "P"
+source = "leonardo-oto-76-sr"
+ref = "Technical specifications"
+note = "munition standard ; 20 km avec SAPOMER"
+
+[ready_rounds]
+value = 80
+unit = "1"
+class = "P"
+source = "leonardo-oto-76-sr"
+ref = "Technical specifications"
+
+[shell_explosive_mass]
+value = 0.56
+unit = "kg"
+class = "P"
+source = "knds-76-he"
+ref = "Projectile filling"
+note = "0,56 kg de Comp. A3 dans l obus HE-PD de 6,3 kg"
+
+[range_effective]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "wikipedia-oto-76"
+ref = "Ammunition"
+note = "obus explosif standard : portée 16 km, efficace 8 km"
+
+[magazine]
+value = 600
+unit = "1"
+class = "E"
+like = "dbs:weapon:mk-45-mod-4"
+why = "soute du canon principal moyen d une frégate, comme les 600 coups publiés du Mk 45 des destroyers ; seuls les 80 à 85 coups de la tourelle du 76/62 SR sont publiés"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

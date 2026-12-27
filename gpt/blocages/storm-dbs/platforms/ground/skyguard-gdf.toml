@@ -1,0 +1,144 @@
+key = "skyguard-gdf"
+name = "Oerlikon GDF-007 35 mm et Skyguard (pièce)"
+category = "short-range-air-defence"
+nations = ["ES", "RO"]
+manufacturer = "Oerlikon Contraves (Rheinmetall Air Defence)"
+official = "Cañón antiaéreo 35/90 GDF-007 ; dirección de tiro Skyguard"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-oerlikon-gdf"
+note = "92 GDF-005 espagnols portés au standard GDF-007 (munition AHEAD) de 2003 à 2006, avec 27 conduites de tir Skydor et 18 Skyguard"
+
+[length]
+value = 7.8
+unit = "m"
+class = "P"
+source = "ejercito-gdf-007"
+note = "en configuration de route"
+
+[width]
+value = 2.26
+unit = "m"
+class = "P"
+source = "wikipedia-oerlikon-gdf"
+note = "en configuration de route"
+
+[height]
+value = 2.6
+unit = "m"
+class = "P"
+source = "wikipedia-oerlikon-gdf"
+note = "en configuration de route"
+
+[mass_combat]
+value = 8000.0
+unit = "kg"
+class = "P"
+source = "ejercito-gdf-007"
+note = "8 000 kg avec munitions, 7 500 kg sans (la page écrit « km », coquille pour kg) ; 6 700 kg avec munitions selon Wikipedia"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "ejercito-gdf-007"
+note = "servants de la pièce ; la conduite de tir Skyguard est servie par quatre personnes, dont deux dans l abri (Wikipedia)"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-oerlikon-gdf"
+note = "viseur calculateur Gunking 3D à télémètre laser intégré du GDF-005, conservé sur le GDF-007"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "weaponsystems-gdf"
+note = "80 km/h en remorquage ; valeur donnée pour les GDF-003 et GDF-005, versions proches du GDF-007"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 300.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 450.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 450.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:skyguard"
+source = "ejercito-skyguard"
+note = "conduite de tir Skyguard, sur remorque séparée, rattachée à la pièce dans ce modèle ; une unité de tir type compte deux pièces bitubes et une Skyguard (Wikipedia) ; une partie des pièces espagnoles est servie par la conduite de tir Skydor"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-gdf"
+source = "ejercito-gdf-007"
+
+[weapon.count]
+value = 280
+unit = "1"
+class = "P"
+source = "wikipedia-oerlikon-gdf"
+note = "280 coups en tout sur les versions à rechargement automatique (GDF-005 et dérivés) ; 112 prêts au tir et 126 en réserve sur les premiers modèles"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-oerlikon-gdf", "ejercito-gdf-007", "ejercito-skyguard"]
+updated = "2026-12-02"
+en = '''The Oerlikon GDF is a Swiss twin 35 mm towed anti-aircraft gun, produced from 1958 and in service since 1963, today a Rheinmetall Air Defence product. It is normally paired with the Skyguard fire-control system, a typical fire unit having two twin guns and one Skyguard. Spain's 92 GDF-005 guns, designated 35/90 by the Spanish Army, were brought to the GDF-007 standard between 2003 and 2006 to fire AHEAD programmable ammunition; they are directed by 27 Skydor and 18 Skyguard fire-control units.
+
+Each barrel fires about 550 rounds per minute at a muzzle velocity of 1 175 m/s, with an effective range of 4 000 m against low and very low flying targets. The AHEAD round bursts just ahead of the target and releases a cone of 152 tungsten sub-projectiles. The gun weighs 8 tonnes with ammunition, is 7.8 m long when towed and has a crew of four. The GDF-005 standard brought the Gunking sight with laser rangefinder, digital fire control and automatic reloading, with 280 rounds on the mount. The Skyguard trailer carries a pulse-Doppler search radar, a tracking radar and a television camera, and is worked by four people.
+
+In STORM the GDF-007 is a short-range air-defence gun that protects bases and units against low-flying aircraft and helicopters, and its main limitation is its reach of about 4 km and its dependence on a separate fire-control radar, which STORM attaches to the gun.'''
+fr = '''L'Oerlikon GDF est un canon antiaérien suisse bitube de 35 mm, remorqué, produit à partir de 1958 et en service depuis 1963, aujourd'hui commercialisé par Rheinmetall Air Defence. Il est normalement associé à la conduite de tir Skyguard, une unité de tir type comprenant deux pièces bitubes et une Skyguard. Les 92 pièces GDF-005 espagnoles, désignées 35/90 par l'Ejército de Tierra, ont été portées au standard GDF-007 entre 2003 et 2006 pour tirer la munition programmable AHEAD ; elles sont dirigées par 27 conduites de tir Skydor et 18 Skyguard.
+
+Chaque tube tire environ 550 coups par minute à une vitesse initiale de 1 175 m/s, avec une portée efficace de 4 000 m contre les cibles volant à basse et très basse altitude. L'obus AHEAD éclate juste devant la cible et libère un cône de 152 sous-projectiles en tungstène. La pièce pèse 8 tonnes avec ses munitions, mesure 7,8 m en configuration de route et est servie par quatre hommes. Le standard GDF-005 a apporté le viseur Gunking à télémètre laser, la conduite de tir numérique et le rechargement automatique, avec 280 coups sur l'affût. La remorque Skyguard porte un radar de veille Doppler à impulsions, un radar de poursuite et une caméra de télévision, et quatre personnes la servent.
+
+Dans STORM, le GDF-007 est un canon de défense antiaérienne à courte portée qui protège bases et unités contre les avions et hélicoptères volant bas, et sa principale limite est sa portée d'environ 4 km et sa dépendance envers un radar de conduite de tir séparé, que STORM rattache à la pièce.'''
+
+[image]
+file = "images/ground/skyguard-gdf.webp"
+title = "GDF Ejército español.jpg"
+author = "Outisnn"
+license = "Attribution"
+license_url = "https://commons.wikimedia.org/wiki/Template:Attribution"
+page = "https://commons.wikimedia.org/wiki/File:GDF_Ej%C3%A9rcito_espa%C3%B1ol.jpg"

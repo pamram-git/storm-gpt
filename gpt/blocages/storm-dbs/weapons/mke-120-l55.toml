@@ -1,0 +1,56 @@
+key = "mke-120-l55"
+name = "MKE 120 mm L/55 (Altay)"
+kind = "gun"
+nations = ["TR"]
+manufacturer = "MKE"
+
+[caliber]
+value = 0.12
+unit = "m"
+class = "P"
+source = "wikipedia-altay"
+note = "canon à âme lisse"
+
+[barrel_length]
+value = 6.6
+unit = "m"
+class = "P"
+source = "wikipedia-altay"
+note = "55 calibres"
+
+[penetration_kinetic]
+value = 0.75
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l55"
+why = "canon de 120 mm de 55 calibres de même famille que le Rh-120 L/55 ; performances de la flèche turque non publiées dans une source admise"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l55"
+why = "distance de référence de la valeur reprise du Rh-120 L/55"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l55"
+why = "portée efficace du Rh-120 L/55 reprise, faute de valeur publiée pour le canon turc"
+
+[shell_explosive_mass]
+value = 2.51
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

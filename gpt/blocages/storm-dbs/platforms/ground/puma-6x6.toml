@@ -1,0 +1,172 @@
+key = "puma-6x6"
+name = "Puma 6x6"
+category = "armoured-personnel-carrier"
+nations = ["UA", "PK"]
+manufacturer = "Iveco - OTO Melara"
+official = "VBL Puma 6x6 (Veicolo Blindato Leggero)"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-puma-6x6"
+ref = "History"
+note = "commande italienne de fin 1999, premiers véhicules achevés mi-2003 (production 2001-2004 selon l'infobox) ; tous retirés de l'Esercito en 2025 ; 79 vendus au Pakistan sur les stocks italiens ; en service en Ukraine (nombre non publié, codification annoncée en juin 2024)"
+
+[length]
+value = 5.07
+unit = "m"
+class = "P"
+source = "wikipedia-puma-6x6"
+ref = "Infobox"
+note = "version 6x6 (4,76 m pour la 4x4) ; 5 m selon Forecast International"
+
+[width]
+value = 2.3
+unit = "m"
+class = "P"
+source = "forecast-puma-6634"
+ref = "Specifications"
+note = "2,09 m selon l'infobox de Wikipédia"
+
+[height]
+value = 1.7
+unit = "m"
+class = "P"
+source = "forecast-puma-6634"
+ref = "Specifications"
+note = "hauteur de caisse, sans arme ni antennes ; 1,67 m selon Wikipédia"
+
+[mass_combat]
+value = 8200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-puma-6x6"
+ref = "Infobox"
+note = "8,2 t pour la 6x6 (7 t pour la 4x4), comme Militarnyi ; 7,5 t selon Forecast International, 7,5 à 8,2 t selon Army Recognition"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-puma-6x6"
+ref = "Infobox"
+note = "pilote et tireur (Wikipédia, Militarnyi) ; Forecast International en compte trois avec le chef de véhicule"
+
+[troops]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-puma-6x6"
+ref = "Infobox"
+note = "quatre fantassins (Wikipédia, Militarnyi) ; deux 6x6 portent un groupe de huit ; Army Recognition annonce 6 à 8 passagers, non retenu"
+
+[power]
+value = 134000.0
+unit = "W"
+class = "P"
+source = "forecast-puma-6634"
+ref = "Specifications"
+note = "diesel suralimenté à quatre cylindres de 180 ch (134,28 kW), comme Militarnyi et Army Recognition (Iveco 8042.45) ; 160 ch selon l'infobox de Wikipédia"
+
+[speed_max_road]
+value = 29.17
+unit = "m/s"
+class = "P"
+source = "forecast-puma-6634"
+ref = "Specifications"
+note = "105 km/h sur route ; 110 km/h selon Wikipédia"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-puma-6x6"
+ref = "Infobox"
+note = "700 km ; 960 km sur route selon Forecast International (270 L de gazole), 700 à 800 km selon Army Recognition"
+
+[visual_range]
+value = 2900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 127.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 191.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 127.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 191.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "forecast-puma-6634"
+note = "M2HB de 12,7 mm en tourelleau Otobreda (configuration initiale italienne, Forecast International) ; 19 tourelleaux téléopérés Hitrole de 12,7 mm commandés en 2007 (Wikipédia) ; arme des véhicules pakistanais et ukrainiens non publiée (mitrailleuse de 7,62 ou 12,7 mm selon Militarnyi) ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-puma-6x6", "forecast-puma-6634", "armyrecognition-puma-6x6", "militarnyi-puma-ukraine-2024"]
+updated = "2026-12-07"
+en = '''The Puma 6x6 is a light wheeled armoured vehicle developed in Italy by the Iveco–Oto Melara consortium, alongside a smaller 4x4 version. Prototypes appeared from 1988; the Italian Army ordered the vehicle at the end of 1999 and the first production 6x6 vehicles were completed in mid-2003. It served with Italian cavalry and infantry units, including in Iraq and Afghanistan, until the last ones were withdrawn in 2025.
+
+The 6x6 weighs about 8.2 tonnes and measures 5.07 m in length. A four-cylinder turbocharged diesel of about 180 hp drives it at up to 105 km/h on roads, with a range of about 700 km. Its welded steel hull protects a driver, a gunner and four infantrymen against small-arms fire and shell splinters (STANAG 4569 level 2 according to Army Recognition). The basic Italian armament was a 12.7 mm M2HB machine gun in a small turret, later in some vehicles a Hitrole remote weapon station.
+
+After its Italian service, 79 vehicles were sold to Pakistan from Italian stocks, and the vehicle appeared in Ukraine, where the Ministry of Defence authorised its use in June 2024; the number delivered has not been published.
+
+In STORM the Puma 6x6 is a light, fast infantry carrier of Ukraine and Pakistan, armed only with a machine gun and protected against small arms.'''
+fr = '''Le Puma 6x6 est un véhicule blindé léger à roues mis au point en Italie par le consortium Iveco–Oto Melara, à côté d'une version 4x4 plus petite. Les prototypes apparaissent dès 1988 ; l'armée de Terre italienne le commande fin 1999 et les premiers 6x6 de série sont achevés mi-2003. Il sert dans les unités de cavalerie et d'infanterie italiennes, notamment en Irak et en Afghanistan, jusqu'au retrait des derniers exemplaires en 2025.
+
+Le 6x6 pèse environ 8,2 tonnes et mesure 5,07 m de long. Un diesel suralimenté à quatre cylindres d'environ 180 ch l'emmène jusqu'à 105 km/h sur route, avec une autonomie d'environ 700 km. Sa caisse en acier soudé protège un pilote, un tireur et quatre fantassins contre les armes légères et les éclats d'obus (niveau 2 de la STANAG 4569 selon Army Recognition). L'armement italien de base est une mitrailleuse M2HB de 12,7 mm en tourelleau, remplacée sur certains véhicules par un poste d'arme téléopéré Hitrole.
+
+Après son service italien, 79 véhicules ont été vendus au Pakistan sur les stocks italiens, et le véhicule est apparu en Ukraine, où le ministère de la Défense a autorisé son emploi en juin 2024 ; le nombre livré n'a pas été publié.
+
+Dans STORM, le Puma 6x6 est un transport d'infanterie léger et rapide de l'Ukraine et du Pakistan, armé d'une simple mitrailleuse et protégé contre les armes légères.'''
+
+[image]
+file = "images/ground/puma-6x6.webp"
+title = "Italian Army - Regiment \"Lancieri di Novara\" (5th) Puma 6x6 armored vehicle during exercise Artemide 2025.jpg"
+author = "Italian Army"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Army_-_Regiment_%22Lancieri_di_Novara%22_(5th)_Puma_6x6_armored_vehicle_during_exercise_Artemide_2025.jpg"
+illustration = true
+note = "Puma 6x6 de l'armée italienne (régiment « Lancieri di Novara », exercice Artemide 2025) : photo d'un autre pays que les utilisateurs de la fiche"

@@ -1,0 +1,15 @@
+key = "ua-bmp-1-company"
+name = "Compagnie mécanisée sur BMP-1"
+nations = ["UA"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:bmp-1"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "P"
+source = "battleorder-rus-bmp-platoon"
+note = "3 sections de 3 BMP plus 2 véhicules au commandement ; organisation d origine soviétique"

@@ -1,0 +1,15 @@
+key = "gr-type-214-group"
+name = "Υποβρύχια Type 214 (Παπανικολής)"
+nations = ["GR"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:subsurface:type-214"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-hn-ships"
+note = "Page lue : 4 bâtiments en service (liste des navires actifs), quatre sous-marins en service."

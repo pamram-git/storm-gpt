@@ -1,0 +1,299 @@
+key = "su-27sm"
+name = "Su-27SM (Flanker-B mod. 1)"
+category = "fighter"
+nations = ["RU"]
+manufacturer = "Sukhoi (UAC)"
+official = "Su-27SM"
+nato = "Flanker-B"
+
+[length]
+value = 21.94
+unit = "m"
+class = "P"
+source = "redstar-su-27sm2"
+ref = "Dimensions"
+note = "fiche Su-27SM2, même cellule"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "redstar-su-27sm2"
+
+[mass_max]
+value = 33000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "cellule de Su-27 inchangée par la modernisation SM"
+
+[span]
+value = 14.7
+unit = "m"
+class = "P"
+source = "aerospaceweb-su-27"
+ref = "Dimensions"
+note = "cellule de Su-27 inchangée par la modernisation SM"
+
+[mass_empty]
+value = 16380.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "cellule de Su-27 inchangée par la modernisation SM"
+
+[fuel_internal]
+value = 9400.0
+unit = "kg"
+class = "P"
+source = "aerospaceweb-su-27"
+ref = "Fuel Capacity"
+note = "réservoirs internes de la cellule de Su-27"
+
+[speed_max_altitude]
+value = 694.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "2 500 km/h (Mach 2,35) en altitude ; cellule de Su-27 inchangée par la modernisation SM"
+
+[ceiling]
+value = 18500.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "sans emports extérieurs ; cellule de Su-27 inchangée par la modernisation SM"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "flightglobal-su-27sm-2003"
+note = "cinq premiers Su-27SM livrés à Lipetsk le 25 décembre 2003"
+
+[wing_area]
+value = 62.0
+unit = "m2"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+
+[range_internal_altitude]
+value = 3530000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "en altitude de croisière, deux R-27R1 et deux R-73E tirés à mi-parcours ; cellule de Su-27"
+
+[range_internal_sea_level]
+value = 1340000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "au niveau de la mer ; cellule de Su-27"
+
+[height]
+value = 5.92
+unit = "m"
+class = "P"
+source = "aerospaceweb-su-27"
+ref = "Dimensions"
+note = "cellule du Su-27S"
+
+[payload_max]
+value = 4430.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "jusqu'à 4 430 kg ; fiche Su-27SK, cellule modernisée en SM"
+
+[rcs_front]
+value = 10.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 50.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 15.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 60.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00266
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 10200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[speed_max_sea_level]
+value = 388.89
+unit = "m/s"
+class = "C"
+model = "airframe-family-speed-v1"
+inputs = ["nato", "category"]
+note = "moyenne des vitesses au niveau de la mer publiées de 1 chasseur(s) de la famille Flanker"
+
+[[engine]]
+key = "dbs:engine:al-31f-m1"
+count = 2
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-gsh-30-1"
+ref = "Su-27, Su-30, Su-34, Su-35 : un canon, 150 coups"
+
+[[store]]
+key = "dbs:munition:r-77-1"
+source = "wikipedia-su-27"
+ref = "Su-27SM"
+note = "missile R-77 à autodirecteur actif ; R-77-1 version actuelle"
+
+[[store]]
+key = "dbs:munition:r-73"
+source = "wikipedia-su-27"
+ref = "Armament"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "twz-su-27-ukraine-war"
+ref = "Zvezda TV"
+note = "patrouille de combat avec deux R-27 et quatre R-73"
+
+[[store]]
+key = "dbs:munition:kh-31a"
+source = "wikipedia-su-27"
+ref = "Su-27SM"
+note = "Kh-31P et Kh-31A"
+
+[[sensor]]
+key = "dbs:sensor:ols-27"
+source = "wikipedia-irst"
+ref = "Russia"
+note = "OEPS-27 de la famille Su-27"
+
+[[sensor]]
+key = "dbs:sensor:l-150"
+source = "mnd-tw-l-150-35-2020"
+ref = "Figure 1"
+note = "antennes L-150 du Su-27SM(3)"
+
+[[comm]]
+key = "dbs:comm:tks-2m"
+source = "nationalinterest-osnod"
+note = "TKS-2 et TKS-2M de série sur le Su-27S et les Sukhoï suivants"
+
+[[store]]
+key = "dbs:munition:kh-31p"
+source = "wikipedia-kh-31"
+ref = "Platforms"
+
+[[store]]
+key = "dbs:munition:r-27er"
+source = "www1-su-27sm-r-27er-2025"
+note = "R-27ER sur les Su-27SM russes depuis 2025"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "twz-su-27-ukraine-war"
+ref = "Zvezda TV"
+note = "patrouille de combat avec deux R-27 et quatre R-73 ; version du R-27 non précisée par la source, R-27ER retenu"
+
+[[store]]
+key = "dbs:munition:r-27r"
+source = "wikipedia-su-27"
+ref = "Armament"
+note = "armement de base de la famille Su-27 ; emport choisi par le scénario"
+
+[[loadout]]
+key = "patrouille-combat"
+name = "Patrouille de combat : 2 R-27ER, 4 R-73"
+items = [{ store = "dbs:munition:r-27er", count = 2 }, { store = "dbs:munition:r-73", count = 4 }]
+source = "twz-su-27-ukraine-war"
+ref = "Zvezda TV"
+note = "Su-27SM filmé en patrouille ; version du R-27 non précisée par la source, R-27ER retenu"
+
+[image]
+file = "images/air/su-27sm.webp"
+title = "Su-27, Su-27SM and Su-27UB - MAKS-2013Firstpixflights15.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Su-27,_Su-27SM_and_Su-27UB_-_MAKS-2013Firstpixflights15.jpg"
+
+[description]
+sources = ["wikipedia-su-27"]
+updated = "2026-11-30"
+en = '''The Su-27SM is the Russian modernisation of the Sukhoi Su-27 air superiority fighter, carried out from the early 2000s to keep the Soviet-built fleet relevant while awaiting new aircraft. The airframe and the AL-31F engines of the original Su-27 are retained, but the avionics are largely renewed: an upgraded radar able to track more targets and to work against ground targets, colour multifunction displays in the cockpit, a new weapons control system and modern navigation.
+
+These changes allow it to fire the R-77 active radar-guided missile in addition to the R-27 and R-73, and to use guided air-to-ground weapons, turning the pure interceptor into a multirole fighter. A newly built version, the Su-27SM3, was delivered at the end of the 2000s with more powerful AL-31F-M1 engines and a reinforced structure carrying more weapons.
+
+The Su-27SM equips Russian air regiments, notably in the Western and Southern districts and in the Far East, and has been used in the war in Ukraine. In STORM it is a long-range Russian air superiority fighter, more modern than the Su-27S but less capable than the Su-35S.'''
+fr = '''Le Su-27SM est la modernisation russe du chasseur de supériorité aérienne Soukhoï Su-27, menée à partir du début des années 2000 pour maintenir à niveau la flotte héritée de l'Union soviétique en attendant de nouveaux appareils. La cellule et les moteurs AL-31F du Su-27 d'origine sont conservés, mais l'avionique est largement renouvelée : radar amélioré capable de suivre davantage de cibles et de travailler contre des objectifs au sol, écrans multifonctions couleur dans le poste de pilotage, nouveau système de conduite de tir et navigation moderne.
+
+Ces changements lui permettent de tirer le missile R-77 à autodirecteur radar actif en plus des R-27 et R-73, et d'employer des armements air-sol guidés, faisant de l'intercepteur pur un chasseur multirôle. Une version neuve, le Su-27SM3, est livrée à la fin des années 2000 avec des moteurs AL-31F-M1 plus puissants et une structure renforcée emportant davantage d'armes.
+
+Le Su-27SM équipe des régiments aériens russes, notamment dans les districts Ouest et Sud et en Extrême-Orient, et a été employé pendant la guerre en Ukraine. Dans STORM, c'est un chasseur russe de supériorité aérienne à long rayon d'action, plus moderne que le Su-27S mais moins performant que le Su-35S.'''

@@ -1,0 +1,370 @@
+key = "bergamini-class"
+name = "Frégate Carlo Bergamini (FREMM italienne)"
+official = "Fregata europea multi-missione classe Bergamini (FREMM)"
+category = "frigate"
+nations = ["IT"]
+manufacturer = "Fincantieri (Orizzonte Sistemi Navali)"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-fremm-multipurpose"
+note = "Carlo Bergamini admise le 29 mai 2013 ; dixième unité (Emilio Bianchi) livrée le 31 juillet 2025 ; deux FREMM EVO (Bersagliere, Aviere) attendues en 2029 et 2030, non saisies"
+
+[length]
+value = 144.0
+unit = "m"
+class = "P"
+source = "fincantieri-bergamini"
+note = "144,6 m selon Wikipedia ; 132,5 m entre perpendiculaires"
+
+[beam]
+value = 19.7
+unit = "m"
+class = "P"
+source = "fincantieri-bergamini"
+
+[draught]
+value = 5.1
+unit = "m"
+class = "P"
+source = "fincantieri-bergamini"
+note = "7,6 m de tirant d eau moyen selon la Marina Militare, 8,7 m selon Wikipedia (avec le dôme sonar)"
+
+[displacement_full]
+value = 6900000.0
+unit = "kg"
+class = "P"
+source = "marina-militare-fremm"
+note = "6 900 t à pleine charge (Marina Militare) ; environ 6 500 t (Fincantieri), 6 700 t (Wikipedia)"
+
+[power]
+value = 36400000.0
+unit = "W"
+class = "P"
+source = "fincantieri-bergamini"
+note = "CODLAG : une turbine LM2500+G4 de 32 MW et deux moteurs électriques de 2,2 MW ; quatre diesels-alternateurs de 2,1 MW"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "fincantieri-bergamini"
+note = "27 nœuds ou plus en vitesse continue sur turbine ; 16 nœuds en propulsion électrique ; plus de 30 nœuds selon Wikipedia"
+
+[range_cruise]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "fincantieri-bergamini"
+note = "6 000 milles nautiques à 15 nœuds ; autonomie de 45 jours"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "fincantieri-bergamini"
+note = "15 nœuds"
+
+[endurance]
+value = 3888000
+unit = "s"
+class = "P"
+source = "fincantieri-bergamini"
+note = "45 jours"
+
+[crew]
+value = 165
+unit = "persons"
+class = "P"
+source = "marina-militare-fremm"
+note = "165 (GP), 167 (ASW) ; 200 couchettes ; 145 selon Fincantieri"
+
+[helicopters]
+value = "2 NH90 ou 1 NH90 et 1 AW101"
+class = "P"
+source = "marina-militare-fremm"
+
+[visual_range]
+value = 43800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 51600.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 25800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 103000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 31000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 51600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 25.5
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store_group]]
+key = "sylver-a50"
+name = "16 cellules Sylver A50"
+members = ["dbs:munition:aster-15", "dbs:munition:aster-30"]
+default = "dbs:munition:aster-15"
+
+[store_group.capacity]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-fremm-multipurpose"
+note = "deux modules de 8 cellules pour Aster 15 et Aster 30, toutes versions ; Aster 15 au système SAAM-IT selon la Marina Militare ; Aster 30 B1NT prévu sur les FREMM EVO"
+
+[[store]]
+key = "dbs:munition:aster-15"
+source = "marina-militare-fremm"
+group = "sylver-a50"
+
+[[store]]
+key = "dbs:munition:aster-30"
+source = "wikipedia-fremm-multipurpose"
+group = "sylver-a50"
+
+[[store]]
+key = "dbs:munition:teseo-mk2a"
+source = "wikipedia-fremm-multipurpose"
+note = "huit Teseo Mk2/A sur les versions GP et ASW-E ; version ASW : quatre Teseo et quatre missiles anti-sous-marins MILAS (non saisis)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-fremm-multipurpose"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-fremm-multipurpose"
+note = "deux lanceurs triples B-515/3 ; rechargements non publiés"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-fremm-multipurpose"
+
+[[weapon]]
+key = "dbs:weapon:oto-127-64"
+source = "wikipedia-fremm-multipurpose"
+note = "127/64 LW Vulcano sur les versions GP et ASW-E seulement ; absent des quatre ASW"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-fremm-multipurpose"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-fremm-multipurpose"
+note = "76/62 Davide/Strales ; un sur les GP et ASW-E, deux sur les ASW"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-fremm-multipurpose"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-fremm-multipurpose"
+note = "deux tourelles téléopérées OTO Melara 25/80 avec canon Oerlikon KBA de 25 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fremm-multipurpose"
+
+[[sensor]]
+key = "dbs:sensor:kronos-grand-naval"
+source = "wikipedia-fremm-multipurpose"
+note = "radar multifonction MFRA (Kronos Grand Naval) ; radar SPS-732, deux conduites de tir NA-25X et IRST SASS non saisis"
+
+[[sensor]]
+key = "dbs:sensor:ums-4110-cl"
+source = "wikipedia-fremm-multipurpose"
+note = "sonar de coque"
+
+[[sensor]]
+key = "dbs:sensor:captas-4"
+source = "wikipedia-fremm-multipurpose"
+note = "sonar remorqué actif à immersion variable (UMS 4249) sur les quatre ASW et les deux ASW-E ; prévu mais non installé sur les quatre GP"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Carlo Bergamini"
+pennant = "F590"
+commissioned = 2013
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version GP (127/64, 8 Teseo, pas de CAPTAS-4) ; cession à la marine grecque prévue vers 2028"
+
+[[ship]]
+name = "Virginio Fasan"
+pennant = "F591"
+commissioned = 2013
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version ASW (deux 76/62, 4 Teseo et 4 MILAS, CAPTAS-4) ; cession à la marine grecque prévue en 2029"
+
+[[ship]]
+name = "Carlo Margottini"
+pennant = "F592"
+commissioned = 2014
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version ASW (deux 76/62, 4 Teseo et 4 MILAS, CAPTAS-4)"
+
+[[ship]]
+name = "Carabiniere"
+pennant = "F593"
+commissioned = 2015
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version ASW (deux 76/62, 4 Teseo et 4 MILAS, CAPTAS-4)"
+
+[[ship]]
+name = "Alpino"
+pennant = "F594"
+commissioned = 2016
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version ASW (deux 76/62, 4 Teseo et 4 MILAS, CAPTAS-4)"
+
+[[ship]]
+name = "Luigi Rizzo"
+pennant = "F595"
+commissioned = 2017
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version GP (127/64, 8 Teseo, pas de CAPTAS-4)"
+
+[[ship]]
+name = "Federico Martinengo"
+pennant = "F596"
+commissioned = 2018
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version GP (127/64, 8 Teseo, pas de CAPTAS-4)"
+
+[[ship]]
+name = "Antonio Marceglia"
+pennant = "F597"
+commissioned = 2019
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version GP (127/64, 8 Teseo, pas de CAPTAS-4)"
+
+[[ship]]
+name = "Spartaco Schergat"
+pennant = "F598"
+commissioned = 2025
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version ASW-E (armement GP et CAPTAS-4), livrée en avril 2025 ; remplace la frégate du même nom cédée à l Égypte en 2020 (armyrecognition-fremm-emilio-bianchi-2025)"
+
+[[ship]]
+name = "Emilio Bianchi"
+pennant = "F599"
+commissioned = 2025
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "version ASW-E (armement GP et CAPTAS-4), livrée le 31 juillet 2025 ; remplace la frégate du même nom cédée à l Égypte en 2021 (armyrecognition-fremm-emilio-bianchi-2025)"
+
+[description]
+sources = ["wikipedia-fremm-multipurpose", "fincantieri-bergamini", "marina-militare-fremm", "armyrecognition-fremm-emilio-bianchi-2025"]
+updated = "2026-12-02"
+en = '''The Carlo Bergamini class is the Italian version of the FREMM multi-mission frigate, designed jointly by Fincantieri and Naval Group. Italy signed for its first ships on 9 May 2006, and all were built by Fincantieri at Riva Trigoso and Muggiano. Carlo Bergamini was commissioned on 29 May 2013. The Italian ships come as general-purpose (GP) and anti-submarine (ASW) versions, plus an enhanced version for the last two hulls. Two ships were transferred to Egypt and replaced by new ones of the same names; the tenth, Emilio Bianchi, was delivered on 31 July 2025. Two further FREMM EVO ships were ordered in July 2024.
+
+The frigates are about 144 m long and 19.7 m wide and displace about 6 900 t at full load. The CODLAG plant pairs a 32 MW LM2500+G4 gas turbine with two electric motors; speed is 27 knots or more, with 16 knots on electric drive, and range is 6 000 nautical miles at 15 knots with 45 days of endurance. The crew is about 165. Sixteen Sylver A50 cells hold Aster 15 and Aster 30 missiles, guided by the Kronos Grand Naval multifunction radar. Armament also includes eight Teseo anti-ship missiles, two triple launchers for MU90 torpedoes, a 127/64 Vulcano gun on the GP ships, 76/62 Strales guns and two 25 mm mounts. Sensors include a hull sonar and, on the ASW ships, the CAPTAS-4 towed sonar. Two NH90, or one NH90 and one AW101, can be embarked.
+
+In STORM the Bergamini is a balanced escort for air, surface and anti-submarine work, and its main limitation is that one record covers both versions, so the gun and missile mix of each ship is only approximated.'''
+fr = '''La classe Carlo Bergamini est la version italienne de la frégate multimissions FREMM, conçue en commun par Fincantieri et Naval Group. L'Italie a signé pour ses premiers navires le 9 mai 2006, et tous ont été construits par Fincantieri à Riva Trigoso et au Muggiano. La Carlo Bergamini a été admise au service le 29 mai 2013. Les navires italiens existent en version polyvalente (GP) et anti-sous-marine (ASW), ainsi qu'en version améliorée pour les deux dernières coques. Deux frégates ont été cédées à l'Égypte, puis remplacées par des navires neufs portant les mêmes noms ; la dixième, l'Emilio Bianchi, a été livrée le 31 juillet 2025. Deux FREMM EVO supplémentaires ont été commandées en juillet 2024.
+
+Les frégates mesurent environ 144 m de long et 19,7 m de large et déplacent environ 6 900 t à pleine charge. L'appareil propulsif CODLAG associe une turbine LM2500+G4 de 32 MW à deux moteurs électriques ; la vitesse atteint 27 nœuds ou plus, 16 nœuds en propulsion électrique, et l'autonomie est de 6 000 milles nautiques à 15 nœuds pour 45 jours de mer. L'équipage compte environ 165 personnes. Seize cellules Sylver A50 reçoivent des missiles Aster 15 et Aster 30, guidés par le radar multifonction Kronos Grand Naval. L'armement comprend aussi huit missiles antinavires Teseo, deux lanceurs triples de torpilles MU90, un canon de 127/64 Vulcano sur les GP, des canons de 76/62 Strales et deux affûts de 25 mm. Les capteurs comprennent un sonar de coque et, sur les ASW, le sonar remorqué CAPTAS-4. Deux NH90, ou un NH90 et un AW101, peuvent être embarqués.
+
+Dans STORM, la Bergamini est un escorteur équilibré pour la lutte aérienne, de surface et anti-sous-marine, et sa principale limite est qu'une seule fiche couvre les deux versions : l'armement propre à chaque navire n'est donc qu'approché.'''
+
+[image]
+file = "images/surface/bergamini-class.webp"
+title = "Italian frigate Carlo Margottini (F592) underway in the Mediterranean Sea on 2 January 2022 (220102-N-UP745-1976) (cropped).JPG"
+author = "Theoplis Stewart, U.S. Navy"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Italian_frigate_Carlo_Margottini_(F592)_underway_in_the_Mediterranean_Sea_on_2_January_2022_(220102-N-UP745-1976)_(cropped).JPG"
+illustration = true
+note = "FREMM Carlo Margottini (F 592), version ASW de la classe Bergamini, en route de trois quarts avant"

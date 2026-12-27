@@ -1,0 +1,50 @@
+key = "n011m-bars"
+name = "N011M Bars"
+kind = "radar-airborne-fire-control"
+manufacturer = "Tikhomirov NIIP"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-bars"
+note = "antenne à fentes à balayage électronique passif"
+
+[peak_power]
+value = 4000.0
+unit = "W"
+class = "P"
+source = "wikipedia-bars"
+note = "4 à 5 kW, valeur basse"
+
+[antenna_diameter]
+value = 0.96
+unit = "m"
+class = "P"
+source = "wikipedia-bars"
+
+[antenna_mass]
+value = 100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bars"
+note = "antenne radar et IFF"
+
+[range_max]
+value = 140000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bars"
+note = "cible de type chasseur, face à face"
+
+[range_tail]
+value = 65000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bars"
+note = "même cible, en poursuite"
+
+[targets_tracked]
+value = 15
+unit = "1"
+class = "P"
+source = "wikipedia-bars"

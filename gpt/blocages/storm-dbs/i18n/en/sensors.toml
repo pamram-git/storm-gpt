@@ -1,0 +1,291 @@
+# English names of storm-dbs objects (lot ML1.4). Reference names stay in the data files.
+
+["dbs:sensor:dsuv-61b"]
+name = "DSUV 61B (very low frequency towed array)"
+
+["dbs:sensor:dsuv-62c"]
+name = "DSUV 62C (towed array)"
+
+["dbs:sensor:strix"]
+name = "Strix (Tiger roof-mounted sight)"
+
+["dbs:sensor:viviane"]
+name = "Viviane (Gazelle thermal sight)"
+
+["dbs:sensor:crotale-ng-radar"]
+name = "Crotale NG surveillance radar"
+
+["dbs:sensor:36d6"]
+name = "36D6 Tin Shield (S-300PS surveillance)"
+
+["dbs:sensor:76n6"]
+name = "76N6 Clam Shell (S-300P low-altitude detection)"
+
+["dbs:sensor:9s35"]
+name = "9S35 (Fire Dome, Buk-M1 TELAR)"
+
+["dbs:sensor:a26-sonar-suite"]
+name = "A26 sonar suite (Atlas Elektronik, Kongsberg)"
+
+["dbs:sensor:aqs-22"]
+name = "AN/AQS-22 ALFS (dipping sonar)"
+
+["dbs:sensor:e-3-esm"]
+name = "E-3 ESM (Block 30/35)"
+
+["dbs:sensor:enr-ocean-master"]
+name = "Thales ENR (modified Ocean Master)"
+
+["dbs:sensor:ews-39"]
+name = "EWS 39 (radar warning)"
+
+["dbs:sensor:flash"]
+name = "FLASH (dipping sonar)"
+
+["dbs:sensor:forpost-r-eo"]
+name = "Forpost-R electro-optical turret"
+
+["dbs:sensor:herakles"]
+name = "Thales Herakles"
+
+["dbs:sensor:helicopter-nvg"]
+name = "Crew night vision goggles (helicopter)"
+
+["dbs:sensor:hydroscience-towed-array"]
+name = "Hydroscience passive towed array"
+
+["dbs:sensor:l-175v"]
+name = "L-175V Khibiny-10V (detection)"
+
+["dbs:sensor:l-265m10"]
+name = "L-265M10 Khibiny-M (detection)"
+
+["dbs:sensor:magura-v5-camera"]
+name = "Magura V5 camera"
+
+["dbs:sensor:nudol-14a042"]
+name = "14A042 Nudol (ground-launched anti-satellite missile)"
+
+["dbs:sensor:peresvet"]
+name = "Peresvet (satellite dazzling laser)"
+
+["dbs:sensor:pole-21"]
+name = "Pole-21 (GNSS jamming station)"
+
+["dbs:sensor:praetorian-dass"]
+name = "Praetorian DASS (radar warning)"
+
+["dbs:sensor:project-12700-mine-sonar"]
+name = "Mine-hunting sonar (Project 12700)"
+
+["dbs:sensor:r-330zh"]
+name = "R-330Zh Zhitel (GNSS and satellite communications jammer)"
+
+["dbs:sensor:s-80-sonar-suite"]
+name = "S-80 Plus sonars"
+
+["dbs:sensor:ship-thermal-sight"]
+name = "Machine gun thermal sight (ship)"
+
+["dbs:sensor:shl-101-tm"]
+name = "SHL-101/TM (mine-hunting hull sonar)"
+
+["dbs:sensor:snar-10m1"]
+name = "SNAR-10M1 battlefield surveillance radar"
+
+["dbs:sensor:tirada-2"]
+name = "Tirada-2S (satellite communications jammer)"
+
+["dbs:sensor:tor-m2-radar"]
+name = "Tor-M2 (detection and guidance stations)"
+
+["dbs:sensor:trs-4d-nr"]
+name = "Hensoldt TRS-4D NR (four fixed panels, F125)"
+
+["dbs:sensor:v004"]
+name = "V004 (Sh141 suite)"
+
+["dbs:sensor:vgs-3"]
+name = "VGS-3 (dipping sonar)"
+
+["dbs:sensor:walrus-sonar-suite"]
+name = "Walrus sonars"
+
+["dbs:sensor:zhuk-ae-fga29"]
+name = "Zhuk-AE FGA-29 (calibration reference)"
+
+["dbs:sensor:zhuk-ae-fga35"]
+name = "Zhuk-AE FGA-35 (calibration reference)"
+
+["dbs:sensor:e-7-esm"]
+name = "E-7 Wedgetail ESM"
+
+["dbs:sensor:rc-135-sigint"]
+name = "RC-135 signals intelligence system"
+
+["dbs:sensor:shadow-r1-eo"]
+name = "Shadow R1 electro-optical turret"
+
+["dbs:sensor:watchkeeper-eo"]
+name = "Watchkeeper electro-optical turret"
+
+["dbs:sensor:lynx"]
+name = "GA-ASI Lynx (multi-mode radar)"
+
+["dbs:sensor:e-550a-esm"]
+name = "G550 CAEW (E-550A) ESM"
+
+["dbs:sensor:scaneagle-eo"]
+name = "ScanEagle electro-optical turret"
+
+["dbs:sensor:uh-169d-eo"]
+name = "UH-169D electro-optical system"
+
+["dbs:sensor:skyguard"]
+name = "Skyguard (fire control)"
+
+["dbs:sensor:gepard-tracking-radar"]
+name = "Gepard tracking radar (Siemens-Albis)"
+
+["dbs:sensor:korkut-fire-control-radar"]
+name = "Korkut fire-control radar (SSA)"
+
+["dbs:sensor:tor-m1-radar"]
+name = "Tor-M1 (surveillance and guidance radars)"
+
+["dbs:sensor:1rl144m"]
+name = "1RL144M (Tunguska-M1, search and tracking)"
+
+["dbs:sensor:96l6"]
+name = "96L6E (S-400 all-round surveillance)"
+
+["dbs:sensor:9s36"]
+name = "9S36 (Buk-M3 TELAR radar)"
+
+["dbs:sensor:horse-jaw"]
+name = "Horse Jaw (low-frequency bow sonar)"
+
+["dbs:sensor:horse-tail"]
+name = "Horse Tail (low-frequency towed sonar)"
+
+["dbs:sensor:igla-1"]
+name = "Igla-1 (Il-20M side-looking radar)"
+
+["dbs:sensor:il-20m-sigint"]
+name = "Il-20M signals intelligence suite (Romb-4, Kvadrat-2, Vishnya)"
+
+["dbs:sensor:nebo-m"]
+name = "Nebo-M RLM-M (3D metric-wave radar)"
+
+["dbs:sensor:platina"]
+name = "Platina (Horse Tail, medium-frequency towed sonar)"
+
+["dbs:sensor:poliment"]
+name = "5P-20K Poliment (four-face active array)"
+
+["dbs:sensor:zoopark-1m"]
+name = "1L261 Zoopark-1M (counter-battery radar)"
+
+
+
+
+
+["dbs:sensor:zala-421-16e-eo"]
+name = "ZALA 421-16E electro-optical payload"
+
+["dbs:sensor:supercam-s350-eo"]
+name = "Supercam S350 electro-optical payload"
+
+["dbs:sensor:orion-moes"]
+name = "Orion MOES stabilised electro-optical system"
+
+["dbs:sensor:mohajer-6-eo"]
+name = "Mohajer-6 electro-optical turret"
+
+
+
+
+
+
+
+
+
+
+
+["dbs:sensor:leleka-100-eo"]
+name = "Leleka-100 electro-optical payload"
+
+["dbs:sensor:shark-eo"]
+name = "Shark electro-optical payload"
+
+["dbs:sensor:furia-eo"]
+name = "Furia electro-optical payload"
+
+["dbs:sensor:vector-eo"]
+name = "Vector electro-optical payload"
+
+["dbs:sensor:camcopter-s100-eo"]
+name = "Camcopter S-100 electro-optical payloads"
+
+
+
+
+
+["dbs:sensor:rq-4b-eo"]
+name = "RQ-4B electro-optical payload"
+
+["dbs:sensor:hermes-900-eo"]
+name = "Hermes 900 electro-optical payload"
+
+["dbs:sensor:baykar-tb3-eo"]
+name = "Bayraktar TB3 electro-optical payload"
+
+["dbs:sensor:aksungur-eo"]
+name = "Aksungur electro-optical payload"
+
+
+
+["dbs:sensor:magura-v7-camera"]
+name = "Magura V7 camera"
+
+["dbs:sensor:sea-baby-camera"]
+name = "Sea Baby camera"
+
+["dbs:sensor:sting-camera"]
+name = "Sting thermal camera"
+
+["dbs:sensor:vampire-camera"]
+name = "Vampire dual-spectrum camera"
+
+["dbs:sensor:orlan-10-eo"]
+name = "Orlan-10 electro-optical payload"
+
+["dbs:sensor:krasukha-4"]
+name = "Krasukha-4 (X and Ku band radar jammer)"
+
+["dbs:sensor:murmansk-bn"]
+name = "Murmansk-BN (shortwave communications jammer)"
+
+["dbs:sensor:borisoglebsk-2"]
+name = "Borisoglebsk-2 (HF, VHF and UHF communications jammer)"
+
+["dbs:sensor:50n6a"]
+name = "50N6A (S-350)"
+
+["dbs:sensor:9s32me"]
+name = "9S32ME (S-300V4 multichannel guidance)"
+
+["dbs:sensor:9s15m2"]
+name = "9S15M2 Bill Board (S-300V4)"
+
+["dbs:sensor:91n6am"]
+name = "91N6A(M) Big Bird (S-500)"
+
+["dbs:sensor:76t6"]
+name = "76T6 (S-500 multimode engagement)"
+
+["dbs:sensor:ea-37b-radar-jammer"]
+name = "EA-37B Compass Call radar jammer"
+
+["dbs:sensor:ea-37b-comms-jammer"]
+name = "EA-37B Compass Call communications jammer"

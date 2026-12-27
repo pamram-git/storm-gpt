@@ -1,0 +1,90 @@
+key = "rbs-15-mk3"
+name = "RBS 15 Mk3"
+official = "RBS15 Mk3"
+kind = "anti-ship-missile"
+nations = ["SE", "DE", "PL", "FI", "BG"]
+manufacturer = "Saab, Diehl Defence"
+
+[mass]
+value = 650.0
+unit = "kg"
+class = "P"
+source = "saab-missile-journey"
+note = "environ 650 kg en vol"
+
+[length]
+value = 4.35
+unit = "m"
+class = "P"
+source = "wikipedia-rbs-15"
+
+[diameter]
+value = 0.5
+unit = "m"
+class = "P"
+source = "wikipedia-rbs-15"
+
+[span]
+value = 1.4
+unit = "m"
+class = "P"
+source = "wikipedia-rbs-15"
+
+[warhead_mass]
+value = 200.0
+unit = "kg"
+class = "P"
+source = "sps-rbs15-2021"
+note = "environ 200 kg"
+
+[range_max]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "sps-rbs15-2021"
+note = "publié comme supérieur à 200 km"
+
+[speed_cruise]
+value = 306.3
+unit = "m/s"
+class = "P"
+source = "saab-missile-journey"
+note = "Mach 0,9 converti au niveau de la mer"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "strategypage-rbs15-2020"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 59500.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 500 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 75.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

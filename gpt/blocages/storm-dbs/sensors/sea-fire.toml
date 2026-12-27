@@ -1,0 +1,24 @@
+key = "sea-fire"
+name = "Thales Sea Fire"
+kind = "radar-naval-multifunction"
+manufacturer = "Thales"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-fdi"
+note = "radar 3D à antenne active, quatre panneaux fixes"
+
+[range_max]
+value = 300000.0
+unit = "m"
+class = "P"
+source = "thales-sea-fire"
+note = "portée aérienne de 300 km"
+
+[tracks_max]
+value = 800
+unit = "1"
+class = "P"
+source = "thales-sea-fire"
+note = "plus de 800 objets suivis simultanément jusqu à 90° d élévation"

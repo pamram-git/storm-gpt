@@ -1,0 +1,208 @@
+key = "hawk-mk66"
+name = "Hawk Mk 66"
+category = "trainer"
+nations = ["FI"]
+manufacturer = "BAE Systems"
+official = "Hawk Mk 66 (Mk 51A et Mk 51 : Adour 851)"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "wikipedia-hawk"
+note = "18 Mk 66 d occasion achetés à l armée de l air suisse en 2007, livrés en 2009-2010 (Mk 51 en 1980, Mk 51A en 1993) ; modernisés par Patria (cockpit tout écran, Hawk Link), en service avec l escadron HävLLv 41 à Tikkakoski"
+
+[length]
+value = 12.43
+unit = "m"
+class = "P"
+source = "wikipedia-hawk"
+note = "valeur de la famille Hawk (Mk 951) ; pas de valeur publiée propre à la série 60"
+
+[span]
+value = 9.94
+unit = "m"
+class = "P"
+source = "wikipedia-hawk"
+
+[height]
+value = 3.98
+unit = "m"
+class = "P"
+source = "wikipedia-hawk"
+
+[wing_area]
+value = 16.7
+unit = "m2"
+class = "P"
+source = "wikipedia-hawk"
+
+[mass_empty]
+value = 4480.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hawk"
+note = "valeur de la famille Hawk (Mk 951) ; la série 60 n est pas détaillée"
+
+[mass_max]
+value = 9100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hawk"
+
+[payload_max]
+value = 3085.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hawk"
+note = "6 800 livres d armement sur cinq points d emport (famille Hawk)"
+
+[speed_max]
+value = 285.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-hawk"
+note = "Mach 0,84, 555 nœuds (série 60 à moteur Adour 861)"
+
+[range_ferry]
+value = 2520000.0
+unit = "m"
+class = "P"
+source = "wikipedia-hawk"
+note = "valeur de la famille Hawk"
+
+[ceiling]
+value = 13565.0
+unit = "m"
+class = "P"
+source = "wikipedia-hawk"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-hawk"
+note = "cellule dimensionnée pour +9 g (limite normale de la RAF +7,5 g)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-hawk"
+
+[fuel_internal]
+value = 1290.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:hawk-t2"
+why = "carburant interne du Hawk 60 non publié dans une source admise ; capacité interne du Hawk T2 (1 613 L à 0,8 kg/L), même cellule de base"
+
+[rcs_front]
+value = 1.65
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 8.26
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.48
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 9.91
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000512
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 6800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:adour-861"
+count = 1
+source = "flightglobal-directory-bae"
+note = "Hawk 60 (série du Mk 66) ; les Mk 51 et Mk 51A ont un Adour 851, non saisi"
+
+[[weapon]]
+key = "dbs:weapon:aden"
+source = "patria-hawk-four-decades"
+note = "nacelle ventrale de canon ADEN de 30 mm"
+
+[[store]]
+key = "dbs:munition:aim-9m"
+nations = ["FI"]
+source = "wikipedia-hawk"
+note = "missiles AIM-9J/M et R-60 (AA-8) cités pour les Hawk finlandais ; AIM-9M retenu faute de fiche AIM-9J, nombre non publié"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-hawk", "patria-hawk-four-decades", "flightglobal-directory-bae"]
+updated = "2026-12-02"
+en = '''The Hawk Mk 66 is the Finnish Air Force's advanced jet trainer, a member of the BAE Systems Hawk family. Finland bought 18 second-hand aircraft from the Swiss Air Force in 2007; they were delivered in 2009-2010 and are former Swiss Mk 51 and Mk 51A airframes (built in 1980 and 1993). Patria modernised them with a glass cockpit and the Hawk Link, and they fly with squadron HävLLv 41 at Tikkakoski.
+
+The aircraft is two-seat and single-engined, with a span of 9.94 m, a height of 3.98 m and a wing area of 16.7 m2. Published figures for the Hawk family give a length of 12.43 m, an empty mass of 4 480 kg, a maximum mass of 9 100 kg, a ceiling of 13 565 m, a maximum speed of about Mach 0.84 and a ferry range of 2 520 km. The airframe is stressed for +9 g. A ventral pod carries a 30 mm ADEN cannon, and AIM-9 and R-60 missiles are cited for Finnish Hawks.
+
+In STORM the Mk 66 is a trainer that can also act as a light weapons platform in a basic air defence or ground attack role, and its main limit is that it is a trainer with only a gun pod and old missiles, so it cannot fight a modern fighter on equal terms.'''
+fr = '''Le Hawk Mk 66 est l'avion d'entraînement à réaction avancé de l'armée de l'air finlandaise, de la famille Hawk de BAE Systems. La Finlande a acheté 18 appareils d'occasion à l'armée de l'air suisse en 2007 ; livrés en 2009-2010, ce sont d'anciens Mk 51 et Mk 51A suisses (construits en 1980 et 1993). Patria les a modernisés avec un cockpit tout écran et le Hawk Link, et ils volent au sein de l'escadron HävLLv 41 à Tikkakoski.
+
+L'appareil est un biplace monomoteur, d'envergure 9,94 m, de hauteur 3,98 m et de surface alaire 16,7 m2. Les valeurs publiées pour la famille Hawk donnent une longueur de 12,43 m, une masse à vide de 4 480 kg, une masse maximale de 9 100 kg, un plafond de 13 565 m, une vitesse maximale d'environ Mach 0,84 et une distance de convoyage de 2 520 km. La cellule est dimensionnée pour +9 g. Une nacelle ventrale porte un canon ADEN de 30 mm, et des missiles AIM-9 et R-60 sont cités pour les Hawk finlandais.
+
+Dans STORM, le Mk 66 est un avion d'entraînement qui peut aussi servir de plate-forme d'armement légère pour une défense aérienne ou une attaque au sol élémentaires, et sa principale limite est d'être un avion d'entraînement avec seulement une nacelle de canon et d'anciens missiles : il ne peut pas affronter un chasseur moderne à armes égales.'''
+
+[image]
+file = "images/air/hawk-mk66.webp"
+title = "Hawk Mk66 HW0361 Finnish Air Force 5D4 1828 (53920928584).jpg"
+author = "Ronnie Macdonald from Chelmsford, United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Hawk_Mk66_HW0361_Finnish_Air_Force_5D4_1828_(53920928584).jpg"
+illustration = true
+note = "Hawk Mk 66 finlandais en vol, trois-quarts"

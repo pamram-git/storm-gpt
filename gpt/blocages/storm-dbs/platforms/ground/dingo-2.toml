@@ -1,0 +1,174 @@
+key = "dingo-2"
+name = "ATF Dingo 2"
+category = "armoured-personnel-carrier"
+nations = ["DE", "BE", "LU", "CZ"]
+manufacturer = "Krauss-Maffei Wegmann (KNDS Deutschland)"
+official = "Allschutz-Transportfahrzeug Dingo 2"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "wikipedia-atf-dingo"
+ref = "Development"
+note = "service fin 2004 après essais de novembre 2003 à mai 2004 ; plus de 500 véhicules à la Bundeswehr selon la Bundeswehr, environ 700 en 2023 selon Wikipedia ; nouvelle version A4.1 commandée à 50 exemplaires en novembre 2023 puis 65 en décembre 2024"
+
+[length]
+value = 6.1
+unit = "m"
+class = "P"
+source = "bundeswehr-atf-dingo"
+ref = "Technische Daten"
+note = "version longue A2.3 ; 5,45 m en version courte"
+
+[width]
+value = 2.43
+unit = "m"
+class = "P"
+source = "bundeswehr-atf-dingo"
+ref = "Technische Daten"
+note = "2,3 à 2,39 m selon Wikipedia"
+
+[height]
+value = 2.6
+unit = "m"
+class = "P"
+source = "bundeswehr-atf-dingo"
+ref = "Technische Daten"
+note = "sans station d armement ; 2,95 m avec la station d armement (Wikipedia allemand)"
+
+[mass_combat]
+value = 12600.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-atf-dingo"
+ref = "Technische Daten"
+note = "poids total de la version A2.3 ; Wikipedia donne de 8,8 à 11,9 t selon les versions"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-atf-dingo"
+ref = "Specifications"
+note = "pilote et opérateur de la station d armement"
+
+[troops]
+value = 6
+unit = "persons"
+class = "P"
+source = "bundeswehr-atf-dingo"
+ref = "Technische Daten"
+note = "huit places au total selon la Bundeswehr (« bis zu 8 Personen »), dont deux pour l équipage : six passagers déduits ; Wikipedia donne huit passagers"
+
+[power]
+value = 163000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-atf-dingo"
+ref = "Technische Daten"
+note = "Daimler OM 924 LA, 222 ch ; Wikipedia donne 160 kW"
+
+[speed_max_road]
+value = 24.72
+unit = "m/s"
+class = "P"
+source = "bundeswehr-atf-dingo"
+ref = "Technische Daten"
+note = "89 km/h"
+
+[range_road]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-atf-dingo"
+ref = "Specifications"
+note = "1 000 km ; non publiée par la Bundeswehr"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "niveau de protection balistique annoncé de classe 3a de la norme STANAG 4569 avec protection contre 8 kg d explosif sous les roues (Wikipedia allemand), sans valeur de blindage publiée : équivalent acier calculé du M113 repris, par prudence"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même raisonnement que pour l avant"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 184.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 276.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 184.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 276.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "bundeswehr-atf-dingo"
+note = "station FLW 100 avec MG 3 ou MG 5 de 7,62 mm ; la station FLW 200 peut porter un lance-grenades de 40 mm ou une mitrailleuse lourde de 12,7 mm, non modélisés"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-atf-dingo", "bundeswehr-atf-dingo"]
+updated = "2026-12-02"
+en = '''The ATF Dingo 2 is a German protected patrol and transport vehicle built by Krauss-Maffei Wegmann, now KNDS Deutschland. It is a mine-protected V-shaped body on a Mercedes-Benz Unimog chassis, the U 5000 for the Dingo 2. The first Dingo 1 entered service in 2000; the Dingo 2 was trialled from November 2003 to May 2004 and entered service at the end of 2004. It served in Afghanistan and Kosovo. The Bundeswehr had about 700 in 2023, and a new A4.1 version was ordered in 2023 and 2024. Belgium, Austria, Luxembourg, Norway, the Czech Republic and Qatar also use it, and Germany pledged 50 to Ukraine in 2022.
+
+The long A2.3 version is 6.1 m long, 2.43 m wide and 2.6 m high without weapon station, with a gross mass of 12.6 tonnes. A 163 kW (222 hp) Daimler diesel gives 89 km/h on road and a range of about 1 000 km. It seats up to eight, two crew and six passengers. The FLW 100 remote weapon station carries a 7.62 mm MG3 or MG5; the heavier FLW 200 can take a grenade launcher or a 12.7 mm machine gun, not modelled. The body is designed against mines, rifle fire, artillery fragments and NBC threats, but no armour value is published, so STORM prudently gives it light protection against 7.62 mm fire.
+
+In STORM the Dingo 2 is a long-range protected vehicle for patrols, liaison and convoy escort, and its main limitation is its light armament and armour, which make it unsuitable for direct combat against armoured vehicles.'''
+fr = '''L'ATF Dingo 2 est un véhicule allemand protégé de patrouille et de transport construit par Krauss-Maffei Wegmann, aujourd'hui KNDS Deutschland. C'est une cellule en V protégée contre les mines montée sur un châssis Mercedes-Benz Unimog, le U 5000 pour le Dingo 2. Le premier Dingo 1 entre en service en 2000 ; le Dingo 2 est essayé de novembre 2003 à mai 2004 et entre en service fin 2004. Il a servi en Afghanistan et au Kosovo. La Bundeswehr en comptait environ 700 en 2023, et une nouvelle version A4.1 a été commandée en 2023 et 2024. La Belgique, l'Autriche, le Luxembourg, la Norvège, la Tchéquie et le Qatar l'utilisent aussi, et l'Allemagne en a promis 50 à l'Ukraine en 2022.
+
+La version longue A2.3 mesure 6,1 m de long, 2,43 m de large et 2,6 m de haut sans station d'armes, pour une masse totale de 12,6 tonnes. Un diesel Daimler de 163 kW (222 ch) lui donne 89 km/h sur route et une autonomie d'environ 1 000 km. Il accueille jusqu'à huit personnes, deux d'équipage et six passagers. La station téléopérée FLW 100 porte une mitrailleuse MG3 ou MG5 de 7,62 mm ; la FLW 200, plus lourde, peut recevoir un lance-grenades ou une mitrailleuse de 12,7 mm, non modélisés. La cellule est conçue contre les mines, le tir de fusil, les éclats d'artillerie et les menaces NRBC, mais aucune valeur de blindage n'est publiée : STORM lui donne par prudence une protection légère contre le 7,62 mm.
+
+Dans STORM, le Dingo 2 est un véhicule protégé à grande autonomie pour les patrouilles, la liaison et l'escorte de convois, et sa principale limite est son armement et son blindage légers, qui l'écartent du combat direct contre des blindés.'''
+
+[image]
+file = "images/ground/dingo-2.webp"
+title = "Geschütztes Führungs- und Funktionsfahrzeug GFF Dingo 2 A2.3.jpg"
+author = "Wald-Burger8"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Gesch%C3%BCtztes_F%C3%BChrungs-_und_Funktionsfahrzeug_GFF_Dingo_2_A2.3.jpg"
+illustration = true
+note = "Dingo 2 A2.3 ; visiteurs en bord droit à exclure du recadrage"

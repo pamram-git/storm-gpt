@@ -1,0 +1,78 @@
+key = "sbirs-geo"
+name = "SBIRS GEO"
+official = "Space-Based Infrared System, geosynchronous"
+category = "early-warning-satellite"
+nations = ["US"]
+manufacturer = "Lockheed Martin"
+operator = "United States Space Force"
+
+[count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-sbirs"
+note = "GEO-1 à GEO-6 lancés de 2011 à 2022 ; plus trois capteurs HEO hébergés"
+
+[first_launch]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-sbirs"
+
+[perigee]
+value = 35786000.0
+unit = "m"
+class = "P"
+source = "wikipedia-geostationary-orbit"
+note = "orbite géosynchrone (altitude de l’orbite géostationnaire)"
+
+[apogee]
+value = 35786000.0
+unit = "m"
+class = "P"
+source = "wikipedia-geostationary-orbit"
+
+[inclination]
+value = 0.0
+unit = "rad"
+class = "P"
+source = "wikipedia-geostationary-orbit"
+
+[mission]
+value = "ir-early-warning"
+class = "P"
+source = "wikipedia-sbirs"
+note = "détection infrarouge des tirs de missiles balistiques"
+
+[tle]
+names = ["USA 230", "USA 241", "USA 273", "USA 282", "USA 315", "USA 336"]
+note = "éléments orbitaux publics incertains pour ces satellites militaires ; à défaut, orbite géostationnaire de référence"
+
+[image]
+file = "images/space/sbirs-geo.webp"
+title = "SBIRS GEO-3.jpg"
+author = "United States Space Force"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:SBIRS_GEO-3.jpg"
+
+[description]
+sources = ["wikipedia-sbirs", "wikipedia-geostationary-orbit"]
+updated = "2026-11-30"
+en = '''SBIRS (Space-Based Infrared System) is the American missile early-warning system that succeeded the Defense Support Program satellites. Its geostationary component comprises six satellites built by Lockheed Martin and launched between 2011 and 2022, completed by sensors carried on satellites in highly elliptical orbits.
+
+From about 36,000 kilometres above the equator, each SBIRS GEO satellite combines a scanning infrared sensor, which sweeps a whole hemisphere continuously, and a staring sensor that can be pointed at an area of interest. They detect the hot plume of ballistic missiles a few seconds after launch, compute their track and predict the impact area, providing early warning to American and allied forces and cueing missile defence. They also detect other intense heat events, such as large explosions or fires, which contributes to battlefield awareness. The Next-Generation OPIR satellites are to succeed them.
+
+In STORM SBIRS GEO gives the United States and its allies early warning of ballistic missile launches, a few tens of seconds after lift-off.'''
+fr = '''Le SBIRS (Space-Based Infrared System) est le système américain d'alerte avancée antimissile qui a succédé aux satellites du Defense Support Program. Sa composante géostationnaire comprend six satellites construits par Lockheed Martin et lancés entre 2011 et 2022, complétés par des capteurs embarqués sur des satellites en orbite très elliptique.
+
+À environ 36 000 kilomètres au-dessus de l'équateur, chaque satellite SBIRS GEO associe un capteur infrarouge à balayage, qui surveille en continu tout un hémisphère, et un capteur fixe qu'on peut pointer vers une zone d'intérêt. Ils détectent le panache chaud des missiles balistiques quelques secondes après le lancement, calculent leur trajectoire et prédisent la zone d'impact, ce qui donne l'alerte aux forces américaines et alliées et oriente la défense antimissile. Ils détectent aussi d'autres sources de chaleur intenses, comme de grosses explosions ou des incendies, ce qui contribue à la connaissance du champ de bataille. Les satellites Next-Generation OPIR doivent leur succéder.
+
+Dans STORM, le SBIRS GEO donne aux États-Unis et à leurs alliés l'alerte des tirs de missiles balistiques, quelques dizaines de secondes après le décollage.'''
+
+[period]
+value = 86164.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

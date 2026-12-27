@@ -1,0 +1,218 @@
+key = "hisar-class-opv"
+name = "Patrouilleur hauturier classe Hisar"
+official = "Hisar sınıfı açık deniz karakol gemisi"
+category = "patrol-vessel"
+nations = ["TR"]
+manufacturer = "ASFAT (arsenal d'Istanbul)"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "bairdmaritime-hisar-delivery-2026"
+note = "TCG Koçhisar remis à la marine turque le 20 juin 2026 ; deuxième bâtiment, Akhisar, cédé à la Roumanie (Contraamiral Roman) ; les bâtiments suivants (P1222 et suivants) sont attendus de 2028 à 2029 et ne sont pas saisis"
+
+[length]
+value = 99.56
+unit = "m"
+class = "P"
+source = "wikipedia-hisar-class-offshore-patrol-vessel"
+
+[beam]
+value = 14.42
+unit = "m"
+class = "P"
+source = "wikipedia-hisar-class-offshore-patrol-vessel"
+note = "14,2 m selon Baird Maritime"
+
+[draught]
+value = 3.77
+unit = "m"
+class = "P"
+source = "wikipedia-hisar-class-offshore-patrol-vessel"
+
+[displacement_full]
+value = 2300000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hisar-class-offshore-patrol-vessel"
+note = "2 300 t ; Baird Maritime et Turdef ne donnent pas de déplacement"
+
+[power]
+value = 14800000.0
+unit = "W"
+class = "P"
+source = "edr-hisar-class"
+note = "CODELOD : quatre diesels MAN 20V175D de 3 700 kW (somme calculée) ; deux moteurs électriques de 1 000 kW non comptés"
+
+[speed_max]
+value = 12.35
+unit = "m/s"
+class = "P"
+source = "wikipedia-hisar-class-offshore-patrol-vessel"
+note = "24 nœuds ; propulsion CODELOD (quatre diesels, deux moteurs électriques, quatre groupes électrogènes)"
+
+[range_cruise]
+value = 8334000.0
+unit = "m"
+class = "P"
+source = "wikipedia-hisar-class-offshore-patrol-vessel"
+note = "4 500 milles marins ; la source donne par ailleurs une vitesse de croisière de 12 nœuds sans dire explicitement que la portée est à cette vitesse"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-hisar-class-offshore-patrol-vessel"
+note = "12 nœuds, vitesse de croisière publiée"
+
+[endurance]
+value = 1814400
+unit = "s"
+class = "P"
+source = "wikipedia-hisar-class-offshore-patrol-vessel"
+note = "21 jours"
+
+[crew]
+value = 104
+unit = "persons"
+class = "P"
+source = "wikipedia-hisar-class-offshore-patrol-vessel"
+
+[visual_range]
+value = 30300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 9930.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 4970.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 19900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 5960.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 9930.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 124.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 17.63
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:mke-76-62"
+source = "turdef-hisar-class-delivery-2026"
+note = "canon MKE de 76 mm Denizhan"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:gokdeniz-35"
+source = "turdef-hisar-class-delivery-2026"
+note = "système de défense rapprochée Gökdeniz 35 mm"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "turdef-hisar-class-delivery-2026"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "turdef-hisar-class-delivery-2026"
+note = "deux postes télécommandés Targan de 12,7 mm ; modèle de mitrailleuse non publié"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "turdef-hisar-class-delivery-2026"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Koçhisar"
+pennant = "P1221"
+commissioned = 2026
+status = "active"
+source = "bairdmaritime-hisar-delivery-2026"
+note = "construit par ASFAT à l'arsenal d'Istanbul, lancé le 23 septembre 2023, remis le 20 juin 2026 ; armement de base à canons seuls (Atmaca et Hisar-D intégrables, non installés) ; la page Wikipedia du bâtiment donne 2025 pour l'admission"
+
+[description]
+sources = ["wikipedia-hisar-class-offshore-patrol-vessel", "bairdmaritime-hisar-delivery-2026", "turdef-hisar-class-delivery-2026"]
+updated = "2026-12-02"
+en = '''The Hisar class is a family of offshore patrol vessels built by ASFAT at the Istanbul shipyard for the Turkish Navy. The lead ship, TCG Kochisar, was launched on 23 September 2023 and handed over on 20 June 2026. The second ship, Akhisar, went to Romania as Contraamiral Roman, and later ships are expected from 2028 to 2029; only the lead ship is entered here.
+
+The ship is 99.56 m long with a 14.42 m beam and a 3.77 m draught, and displaces about 2 300 t. Propulsion is combined diesel-electric or diesel, with four diesels, two electric motors and four generator sets, for 24 knots. The range is 4 500 nautical miles, with a stated cruising speed of 12 knots, and endurance is 21 days. The crew is 104. The base armament consists of guns only: a 76 mm MKE Denizhan forward, a 35 mm Gokdeniz close-in weapon and two remote 12.7 mm Targan stations. Atmaca anti-ship missiles and Hisar-D air defence missiles can be fitted later but are not installed.
+
+In STORM the Hisar is a patrol and escort ship for coastal waters and exclusive economic zones. Its main limit is its armament in this configuration: with guns alone, it can police and deter but cannot engage enemy warships or aircraft at range.'''
+fr = '''La classe Hisar est une famille de patrouilleurs hauturiers construits par ASFAT à l'arsenal d'Istanbul pour la marine turque. Le bâtiment de tête, le TCG Kochisar, a été lancé le 23 septembre 2023 et remis le 20 juin 2026. Le deuxième, l'Akhisar, est allé en Roumanie sous le nom de Contraamiral Roman, et les suivants sont attendus de 2028 à 2029 ; seul le bâtiment de tête est saisi ici.
+
+Le navire mesure 99,56 m de long pour 14,42 m de large et 3,77 m de tirant d'eau, et déplace environ 2 300 t. La propulsion combine diesel-électrique et diesel, avec quatre diesels, deux moteurs électriques et quatre groupes électrogènes, pour 24 nœuds. L'autonomie est de 4 500 milles marins, avec une vitesse de croisière annoncée de 12 nœuds, et l'endurance de 21 jours. L'équipage compte 104 hommes. L'armement de base se limite aux canons : un MKE Denizhan de 76 mm à l'avant, un système rapproché Gokdeniz de 35 mm et deux postes télécommandés Targan de 12,7 mm. Des missiles antinavires Atmaca et des missiles de défense aérienne Hisar-D peuvent être ajoutés plus tard mais ne sont pas installés.
+
+Dans STORM, le Hisar est un navire de patrouille et d'escorte pour les eaux côtières et les zones économiques exclusives. Sa principale limite est son armement dans cette configuration : avec des canons seuls, il peut surveiller et dissuader mais ne peut pas engager navires de guerre ou aéronefs adverses à distance.'''

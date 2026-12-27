@@ -1,0 +1,201 @@
+key = "aav7a1"
+name = "AAV7A1"
+category = "armoured-personnel-carrier"
+nations = ["IT", "ES"]
+manufacturer = "FMC (United Defense, BAE Systems)"
+official = "Assault Amphibious Vehicle, Personnel, Model 7A1 (AAVP7A1)"
+
+[in_service]
+value = 1972
+unit = "year"
+class = "P"
+source = "armyrecognition-spain-aav-2025"
+note = "famille LVT7/AAV7 en service depuis 1972 ; désignation AAV7A1 issue de la modernisation lancée en 1982 (Wikipedia) ; Espagne : 19 véhicules du Tercio de Armada (16 de transport, 2 de commandement, 1 de dépannage) ; Italie : véhicules de la marine et de l armée en cours de remplacement"
+
+[length]
+value = 7.94
+unit = "m"
+class = "P"
+source = "wikipedia-aav"
+
+[width]
+value = 3.27
+unit = "m"
+class = "P"
+source = "wikipedia-aav"
+
+[height]
+value = 3.26
+unit = "m"
+class = "P"
+source = "wikipedia-aav"
+
+[mass_combat]
+value = 29100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aav"
+note = "29,1 t"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-aav"
+
+[troops]
+value = 21
+unit = "persons"
+class = "P"
+source = "wikipedia-aav"
+
+[power]
+value = 390000.0
+unit = "W"
+class = "P"
+source = "wikipedia-aav"
+note = "Cummins VTA-903T, 525 ch"
+
+[speed_max_road]
+value = 20.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-aav"
+note = "72 km/h sur route"
+
+[speed_max_water]
+value = 3.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-aav"
+note = "13,2 km/h"
+
+[range_road]
+value = 480000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aav"
+note = "480 km ; 20 milles nautiques en mer"
+
+[aluminium_hull_front]
+value = 0.045
+unit = "m"
+class = "P"
+source = "wikipedia-aav"
+note = "caisse en alliage d aluminium 5083, épaisseur maximale de 45 mm ; surblindage EAAK (14,5 mm à 300 m) non confirmé pour les véhicules italiens et espagnols, non retenu"
+
+[visual_range]
+value = 5600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 467.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 467.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.0155
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 45 mm d'aluminium × 0,344"
+
+[armour_hull_front_ce]
+value = 0.0155
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 45 mm d'aluminium × 0,344"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mk19"
+source = "wikipedia-aav"
+note = "tourelle UGWS (Upgunned Weapon Station)"
+
+[weapon.count]
+value = 864
+unit = "1"
+class = "P"
+source = "wikipedia-aav"
+note = "96 grenades de 40 mm prêtes et 768 en réserve"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-aav"
+note = "tourelle UGWS (Upgunned Weapon Station)"
+
+[weapon.count]
+value = 1200
+unit = "1"
+class = "P"
+source = "wikipedia-aav"
+note = "200 coups prêts et 1 000 en réserve"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-aav", "armyrecognition-spain-aav-2025"]
+updated = "2026-12-02"
+en = '''The AAV7A1 is a tracked amphibious assault vehicle that carries troops from ship to shore. FMC designed it in the late 1960s as the LVTP7; the first units became operational in March 1972, and the family was renamed AAV7 in 1984 after a service-life extension begun in 1982. United Defense, later part of BAE Systems, upgraded the fleet from 1997 with a new engine and Bradley-derived running gear. The US Marine Corps retired it in September 2025. Spain's Tercio de Armada has 19 (16 personnel carriers, two command and one recovery vehicle), to be replaced by 34 new 8 × 8 amphibious vehicles, and Italy's are also due to be replaced.
+
+The vehicle weighs 29.1 tonnes and measures 7.94 m long, 3.27 m wide and 3.26 m high. Three crew carry up to 21 troops. A 390 kW (525 hp) Cummins VTA-903T diesel gives 72 km/h on roads and 480 km of range; afloat, water jets drive it at 13.2 km/h over up to 20 nautical miles. The hull is of 5083 aluminium armour up to 45 mm thick. The Upgunned Weapon Station combines a 40 mm Mk 19 grenade launcher (96 ready rounds and 768 stowed) and a 12.7 mm M2HB machine gun (200 ready and 1 000 stowed). The appliqué armour kit fitted to US vehicles is not confirmed for Italian and Spanish ones and is not modelled.
+
+In STORM the AAV7A1 is the amphibious assault vehicle of the Italian and Spanish marines, and its main limitation is its thin aluminium armour, together with a slow crossing from ship to shore.'''
+fr = '''L'AAV7A1 est un véhicule d'assaut amphibie chenillé qui transporte les troupes du navire au rivage. FMC l'a conçu à la fin des années 1960 sous le nom de LVTP7 ; les premières unités ont été opérationnelles en mars 1972, et la famille a pris le nom d'AAV7 en 1984 après un programme de prolongation de vie lancé en 1982. United Defense, aujourd'hui intégré à BAE Systems, a modernisé la flotte à partir de 1997 avec un nouveau moteur et un train de roulement dérivé du Bradley. Le corps des Marines des États-Unis l'a retiré en septembre 2025. Le Tercio de Armada espagnol en compte 19 (16 de transport, deux de commandement et un de dépannage), qui seront remplacés par 34 véhicules amphibies 8 × 8 neufs, et ceux de l'Italie doivent aussi être remplacés.
+
+Le véhicule pèse 29,1 tonnes et mesure 7,94 m de long, 3,27 m de large et 3,26 m de haut. Trois membres d'équipage transportent jusqu'à 21 soldats. Un diesel Cummins VTA-903T de 390 kW (525 ch) lui donne 72 km/h sur route et 480 km d'autonomie ; à flot, des hydrojets le poussent à 13,2 km/h sur 20 milles nautiques au plus. La caisse est en blindage d'aluminium 5083 de 45 mm au plus. La tourelle UGWS associe un lance-grenades Mk 19 de 40 mm (96 coups prêts et 768 en réserve) et une mitrailleuse M2HB de 12,7 mm (200 coups prêts et 1 000 en réserve). Le surblindage des véhicules américains n'est pas confirmé pour les véhicules italiens et espagnols et n'est pas modélisé.
+
+Dans STORM, l'AAV7A1 est le véhicule d'assaut amphibie des fusiliers marins italiens et espagnols, et sa principale limite est son mince blindage d'aluminium, ainsi que la lenteur de la traversée du navire au rivage.'''
+
+[image]
+file = "images/ground/aav7a1.webp"
+title = "BALTOPS 2019 Distinguished Visitor Day (5498960).jpg"
+author = "U.S. Marine Corps, Lance Cpl. Antonio Garcia"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:BALTOPS_2019_Distinguished_Visitor_Day_%285498960%29.jpg"
+illustration = true
+note = "AAV7A1 de l'Infantería de Marina espagnole (BALTOPS 2019, Palanga) ; aucune photo nette et centrée d'un AAV7 italien trouvée"

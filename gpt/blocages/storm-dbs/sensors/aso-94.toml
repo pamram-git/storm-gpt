@@ -1,0 +1,11 @@
+key = "aso-94"
+name = "ASO 94"
+kind = "sonar-hull"
+manufacturer = "Atlas Elektronik"
+
+[range_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "shephard-atlas-thai-2013"
+note = "sonar de étrave ASO : 6 à 9 kHz, surveillance dans un rayon de 15 km selon Atlas"

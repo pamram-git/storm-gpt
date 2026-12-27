@@ -1,0 +1,52 @@
+key = "m60"
+name = "M60 7,62 mm (M60E2 de véhicule)"
+kind = "gun"
+nations = ["US", "KR"]
+manufacturer = "Saco Defense, US Ordnance"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-m60-mg"
+
+[rate_of_fire]
+value = 10.83
+unit = "Hz"
+class = "P"
+source = "wikipedia-m60-mg"
+note = "550 à 650 coups par minute, valeur haute"
+
+[muzzle_velocity]
+value = 853
+unit = "m/s"
+class = "P"
+source = "wikipedia-m60-mg"
+
+[range_max]
+value = 1100
+unit = "m"
+class = "P"
+source = "wikipedia-m60-mg"
+note = "portée efficace"
+
+[mass]
+value = 10.5
+unit = "kg"
+class = "P"
+source = "wikipedia-m60-mg"
+
+[bullet_mass]
+value = 0.0095
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x51"
+note = "balle M80"
+
+[round_energy_tnt]
+value = 0.000826
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,5 kJ comptée en équivalent TNT (4,184 MJ/kg)"

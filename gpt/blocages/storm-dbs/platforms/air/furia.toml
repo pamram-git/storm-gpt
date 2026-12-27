@@ -1,0 +1,153 @@
+key = "furia"
+name = "Furia (A1-SM)"
+category = "tactical-drone"
+nations = ["UA"]
+manufacturer = "Athlon Avia"
+official = "A1-SM «Фурія» (Furia)"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "athlon-avia-furia"
+note = "adopté par les forces armées en 2020 ; production annoncée depuis 2014"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "athlon-avia-furia"
+note = "drone sans pilote"
+
+[length]
+value = 0.9
+unit = "m"
+class = "P"
+source = "athlon-avia-furia"
+note = "longueur indiquée à 900 mm"
+
+[span]
+value = 2.0
+unit = "m"
+class = "P"
+source = "athlon-avia-furia"
+note = "envergure indiquée à 2 000 mm"
+
+[mass_max]
+value = 5.5
+unit = "kg"
+class = "P"
+source = "athlon-avia-furia"
+note = "masse au décollage publiée ; masse à vide non trouvée"
+
+[speed_max]
+value = 30.56
+unit = "m/s"
+class = "P"
+source = "sprotyv-furia-2022"
+note = "une source de 2022 donne 40 à 110 km/h ; la fiche constructeur plus récente indique 65 km/h en croisière"
+
+[speed_cruise]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "athlon-avia-furia"
+note = "vitesse de croisière publiée"
+
+[endurance]
+value = 14400
+unit = "s"
+class = "P"
+source = "athlon-avia-furia"
+note = "jusqu'à 4 h selon la fiche constructeur récente ; d'anciennes sources indiquent 2 à 3 h"
+
+[range_combat]
+value = 70000.0
+unit = "m"
+class = "P"
+source = "athlon-avia-furia"
+note = "portée annoncée jusqu'à 70 km ; profondeur tactique de mission jusqu'à 50 km"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "wikipedia-a1-cm-furia"
+note = "moteur électrique ; batteries de plus grande capacité sur la version de 2025 (defence-ua-furia-2025)"
+
+[ceiling]
+value = 2500.0
+unit = "m"
+class = "P"
+source = "defence-ua-furia-2025"
+note = "plafond pratique de la version améliorée de 2025"
+
+[rcs_front]
+value = 0.018
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["span", "mass_max"]
+note = "voilure fixe de 25 kg au plus : 0,0045 × envergure², calée sur le Pelikan Gama 2100 mesuré en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[battery_energy]
+value = 1800000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "499 Wh : 125 W à la vitesse d'attente de 50 km/h pendant l'endurance publiée (finesse 10, rendement 0,7 × 0,85), soit 2,0 kg d'éléments à 250 Wh/kg (36 % de la masse au décollage)"
+
+[visual_range]
+value = 500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 260000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 0.28
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[sensor]]
+key = "dbs:sensor:furia-eo"
+source = "athlon-avia-furia"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/furia.webp"
+title = "UA 24th brigade Furia 01.jpg"
+author = "24th Mechanized Brigade \"King Danylo\""
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:UA_24th_brigade_Furia_01.jpg"
+
+[description]
+sources = ["athlon-avia-furia", "sprotyv-furia-2022"]
+updated = "2026-12-04"
+en = '''The Furia (A1-SM) is a small Ukrainian reconnaissance drone developed by the company Athlon Avia, in production since the mid-2010s and adopted by the armed forces in 2020. It is a light flying wing 0.9 metre long with a 2-metre wingspan and a take-off mass of 5.5 kg.
+
+The manufacturer's sheet gives a cruise speed of 65 km/h, up to four hours of endurance and a range of up to 70 km, with day and night electro-optical modules and a 10x optical zoom. Older sources quote shorter endurance and a higher top speed.
+
+The Furia is used by Ukrainian brigades to watch the front line and adjust artillery fire. In STORM it gives a Ukrainian unit short-range reconnaissance and target observation.'''
+fr = '''Le Furia (A1-SM) est un petit drone ukrainien de reconnaissance mis au point par la société Athlon Avia, produit depuis le milieu des années 2010 et adopté par les forces armées en 2020. C'est une aile volante légère de 0,9 mètre de long et de 2 mètres d'envergure, d'une masse de 5,5 kg au décollage.
+
+La fiche du constructeur indique une vitesse de croisière de 65 km/h, jusqu'à quatre heures d'autonomie et une portée allant jusqu'à 70 km, avec des modules optoélectroniques de jour et de nuit et un zoom optique 10×. D'anciennes sources donnent une autonomie plus courte et une vitesse maximale plus élevée.
+
+Le Furia est employé par les brigades ukrainiennes pour observer la ligne de front et régler les tirs d'artillerie. Dans STORM, il donne à une unité ukrainienne une reconnaissance à courte portée et l'observation des objectifs.'''

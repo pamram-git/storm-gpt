@@ -1,0 +1,194 @@
+key = "m60t"
+name = "M60T Sabra Mk II"
+category = "main-battle-tank"
+nations = ["TR"]
+manufacturer = "Israel Military Industries"
+official = "M60T"
+
+[in_service]
+value = 2007
+unit = "year"
+class = "P"
+source = "wikipedia-sabra"
+note = "170 M60A1 modernisés de 2007 à avril 2009"
+
+[length]
+value = 6.95
+unit = "m"
+class = "P"
+source = "wikipedia-sabra"
+note = "caisse"
+
+[width]
+value = 3.63
+unit = "m"
+class = "P"
+source = "wikipedia-sabra"
+
+[height]
+value = 3.27
+unit = "m"
+class = "P"
+source = "wikipedia-sabra"
+
+[mass_combat]
+value = 59000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sabra"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-sabra"
+
+[power]
+value = 750000.0
+unit = "W"
+class = "P"
+source = "wikipedia-sabra"
+note = "MTU MT 881 Ka-501, 1 000 ch"
+
+[speed_max_road]
+value = 15.28
+unit = "m/s"
+class = "P"
+source = "wikipedia-sabra"
+note = "55 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sabra"
+
+[armour_turret_front_ke]
+value = 0.41
+unit = "m"
+class = "E"
+like = "dbs:ground:t-72amt"
+why = "blindage hybride réactif et passif non publié ; char à caisse acier des années 1960 rehaussé de blindage réactif, comme le T-72A : protection publiée du T-72A sans réactif reprise, l apport du réactif n étant pas compté"
+
+[armour_hull_front_ke]
+value = 0.36
+unit = "m"
+class = "E"
+like = "dbs:ground:t-72amt"
+why = "même raisonnement que pour la tourelle"
+
+[visual_range]
+value = 5600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[thermal_generation]
+value = 2.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 5 plateforme(s) entrée(s) en service dans les années 2000"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mg253"
+source = "wikipedia-sabra"
+ref = "Specifications"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-sabra"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-sabra"
+note = "M240 coaxiale ; la MG3A1 et la M85 de 12,7 mm ne sont pas saisies"
+
+[weapon.count]
+value = 900
+unit = "1"
+class = "P"
+source = "wikipedia-sabra"
+note = "« 900 rounds (secondary gun) »"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-sabra"
+note = "MG3A1 de 7,62 mm ; dotation comprise dans les 900 coups de l armement secondaire"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "wikipedia-sabra"
+note = "M85 de 12,7 mm sur la tourelle M19 (caractéristiques non publiées) ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/m60t.webp"
+title = "TankM60TM.jpg"
+author = "CeeGee"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:TankM60TM.jpg"
+
+[description]
+sources = ["wikipedia-sabra"]
+updated = "2026-11-30"
+en = '''The M60T Sabra Mk II is a deep modernisation of the American M60A1 tank carried out by Israel Military Industries for the Turkish Army, which received 170 of them between 2007 and 2009. It gives a second life to a Cold War tank by bringing its firepower close to that of modern tanks.
+
+The original 105 mm gun is replaced by a 120 mm smoothbore MG253 gun, and the tank receives a modern fire-control system with a thermal sight, electric turret drives, a more powerful engine and add-on armour, including reactive armour. Weighing about 59 tonnes, the M60T nevertheless keeps the high silhouette and the basic hull of the M60. It fought in northern Syria during Turkish operations from 2016, where several were lost to anti-tank missiles.
+
+In STORM the M60T is a modernised Turkish tank with a modern 120 mm gun, but a high silhouette and limited protection.'''
+fr = '''Le M60T Sabra Mk II est une modernisation profonde du char américain M60A1 menée par Israel Military Industries pour l'armée de terre turque, qui en a reçu 170 entre 2007 et 2009. Elle donne une seconde vie à un char de la guerre froide en rapprochant sa puissance de feu de celle des chars modernes.
+
+Le canon d'origine de 105 mm est remplacé par un canon lisse MG253 de 120 mm, et le char reçoit une conduite de tir moderne avec caméra thermique, des entraînements de tourelle électriques, un moteur plus puissant et un blindage additionnel, dont du blindage réactif. D'environ 59 tonnes, le M60T garde néanmoins la silhouette haute et la caisse du M60. Il a combattu dans le nord de la Syrie lors des opérations turques à partir de 2016, où plusieurs ont été perdus face à des missiles antichars.
+
+Dans STORM, le M60T est un char turc modernisé doté d'un canon moderne de 120 mm, mais d'une silhouette haute et d'une protection limitée.'''

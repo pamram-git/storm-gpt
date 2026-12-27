@@ -1,0 +1,18 @@
+key = "pw206b3"
+name = "Pratt & Whitney Canada PW206B3"
+kind = "turboshaft"
+manufacturer = "Pratt & Whitney Canada"
+
+[power_max]
+value = 528000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ec135"
+note = "528 kW (708 ch), version EC135 P3 / H135 P3"
+
+[mass]
+value = 107.5
+unit = "kg"
+class = "P"
+source = "wikipedia-pw200"
+note = "masse à sec de la famille PW200 (237 livres), non publiée pour le PW206B3 seul"

@@ -1,0 +1,295 @@
+key = "mirage-2000-5f"
+name = "Dassault Mirage 2000-5F"
+category = "fighter"
+nations = ["FR", "UA", "GR"]
+manufacturer = "Dassault Aviation"
+official = "Mirage 2000-5F"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+
+[length]
+value = 14.36
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+note = "cellule Mirage 2000 commune"
+
+[span]
+value = 9.13
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+
+[height]
+value = 5.2
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+
+[wing_area]
+value = 41.0
+unit = "m2"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+
+[mass_empty]
+value = 7500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+note = "Mirage 2000C ; le 2000-5F est un 2000C modernisé"
+
+[mass_max]
+value = 17000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+
+[fuel_volume]
+value = 3.95
+unit = "m3"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+note = "3 950 litres internes"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-mirage-2000"
+note = "turboréacteur M53-P2"
+
+[speed_max_altitude]
+value = 648.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+note = "2 336 km/h (Mach 2,2) en altitude"
+
+[speed_max_sea_level]
+value = 308.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+note = "1 110 km/h au niveau de la mer"
+
+[ceiling]
+value = 17060.0
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+
+[range_ferry]
+value = 3335000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000"
+ref = "Specifications (Mirage 2000C)"
+note = "3 335 km avec réservoirs externes"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "traditions-air-mirage-2000c"
+note = "-3,2 g à +9 g (Mirage 2000C RDI, même cellule)"
+
+[rcs_front]
+value = 1.98
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 9.88
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.96
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 11.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000948
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 3160.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 4654.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:m53-p2"
+source = "wikipedia-mirage-2000"
+note = "un SNECMA M53-P2"
+
+[[sensor]]
+key = "dbs:sensor:rdy"
+source = "wikipedia-rdy"
+note = "RDY monté sur les 37 Mirage 2000C portés au standard 2000-5F"
+
+[[store]]
+key = "dbs:munition:mica-em"
+source = "wikipedia-mirage-2000-5"
+note = "quatre MICA EM sous le fuselage à la mise en service"
+
+[[store]]
+key = "dbs:munition:mica-ir"
+source = "wikipedia-mirage-2000-5"
+note = "MICA IR, remplaçant progressif du Magic II"
+
+[[store]]
+key = "dbs:munition:storm-shadow"
+source = "wikipedia-mirage-2000"
+note = "les 2000-5F cédés à l Ukraine peuvent emporter le SCALP EG"
+
+[[weapon]]
+key = "dbs:weapon:defa-554"
+source = "wikipedia-mirage-2000"
+note = "deux canons DEFA 554 ; le biplace 2000-5F n a pas de canon intégré"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-mirage-2000"
+
+[weapon.count]
+value = 125
+unit = "1"
+class = "P"
+source = "wikipedia-mirage-2000"
+note = "125 coups par canon"
+
+[[store]]
+key = "dbs:munition:magic-2"
+source = "wikipedia-mirage-2000"
+note = "standard 5F-SF1 : quatre MICA sous le fuselage et deux Magic II aux points extérieurs"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-mirage-2000"
+
+[[store]]
+key = "dbs:munition:fuel-tank-1700l-mirage-2000"
+source = "fas-mirage-2000"
+ref = "Drop Tanks"
+note = "deux réservoirs de 1 700 litres sous les ailes ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-1300l-mirage-2000"
+source = "fas-mirage-2000"
+ref = "Drop Tanks"
+note = "un réservoir ventral de 1 300 litres ; emport choisi par le scénario"
+
+[[loadout]]
+key = "defense-aerienne"
+name = "Défense aérienne : 4 MICA EM, 2 Magic 2"
+items = [{ store = "dbs:munition:mica-em", count = 4 }, { store = "dbs:munition:magic-2", count = 2 }]
+source = "wikipedia-mirage-2000-5"
+ref = "2000-5F"
+note = "configuration initiale du 2000-5F français ; le MICA IR a ensuite remplacé peu à peu le Magic 2"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/mirage-2000-5f.webp"
+title = "Ukrainian Mirage 2000-5F (02).jpg"
+author = "Ukrainian Air Force"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Ukrainian_Mirage_2000-5F_(02).jpg"
+
+[description]
+sources = ["wikipedia-mirage-2000", "wikipedia-mirage-2000-5"]
+updated = "2026-11-30"
+en = '''The Dassault Mirage 2000 is a French single-engine fighter with a pure delta wing, made agile at low speed by fly-by-wire controls that compensate for the natural instability of the design. It first flew in 1978 and entered service in 1984, powered by a SNECMA M53 turbojet. It was produced in more than 600 examples and exported to eight countries.
+
+The Mirage 2000-5 version, developed in the 1990s, brought the multi-target RDY radar, the MICA missile with active radar or infrared homing, and a modernised cockpit with head-level displays. The French Air and Space Force converted 37 Mirage 2000C into Mirage 2000-5F, delivered from the late 1990s, and used them mainly for air defence and air policing. Greece, Taiwan and Qatar acquired comparable new-build Mirage 2000-5s.
+
+In 2024 France announced the transfer of Mirage 2000-5F to Ukraine, adapted to the needs of that front, with deliveries beginning in 2025. In STORM the Mirage 2000-5F is an agile and fast interceptor, effective in air combat with MICA missiles, with modest air-to-ground capability.'''
+fr = '''Le Dassault Mirage 2000 est un chasseur français monoréacteur à aile delta pure, rendu agile à basse vitesse par des commandes de vol électriques qui compensent l'instabilité naturelle de la formule. Il vole pour la première fois en 1978 et entre en service en 1984, propulsé par un turboréacteur SNECMA M53. Il est produit à plus de 600 exemplaires et exporté dans huit pays.
+
+La version Mirage 2000-5, développée dans les années 1990, apporte le radar multicible RDY, le missile MICA à autodirecteur électromagnétique actif ou infrarouge, et un poste de pilotage modernisé avec des écrans à hauteur des yeux. L'armée de l'Air et de l'Espace transforme 37 Mirage 2000C en Mirage 2000-5F, livrés à partir de la fin des années 1990 et employés surtout en défense aérienne et en police du ciel. La Grèce, Taïwan et le Qatar acquièrent des Mirage 2000-5 neufs comparables.
+
+En 2024, la France annonce la cession de Mirage 2000-5F à l'Ukraine, adaptés aux besoins de ce front, dont les livraisons commencent en 2025. Dans STORM, le Mirage 2000-5F est un intercepteur agile et rapide, efficace en combat aérien avec ses missiles MICA, à la capacité air-sol modeste.'''

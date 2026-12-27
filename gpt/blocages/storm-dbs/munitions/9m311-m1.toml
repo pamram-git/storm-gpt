@@ -1,0 +1,83 @@
+key = "9m311-m1"
+name = "9M311-M1 (Tunguska-M1)"
+official = "9М311-М1"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "KBP"
+nato = "SA-19 Grison"
+
+[mass]
+value = 57.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tunguska"
+note = "masse du missile 9M311 complet ; la source ne donne pas de valeur propre à la version M1"
+
+[length]
+value = 2.56
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+note = "description générale de la famille 9M311, sans valeur propre à la version M1"
+
+[warhead_mass]
+value = 9.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tunguska"
+note = "charge à tiges continues d'environ 9 kg"
+
+[guidance]
+value = "command (target tracking radar)"
+class = "P"
+source = "wikipedia-tunguska"
+note = "le radar de poursuite de cible élabore les corrections de trajectoire du missile ; viseur stabilisé du tireur en secours"
+
+[range_max]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+note = "10 km pour la 9M311-M1, 8 km pour le 9M311 d'origine"
+
+[range_min]
+value = 2500.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+note = "2,5 km pour la 9M311-M1"
+
+[altitude_max]
+value = 3500.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[altitude_min]
+value = 15.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[target_speed_max]
+value = 500.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-tunguska"
+note = "vitesse maximale de cible donnée pour le système entier"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 3.16
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

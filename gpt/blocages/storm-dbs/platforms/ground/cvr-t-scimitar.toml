@@ -1,0 +1,150 @@
+key = "cvr-t-scimitar"
+name = "CVR(T) Scimitar (FV107)"
+category = "reconnaissance-vehicle"
+nations = ["LV"]
+manufacturer = "Alvis (BAE Systems)"
+official = "FV107 Scimitar"
+
+[in_service]
+value = 1973
+unit = "year"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+note = "accepté en 1973, livraisons en 1974 ; retiré de l armée britannique en 2023 ; Lettonie : 123 CVR(T) commandés en septembre 2014, livrés après remise en état depuis 2015, un complément de 74 prévu en 2019 ; transferts vers l Ukraine en 2026 prélevés sur le surplus"
+
+[length]
+value = 4.9
+unit = "m"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+
+[width]
+value = 2.2
+unit = "m"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+
+[height]
+value = 2.1
+unit = "m"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+
+[mass_combat]
+value = 7800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+note = "7,8 t ; environ 12 t pour le standard Mk II britannique"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+
+[power]
+value = 142000.0
+unit = "W"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+note = "diesel Cummins BTA 5.9 de 190 ch ; moteur d origine à essence Jaguar J60 de 4,2 L ; motorisation des véhicules lettons non précisée par la source"
+
+[speed_max_road]
+value = 22.36
+unit = "m/s"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+note = "80,5 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fv107-scimitar"
+note = "deux groupes de quatre lance-pots fumigènes"
+
+[visual_range]
+value = 3600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 119.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 179.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 119.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 179.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:l21a1-rarden"
+source = "wikipedia-fv107-scimitar"
+note = "canon RARDEN de 30 mm L21, jusqu à 90 coups par minute ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-fv107-scimitar"
+note = "mitrailleuse coaxiale L37A1 de 7,62 mm, modèle non nommé dans la base ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-fv107-scimitar"]
+updated = "2026-12-02"
+en = '''The FV107 Scimitar is the tracked reconnaissance vehicle of the CVR(T) family, built by Alvis, now part of BAE Systems. It was accepted in 1973 and delivered from 1974, and it left British Army service in 2023. Latvia ordered 123 CVR(T) in September 2014, delivered after refurbishment from 2015, with a further 74 planned in 2019. Transfers to Ukraine in 2026 were taken from the surplus.
+
+The vehicle is 4.9 m long, 2.2 m wide and 2.1 m high, and weighs 7.8 t in combat order, against about 12 t for the British Mk II standard. The crew is three. The original engine was a 4.2 litre Jaguar J60 petrol engine; a 190 hp Cummins BTA 5.9 diesel (142 kW) is also cited, and the source does not say which one the Latvian vehicles use. Maximum road speed is 80.5 km/h and road range 450 km. Two groups of four smoke dischargers are fitted. The main armament is a 30 mm RARDEN cannon, firing up to 90 rounds a minute, with a coaxial 7.62 mm machine gun.
+
+In STORM the Scimitar is a light reconnaissance vehicle for the Latvian Army, and its main limit is its light weight of 7.8 t, which gives little protection against heavy weapons, so it should avoid direct combat.'''
+fr = '''Le FV107 Scimitar est le véhicule de reconnaissance chenillé de la famille CVR(T), construit par Alvis, aujourd'hui intégré à BAE Systems. Il a été accepté en 1973 et livré à partir de 1974, et il a quitté l'armée britannique en 2023. La Lettonie a commandé 123 CVR(T) en septembre 2014, livrés après remise en état depuis 2015, avec un complément de 74 prévu en 2019. Les transferts vers l'Ukraine en 2026 ont été prélevés sur le surplus.
+
+Le véhicule mesure 4,9 m de long, 2,2 m de large et 2,1 m de haut, et pèse 7,8 t en ordre de combat, contre environ 12 t pour le standard britannique Mk II. L'équipage est de trois hommes. Le moteur d'origine était un Jaguar J60 à essence de 4,2 litres ; un diesel Cummins BTA 5.9 de 190 ch (142 kW) est aussi cité, et la source ne précise pas lequel équipe les véhicules lettons. La vitesse maximale sur route est de 80,5 km/h et l'autonomie sur route de 450 km. Deux groupes de quatre lance-pots fumigènes sont installés. L'armement principal est un canon RARDEN de 30 mm, tirant jusqu'à 90 coups par minute, avec une mitrailleuse coaxiale de 7,62 mm.
+
+Dans STORM, le Scimitar est un véhicule léger de reconnaissance pour l'armée lettone, et sa principale limite est sa masse légère de 7,8 t, qui laisse peu de protection face aux armes lourdes : il doit éviter le combat direct.'''
+
+[image]
+file = "images/ground/cvr-t-scimitar.webp"
+title = "CVR(T) Scimitar In Latvia.jpg"
+author = "Gatis Dieziņš"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:CVR(T)_Scimitar_In_Latvia.jpg"
+illustration = true
+note = "Scimitar de l'armée lettone"

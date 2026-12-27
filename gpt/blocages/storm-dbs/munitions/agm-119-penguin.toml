@@ -1,0 +1,87 @@
+key = "agm-119-penguin"
+name = "AGM-119 Penguin Mk 2 Mod 7"
+kind = "anti-ship-missile"
+nations = ["GR", "TR"]
+manufacturer = "Kongsberg"
+
+[in_service]
+value = 1972
+unit = "year"
+class = "P"
+source = "wikipedia-agm-119-penguin"
+ref = "Infobox"
+note = "famille Penguin en service depuis 1972 ; l année d entrée en service du Mk 2 Mod 7 (version hélicoptère) n est pas publiée ; employé par la Grèce et la Turquie selon Kongsberg (novembre 2022)"
+
+[mass]
+value = 385.0
+unit = "kg"
+class = "P"
+source = "wikipedia-agm-119-penguin"
+ref = "Specifications (Mk 2)"
+
+[length]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-agm-119-penguin"
+ref = "Specifications (Mk 2)"
+
+[diameter]
+value = 0.28
+unit = "m"
+class = "P"
+source = "wikipedia-agm-119-penguin"
+ref = "Specifications (Mk 2)"
+
+[warhead_mass]
+value = 120.0
+unit = "kg"
+class = "P"
+source = "wikipedia-agm-119-penguin"
+ref = "Specifications (Mk 2)"
+
+[warhead_type]
+value = "delay-fuze blast warhead"
+class = "P"
+source = "wikipedia-agm-119-penguin"
+ref = "Warhead"
+note = "ogive à fusée à retard qui explose à l intérieur du navire cible"
+
+[range_max]
+value = 34000.0
+unit = "m"
+class = "P"
+source = "wikipedia-agm-119-penguin"
+ref = "Specifications (Mk 2)"
+note = "plus de 34 km"
+
+[guidance]
+value = "pulse laser and passive infrared"
+class = "P"
+source = "wikipedia-agm-119-penguin"
+ref = "Specifications (Mk 2)"
+note = "laser à impulsions et infrarouge passif selon l encadré de la fiche Mk 2 ; vitesse publiée seulement comme « subsonique élevée »"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 45.4
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

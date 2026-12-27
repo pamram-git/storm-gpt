@@ -1,0 +1,15 @@
+key = "ru-karakurt-group"
+name = "Дивизион малых ракетных кораблей «Каракурт»"
+nations = ["RU"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:karakurt"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-en-baltic-fleet"
+note = "Mytishchi, Sovetsk, Odintsovo, Amur, Burya ; Kozelsk, statut incertain, non compté"

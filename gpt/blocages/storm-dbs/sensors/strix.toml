@@ -1,0 +1,11 @@
+key = "strix"
+name = "Strix (viseur de toit du Tigre)"
+official = "Strix"
+kind = "electro-optical"
+manufacturer = "SFIM (Safran)"
+
+[thermal]
+value = "yes"
+class = "E"
+like = "dbs:sensor:viviane"
+why = "voies du viseur non détaillées par la source ; viseur d hélicoptère antichar français de la même famille SFIM, à imagerie thermique"

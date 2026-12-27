@@ -1,0 +1,63 @@
+key = "creusot-100-tr"
+name = "Canon de 100 mm TR"
+official = "Tourelle de 100 mm TR"
+kind = "gun"
+nations = ["FR"]
+manufacturer = "Creusot-Loire, DCN"
+
+[caliber]
+value = 0.1
+unit = "m"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+
+[rate_of_fire]
+value = 1.3
+unit = "Hz"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "78 coups par minute, Modèle 68 modernisé CADAM ; le 100 TR en dérive"
+
+[muzzle_velocity]
+value = 870.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "chiffre de la famille des canons de 100 mm"
+
+[range_max]
+value = 17000.0
+unit = "m"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "17 km à 40° de hausse, chiffre de la famille"
+
+[range_effective]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "environ 12 km contre la surface et 6 km contre l air"
+
+[magazine]
+value = 600
+unit = "1"
+class = "E"
+like = "dbs:weapon:oto-76-sr"
+why = "soute du canon principal moyen d une frégate, comme celle retenue pour le 76/62 SR ; dotation du 100 mm TR non publiée"
+
+[shell_explosive_mass]
+value = 1.45
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

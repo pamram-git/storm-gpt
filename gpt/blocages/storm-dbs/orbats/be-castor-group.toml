@@ -1,0 +1,15 @@
+key = "be-castor-group"
+name = "Patrouilleurs Castor"
+nations = ["BE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:castor-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-belgian-forces"
+note = "Page lue : Castor et Pollux."

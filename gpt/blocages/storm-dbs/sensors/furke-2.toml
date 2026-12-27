@@ -1,0 +1,40 @@
+key = "furke-2"
+name = "5P27 Furke-2"
+kind = "radar-naval-volume-search"
+manufacturer = "VNIIRT (Almaz-Antey)"
+
+[band]
+value = "E"
+class = "P"
+source = "wikipedia-furke"
+ref = "Frequency"
+
+[rotation_rate]
+value = 3.142
+unit = "rad/s"
+class = "P"
+source = "radartutorial-furke"
+note = "30 tours par minute"
+
+[range_ref_rcs]
+value = 1.0
+unit = "m2"
+class = "P"
+source = "wikipedia-furke"
+ref = "Variants of Furke-E"
+
+[range_max]
+value = 60000.0
+unit = "m"
+class = "P"
+source = "wikipedia-furke"
+ref = "Variants of Furke-E"
+note = "variante 1 ; 120 km pour la variante 2 ; version russe non précisée"
+
+[range_1m2]
+value = 60000.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

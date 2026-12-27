@@ -1,0 +1,161 @@
+key = "pzh-2000"
+name = "Panzerhaubitze 2000"
+category = "self-propelled-artillery"
+nations = ["DE", "NL", "IT", "LT", "HU", "GR", "HR", "UA"]
+manufacturer = "KNDS Deutschland"
+official = "Panzerhaubitze 2000"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-pzh-2000"
+
+[length]
+value = 11.7
+unit = "m"
+class = "P"
+source = "wikipedia-pzh-2000"
+note = "canon compris"
+
+[width]
+value = 3.6
+unit = "m"
+class = "P"
+source = "wikipedia-pzh-2000"
+
+[height]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-pzh-2000"
+
+[mass_combat]
+value = 55800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pzh-2000"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-pzh-2000"
+
+[power]
+value = 736000.0
+unit = "W"
+class = "P"
+source = "wikipedia-pzh-2000"
+note = "MTU MT881 Ka-500, 1 000 ch"
+
+[speed_max_road]
+value = 18.61
+unit = "m/s"
+class = "P"
+source = "wikipedia-pzh-2000"
+note = "67 km/h"
+
+[range_road]
+value = 420000.0
+unit = "m"
+class = "P"
+source = "wikipedia-pzh-2000"
+
+[threat_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "caisse en acier soudé « 14.5 mm resistant » (Wikipedia, Panzerhaubitze 2000) : pénétration du 14,5 mm perforant"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 676.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1010.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 676.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1010.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:rh-155-l52"
+source = "wikipedia-pzh-2000"
+
+[weapon.count]
+value = 60
+unit = "1"
+class = "P"
+source = "wikipedia-pzh-2000"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-pzh-2000"
+note = "MG 3 de 7,62 mm ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:sem-80-90"
+source = "tonline-sem-80-90-2021"
+note = "radio standard des forces terrestres, montée dans la plupart des véhicules de la Bundeswehr"
+
+[image]
+file = "images/ground/pzh-2000.webp"
+title = "Dutch Panzerhaubitz fires in Afghanistan.jpg"
+author = "Gerben van Es/Ministerie van Defensie"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ADutch_Panzerhaubitz_fires_in_Afghanistan.jpg"
+
+[description]
+sources = ["wikipedia-pzh-2000"]
+updated = "2026-11-30"
+en = '''The Panzerhaubitze 2000 is the German tracked self-propelled howitzer built by Krauss-Maffei Wegmann, now KNDS Deutschland, and in service since 1998. It is considered one of the most powerful conventional artillery systems in the world, and serves in the German, Dutch, Italian, Greek, Lithuanian and Hungarian armies, among others.
+
+Weighing about 57 tonnes, it has a 155 mm gun of 52 calibres with a fully automatic loading system, firing standard shells to about 30 kilometres and extended-range shells to about 40 kilometres, at a rate of up to ten rounds per minute, and can fire several rounds that land simultaneously. It carries sixty rounds and a crew of five protected by heavy armour. Germany, the Netherlands and Italy supplied PzH 2000s to Ukraine from 2022, where they proved accurate but demanding in maintenance under intense use.
+
+In STORM the PzH 2000 is a German tracked 155 mm howitzer, very fast-firing and accurate, among the best in service.'''
+fr = '''La Panzerhaubitze 2000 est l'obusier automoteur chenillé allemand construit par Krauss-Maffei Wegmann, aujourd'hui KNDS Deutschland, et en service depuis 1998. Elle passe pour l'un des systèmes d'artillerie conventionnelle les plus puissants au monde, et sert notamment dans les armées allemande, néerlandaise, italienne, grecque, lituanienne et hongroise.
+
+D'environ 57 tonnes, elle a un canon de 155 mm de 52 calibres à chargement entièrement automatique, qui tire des obus standard à environ 30 kilomètres et des obus à portée accrue à environ 40 kilomètres, à une cadence pouvant atteindre dix coups par minute, et peut tirer plusieurs obus qui arrivent en même temps. Elle emporte soixante coups et un équipage de cinq protégé par un blindage lourd. L'Allemagne, les Pays-Bas et l'Italie ont fourni des PzH 2000 à l'Ukraine à partir de 2022, où elles se sont montrées précises mais exigeantes en maintenance sous un emploi intense.
+
+Dans STORM, la PzH 2000 est un obusier allemand chenillé de 155 mm, à cadence très élevée et précis, parmi les meilleurs en service.'''

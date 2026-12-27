@@ -1,0 +1,244 @@
+key = "anadolu"
+name = "TCG Anadolu (L-400)"
+category = "amphibious"
+nations = ["TR"]
+manufacturer = "Sedef - Navantia"
+official = "TCG Anadolu"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-anadolu"
+note = "admis au service le 10 avril 2023"
+
+[length]
+value = 232.0
+unit = "m"
+class = "P"
+source = "wikipedia-anadolu"
+
+[beam]
+value = 32.0
+unit = "m"
+class = "P"
+source = "wikipedia-anadolu"
+
+[draught]
+value = 6.8
+unit = "m"
+class = "P"
+source = "wikipedia-anadolu"
+note = "texte de l article"
+
+[displacement_full]
+value = 27436000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-anadolu"
+note = "27 436 t en configuration d assaut amphibie (27 079 t dans le texte)"
+
+[power]
+value = 22000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-anadolu"
+note = "deux pods Siemens SiPOD de 11 MW, alimentés par cinq groupes diesel de 8 MW"
+
+[speed_max]
+value = 10.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-anadolu"
+note = "21 nœuds"
+
+[range_cruise]
+value = 16668000.0
+unit = "m"
+class = "P"
+source = "wikipedia-anadolu"
+note = "9 000 milles nautiques"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-anadolu"
+note = "16 nœuds"
+
+[crew]
+value = 1223
+unit = "persons"
+class = "P"
+source = "wikipedia-anadolu"
+note = "effectif total ; 550 à 700 fusiliers en plus"
+
+[transport_vehicles]
+value = 29
+unit = "1"
+class = "P"
+source = "wikipedia-anadolu"
+note = "29 chars de combat dans le garage lourd de 1 410 m² ; l encadré de la source donne 46 chars Altay et 77 véhicules légers : valeur incertaine, la plus basse retenue"
+
+[catapults]
+value = 0
+unit = "1"
+class = "P"
+source = "wikipedia-anadolu"
+
+[launch_interval]
+value = 30.0
+unit = "s"
+class = "E"
+like = "dbs:surface:cavour"
+why = "cadence de décollage non publiée ; même mise en œuvre d avions à décollage court sur tremplin que le Cavour, dont l intervalle est repris"
+
+[aircraft_max]
+value = 30
+unit = "1"
+class = "P"
+source = "wikipedia-anadolu"
+note = "30 hélicoptères, ou 30 à 50 drones armés (TB3, Kızılelma)"
+
+[visual_range]
+value = 70600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 409000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 205000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 818000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 245000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 409000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 133.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 41.08
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:phalanx"
+source = "wikipedia-anadolu"
+note = "deux Phalanx"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-anadolu"
+
+[[sensor]]
+key = "dbs:sensor:smart-s-mk2"
+source = "wikipedia-anadolu"
+note = "radar d approche SPN-720 et autres capteurs non saisis"
+
+[[store]]
+key = "dbs:munition:ram-block-2"
+source = "wikipedia-anadolu"
+note = "un lanceur RAM ; cinq tourelles SMASH de 25 mm et quatre STAMP de 12,7 mm non saisis ; groupe aérien (TB3, hélicoptères turcs) absent de la base"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "wikipedia-anadolu"
+note = "quatre stations téléopérées Aselsan STAMP de 12,7 mm, mitrailleuse non nommée"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-anadolu"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/surface/anadolu.webp"
+title = "TCG Anadolu in İzmir 02.jpg"
+author = "BSRF"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:TCG_Anadolu_in_%C4%B0zmir_02.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-anadolu"]
+updated = "2026-11-30"
+en = '''TCG Anadolu (L-400) is the largest warship of the Turkish Navy, an amphibious assault ship built by the Sedef shipyard in Istanbul on the basis of the Spanish Juan Carlos I design by Navantia, and commissioned in 2023. With a full-load displacement of about 27,000 tonnes, it combines a full-length flight deck with a ski jump, a hangar and a well dock at the stern for landing craft, allowing it to land a marine battalion with its vehicles by sea and by air.
+
+The ship was designed to operate F-35B short take-off and vertical landing fighters, but Turkey's exclusion from the F-35 programme in 2019 removed that option. Turkey therefore redefined it as a helicopter carrier and the first ship designed to operate armed drones at sea, with naval versions of Turkish drones such as the Bayraktar TB3, developed with folding wings for this purpose. It also carries attack and transport helicopters.
+
+Anadolu serves as the flagship of the Turkish fleet and a symbol of its regional ambitions in the eastern Mediterranean. In STORM it is the Turkish amphibious ship, able to project troops, helicopters and drones far from Turkish coasts.'''
+fr = '''Le TCG Anadolu (L-400) est le plus grand navire de guerre de la marine turque, un porte-aéronefs d'assaut amphibie construit par le chantier Sedef d'Istanbul sur la base du modèle espagnol Juan Carlos I de Navantia, et mis en service en 2023. D'un déplacement à pleine charge d'environ 27 000 tonnes, il associe un pont d'envol continu avec tremplin, un hangar et un radier arrière pour les engins de débarquement, ce qui lui permet de débarquer un bataillon d'infanterie de marine avec ses véhicules par la mer et par les airs.
+
+Le navire a été conçu pour mettre en œuvre des chasseurs F-35B à décollage court et atterrissage vertical, mais l'exclusion de la Turquie du programme F-35 en 2019 a supprimé cette possibilité. La Turquie l'a donc redéfini comme porte-hélicoptères et premier navire conçu pour mettre en œuvre des drones armés en mer, avec des versions navales de drones turcs comme le Bayraktar TB3, développé avec des ailes repliables à cet effet. Il embarque aussi des hélicoptères d'attaque et de transport.
+
+L'Anadolu sert de navire amiral de la flotte turque et de symbole de ses ambitions régionales en Méditerranée orientale. Dans STORM, c'est le navire amphibie turc, capable de projeter troupes, hélicoptères et drones loin des côtes turques.'''
+
+[[ship]]
+name = "Anadolu"
+pennant = "L400"
+commissioned = 2023
+status = "active"
+source = "wikipedia-anadolu"

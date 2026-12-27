@@ -1,0 +1,75 @@
+key = "9a84me"
+name = "S-300V4 (lanceur-chargeur 9A84ME)"
+official = "9А84МЕ (ЗРС С-300В4 «Антей-4000»)"
+nato = "SA-23b Giant"
+category = "long-range-air-defence"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "armyrecognition-s-300v4-ukraine"
+note = "livraisons de l S-300V4 à l armée russe à partir de 2014 (armyrecognition-s-300v4-ukraine)"
+
+[chassis]
+value = "MT-T"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "tracteur chenillé MT-T"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "valeur du tracteur chenillé MT-T, équivalent le plus proche du châssis porteur ; lanceur non compris ; 65 km/h (S-300V TELAR and TEL/TL vehicles)"
+
+[mass_combat]
+value = 39000.0
+unit = "kg"
+class = "P"
+source = "ausairpower-s300v-telar"
+note = "masse brute de 39,0 t ; valeur du 9A84 de base, prédécesseur du 9A84ME"
+
+[[store]]
+key = "dbs:munition:9m82md"
+source = "armyrecognition-s-300vm"
+ref = "Launchers"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "deux missiles à longue portée en conteneurs de transport et de tir (9M82M/ME ; 9M82MD pour le V4)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-s-300v", "wikipedia-s-300vm", "armyrecognition-s-300vm", "armyrecognition-s-300v4-ukraine", "roe-antey-4000"]
+updated = "2026-12-17"
+en = '''The 9A84ME, known to NATO as SA-23b Giant, is the long-range launcher and loader of the S-300V4 (Antey-4000) system. It is a tracked vehicle carrying two large 9M82 missiles that it can fire itself and use to reload the 9A83ME launchers of the battery, with a technical maximum of two dozen missiles in the loader versions of the family.
+
+The 9M82MD missile is the long-range weapon of the V4: it is designed to hit high-value aircraft such as AWACS and tankers, and ballistic missiles at long distance, with a published range of about 400 kilometres, at least twice the 200 kilometres of the previous S-300VM. The V4 variant started to be delivered to the Russian army in 2014; Russia deployed it in Syria in 2016 and in Ukraine from 2022.
+
+In STORM the 9A84ME fires long-range 9M82MD missiles, which force aircraft to stay far from the battery.'''
+fr = '''Le 9A84ME, connu de l'OTAN sous le nom de SA-23b Giant, est le lanceur-chargeur à longue portée du système S-300V4 (Antey-4000). C'est un véhicule chenillé qui emporte deux gros missiles 9M82, qu'il peut tirer lui-même et utiliser pour recharger les lanceurs 9A83ME de la batterie ; les versions chargeuses de la famille atteignent un maximum technique de deux douzaines de missiles.
+
+Le missile 9M82MD est l'arme à longue portée de la version V4 : il est conçu pour atteindre des avions de grande valeur comme les AWACS et les ravitailleurs, et les missiles balistiques à grande distance, avec une portée publiée d'environ 400 kilomètres, au moins le double des 200 kilomètres du précédent S-300VM. La variante V4 a commencé à être livrée à l'armée russe en 2014 ; la Russie l'a déployée en Syrie en 2016 puis en Ukraine à partir de 2022.
+
+Dans STORM, le 9A84ME tire des missiles 9M82MD à longue portée, qui obligent les avions à rester loin de la batterie.'''
+
+[image]
+file = "images/ground/9a84me.webp"
+title = "9A84 TEL - transloader.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:9A84_TEL_-_transloader.jpg"
+illustration = true
+note = "9A84 du S-300V de première génération, à défaut d'une photo libre du 9A84ME du S-300V4"

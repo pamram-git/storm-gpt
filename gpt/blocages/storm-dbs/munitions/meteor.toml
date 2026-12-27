@@ -1,0 +1,92 @@
+key = "meteor"
+name = "Meteor"
+official = "Meteor"
+kind = "air-to-air-missile"
+nations = ["GB", "FR", "DE", "IT", "ES", "SE"]
+manufacturer = "MBDA"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "airforce-technology-meteor"
+note = "opérationnel sur Gripen en juillet 2016"
+
+[mass]
+value = 190.0
+unit = "kg"
+class = "P"
+source = "mbda-meteor-2018"
+ref = "Technical characteristics"
+
+[length]
+value = 3.7
+unit = "m"
+class = "P"
+source = "mbda-meteor-2018"
+ref = "Technical characteristics"
+
+[diameter]
+value = 0.178
+unit = "m"
+class = "P"
+source = "mbda-meteor-2018"
+ref = "Technical characteristics"
+
+[guidance]
+value = "active radar homing with two-way datalink"
+class = "P"
+source = "mbda-meteor-2018"
+ref = "Seeker"
+
+[propulsion]
+value = "solid fuel variable flow ducted rocket (ramjet)"
+class = "P"
+source = "mbda-meteor-2018"
+ref = "Propulsion"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "P"
+source = "ukdj-meteor"
+note = "MBDA annonce une portée bien supérieure à 150 km : valeur basse retenue"
+
+[speed_max]
+value = 1180.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-meteor"
+note = "Mach 4, converti à 11 km"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 15000.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 178 mm × 84.3 km par mètre, moyenne des autodirecteurs radar actifs publiés (r-37m, r-77-1) contre un aéronef"
+
+[warhead_mass]
+value = 23.2
+unit = "kg"
+class = "C"
+model = "warhead-fraction-v1"
+inputs = ["mass"]
+note = "12,2 % de la masse au lancement, moyenne des munitions de la même famille : 3m9, 48n6dm, 48n6e, 57e6, 5v55r, 9m311-m1, 9m311, 9m317, 9m317m, 9m32m-strela-2m, 9m330, 9m33m3, 9m342-igla-s, 9m37, 9m38m1, 9m82md, 9m83m, 9m96, aim-120c, aim-9m, aim-9x, asraam, aster-15, camm-er, camm, essm, fim-92-stinger, gem-t, grom, iris-t-sl, iris-t-sls, iris-t, magic-2, mica-em, mica-ir, mim-23b, mistral, piorun, r-27er, r-27et, r-27r, r-27t, r-37m, r-73, r-77-1, ram-block-2, rbs-70-bolide, rim-7-sea-sparrow, sm-2-block-3a, starstreak, umkhonto-ir, vt1"
+
+[explosive_mass]
+value = 8.14
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

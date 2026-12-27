@@ -1,0 +1,266 @@
+key = "baden-wuerttemberg-f125"
+name = "F125 Baden-Württemberg"
+official = "Fregatte Klasse 125 (Baden-Württemberg-Klasse)"
+category = "frigate"
+nations = ["DE"]
+manufacturer = "ARGE F125 (thyssenkrupp Marine Systems, Lürssen)"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-f125"
+note = "Baden-Württemberg le 17 juin 2019 ; quatre en service (dernière en 2022)"
+
+[length]
+value = 149.52
+unit = "m"
+class = "P"
+source = "wikipedia-f125"
+
+[beam]
+value = 18.8
+unit = "m"
+class = "P"
+source = "wikipedia-f125"
+
+[draught]
+value = 5.4
+unit = "m"
+class = "P"
+source = "wikipedia-f125"
+
+[displacement_full]
+value = 7200000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f125"
+note = "7 200 t, déplacement sans précision de charge"
+
+[power]
+value = 29000000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-f125"
+note = "CODLAG, 29 000 kW au total (39 400 ch) selon la Bundeswehr ; Wikipedia donnait 43 000 ch installés (corrigé le 26/11/2026)"
+
+[speed_max]
+value = 13.38
+unit = "m/s"
+class = "P"
+source = "bundeswehr-f125"
+note = "plus de 26 nœuds (Bundeswehr ; 26 nœuds aussi chez Wikipedia et GlobalSecurity) ; 20 nœuds sur diesels seuls ; 28 nœuds saisis le 25/11, corrigés le 26/11/2026"
+[range_cruise]
+value = 7408000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-type-125"
+note = "4 000 milles nautiques à 18 nœuds (4 000 milles aussi chez Wikipedia et Baird Maritime) ; donne au navire son modèle de déplacement et de consommation"
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "globalsecurity-type-125"
+
+[crew]
+value = 126
+unit = "persons"
+class = "P"
+source = "bundeswehr-f125"
+note = "équipage de base ; jusqu'à 70 personnes en plus (hélicoptères, abordage) ; Wikipedia donne 110"
+
+[helicopters]
+value = "2 NH90"
+class = "P"
+source = "wikipedia-f125"
+
+[visual_range]
+value = 45500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 55000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 27500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 110000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 33000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 55000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 26.48
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-127-64"
+source = "wikipedia-f125"
+note = "obus guidés Vulcano"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-f125"
+note = "en attendant la NSM"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-f125"
+
+[[store]]
+key = "dbs:munition:ram-block-2"
+source = "wikipedia-f125"
+
+[store.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-f125"
+note = "deux lanceurs de 21 missiles"
+
+[[weapon]]
+key = "dbs:weapon:mlg-27"
+source = "wikipedia-bk-27"
+note = "deux MLG 27 télécommandés (liste des bâtiments équipés)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-bk-27"
+
+[[sensor]]
+key = "dbs:sensor:trs-4d-nr"
+source = "wikipedia-f125"
+note = "quatre radars AESA TRS-4D ; pas de sonar anti-sous-marin (seulement un sonar de détection de nageurs)"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-f125"
+note = "7 mitrailleuses de 12,7 mm (5 tourelles Hitrole-NT, 2 manuelles), modèle non nommé"
+
+[weapon.mounts]
+value = 7
+unit = "1"
+class = "P"
+source = "wikipedia-f125"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-f125"
+
+[image]
+file = "images/surface/baden-wuerttemberg-f125.webp"
+title = "F222 Baden-Württemberg auf der Elbe.jpg"
+author = "ANKAWÜ"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:F222_Baden-W%C3%BCrttemberg_auf_der_Elbe.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-f125"]
+updated = "2026-11-30"
+en = '''The Baden-Württemberg class, or F125, consists of four German frigates commissioned between 2019 and 2022, the largest warships built for the German Navy since the Second World War, with a displacement of about 7,000 tonnes. They were designed for a new type of mission: long stabilisation and maritime security operations far from home, such as those off Lebanon or the Horn of Africa, rather than high-intensity naval warfare.
+
+Their design allows them to remain deployed for up to two years, with crews of about 120 sailors rotating every few months, thanks to a high degree of automation and redundant machinery. They carry a 127 mm gun, anti-ship missiles, RAM close-in air defence launchers, several remotely operated guns against small boats, fast boats for boarding and special forces, and a hangar for two helicopters. Their combined diesel-electric and gas turbine propulsion favours economical cruising.
+
+The programme suffered delays and initial software and stability problems, and its modest air defence and the absence of a hull sonar have drawn criticism. In STORM the F125 is a German frigate for maritime security and presence missions, strong against surface threats.'''
+fr = '''La classe Baden-Württemberg, ou F125, compte quatre frégates allemandes mises en service entre 2019 et 2022, les plus grands navires de guerre construits pour la marine allemande depuis la Seconde Guerre mondiale, avec un déplacement d'environ 7 000 tonnes. Elles sont conçues pour un nouveau type de mission : de longues opérations de stabilisation et de sûreté maritime loin des bases, comme au large du Liban ou de la Corne de l'Afrique, plutôt que le combat naval de haute intensité.
+
+Leur conception leur permet de rester déployées jusqu'à deux ans, avec des équipages d'environ 120 marins relevés tous les quelques mois, grâce à une forte automatisation et à des machines redondantes. Elles portent un canon de 127 mm, des missiles antinavires, des lanceurs de défense rapprochée RAM, plusieurs canons téléopérés contre les petites embarcations, des embarcations rapides pour les visites et les forces spéciales, et un hangar pour deux hélicoptères. Leur propulsion combinant diesel-électrique et turbine à gaz privilégie la croisière économique.
+
+Le programme a connu des retards et des problèmes initiaux de logiciel et de stabilité, et sa défense aérienne modeste comme l'absence de sonar de coque ont été critiquées. Dans STORM, la F125 est une frégate allemande de sûreté maritime et de présence, solide contre les menaces de surface.'''
+
+[[ship]]
+name = "Baden-Württemberg"
+pennant = "F222"
+commissioned = 2019
+status = "active"
+source = "wikipedia-f125"
+
+[[ship]]
+name = "Nordrhein-Westfalen"
+pennant = "F223"
+commissioned = 2020
+status = "active"
+source = "wikipedia-f125"
+
+[[ship]]
+name = "Sachsen-Anhalt"
+pennant = "F224"
+commissioned = 2021
+status = "active"
+source = "wikipedia-f125"
+
+[[ship]]
+name = "Rheinland-Pfalz"
+pennant = "F225"
+commissioned = 2022
+status = "active"
+source = "wikipedia-f125"

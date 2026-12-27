@@ -1,0 +1,15 @@
+key = "pl-m1a1-fep-company"
+name = "Kompania czołgów M1A1 FEP Abrams"
+nations = ["PL"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:m1a1-fep"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "rp-bataliony"
+note = "14 chars par compagnie de combat : 3 pelotons (12) plus 2 chars de commandement"

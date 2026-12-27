@@ -1,0 +1,312 @@
+key = "eridan"
+name = "Éridan (chasseur de mines tripartite)"
+official = "Chasseur de mines tripartite classe Éridan"
+category = "mine-warfare"
+nations = ["FR", "NL", "BE", "LV", "BG"]
+manufacturer = "DCN Lorient"
+
+[in_service]
+value = 1984
+unit = "year"
+class = "P"
+source = "wikipedia-tripartite"
+note = "Éridan admis au service le 16 avril 1984 ; modernisation de 2001 (sonar, radar, système de combat, robot)"
+
+[length]
+value = 51.6
+unit = "m"
+class = "P"
+source = "wikipedia-tripartite"
+
+[beam]
+value = 8.9
+unit = "m"
+class = "P"
+source = "wikipedia-tripartite"
+
+[draught]
+value = 3.8
+unit = "m"
+class = "P"
+source = "wikipedia-tripartite"
+
+[displacement_full]
+value = 605000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tripartite"
+note = "571 t ; 605 t à pleine charge ; coque en matériau composite verre-résine"
+
+[power]
+value = 1400000.0
+unit = "W"
+class = "P"
+source = "wikipedia-tripartite"
+note = "un diesel Brons-Werkspoor A-RUB 215V-12 ; deux gouvernails actifs de 180 kW pour la chasse"
+
+[speed_max]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-tripartite"
+note = "15 nœuds"
+
+[range_cruise]
+value = 5556000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tripartite"
+note = "3 000 milles nautiques à 12 nœuds"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-tripartite"
+note = "12 nœuds"
+
+[crew]
+value = 55
+unit = "persons"
+class = "P"
+source = "wikipedia-tripartite"
+
+[visual_range]
+value = 15700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1340.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 670.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 2680.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 804.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1340.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 119.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.14
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[sensor]]
+key = "dbs:sensor:tsm-2022-mk3"
+source = "wikipedia-tripartite"
+note = "sonar de chasse installé en 2001 à la place du DUBM 21B ; robot Double Eagle Mk2 (neutralisation : règle du moteur)"
+
+[[weapon]]
+key = "dbs:weapon:giat-20f2"
+source = "wikipedia-tripartite"
+note = "un canon de 20 mm F2"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-tripartite"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-tripartite"
+note = "deux mitrailleuses de 12,7 mm ; deux de 7,62 mm non saisies"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-tripartite"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/surface/eridan.webp"
+title = "Brest 2024 - M643 Andromède 01.jpg"
+author = "Yodaspirine"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Brest_2024_-_M643_Androm%C3%A8de_01.jpg"
+
+[description]
+sources = ["wikipedia-tripartite"]
+updated = "2026-12-01"
+en = '''The Éridan class are the French ships of the Tripartite minehunter programme, designed jointly by France, Belgium and the Netherlands in the 1970s. Each country built its own hulls; France commissioned the lead ship Éridan in 1984 and later acquired three Belgian-built units. The ships also equip the Pakistani, Indonesian and Bulgarian navies.
+
+The hull is made of glass-reinforced plastic, a non-magnetic material that limits the risk of triggering influence mines, and the ship manoeuvres precisely during the hunt with two active rudders and a bow thruster. It locates mines with a high-frequency hunting sonar, then sends a remotely operated vehicle or divers to identify and destroy them. The French ships were modernised from 2001 with the TSM 2022 Mk III sonar, a new combat data system and the Double Eagle robot. Their armament is limited to a 20 mm gun and machine guns.
+
+French Tripartite minehunters have cleared mines in the Persian Gulf, the Baltic and along French coasts, where many wartime munitions remain. They are being replaced by the new drone-based mine countermeasures system. In STORM the Éridan is a mine warfare ship: it detects and neutralises mines but has almost no means of defence.'''
+fr = '''La classe Éridan regroupe les navires français du programme de chasseurs de mines tripartites, conçu en commun par la France, la Belgique et les Pays-Bas dans les années 1970. Chaque pays construit ses propres coques ; la France met en service l'Éridan, navire de tête, en 1984 et acquiert ensuite trois unités construites en Belgique. Ces navires équipent aussi les marines pakistanaise, indonésienne et bulgare.
+
+La coque est en composite verre-résine, matériau amagnétique qui limite le risque de déclencher les mines à influence, et le navire manœuvre avec précision pendant la chasse grâce à deux gouvernails actifs et un propulseur d'étrave. Il localise les mines avec un sonar de chasse à haute fréquence, puis envoie un robot téléopéré ou des plongeurs pour les identifier et les détruire. Les navires français sont modernisés à partir de 2001 avec le sonar TSM 2022 Mk III, un nouveau système de traitement tactique et le robot Double Eagle. Leur armement se limite à un canon de 20 mm et à des mitrailleuses.
+
+Les chasseurs de mines tripartites français déminent dans le golfe Persique, en Baltique et le long des côtes françaises, où subsistent de nombreuses munitions des guerres passées. Ils sont en cours de remplacement par le nouveau système de lutte contre les mines à base de drones. Dans STORM, l'Éridan est un navire de guerre des mines : il détecte et neutralise les mines mais n'a presque aucun moyen de défense.'''
+
+[[ship]]
+name = "Andromède"
+pennant = "M643"
+commissioned = 1984
+status = "active"
+source = "marine-nationale-liste-navires-2025"
+note = "en service au 1er avril 2025 (liste officielle de la Marine nationale) et listé actif en 2026"
+
+[[ship]]
+name = "Pégase"
+pennant = "M644"
+commissioned = 1985
+status = "active"
+source = "marine-nationale-liste-navires-2025"
+note = "en service au 1er avril 2025 (liste officielle de la Marine nationale) et listé actif en 2026"
+
+[[ship]]
+name = "Croix du Sud"
+pennant = "M646"
+commissioned = 1986
+status = "active"
+source = "marine-nationale-liste-navires-2025"
+note = "en service au 1er avril 2025 (liste officielle de la Marine nationale) et listé actif en 2026"
+
+[[ship]]
+name = "Aigle"
+pennant = "M647"
+commissioned = 1987
+status = "active"
+source = "marine-nationale-liste-navires-2025"
+note = "en service au 1er avril 2025 (liste officielle de la Marine nationale) et listé actif en 2026"
+
+[[ship]]
+name = "Lyre"
+pennant = "M648"
+commissioned = 1987
+status = "active"
+source = "marine-nationale-liste-navires-2025"
+note = "en service au 1er avril 2025 (liste officielle de la Marine nationale) et listé actif en 2026"
+
+[[ship]]
+name = "Sagittaire"
+pennant = "M650"
+commissioned = 1996
+status = "active"
+source = "marine-nationale-liste-navires-2025"
+note = "deuxième navire de ce nom (remplacement) ; en service au 1er avril 2025 (liste officielle de la Marine nationale) et listé actif en 2026"
+
+[[ship]]
+name = "Céphée"
+pennant = "M652"
+commissioned = 1997
+status = "active"
+source = "navypedia-eridan"
+note = "ex-Fuchsia belge, admis dans la Marine nationale le 29 mai 1997 ; en service au 1er avril 2025 (liste officielle de la Marine nationale) et listé actif en 2026"
+
+[[ship]]
+name = "Capricorne"
+pennant = "M653"
+commissioned = 1997
+status = "active"
+source = "navypedia-eridan"
+note = "ex-Dianthus belge, admis dans la Marine nationale le 28 août 1997 ; en service au 1er avril 2025 (liste officielle de la Marine nationale) et listé actif en 2026"
+
+[[ship]]
+name = "Imanta"
+pennant = "M04"
+commissioned = 2007
+status = "active"
+source = "wikipedia-tripartite"
+note = "Lettonie, ex-Harlingen"
+
+[[ship]]
+name = "Viesturs"
+pennant = "M05"
+commissioned = 2007
+status = "active"
+source = "wikipedia-tripartite"
+note = "Lettonie, ex-Scheveningen"
+
+[[ship]]
+name = "Tālivaldis"
+pennant = "M06"
+commissioned = 2008
+status = "active"
+source = "wikipedia-tripartite"
+note = "Lettonie, ex-Dordrecht"
+
+[[ship]]
+name = "Visvaldis"
+pennant = "M07"
+commissioned = 2008
+status = "active"
+source = "wikipedia-tripartite"
+note = "Lettonie, ex-Delfzijl"
+
+[[ship]]
+name = "Rūsiņš"
+pennant = "M08"
+commissioned = 2011
+status = "active"
+source = "wikipedia-tripartite"
+note = "Lettonie, ex-Alkmaar"

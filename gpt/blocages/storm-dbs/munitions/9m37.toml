@@ -1,0 +1,93 @@
+key = "9m37"
+name = "9M37 / 9M37M (Strela-10, SA-13)"
+official = "9М37М"
+kind = "surface-to-air-missile"
+nations = ["RU", "HR", "MK"]
+nato = "SA-13 Gopher"
+
+[in_service]
+value = 1976
+unit = "year"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "système accepté en service le 16 mai 1976"
+
+[mass]
+value = 40.0
+unit = "kg"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+
+[length]
+value = 2.19
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "2,2 m dans le texte"
+
+[diameter]
+value = 0.12
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+
+[warhead_mass]
+value = 3.0
+unit = "kg"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "3,5 kg dans le texte ; fusée de proximité et d impact"
+
+[range_max]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+
+[range_min]
+value = 800.0
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+
+[altitude_max]
+value = 3500.0
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+
+[altitude_min]
+value = 25.0
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "10 m dans le texte et pour le 9M333"
+
+[speed_max]
+value = 517.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "proche de Mach 2 dans le texte ; cibles jusqu à 415 m/s en approche et 310 m/s en fuite"
+
+[guidance]
+value = "infrared homing"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "autodirecteur à deux voies : contraste photographique (PbS refroidi) et infrarouge ; version 9M333 à trois voies"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.05
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

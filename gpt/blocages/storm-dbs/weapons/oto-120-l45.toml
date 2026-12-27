@@ -1,0 +1,56 @@
+key = "oto-120-l45"
+name = "Leonardo (OTO Melara) 120/45 mm"
+kind = "gun"
+nations = ["IT"]
+manufacturer = "Leonardo (OTO Melara)"
+
+[caliber]
+value = 0.12
+unit = "m"
+class = "P"
+source = "armyrecognition-centauro-ii"
+note = "canon de 120/45 mm à frein de bouche intégré, tire les munitions OTAN de 120 mm ; 105/52 mm interchangeable"
+
+[barrel_length]
+value = 5.4
+unit = "m"
+class = "P"
+source = "armyrecognition-centauro-ii"
+note = "45 calibres de 120 mm"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "canon lisse de 120 mm tirant les mêmes munitions OTAN avec un tube de longueur voisine (45 contre 44 calibres) : portée efficace du Rh-120 L/44"
+
+[penetration_kinetic]
+value = 0.56
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "mêmes flèches OTAN de 120 mm, tube de longueur voisine : pénétration du Rh-120 L/44 avec la DM43"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "distance de la pénétration reprise"
+
+[shell_explosive_mass]
+value = 2.51
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

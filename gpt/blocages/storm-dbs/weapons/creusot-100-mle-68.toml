@@ -1,0 +1,71 @@
+key = "creusot-100-mle-68"
+name = "Canon de 100 mm modèle 68 (Creusot-Loire)"
+official = "Canon de 100 mm modèle 1968"
+kind = "gun"
+nations = ["BG"]
+manufacturer = "Creusot-Loire"
+
+[caliber]
+value = 0.1
+unit = "m"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "100 mm/55"
+
+[barrel_length]
+value = 5.5
+unit = "m"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "55 calibres"
+
+[mass]
+value = 22000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "22 t pour la famille de canons de 100 mm (19 t pour la version Compact)"
+
+[rate_of_fire]
+value = 1.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "60 coups par minute pour le modèle 68 (78 avec la modernisation CADAM)"
+
+[muzzle_velocity]
+value = 870.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "valeur de la famille"
+
+[range_max]
+value = 17000.0
+unit = "m"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "17 km à 40° de hausse, valeur de la famille"
+
+[range_effective]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "wikipedia-100mm-naval-gun"
+note = "environ 12 km contre la surface et 6 km contre l'air"
+
+[shell_explosive_mass]
+value = 1.45
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

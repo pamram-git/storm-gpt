@@ -1,0 +1,63 @@
+key = "mk19"
+name = "Lance-grenades automatique Mk 19 de 40 mm"
+kind = "gun"
+nations = ["US", "ES", "IT"]
+manufacturer = "Saco Defense (General Dynamics)"
+
+[caliber]
+value = 0.04
+unit = "m"
+class = "P"
+source = "wikipedia-mk19"
+note = "grenade de 40 × 53 mm"
+
+[mass]
+value = 35.2
+unit = "kg"
+class = "P"
+source = "wikipedia-mk19"
+note = "arme vide, sans accessoires"
+
+[rate_of_fire]
+value = 1.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-mk19"
+note = "60 coups par minute en tir rapide ; 325 à 375 en cadence théorique, 40 en tir soutenu"
+
+[muzzle_velocity]
+value = 235.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-mk19"
+note = "230 à 240 m/s, valeur médiane"
+
+[range_max]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "wikipedia-mk19"
+note = "portée efficace contre un objectif ponctuel ; 2 212 m au maximum"
+
+[ready_rounds]
+value = 48
+unit = "1"
+class = "P"
+source = "wikipedia-mk19"
+note = "bande de 32 ou 48 grenades"
+
+[shell_explosive_mass]
+value = 0.093
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

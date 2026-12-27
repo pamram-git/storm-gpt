@@ -1,0 +1,15 @@
+key = "pl-krab-battalion"
+name = "Dywizjon artylerii samobieżnej Krab"
+nations = ["PL"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:pl-krab-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "defence24-kraby-czarna-dywizja"
+note = "trois batteries de 8 obusiers, soit 24 par dywizjon (plus 18 véhicules de soutien non listés)"

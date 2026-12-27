@@ -1,0 +1,90 @@
+key = "seafox"
+name = "SeaFox (Atlas Elektronik)"
+category = "unmanned-underwater-vehicle"
+nations = ["DE", "NL", "BE", "SE", "EE", "FI", "GB", "US", "JP"]
+manufacturer = "ATLAS ELEKTRONIK"
+official = "SeaFox"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "atlas-seafox"
+note = "véhicule téléopéré sans équipage"
+
+[length]
+value = 1.31
+unit = "m"
+class = "P"
+source = "atlas-seafox"
+
+[beam]
+value = 0.39
+unit = "m"
+class = "P"
+source = "atlas-seafox"
+note = "diamètre"
+
+[displacement_submerged]
+value = 43.0
+unit = "kg"
+class = "P"
+source = "atlas-seafox"
+
+[speed_max_submerged]
+value = 2.57
+unit = "m/s"
+class = "P"
+source = "atlas-seafox"
+note = "plus de 5 nœuds ; une brochure de présentation indique jusqu'à 6 nœuds"
+
+[depth_operational]
+value = 300.0
+unit = "m"
+class = "P"
+source = "esi-maritime-unmanned-2022"
+note = "profondeur de travail annoncée jusqu'à 300 m pour le SeaFox Mk2"
+
+[endurance]
+value = 6000
+unit = "s"
+class = "P"
+source = "naval-technology-seafox"
+note = "endurance maximale de 100 minutes, variable selon la mission ; piles LiSO2 non rechargeables pour les versions consommables (SeaFox C), accumulateurs NiMH rechargeables pour les versions d'inspection et d'entraînement (SeaFox I et T) ; guidage par fibre optique"
+
+[image]
+file = "images/subsurface/seafox.webp"
+title = "SeaFox UUV aboard HMS Middleton (M34).jpg"
+author = "Petty Officer 2nd Class Tyler Thompson"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:SeaFox_UUV_aboard_HMS_Middleton_(M34).jpg"
+
+[description]
+sources = ["atlas-seafox", "naval-technology-seafox-users"]
+updated = "2026-12-04"
+en = '''The SeaFox is a remotely operated underwater vehicle made by the German company ATLAS ELEKTRONIK to find and destroy sea mines. It is 1.31 metres long, 39 centimetres in diameter and weighs 43 kg, and is guided from the ship, with a high-resolution sonar and a camera with its own lighting.
+
+It dives to 300 metres in its Mk2 version and moves at more than 5 knots (a brochure gives up to 6). One version is expendable: it carries a shaped charge and destroys itself with the mine it has identified, while another version is reusable for inspection.
+
+It is used by many navies, including those of Germany, the Netherlands, Belgium, Sweden, Estonia, Finland, the United Kingdom, the United States and Japan, from minehunters and helicopters. In STORM it gives a navy a means of neutralising mines without exposing a diver.'''
+fr = '''Le SeaFox est un véhicule sous-marin téléopéré fabriqué par la société allemande ATLAS ELEKTRONIK pour trouver et détruire les mines marines. Il mesure 1,31 mètre de long pour 39 centimètres de diamètre et pèse 43 kg, et se guide depuis le navire, avec un sonar haute résolution et une caméra à éclairage intégré.
+
+Il plonge à 300 mètres dans sa version Mk2 et se déplace à plus de 5 nœuds (une brochure indique jusqu'à 6). Une version est consommable : elle emporte une charge creuse et se détruit avec la mine qu'elle a identifiée, tandis qu'une autre version est réutilisable pour l'inspection.
+
+Il est utilisé par de nombreuses marines, dont celles de l'Allemagne, des Pays-Bas, de la Belgique, de la Suède, de l'Estonie, de la Finlande, du Royaume-Uni, des États-Unis et du Japon, depuis des chasseurs de mines et des hélicoptères. Dans STORM, il donne à une marine un moyen de neutraliser les mines sans exposer de plongeur.'''
+
+[battery_energy]
+value = 2350000.0
+unit = "J"
+class = "C"
+model = "uuv-battery-v1"
+inputs = ["beam", "speed_max_submerged", "endurance"]
+note = "0.65 kWh : vitesse de la course supposée aux deux tiers de la vitesse maximale (3.3 nœuds), propulsion 196 W et charge de servitude 196 W ; vitesse économique 2.6 nœuds"
+
+[target_strength]
+value = -25.3
+unit = "dB"
+class = "C"
+model = "uuv-target-strength-v1"
+inputs = ["length", "beam"]
+note = "écho par le travers d'un cylindre (a L²), rapporté aux 25 dB du sous-marin type (22 sous-marins habités, a L² moyen 35866 m³)"

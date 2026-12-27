@@ -1,0 +1,157 @@
+key = "altius-u"
+name = "Altius-U"
+category = "male-drone"
+nations = ["RU"]
+manufacturer = "UZGA JSC"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "gur-altius-u"
+note = "drone sans pilote"
+
+[length]
+value = 11.6
+unit = "m"
+class = "P"
+source = "gur-altius-u"
+
+[span]
+value = 28.5
+unit = "m"
+class = "P"
+source = "gur-altius-u"
+
+[mass_max]
+value = 6000.0
+unit = "kg"
+class = "P"
+source = "gur-altius-u"
+
+[payload_max]
+value = 1000.0
+unit = "kg"
+class = "P"
+source = "gur-altius-u"
+
+[speed_max]
+value = 69.44
+unit = "m/s"
+class = "P"
+source = "gur-altius-u"
+
+[ceiling]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "gur-altius-u"
+
+[endurance]
+value = 172800
+unit = "s"
+class = "P"
+source = "gur-altius-u"
+note = "48 heures"
+
+[range_ferry]
+value = 10000000.0
+unit = "m"
+class = "P"
+source = "gur-altius-u"
+note = "portée déclarée, 10 000 km"
+
+[fuel_internal]
+value = 2880.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:mq-9b"
+why = "carburant non publié ; même part de la masse maximale au décollage que le MQ-9B (2 722 kg sur 5 670 kg, 48 %, chiffres du constructeur), drone MALE turbopropulsé de masse voisine et de même endurance (40 h contre 48 h)"
+
+[rcs_front]
+value = 1.52
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 6.06
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 2.27
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 7.58
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000288
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 6100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 3.55
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:vk-800s"
+count = 2
+source = "wikipedia-sokol-altius"
+note = "deux turbopropulseurs VK-800S ; les premiers vols de l'Altius-U en 2019 se faisaient sur moteurs diesel RED A03 selon Army Recognition"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["gur-altius-u"]
+updated = "2026-12-04"
+en = '''The Altius-U is a large Russian unmanned aerial vehicle produced by the Ural Civil Aviation Plant (UZGA) of Yekaterinburg, the maker of the Forpost-R. It belongs to the heavy end of the medium-altitude, long-endurance class: Ukrainian intelligence lists a length of 11.6 metres, a wingspan of 28.5 metres and a maximum take-off mass of 6,000 kg, of which 1,000 kg of payload.
+
+The same source gives a ceiling of 12,000 metres, a top speed of 250 km/h, an endurance of 48 hours and a range of 10,000 km, figures that place it in the same class as Western long-range armed drones. The aircraft was designed for persistent surveillance and, with its payload, strike missions, controlled over satellite links.
+
+Few examples are known to be in service and public data on the engine and sensors remain scarce. In STORM the Altius-U represents the Russian heavy drone for long-range reconnaissance and strike.'''
+fr = '''L'Altius-U est un grand drone russe produit par l'usine d'aviation civile de l'Oural (UZGA) à Iekaterinbourg, constructeur du Forpost-R. Il appartient à la partie haute de la classe des drones de moyenne altitude et de longue endurance : le renseignement ukrainien lui attribue 11,6 mètres de long, 28,5 mètres d'envergure et une masse maximale au décollage de 6 000 kg, dont 1 000 kg de charge utile.
+
+La même source donne un plafond de 12 000 mètres, une vitesse maximale de 250 km/h, une endurance de 48 heures et une portée de 10 000 km, des chiffres qui le placent dans la même classe que les drones armés occidentaux de longue portée. L'appareil a été conçu pour la surveillance persistante et, avec sa charge, pour des missions de frappe, commandées par liaisons satellitaires.
+
+Peu d'exemplaires sont connus en service et les données publiques sur le moteur et les capteurs restent rares. Dans STORM, l'Altius-U représente le drone lourd russe de reconnaissance et de frappe à longue portée.'''
+
+[image]
+file = "images/air/altius-u.webp"
+title = "Silhouette neutre STORM (aucune photo libre de l'Altius-U russe ; l'ancienne photo montrait l'Area-I Altius-600, drone américain sans lien)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"

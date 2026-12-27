@@ -1,0 +1,275 @@
+key = "roussen-class"
+name = "Vedette lance-missiles Roussen (Super Vita)"
+official = "Roussen-class fast attack craft (Super Vita 62 m)"
+category = "fast-attack-craft"
+nations = ["GR"]
+manufacturer = "Elefsis Shipyards ; conception BAE Systems Surface Ships"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-roussen-class"
+note = "Roussen admise le 20 décembre 2005 ; sept vedettes admises jusqu en 2022"
+
+[length]
+value = 62.0
+unit = "m"
+class = "P"
+source = "wikipedia-roussen-class"
+note = "61,9 m selon Seaforces"
+
+[beam]
+value = 9.5
+unit = "m"
+class = "P"
+source = "wikipedia-roussen-class"
+
+[draught]
+value = 2.6
+unit = "m"
+class = "P"
+source = "wikipedia-roussen-class"
+note = "2,8 m selon Seaforces"
+
+[displacement_full]
+value = 668000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-roussen-class"
+note = "668 t en charge (580 t standard) ; 670 t selon Seaforces"
+
+[power]
+value = 17524000.0
+unit = "W"
+class = "P"
+source = "wikipedia-roussen-class"
+note = "quatre diesels MTU 16V595 TE90, 23 500 ch au total (hp) ; quatre lignes d arbres selon Seaforces"
+
+[speed_max]
+value = 18.01
+unit = "m/s"
+class = "P"
+source = "wikipedia-roussen-class"
+note = "35 nœuds ; 34,5 nœuds selon Seaforces"
+
+[range_cruise]
+value = 8334000.0
+unit = "m"
+class = "P"
+source = "seaforces-roussen"
+note = "4 500 milles nautiques à 20 nœuds ; non publiée par Wikipedia"
+
+[range_cruise_speed]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "seaforces-roussen"
+note = "20 nœuds"
+
+[crew]
+value = 45
+unit = "persons"
+class = "P"
+source = "wikipedia-roussen-class"
+
+[visual_range]
+value = 18900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1550.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 775.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 3100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 930.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1550.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 119.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 10.98
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:exocet-mm40-b3"
+source = "wikipedia-roussen-class"
+note = "Exocet MM40 Block II ou III (portées de 70 et 180 km) ; version du lot non précisée par bâtiment"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-roussen-class"
+
+[[store]]
+key = "dbs:munition:ram-block-2"
+source = "wikipedia-roussen-class"
+note = "lanceur Mk 31 de 21 cellules ; Wikipedia cite le RIM-116 RAM Block 1A, rattaché au Block 2 de la base (portée surestimée) ; Seaforces donne un Mk 49"
+
+[store.count]
+value = 21
+unit = "1"
+class = "P"
+source = "wikipedia-roussen-class"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+source = "wikipedia-roussen-class"
+note = "un canon OTO Melara 76/62 à l avant ; deux canons Oto Melara de 30 mm sur la superstructure, non saisis"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:mw08"
+source = "wikipedia-roussen-class"
+note = "radar MW08 3D en bande G ; Scout Mk II, Bridgemaster-E et suiveur Mirador non saisis ; ESM DR 3000 non saisi"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Roussen"
+pennant = "P67"
+commissioned = 2005
+status = "active"
+source = "wikipedia-roussen-class"
+note = "Ypoploiarchos Roussen ; admise le 20 décembre 2005"
+
+[[ship]]
+name = "Daniolos"
+pennant = "P68"
+commissioned = 2006
+status = "active"
+source = "wikipedia-roussen-class"
+
+[[ship]]
+name = "Krystallidis"
+pennant = "P69"
+commissioned = 2006
+status = "active"
+source = "wikipedia-roussen-class"
+
+[[ship]]
+name = "Grigoropoulos"
+pennant = "P70"
+commissioned = 2010
+status = "active"
+source = "wikipedia-roussen-class"
+
+[[ship]]
+name = "Ritsos"
+pennant = "P71"
+commissioned = 2015
+status = "active"
+source = "wikipedia-roussen-class"
+
+[[ship]]
+name = "Karathanasis"
+pennant = "P78"
+commissioned = 2020
+status = "active"
+source = "wikipedia-roussen-class"
+
+[[ship]]
+name = "Vlachakos"
+pennant = "P79"
+commissioned = 2022
+status = "active"
+source = "wikipedia-roussen-class"
+note = "Ypoploiarchos Vlachakos ; admise le 29 septembre 2022 selon Wikipedia (Seaforces : en armement en 2021) ; écrite Vlahakos dans la liste des navires actifs"
+
+[description]
+sources = ["wikipedia-roussen-class", "seaforces-roussen", "wikipedia-hellenic-navy-active-ships"]
+updated = "2026-12-02"
+en = '''The Roussen class is a group of fast attack craft built by Elefsis Shipyards for the Hellenic Navy, on the Super Vita 62 m design by BAE Systems Surface Ships. Roussen was commissioned on 20 December 2005, and seven craft entered service up to 2022. Greece is the only operator.
+
+A craft is 62 m long, 9.5 m wide and 2.6 m in draught, and displaces 668 tonnes fully loaded. Four MTU 16V595 TE90 diesels, 23,500 hp in total, give 35 knots, and the range is 4,500 nautical miles at 20 knots. The crew is 45. Armament is eight Exocet MM40 Block II or III missiles, a 21-cell Mk 31 launcher for RAM missiles and a 76 mm OTO Melara gun forward. The MW08 3D radar in G band is the main sensor.
+
+In STORM the Roussen class is a fast missile boat for anti-surface strikes in the Aegean, working with other ships and with shore-based surveillance. Its main limit is its small size: it has little defence against aircraft.'''
+fr = '''La classe Roussen est un groupe de vedettes lance-missiles construites par Elefsis Shipyards pour la marine hellénique, sur le projet Super Vita de 62 m de BAE Systems Surface Ships. Roussen a été admise le 20 décembre 2005, et sept vedettes sont entrées en service jusqu'en 2022. La Grèce est le seul utilisateur.
+
+Une vedette mesure 62 m de long, 9,5 m de large et 2,6 m de tirant d'eau, pour 668 tonnes en charge. Quatre diesels MTU 16V595 TE90, 23 500 ch au total, donnent 35 nœuds, et l'autonomie est de 4 500 milles nautiques à 20 nœuds. L'équipage est de 45 hommes. L'armement comprend huit missiles Exocet MM40 Block II ou III, un lanceur Mk 31 de 21 cellules pour missiles RAM et un canon OTO Melara de 76 mm à l'avant. Le radar 3D MW08 en bande G est le capteur principal.
+
+Dans STORM, la classe Roussen est une vedette lance-missiles rapide pour les frappes anti-surface en mer Égée, qui travaille avec les autres navires et la surveillance côtière. Sa limite principale est sa petite taille : elle a peu de défense contre les avions.'''
+
+[image]
+file = "images/surface/roussen-class.webp"
+title = "20091205-Piraeus-P67 Roussen.jpg"
+author = "K. Krallis, SV1XV"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:20091205-Piraeus-P67_Roussen.jpg"
+illustration = true
+note = "Roussen (P67) au Pirée, marine grecque"

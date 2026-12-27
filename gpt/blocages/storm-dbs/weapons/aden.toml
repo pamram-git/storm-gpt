@@ -1,0 +1,47 @@
+key = "aden"
+name = "ADEN 30 mm"
+kind = "gun"
+nations = ["GB"]
+manufacturer = "Royal Ordnance"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-aden-cannon"
+
+[rate_of_fire]
+value = 22.5
+unit = "Hz"
+class = "P"
+source = "wikipedia-aden-cannon"
+note = "1 200 à 1 500 coups par minute pour le Mk 4 (1 500 à 1 700 pour le Mk 5), valeur médiane du Mk 4 (1 350)"
+
+[mass]
+value = 87.1
+unit = "kg"
+class = "P"
+source = "wikipedia-aden-cannon"
+note = "arme complète, sans munitions"
+
+[muzzle_velocity]
+value = 795.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-aden-cannon"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

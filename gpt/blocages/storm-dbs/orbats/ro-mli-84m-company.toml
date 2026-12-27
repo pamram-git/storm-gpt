@@ -1,0 +1,16 @@
+key = "ro-mli-84m-company"
+name = "Companie de vehicule de luptă MLI-84M"
+nations = ["RO"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:mli-84m"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "E"
+like = "dbs:formation:ua-bmp-1-company"
+why = "MLI-84M dérivé du BMP-1, même organisation de compagnie de VCI."
+note = "Effectif roumain non publié ; 3 pelotons de 3 plus 2 véhicules de commandement."

@@ -1,0 +1,11 @@
+key = "arabel"
+name = "Thales Arabel (SAMP/T)"
+kind = "radar-ground-air-search"
+manufacturer = "Thales"
+
+[range_max]
+value = 100000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:an-mpq-65"
+why = "radar multifonction 3D de batterie sol-air de même rôle (veille, poursuite et guidage) ; portée de l Arabel non publiée dans une source admise ; le ministère des Armées donne un champ d action du SAMP/T supérieur à 100 km"

@@ -1,0 +1,161 @@
+key = "enok"
+name = "LAPV Enok"
+category = "armoured-personnel-carrier"
+nations = ["DE"]
+manufacturer = "ACS Armoured Car Systems (Rheinmetall)"
+official = "Light Armoured Patrol Vehicle Enok"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-lapv-enok"
+ref = "Operators"
+note = "service depuis 2008 ; 137 Enok 5.4 commandés en 2008 et 84 Enok 6.1 en 2015 pour l armée de terre, soit 221 ; 28 Enok 6.1 pour la police fédérale en 2018 (Wikipedia, dont le premier lot de 247 n est pas concilié)"
+
+[length]
+value = 4.82
+unit = "m"
+class = "P"
+source = "bundeswehr-enok"
+ref = "Technische Daten"
+
+[width]
+value = 1.9
+unit = "m"
+class = "P"
+source = "bundeswehr-enok"
+ref = "Technische Daten"
+
+[height]
+value = 1.9
+unit = "m"
+class = "P"
+source = "bundeswehr-enok"
+ref = "Technische Daten"
+
+[mass_combat]
+value = 5400.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-enok"
+ref = "Technische Daten"
+note = "poids total autorisé ; 6,1 t pour l Enok 6.1 (Wikipedia)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-lapv-enok"
+ref = "Specifications"
+note = "de 2 à 6 occupants selon Wikipedia ; valeur basse retenue"
+
+[power]
+value = 135000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-enok"
+ref = "Technische Daten"
+note = "moteur diesel Mercedes OM 642 de 3,0 l, 184 ch"
+
+[speed_max_road]
+value = 26.39
+unit = "m/s"
+class = "P"
+source = "bundeswehr-enok"
+ref = "Technische Daten"
+note = "95 km/h"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-lapv-enok"
+ref = "Specifications"
+note = "700 km ; non publiée par la Bundeswehr"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "cellule tout acier protégeant contre les armes légères et les engins explosifs, niveau 2 de la norme STANAG 4569 (Wikipedia) : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même raisonnement que pour l avant"
+
+[visual_range]
+value = 3300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 115.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 173.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 115.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 173.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-lapv-enok"
+note = "MG 3 de 7,62 mm en tourelle télécommandée en option (ou lance-grenades de 40 mm HK GMG) ; la Bundeswehr cite la station FLW 200"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-lapv-enok", "bundeswehr-enok"]
+updated = "2026-12-02"
+en = '''The LAPV Enok (Light Armoured Patrol Vehicle) is a protected light vehicle made by ACS Armoured Car Systems of Aichach. It is a much developed armoured version of the Mercedes-Benz G-Class, the base of the Bundeswehr's Wolf. It has been in service since 2008: the army ordered 137 Enok 5.4 that year and 84 heavier Enok 6.1 in 2015, many of them for the special forces (KSK), and the German Federal Police received 28 in 2018. It also serves with the military police and several police forces, and has been bought by Cyprus, the Czech Republic and Finland among others.
+
+The Enok 5.4 is 4.82 m long, 1.9 m wide and 1.9 m high, with a permissible gross mass of 5.4 tonnes, or 6.1 tonnes for the 6.1. A 3.0 litre Mercedes diesel of 135 kW (184 hp) gives 95 km/h on road, and the range is about 700 km. It carries two to six occupants; STORM retains a crew of two. An optional remote turret can carry a 7.62 mm MG3 or a 40 mm grenade launcher. The all-steel body meets level 2 of the STANAG 4569 standard against small arms, mines and improvised explosive devices.
+
+In STORM the Enok is a small, fast and discreet vehicle for patrols, reconnaissance and special forces, and its main limitation is its small size, which limits load and passengers, and its light protection.'''
+fr = '''Le LAPV Enok (Light Armoured Patrol Vehicle) est un véhicule léger protégé construit par ACS Armoured Car Systems, à Aichach. C'est une version blindée très évoluée du Mercedes-Benz Classe G, base du Wolf de la Bundeswehr. Il est en service depuis 2008 : l'armée commande cette année-là 137 Enok 5.4, puis 84 Enok 6.1 plus lourds en 2015, dont une grande partie pour les forces spéciales (KSK), et la police fédérale allemande en reçoit 28 en 2018. Il sert aussi dans la police militaire et plusieurs polices, et a été acheté notamment par Chypre, la Tchéquie et la Finlande.
+
+L'Enok 5.4 mesure 4,82 m de long, 1,9 m de large et 1,9 m de haut, pour une masse totale autorisée de 5,4 tonnes, 6,1 tonnes pour le 6.1. Un diesel Mercedes de 3,0 litres et 135 kW (184 ch) lui donne 95 km/h sur route, et l'autonomie est d'environ 700 km. Il emporte de deux à six occupants ; STORM retient un équipage de deux. Une tourelle téléopérée en option peut porter une mitrailleuse MG3 de 7,62 mm ou un lance-grenades de 40 mm. La cellule tout acier atteint le niveau 2 de la norme STANAG 4569 contre les armes légères, les mines et les engins explosifs improvisés.
+
+Dans STORM, l'Enok est un véhicule petit, rapide et discret pour les patrouilles, la reconnaissance et les forces spéciales, et sa principale limite est sa petite taille, qui limite charge et passagers, et sa protection légère.'''
+
+[image]
+file = "images/ground/enok.webp"
+title = "LAPV Enok, ILA 2018, Schoenefeld (1X7A5364).jpg"
+author = "Matti Blume"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:LAPV_Enok%2C_ILA_2018%2C_Schoenefeld_%281X7A5364%29.jpg"

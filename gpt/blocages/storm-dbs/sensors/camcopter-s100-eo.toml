@@ -1,0 +1,10 @@
+key = "camcopter-s100-eo"
+name = "Charges optroniques du Camcopter S-100"
+kind = "electro-optical"
+manufacturer = "Schiebel"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "charges modulaires EO/IR, radar et autres capteurs selon l'intégration du client ; vidéo numérique jusqu'à quatre flux"

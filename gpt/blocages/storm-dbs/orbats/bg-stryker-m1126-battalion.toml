@@ -1,0 +1,15 @@
+key = "bg-stryker-m1126-battalion"
+name = "Батальон на Stryker M1126"
+nations = ["BG"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:bg-stryker-m1126-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-bulgarian-land-forces"
+note = "Le modèle bulgare de bataillon de brigade mécanisée compte 3 compagnies de fusiliers avec appuis intégrés."

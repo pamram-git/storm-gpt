@@ -1,0 +1,224 @@
+key = "tr-85m1"
+name = "TR-85M1 Bizonul"
+category = "main-battle-tank"
+nations = ["RO"]
+official = "TR-85M1 Bizonul"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "TR-85M1"
+note = "TR-85M1 en service depuis 1997 (TR-85 d'origine en 1986) ; production de 1997 à 2009 ; 54 TR-85M1 en 2014 et 2017 (Wikipedia), 54 selon la liste des équipements roumains (2026) ; modernisation TR-85M1R dévoilée en 2024 (108 chars prévus), non modélisée"
+
+[length]
+value = 9.92
+unit = "m"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Specifications"
+note = "canon vers l'avant ; 9,96 m selon Tanks Encyclopedia"
+
+[width]
+value = 3.43
+unit = "m"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Specifications"
+
+[height]
+value = 2.38
+unit = "m"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Specifications"
+note = "3,1 m selon Army Technology et Tanks Encyclopedia"
+
+[mass_combat]
+value = 50000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Specifications"
+note = "50 t"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Specifications"
+note = "chef de char, pilote, tireur, chargeur"
+
+[power]
+value = 640000.0
+unit = "W"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Engine and drivetrain"
+note = "diesel 8VS-A2T2M de 860 ch (640 kW) à 2 300 tr/min"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Specifications"
+note = "60 km/h"
+
+[range_road]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Specifications"
+note = "environ 400 km ; 650 à 700 km avec deux fûts arrière de 200 L (Tanks Encyclopedia)"
+
+[armour_turret_front_ke]
+value = 0.58
+unit = "m"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Armour"
+note = "tourelle de 320 mm plus 20 mm de blindage additionnel composite : environ 580 mm d'acier homogène équivalent avec l'inclinaison ; la menace de référence n'est pas précisée par la source"
+
+[armour_hull_front_ke]
+value = 0.4
+unit = "m"
+class = "E"
+like = "dbs:ground:t-72m1"
+why = "caisse de 200 mm de blindage composite multicouche (épaisseur physique, sans équivalent publié) sur une coque dérivée du T-55 : protection frontale prise égale à celle du T-72M1, char de même génération avec caisse composite"
+
+[armour_hull_front_ce]
+value = 0.49
+unit = "m"
+class = "E"
+like = "dbs:ground:t-72m1"
+why = "même analogie que pour la protection contre flèche : équivalent contre charge creuse du T-72M1 retenu faute de valeur publiée"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Fire control and sights"
+note = "télémètre laser intégré au viseur de jour du tireur, 200 à 5 000 m"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "tanks-encyclopedia-tr-85"
+note = "stabilisation électrique à deux axes (calculateur Ciclop-M)"
+
+[visual_range]
+value = 4100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 486.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 729.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 486.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 729.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:a-308"
+source = "wikipedia-tr-85"
+note = "canon rayé A-308 de 100 mm ; flèche BM-421 Sg, charge creuse, explosif et perforant ; 50 coups au tableau de Tanks Encyclopedia"
+
+[weapon.count]
+value = 41
+unit = "1"
+class = "P"
+source = "wikipedia-tr-85"
+note = "41 coups de 100 mm"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-tr-85"
+note = "PKT coaxiale de 7,62 mm"
+
+[weapon.count]
+value = 4595
+unit = "1"
+class = "P"
+source = "wikipedia-tr-85"
+note = "4 595 cartouches (4 500 selon Army Technology)"
+
+[[weapon]]
+key = "dbs:weapon:dshk"
+source = "wikipedia-tr-85"
+note = "DShK de 12,7 mm antiaérienne sur la tourelle"
+
+[weapon.count]
+value = 750
+unit = "1"
+class = "P"
+source = "wikipedia-tr-85"
+note = "750 cartouches"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-tr-85", "tanks-encyclopedia-tr-85", "army-technology-tr-85"]
+updated = "2026-12-02"
+en = '''The TR-85M1 Bizonul is the Romanian main battle tank, a modernised version of the TR-85 of 1986, itself derived from the Soviet T-55. The TR-85M1 has been in service since 1997 and was produced until 2009. Romania fields 54 of them in 2026. A TR-85M1R upgrade, shown in 2024 for 108 tanks, is not modelled.
+
+The tank is 9.92 m long with the gun forward, 3.43 m wide and 2.38 m high according to Wikipedia, and weighs 50 tonnes. The crew is four. An 8VS-A2T2M diesel of 860 hp (640 kW) gives a road speed of 60 km/h and a range of about 400 km. The turret front is rated at roughly 580 mm of steel equivalent, with additional composite armour. Fire control includes a laser rangefinder in the gunner's day sight, working from 200 to 5 000 m, and a two-axis stabiliser. The 100 mm A-308 rifled gun fires 41 rounds, including APFSDS, HEAT and HE, with a coaxial 7.62 mm PKT and a 12.7 mm DShK on the turret.
+
+In STORM the TR-85M1 is Romania's heavy armoured vehicle in the direct-fire fight. Its main limit is firepower and protection against modern tanks: a 100 mm gun and a hull of Cold War design.'''
+fr = '''Le TR-85M1 Bizonul est le char de bataille roumain, version modernisée du TR-85 de 1986, lui-même dérivé du T-55 soviétique. Le TR-85M1 est en service depuis 1997 et a été produit jusqu'en 2009. La Roumanie en aligne 54 en 2026. Une modernisation TR-85M1R, dévoilée en 2024 pour 108 chars, n'est pas modélisée.
+
+Le char mesure 9,92 m de long canon en avant, 3,43 m de large et 2,38 m de haut selon Wikipedia, et pèse 50 tonnes. L'équipage est de quatre hommes. Un diesel 8VS-A2T2M de 860 ch (640 kW) lui donne 60 km/h sur route et environ 400 km d'autonomie. L'avant de la tourelle est estimé à environ 580 mm d'acier équivalent, avec un blindage composite additionnel. La conduite de tir comprend un télémètre laser dans le viseur de jour du tireur, utilisable de 200 à 5 000 m, et un stabilisateur à deux axes. Le canon rayé A-308 de 100 mm tire 41 coups, dont flèche, charge creuse et explosif, avec une PKT coaxiale de 7,62 mm et une DShK de 12,7 mm sur la tourelle.
+
+Dans STORM, le TR-85M1 est le blindé lourd de la Roumanie dans le combat à tir direct. Sa principale limite est la puissance de feu et la protection face aux chars modernes : un canon de 100 mm et une caisse conçue pendant la guerre froide.'''
+
+[image]
+file = "images/ground/tr-85m1.webp"
+title = "Expomil 2005 01 TR-85M1 03--A.jpg"
+author = "DoloresRKT"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Expomil_2005_01_TR-85M1_03--A.jpg"
+illustration = true
+note = "TR-85M1 Bizonul, Expomil 2005"

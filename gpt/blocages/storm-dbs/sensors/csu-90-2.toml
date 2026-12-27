@@ -1,0 +1,10 @@
+key = "csu-90-2"
+name = "Atlas Elektronik CSU 90-2"
+kind = "sonar-submarine"
+manufacturer = "Atlas Elektronik"
+
+[arrays]
+value = "antenne cylindrique d étrave passive, antenne d interception, deux antennes de flanc passives"
+class = "P"
+source = "naval-technology-gotland"
+ref = "Sonar"

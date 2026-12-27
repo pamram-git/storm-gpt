@@ -1,0 +1,202 @@
+key = "mt-lb"
+name = "MT-LB"
+category = "armoured-personnel-carrier"
+nations = ["FI", "BG", "MK", "RU"]
+manufacturer = "Usine de tracteurs de Kharkiv (Malychev)"
+official = "МТ-ЛБ"
+
+[in_service]
+value = 1970
+unit = "year"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Infobox"
+note = "en service depuis le début des années 1970 ; Finlande : 320 MT-LBu/MT-LBV en 2024 ; Bulgarie : 100 en 2024 ; Macédoine du Nord : 10 en 2024"
+
+[length]
+value = 6.45
+unit = "m"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+
+[width]
+value = 2.86
+unit = "m"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+
+[height]
+value = 1.86
+unit = "m"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+
+[mass_combat]
+value = 11900.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+note = "masse donnée sans précision de chargement"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+note = "pilote et chef de véhicule (mitrailleur)"
+
+[troops]
+value = 11
+unit = "persons"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+note = "jusqu'à 11 fantassins"
+
+[power]
+value = 176500.0
+unit = "W"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+note = "YaMZ-238 V8, 240 ch"
+
+[speed_max_road]
+value = 16.94
+unit = "m/s"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+note = "61 km/h"
+
+[speed_max_water]
+value = 1.53
+unit = "m/s"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+note = "5 à 6 km/h, valeur moyenne"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+
+[steel_hull_front]
+value = 0.01
+unit = "m"
+class = "P"
+source = "wikipedia-mt-lb"
+ref = "Specifications"
+note = "acier de 3 à 10 mm ; épaisseur maximale publiée de la caisse, attribuée à l'avant"
+
+[visual_range]
+value = 3200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 205.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 205.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.01
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "10 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.01
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "10 mm d'acier"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-mt-lb"
+note = "PKT de 7,62 mm, armement secondaire ; l'arme principale varie (NSV ou Kord de 12,7 mm, lance-grenades AGS-17, canon de 30 mm) et n'est pas retenue"
+
+[weapon.count]
+value = 2500
+unit = "1"
+class = "P"
+source = "wikipedia-mt-lb"
+note = "2 500 coups de 7,62 mm"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mt-lb"]
+updated = "2026-12-02"
+en = '''The MT-LB is a Soviet multipurpose tracked carrier built at the Kharkiv Tractor Plant (Malyshev) and in service since the early 1970s. It is used as an armoured personnel carrier, artillery tractor and base for many specialised vehicles. Finland has 320 MT-LBu and MT-LBV (2024), Bulgaria 100 and North Macedonia 10.
+
+The vehicle is 6.45 m long, 2.86 m wide and 1.86 m high, and weighs 11.9 tonnes. Its steel hull is 3 to 10 mm thick. A 176.5 kW YaMZ-238 V8 diesel gives a road speed of 61 km/h and a range of 500 km, and the tracks drive it through water at 5 to 6 km/h. Two crew members, driver and commander, carry up to 11 infantry. The secondary armament is a 7.62 mm PKT machine gun with 2 500 rounds; the main weapon varies from one version to another and is not modelled.
+
+In STORM the MT-LB is a mobile and amphibious carrier for infantry and supplies. Its thin armour protects only against small-arms fire and shell splinters, so it is vulnerable to anti-tank weapons.'''
+fr = '''Le MT-LB est un transporteur chenillé polyvalent soviétique, construit à l'usine de tracteurs de Kharkiv (Malychev) et en service depuis le début des années 1970. Il sert de transport de troupes blindé, de tracteur d'artillerie et de base à de nombreux véhicules spécialisés. La Finlande en possède 320 MT-LBu et MT-LBV (2024), la Bulgarie 100 et la Macédoine du Nord 10.
+
+Le véhicule mesure 6,45 m de long, 2,86 m de large et 1,86 m de haut, pour 11,9 tonnes. Sa caisse en acier a de 3 à 10 mm d'épaisseur. Un diesel YaMZ-238 V8 de 176,5 kW lui donne 61 km/h sur route et 500 km d'autonomie, et ses chenilles le propulsent dans l'eau à 5 à 6 km/h. Deux hommes d'équipage, pilote et chef de véhicule, transportent jusqu'à 11 fantassins. L'armement secondaire est une mitrailleuse PKT de 7,62 mm avec 2 500 coups ; l'arme principale varie selon les versions et n'est pas modélisée.
+
+Dans STORM, le MT-LB est un transporteur mobile et amphibie pour l'infanterie et le ravitaillement. Son blindage mince ne protège que des armes légères et des éclats, si bien qu'il est vulnérable aux armes antichars.'''
+
+[image]
+file = "images/ground/mt-lb.webp"
+title = "Soviet MT-LB.JPEG"
+author = "DON S. Montgomery, U.S. Navy (Ret.)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Soviet_MT-LB.JPEG"
+illustration = true
+note = "MT-LB"

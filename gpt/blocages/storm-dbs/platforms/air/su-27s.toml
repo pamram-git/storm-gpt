@@ -1,0 +1,276 @@
+key = "su-27s"
+name = "Su-27S / Su-27P1M (Flanker-B)"
+category = "fighter"
+nations = ["UA"]
+manufacturer = "Sukhoi (UAC)"
+official = "Су-27С / Су-27П1М"
+nato = "Flanker-B"
+
+[length]
+value = 21.94
+unit = "m"
+class = "P"
+source = "redstar-su-27sm2"
+ref = "Dimensions"
+note = "fiche Su-27SM2, même cellule"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "redstar-su-27sm2"
+
+[mass_max]
+value = 33000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "cellule de Su-27"
+
+[span]
+value = 14.7
+unit = "m"
+class = "P"
+source = "aerospaceweb-su-27"
+ref = "Dimensions"
+note = "cellule de Su-27"
+
+[mass_empty]
+value = 16380.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "cellule de Su-27"
+
+[fuel_internal]
+value = 9400.0
+unit = "kg"
+class = "P"
+source = "aerospaceweb-su-27"
+ref = "Fuel Capacity"
+note = "réservoirs internes de la cellule de Su-27"
+
+[speed_max_altitude]
+value = 694.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "2 500 km/h (Mach 2,35) en altitude ; cellule de Su-27 inchangée par la modernisation SM"
+
+[ceiling]
+value = 18500.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "sans emports extérieurs ; cellule de Su-27 inchangée par la modernisation SM"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-su-27"
+note = "entrée en service du Su-27 ; ukrainisés en P1M et S1M à partir de 2012"
+
+[wing_area]
+value = 62.0
+unit = "m2"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+
+[range_internal_altitude]
+value = 3530000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "en altitude de croisière, deux R-27R1 et deux R-73E tirés à mi-parcours ; cellule de Su-27"
+
+[range_internal_sea_level]
+value = 1340000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "au niveau de la mer ; cellule de Su-27"
+
+[height]
+value = 5.92
+unit = "m"
+class = "P"
+source = "aerospaceweb-su-27"
+ref = "Dimensions"
+note = "cellule du Su-27S"
+
+[payload_max]
+value = 4430.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-27"
+ref = "Specifications"
+note = "jusqu'à 4 430 kg ; fiche Su-27SK, cellule "
+
+[rcs_front]
+value = 10.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 50.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 15.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 60.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00266
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 10200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[speed_max_sea_level]
+value = 388.89
+unit = "m/s"
+class = "C"
+model = "airframe-family-speed-v1"
+inputs = ["nato", "category"]
+note = "moyenne des vitesses au niveau de la mer publiées de 1 chasseur(s) de la famille Flanker"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-gsh-30-1"
+ref = "Su-27, Su-30, Su-34, Su-35 : un canon, 150 coups"
+
+[[store]]
+key = "dbs:munition:r-73"
+source = "wikipedia-su-27"
+ref = "Armament"
+
+[[sensor]]
+key = "dbs:sensor:ols-27"
+source = "wikipedia-irst"
+ref = "Russia"
+note = "OEPS-27 de la famille Su-27"
+
+[[loadout]]
+key = "patrouille-combat"
+name = "Patrouille de combat : 6 R-27ER, 4 R-73"
+items = [{ store = "dbs:munition:r-27er", count = 6 }, { store = "dbs:munition:r-73", count = 4 }]
+source = "theaviationist-ukrainian-su-27-2014"
+ref = "légende et texte"
+note = "Su-27 ukrainien « 45 bleu », 2014. R-27 « Alamo-C » à portée étendue, soit R-27ER"
+
+[[comm]]
+key = "dbs:comm:tks-2m"
+source = "nationalinterest-osnod"
+note = "TKS-2 et TKS-2M de série sur le Su-27S et les Sukhoï suivants"
+
+[[engine]]
+key = "dbs:engine:al-31f"
+count = 2
+
+[[store]]
+key = "dbs:munition:r-27r"
+source = "wikipedia-su-27"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:r-27t"
+source = "wikipedia-su-27"
+ref = "Armament"
+
+[[sensor]]
+key = "dbs:sensor:n001"
+source = "microwavejournal-soviet-radars"
+note = "N001 Mech des Su-27 de série"
+
+[image]
+file = "images/air/su-27s.webp"
+title = "Ukrainian su-27.jpg"
+author = "Air Force Command of UA Armed Forces"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AUkrainian_su-27.jpg"
+
+[[store]]
+key = "dbs:munition:r-27er"
+source = "wikipedia-r-27"
+ref = "Operators"
+note = "Ukraine : R-27ER et R-27ER1"
+
+[[store]]
+key = "dbs:munition:r-27et"
+source = "wikipedia-r-27"
+ref = "Operators"
+note = "Ukraine : R-27ET et R-27ET1"
+
+[description]
+sources = ["wikipedia-su-27", "wikipedia-al-31"]
+updated = "2026-11-30"
+en = '''The Sukhoi Su-27 is the large twin-engine Soviet air superiority fighter designed to counter the American F-15 and to escort bombers deep into enemy territory. The first prototype flew in 1977, but the design was largely reworked before series production, and the Su-27 entered service in the mid-1980s. Two Lyulka AL-31F turbofans, a blended wing-body and fly-by-wire controls give it exceptional manoeuvrability, illustrated by the famous Cobra manoeuvre, while its large internal fuel capacity gives it a long range without external tanks.
+
+The Su-27S carries a pulse-Doppler radar and an infrared search and track sensor that can detect targets passively, a 30 mm cannon and up to ten R-27 medium-range and R-73 short-range missiles. Ukraine inherited several dozen Su-27s from the Soviet Union and modernised part of them to the Su-27S1M and P1M standards.
+
+Since 2022 Ukraine's Su-27s have defended its airspace, intercepted cruise missiles and drones, and been adapted to Western weapons. In STORM the Ukrainian Su-27S is a long-range air superiority fighter, powerful but with ageing avionics.'''
+fr = '''Le Soukhoï Su-27 est le grand chasseur soviétique biréacteur de supériorité aérienne conçu pour contrer le F-15 américain et escorter les bombardiers loin en territoire ennemi. Le premier prototype vole en 1977, mais la conception est largement reprise avant la série, et le Su-27 entre en service au milieu des années 1980. Deux turboréacteurs Lyulka AL-31F, une formule à fuselage porteur et des commandes de vol électriques lui donnent une manœuvrabilité exceptionnelle, illustrée par la célèbre figure du Cobra, tandis que son grand volume de carburant interne lui assure une longue autonomie sans réservoirs externes.
+
+Le Su-27S porte un radar Doppler à impulsions et un capteur infrarouge de veille et de poursuite qui détecte les cibles passivement, un canon de 30 mm et jusqu'à dix missiles R-27 à moyenne portée et R-73 à courte portée. L'Ukraine hérite de plusieurs dizaines de Su-27 de l'Union soviétique et en modernise une partie aux standards Su-27S1M et P1M.
+
+Depuis 2022, les Su-27 ukrainiens défendent l'espace aérien, interceptent missiles de croisière et drones, et ont été adaptés à des armes occidentales. Dans STORM, le Su-27S ukrainien est un chasseur de supériorité aérienne à long rayon d'action, puissant mais à l'avionique vieillissante.'''

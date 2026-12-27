@@ -1,0 +1,12 @@
+key = "type-2050"
+name = "Sonar 2050"
+official = "Sonar 2050"
+kind = "sonar-hull"
+manufacturer = "Ferranti-Thomson Sonar Systems (Thales)"
+
+[range_max]
+value = 15000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:aso-94"
+why = "portée non publiée ; sonar de coque actif à moyenne fréquence et moyenne portée de frégate, pris égal à l ASO 94"

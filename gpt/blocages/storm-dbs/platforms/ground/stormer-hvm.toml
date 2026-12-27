@@ -1,0 +1,155 @@
+key = "stormer-hvm"
+name = "Stormer HVM"
+category = "short-range-air-defence"
+nations = ["GB"]
+manufacturer = "Alvis (BAE Systems) ; missiles Thales"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-starstreak"
+note = "avec le Starstreak ; environ 40 systèmes en ligne pour une dotation de 36, six cédés à l Ukraine"
+
+[length]
+value = 5.27
+unit = "m"
+class = "P"
+source = "wikipedia-stormer"
+
+[width]
+value = 2.76
+unit = "m"
+class = "P"
+source = "wikipedia-stormer"
+
+[height]
+value = 2.49
+unit = "m"
+class = "P"
+source = "wikipedia-stormer"
+
+[mass_combat]
+value = 12700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-stormer"
+note = "13 t selon Army Recognition"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-stormer-hvm"
+note = "pilote, chef d engin et tireur ; Wikipedia donne 4 pour la famille Stormer"
+
+[power]
+value = 186000.0
+unit = "W"
+class = "P"
+source = "wikipedia-stormer"
+note = "diesel Perkins T6.3544 de 250 ch"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-stormer"
+note = "80 km/h"
+
+[range_road]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "wikipedia-stormer"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage d aluminium non publié dans une source admise, véhicule de la même génération que le M113 : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 137.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 206.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 137.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 206.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:adad"
+source = "army-mod-uk-starstreak"
+note = "détecteur infrarouge passif de toit ADAD"
+
+[[store]]
+key = "dbs:munition:starstreak"
+source = "army-mod-uk-starstreak"
+note = "missiles Starstreak à trois dards"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "army-mod-uk-starstreak"
+note = "huit missiles prêts au tir dans le lanceur de toit, douze autres à bord"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-stormer", "army-mod-uk-starstreak", "armyrecognition-stormer-hvm", "wikipedia-starstreak"]
+updated = "2026-12-01"
+en = '''The Stormer HVM is the British Army's tracked short-range air defence vehicle, built by Alvis on the Stormer chassis and armed with the Starstreak high-velocity missile, in service since the late 1990s. About forty systems remain in the line, and six were given to Ukraine.
+
+Weighing about 13 tonnes, with a crew of three, the Stormer is driven by a 250 hp diesel engine and reaches 80 km/h, with a range of about 650 kilometres. Its roof launcher holds eight Starstreak missiles ready to fire, and twelve more are carried inside. A passive infrared alerting device, the ADAD, scans the sky and detects ground-attack aircraft at about 18 kilometres and helicopters at about 8, without emitting. The Starstreak, guided by a laser beam, releases three tungsten darts at more than Mach 3 and reaches 7 kilometres.
+
+In STORM the Stormer HVM is a mobile short-range air defence vehicle that accompanies armoured units and engages helicopters and low-flying aircraft without radar emissions.'''
+fr = '''Le Stormer HVM est le véhicule chenillé de défense sol-air à courte portée de la British Army, construit par Alvis sur le châssis Stormer et armé du missile à très grande vitesse Starstreak, en service depuis la fin des années 1990. Une quarantaine de systèmes restent en ligne, et six ont été cédés à l'Ukraine.
+
+D'environ 13 tonnes, avec un équipage de trois, le Stormer est propulsé par un diesel de 250 ch et atteint 80 km/h, avec une autonomie d'environ 650 kilomètres. Son lanceur de toit porte huit missiles Starstreak prêts au tir, et douze autres sont emportés à bord. Un détecteur d'alerte infrarouge passif, l'ADAD, surveille le ciel et détecte les avions d'attaque au sol vers 18 kilomètres et les hélicoptères vers 8, sans émettre. Le Starstreak, guidé par faisceau laser, libère trois dards en tungstène à plus de Mach 3 et porte à 7 kilomètres.
+
+Dans STORM, le Stormer HVM est un véhicule de défense sol-air mobile à courte portée qui accompagne les unités blindées et engage hélicoptères et avions volant bas sans émission radar.'''
+
+[image]
+file = "images/ground/stormer-hvm.webp"
+title = "Alvis Stormer in 2009.jpg"
+author = "Simon from United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3AAlvis_Stormer_in_2009.jpg"

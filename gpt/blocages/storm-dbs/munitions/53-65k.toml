@@ -1,0 +1,72 @@
+key = "53-65k"
+name = "53-65K"
+kind = "heavyweight-torpedo"
+nations = ["RU", "RO"]
+manufacturer = "Dagdizel / Mashzavod"
+
+[in_service]
+value = 1969
+unit = "year"
+class = "P"
+source = "wikipedia-type-53"
+
+[diameter]
+value = 0.533
+unit = "m"
+class = "P"
+source = "globalsecurity-china-torpedoes"
+
+[length]
+value = 7.8
+unit = "m"
+class = "P"
+source = "globalsecurity-china-torpedoes"
+note = "53-65"
+
+[speed_max]
+value = 25.72
+unit = "m/s"
+class = "P"
+source = "globalsecurity-china-torpedoes"
+note = "50 nœuds"
+
+[range_max]
+value = 19000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-china-torpedoes"
+note = "19 km à 45 nœuds selon strategypage-kilo-1999"
+
+[warhead_mass]
+value = 305.0
+unit = "kg"
+class = "P"
+source = "strategypage-kilo-1999"
+
+[explosive_mass]
+value = 305.0
+unit = "kg"
+class = "P"
+source = "weaponsystems-type-53"
+ref = "Type 53-65"
+note = "charge explosive de 305 kg"
+
+[guidance]
+value = "passive wake homing"
+class = "P"
+source = "strategypage-kilo-1999"
+
+[mass]
+value = 2070.0
+unit = "kg"
+class = "P"
+source = "navweaps-ru-torpedoes"
+note = "2 070 à 2 100 kg, valeur basse"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"

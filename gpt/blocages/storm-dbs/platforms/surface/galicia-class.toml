@@ -1,0 +1,232 @@
+key = "galicia-class"
+name = "Transport de chalands de débarquement Galicia"
+official = "Buques de asalto anfibio clase Galicia (L-51, L-52)"
+category = "amphibious"
+nations = ["ES"]
+manufacturer = "Bazán (Ferrol), aujourd hui Navantia"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-galicia-class"
+note = "Galicia (L51) admis le 30 avril 1998, Castilla (L52) le 26 juin 2000 ; dessin commun avec la classe Rotterdam néerlandaise"
+
+[length]
+value = 160.0
+unit = "m"
+class = "P"
+source = "armada-castilla-l52"
+note = "hors tout ; 142 m entre perpendiculaires (wikipedia-galicia-class)"
+
+[beam]
+value = 25.0
+unit = "m"
+class = "P"
+source = "armada-castilla-l52"
+note = "25 m selon Wikipedia et la page du Castilla ; la page du Galicia indique 23 m"
+
+[draught]
+value = 5.9
+unit = "m"
+class = "P"
+source = "wikipedia-galicia-class"
+
+[displacement_full]
+value = 13815000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-galicia-class"
+note = "13 815 t en charge ; 13 000 t selon la Armada"
+
+[power]
+value = 16405000.0
+unit = "W"
+class = "P"
+source = "armada-galicia-l51"
+note = "deux groupes de deux diesels Caterpillar-Bazán, 22 000 ch au total (9 330 kW à l origine, portés à 16 000 kW selon Wikipedia) ; moteur électrique de 1 500 ch sur les réducteurs"
+
+[speed_max]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-galicia-class"
+note = "20 nœuds"
+
+[range_cruise]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "wikipedia-galicia-class"
+note = "6 000 milles nautiques à 12 nœuds"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-galicia-class"
+note = "12 nœuds"
+
+[crew]
+value = 185
+unit = "persons"
+class = "P"
+source = "armada-galicia-l51"
+note = "190 selon la présentation du Castilla ; 115 (Galicia) et 189 (Castilla) selon Wikipedia"
+
+[transport_vehicles]
+value = 33
+unit = "1"
+class = "P"
+source = "armada-galicia-l51"
+note = "33 chars M60A3 ou 170 M113 ou 130 Pizarro (1 010 m² de garage)"
+
+[troops]
+value = 615
+unit = "persons"
+class = "P"
+source = "armada-galicia-l51"
+note = "615 personnes transportées (Armada) ; 543 soldats équipés pour le Galicia et 404 pour le Castilla selon Wikipedia ; 1 010 m² de garage : 170 M113, 130 Pizarro ou 33 M60A3 ; radier pour quatre LCM-1E"
+
+[helicopters]
+value = "6 AB-212 ou 4 SH-3D (hangar : 4 hélicoptères lourds de type SH-60F ou 6 moyens)"
+class = "P"
+source = "armada-galicia-l51"
+
+[visual_range]
+value = 48700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 146000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 73000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 292000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 87600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 146000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 131.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 28.33
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "armada-galicia-l51"
+note = "quatre Browning M2HB de 12,7 mm utilisables en tourelleaux téléopérés ; deux canons Oerlikon de 20 mm (quatre possibles), modèle non précisé et absent de la base, non saisis ; six lance-leurres SRBOC Mk 36"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "armada-galicia-l51"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Galicia"
+pennant = "L51"
+commissioned = 1998
+status = "active"
+source = "wikipedia-galicia-class"
+note = "radars KH 1007 (bande F) et Pilot Mk 2 (bande I), radar de contrôle des hélicoptères Scanter, non saisis (armada-galicia-l51)"
+
+[[ship]]
+name = "Castilla"
+pennant = "L52"
+commissioned = 2000
+status = "active"
+source = "wikipedia-galicia-class"
+note = "aménagé en navire de commandement en 2002-2003 ; radar Terma Scanter 6002 non saisi (armada-castilla-l52)"
+
+[description]
+sources = ["wikipedia-galicia-class", "armada-galicia-l51", "armada-castilla-l52"]
+updated = "2026-12-02"
+en = '''The Galicia class comprises two amphibious transport docks of the Spanish Navy. They come from a design shared with the Netherlands, which also produced the Dutch Rotterdam class; Spain joined the project in 1991. Both were built by Bazán, now Navantia, at Ferrol: Galicia (L51) was commissioned on 30 April 1998 and Castilla (L52) on 26 June 2000. Castilla was refitted in 2002-2003 to improve her command, control and communications, and she is the usual command platform of the Spanish Maritime High Readiness Headquarters. Based at Rota, the two ships carry the bulk of the Spanish marines and have also served in disaster relief, humanitarian missions and Operation Atalanta.
+
+They are 160 m long with a beam of 25 m and displace about 13 800 t at full load. Diesel propulsion gives 20 knots and a range of 6 000 nautical miles at 12 knots. The crew is 185 and up to 615 people can be carried. The 1 010 m² vehicle deck takes up to 170 M113 carriers, 130 Pizarro vehicles or 33 M60A3 tanks, and the well deck normally holds four LCM-1E landing craft. The 60 m flight deck and the hangar serve four heavy or six medium helicopters, such as six AB-212 or four SH-3D. Self-defence is limited to 12.7 mm machine guns, 20 mm guns and decoy launchers.
+
+In STORM the Galicia lands a marine force with its vehicles, landing craft and helicopters, and its main limitation is its very light self-defence: it relies on escorts against aircraft, missiles and submarines. Its radars and 20 mm guns are not modelled.'''
+fr = '''La classe Galicia compte deux transports de chalands de débarquement de la marine espagnole. Ils sont issus d'un plan commun avec les Pays-Bas, qui a aussi donné la classe néerlandaise Rotterdam ; l'Espagne a rejoint le projet en 1991. Tous deux ont été construits par Bazán, aujourd'hui Navantia, au Ferrol : le Galicia (L51) a été admis au service le 30 avril 1998 et le Castilla (L52) le 26 juin 2000. Le Castilla a été refondu en 2002-2003 pour améliorer ses moyens de commandement, de contrôle et de communications ; il est le bâtiment de commandement habituel de l'état-major maritime espagnol à haut niveau de préparation. Basés à Rota, les deux navires transportent l'essentiel de l'infanterie de marine espagnole et ont aussi servi au secours en cas de catastrophe, à des missions humanitaires et à l'opération Atalanta.
+
+Ils mesurent 160 m pour 25 m de large et déplacent environ 13 800 t en charge. La propulsion diesel donne 20 nœuds et un rayon d'action de 6 000 milles nautiques à 12 nœuds. L'équipage est de 185 marins et 615 personnes peuvent être transportées. Le garage de 1 010 m² reçoit jusqu'à 170 M113, 130 Pizarro ou 33 chars M60A3, et le radier accueille d'ordinaire quatre engins de débarquement LCM-1E. Le pont d'envol de 60 m et le hangar servent quatre hélicoptères lourds ou six moyens, par exemple six AB-212 ou quatre SH-3D. L'autodéfense se limite à des mitrailleuses de 12,7 mm, des canons de 20 mm et des lance-leurres.
+
+Dans STORM, le Galicia débarque une force d'infanterie de marine avec ses véhicules, ses engins de débarquement et ses hélicoptères, et sa principale limite est son autodéfense très légère : il dépend de ses escortes face aux avions, aux missiles et aux sous-marins. Ses radars et ses canons de 20 mm ne sont pas modélisés.'''
+
+[image]
+file = "images/surface/galicia-class.webp"
+title = "Galicia (L-51). Día de las Fuerzas Armadas. Gijón. 24-05-2024. (53744467579).jpg"
+author = "David Álvarez López from Gijón, España"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Galicia_(L-51)._D%C3%ADa_de_las_Fuerzas_Armadas._Gij%C3%B3n._24-05-2024._(53744467579).jpg"
+illustration = true
+note = "Galicia (L51) en mer, profil tribord complet"

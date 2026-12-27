@@ -1,0 +1,216 @@
+key = "etna"
+name = "Etna (ravitailleur d'escadre)"
+official = "Nave Etna (A 5326), unità di supporto logistico"
+category = "auxiliary"
+nations = ["IT"]
+manufacturer = "Fincantieri (Riva Trigoso)"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-etna"
+note = "lancé en juillet 1997, livré en février 1998, admis le 29 août 1998 ; navire unique, prolongé jusqu'à l'arrivée des Vulcano (Wikipedia, 2023)"
+
+[length]
+value = 146.6
+unit = "m"
+class = "P"
+source = "marina-etna"
+note = "hors tout ; 146 m selon Wikipedia et Naval Technology, 138,8 m entre perpendiculaires"
+
+[beam]
+value = 21.0
+unit = "m"
+class = "P"
+source = "marina-etna"
+
+[draught]
+value = 7.5
+unit = "m"
+class = "P"
+source = "marina-etna"
+
+[displacement_full]
+value = 13400000.0
+unit = "kg"
+class = "P"
+source = "marina-etna"
+note = "13 400 t en charge"
+
+[cargo_fuel]
+value = 5900000.0
+unit = "kg"
+class = "P"
+source = "naval-technology-etna"
+note = "4 700 t de gazole (plus 5 400 t en surcharge) et 1 200 t de JP5, somme des deux ; Wikipedia : 5 795 t de gazole et 1 585 t de carburéacteur ; plus 160 t d'eau douce, 30 000 rations et jusqu'à 12 conteneurs"
+
+[power]
+value = 17290000.0
+unit = "W"
+class = "P"
+source = "marina-etna"
+note = "deux diesels Sulzer 12-ZAV-40S, 23 186 ch (17 290 kW) au total ; 2 × 8 640 kW selon Naval Technology ; Wikipedia en italien : 11 600 ch ; deux hélices à pas variable"
+
+[speed_max]
+value = 10.8
+unit = "m/s"
+class = "P"
+source = "marina-etna"
+note = "21 nœuds"
+
+[range_cruise]
+value = 14075000.0
+unit = "m"
+class = "P"
+source = "marina-etna"
+note = "7 600 milles nautiques à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "marina-etna"
+note = "18 nœuds"
+
+[crew]
+value = 162
+unit = "persons"
+class = "P"
+source = "marina-etna"
+note = "commandant, 12 officiers, 126 officiers mariniers et 24 matelots ; 296 couchettes"
+
+[helicopters]
+value = "1 AW101 (hangar)"
+class = "P"
+source = "wikipedia-etna"
+note = "pont d'envol de 28 × 21 m à une place ; deux SH-90 ou AW101 selon Wikipedia en italien"
+
+[visual_range]
+value = 44600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 140000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 70000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 280000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 84000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 140000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 131.1
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 25.96
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "marina-etna"
+note = "deux affûts de 25/80 mm ; emplacements prévus pour un canon de 76/62 mm, un système de défense rapprochée et une conduite de tir, non installés (Naval Technology) ; radar de surface Selex RASS et radars de navigation non modélisés"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "marina-etna"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Etna"
+pennant = "A5326"
+commissioned = 1998
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+
+[description]
+sources = ["wikipedia-etna", "marina-etna", "naval-technology-etna"]
+updated = "2026-12-02"
+en = '''Etna (A 5326) is an Italian Navy fleet replenishment ship designed to support a large squadron at sea. She was built at Riva Trigoso, laid down in July 1995, launched on 12 July 1997 and commissioned on 29 August 1998. She is the only Italian ship of her type; a sister, Prometheus, was built under licence in Greece for the Hellenic Navy. In 2011 Etna took part in the NATO arms embargo off Libya. As of 2023 her service was to be extended until the Vulcano-class ships could replace her.
+
+The ship is 146.6 m long and 21 m wide and displaces 13 400 t at full load. Two Sulzer diesels totalling 17 290 kW drive two variable-pitch propellers for a top speed of 21 knots and a range of 7 600 nautical miles at 18 knots. Besides refuelling other ships, she carries some 5 900 t of diesel and aviation fuel, fresh water, rations and up to twelve containers, and can produce fresh water. The 28 by 21 m flight deck and hangar take one AW101 helicopter. The crew is 162. Armament is limited to two 25 mm guns; spaces were planned for a 76 mm gun and close-in defence were not fitted.
+
+In STORM Etna is the older Italian fleet oiler that sustains warships far from port, and its main limitation is its minimal self-defence against air and missile attack.'''
+fr = '''L'Etna (A 5326) est un ravitailleur d'escadre de la marine italienne, conçu pour soutenir une force navale importante en mer. Construit à Riva Trigoso, il a été mis sur cale en juillet 1995, lancé le 12 juillet 1997 et admis au service le 29 août 1998. C'est le seul navire italien de son type ; un sister-ship, le Prometheus, a été construit sous licence en Grèce pour la marine hellénique. En 2011, l'Etna a participé à l'embargo sur les armes imposé par l'OTAN au large de la Libye. En 2023, son service devait être prolongé jusqu'à l'arrivée des navires de la classe Vulcano.
+
+Le navire mesure 146,6 m de long et 21 m de large et déplace 13 400 t en charge. Deux diesels Sulzer d'une puissance totale de 17 290 kW entraînent deux hélices à pas variable, pour une vitesse maximale de 21 nœuds et une autonomie de 7 600 milles nautiques à 18 nœuds. Outre le ravitaillement des autres navires, il transporte environ 5 900 t de gazole et de carburéacteur, de l'eau douce, des vivres et jusqu'à douze conteneurs, et produit de l'eau douce. Le pont d'envol de 28 m sur 21 et le hangar reçoivent un hélicoptère AW101. L'équipage compte 162 personnes. L'armement se limite à deux canons de 25 mm ; des emplacements prévus pour un canon de 76 mm et une défense rapprochée n'ont pas été équipés.
+
+Dans STORM, l'Etna est l'ancien pétrolier ravitailleur italien qui soutient les bâtiments de combat loin de leur port, et sa principale limite est son autodéfense minimale contre les attaques aériennes et les missiles.'''
+
+[image]
+file = "images/surface/etna.webp"
+title = "Mmi A5326 (cropped).jpg"
+author = "Luis Díaz-Bedia Astor"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Mmi_A5326_(cropped).jpg"
+illustration = true
+note = "Etna (A5326), trois quarts"

@@ -1,0 +1,59 @@
+key = "91n6am"
+name = "91N6A(M) Big Bird (radar de veille du S-500)"
+official = "91Н6А(М)"
+nato = "Big Bird"
+category = "ground-radar"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-s-500"
+note = "premier régiment de S-500 mis en service en 2021 (wikipedia-s-500)"
+
+[chassis]
+value = "BAZ-6403.01"
+class = "P"
+source = "wikipedia-s-500"
+note = "tracté par un tracteur 8×8 BAZ-6403.01"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "E"
+like = "dbs:ground:5n63s"
+why = "vitesse du tracteur BAZ-6403, et non de l'ensemble avec la remorque radar ; 60 km/h, tracteur BAZ-6403 (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:91n6am"
+source = "csis-s-500"
+ref = "Radars"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-s-500", "csis-s-500", "armyrecognition-s-500"]
+updated = "2026-12-17"
+en = '''The 91N6A(M), derived from the 91N6 known to NATO as Big Bird, is the acquisition and battle management radar of the Russian S-500 Prometheus system. It is a modernised version of the radar of the S-400, towed by an eight-wheeled BAZ-6403.01 tractor and working in the S band, with the task of detecting ballistic and aerodynamic targets over a very wide area and handing them over to the engagement radars.
+
+Published figures credit the radars of the S-500 with detecting airborne targets up to 800 kilometres and ballistic targets up to 2,000 kilometres; those claims are Russian and have not been independently confirmed. The radar is a high-value target because it is large, emits strongly and is quick to locate with electronic intelligence.
+
+In STORM the 91N6A(M) is the long-range search radar of the S-500 battery, which designates targets for its 76T6 radar and its missiles.'''
+fr = '''Le 91N6A(M), dérivé du 91N6 connu de l'OTAN sous le nom de Big Bird, est le radar de veille et de gestion de bataille du système russe S-500 Prometheus. C'est une version modernisée du radar du S-400, tractée par un tracteur à huit roues BAZ-6403.01 et travaillant en bande S, chargée de détecter les cibles balistiques et aérodynamiques sur une très vaste zone et de les transmettre aux radars d'engagement.
+
+Les chiffres publiés créditent les radars du S-500 de la détection de cibles aériennes jusqu'à 800 kilomètres et de cibles balistiques jusqu'à 2 000 kilomètres ; ces affirmations sont russes et n'ont pas été confirmées de façon indépendante. Le radar est une cible de grande valeur car il est volumineux, émet fortement et se localise vite par le renseignement électromagnétique.
+
+Dans STORM, le 91N6A(M) est le radar de recherche à longue portée de la batterie de S-500, qui désigne les cibles à son radar 76T6 et à ses missiles.'''

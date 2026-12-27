@@ -1,0 +1,276 @@
+key = "f-16-block-72-gr"
+name = "F-16C/D Block 72 Viper (Greece)"
+category = "fighter"
+nations = ["GR"]
+manufacturer = "Lockheed Martin"
+official = "F-16C/D Block 52+/52M Viper (F-16V, standard Block 72)"
+derived_from = "F-16C Block 50/52"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "thedefensepost-greece-f-16-2026"
+note = "premiers deux appareils modernisés reçus en septembre 2022 ; 50e livré en avril 2026 (armyrecognition-greece-f-16v-50th-2026), 60e en septembre 2026 ; programme de 84 appareils (Block 52+ et 52M) à terminer en 2027 chez HAI à Tanagra"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-hellenic-air-force"
+note = "F-16C monoplace ; les F-16D sont biplaces (2 personnes)"
+
+[length]
+value = 15.027
+unit = "m"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "49,3 pieds, F-16 Block 70/72"
+
+[height]
+value = 5.09
+unit = "m"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "16,7 pieds"
+
+[span]
+value = 9.449
+unit = "m"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "31 pieds, sans missiles de bout d'aile"
+
+[wing_area]
+value = 28.0
+unit = "m2"
+class = "P"
+source = "wikipedia-f-16"
+note = "300 pieds carrés, voilure de la série de production F-16"
+
+[mass_empty]
+value = 9207.0
+unit = "kg"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "20 300 livres, F-16 Block 70/72 neuf ; les Block 52+ modernisés ont la même cellule, avec réservoirs conformes"
+
+[mass_max]
+value = 21772.0
+unit = "kg"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "48 000 livres"
+
+[fuel_internal]
+class = "E"
+value = 3175.0
+unit = "kg"
+like = "dbs:aircraft:f-16c-block-52"
+why = "même cellule et mêmes réservoirs internes que le F-16C Block 50/52 ; la capacité interne du Block 52+ modernisé n'est pas publiée"
+
+[speed_max_altitude]
+value = 590.1
+unit = "m/s"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "Mach 2 et plus, converti à 11 km (célérité du son 295,1 m/s)"
+
+[ceiling]
+class = "E"
+value = 15240.0
+unit = "m"
+like = "dbs:aircraft:f-16c-block-52"
+why = "même cellule et même classe de poussée que le F-16C Block 50/52 ; plafond du Block 72 non publié dans une source fiable"
+
+[range_ferry]
+class = "E"
+value = 3222480.0
+unit = "m"
+like = "dbs:aircraft:f-16c-block-52"
+why = "même cellule et mêmes réservoirs externes que le F-16C Block 50/52 ; distance du Block 72 sans réservoirs conformes non publiée"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "facteur de charge de calcul de 9 g"
+
+[rcs_front]
+value = 2.29
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 11.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.43
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 13.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000985
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 6155.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:f100-pw-229"
+count = 1
+source = "wikipedia-f-16-variants"
+note = "le Block 52/52+ et le Block 72 emploient le F100-PW-229 selon le tableau de la page ; moteur des appareils grecs non nommé explicitement par la page"
+
+[[sensor]]
+key = "dbs:sensor:apg-83"
+source = "dsca-greece-f-16-2017"
+ref = "up to 125 APG-83 AESA radars"
+note = "radar à antenne active AN/APG-83 SABR (jusqu'à 125 radars, dont deux de rechange) ; notification de 2017 pour 123 appareils"
+
+[[sensor]]
+key = "dbs:sensor:sniper-atp"
+source = "armyrecognition-greece-f-16v-50th-2026"
+note = "nacelle de désignation Sniper"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "dsca-greece-f-16-2017"
+ref = "123 LINK-16 MIDS-JTRS"
+note = "terminal MIDS-JTRS"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radios V/UHF de modèle non publié : radio V/UHF moyenne des radios publiées"
+
+[[weapon]]
+key = "dbs:weapon:m61a1"
+source = "wikipedia-m61"
+ref = "adopté en standard sur les chasseurs de la série « teen », dont le F-16"
+
+[weapon.count]
+value = 500
+unit = "1"
+class = "P"
+source = "usaf-f-16"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "armyrecognition-greece-f-16v-50th-2026"
+note = "AIM-120 AMRAAM, sous-version grecque non publiée (AIM-120C de la base retenu)"
+
+[[store]]
+key = "dbs:munition:iris-t"
+source = "wikipedia-hellenic-air-force"
+note = "les F-16 Block 52+ peuvent emporter l'IRIS-T (Wikipedia) ; confirmé pour le F-16V par armyrecognition-greece-f-16v-50th-2026"
+
+[[store]]
+key = "dbs:munition:agm-88-harm"
+source = "armyrecognition-greece-f-16v-50th-2026"
+note = "suppression des défenses aériennes ; les Block 50 grecs sont équipés du HARM (wikipedia-hellenic-air-force)"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "armyrecognition-greece-f-16v-50th-2026"
+note = "AGM-84 Harpoon cité pour le F-16V grec ; sous-version non publiée (Block II de la base retenu)"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "armyrecognition-greece-f-16v-50th-2026"
+note = "JDAM ; la famille GBU-31/GBU-38 n'est pas détaillée par la source"
+
+[[store]]
+key = "dbs:munition:agm-65g"
+source = "wikipedia-agm-65"
+ref = "Export"
+note = "F-16 de la Grèce cités parmi les utilisateurs ; AGM-65G retenu, version grecque non publiée"
+
+[[store]]
+key = "dbs:munition:fuel-tank-370gal"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "deux réservoirs de 370 gallons sous les ailes ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-300gal"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "un réservoir de 300 gallons sous le fuselage ; emport choisi par le scénario"
+
+[description]
+sources = ["thedefensepost-greece-f-16-2026", "armyrecognition-greece-f-16v-50th-2026", "lockheed-f-16-block-70-card", "dsca-greece-f-16-2017", "wikipedia-hellenic-air-force"]
+updated = "2026-12-02"
+en = '''The F-16C/D Block 72 Viper, also called F-16V, is the modernised standard of the Lockheed Martin F-16 flown by the Hellenic Air Force. Greece is not buying new aircraft for it: older Block 50 and 52 fighters are converted to the Viper configuration by Hellenic Aerospace Industry at Tanagra, with technical support from Lockheed Martin. The first two upgraded aircraft arrived in September 2022, the 50th in April 2026, and deliveries are due to finish in 2027. The F-16C is single-seat; the F-16D has two seats.
+
+The airframe is 15.03 m long, 9.45 m across the wings and 5.09 m high, with a maximum take-off mass of 21.8 tonnes and a design load factor of 9 g. It reaches more than Mach 2 at altitude. A single F100-PW-229 turbofan powers it. The main change is the AN/APG-83 active electronically scanned radar, with new mission computers, cockpit displays and a Link 16 terminal. It carries a 20 mm M61A1 cannon and AIM-120 and IRIS-T air-to-air missiles, AGM-88 HARM, Harpoon, GBU-38 and AGM-65 missiles and bombs, and a Sniper targeting pod.
+
+In STORM the Greek Viper is a multirole fighter for air superiority and strike, and its main limit is that its range, ceiling and fuel load are estimated from the earlier Block 52, since the upgraded figures are not published.'''
+fr = '''Le F-16C/D Block 72 Viper, aussi appelé F-16V, est le standard modernisé du F-16 de Lockheed Martin mis en œuvre par l'armée de l'air hellénique. La Grèce n'achète pas d'avions neufs pour ce standard : d'anciens F-16 Block 50 et 52 sont convertis à la configuration Viper par Hellenic Aerospace Industry à Tanagra, avec l'appui technique de Lockheed Martin. Les deux premiers appareils modernisés sont arrivés en septembre 2022, le cinquantième en avril 2026, et les livraisons doivent s'achever en 2027. Le F-16C est monoplace ; le F-16D a deux places.
+
+La cellule mesure 15,03 m de long, 9,45 m d'envergure et 5,09 m de haut, pour une masse maximale au décollage de 21,8 tonnes et un facteur de charge de calcul de 9 g. Il dépasse Mach 2 en altitude. Un seul turboréacteur F100-PW-229 l'équipe. Le changement principal est le radar à antenne active AN/APG-83, avec de nouveaux calculateurs de mission, des écrans de cabine et un terminal Link 16. Il emporte un canon M61A1 de 20 mm, des missiles air-air AIM-120 et IRIS-T, des AGM-88 HARM, Harpoon, GBU-38 et AGM-65, ainsi qu'une nacelle de désignation Sniper.
+
+Dans STORM, le Viper grec est un chasseur multirôle pour la supériorité aérienne et la frappe, et sa principale limite est que sa portée, son plafond et sa capacité de carburant sont estimés d'après le Block 52 antérieur, les valeurs du standard modernisé n'étant pas publiées.'''
+
+[image]
+file = "images/air/f-16-block-72-gr.webp"
+title = "F-16C Block 52M displaying as the Hellenic AF display team.jpg"
+author = "Jerry Gunner from Lincoln, UK"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:F-16C_Block_52M_displaying_as_the_Hellenic_AF_display_team.jpg"
+illustration = true
+note = "F-16C Block 52M aux couleurs de la Hellenic AF (Grèce), démonstration en vol"

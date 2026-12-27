@@ -1,0 +1,15 @@
+key = "ru-alexandrit-group"
+name = "Бригада тральщиков проекта 12700"
+nations = ["RU"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:alexandrit"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-baltic-fleet"
+note = "trois Alexandrit listés à la flotte de la Baltique"

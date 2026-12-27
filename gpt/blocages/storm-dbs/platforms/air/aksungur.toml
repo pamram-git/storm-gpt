@@ -1,0 +1,211 @@
+key = "aksungur"
+name = "TAI Aksungur"
+category = "male-drone"
+nations = ["TR"]
+manufacturer = "Turkish Aerospace Industries"
+official = "ANKA-AKSUNGUR"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "tusas-aksungur"
+note = "essais en vol depuis 2019 ; livraisons aux forces turques à partir de 2021"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "tusas-aksungur"
+note = "aéronef piloté à distance"
+
+[length]
+value = 12.5
+unit = "m"
+class = "P"
+source = "tusas-aksungur"
+
+[span]
+value = 24.0
+unit = "m"
+class = "P"
+source = "tusas-aksungur"
+
+[height]
+value = 3.84
+unit = "m"
+class = "P"
+source = "tusas-aksungur"
+
+[mass_max]
+value = 3300.0
+unit = "kg"
+class = "P"
+source = "tusas-aksungur"
+
+[payload_max]
+value = 750.0
+unit = "kg"
+class = "P"
+source = "tusas-aksungur"
+note = "charge utile totale maximale annoncée : plus de 750 kg"
+
+[fuel_internal]
+value = 1018.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:bayraktar-tb2"
+why = "carburant non publié ; même part de la masse maximale que le TB2 (216 kg sur 700 kg, soit 31 %), drone MALE à moteurs à pistons"
+
+[speed_max]
+value = 60.28
+unit = "m/s"
+class = "E"
+like = "dbs:aircraft:anka"
+why = "vitesse non publiée sur la fiche du constructeur ; vitesse maximale de l'Anka (217 km/h), même famille de cellule et même motorisation"
+
+[ceiling]
+value = 12192.0
+unit = "m"
+class = "P"
+source = "tusas-aksungur"
+note = "40 000 pieds"
+
+[endurance]
+value = 180000
+unit = "s"
+class = "P"
+source = "tusas-aksungur"
+note = "jusqu'à 50 heures"
+
+[range_combat]
+value = 250000.0
+unit = "m"
+class = "P"
+source = "tusas-aksungur"
+note = "portée de la liaison de données annoncée : plus de 250 km"
+
+[range_ferry]
+value = 4880000.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:anka"
+why = "distance non publiée (les 5 000 km de la fiche TUSAŞ sont la portée de la liaison satellite) ; endurance publiée de 50 h × vitesse d'attente de perf-propeller-v1 (0,45 × 217 km/h, vitesse maximale de l'Anka du même constructeur), vitesse à laquelle l'endurance est volée ; une distance à la croisière de l'Anka (204 km/h × 50 h) dépasserait ce que le carburant permet à la croisière et faussait le recalage"
+
+[rcs_front]
+value = 1.66
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 6.65
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 2.49
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 8.32
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000209
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 6600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[[engine]]
+key = "dbs:engine:tei-pd170"
+count = 2
+source = "tusas-aksungur"
+note = "deux turbodiesels TEI PD-170 ; puissance nominale détaillée non précisée sur la fiche, valeur du moteur de l'Anka rattachée"
+
+[[sensor]]
+key = "dbs:sensor:aksungur-eo"
+source = "tusas-aksungur"
+
+[[store]]
+key = "dbs:munition:mam-l"
+source = "tusas-aksungur-2020"
+ref = "Weapons options"
+note = "trois points d’emport par aile (500, 300 et 150 kg) ; L-UMTAS, TEBER-81 et TEBER-82 aussi cités, non saisis"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "navalnews-aksungur"
+note = "vol d’essai de 28 heures avec 12 MAM-L"
+
+[[store]]
+key = "dbs:munition:mam-c"
+source = "tusas-aksungur-2020"
+ref = "Weapons options"
+note = "dotation non publiée"
+
+[[store]]
+key = "dbs:munition:cirit"
+source = "tusas-aksungur-2020"
+ref = "Weapons options"
+note = "dotation non publiée"
+
+[[loadout]]
+key = "mam-l"
+name = "Frappe : 12 MAM-L"
+items = [{ store = "dbs:munition:mam-l", count = 12 }]
+source = "dailysabah-aksungur-12-mam"
+ref = "Endurance flight"
+note = "emport réalisé en vol d'endurance, sur les six points"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/air/aksungur.webp"
+title = "TAI Aksungur Teknofest2019 (1).jpg"
+author = "CeeGee"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:TAI_Aksungur_Teknofest2019_(1).jpg"
+
+[description]
+sources = ["tusas-aksungur"]
+updated = "2026-12-04"
+en = '''The Aksungur is a large Turkish drone made by Turkish Aerospace (TUSAŞ), derived from the Anka. It is 12.5 metres long with a 24-metre wingspan and a maximum take-off mass of 3,300 kg, with two TEI PD-170 turbodiesel engines, and takes off and lands automatically on a runway.
+
+The manufacturer announces a payload of more than 750 kg, a ceiling of 40,000 feet, up to 50 hours of flight and a data link of more than 250 km. Its electro-optical and infrared payload can be combined with a SAR/GMTI radar, signals intelligence and electronic attack, in several configurations.
+
+Flight tests began in 2019 and deliveries to the Turkish forces in 2021. In STORM it provides long-endurance surveillance and strike support for a Turkish unit.'''
+fr = '''L'Aksungur est un grand drone turc fabriqué par Turkish Aerospace (TUSAŞ), dérivé de l'Anka. Il mesure 12,5 mètres de long pour 24 mètres d'envergure et une masse maximale au décollage de 3 300 kg, avec deux turbodiesels TEI PD-170, et décolle et atterrit automatiquement sur piste.
+
+Le constructeur annonce une charge utile de plus de 750 kg, un plafond de 40 000 pieds, jusqu'à 50 heures de vol et une liaison de données de plus de 250 km. Sa charge électro-optique et infrarouge peut être associée à un radar SAR/GMTI, à du renseignement électromagnétique et à de l'attaque électronique, en plusieurs configurations.
+
+Les essais en vol ont commencé en 2019 et les livraisons aux forces turques en 2021. Dans STORM, il assure une surveillance de longue endurance et un appui par frappes à une unité turque.'''

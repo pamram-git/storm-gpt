@@ -1,0 +1,12 @@
+key = "t56-a-14"
+name = "Allison T56-A-14"
+kind = "turboprop"
+manufacturer = "Allison (Rolls-Royce)"
+
+[power_max]
+value = 3660000.0
+unit = "W"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "4 910 shp (3 660 kW) par moteur"

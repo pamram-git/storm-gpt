@@ -1,0 +1,90 @@
+key = "magic-2"
+name = "R.550 Magic 2"
+kind = "air-to-air-missile"
+nations = ["FR", "GR", "UA", "RO"]
+manufacturer = "Matra (MBDA)"
+
+[in_service]
+value = 1986
+unit = "year"
+class = "P"
+source = "wikipedia-magic"
+
+[mass]
+value = 89.0
+unit = "kg"
+class = "P"
+source = "wikipedia-magic"
+note = "masse donnée pour la famille Magic"
+
+[length]
+value = 2.72
+unit = "m"
+class = "P"
+source = "wikipedia-magic"
+
+[diameter]
+value = 0.157
+unit = "m"
+class = "P"
+source = "wikipedia-magic"
+
+[span]
+value = 0.66
+unit = "m"
+class = "P"
+source = "wikipedia-magic"
+
+[warhead_mass]
+value = 12.7
+unit = "kg"
+class = "P"
+source = "wikipedia-magic"
+note = "explosive à fragmentation contrôlée ; environ 13 kg selon le texte"
+
+[range_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "wikipedia-magic"
+
+[range_min]
+value = 300.0
+unit = "m"
+class = "P"
+source = "wikipedia-magic"
+
+[speed_max]
+value = 680.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-magic"
+note = "Mach 2"
+
+[load_factor_max]
+value = 50
+unit = "1"
+class = "P"
+source = "wikipedia-magic"
+
+[guidance]
+value = "all-aspect passive infrared homing"
+class = "P"
+source = "wikipedia-magic"
+note = "autodirecteur au sulfure de plomb refroidi AD3633, débattement de 30°"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 4.46
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

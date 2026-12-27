@@ -1,0 +1,156 @@
+key = "eagle-v"
+name = "Eagle V"
+category = "armoured-personnel-carrier"
+nations = ["DE", "LU", "DK"]
+manufacturer = "General Dynamics European Land Systems - MOWAG"
+official = "Geschütztes Führungs- und Funktionsfahrzeug Eagle V (GFF Klasse 2)"
+derived_from = "dbs:ground:eagle-iv"
+
+[length]
+value = 5.4
+unit = "m"
+class = "P"
+source = "bundeswehr-eagle-v"
+ref = "Technische Daten"
+note = "version 4x4 ; 6,99 m pour le 6x6 (Wikipedia)"
+
+[width]
+value = 2.8
+unit = "m"
+class = "P"
+source = "bundeswehr-eagle-v"
+ref = "Technische Daten"
+note = "avec rétroviseurs ; 2,7 m dans la légende, 2,20 m sans rétroviseurs selon Wikipedia"
+
+[height]
+value = 3.1
+unit = "m"
+class = "P"
+source = "bundeswehr-eagle-v"
+ref = "Technische Daten"
+note = "avec station FLW 100"
+
+[mass_combat]
+value = 10200.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-eagle-v"
+ref = "Technische Daten"
+note = "poids total autorisé ; 7,0 t en ordre de marche et 11,5 t au maximum selon Wikipedia"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "bundeswehr-eagle-v"
+ref = "Technische Daten"
+note = "quatre places"
+
+[power]
+value = 180000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-eagle-v"
+ref = "Technische Daten"
+note = "Cummins ISB 6,7 l ; 245 ch selon Army Recognition"
+
+[speed_max_road]
+value = 29.17
+unit = "m/s"
+class = "P"
+source = "bundeswehr-eagle-v"
+ref = "Technische Daten"
+note = "105 km/h ; Wikipedia et GDELS donnent 110 km/h"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-eagle-v"
+ref = "Technische Daten"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "protection balistique de niveau 2 de la norme STANAG 4569 et caisse en double V contre les mines de niveau 2a (Wikipedia) : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même raisonnement que pour l avant"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 144.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 216.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 144.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 216.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "esut-eagle-v-4000"
+note = "station FLW 200 pour l autoprotection ; la station peut porter une mitrailleuse de 7,62 ou 12,7 mm ou un lance-grenades de 40 mm (Bundeswehr, GDELS) : calibre de 12,7 mm retenu, non confirmé pour toutes les versions"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mowag-eagle", "bundeswehr-eagle-v", "esut-eagle-v-4000"]
+updated = "2026-12-02"
+en = '''The Eagle V is the successor of the Eagle IV, built by MOWAG within General Dynamics European Land Systems in 4x4 and 6x6 versions. At the German Army's request the 4x4 shares about 85 per cent of its parts with the Eagle IV, while offering better protection and a higher gross mass. The Bundeswehr had 178 Eagle V 4x4 in service at the end of 2025, alongside 6x6 protected ambulances. In December 2025 a framework contract for up to 4 000 more 4x4 vehicles went to parliament, with a first lot of 2 610 worth 3.8 billion euros to be delivered from 2027 to 2031. Denmark, Switzerland and Luxembourg also operate it.
+
+The 4x4 is 5.4 m long, 2.8 m wide with mirrors and 3.1 m high with its weapon station, with a permissible gross mass of 10.2 tonnes. A 180 kW Cummins six-cylinder diesel with automatic gearbox gives 105 km/h on road and a range of 700 km. It seats four with their equipment. The double V-hull meets level 2 of the STANAG 4569 standard against ballistic threats and level 2a against mines; an NBC overpressure system and smoke dischargers complete the protection. The remote weapon station can carry a 7.62 or 12.7 mm machine gun or a 40 mm grenade launcher; STORM retains the 12.7 mm, which is not confirmed for every version.
+
+In STORM the Eagle V is the new standard protected vehicle for command and liaison, and its main limitation is that it remains a light vehicle, protected only against small arms, fragments and mines.'''
+fr = '''L'Eagle V est le successeur de l'Eagle IV, construit par MOWAG au sein de General Dynamics European Land Systems en versions 4x4 et 6x6. À la demande de l'armée de terre allemande, le 4x4 partage environ 85 % de ses pièces avec l'Eagle IV, tout en offrant une meilleure protection et une masse totale plus élevée. La Bundeswehr comptait 178 Eagle V 4x4 en service fin 2025, ainsi que des ambulances protégées 6x6. En décembre 2025, un contrat-cadre portant sur jusqu'à 4 000 véhicules 4x4 de plus a été soumis au Parlement, avec un premier lot de 2 610 pour 3,8 milliards d'euros à livrer de 2027 à 2031. Le Danemark, la Suisse et le Luxembourg l'utilisent aussi.
+
+Le 4x4 mesure 5,4 m de long, 2,8 m de large avec rétroviseurs et 3,1 m de haut avec sa station d'armes, pour une masse totale autorisée de 10,2 tonnes. Un diesel Cummins à six cylindres de 180 kW avec boîte automatique lui donne 105 km/h sur route et une autonomie de 700 km. Il emporte quatre personnes avec leur équipement. La caisse en double V atteint le niveau 2 de la norme STANAG 4569 contre les menaces balistiques et le niveau 2a contre les mines ; une surpression NRBC et des lance-pots fumigènes complètent la protection. La station téléopérée peut porter une mitrailleuse de 7,62 ou 12,7 mm ou un lance-grenades de 40 mm ; STORM retient la 12,7 mm, non confirmée pour toutes les versions.
+
+Dans STORM, l'Eagle V est le nouveau véhicule protégé standard de commandement et de liaison, et sa principale limite est qu'il reste un véhicule léger, protégé seulement contre les armes légères, les éclats et les mines.'''
+
+[image]
+file = "images/ground/eagle-v.webp"
+title = "Mowag Eagle V.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Mowag_Eagle_V.jpg"

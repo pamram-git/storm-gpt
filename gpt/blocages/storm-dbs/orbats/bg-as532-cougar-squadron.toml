@@ -1,0 +1,15 @@
+key = "bg-as532-cougar-squadron"
+name = "Ескадрила транспортни вертолети Cougar"
+nations = ["BG"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:as532-cougar"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-bulgarian-air-force"
+note = "2e escadrille d'hélicoptères de transport : 8 Cougar TTH et 4 Cougar CSAR (2 Mi-17 omis, hors formation)."

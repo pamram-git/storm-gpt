@@ -1,0 +1,238 @@
+key = "g550-caew"
+name = "Gulfstream G550 CAEW"
+category = "aew"
+nations = ["IT"]
+manufacturer = "Israel Aerospace Industries (cellule Gulfstream)"
+official = "E-550A (G550 CAEW)"
+derived_from = "Gulfstream G550"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "ainonline-caew-italy-2016"
+note = "premier appareil livré en décembre 2016, second en 2017 (14e Stormo, Pratica di Mare) ; deux commandés en 2012 en compensation de l achat de 30 M-346 par Israël, deux autres en 2022 et un cinquième en 2023 (edr-italy-special-mission-2024)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "aeronautica-g550-caew"
+note = "2 pilotes ; opérateurs de systèmes en plus, nombre non publié"
+
+[length]
+value = 29.4
+unit = "m"
+class = "P"
+source = "aeronautica-g550-caew"
+
+[span]
+value = 28.5
+unit = "m"
+class = "P"
+source = "aeronautica-g550-caew"
+
+[height]
+value = 7.9
+unit = "m"
+class = "P"
+source = "aeronautica-g550-caew"
+
+[mass_max]
+value = 41300.0
+unit = "kg"
+class = "P"
+source = "aeronautica-g550-caew"
+
+[fuel_internal]
+value = 18733.0
+unit = "kg"
+class = "P"
+source = "wikipedia-g550"
+note = "41 300 lb, cellule G550 ; « près de 19 tonnes » selon l Aeronautica Militare"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-g550"
+note = "turboréacteurs"
+
+[payload_max]
+value = 2800.0
+unit = "kg"
+class = "P"
+source = "aeronautica-g550-caew"
+
+[speed_max]
+value = 261.4
+unit = "m/s"
+class = "P"
+source = "aeronautica-g550-caew"
+note = "941 km/h"
+
+[speed_cruise]
+value = 236.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-g550"
+note = "croisière économique de la cellule G550, Mach 0,80 à 41 000 pieds"
+
+[range_ferry]
+value = 12500000.0
+unit = "m"
+class = "P"
+source = "aeronautica-g550-caew"
+
+[ceiling]
+value = 12497.0
+unit = "m"
+class = "P"
+source = "iai-el-w-2085-caew"
+note = "plafond opérationnel de 41 000 pieds, atteint en 20 minutes"
+
+[wing_area]
+value = 105.63
+unit = "m2"
+class = "P"
+source = "lissys-g550"
+ref = "Area, trapezoidal reference"
+note = "1 137 pieds carrés, cellule du G550"
+
+[mass_empty]
+value = 21909.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:g550-jamms"
+why = "masse à vide du CAEW non publiée ; masse à vide de l'avion d'affaires G550 (wikipedia-g550), sans les antennes conformes ni les équipements de mission"
+
+[rcs_front]
+value = 34.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 103.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 41.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 137.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.0015
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 13600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:br710-c4-11"
+count = 2
+source = "aeronautica-g550-caew"
+note = "deux Rolls-Royce BR710 C4-11 de 68,44 kN"
+
+[[sensor]]
+key = "dbs:sensor:el-w-2085"
+source = "aeronautica-g550-caew"
+note = "radar à balayage électronique, couverture sur 360° à longue portée"
+
+[[sensor]]
+key = "dbs:sensor:e-550a-esm"
+source = "aeronautica-g550-caew"
+note = "COMINT, ELINT, ESM, IFF et détecteur d alerte radar intégrés ; détecteur d approche de missile (iai-el-w-2085-caew)"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "iai-el-w-2085-caew"
+note = "liaisons de données tactiques, intégration aux réseaux C4ISR nationaux et OTAN (aeronautica-g550-caew) ; Link 16 retenu comme liaison tactique de l OTAN"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "liaison satellite publiée par IAI, terminal non publié : terminal générique (règle STORM)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radios V/UHF publiées par IAI sans modèle : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF publiée par IAI sans modèle : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["aeronautica-g550-caew", "ainonline-caew-italy-2016", "edr-italy-special-mission-2024", "wikipedia-g550", "iai-el-w-2085-caew"]
+updated = "2026-12-02"
+en = '''The G550 CAEW (Conformal Airborne Early Warning), designated E-550A in Italy, is an airborne early-warning and control aircraft designed and built in Israel by Israel Aerospace Industries on the airframe of the Gulfstream G550 business jet. Italy agreed in 2012 to take two as an offset for Israel's purchase of 30 Leonardo M-346 trainers, with mission systems developed jointly. The first was delivered in December 2016 and the second in 2017, both to the 71st Gruppo of the 14th Wing at Pratica di Mare, near Rome. Two more were ordered in 2022, and a contract for initial work on a fifth followed in 2023. Israel and Singapore have also ordered the type.
+
+The heart of the aircraft is the Elta EL/W-2085 electronically scanned radar, with L-band antennas along the fuselage sides and S-band antennas in the nose and tail, giving 360° coverage. Communications intelligence, electronic intelligence, ESM, IFF and radar warning complete the sensors, and data links feed national and NATO networks and can send video to forces on land or at sea. Its tasks are early warning, battle management, command and control, and maritime patrol. Two Rolls-Royce BR710 C4-11 turbofans of 68.44 kN power a 29.4 m airframe with a maximum mass of 41.3 tonnes, a top speed of 941 km/h, a range of 12 500 km and an operating ceiling of 41 000 ft. Two pilots fly it, with system operators whose number is not published.
+
+In STORM the G550 CAEW is the airborne radar picket that builds the air and surface picture far beyond ground radars and shares it over Link 16, and its main limitation is that it is an unarmed, high-value target, while its radar ranges are computed by STORM because the reference target is not published.'''
+fr = '''Le G550 CAEW (Conformal Airborne Early Warning), désigné E-550A en Italie, est un avion de guet aérien et de contrôle conçu et construit en Israël par Israel Aerospace Industries sur la cellule de l'avion d'affaires Gulfstream G550. L'Italie s'est engagée en 2012 à en acquérir deux en compensation de l'achat de 30 avions d'entraînement Leonardo M-346 par Israël, les systèmes de mission étant développés en commun. Le premier a été livré en décembre 2016 et le second en 2017, tous deux au 71e Gruppo du 14e Stormo à Pratica di Mare, près de Rome. Deux autres ont été commandés en 2022, et un contrat pour les premiers travaux sur un cinquième a suivi en 2023. Israël et Singapour ont aussi commandé cet avion.
+
+Le cœur de l'appareil est le radar à balayage électronique Elta EL/W-2085, avec des antennes en bande L sur les flancs du fuselage et en bande S dans le nez et la queue, qui couvrent 360°. Renseignement sur les communications, renseignement électronique, ESM, IFF et alerte radar complètent les capteurs, et des liaisons de données alimentent les réseaux nationaux et de l'OTAN et transmettent des vidéos aux forces terrestres ou navales. Ses missions sont le guet aérien, la gestion de la bataille, le commandement et le contrôle, et la patrouille maritime. Deux turboréacteurs Rolls-Royce BR710 C4-11 de 68,44 kN propulsent une cellule de 29,4 m, d'une masse maximale de 41,3 tonnes, qui atteint 941 km/h, franchit 12 500 km et opère jusqu'à 41 000 pieds. Deux pilotes le conduisent, avec des opérateurs dont le nombre n'est pas publié.
+
+Dans STORM, le G550 CAEW est la sentinelle radar aéroportée qui établit la situation aérienne et de surface bien au-delà des radars au sol et la diffuse par Link 16, et sa principale limite est d'être une cible de grande valeur sans armement ; ses portées radar sont calculées par STORM, la cible de référence n'étant pas publiée.'''
+
+[image]
+file = "images/air/g550-caew.webp"
+title = "Gulfstream E-550A MM62303 5D4 0903 (53075866159).jpg"
+author = "Ronnie Macdonald from Chelmsford, United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Gulfstream_E-550A_MM62303_5D4_0903_%2853075866159%29.jpg"
+illustration = true
+note = "E-550A MM62303 de l'Aeronautica Militare (14° Stormo) en vol"

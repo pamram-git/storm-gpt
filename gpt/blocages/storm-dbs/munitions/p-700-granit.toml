@@ -1,0 +1,106 @@
+key = "p-700-granit"
+name = "P-700 Granit (SS-N-19 Shipwreck)"
+official = "П-700 «Гранит» (3М45)"
+nato = "SS-N-19 Shipwreck"
+kind = "anti-ship-missile"
+nations = ["RU"]
+manufacturer = "NPO Mashinostroyeniya (OKB-52 Chelomey)"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-p-700-granit"
+ref = "Infobox"
+note = "admis au service le 19 juillet 1983 ; production de 1985 à 1992"
+
+[mass]
+value = 7000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-p-700-granit"
+ref = "Infobox"
+note = "masse au lancement"
+
+[length]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-p-700-granit"
+ref = "Infobox"
+
+[diameter]
+value = 0.85
+unit = "m"
+class = "P"
+source = "wikipedia-p-700-granit"
+ref = "Infobox"
+
+[warhead_mass]
+value = 750.0
+unit = "kg"
+class = "P"
+source = "wikipedia-p-700-granit"
+ref = "Infobox"
+note = "ogive explosive de 750 kg ; versions à effet de souffle et nucléaire de 500 kt citées, non modélisées"
+
+[warhead_type]
+value = "high-explosive"
+class = "P"
+source = "wikipedia-p-700-granit"
+ref = "Infobox"
+
+[guidance]
+value = "inertial with active radar terminal homing"
+class = "P"
+source = "wikipedia-p-700-granit"
+ref = "Infobox"
+note = "guidage inertiel, autodirecteur radar actif avec attaque sur brouilleur et version antiradar ; liaison de désignation par satellite Legenda considérée comme hors service"
+
+[range_max]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-p-700-granit"
+ref = "Specifications"
+note = "483 km à l infobox ; 400, 500 et 550 à 625 km selon les estimations citées dans le texte, valeur moyenne retenue ; pas de distinction publiée entre profil haut et profil bas"
+
+[speed_max]
+value = 740.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-p-700-granit"
+ref = "Specifications"
+note = "Mach 2,5 et plus en altitude (environ 740 m/s) ; Mach 1,6 en vol bas"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 101200.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 850 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 284.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

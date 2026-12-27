@@ -1,0 +1,65 @@
+key = "peresvet"
+name = "Peresvet (laser de combat)"
+category = "counter-space"
+nations = ["RU"]
+official = "Пересвет"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "spacereview-peresvet-2020"
+note = "en service dans cinq divisions des Forces des missiles stratégiques au 1er décembre 2019"
+
+[crew]
+value = 4
+unit = "persons"
+class = "E"
+like = "dbs:ground:tirada-2"
+why = "équipage non publié ; station russe montée sur camion comparable"
+
+[deploy_time]
+value = 2400.0
+unit = "s"
+class = "E"
+like = "dbs:ground:tirada-2"
+why = "délai de mise en œuvre non publié (abri à toit mobile et remorque) ; station russe sur camion comparable"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "porteur lourd non publié ; châssis lourd russe comparable"
+
+[[sensor]]
+key = "dbs:sensor:peresvet"
+source = "spacereview-peresvet-2020"
+note = "éblouit les capteurs optiques des satellites d'observation pendant leur passage"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["spacereview-peresvet-2020"]
+updated = "2026-11-30"
+en = '''Peresvet is a Russian combat laser system, mounted on a truck-towed trailer and declared in experimental combat service in 2018 and on combat duty in 2019. President Putin presented it in 2018 among Russia's new strategic weapons, and its characteristics remain largely secret.
+
+According to Russian statements and Western analyses, Peresvet is designed above all to dazzle the optical sensors of reconnaissance satellites passing over the mobile intercontinental missile units it accompanies, so as to hide their movements, and possibly to blind drones and other sensors. Russian officials have claimed that it can blind satellites at altitudes of up to about 1,500 kilometres. Its actual effectiveness is uncertain, and dazzling is temporary and depends on the weather, since clouds block the beam.
+
+In STORM Peresvet is a Russian laser that can dazzle optical reconnaissance satellites during their passes, in clear weather, without destroying them.'''
+fr = '''Le Peresvet est un système russe de laser de combat, monté sur une remorque tractée par camion, déclaré en service de combat expérimental en 2018 puis en alerte en 2019. Le président Poutine l'a présenté en 2018 parmi les nouvelles armes stratégiques russes, et ses caractéristiques restent largement secrètes.
+
+Selon les déclarations russes et les analyses occidentales, le Peresvet est conçu avant tout pour éblouir les capteurs optiques des satellites de reconnaissance qui passent au-dessus des unités de missiles intercontinentaux mobiles qu'il accompagne, afin de cacher leurs mouvements, et peut-être pour aveugler des drones et d'autres capteurs. Des responsables russes ont affirmé qu'il pouvait aveugler des satellites jusqu'à environ 1 500 kilomètres d'altitude. Son efficacité réelle est incertaine, et l'éblouissement est temporaire et dépend du temps, les nuages arrêtant le faisceau.
+
+Dans STORM, le Peresvet est un laser russe capable d'éblouir les satellites de reconnaissance optique pendant leurs passages, par temps clair, sans les détruire.'''
+
+[image]
+file = "images/ground/peresvet.webp"
+title = "Боевой лазерный комплекс Пересвет в боевом положении.jpg"
+author = "Минобороны России (ministère russe de la Défense)"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3A%D0%91%D0%BE%D0%B5%D0%B2%D0%BE%D0%B9_%D0%BB%D0%B0%D0%B7%D0%B5%D1%80%D0%BD%D1%8B%D0%B9_%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%81_%D0%9F%D0%B5%D1%80%D0%B5%D1%81%D0%B2%D0%B5%D1%82_%D0%B2_%D0%B1%D0%BE%D0%B5%D0%B2%D0%BE%D0%BC_%D0%BF%D0%BE%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B8.jpg"

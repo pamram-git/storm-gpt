@@ -1,0 +1,243 @@
+key = "uh-60m"
+name = "Sikorsky UH-60M Black Hawk"
+category = "utility-helicopter"
+nations = ["GR", "LV", "LT", "SE", "SK", "HR", "TR"]
+manufacturer = "Sikorsky (Lockheed Martin)"
+official = "UH-60M Black Hawk (Hkp 16 en Suède)"
+rotor_layout = "single"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "UH-60M"
+note = "premiers appareils de série livrés à l US Army en juillet 2006 ; Suède dès 2012 (Hkp 16), Slovaquie neuf appareils livrés de 2017 à 2020, Lettonie deux en 2022, Lituanie deux en octobre 2025, Croatie quatre reçus et huit commandés, Grèce 35 commandés (premières livraisons annoncées pour 2027)"
+
+[length]
+value = 15.27
+unit = "m"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "fuselage ; 19,76 m rotors tournants"
+
+[height]
+value = 5.13
+unit = "m"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+
+[rotor_diameter]
+value = 16.36
+unit = "m"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+
+[mass_empty]
+value = 5675.0
+unit = "kg"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+
+[mass_max]
+value = 9979.0
+unit = "kg"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "22 000 livres"
+
+[speed_max]
+value = 81.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "294 km/h (159 nœuds) ; vitesse à ne jamais dépasser 357 km/h"
+
+[speed_cruise]
+value = 78.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "282 km/h (152 nœuds)"
+
+[range_internal]
+value = 590000.0
+unit = "m"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "rayon d action de combat, 320 milles marins"
+
+[range_ferry]
+value = 2221000.0
+unit = "m"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "avec ailes de l ESSS et réservoirs externes, 1 199 milles marins"
+
+[ceiling]
+value = 5800.0
+unit = "m"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+
+[climb_rate]
+value = 8.36
+unit = "m/s"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "1 646 pieds par minute"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "deux pilotes et deux chefs de bord ou mitrailleurs ; 11 soldats ou 6 civières, 1 450 kg de fret interne, 4 100 kg en charge sous élingue"
+
+[troops]
+value = 11
+unit = "persons"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "11 soldats ou 6 civières"
+
+[transport_mass]
+value = 1450.0
+unit = "kg"
+class = "P"
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "fret interne ; 4 100 kg en charge sous élingue"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "sikorsky-archives-uh-60m"
+ref = "UH-60M"
+note = "système de suppression infrarouge en vol stationnaire (HIRSS, puis IHIRSS) ; derniers UH-60M à suppresseurs relevés"
+
+[rcs_front]
+value = 2.43
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 4.86
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.92
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 7.29
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.000698
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 1550.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:t700-ge-701d"
+count = 2
+source = "wikipedia-uh-60"
+ref = "Specifications (UH-60M)"
+note = "deux T700-GE-701C/D ; Wikipedia donne 1 418 kW (1 902 ch) par moteur pour le UH-60M, la fiche du moteur 1 487 kW"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+nations = ["LT"]
+source = "wikipedia-lithuanian-air-force"
+ref = "Aircraft inventory"
+note = "mitrailleuses de sabord M240H de 7,62 mm sur les UH-60M lituaniens (M240 : version américaine du FN MAG) ; deux M240 ou M134 de sabord sont l armement d origine publié du UH-60M, sans autre précision par pays"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-uh-60", "wikipedia-lithuanian-air-force"]
+updated = "2026-12-02"
+en = '''The UH-60M Black Hawk is the modernised version of the Sikorsky twin-engine utility helicopter, with the first production aircraft delivered to the US Army in July 2006. In STORM it is flown by Sweden (as the Hkp 16, from 2012), Slovakia (nine delivered from 2017 to 2020), Latvia (two in 2022), Lithuania (two in October 2025), Croatia (four received, eight ordered) and Greece (35 ordered, with first deliveries announced for 2027).
+
+The fuselage is 15.27 m long (19.76 m with the rotors) and 5.13 m high, with a rotor diameter of 16.36 m. Empty mass is 5,675 kg and maximum mass 9,979 kg. Two General Electric T700-GE-701C/D turboshafts give a maximum speed of 294 km/h, a cruising speed of 282 km/h, a combat radius of 320 nautical miles and a ceiling of 5,800 m. Ferry range with the external support wings and extra tanks is 1,199 nautical miles. Two pilots and two crew chiefs or gunners fly it, and it carries 11 soldiers or six stretchers, with 4,100 kg under a sling. Armament is two 7.62 mm door guns.
+
+In STORM the UH-60M is the medium transport helicopter of the several European forces listed. Its main limit is its light armament: only door guns are modelled, and the weapon fit per country is not published.'''
+fr = '''L'UH-60M Black Hawk est la version modernisée de l'hélicoptère utilitaire biturbine de Sikorsky, dont les premiers appareils de série ont été livrés à l'US Army en juillet 2006. Dans STORM, il est mis en œuvre par la Suède (sous le nom de Hkp 16, depuis 2012), la Slovaquie (neuf livrés de 2017 à 2020), la Lettonie (deux en 2022), la Lituanie (deux en octobre 2025), la Croatie (quatre reçus, huit commandés) et la Grèce (35 commandés, premières livraisons annoncées pour 2027).
+
+Le fuselage mesure 15,27 m de long (19,76 m rotors tournants) et 5,13 m de haut, pour un rotor de 16,36 m de diamètre. La masse à vide est de 5 675 kg et la masse maximale de 9 979 kg. Deux turbomoteurs General Electric T700-GE-701C/D lui donnent une vitesse maximale de 294 km/h, une croisière de 282 km/h, un rayon d'action de combat de 320 milles marins et un plafond de 5 800 m. La distance de convoyage avec les ailes d'emport externes et des réservoirs supplémentaires est de 1 199 milles marins. Deux pilotes et deux chefs de bord ou mitrailleurs l'arment, et il emporte 11 soldats ou six civières, avec 4 100 kg sous élingue. L'armement est de deux mitrailleuses de sabord de 7,62 mm.
+
+Dans STORM, l'UH-60M est l'hélicoptère de transport moyen de plusieurs forces européennes citées. Sa principale limite est son armement léger : seules des mitrailleuses de sabord sont modélisées, et l'armement par pays n'est pas publié.'''
+
+[image]
+file = "images/air/uh-60m.webp"
+title = "7642 UH-60M Black Hawk Slovak Air Force Kbely 5.8.25 (54729217465).jpg"
+author = "Colin Cooke Photo"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:7642_UH-60M_Black_Hawk_Slovak_Air_Force_Kbely_5.8.25_(54729217465).jpg"

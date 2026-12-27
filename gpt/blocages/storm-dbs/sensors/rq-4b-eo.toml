@@ -1,0 +1,10 @@
+key = "rq-4b-eo"
+name = "Charge optronique du RQ-4B"
+kind = "electro-optical"
+manufacturer = "Northrop Grumman"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+note = "capteurs EO/IR sur le système ISR haute altitude ; modèle précis variable selon le bloc"

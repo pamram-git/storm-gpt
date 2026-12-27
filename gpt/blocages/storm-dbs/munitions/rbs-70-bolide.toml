@@ -1,0 +1,102 @@
+key = "rbs-70-bolide"
+name = "Bolide (RBS 70)"
+official = "Bolide"
+kind = "surface-to-air-missile"
+nations = ["SE", "FI", "LV", "LT", "CZ"]
+manufacturer = "Saab Dynamics"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-rbs-70"
+note = "introduit en 2003, premières livraisons en 2005"
+
+[mass]
+value = 16.5
+unit = "kg"
+class = "P"
+source = "armyrecognition-rbs-70"
+note = "masse au lancement donnée pour la famille RBS 70 ; 10,8 kg dans la fiche RBS 70 NG du même site, valeur écartée"
+
+[length]
+value = 1.32
+unit = "m"
+class = "P"
+source = "wikipedia-rbs-70"
+note = "1,318 m selon armyrecognition"
+
+[diameter]
+value = 0.106
+unit = "m"
+class = "P"
+source = "wikipedia-rbs-70"
+
+[span]
+value = 0.32
+unit = "m"
+class = "P"
+source = "wikipedia-rbs-70"
+
+[warhead_mass]
+value = 1.1
+unit = "kg"
+class = "P"
+source = "wikipedia-rbs-70"
+note = "charge combinée : environ 3 000 sphères de tungstène et charge creuse ; fusée de proximité laser à trois modes"
+
+[range_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rbs-70"
+note = "Bolide ; 9 000 m annoncés par Saab pour le système RBS 70 NG"
+
+[range_min]
+value = 250.0
+unit = "m"
+class = "P"
+source = "army-technology-saab-bolide"
+note = "220 m selon la fiche Saab du RBS 70 NG"
+
+[altitude_max]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "saab-rbs-70-ng-datasheet"
+note = "couverture en altitude de 0 à 5 000 m"
+
+[altitude_min]
+value = 0.0
+unit = "m"
+class = "P"
+source = "saab-rbs-70-ng-datasheet"
+
+[speed_max]
+value = 680.0
+unit = "m/s"
+class = "P"
+source = "saab-rbs-70-ng-datasheet"
+note = "Mach 2 (340 m/s par Mach) ; 580 m/s dans la fiche armyrecognition de la famille RBS 70"
+
+[guidance]
+value = "laser beam riding"
+class = "P"
+source = "saab-rbs-70-ng-datasheet"
+note = "guidage par faisceau laser, insensible au brouillage ; accrochage après le tir"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 0.386
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

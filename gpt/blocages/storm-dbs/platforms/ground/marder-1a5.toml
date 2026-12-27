@@ -1,0 +1,245 @@
+key = "marder-1a5"
+name = "Marder 1A5"
+category = "infantry-fighting-vehicle"
+nations = ["DE"]
+manufacturer = "Rheinmetall (Krupp MaK, Thyssen Henschel, Atlas)"
+official = "Schützenpanzer Marder 1 A5"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-marder"
+ref = "Variantes"
+note = "Marder 1A5 en 2003-2004 (modernisation de 2002 à 2005 de 74 Marder 1A3, avec protection anti-mines) ; 382 Marder de tous modèles en service à la Bundeswehr selon Rheinmetall (2022) ; 71 Marder 1A5 reçoivent un nouveau moteur de plus de 750 ch (contrat de décembre 2019) ; 44 kits MELLS livrés en décembre 2017"
+
+[length]
+value = 6.88
+unit = "m"
+class = "P"
+source = "bundeswehr-marder"
+ref = "Technische Daten"
+note = "Wikipedia et Army Technology donnent 6,79 m"
+
+[width]
+value = 3.38
+unit = "m"
+class = "P"
+source = "bundeswehr-marder"
+ref = "Technische Daten"
+note = "Wikipedia et Army Technology donnent 3,24 m"
+
+[height]
+value = 3.23
+unit = "m"
+class = "P"
+source = "bundeswehr-marder"
+ref = "Technische Daten"
+note = "Wikipedia et Army Technology donnent 2,98 m"
+
+[mass_combat]
+value = 37400.0
+unit = "kg"
+class = "P"
+source = "rheinmetall-50-jahre-marder"
+ref = "Marder 1A5"
+note = "37,4 t pour le 1A5 (38,1 t pour le 1A5A1)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "bundeswehr-marder"
+ref = "Technische Daten"
+note = "chef, tireur, pilote"
+
+[troops]
+value = 6
+unit = "persons"
+class = "P"
+source = "bundeswehr-marder"
+ref = "Technische Daten"
+note = "six soldats dans le compartiment arrière ; quatre au plus en pratique en Afghanistan (Rheinmetall)"
+
+[power]
+value = 441000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-marder"
+ref = "Technische Daten"
+note = "MTU MB 833 Ea-500, 600 ch ; 71 véhicules reçoivent un moteur Liebherr de 550 kW (esut)"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "bundeswehr-marder"
+ref = "Technische Daten"
+note = "65 km/h"
+
+[range_road]
+value = 520000.0
+unit = "m"
+class = "P"
+source = "army-technology-marder"
+ref = "Specifications"
+note = "520 km ; Wikipedia donne environ 500 km"
+
+[threat_hull_front]
+value = 0.022
+unit = "m"
+class = "P"
+source = "arsenal-30x165-ap"
+ref = "Technical data"
+note = "avant renforcé depuis le Marder 1A3 pour résister au canon de 30 mm du BMP-2 (Wikipedia Marder ; l encadré donne 20 mm APDS à 0 m) : perforant de 30 mm à 500 m, 22 mm à 60°"
+
+[threat_angle_hull_front]
+value = 1.0472
+unit = "rad"
+class = "P"
+source = "arsenal-30x165-ap"
+ref = "Technical data"
+note = "60°"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "bundeswehr-marder"
+ref = "Bewaffnung"
+note = "lance-pots fumigènes à six tubes en deux demi-salves"
+
+[visual_range]
+value = 5600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 234.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 351.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 234.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 351.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.044
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front", "threat_angle_hull_front"]
+note = "pénétration de la menace arrêtée, 22 mm à 60°"
+
+[armour_hull_front_ce]
+value = 0.044
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front", "threat_angle_hull_front"]
+note = "pénétration de la menace arrêtée, 22 mm à 60°"
+
+[thermal_generation]
+value = 2.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 5 plateforme(s) entrée(s) en service dans les années 2000"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:rh-202"
+source = "wikipedia-marder"
+note = "canon de 20 mm Rheinmetall Mk 20 Rh 202 (désigné MK 20 DM 6A1 par la Bundeswehr), double alimentation"
+
+[weapon.count]
+value = 1250
+unit = "1"
+class = "P"
+source = "wikipedia-marder"
+note = "1 250 coups typiques"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "bundeswehr-marder"
+note = "MG3A1 coaxiale ; boîte de 500 coups"
+
+[weapon.count]
+value = 5000
+unit = "1"
+class = "P"
+source = "wikipedia-marder"
+note = "5 000 coups"
+
+[[store]]
+key = "dbs:munition:spike-lr"
+source = "rheinmetall-mells-marder-2018"
+note = "système MELLS (Spike-LR) intégré au Marder 1A5 par Rheinmetall en remplacement du MILAN : sur une partie des véhicules seulement (44 kits livrés en décembre 2017, 35 véhicules équipés en mars 2018)"
+
+[store.count]
+value = 4
+unit = "1"
+class = "E"
+like = "dbs:ground:puma"
+why = "dotation en missiles du Marder non publiée pour le MELLS ; quatre missiles MILAN publiés (Wikipedia), remplacés par le MELLS ; même missile que le Puma, qui emporte son lanceur MELLS avec deux missiles"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-marder", "bundeswehr-marder", "rheinmetall-50-jahre-marder", "rheinmetall-mells-marder-2018"]
+updated = "2026-12-02"
+en = '''The Marder is the first West German infantry fighting vehicle. Developed through the 1960s with Rheinstahl as prime contractor, it was delivered to the army from May 1971, and about 2 136 were built until 1975. The 1A5 is its most protected version: between 2003 and 2004, 74 Marder 1A3 received additional mine armour and a redesigned interior that reduces blast injuries, and a 1A5A1 step later added air conditioning, an IED jammer and multispectral camouflage. The Puma has been replacing the Marder since the 2010s, and many Marders have been delivered to Ukraine since 2023.
+
+The 1A5 weighs 37.4 tonnes. A 441 kW (600 hp) MTU diesel gives 65 km/h on road and a range of about 520 km. A crew of three (commander, gunner, driver) carries six infantrymen in the rear compartment. The turret mounts a 20 mm Rh 202 cannon with dual feed and about 1 250 rounds, with a coaxial 7.62 mm MG3. The front has been reinforced since the 1A3 against 30 mm fire. Some vehicles have received the MELLS launcher for Spike-LR anti-tank missiles in place of the MILAN; the missile load on the Marder is not published and is estimated in STORM.
+
+In STORM the Marder 1A5 is a robust infantry carrier that keeps up with tanks, and its main limitation is its 20 mm gun, too light against modern infantry fighting vehicles, and side armour that stops only light weapons.'''
+fr = '''Le Marder est le premier véhicule de combat d'infanterie ouest-allemand. Développé dans les années 1960 avec Rheinstahl comme maître d'œuvre, il est livré à l'armée à partir de mai 1971, et environ 2 136 exemplaires sont construits jusqu'en 1975. Le 1A5 en est la version la mieux protégée : en 2003 et 2004, 74 Marder 1A3 reçoivent un blindage anti-mines supplémentaire et un aménagement intérieur qui réduit les blessures dues au souffle, puis une étape 1A5A1 ajoute climatisation, brouilleur contre les engins explosifs et camouflage multispectral. Le Puma remplace le Marder depuis les années 2010, et de nombreux Marder ont été livrés à l'Ukraine depuis 2023.
+
+Le 1A5 pèse 37,4 tonnes. Un diesel MTU de 441 kW (600 ch) lui donne 65 km/h sur route et une autonomie d'environ 520 km. Un équipage de trois (chef, tireur, pilote) transporte six fantassins dans le compartiment arrière. La tourelle porte un canon Rh 202 de 20 mm à double alimentation avec environ 1 250 coups et une mitrailleuse MG3 de 7,62 mm coaxiale. L'avant est renforcé depuis le 1A3 contre le tir de 30 mm. Une partie des véhicules a reçu le lanceur MELLS pour missiles antichars Spike-LR à la place du MILAN ; la dotation en missiles du Marder n'est pas publiée et est estimée dans STORM.
+
+Dans STORM, le Marder 1A5 est un transport d'infanterie robuste qui suit les chars, et sa principale limite est son canon de 20 mm, trop léger face aux véhicules de combat d'infanterie modernes, et un blindage latéral qui n'arrête que les armes légères.'''
+
+[image]
+file = "images/ground/marder-1a5.webp"
+title = "Marder 1 A5 Bad Frankenhausen 2024.JPG"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0 de"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/de"
+page = "https://commons.wikimedia.org/wiki/File:Marder_1_A5_Bad_Frankenhausen_2024.JPG"

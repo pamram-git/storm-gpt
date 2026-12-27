@@ -1,0 +1,80 @@
+key = "lotos-s1"
+name = "Lotos-S1"
+official = "Lotos-S1 (14F145), système Liana"
+category = "sigint-satellite"
+nations = ["RU"]
+manufacturer = "TsSKB Progress (plateforme), KB Arsenal (charge utile)"
+operator = "Forces armées russes"
+
+[count]
+value = 5
+unit = "1"
+class = "P"
+source = "skyrocket-lotos-s1"
+note = "Kosmos 2502, 2524, 2528, 2549, 2554 (2014 à 2022)"
+
+[first_launch]
+value = 2014
+unit = "year"
+class = "P"
+source = "skyrocket-lotos-s1"
+
+[perigee]
+value = 905000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kosmos-2524"
+note = "Kosmos 2524"
+
+[apogee]
+value = 917100.0
+unit = "m"
+class = "P"
+source = "wikipedia-kosmos-2524"
+
+[inclination]
+value = 1.171116
+unit = "rad"
+class = "P"
+source = "wikipedia-kosmos-2524"
+note = "67,1°"
+
+[period]
+value = 6186.0
+unit = "s"
+class = "P"
+source = "wikipedia-kosmos-2524"
+note = "103,1 min"
+
+[mission]
+value = "sigint"
+class = "P"
+source = "skyrocket-lotos-s1"
+note = "écoute électronique, composante terrestre du système Liana"
+
+[tle]
+names = ["COSMOS 2502", "COSMOS 2524", "COSMOS 2528", "COSMOS 2549", "COSMOS 2554"]
+
+[image]
+file = "images/space/lotos-s1.webp"
+title = "PlesetskRocketLaunch2018-01.jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:PlesetskRocketLaunch2018-01.jpg"
+illustration = true
+note = "photo du lancement du troisième Lotos-S1 (Soyouz-2.1b, Plesetsk, 25/10/2018), à titre d'illustration"
+
+[description]
+sources = ["wikipedia-kosmos-2524", "skyrocket-lotos-s1"]
+updated = "2026-11-30"
+en = '''Lotos-S1 (14F145) is a Russian electronic intelligence satellite, part of the Liana system that replaces the Soviet Tselina satellites. Built by TsSKB Progress for the platform and KB Arsenal for the payload, the first Lotos-S was launched in 2009, followed from 2014 by the improved Lotos-S1, several of which are in orbit.
+
+Flying in a low orbit at about 900 kilometres, inclined at about 67 degrees, the satellites intercept radio and radar emissions on the ground and at sea, identify them and locate the emitters. They help Russia build and update its picture of foreign air defences, radars, communication networks and naval forces, and can provide targeting data in combination with the Pion-NKS ocean surveillance satellite of the same system.
+
+In STORM Lotos-S1 is a Russian electronic intelligence satellite that detects and locates radars and transmitters during its passes.'''
+fr = '''Lotos-S1 (14F145) est un satellite russe de renseignement électronique, élément du système Liana qui remplace les satellites soviétiques Tselina. Construit par TsSKB Progress pour la plateforme et KB Arsenal pour la charge utile, le premier Lotos-S a été lancé en 2009, suivi à partir de 2014 des Lotos-S1 améliorés, dont plusieurs sont en orbite.
+
+Volant sur une orbite basse à environ 900 kilomètres, inclinée d'environ 67 degrés, les satellites interceptent les émissions radio et radar au sol et en mer, les identifient et localisent les émetteurs. Ils aident la Russie à tenir à jour sa connaissance des défenses aériennes, radars, réseaux de communication et forces navales étrangers, et peuvent fournir des données de ciblage en association avec le satellite de surveillance océanique Pion-NKS du même système.
+
+Dans STORM, Lotos-S1 est un satellite russe de renseignement électronique qui détecte et localise radars et émetteurs pendant ses passages.'''

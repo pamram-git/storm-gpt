@@ -1,0 +1,98 @@
+key = "sarah"
+name = "SARah"
+official = "SARah"
+category = "imint-radar-satellite"
+nations = ["DE"]
+manufacturer = "OHB System (2 satellites à réflecteur), Airbus Defence and Space (satellite à antenne active)"
+operator = "Bundeswehr"
+
+[count]
+value = 3
+unit = "1"
+class = "P"
+source = "eoportal-sarah"
+note = "SARah-1 (antenne active, 2022), SARah-2 et 3 (réflecteur, 2023)"
+
+[first_launch]
+value = 2022
+unit = "year"
+class = "P"
+source = "eoportal-sarah"
+
+[perigee]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "eoportal-sarah"
+
+[apogee]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "eoportal-sarah"
+
+[inclination]
+value = 1.717404
+unit = "rad"
+class = "P"
+source = "eoportal-sarah"
+note = "SARah-1, héliosynchrone ; SARah-2 et 3 à 88,2°"
+
+[mass]
+value = 4000.0
+unit = "kg"
+class = "P"
+source = "eoportal-sarah"
+note = "SARah-1 ; environ 1 800 kg pour SARah-2 et 3"
+
+[resolution]
+value = 0.5
+unit = "m"
+class = "E"
+like = "dbs:satellite:sar-lupe"
+why = "résolution non publiée ; successeur plus performant du SAR-Lupe (Bundeswehr), pris au niveau du SAR-Lupe en mode spotlight"
+
+[mission]
+value = "sar"
+class = "P"
+source = "eoportal-sarah"
+
+[swath]
+value = 5500.0
+unit = "m"
+class = "E"
+like = "dbs:satellite:sar-lupe"
+why = "taille de scène non publiée ; successeur du SAR-Lupe, pris à la scène spotlight du SAR-Lupe (5,5 × 5,5 km) qui va avec la résolution retenue"
+
+[tle]
+catnr = [52887, 58643, 58644]
+note = "CelesTrak ne publie aucun élément orbital pour SARah (téléchargement du 27/11/2026) : orbite de référence de la fiche (P11.2) ; numéros NORAD gardés"
+
+[image]
+file = "images/space/sarah.webp"
+title = "Silhouette neutre STORM (aucune photo libre trouvée)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["eoportal-sarah"]
+updated = "2026-11-30"
+en = '''SARah is the German radar reconnaissance system that succeeds SAR-Lupe, operated by the Bundeswehr. It comprises three satellites: one with an active phased-array radar antenna built by Airbus Defence and Space, launched in June 2022, and two with large deployable reflector antennas built by OHB System, launched together in December 2023.
+
+The two types complement each other: the phased-array satellite can steer its beam electronically and switch quickly between targets and modes, while the reflector satellites provide very detailed images of selected areas. Flying in low orbits at about 500 kilometres, they image by day and night and through cloud, with better resolution, more images per pass and faster delivery than SAR-Lupe; exact performance is not published. Like its predecessor, SARah supplies German forces with independent radar intelligence and is part of image exchanges with European partners.
+
+In STORM SARah is the German radar reconnaissance satellite of the 2020s, assumed to be at least as fine as SAR-Lupe, independent of weather and light.'''
+fr = '''SARah est le système allemand de reconnaissance radar qui succède à SAR-Lupe, mis en œuvre par la Bundeswehr. Il comprend trois satellites : l'un avec une antenne radar active à balayage électronique construite par Airbus Defence and Space, lancé en juin 2022, et deux avec de grandes antennes à réflecteur déployable construits par OHB System, lancés ensemble en décembre 2023.
+
+Les deux types se complètent : le satellite à antenne active oriente son faisceau électroniquement et passe vite d'une cible et d'un mode à l'autre, tandis que les satellites à réflecteur fournissent des images très détaillées de zones choisies. Volant sur des orbites basses à environ 500 kilomètres, ils imagent de jour comme de nuit et à travers les nuages, avec une meilleure résolution, plus d'images par passage et une livraison plus rapide que SAR-Lupe ; les performances exactes ne sont pas publiées. Comme son prédécesseur, SARah fournit aux forces allemandes un renseignement radar autonome et entre dans les échanges d'images avec les partenaires européens.
+
+Dans STORM, SARah est le satellite allemand de reconnaissance radar des années 2020, supposé au moins aussi fin que SAR-Lupe, indépendant du temps et de la lumière.'''
+
+[period]
+value = 5677.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

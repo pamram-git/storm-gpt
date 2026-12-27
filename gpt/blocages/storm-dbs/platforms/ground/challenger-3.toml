@@ -1,0 +1,200 @@
+key = "challenger-3"
+name = "Challenger 3"
+category = "main-battle-tank"
+nations = ["GB"]
+manufacturer = "Rheinmetall BAE Systems Land (RBSL)"
+official = "Challenger 3"
+derived_from = "dbs:ground:challenger-2"
+
+[in_service]
+value = 2027
+unit = "year"
+class = "P"
+source = "wikipedia-challenger-3"
+note = "entrée en service prévue en 2027 (148 chars, caisses de Challenger 2 transformées) ; premiers tirs avec équipage britannique en décembre 2025 (British Army)"
+
+[length]
+value = 8.3
+unit = "m"
+class = "E"
+like = "dbs:ground:challenger-2"
+why = "dimensions non publiées dans une source officielle ; le Challenger 3 est une caisse de Challenger 2 transformée avec une nouvelle tourelle : longueur de caisse du Challenger 2 reprise"
+
+[width]
+value = 3.5
+unit = "m"
+class = "E"
+like = "dbs:ground:challenger-2"
+why = "même raisonnement : caisse du Challenger 2"
+
+[height]
+value = 2.49
+unit = "m"
+class = "E"
+like = "dbs:ground:challenger-2"
+why = "même raisonnement : hauteur du Challenger 2"
+
+[mass_combat]
+value = 66000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-challenger-3"
+note = "masse de base d'environ 66 t ; masse en configuration de déploiement non publiée"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "army-mod-uk-challenger-3"
+note = "chef, tireur, chargeur, pilote"
+
+[power]
+value = 895000.0
+unit = "W"
+class = "P"
+source = "wikipedia-challenger-3"
+note = "Perkins CV12-9A de 26,1 l, 1 200 à 1 500 ch selon les sources ; la valeur basse est retenue"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "army-technology-challenger-3"
+note = "60 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "E"
+like = "dbs:ground:challenger-2"
+why = "autonomie non publiée ; même caisse, même moteur et masse voisine du Challenger 2, dont l'autonomie publiée est reprise"
+
+[armour_turret_front_ke]
+value = 0.93
+unit = "m"
+class = "E"
+like = "dbs:ground:challenger-2"
+why = "nouveau blindage modulaire (couches EPSOM et Farnham) non publié ; protection du Challenger 2 (analogie Leopard 2A6) reprise, sans gain supposé"
+
+[armour_hull_front_ke]
+value = 0.62
+unit = "m"
+class = "E"
+like = "dbs:ground:challenger-2"
+why = "même raisonnement que pour la tourelle"
+
+[rangefinder]
+value = "laser"
+class = "E"
+like = "dbs:ground:challenger-2"
+why = "viseurs panoramique et de tireur Thales à imagerie thermique de 3e génération ; télémètre laser des chars occidentaux"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:ground:challenger-2"
+why = "lance-pots non publiés par une source officielle ; Army Recognition décrit deux rangées de cinq lance-grenades de 66 mm comme sur le Challenger 2"
+
+[aps]
+value = "hard"
+class = "P"
+source = "wikipedia-trophy"
+note = "système de protection active Trophy (Rafael), à destruction de la menace ; retenu pour le Challenger 3 en juin 2021, contrat d intégration et d essais en septembre 2023"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 340.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 510.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 340.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 510.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l55"
+source = "wikipedia-challenger-3"
+note = "canon lisse Rheinmetall L55A1 de 120 mm, munitions OTAN standard ; système de protection active Trophy retenu pour intégration"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "dotation non publiée ; même canon et même calibre que le Leopard 2A6, dont la dotation publiée est reprise"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "army-technology-challenger-3"
+note = "mitrailleuse coaxiale de 7,62 mm"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "army-technology-challenger-3"
+note = "L37A2 de 7,62 mm du chef (famille FN MAG), installation définitive non confirmée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-challenger-3", "army-technology-challenger-3", "army-mod-uk-challenger-3"]
+updated = "2026-12-02"
+en = '''The Challenger 3 is the British Army's future main battle tank, built by Rheinmetall BAE Systems Land (RBSL). It is not a new vehicle: 148 Challenger 2 hulls are being rebuilt with a new turret, and entry into service is planned for 2027. British crews carried out the first firings in December 2025.
+
+The base mass is about 66 tonnes and the Perkins CV12-9A engine delivers about 895 kW, for a road speed of 60 km/h. The crew is four: commander, gunner, loader and driver. The main gun is the 120 mm Rheinmetall L55A1 smooth-bore using standard NATO ammunition, with a coaxial 7.62 mm machine gun, and the commander has a 7.62 mm L37A2. New modular armour and Thales third-generation thermal sights are fitted, and the Trophy active protection system has been selected. The new armour is not published, so hull dimensions and protection are taken from the Challenger 2.
+
+In STORM the Challenger 3 is a well-protected heavy tank with long-range fire; its main limitation is its weight, and its new armour is modelled at the level of the Challenger 2.'''
+fr = '''Le Challenger 3 est le futur char de bataille de la British Army, construit par Rheinmetall BAE Systems Land (RBSL). Ce n'est pas un véhicule neuf : 148 caisses de Challenger 2 sont reconstruites avec une nouvelle tourelle, et l'entrée en service est prévue en 2027. Des équipages britanniques ont réalisé les premiers tirs en décembre 2025.
+
+La masse de base est d'environ 66 tonnes et le moteur Perkins CV12-9A délivre environ 895 kW, pour une vitesse sur route de 60 km/h. L'équipage est de quatre personnes : chef, tireur, chargeur et pilote. L'arme principale est le canon lisse Rheinmetall L55A1 de 120 mm tirant des munitions OTAN standard, avec une mitrailleuse coaxiale de 7,62 mm, et le chef dispose d'une L37A2 de 7,62 mm. Il reçoit un nouveau blindage modulaire, des viseurs thermiques de troisième génération de Thales, et le système de protection active Trophy a été retenu. Le nouveau blindage n'est pas publié : les dimensions de la caisse et la protection sont donc reprises du Challenger 2.
+
+Dans STORM, le Challenger 3 est un char lourd bien protégé au tir précis à longue portée ; sa principale limite est sa masse, et son nouveau blindage est modélisé au niveau de celui du Challenger 2.'''
+
+[image]
+file = "images/ground/challenger-3.webp"
+title = "DES 2024 100 0104.jpg"
+author = "Ministry of Defence"
+license = "OGL v1.0"
+license_url = "http://NationalArchives.gov.uk/doc/open-government-licence/version/1/"
+page = "https://commons.wikimedia.org/wiki/File%3ADES_2024_100_0104.jpg"

@@ -1,0 +1,37 @@
+key = "kronos-power-shield"
+name = "Leonardo Kronos Power Shield"
+kind = "radar-naval-volume-search"
+manufacturer = "Leonardo"
+
+[band]
+value = "L"
+class = "P"
+source = "leonardo-kronos-power-shield"
+note = "bande L (bande D OTAN)"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "wikipedia-trieste-lhd"
+note = "radar de veille lointaine à antenne active en bande L"
+
+[range_max]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "leonardo-kronos-power-shield"
+note = "portée instrumentée de 400 km contre les menaces aérobies ; 1 500 km contre les missiles balistiques tactiques"
+
+[rotation_rate]
+value = 1.571
+unit = "rad/s"
+class = "P"
+source = "leonardo-kronos-power-shield"
+note = "15 tours par minute (balayage en 4 s)"
+
+[tracks_max]
+value = 1000
+unit = "1"
+class = "P"
+source = "leonardo-kronos-power-shield"
+note = "plus de 1 000 pistes simultanées"

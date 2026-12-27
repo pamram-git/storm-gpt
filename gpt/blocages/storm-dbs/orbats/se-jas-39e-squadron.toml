@@ -1,0 +1,16 @@
+key = "se-jas-39e-squadron"
+name = "Flygdivision JAS 39E Gripen"
+nations = ["SE"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:jas-39e"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "E"
+like = "dbs:formation:se-jas-39c-squadron"
+why = "Même organisation de division que les Gripen C/D, la transition se faisant par division."
+note = "Effectif non publié, aligné sur la division JAS 39C/D."

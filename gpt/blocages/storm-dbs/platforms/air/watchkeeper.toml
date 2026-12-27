@@ -1,0 +1,193 @@
+key = "watchkeeper"
+name = "Watchkeeper WK450"
+category = "tactical-drone"
+nations = ["GB"]
+manufacturer = "Thales UK (dérivé de l'Elbit Hermes 450)"
+official = "Watchkeeper WK450"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-watchkeeper"
+note = "pleine capacité opérationnelle le 30 novembre 2018 (47e régiment d artillerie) ; 54 construits, 11 en service en novembre 2024 ; retrait prévu en mars 2027 (réponse parlementaire, The Aviationist)"
+
+[length]
+value = 6.5
+unit = "m"
+class = "P"
+source = "wikipedia-watchkeeper"
+
+[span]
+value = 10.9
+unit = "m"
+class = "P"
+source = "wikipedia-watchkeeper"
+
+[mass_max]
+value = 485.0
+unit = "kg"
+class = "P"
+source = "wikipedia-watchkeeper"
+
+[payload_max]
+value = 150.0
+unit = "kg"
+class = "P"
+source = "wikipedia-watchkeeper"
+
+[speed_cruise]
+value = 39.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-watchkeeper"
+note = "77 nœuds"
+
+[endurance]
+value = 50400.0
+unit = "s"
+class = "P"
+source = "wikipedia-watchkeeper"
+note = "environ 14 heures"
+
+[ceiling]
+value = 4900.0
+unit = "m"
+class = "P"
+source = "wikipedia-watchkeeper"
+note = "16 000 pieds"
+
+[range_internal]
+value = 150000.0
+unit = "m"
+class = "P"
+source = "wikipedia-watchkeeper"
+note = "rayon de 150 km autour de la station sol (extensible)"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "wikipedia-watchkeeper"
+note = "drone sans équipage, piloté depuis une station au sol"
+
+[fuel_internal]
+value = 105.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:hermes-900"
+why = "carburant interne du Watchkeeper non publié ; cellule dérivée du Hermes 450, qui emporte 105 kg (wikipedia-hermes-450)"
+
+[speed_max]
+value = 48.9
+unit = "m/s"
+class = "E"
+like = "dbs:aircraft:hermes-900"
+why = "vitesse maximale du Watchkeeper non publiée ; 176 km/h du Hermes 450 dont il dérive (wikipedia-hermes-450)"
+
+[rcs_front]
+value = 0.613
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 2.45
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.92
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 3.07
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.0000525
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 3400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 2000000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 1.99
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:r902w"
+count = 1
+source = "wikipedia-watchkeeper"
+note = "moteur rotatif Wankel de UAV Engines Ltd ; R902(W) du Hermes 450 d'après wikipedia-hermes-450"
+
+[[sensor]]
+key = "dbs:sensor:i-master"
+source = "wikipedia-watchkeeper"
+note = "radar à synthèse d ouverture et indication de cibles mobiles"
+
+[[sensor]]
+key = "dbs:sensor:watchkeeper-eo"
+source = "wikipedia-watchkeeper"
+note = "boule optronique jour et nuit avec désignateur laser"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[description]
+sources = ["wikipedia-watchkeeper"]
+updated = "2026-12-02"
+en = '''The Watchkeeper WK450 is a British tactical reconnaissance drone built by Thales UK and derived from the Israeli Elbit Hermes 450. It reached full operational capability on 30 November 2018 with 47th Regiment Royal Artillery. Fifty-four were built and 11 were in service in November 2024. Withdrawal is planned for March 2027.
+
+The unmanned aircraft is 6.5 m long with a span of 10.9 m and a maximum take-off mass of 485 kg, including up to 150 kg of payload. It flies at about 143 km/h (77 knots), reaches 4 900 m and stays aloft for about 14 hours. The control radius around the ground station is 150 km, and it can be extended. It carries a synthetic-aperture radar with moving-target indication and a day and night electro-optical turret with a laser designator, and is flown from a ground station.
+
+In STORM the Watchkeeper is a tactical reconnaissance drone that gives the army long observation at modest cost, and its main limitation is that it is slow, unarmed and easy to shoot down.'''
+fr = '''Le Watchkeeper WK450 est un drone de reconnaissance tactique britannique construit par Thales UK et dérivé de l'Elbit Hermes 450 israélien. Il a atteint la pleine capacité opérationnelle le 30 novembre 2018 au sein du 47e régiment d'artillerie royale. Cinquante-quatre ont été construits et 11 étaient en service en novembre 2024. Le retrait est prévu en mars 2027.
+
+Cet aéronef sans équipage mesure 6,5 m de long pour 10,9 m d'envergure et a une masse maximale au décollage de 485 kg, dont jusqu'à 150 kg de charge utile. Il vole à environ 143 km/h (77 nœuds), monte à 4 900 m et reste en l'air environ 14 heures. Le rayon de contrôle autour de la station sol est de 150 km, extensible. Il emporte un radar à synthèse d'ouverture avec indication de cibles mobiles et une boule optronique jour et nuit avec désignateur laser, et il est piloté depuis une station au sol.
+
+Dans STORM, le Watchkeeper est un drone de reconnaissance tactique qui offre à l'armée de terre une observation prolongée à faible coût, et sa principale limite est d'être lent, non armé et facile à abattre.'''
+
+[image]
+file = "images/air/watchkeeper.webp"
+title = "WATCHKEEPER.JPG"
+author = "Bthebest"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:WATCHKEEPER.JPG"

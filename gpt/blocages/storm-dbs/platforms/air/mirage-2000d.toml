@@ -1,0 +1,270 @@
+key = "mirage-2000d"
+name = "Dassault Mirage 2000D RMV"
+category = "attack"
+nations = ["FR"]
+manufacturer = "Dassault Aviation"
+official = "Mirage 2000D"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+note = "entrée en service en avril 1995 ; 55 appareils portés au standard RMV (rénovation à mi-vie), premier appareil rénové réceptionné en avril 2025"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+
+[length]
+value = 14.55
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+
+[span]
+value = 9.13
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+
+[height]
+value = 5.15
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+
+[wing_area]
+value = 41.0
+unit = "m2"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+
+[mass_empty]
+value = 7600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+
+[mass_max]
+value = 17000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+
+[fuel_internal]
+value = 3160.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:mirage-2000-5f"
+why = "carburant interne du biplace 2000D non publié ; même cellule et même voilure de Mirage 2000 que le 2000-5F (3 950 litres internes, 3 160 kg)"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+note = "turboréacteur M53-P2"
+
+[speed_max_altitude]
+value = 480.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+note = "1 728 km/h (Mach 1,4), altitude non précisée"
+
+[ceiling]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+
+[range_ferry]
+value = 3340000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000n-d"
+ref = "Specifications"
+note = "distance de convoyage ; rayon de combat publié 1 480 km"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "E"
+like = "dbs:aircraft:mirage-2000-5f"
+why = "facteur de charge du 2000D non publié ; même cellule de Mirage 2000 (+9 g publiés pour le 2000C)"
+
+[rcs_front]
+value = 2.03
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 10.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.04
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 12.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000946
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 4605.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:m53-p2"
+source = "wikipedia-mirage-2000n-d"
+note = "un SNECMA M53-P2"
+
+[[sensor]]
+key = "dbs:sensor:damocles"
+source = "wikipedia-mirage-2000n-d"
+note = "nacelle de désignation laser Damoclès ; le radar Antilope 5 de suivi de terrain n est pas modélisé (caractéristiques non publiées)"
+
+[[store]]
+key = "dbs:munition:gbu-12"
+source = "wikipedia-mirage-2000n-d"
+note = "jusqu à 10 GBU-12 ou GBU-49"
+
+[[store]]
+key = "dbs:munition:aasm-250"
+source = "wikipedia-aasm"
+note = "AASM qualifié sur Mirage 2000D"
+
+[[store]]
+key = "dbs:munition:storm-shadow"
+source = "wikipedia-mirage-2000n-d"
+note = "SCALP EG, tiré par quatre Mirage 2000D le 21 août 2016"
+
+[[store]]
+key = "dbs:munition:mica-ir"
+source = "wikipedia-mirage-2000n-d"
+note = "la rénovation RMV remplace les Magic par des MICA"
+
+[[store]]
+key = "dbs:munition:fuel-tank-1700l-mirage-2000"
+source = "fas-mirage-2000"
+ref = "Drop Tanks"
+note = "deux réservoirs de 1 700 litres sous les ailes ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-1300l-mirage-2000"
+source = "fas-mirage-2000"
+ref = "Drop Tanks"
+note = "un réservoir ventral de 1 300 litres ; emport choisi par le scénario"
+
+[[loadout]]
+key = "bombardement-gbu-12"
+name = "Bombardement : 2 GBU-12, 2 réservoirs"
+items = [{ store = "dbs:munition:gbu-12", count = 2 }, { store = "dbs:munition:fuel-tank-1700l-mirage-2000", count = 2 }]
+source = "wikipedia-mirage-2000n-d"
+ref = "Mali, 2013"
+note = "configuration au Mali (GBU-12 ou GBU-49 au centre). Volume des réservoirs non précisé : clé la plus proche"
+
+[[loadout]]
+key = "autodefense-rmv"
+name = "RMV : 2 MICA IR, 2 réservoirs"
+items = [{ store = "dbs:munition:mica-ir", count = 2 }, { store = "dbs:munition:fuel-tank-1700l-mirage-2000", count = 2 }]
+source = "theaviationist-mirage-2000d-rmv-2025"
+ref = "photo description"
+note = "2000D RMV en photo. Bombes GBU-48/49/50 et nacelle TALIOS omises. Volume des réservoirs non précisé : clé la plus proche"
+
+[[loadout]]
+key = "frappe-scalp"
+name = "Frappe dans la profondeur : 1 SCALP"
+items = [{ store = "dbs:munition:storm-shadow", count = 1 }]
+source = "wikipedia-mirage-2000n-d"
+ref = "21 August 2016 strike"
+note = "frappe du 21 août 2016. Autres emports non précisés"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/mirage-2000d.webp"
+title = "Mirage 2000D (26432497715).jpg"
+author = "Rob Schleiffert from Holland"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Mirage_2000D_(26432497715).jpg"
+
+[description]
+sources = ["wikipedia-mirage-2000n-d", "wikipedia-damocles", "wikipedia-aasm"]
+updated = "2026-12-01"
+en = '''The Dassault Mirage 2000D is a French two-seat ground-attack aircraft derived from the Mirage 2000N nuclear strike variant. Where the 2000N carried the ASMP missile, the 2000D was designed for conventional precision strike, with a pilot and a weapon systems officer, a terrain-following capability for low-level penetration and navigation and attack systems adapted to guided weapons. It entered service with the French Air Force in the 1990s and 86 were built.
+
+The aircraft carries laser-guided bombs designated by its own targeting pod, today the Damocles pod, as well as AASM Hammer modular guided bombs and the Scalp-EG (Storm Shadow) cruise missile. It has been one of the main French strike assets in every recent operation: Bosnia and Kosovo, Afghanistan, Libya, the Sahel and the Levant. A mid-life renovation, delivered from the early 2020s, adds a gun pod, MICA infrared missiles for self-defence and an updated cockpit to keep a large part of the fleet in service until the 2030s.
+
+In STORM the Mirage 2000D is a precision strike aircraft: it attacks ground targets from medium altitude or at low level with guided bombs and stand-off missiles, and defends itself only with short-range missiles.'''
+fr = '''Le Dassault Mirage 2000D est un avion d'attaque au sol biplace français dérivé du Mirage 2000N, la version d'assaut nucléaire. Là où le 2000N emportait le missile ASMP, le 2000D est conçu pour la frappe conventionnelle de précision, avec un pilote et un navigateur officier systèmes d'armes, une capacité de suivi de terrain pour la pénétration à basse altitude et des systèmes de navigation et d'attaque adaptés aux armes guidées. Il entre en service dans l'armée de l'Air dans les années 1990 ; 86 exemplaires sont construits.
+
+L'avion emporte des bombes guidées laser désignées par sa propre nacelle, aujourd'hui la nacelle Damocles, ainsi que des bombes guidées modulaires AASM Hammer et le missile de croisière Scalp-EG (Storm Shadow). Il compte parmi les principaux moyens de frappe français dans toutes les opérations récentes : Bosnie et Kosovo, Afghanistan, Libye, Sahel et Levant. Une rénovation à mi-vie, livrée à partir du début des années 2020, ajoute un canon en nacelle, des missiles MICA infrarouges d'autodéfense et un poste de pilotage modernisé pour maintenir une grande partie de la flotte en service jusqu'aux années 2030.
+
+Dans STORM, le Mirage 2000D est un avion de frappe de précision : il attaque les objectifs au sol depuis la moyenne altitude ou à basse altitude avec des bombes guidées et des missiles tirés à distance, et ne se défend qu'avec des missiles à courte portée.'''

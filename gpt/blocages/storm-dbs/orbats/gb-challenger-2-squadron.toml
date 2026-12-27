@@ -1,0 +1,15 @@
+key = "gb-challenger-2-squadron"
+name = "Challenger 2 sabre squadron"
+nations = ["GB"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:challenger-2"
+role = "line"
+
+[member.count]
+value = 18
+unit = "1"
+class = "P"
+source = "wikipedia-en-armoured-regiment-uk"
+note = "chaque escadron de sabre du régiment compte 18 Challenger 2"

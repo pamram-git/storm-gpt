@@ -1,0 +1,1192 @@
+# English names of storm-dbs objects (lot ML1.4). Reference names stay in the data files.
+
+["dbs:aircraft:a330-mrtt"]
+name = "Airbus A330 MRTT Phénix"
+
+["dbs:aircraft:sa330-puma"]
+name = "Aérospatiale SA 330 Puma"
+
+["dbs:aircraft:wildcat-hma2#loadout:martlet-20"]
+name = "Light anti-surface, twenty Martlet"
+
+["dbs:aircraft:wildcat-hma2#loadout:sea-venom-4"]
+name = "Anti-ship, four Sea Venom"
+
+["dbs:aircraft:ah-64e#loadout:anti-armor"]
+name = "Anti-armour"
+
+["dbs:aircraft:ah-64e#loadout:covering-force"]
+name = "Covering force"
+
+["dbs:aircraft:ah-64e#loadout:escort"]
+name = "Escort"
+
+["dbs:aircraft:bayraktar-tb2#loadout:mam-l-4"]
+name = "Strike, four MAM-L"
+
+["dbs:aircraft:fa-50gf"]
+name = "KAI FA-50GF (Poland)"
+
+["dbs:aircraft:jas-39c#loadout:swing-role-sdb"]
+name = "Swing role, small diameter bombs"
+
+["dbs:aircraft:jas-39e#loadout:air-supremacy"]
+name = "Air superiority"
+
+["dbs:aircraft:mig-31bm#loadout:long-range-intercept"]
+name = "Long-range interception"
+
+["dbs:aircraft:mq-9a#loadout:hellfire-8"]
+name = "Hunter-killer, eight Hellfire"
+
+["dbs:aircraft:nh90-caiman-marine"]
+name = "NH90 NFH Caïman Marine"
+
+["dbs:aircraft:rafale-c"]
+name = "Dassault Rafale C (and B)"
+
+["dbs:aircraft:su-24m#loadout:storm-shadow-strike"]
+name = "Stand-off strike"
+
+["dbs:aircraft:t129#loadout:anti-armor"]
+name = "Anti-armour"
+
+["dbs:aircraft:t129#loadout:light-attack"]
+name = "Light attack"
+
+["dbs:aircraft:t129#loadout:escort"]
+name = "Escort"
+
+["dbs:aircraft:tu-22m3#loadout:anti-ship"]
+name = "Anti-ship"
+
+["dbs:surface:eridan"]
+name = "Éridan (Tripartite minehunter)"
+
+["dbs:surface:la-fayette"]
+name = "La Fayette (renovated light stealth frigate)"
+
+["dbs:surface:mistral-lhd"]
+name = "Mistral (amphibious helicopter carrier)"
+
+["dbs:subsurface:rubis"]
+name = "Améthyste (Rubis class)"
+
+["dbs:subsurface:rubis#group:tubes-533"]
+name = "4 × 533 mm tubes, 14 weapons"
+
+["dbs:subsurface:triomphant"]
+name = "Le Triomphant (SSBN)"
+
+["dbs:subsurface:triomphant#group:tubes-533"]
+name = "4 × 533 mm tubes"
+
+["dbs:surface:dupuy-de-lome"]
+name = "Dupuy de Lôme (signals intelligence ship)"
+
+["dbs:surface:felix-eboue"]
+name = "Félix Éboué (overseas patrol vessel)"
+
+["dbs:surface:floreal"]
+name = "Floréal (surveillance frigate)"
+
+["dbs:surface:amiral-ronarch#group:sylver-a50"]
+name = "2 × 8 Sylver A50 cells"
+
+["dbs:surface:ada"]
+name = "Ada class (MILGEM)"
+
+["dbs:surface:ada#group:ssm"]
+name = "8 Harpoon or Atmaca anti-ship missiles"
+
+["dbs:surface:admiral-grigorovich"]
+name = "Admiral Grigorovich class (Project 11356M)"
+
+["dbs:surface:admiral-grigorovich#group:uksk"]
+name = "2 × 4 UKSK cells"
+
+["dbs:surface:admiral-grigorovich#group:dta-53"]
+name = "2 × 2 DTA-53-11356 533 mm torpedo tubes"
+
+["dbs:surface:alexandrit"]
+name = "Alexandrit (minesweeper and minehunter)"
+
+["dbs:surface:alvaro-de-bazan"]
+name = "F100 frigate Álvaro de Bazán"
+
+["dbs:surface:arleigh-burke-iia"]
+name = "Arleigh Burke class Flight IIA"
+
+["dbs:surface:buyan-m"]
+name = "Buyan-M (Project 21631)"
+
+["dbs:surface:buyan-m#group:uksk"]
+name = "8 UKSK cells (3S14)"
+
+["dbs:surface:cavour"]
+name = "Aircraft carrier Cavour"
+
+["dbs:surface:charles-de-gaulle"]
+name = "Charles de Gaulle (R91)"
+
+["dbs:surface:de-zeven-provincien"]
+name = "De Zeven Provinciën frigate (air defence)"
+
+["dbs:surface:fremm-alsace"]
+name = "FREMM-DA Alsace (air defence)"
+
+["dbs:surface:fremm-alsace#group:sylver-a50"]
+name = "2 × 16 Sylver A50 cells"
+
+["dbs:surface:fremm-aquitaine"]
+name = "FREMM Aquitaine (anti-submarine warfare)"
+
+["dbs:surface:fridtjof-nansen"]
+name = "Fridtjof Nansen frigate"
+
+["dbs:surface:hamina"]
+name = "Hamina (after modernisation)"
+
+["dbs:surface:horizon-forbin"]
+name = "Horizon frigate Forbin (air defence)"
+
+["dbs:surface:hydra"]
+name = "Hydra frigate (MEKO 200HN)"
+
+["dbs:surface:iver-huitfeldt"]
+name = "Iver Huitfeldt class"
+
+["dbs:surface:jacques-chevallier"]
+name = "Jacques Chevallier (fleet replenishment ship)"
+
+["dbs:surface:karakurt"]
+name = "Karakurt class (Project 22800)"
+
+["dbs:surface:karakurt#group:uksk"]
+name = "2 × 4 UKSK cells"
+
+["dbs:surface:kormoran-ii"]
+name = "Kormoran II (minehunter)"
+
+["dbs:surface:neustrashimy"]
+name = "Neustrashimy (Project 11540, Yaroslav Mudry)"
+
+["dbs:surface:neustrashimy#group:tubes-533"]
+name = "6 × 533 mm torpedo tubes"
+
+["dbs:surface:orkan"]
+name = "Orkan (Project 660)"
+
+["dbs:surface:project-22160"]
+name = "Vasily Bykov class (Project 22160)"
+
+["dbs:surface:queen-elizabeth"]
+name = "Aircraft carrier Queen Elizabeth"
+
+["dbs:surface:ropucha"]
+name = "Ropucha I class (Project 775)"
+
+["dbs:surface:sachsen-f124"]
+name = "F124 Sachsen class"
+
+["dbs:surface:steregushchiy"]
+name = "Steregushchiy class (Project 20380)"
+
+["dbs:surface:type-22-ro"]
+name = "Regele Ferdinand class (Type 22 Batch 2)"
+
+["dbs:surface:type-23-duke"]
+name = "Type 23 Duke frigate"
+
+["dbs:surface:type-45-daring"]
+name = "Type 45 Daring destroyer"
+
+["dbs:surface:type-45-daring#group:sylver-a50"]
+name = "48 Sylver A50 cells (Sea Viper)"
+
+["dbs:surface:visby"]
+name = "Visby class"
+
+["dbs:subsurface:astute"]
+name = "Astute nuclear attack submarine"
+
+["dbs:subsurface:astute#group:tubes-533"]
+name = "6 × 533 mm tubes, 38 weapons"
+
+["dbs:subsurface:gotland"]
+name = "Gotland (A19, after modernisation)"
+
+["dbs:subsurface:project-636-3#loadout:mines"]
+name = "Minelaying"
+
+["dbs:subsurface:project-636-3#group:tubes-533"]
+name = "6 × 533 mm tubes and racks"
+
+["dbs:subsurface:project-877#loadout:mines"]
+name = "Minelaying"
+
+["dbs:subsurface:project-877#group:tubes-533"]
+name = "6 × 533 mm tubes and racks"
+
+["dbs:subsurface:project-636-3"]
+name = "Project 636.3 (Improved Kilo)"
+
+["dbs:subsurface:project-877"]
+name = "Project 877 Paltus (Kilo)"
+
+["dbs:subsurface:suffren#group:tubes-533"]
+name = "4 × 533 mm tubes, 20 weapons"
+
+["dbs:ground:36d6"]
+name = "36D6 Tin Shield (S-300PS surveillance radar)"
+
+["dbs:ground:5n63s"]
+name = "5N63S Flap Lid B (S-300PS engagement radar)"
+
+["dbs:ground:76n6"]
+name = "76N6 Clam Shell (S-300PS low-altitude radar)"
+
+["dbs:ground:92n6e"]
+name = "92N6E (S-400 multifunction radar)"
+
+["dbs:ground:9p78-1"]
+name = "9P78-1 (Iskander-M launcher)"
+
+["dbs:ground:an-mpq-64f1"]
+name = "AN/MPQ-64F1 Sentinel (NASAMS radar)"
+
+["dbs:ground:an-mpq-65"]
+name = "AN/MPQ-65 (Patriot radar)"
+
+["dbs:ground:arabel"]
+name = "Arabel (SAMP/T radar)"
+
+["dbs:ground:ascod-hunter"]
+name = "ASCOD Hunter (Latvia)"
+
+["dbs:ground:bal-launcher"]
+name = "3K60 Bal (3S60 launcher)"
+
+["dbs:ground:bmp-3k"]
+name = "BMP-3K (command)"
+
+["dbs:ground:boxer-gtk"]
+name = "Boxer GTK (Bundeswehr, armoured personnel carrier)"
+
+["dbs:ground:caesar"]
+name = "Caesar (6×6, French Army)"
+
+["dbs:ground:fennek"]
+name = "Fennek (reconnaissance)"
+
+["dbs:ground:geran-2-launcher"]
+name = "Geran-2 launcher on KamAZ-6350"
+
+["dbs:ground:akeron-mp-team"]
+name = "Akeron MP team"
+
+["dbs:ground:griffon"]
+name = "VBMR Griffon (armoured personnel carrier)"
+
+["dbs:ground:lru"]
+name = "LRU (unitary rocket launcher)"
+
+["dbs:ground:mistral-team"]
+name = "Mistral team"
+
+["dbs:ground:vab"]
+name = "VAB Ultima (armoured personnel carrier)"
+
+["dbs:ground:crotale-ng"]
+name = "Crotale NG (fire unit)"
+
+["dbs:ground:vl-mica-launcher"]
+name = "VL MICA (launcher)"
+
+["dbs:ground:mo-120-rt-team"]
+name = "120 mm RT mortar (piece)"
+
+["dbs:ground:sky-sabre"]
+name = "Sky Sabre (Land Ceptor launcher)"
+
+["dbs:ground:l118"]
+name = "L118 Light Gun (detachment)"
+
+["dbs:ground:starstreak-team"]
+name = "Starstreak team (LML)"
+
+["dbs:ground:nlaw-team"]
+name = "NLAW team"
+
+["dbs:ground:igla-s-team"]
+name = "Igla-S team"
+
+["dbs:ground:iris-t-slm-launcher"]
+name = "IRIS-T SLM (launcher)"
+
+["dbs:ground:javelin-team"]
+name = "Javelin team"
+
+["dbs:ground:k-340p"]
+name = "Bastion-P (K-340P launcher)"
+
+["dbs:ground:kornet-team"]
+name = "Kornet-M team"
+
+["dbs:ground:lancet-launcher"]
+name = "Lancet catapult and control post"
+
+["dbs:ground:leclerc"]
+name = "Leclerc (series 2 and XLR)"
+
+["dbs:ground:narew-launcher"]
+name = "Narew (iLauncher)"
+
+["dbs:ground:nasams-launcher"]
+name = "NASAMS (AMRAAM launcher)"
+
+["dbs:ground:nsm-launcher"]
+name = "Coastal NSM (launcher, Morski Dywizjon Rakietowy)"
+
+["dbs:ground:nudol"]
+name = "Nudol 14Ts033 (anti-satellite launcher)"
+
+["dbs:ground:patriot-m903-mse"]
+name = "Patriot (M903 launcher, PAC-3 MSE)"
+
+["dbs:ground:patriot-m903"]
+name = "Patriot (M903 launcher)"
+
+["dbs:ground:peresvet"]
+name = "Peresvet (combat laser)"
+
+["dbs:ground:pole-21"]
+name = "Pole-21 (mast-mounted GNSS jamming station)"
+
+["dbs:ground:puma"]
+name = "Puma (level C)"
+
+["dbs:ground:r-330zh"]
+name = "R-330Zh Zhitel (jamming station)"
+
+["dbs:ground:s-300ps-tel"]
+name = "S-300PS (5P85S launcher)"
+
+["dbs:ground:s-400-tel"]
+name = "S-400 (5P85SM2-01 launcher)"
+
+["dbs:ground:samp-t-launcher"]
+name = "SAMP/T Mamba (launcher)"
+
+["dbs:ground:sola"]
+name = "Soła (Mała Narew radar)"
+
+["dbs:ground:spike-lr-team"]
+name = "Spike-LR team"
+
+["dbs:ground:stinger-team"]
+name = "Stinger team"
+
+["dbs:ground:t-64bv-2017"]
+name = "T-64BV model 2017"
+
+["dbs:ground:tirada-2"]
+name = "Tirada-2S (satellite communications jamming)"
+
+["dbs:ground:trml-4d"]
+name = "TRML-4D (IRIS-T SLM radar)"
+
+["dbs:ground:trs-15c"]
+name = "TRS-15C (coastal NSM division radar)"
+
+["dbs:ground:uspu-360"]
+name = "RK-360MTs Neptune (USPU-360 launcher)"
+
+["dbs:ground:vbci"]
+name = "VBCI (infantry fighting vehicle)"
+
+["dbs:ground:verba-team"]
+name = "Verba gunner"
+
+["dbs:ground:vilkas"]
+name = "Vilkas (Boxer, Lithuania)"
+
+["dbs:facility:aircraft-shelter"]
+name = "Hardened aircraft shelter"
+
+["dbs:facility:barracks"]
+name = "Barracks building"
+
+["dbs:facility:command-bunker"]
+name = "Underground command post"
+
+["dbs:facility:fuel-tank"]
+name = "Fuel tank"
+
+["dbs:facility:hangar"]
+name = "Aircraft hangar"
+
+["dbs:facility:industrial-building"]
+name = "Industrial building"
+
+["dbs:facility:runway"]
+name = "2,500 m runway"
+
+["dbs:facility:satellite-ground-station"]
+name = "Satellite ground station"
+
+["dbs:facility:warehouse"]
+name = "Warehouse, ammunition depot"
+
+["dbs:satellite:cosmo-skymed"]
+name = "COSMO-SkyMed (first generation)"
+
+["dbs:ground:boxer-uk"]
+name = "Boxer (British Army, troop carrier)"
+
+["dbs:subsurface:vanguard-class"]
+name = "Vanguard-class ballistic missile submarine"
+
+["dbs:surface:river-class-b2"]
+name = "River-class offshore patrol vessel (Batch 2)"
+
+["dbs:surface:stirling-castle"]
+name = "Stirling Castle (mine countermeasures mothership)"
+
+["dbs:surface:tide-class"]
+name = "Tide-class fleet tanker"
+
+["dbs:surface:proteus"]
+name = "Proteus (seabed surveillance ship)"
+
+["dbs:aircraft:eurofighter-typhoon#loadout:cas-raf"]
+name = "RAF close air support: 4 Paveway IV, 6 Brimstone 2"
+
+["dbs:ground:arrow-3-launcher"]
+name = "Arrow 3 launcher (AWS-G)"
+
+["dbs:ground:green-pine"]
+name = "Super Green Pine (Arrow 3 radar)"
+
+["dbs:ground:enforcer-team"]
+name = "Enforcer team"
+
+["dbs:ground:panzerfaust-3-team"]
+name = "Panzerfaust 3 team"
+
+["dbs:ground:panzermorser-m113"]
+name = "Panzermörser M113 (120 mm mortar carrier)"
+
+["dbs:ground:mungo"]
+name = "Mungo ESK (airborne utility vehicle)"
+
+["dbs:surface:berlin-class"]
+name = "Berlin-class combat support ship"
+
+["dbs:surface:elbe-class"]
+name = "Elbe-class tender"
+
+["dbs:surface:ensdorf-class"]
+name = "Ensdorf-class minesweeper"
+
+["dbs:surface:frankenthal-class"]
+name = "Frankenthal-class minehunter"
+
+["dbs:surface:oste-class"]
+name = "Oste-class intelligence-gathering ship"
+
+["dbs:surface:rhon-class"]
+name = "Rhön-class replenishment tanker"
+
+["dbs:surface:bergamini-class"]
+name = "Carlo Bergamini-class frigate (Italian FREMM)"
+
+["dbs:surface:san-giorgio-class"]
+name = "San Giorgio-class amphibious transport dock (LPD)"
+
+["dbs:surface:trieste"]
+name = "Trieste amphibious assault ship (LHD)"
+
+["dbs:subsurface:sauro-class"]
+name = "Salvatore Pelosi-class submarine (Improved Sauro)"
+
+["dbs:surface:thaon-di-revel"]
+name = "Paolo Thaon di Revel-class offshore multipurpose patrol ship (PPA)"
+
+["dbs:surface:doria-class"]
+name = "Andrea Doria-class destroyer (Horizon class)"
+
+["dbs:ground:fh70"]
+name = "FH70 155 mm (detachment)"
+
+["dbs:ground:grifo-camm-er"]
+name = "Grifo (CAMM-ER launcher)"
+
+["dbs:ground:mod-56"]
+name = "OTO Melara Mod 56 105 mm (detachment)"
+
+["dbs:ground:samp-t-ng-launcher"]
+name = "SAMP/T NG (Italian launcher)"
+
+["dbs:ground:skynex"]
+name = "Skynex (Revolver Gun Mk3 unit)"
+
+["dbs:surface:elettra"]
+name = "Elettra (intelligence-gathering ship)"
+
+["dbs:surface:etna"]
+name = "Etna (fleet replenishment ship)"
+
+["dbs:surface:cassiopea-class"]
+name = "Cassiopea-class offshore patrol vessel"
+
+["dbs:surface:gaeta-class"]
+name = "Gaeta-class minehunter"
+
+["dbs:surface:vulcano-class"]
+name = "Vulcano-class logistic support ship"
+
+["dbs:surface:comandanti-class"]
+name = "Comandanti-class offshore patrol vessel"
+
+["dbs:surface:sirio-class"]
+name = "Sirio-class offshore patrol vessel"
+
+["dbs:surface:esploratore-class"]
+name = "Esploratore-class coastal patrol vessel"
+
+["dbs:surface:santa-maria-f80"]
+name = "Santa María-class frigate (F80)"
+
+["dbs:surface:galicia-class"]
+name = "Galicia-class landing platform dock"
+
+["dbs:surface:meteoro-bam"]
+name = "Meteoro-class offshore patrol vessel (BAM)"
+
+["dbs:subsurface:galerna-class"]
+name = "Galerna-class submarine (S-70)"
+
+["dbs:ground:i-hawk-launcher"]
+name = "I-Hawk Phase III (M192 launcher)"
+
+["dbs:ground:piranha-iiic"]
+name = "Piranha IIIC (Spanish Marines)"
+
+["dbs:ground:sbt-155-52"]
+name = "SBT 155/52 SIAC (detachment)"
+
+["dbs:ground:skyguard-gdf"]
+name = "Oerlikon GDF-007 35 mm with Skyguard (detachment)"
+
+["dbs:ground:spada-2000"]
+name = "Spada 2000 (Aspide launcher)"
+
+["dbs:ground:tow-team"]
+name = "TOW team"
+
+["dbs:ground:alcotan-team"]
+name = "Alcotán-100 team"
+
+["dbs:surface:segura-class"]
+name = "Segura-class minehunter"
+
+["dbs:surface:cantabria"]
+name = "Cantabria replenishment ship (A15)"
+
+["dbs:surface:serviola-class"]
+name = "Serviola-class offshore patrol vessel"
+
+["dbs:surface:patino"]
+name = "Patiño replenishment ship (A14)"
+
+["dbs:surface:alerta"]
+name = "Alerta (signals intelligence ship)"
+
+["dbs:surface:chilreu-class"]
+name = "Chilreu-class fishery support patrol vessel"
+
+["dbs:aircraft:sh-60f"]
+name = "Sikorsky SH-60F Seahawk (tactical transport)"
+
+["dbs:ground:2s1"]
+name = "2S1 Gvozdika (122 mm self-propelled howitzer)"
+
+["dbs:ground:an-tps-77"]
+name = "AN/TPS-77 (long-range surveillance radar)"
+
+["dbs:ground:boran"]
+name = "MKE Boran 105 mm (gun)"
+
+["dbs:ground:caesar-8x8"]
+name = "Caesar 8×8 (Tatra, Czech Army)"
+
+["dbs:ground:d-20"]
+name = "D-20 152 mm (gun)"
+
+["dbs:ground:d-30"]
+name = "D-30 122 mm (gun)"
+
+["dbs:ground:giraffe-1x"]
+name = "Giraffe 1X (light 3D radar)"
+
+["dbs:ground:giraffe-amb-radar"]
+name = "Giraffe AMB (3D surveillance radar)"
+
+["dbs:ground:humvee"]
+name = "Armoured HMMWV (M1151/M1114)"
+
+["dbs:ground:lvkv-90"]
+name = "Lvkv 90 (40 mm air defence CV90)"
+
+["dbs:ground:m101"]
+name = "M101 105 mm (gun)"
+
+["dbs:ground:m114"]
+name = "M114 155 mm (gun)"
+
+["dbs:ground:puls"]
+name = "Elbit PULS (launcher)"
+
+["dbs:ground:rm-70"]
+name = "RM-70 (122 mm rocket launcher)"
+
+["dbs:ground:wr-40#group:tubes-122"]
+name = "40 tubes of 122 mm"
+
+["dbs:ground:zu-23-2"]
+name = "ZU-23-2 (23 mm twin gun)"
+
+["dbs:ground:rbs-15-coastal"]
+name = "RBS 15 coastal battery (launcher)"
+
+["dbs:surface:karel-doorman-class"]
+name = "Karel Doorman-class frigate (M-frigate)"
+
+["dbs:ground:bystra"]
+name = "Bystra (3D surveillance radar)"
+
+["dbs:ground:poprad"]
+name = "Poprad (SPZR, Grom and Piorun missiles)"
+
+["dbs:ground:poprad#group:missiles"]
+name = "Man-portable missiles (four on the launcher head, four in reserve)"
+
+["dbs:ground:rak"]
+name = "Rak (120 mm self-propelled mortar on Rosomak)"
+
+["dbs:ground:rbs-23-bamse"]
+name = "RBS 23 BAMSE (fire unit)"
+
+["dbs:surface:hameenmaa-class"]
+name = "Hämeenmaa (minelayer)"
+
+["dbs:surface:katanpaa-class"]
+name = "Katanpää (coastal minehunter)"
+
+["dbs:surface:koster-class"]
+name = "Koster (minehunter)"
+
+["dbs:surface:oksoy-alta"]
+name = "Oksøy / Alta (minehunter and minesweeper)"
+
+["dbs:surface:skjold-class"]
+name = "Skjold (stealth air-cushion corvette)"
+
+["dbs:surface:thetis-class"]
+name = "Thetis (StanFlex 3000 ocean patrol vessel)"
+
+["dbs:surface:marasesti"]
+name = "Mărășești frigate (F111)"
+
+["dbs:surface:musca-class"]
+name = "Musca minesweeper (DM24)"
+
+["dbs:surface:wielingen-class"]
+name = "Wielingen frigate (Drazki class, Bulgaria)"
+
+["dbs:ground:altay"]
+name = "Altay tank (T1)"
+
+["dbs:ground:ejder-yalcin"]
+name = "Nurol Ejder Yalçın (4×4)"
+
+["dbs:ground:hisar-o"]
+name = "Hisar-O (launcher)"
+
+["dbs:ground:korkut"]
+name = "Korkut (35 mm weapon vehicle)"
+
+["dbs:ground:t-122-sakarya"]
+name = "T-122 Sakarya (122 mm multiple rocket launcher)"
+
+["dbs:surface:barbaros-class"]
+name = "Barbaros frigate (MEKO 200 TN II)"
+
+["dbs:surface:gabya-class"]
+name = "Gabya frigate (modernised ex-Oliver Hazard Perry)"
+
+["dbs:surface:istif-class"]
+name = "İstif frigate (TF-100, I class)"
+
+["dbs:surface:kilic-class"]
+name = "Kılıç fast attack craft"
+
+["dbs:surface:yavuz-class"]
+name = "Yavuz frigate (MEKO 200 TN)"
+
+["dbs:ground:s-300pmu1-tel"]
+name = "S-300PMU1 (5P85SE launcher)"
+
+["dbs:ground:s-300pmu1-tel#group:missiles"]
+name = "Four missile canisters"
+
+["dbs:surface:elli-class"]
+name = "Elli frigate (Greek Standard / Kortenaer type)"
+
+["dbs:surface:jason-class"]
+name = "Jason landing ship (Chios)"
+
+["dbs:surface:kimon-class"]
+name = "Kimon frigate (FDI HN)"
+
+["dbs:ground:titus"]
+name = "Titus 6×6 (Czech Army)"
+
+["dbs:surface:castor-class"]
+name = "Castor coastal patrol vessel"
+
+["dbs:surface:karel-doorman-jss"]
+name = "Karel Doorman joint support ship"
+
+["dbs:surface:rotterdam-class"]
+name = "Rotterdam landing platform dock (LPD)"
+
+["dbs:surface:vasco-da-gama-class"]
+name = "Vasco da Gama frigate (MEKO 200 PN)"
+
+["dbs:ground:hisar-a"]
+name = "Hisar-A+ (launcher)"
+
+["dbs:surface:dogan-class"]
+name = "Doğan and Rüzgar fast attack craft"
+
+["dbs:surface:laskos-class"]
+name = "La Combattante III fast attack craft (Laskos and Kavaloudis)"
+
+["dbs:surface:osprey-gr"]
+name = "Evniki minehunter (ex-US Osprey)"
+
+["dbs:surface:zubr-gr"]
+name = "Zubr landing hovercraft (Kefallinia class)"
+
+["dbs:surface:pohjanmaa-class"]
+name = "Pohjanmaa (multi-role corvette, Squadron 2020 programme)"
+
+["dbs:ground:2a36"]
+name = "2A36 Giatsint-B 152 mm (gun)"
+
+["dbs:ground:2a65"]
+name = "2A65 Msta-B 152 mm (gun)"
+
+["dbs:ground:2s3m"]
+name = "2S3M Akatsiya (152 mm self-propelled howitzer)"
+
+["dbs:ground:2s5"]
+name = "2S5 Giatsint-S (152 mm self-propelled gun)"
+
+["dbs:ground:2s7m"]
+name = "2S7M Malka (203 mm self-propelled gun)"
+
+["dbs:ground:96l6"]
+name = "96L6E (S-400 all-round surveillance radar)"
+
+["dbs:ground:nebo-m"]
+name = "55Zh6M Nebo-M RLM-M (metric-wave radar of the multiband complex)"
+
+["dbs:ground:zoopark-1m"]
+name = "Zoopark-1M 1L261 (counter-battery radar)"
+
+["dbs:surface:admiral-gorshkov#group:vls-3s14"]
+name = "16 3S-14 vertical launch cells (2 × 8)"
+
+["dbs:surface:gepard#group:uksk"]
+name = "8 3S14 vertical launch cells (UKSK)"
+
+["dbs:surface:slava#group:tubes-533"]
+name = "2 × 5 533 mm torpedo tubes"
+
+["dbs:surface:udaloy#group:tubes-533"]
+name = "2 × 4 533 mm torpedo tubes"
+
+["dbs:aircraft:fpv-ru"]
+name = "Russian FPV drone (generic)"
+
+["dbs:aircraft:fpv-ua"]
+name = "Ukrainian FPV drone (generic)"
+
+["dbs:ground:puma-6x6"]
+name = "Puma 6x6 (light armoured personnel carrier)"
+
+["dbs:subsurface:project-885m"]
+name = "Project 885M Yasen-M (Graney)"
+
+["dbs:subsurface:project-885m#group:vls-3s14"]
+name = "8 × 3S-14 vertical launch silos"
+
+["dbs:subsurface:project-971"]
+name = "Project 971 Shchuka-B (Akula)"
+
+["dbs:subsurface:project-971#group:tubes-533"]
+name = "4 × 533 mm tubes"
+
+["dbs:ground:pl-mechanised-section"]
+name = "Mechanised infantry section (Poland)"
+
+["dbs:ground:de-panzergrenadier-section"]
+name = "Panzergrenadier section (Germany)"
+
+["dbs:ground:gb-rifle-section"]
+name = "Rifle section (United Kingdom)"
+
+["dbs:ground:fr-infantry-section"]
+name = "Infantry section (France)"
+
+["dbs:ground:us-infantry-section"]
+name = "Infantry squad (United States)"
+
+["dbs:ground:baltic-infantry-section"]
+name = "Infantry section (Baltic states)"
+
+["dbs:ground:fi-infantry-section"]
+name = "Infantry section (Finland)"
+
+["dbs:ground:se-mechanised-section"]
+name = "Mechanised infantry section (Sweden)"
+
+["dbs:ground:ru-motor-rifle-section"]
+name = "Motor rifle squad (Russia)"
+
+["dbs:subsurface:project-955"]
+name = "Project 955 Borei ballistic missile submarine"
+
+["dbs:subsurface:project-955a"]
+name = "Project 955A Borei-A ballistic missile submarine"
+
+["dbs:subsurface:project-667bdrm"]
+name = "Project 667BDRM Delfin (Delta IV) ballistic missile submarine"
+
+["dbs:aircraft:mig-31k#loadout:kinzhal-strike"]
+name = "Kinzhal strike"
+
+["dbs:aircraft:tu-22m3#loadout:kh-32-strike"]
+name = "Kh-32 strike"
+
+["dbs:surface:kirov-admiral-nakhimov-11442m#group:vls-uksk"]
+name = "80 UKSK 3S14 vertical launch cells (10 modules of 8)"
+
+["dbs:surface:kirov-pyotr-velikiy#group:tubes-533"]
+name = "2 × 5 tubes, 533 mm torpedo launchers"
+
+["dbs:ground:krasukha-4"]
+name = "Krasukha-4 (1RL257, radar jammer)"
+
+["dbs:ground:murmansk-bn"]
+name = "Murmansk-BN (long-range HF communications jamming)"
+
+["dbs:ground:borisoglebsk-2"]
+name = "Borisoglebsk-2 (RB-301B, communications jamming complex)"
+
+["dbs:ground:50p6-tel"]
+name = "S-350 Vityaz (50P6 launcher)"
+
+["dbs:ground:50n6a"]
+name = "50N6A (S-350 multifunction radar)"
+
+["dbs:ground:9a83me"]
+name = "S-300V4 (9A83ME launcher)"
+
+["dbs:ground:9a84me"]
+name = "S-300V4 (9A84ME launcher-loader)"
+
+["dbs:ground:9s32me"]
+name = "9S32ME (S-300V4 guidance station)"
+
+["dbs:ground:9s15m2"]
+name = "9S15M2 Bill Board (S-300V4 surveillance radar)"
+
+["dbs:ground:77p6-tel"]
+name = "S-500 Prometheus (77P6 launcher)"
+
+["dbs:ground:91n6am"]
+name = "91N6A(M) Big Bird (S-500 surveillance radar)"
+
+["dbs:ground:76t6"]
+name = "76T6 (S-500 multimode engagement radar)"
+
+["dbs:ground:iskander-k-9m729-tel"]
+name = "Iskander-K (9M729 launcher)"
+
+["dbs:ground:9p78-1#group:missiles"]
+name = "Iskander missiles (two)"
+
+["dbs:ground:50p6-tel#group:tubes"]
+name = "Launch containers"
+
+["dbs:ground:77p6-tel#group:containers"]
+name = "Individual containers"
+
+["dbs:ground:s-400-tel#group:tubes"]
+name = "Launch containers"
+
+["dbs:aircraft:f-35a#loadout:frappe-interne"]
+name = "Internal-bay strike: 2 GBU-31, 2 AIM-120D"
+
+["dbs:aircraft:f-35a#loadout:frappe-interne-c"]
+name = "Internal-bay strike: 2 GBU-31, 2 AIM-120C"
+
+["dbs:aircraft:a-10c#loadout:appui-rapproche-2017"]
+name = "Close air support: 2 GBU-12, 1 GBU-31, 1 AGM-65, 7 rockets, 2 AIM-9M"
+
+["dbs:aircraft:a-10c#loadout:convoyage"]
+name = "Ferry: 2 600-gallon tanks"
+
+["dbs:aircraft:f-16-block-70#loadout:appui-jdam"]
+name = "Strike: 2 AIM-120, 1 AIM-9X, 2 GBU-38, 2 tanks"
+
+["dbs:aircraft:f-16am-mlu#loadout:defense-aerienne"]
+name = "Air defence: 2 AIM-120, 2 AIM-9, 2 tanks"
+
+["dbs:aircraft:f-16c-block-52#loadout:frappe-jassm"]
+name = "Stand-off strike: 2 JASSM, 2 AIM-120, 2 tanks"
+
+["dbs:aircraft:f-16c-block-52#loadout:appui-sdb"]
+name = "Strike: 8 GBU-39, 2 AIM-120, 2 AIM-9X, 2 tanks"
+
+["dbs:aircraft:f-35b#loadout:appui-exterieur"]
+name = "External stores: 6 Paveway IV, 2 ASRAAM, 2 AIM-120"
+
+["dbs:aircraft:f-4e-2020#loadout:bidons"]
+name = "Ferry: one 600 gal tank, two 370 gal"
+
+["dbs:aircraft:f-4e-aup#loadout:bidons"]
+name = "Ferry: one 600 gal tank, two 370 gal"
+
+["dbs:aircraft:fa-50gf#loadout:bidons"]
+name = "Ferry: three 150 gal tanks"
+
+["dbs:aircraft:mirage-2000-5f#loadout:defense-aerienne"]
+name = "Air defence: 4 MICA EM, 2 Magic 2"
+
+["dbs:aircraft:mirage-2000d#loadout:bombardement-gbu-12"]
+name = "Bombing: 2 GBU-12, 2 tanks"
+
+["dbs:aircraft:mirage-2000d#loadout:autodefense-rmv"]
+name = "RMV: 2 MICA IR, 2 tanks"
+
+["dbs:aircraft:mirage-2000d#loadout:frappe-scalp"]
+name = "Deep strike: 1 SCALP"
+
+["dbs:aircraft:rafale-c#loadout:defense-aerienne"]
+name = "Air defence: 2 Meteor, 2 MICA EM, 2 MICA IR"
+
+["dbs:aircraft:rafale-c#loadout:police-du-ciel"]
+name = "Air-to-air: 6 MICA, one 1,250 l tank"
+
+["dbs:aircraft:rafale-c#loadout:frappe-scalp"]
+name = "Deep strike: 2 SCALP"
+
+["dbs:aircraft:rafale-m#loadout:air-air"]
+name = "Air-to-air: 6 MICA"
+
+["dbs:aircraft:rafale-m#loadout:antinavire"]
+name = "Anti-ship: 1 AM39 Exocet"
+
+["dbs:aircraft:av-8b-plus#loadout:air-air"]
+name = "Air-to-air: 4 AIM-120"
+
+["dbs:aircraft:av-8b-plus#loadout:appui-maverick"]
+name = "Strike: 4 Maverick"
+
+["dbs:aircraft:alpha-jet#loadout:air-air"]
+name = "Self-defence: 2 Magic 2"
+
+["dbs:aircraft:mig-29#loadout:defense-aerienne"]
+name = "Air defence: 2 R-27R, 4 R-73"
+
+["dbs:aircraft:mig-29k#loadout:antiradar"]
+name = "Anti-radiation: 4 Kh-31P"
+
+["dbs:aircraft:mig-29k#loadout:bombes-guidees"]
+name = "Guided bombs: 4 KAB-500L"
+
+["dbs:aircraft:mig-29smt#loadout:air-air"]
+name = "Air-to-air: 2 R-27ET"
+
+["dbs:aircraft:mig-29smt#loadout:appui-kh29"]
+name = "Ground attack: 2 Kh-29L"
+
+["dbs:aircraft:mig-29smt#loadout:antinavire"]
+name = "Anti-ship: 2 Kh-31A"
+
+["dbs:aircraft:su-27s#loadout:patrouille-combat"]
+name = "Combat air patrol: 6 R-27ER, 4 R-73"
+
+["dbs:aircraft:su-30sm#loadout:missiles-kh31"]
+name = "Strike: 2 Kh-31A"
+
+["dbs:aircraft:su-30sm2#loadout:missiles-kh31"]
+name = "Strike: 2 Kh-31A"
+
+["dbs:aircraft:su-33#loadout:chasse-max"]
+name = "Fighter: 8 R-27ER, 4 R-73"
+
+["dbs:aircraft:su-35s#loadout:escorte-mixte"]
+name = "Escort: 1 R-37M, 3 R-77-1, 2 R-73, 1 Kh-31P"
+
+["dbs:aircraft:su-35s#loadout:antiradar"]
+name = "Anti-radiation: 2 Kh-31P"
+
+["dbs:aircraft:su-57#loadout:longue-portee"]
+name = "Long range: 4 R-37M"
+
+["dbs:aircraft:su-25k#loadout:convoyage"]
+name = "Ferry: 4 PTB-800 tanks"
+
+["dbs:aircraft:su-25m1#loadout:convoyage"]
+name = "Ferry: 4 PTB-800 tanks"
+
+["dbs:aircraft:su-25sm3#loadout:convoyage"]
+name = "Ferry: 4 PTB-800 tanks"
+
+["dbs:aircraft:su-34#loadout:bombes-planantes"]
+name = "Glide bombs: 4 FAB-500 UMPK"
+
+["dbs:aircraft:tu-160#loadout:croisiere-kh101"]
+name = "Cruise missiles: 12 Kh-101"
+
+["dbs:aircraft:tu-95ms#loadout:croisiere-kh555"]
+name = "Internal bay: 6 Kh-555"
+
+["dbs:aircraft:ah-1z#loadout:appui-sidewinder"]
+name = "Strike: 16 Hellfire, 2 AIM-9"
+
+["dbs:aircraft:gazelle-hot#loadout:antichar"]
+name = "Anti-tank: 4 HOT"
+
+["dbs:aircraft:iar-330-socat#loadout:antichar"]
+name = "Anti-tank: 8 Spike-ER"
+
+["dbs:aircraft:ka-52#loadout:antichar"]
+name = "Anti-tank: 12 Ataka"
+
+["dbs:aircraft:ka-52#loadout:roquettes"]
+name = "Fire support: 80 S-8 rockets"
+
+["dbs:aircraft:mi-28n#loadout:mixte-lourde"]
+name = "Heavy anti-tank: 16 Ataka, 40 S-8"
+
+["dbs:aircraft:mi-35m#loadout:antichar"]
+name = "Anti-tank: 8 Ataka"
+
+["dbs:aircraft:mi-35m#loadout:roquettes"]
+name = "Fire support: 80 S-8 rockets"
+
+["dbs:aircraft:tigre-had#loadout:antichar-fr"]
+name = "Anti-tank: 8 Hellfire II"
+
+["dbs:aircraft:tigre-had#loadout:air-air"]
+name = "Self-defence: 4 Mistral"
+
+["dbs:aircraft:ab-212-asw#loadout:asm"]
+name = "ASW: 2 Mk 46 torpedoes"
+
+["dbs:aircraft:aw101-asw-it#loadout:asm"]
+name = "ASW: 4 MU90 torpedoes"
+
+["dbs:aircraft:aw101-asw-it#loadout:antinavire"]
+name = "Anti-ship: 2 Marte Mk2/S"
+
+["dbs:aircraft:ka-29#loadout:appui"]
+name = "Fire support: 80 S-8 rockets"
+
+["dbs:aircraft:merlin-hm2#loadout:asm"]
+name = "ASW: 4 Sting Ray"
+
+["dbs:aircraft:mh-60r#loadout:asm"]
+name = "ASW: 2 Mk 54 torpedoes"
+
+["dbs:aircraft:mh-60r#loadout:anti-surface"]
+name = "Anti-surface: 4 Hellfire"
+
+["dbs:aircraft:mh-60r#loadout:anti-surface-renforcee"]
+name = "Heavy anti-surface: 8 Hellfire"
+
+["dbs:aircraft:nh90-caiman-marine#loadout:asm"]
+name = "ASW: 2 MU90 torpedoes"
+
+["dbs:aircraft:s-70b-6-gr#loadout:asm"]
+name = "ASW: 2 Mk 46 torpedoes"
+
+["dbs:aircraft:sh-60b#loadout:asm"]
+name = "ASW: 2 Mk 46 torpedoes"
+
+["dbs:aircraft:sh-60b#loadout:anti-surface"]
+name = "Anti-surface: 4 Hellfire"
+
+["dbs:aircraft:atlantique-2#loadout:torpilles"]
+name = "ASW: 8 MU90"
+
+["dbs:aircraft:atlantique-2#loadout:mixte"]
+name = "Mixed: 1 Exocet AM39, 3 MU90"
+
+["dbs:aircraft:atlantique-2#loadout:bombardement"]
+name = "Bombing: 4 GBU-12"
+
+["dbs:aircraft:p-3c#loadout:asm"]
+name = "ASW: 8 Mk 46"
+
+["dbs:aircraft:p-8a#loadout:asm"]
+name = "ASW: 5 Mk 54"
+
+["dbs:aircraft:p-8a#loadout:antinavire"]
+name = "Anti-ship: 4 Harpoon"
+
+["dbs:aircraft:aw149#loadout:antichar"]
+name = "Anti-tank: 8 Hellfire"
+
+["dbs:aircraft:mi-8amtsh#loadout:antichar"]
+name = "Anti-tank: 8 Ataka"
+
+["dbs:aircraft:aksungur#loadout:mam-l"]
+name = "Strike: 12 MAM-L"
+
+["dbs:aircraft:anka#loadout:mam-l"]
+name = "Strike: 4 MAM-L"
+
+["dbs:aircraft:anka#loadout:mam-c"]
+name = "Light strike: 4 MAM-C"
+
+["dbs:aircraft:bayraktar-akinci#loadout:kemankes"]
+name = "Stand-off strike: 2 Kemankeş 1"
+
+["dbs:aircraft:bayraktar-tb3#loadout:embarquee"]
+name = "Shipborne: 2 MAM-L"
+
+["dbs:aircraft:protector-rg1#loadout:brimstone"]
+name = "Anti-armour: 21 Brimstone"
+
+["dbs:aircraft:f-a-18c#loadout:police-du-ciel"]
+name = "Air policing: 2 AIM-120, 2 AIM-9X, 1 tank"
+
+["dbs:aircraft:f-16c-block-52#loadout:air-air-maximal"]
+name = "Air-to-air: 5 AIM-120, 1 AIM-9X"
+
+["dbs:aircraft:f-16c-block-52#loadout:alerte"]
+name = "Alert: 2 AIM-120, 2 AIM-9X"
+
+["dbs:aircraft:su-27sm#loadout:patrouille-combat"]
+name = "Combat air patrol: 2 R-27ER, 4 R-73"
+
+["dbs:aircraft:ah-64d#loadout:escorte-roquettes"]
+name = "Escort: 76 Hydra 70 rockets"

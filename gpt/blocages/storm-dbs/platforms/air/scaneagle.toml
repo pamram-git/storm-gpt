@@ -1,0 +1,203 @@
+key = "scaneagle"
+name = "Insitu ScanEagle"
+category = "tactical-drone"
+nations = ["IT", "ES", "PL", "NL", "LT", "BG"]
+manufacturer = "Insitu (Boeing)"
+official = "ScanEagle (MQ-27)"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "armada-scaneagle"
+note = "Espagne : système livré à l Armada en janvier 2015, 8 drones à la 11e escadrille (Torregorda, Cadix) ; Italie : premier vol depuis la frégate Carlo Bergamini en novembre 2023 (navalnews-italian-navy-uas-2024), réception sur la frégate Luigi Rizzo le 13 novembre 2024 (insitu-scaneagle-fremm-2025)"
+
+[length]
+value = 1.71
+unit = "m"
+class = "P"
+source = "insitu-scaneagle-fremm-2025"
+note = "jusqu à 1,71 m ; 1,5 m selon armada-scaneagle"
+
+[span]
+value = 3.11
+unit = "m"
+class = "P"
+source = "insitu-scaneagle-fremm-2025"
+note = "3,2 m selon armada-scaneagle"
+
+[mass_empty]
+value = 15.0
+unit = "kg"
+class = "P"
+source = "armada-scaneagle"
+note = "14 à 18 kg selon wikipedia-scaneagle"
+
+[mass_max]
+value = 26.5
+unit = "kg"
+class = "P"
+source = "insitu-scaneagle-fremm-2025"
+note = "22 kg pour la version de l Armada"
+
+[payload_max]
+value = 5.0
+unit = "kg"
+class = "P"
+source = "wikipedia-scaneagle"
+
+[fuel_internal]
+value = 6.0
+unit = "kg"
+class = "P"
+source = "armada-scaneagle"
+note = "consommation de 0,25 kg de JP-5 par heure"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "armada-scaneagle"
+note = "JP-5"
+
+[speed_max]
+value = 41.1
+unit = "m/s"
+class = "P"
+source = "insitu-scaneagle-fremm-2025"
+note = "148 km/h (80 nœuds)"
+
+[speed_cruise]
+value = 30.8
+unit = "m/s"
+class = "P"
+source = "insitu-scaneagle-fremm-2025"
+note = "111 km/h (60 nœuds)"
+
+[range_combat]
+value = 92600.0
+unit = "m"
+class = "P"
+source = "armada-scaneagle"
+note = "50 milles nautiques, portée de la liaison ; plus de 100 km selon wikipedia-scaneagle"
+
+[endurance]
+value = 72000.0
+unit = "s"
+class = "P"
+source = "armada-scaneagle"
+note = "plus de 20 heures"
+
+[ceiling]
+value = 5950.0
+unit = "m"
+class = "P"
+source = "insitu-scaneagle-fremm-2025"
+note = "19 000 pieds selon armada-scaneagle"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "armada-scaneagle"
+note = "drone sans équipage, lancé par catapulte pneumatique et récupéré au crochet (Skyhook)"
+
+[rcs_front]
+value = 0.0424
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 0.17
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.0637
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 0.212
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.0000027
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 2220000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 0.52
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:3w-scaneagle"
+count = 1
+source = "wikipedia-scaneagle"
+
+[[sensor]]
+key = "dbs:sensor:scaneagle-eo"
+source = "armada-scaneagle"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[description]
+sources = ["wikipedia-scaneagle", "armada-scaneagle", "navalnews-italian-navy-uas-2024", "insitu-scaneagle-fremm-2025"]
+updated = "2026-12-02"
+en = '''The ScanEagle, designated MQ-27 by the US forces, is a small fixed-wing unmanned aircraft from Insitu, a Boeing subsidiary, developed from the SeaScan that was designed to help fishermen track tuna. It first flew on 20 June 2002, was used in combat in Iraq from August 2004 and entered US Navy service in 2005. The Spanish Navy trained its first operators in 2014 and received its first four aircraft in January 2015; its 11th Squadron at Torregorda, near Cádiz, has eight, and they deployed first to the counter-piracy operation Atalanta. The Italian Navy flew it for the first time from the frigate Carlo Bergamini in November 2023 and completed acceptance aboard the Luigi Rizzo on 13 November 2024; in April 2025 Italy authorised a purchase for two FREMM frigates.
+
+A two-stroke engine of 1.5 hp burns heavy fuel, about 0.25 kg of JP-5 an hour. The aircraft has a span of 3.11 m, a length of up to 1.71 m and a maximum take-off mass of 26.5 kg (22 kg for the Spanish version), with a payload of about 5 kg. It reaches 148 km/h, cruises at about 111 km/h, flies up to 5 950 m and stays aloft for more than 20 hours, with a record of 22 h 8 min; its data link reaches about 50 nautical miles (93 km). A pneumatic catapult launches it, and the Skyhook system catches it on a suspended rope, so it needs no runway and can operate from ships. A stabilised turret carries an electro-optical and/or infrared camera.
+
+In STORM the ScanEagle is the shipborne and coastal surveillance drone of the Italian and Spanish navies, and its main limitation is its short link range and a payload limited to a single camera.'''
+fr = '''Le ScanEagle, désigné MQ-27 par les forces américaines, est un petit drone à voilure fixe d'Insitu, filiale de Boeing, développé à partir du SeaScan conçu pour aider les pêcheurs à repérer les thons. Il a volé pour la première fois le 20 juin 2002, a été engagé au combat en Irak dès août 2004 et est entré en service dans l'US Navy en 2005. L'Armada espagnole a formé ses premiers opérateurs en 2014 et reçu ses quatre premiers drones en janvier 2015 ; sa 11e escadrille, à Torregorda près de Cadix, en compte huit, déployés d'abord dans l'opération de lutte contre la piraterie Atalanta. La Marina Militare l'a fait voler pour la première fois depuis la frégate Carlo Bergamini en novembre 2023 et a achevé sa réception à bord de la Luigi Rizzo le 13 novembre 2024 ; en avril 2025, l'Italie a autorisé un achat pour deux frégates FREMM.
+
+Un moteur deux-temps de 1,5 ch consomme du carburant lourd, environ 0,25 kg de JP-5 par heure. L'appareil a une envergure de 3,11 m, une longueur allant jusqu'à 1,71 m et une masse maximale au décollage de 26,5 kg (22 kg pour la version espagnole), pour environ 5 kg de charge utile. Il atteint 148 km/h, croise vers 111 km/h, monte à 5 950 m et tient l'air plus de 20 heures, avec un record de 22 h 8 min ; sa liaison porte à environ 50 milles nautiques (93 km). Une catapulte pneumatique le lance et le système Skyhook le récupère sur un câble suspendu : il n'a pas besoin de piste et opère depuis les navires. Une tourelle stabilisée porte une caméra électro-optique et/ou infrarouge.
+
+Dans STORM, le ScanEagle est le drone de surveillance embarqué et côtier des marines italienne et espagnole, et sa principale limite est la faible portée de sa liaison et une charge réduite à une seule caméra.'''
+
+[image]
+file = "images/air/scaneagle.webp"
+title = "ScanEagle UAV catapult launcher (center).jpg"
+author = "Sgt. Shannon Arledge (USMC)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:ScanEagle_UAV_catapult_launcher_%28center%29.jpg"
+illustration = true
+note = "ScanEagle de l'US Marine Corps sur sa catapulte, Al Asad (Irak) 2005 ; aucune photo libre d'un ScanEagle italien ou espagnol trouvée"

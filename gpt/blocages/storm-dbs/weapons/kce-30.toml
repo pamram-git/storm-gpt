@@ -1,0 +1,63 @@
+key = "kce-30"
+name = "Oerlikon Revolver Gun KCE de 30 mm (30 × 173)"
+kind = "gun"
+nations = ["DK"]
+manufacturer = "Rheinmetall Air Defence"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "rheinmetall-revolver-gun-30"
+note = "30 × 173 mm"
+
+[rate_of_fire]
+value = 20.83
+unit = "Hz"
+class = "P"
+source = "rheinmetall-revolver-gun-30"
+note = "plus de 1 250 coups par minute en cadence nominale (1 200 coups par minute dans la brochure Skyranger 30) ; 200 coups par minute en coup par coup rapide"
+
+[muzzle_velocity]
+value = 1065.0
+unit = "m/s"
+class = "P"
+source = "rheinmetall-revolver-gun-30"
+note = "vitesse initiale moyenne, munition AHEAD et plein calibre"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "rheinmetall-revolver-gun-30"
+note = "portée efficace"
+
+[ready_rounds]
+value = 300
+unit = "1"
+class = "P"
+source = "rheinmetall-skyranger-30-piranha"
+note = "jusqu à 300 coups liés prêts au tir ; plus de 250 selon la fiche du canon, 252 selon la brochure Skyranger 30"
+
+[mass]
+value = 2600.0
+unit = "kg"
+class = "P"
+source = "rheinmetall-revolver-gun-30"
+note = "tourelle complète sans munitions (moins de 2 600 kg) ; moins de 2 900 kg avec munitions"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,15 @@
+key = "gr-rafale-squadron"
+name = "332 Μοίρα Μάχης «Γεράκι» Rafale"
+nations = ["GR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:rafale-c"
+role = "line"
+
+[member.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-en-hellenic-air-force"
+note = "Flotte de 24 Rafale (18 EG + 6 DG) ; la page ne cite que l'escadron 332 comme utilisateur du Rafale."

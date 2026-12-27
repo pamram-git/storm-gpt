@@ -1,0 +1,15 @@
+key = "se-gotland-group"
+name = "Ubåtsflottiljen Gotland"
+nations = ["SE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:subsurface:gotland"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-gotland-class"
+note = "Gotland, Uppland et Halland, 1re flottille de sous-marins"

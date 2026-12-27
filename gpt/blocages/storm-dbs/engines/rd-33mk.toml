@@ -1,0 +1,45 @@
+key = "rd-33mk"
+name = "RD-33MK"
+official = "РД-33МК"
+kind = "turbofan-afterburning"
+manufacturer = "Klimov"
+
+[thrust_dry]
+value = 52960.0
+unit = "N"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+note = "52,96 kN à sec"
+
+[thrust_afterburner]
+value = 88300.0
+unit = "N"
+class = "P"
+source = "wikipedia-mig-29k"
+ref = "Specifications"
+note = "88,3 kN avec postcombustion"
+
+[mass]
+value = 1145.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rd-33"
+ref = "RD-33MK"
+note = "masse à sec"
+
+[sfc_dry]
+value = 0.0000225
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 12 turbofans à postcombustion"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"

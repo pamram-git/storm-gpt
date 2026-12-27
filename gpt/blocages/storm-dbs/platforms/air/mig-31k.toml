@@ -1,0 +1,256 @@
+key = "mig-31k"
+name = "MiG-31K (Foxhound)"
+category = "fighter"
+nations = ["RU"]
+manufacturer = "Mikoyan (UAC)"
+official = "MiG-31K"
+nato = "Foxhound"
+derived_from = "MiG-31BM"
+
+[length]
+value = 21.6
+unit = "m"
+class = "P"
+source = "airforce-technology-mig-31"
+note = "MiG-31E"
+
+[span]
+value = 13.45
+unit = "m"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[height]
+value = 6.45
+unit = "m"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[mass_empty]
+value = 21825.0
+unit = "kg"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[mass_max]
+value = 46200.0
+unit = "kg"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[speed_max_altitude]
+value = 833.33
+unit = "m/s"
+class = "P"
+source = "armyrecognition-mig-31"
+ref = "Speed"
+note = "3 000 km/h"
+
+[speed_max_sea_level]
+value = 416.67
+unit = "m/s"
+class = "P"
+source = "aerospaceweb-mig-31"
+ref = "Max level speed at sea level"
+note = "1 500 km/h"
+
+[ceiling]
+value = 20600.0
+unit = "m"
+class = "P"
+source = "aerospaceweb-mig-31"
+ref = "Service ceiling"
+
+[range_ferry]
+value = 3300000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-mig-31"
+ref = "Range"
+
+[g_max]
+value = 5.0
+unit = "1"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "aerospaceweb-mig-31"
+
+[fuel_internal]
+value = 16130.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-31"
+ref = "Specifications"
+note = "réservoirs internes de la cellule de MiG-31"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-kinzhal"
+note = "dix MiG-31K en service d essai au combat en mai 2018 ; cellule du MiG-31BM"
+
+[wing_area]
+value = 61.6
+unit = "m2"
+class = "P"
+source = "wikipedia-mig-31"
+ref = "Specifications"
+
+[load_factor_max]
+value = 5.0
+unit = "1"
+class = "P"
+source = "wikipedia-mig-31"
+ref = "Specifications"
+note = "« 5+ »"
+
+[payload_max]
+value = 9000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-31"
+ref = "Specifications"
+note = "charge maximale du MiG-31BM : 9 000 kg"
+
+[rcs_front]
+value = 9.41
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 47.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 14.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 56.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00489
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 11100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:d-30f6"
+count = 2
+
+[[weapon]]
+key = "dbs:weapon:gsh-6-23"
+source = "wikipedia-gsh-6-23"
+note = "canon GSh-6-23M interne"
+
+[weapon.count]
+value = 260
+unit = "1"
+class = "P"
+source = "wikipedia-gsh-6-23"
+
+[[sensor]]
+key = "dbs:sensor:zaslon-m"
+source = "armyrecognition-zaslon-m"
+
+[[store]]
+key = "dbs:munition:kh-47m2"
+source = "wikipedia-mig-31"
+ref = "Variants"
+note = "MiG-31BM modifié pour emporter le missile balistique aéroporté Kh-47M2 Kinzhal ; groupe auxiliaire de bord des missiles air-air retiré, rôle exclusif d attaque"
+
+[store.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:aircraft:mig-31bm"
+why = "nombre emporté non chiffré dans une source admise ; les photographies publiées montrent un seul missile de 4,3 tonnes sous le fuselage, sur le principe du MiG-31BM dont les emports lourds se logent sous la cellule"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-2500"
+source = "testpilot-mig-31"
+ref = "Configuration and design"
+note = "deux réservoirs externes de 2 500 litres sous les ailes ; emport choisi par le scénario"
+
+[[comm]]
+key = "dbs:comm:tks-2m"
+source = "nationalinterest-osnod"
+note = "TKS-2M ajoutée aux MiG-31 récents à la place de l APD-518"
+
+[[loadout]]
+key = "kinzhal-strike"
+name = "Frappe Kinjal"
+items = [{ store = "dbs:munition:kh-47m2", count = 1 }]
+source = "wikipedia-mig-31"
+ref = "Variants"
+note = "un missile Kh-47M2 (nombre estimé, voir l emport) ; configuration d attaque exclusive du MiG-31K"
+
+[description]
+sources = ["wikipedia-mig-31", "wikipedia-kinzhal", "csis-kinzhal", "twz-mig-31k"]
+updated = "2026-12-17"
+en = '''The MiG-31K is the variant of the Mikoyan MiG-31BM adapted to carry the Kh-47M2 Kinzhal air-launched ballistic missile. Ten aircraft had been converted by May 2018 and were put on experimental combat duty; Russia also calls the type MiG-31BP in some statements. The airframe, the two Soloviev D-30F6 turbofans and the Zaslon-M radar are those of the BM. Removing the auxiliary power unit used to prepare the air-to-air missiles left the aircraft with a sole role as an attack aircraft, so it no longer carries the R-37M or RVV-SD.
+
+The Kinzhal is released at high altitude and high speed, which gives the missile much of its range. Russian sources announce 2,000 km for the missile plus the aircraft radius and Mach 10, whereas independent analysts estimate the missile alone at under 500 km and its speed in the final phase at about Mach 3.6 to 4. MiG-31Ks have fired Kinzhals at Ukraine since March 2022, and the type flew from Khmeimim in Syria in 2021.
+
+In STORM the MiG-31K is the Russian launch platform for the Kinzhal against fixed, high-value land targets. It carries one missile and no air-to-air armament except its cannon.'''
+fr = '''Le MiG-31K est la variante du Mikoyan MiG-31BM adaptée pour emporter le missile balistique aéroporté Kh-47M2 Kinjal. Dix appareils étaient convertis en mai 2018 et mis en service d'essai au combat ; la Russie emploie aussi la désignation MiG-31BP dans certaines déclarations. La cellule, les deux turboréacteurs Soloviev D-30F6 et le radar Zaslon-M sont ceux du BM. Le retrait du groupe auxiliaire de bord servant à préparer les missiles air-air a laissé à l'avion un rôle exclusif d'attaque : il n'emporte plus de R-37M ni de RVV-SD.
+
+Le Kinjal est lâché à haute altitude et grande vitesse, ce qui lui donne une part importante de sa portée. Les sources russes annoncent 2 000 km pour le missile ajouté au rayon de l'avion et Mach 10, tandis que des analystes indépendants estiment la portée du missile seul à moins de 500 km et sa vitesse en phase finale à environ Mach 3,6 à 4. Des MiG-31K ont tiré des Kinjal sur l'Ukraine depuis mars 2022, et le type a volé depuis Hmeimim en Syrie en 2021.
+
+Dans STORM, le MiG-31K est la plateforme russe de lancement du Kinjal contre des objectifs terrestres fixes de grande valeur. Il emporte un missile et aucun armement air-air hormis son canon.'''
+
+[image]
+file = "images/air/mig-31k.webp"
+title = "МиГ-31 с гиперзвуковой ракетой «Кинжал».jpg"
+author = "Администрация Президента России"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:%D0%9C%D0%B8%D0%93-31_%D1%81_%D0%B3%D0%B8%D0%BF%D0%B5%D1%80%D0%B7%D0%B2%D1%83%D0%BA%D0%BE%D0%B2%D0%BE%D0%B9_%D1%80%D0%B0%D0%BA%D0%B5%D1%82%D0%BE%D0%B9_%C2%AB%D0%9A%D0%B8%D0%BD%D0%B6%D0%B0%D0%BB%C2%BB.jpg"

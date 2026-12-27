@@ -1,0 +1,262 @@
+key = "alexandrit"
+name = "Alexandrit (dragueur-chasseur de mines)"
+category = "mine-warfare"
+nations = ["RU"]
+manufacturer = "Sredne-Nevsky"
+official = "Morskoï tralchtchik proïekta 12700"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "wikipedia-alexandrit"
+note = "Aleksandr Obukhov admis au service le 9 décembre 2016 ; deux dans la flotte de la Baltique"
+
+[length]
+value = 61.0
+unit = "m"
+class = "P"
+source = "wikipedia-alexandrit"
+
+[beam]
+value = 10.2
+unit = "m"
+class = "P"
+source = "wikipedia-alexandrit"
+
+[draught]
+value = 2.68
+unit = "m"
+class = "P"
+source = "wikipedia-alexandrit"
+
+[displacement_full]
+value = 890000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-alexandrit"
+note = "620 t standard ; coque en composite monolithique"
+
+[power]
+value = 2000000.0
+unit = "W"
+class = "E"
+like = "dbs:surface:kormoran-ii"
+why = "puissance des deux diesels Zvezda M503 non publiée chez Wikipedia ; prise égale à celle du chasseur de mines polonais de même taille et de même vitesse (58,5 m, 850 t, 15 nœuds)"
+
+[speed_max]
+value = 8.49
+unit = "m/s"
+class = "P"
+source = "wikipedia-alexandrit"
+note = "16,5 nœuds"
+
+[range_cruise]
+value = 2963000.0
+unit = "m"
+class = "P"
+source = "wikipedia-alexandrit"
+note = "1 600 milles nautiques à 10 nœuds, 10 jours d'autonomie"
+
+[range_cruise_speed]
+value = 5.14
+unit = "m/s"
+class = "P"
+source = "wikipedia-alexandrit"
+note = "10 nœuds"
+
+[crew]
+value = 45
+unit = "persons"
+class = "P"
+source = "wikipedia-alexandrit"
+
+[visual_range]
+value = 18600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 2390.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 1200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 4780.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1430.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 2390.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 120.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 10.8
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[sensor]]
+key = "dbs:sensor:project-12700-mine-sonar"
+source = "wikipedia-alexandrit"
+note = "sonar de chasse non nommé par Wikipedia ; robots télécommandés et autonomes, drones de surface (neutralisation : règle du moteur) ; AK-306, mitrailleuse de 14,5 mm et Igla non saisis"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "wikipedia-alexandrit"
+note = "mitrailleuse lourde MTPU de 14,5 × 114 mm (famille KPV)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-alexandrit"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/alexandrit.webp"
+title = "«Александр Обухов».jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:%C2%AB%D0%90%D0%BB%D0%B5%D0%BA%D1%81%D0%B0%D0%BD%D0%B4%D1%80_%D0%9E%D0%B1%D1%83%D1%85%D0%BE%D0%B2%C2%BB.jpg"
+
+[description]
+sources = ["wikipedia-alexandrit"]
+updated = "2026-11-30"
+en = '''The Alexandrit class, or Project 12700, is a class of Russian minehunters built by the Sredne-Nevsky shipyard near Saint Petersburg, the first of which, Aleksandr Obukhov, was commissioned in 2016. Intended to replace the ageing Soviet minesweepers of the Russian Navy, it introduced a hull moulded in one piece from glass-reinforced plastic, among the largest of its kind in the world. This non-magnetic material, lighter and more durable than steel or wood, reduces the magnetic signature that triggers sea mines.
+
+With a displacement of under 1,000 tonnes, the ships combine traditional minesweeping gear with modern mine hunting methods: hull and towed sonars to detect mines on the sea bed, and remotely operated or autonomous underwater vehicles to identify and destroy them while the ship stays at a safe distance. Their self-defence armament includes a 30 mm gun and portable air defence missiles.
+
+Several ships have entered service in the Baltic, Black Sea, Northern and Pacific fleets. In STORM the Alexandrit is the modern Russian mine countermeasures vessel, essential to open sea lanes and approaches to ports.'''
+fr = '''La classe Alexandrit, ou projet 12700, regroupe des chasseurs de mines russes construits par le chantier Sredne-Nevski près de Saint-Pétersbourg, dont le premier, l'Aleksandr Oboukhov, entre en service en 2016. Destinée à remplacer les dragueurs soviétiques vieillissants de la marine russe, elle inaugure une coque moulée d'une seule pièce en plastique renforcé de fibre de verre, parmi les plus grandes de ce type au monde. Ce matériau amagnétique, plus léger et plus durable que l'acier ou le bois, réduit la signature magnétique qui déclenche les mines marines.
+
+D'un déplacement inférieur à 1 000 tonnes, ces navires associent les dragues traditionnelles aux méthodes modernes de chasse aux mines : sonars de coque et remorqués pour détecter les mines posées sur le fond, véhicules sous-marins téléopérés ou autonomes pour les identifier et les détruire pendant que le navire reste à distance de sécurité. Leur armement d'autodéfense comprend un canon de 30 mm et des missiles antiaériens portatifs.
+
+Plusieurs navires sont entrés en service dans les flottes de la Baltique, de la mer Noire, du Nord et du Pacifique. Dans STORM, l'Alexandrit est le bâtiment russe moderne de lutte contre les mines, indispensable pour ouvrir les routes maritimes et les accès aux ports.'''
+
+[[ship]]
+name = "Aleksandr Obukhov"
+pennant = ""
+commissioned = 2016
+status = "active"
+source = "wikipedia-alexandrit"
+
+[[ship]]
+name = "Ivan Antonov"
+pennant = ""
+commissioned = 2019
+status = "active"
+source = "wikipedia-alexandrit"
+
+[[ship]]
+name = "Vladimir Yemelyanov"
+pennant = ""
+commissioned = 2019
+status = "active"
+source = "wikipedia-alexandrit"
+
+[[ship]]
+name = "Yakov Balyaev"
+pennant = ""
+commissioned = 2020
+status = "active"
+source = "wikipedia-alexandrit"
+
+[[ship]]
+name = "Georgiy Kurbatov"
+pennant = ""
+commissioned = 2021
+status = "active"
+source = "wikipedia-alexandrit"
+
+[[ship]]
+name = "Pyotr Ilyichev"
+pennant = ""
+commissioned = 2022
+status = "active"
+source = "wikipedia-alexandrit"
+
+[[ship]]
+name = "Anatoly Shlemov"
+pennant = ""
+commissioned = 2022
+status = "active"
+source = "wikipedia-alexandrit"
+
+[[ship]]
+name = "Lev Chernavin"
+pennant = ""
+commissioned = 2023
+status = "active"
+source = "wikipedia-alexandrit"
+
+[[ship]]
+name = "Afanasy Ivannikov"
+pennant = ""
+commissioned = 2025
+status = "active"
+source = "wikipedia-alexandrit"
+
+[[ship]]
+name = "Polyarny"
+pennant = ""
+commissioned = 2026
+status = "active"
+source = "wikipedia-alexandrit"

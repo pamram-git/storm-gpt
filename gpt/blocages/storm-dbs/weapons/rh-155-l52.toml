@@ -1,0 +1,49 @@
+key = "rh-155-l52"
+name = "Rheinmetall 155 mm L52 (PzH 2000)"
+kind = "howitzer"
+nations = ["DE", "NL", "IT", "LT"]
+manufacturer = "Rheinmetall"
+
+[caliber]
+value = 0.155
+unit = "m"
+class = "P"
+source = "wikipedia-pzh-2000"
+
+[range_max]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "wikipedia-pzh-2000"
+note = "obus à culot évidé M1711 ; 30 km avec l obus standard DM121, 54 km avec le V-LAP"
+
+[rate_of_fire]
+value = 0.1667
+unit = "Hz"
+class = "P"
+source = "wikipedia-pzh-2000"
+note = "10 coups par minute ; 3 coups en 9 s en rafale"
+
+[shell_explosive_mass]
+value = 5.41
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 256.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

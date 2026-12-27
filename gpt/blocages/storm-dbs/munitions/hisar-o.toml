@@ -1,0 +1,53 @@
+key = "hisar-o"
+name = "Hisar-O (missile sol-air de moyenne altitude)"
+official = "HİSAR-O"
+kind = "surface-to-air-missile"
+nations = ["TR"]
+manufacturer = "Roketsan"
+
+[diameter]
+value = 0.185
+unit = "m"
+class = "P"
+source = "wikipedia-hisar-missile-family"
+note = "valeur de la famille Hisar-O+/RF"
+
+[length]
+value = 4.2
+unit = "m"
+class = "P"
+source = "wikipedia-hisar-missile-family"
+note = "environ 4,2 m dans le texte ; 4,6 m dans l'encadré pour les versions O+ et RF"
+
+[guidance]
+value = "inertial with data link midcourse, imaging infrared terminal"
+class = "P"
+source = "roketsan-hisar"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "roketsan-hisar"
+note = "plus de 25 km avec l'autodirecteur infrarouge imageur ; plus de 40 km pour la version à autodirecteur radar"
+
+[range_min]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-hisar-missile-family"
+
+[altitude_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "wikipedia-hisar-missile-family"
+note = "10 km selon Army Technology"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

@@ -1,0 +1,24 @@
+key = "mr-750"
+name = "MR-750 Fregat-MA (Top Plate)"
+kind = "radar-naval-volume-search"
+manufacturer = "Salyut"
+
+[band]
+value = "E"
+class = "P"
+source = "radartutorial-mr-750"
+note = "bandes D et E"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "P"
+source = "radartutorial-mr-750"
+note = "portée instrumentée de 150 ou 300 km, valeur basse"
+
+[rotation_rate]
+value = 1.257
+unit = "rad/s"
+class = "P"
+source = "radartutorial-mr-750"
+note = "12 tours par minute (ou 6)"

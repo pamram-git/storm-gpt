@@ -1,0 +1,41 @@
+key = "arrow-3"
+name = "Arrow 3 (Hetz 3)"
+kind = "surface-to-air-missile"
+nations = ["IL", "DE"]
+manufacturer = "Israel Aerospace Industries, Boeing"
+official = "Arrow 3 (Hetz 3)"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-arrow-3"
+note = "déclaré opérationnel le 18 janvier 2017 en Israël ; Allemagne : capacité initiale le 3 décembre 2025"
+
+[guidance]
+value = "exo-atmospheric hit-to-kill"
+class = "P"
+source = "wikipedia-arrow-3"
+note = "véhicule d interception exo-atmosphérique à moteur de déviation et tuyère à poussée vectorielle, destruction par impact direct ; aucune charge explosive décrite"
+
+[range_max]
+value = 2400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-arrow-3"
+note = "portée de vol de 2 400 km selon Wikipedia, Army Recognition et le CSIS ; ESUT estime 2 000 km pour la version allemande. Masse, dimensions et vitesse non publiées pour l Arrow 3 seul (l encadré de la famille Arrow décrit l Arrow 2 ; l Arrow 3 pèse près de la moitié et est un peu plus court) : laissées inconnues"
+
+[altitude_max]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "wikipedia-arrow-3"
+note = "interception à plus de 100 km d altitude, hors de l atmosphère ; plafond de vol de plus de 100 km"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

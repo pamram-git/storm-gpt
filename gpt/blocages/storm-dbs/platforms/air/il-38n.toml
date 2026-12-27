@@ -1,0 +1,209 @@
+key = "il-38n"
+name = "Ilyushin Il-38N"
+category = "maritime-patrol"
+nations = ["RU"]
+manufacturer = "Ilyushin"
+official = "Ил-38Н"
+nato = "May"
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-il-38"
+note = "sept à huit"
+
+[length]
+value = 40.185
+unit = "m"
+class = "P"
+source = "wikipedia-il-38"
+note = "données générales Il-38 (marine russe, RIAT 1996)"
+
+[span]
+value = 37.4
+unit = "m"
+class = "P"
+source = "wikipedia-il-38"
+
+[height]
+value = 10.17
+unit = "m"
+class = "P"
+source = "wikipedia-il-38"
+
+[wing_area]
+value = 140.0
+unit = "m2"
+class = "P"
+source = "wikipedia-il-38"
+
+[mass_empty]
+value = 35500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-38"
+
+[mass_max]
+value = 66000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-38"
+
+[fuel_internal]
+value = 30000.0
+unit = "kg"
+class = "P"
+source = "redstar-il-38"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "redstar-il-38"
+
+[speed_max]
+value = 179.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-il-38"
+note = "645 km/h"
+
+[range_ferry]
+value = 7500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-38"
+
+[endurance]
+value = 46800.0
+unit = "s"
+class = "P"
+source = "wikipedia-il-38"
+note = "13 heures"
+
+[ceiling]
+value = 11000.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-38"
+
+[payload_max]
+value = 9000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-38"
+note = "charges larguables : grenades sous-marines, mines, torpilles, bombes ; bouées dans la soute avant"
+
+[rcs_front]
+value = 54.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 162.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 64.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 216.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.004
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 17500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:ai-20m"
+count = 4
+source = "wikipedia-il-38"
+
+[[sensor]]
+key = "dbs:sensor:novella-p-38"
+source = "wikipedia-il-38"
+note = "système de recherche et de visée de l Il-38N ; détecteur d anomalie magnétique en queue non saisi"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/il-38n.webp"
+title = "Ilyushin Il-38N RF-75308 Army-2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Ilyushin_Il-38N_RF-75308_Army-2022.jpg"
+
+[description]
+sources = ["wikipedia-il-38"]
+updated = "2026-11-30"
+en = '''The Ilyushin Il-38 is a Soviet maritime patrol and anti-submarine aircraft derived from the Il-18 four-turboprop airliner. It first flew in 1961 and entered service with Soviet naval aviation at the end of the 1960s. Compared with the airliner, its wing is moved forward to balance the equipment, a search radar sits under the forward fuselage, a magnetic anomaly detector extends from the tail, and two internal bays carry sonobuoys, torpedoes and depth charges. Four Ivchenko AI-20 turboprops give it long endurance over the sea.
+
+The Il-38N is the modernised version introduced in the 2000s with the Novella search and targeting system, which combines a new radar, electro-optical sensors, electronic intelligence equipment and a modern processing suite, and adds the ability to watch surface ships as well as submarines. India operates an export version, the Il-38SD.
+
+The Il-38N serves with the Northern, Pacific and Baltic fleets of the Russian Navy. In STORM it is the main Russian land-based aircraft for submarine hunting and maritime surveillance.'''
+fr = '''L'Iliouchine Il-38 est un avion soviétique de patrouille maritime et de lutte anti-sous-marine dérivé de l'avion de ligne quadriturbopropulseur Il-18. Il vole pour la première fois en 1961 et entre en service dans l'aéronavale soviétique à la fin des années 1960. Par rapport à l'avion de ligne, l'aile est avancée pour équilibrer les équipements, un radar de recherche est placé sous l'avant du fuselage, un détecteur d'anomalie magnétique prolonge la queue, et deux soutes internes reçoivent bouées acoustiques, torpilles et grenades anti-sous-marines. Quatre turbopropulseurs Ivtchenko AI-20 lui donnent une grande endurance au-dessus de la mer.
+
+L'Il-38N est la version modernisée apparue dans les années 2000 avec le système de recherche et de ciblage Novella, qui associe un nouveau radar, des capteurs électro-optiques, des équipements de renseignement électronique et un traitement moderne, et permet de surveiller les navires de surface autant que les sous-marins. L'Inde emploie une version d'exportation, l'Il-38SD.
+
+L'Il-38N sert dans les flottes du Nord, du Pacifique et de la Baltique de la marine russe. Dans STORM, c'est le principal avion russe basé à terre pour la chasse aux sous-marins et la surveillance maritime.'''

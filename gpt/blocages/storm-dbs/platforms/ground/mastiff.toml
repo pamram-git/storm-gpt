@@ -1,0 +1,174 @@
+key = "mastiff"
+name = "Mastiff 2"
+category = "armoured-personnel-carrier"
+nations = ["GB"]
+manufacturer = "Force Protection, NP Aerospace"
+official = "Protected Patrol Vehicle (Cougar 6×6)"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "armyrecognition-mastiff-2"
+note = "Mastiff 2 en juin 2009 ; environ 450 Mastiff de tous modèles"
+
+[length]
+value = 7.94
+unit = "m"
+class = "P"
+source = "army-mod-uk-mastiff"
+
+[width]
+value = 3.2
+unit = "m"
+class = "P"
+source = "army-mod-uk-mastiff"
+
+[height]
+value = 3.2
+unit = "m"
+class = "P"
+source = "army-mod-uk-mastiff"
+
+[mass_combat]
+value = 23600.0
+unit = "kg"
+class = "P"
+source = "thinkdefence-mastiff-2021"
+note = "Mastiff 2 en charge ; Mastiff 1 : 17,7 t à vide"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "army-mod-uk-mastiff"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "army-mod-uk-mastiff"
+
+[power]
+value = 243000.0
+unit = "W"
+class = "P"
+source = "thinkdefence-mastiff-2021"
+note = "Caterpillar C7 de 330 ch, boîte Allison 3500 SP"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "army-mod-uk-mastiff"
+note = "90 km/h"
+
+[range_road]
+value = 966000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-mastiff-2"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection supérieure au niveau 4 STANAG 4569 à l avant (Think Defence, Mastiff) : 14,5 mm B-32, 32 mm à 500 m"
+
+[visual_range]
+value = 5500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 467.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 467.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "army-mod-uk-mastiff"
+note = "mitrailleuse lourde de 12,7 mm (ou 7,62 mm, ou lance-grenades de 40 mm)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["army-mod-uk-mastiff", "thinkdefence-mastiff-2021", "armyrecognition-mastiff-2"]
+updated = "2026-12-01"
+en = '''The Mastiff is the British version of the American Cougar 6x6 mine-resistant vehicle, bought urgently for Iraq and Afghanistan and fitted out in the United Kingdom. The Mastiff 2 entered service in 2009, and some 450 vehicles of all marks were acquired; it has since been kept in the core fleet of the British Army.
+
+Weighing about 23.6 tonnes in its Mastiff 2 version, it carries two crew and eight soldiers behind a V-shaped hull that deflects mine and improvised explosive device blasts, with armour exceeding STANAG 4569 level 4 at the front and slat armour against rocket-propelled grenades. A 330 hp Caterpillar engine gives it 90 km/h on the road and a long range. It can be armed with a 7.62 mm or 12.7 mm machine gun or a 40 mm grenade launcher.
+
+In STORM the Mastiff is a heavy protected troop carrier: very resistant to mines and heavy machine guns, it is bulky and lightly armed, and is not a combat vehicle.'''
+fr = '''Le Mastiff est la version britannique du véhicule américain résistant aux mines Cougar 6x6, acheté en urgence pour l'Irak et l'Afghanistan et équipé au Royaume-Uni. Le Mastiff 2 entre en service en 2009, et quelque 450 véhicules de tous modèles sont acquis ; il est ensuite conservé dans le parc permanent de la British Army.
+
+D'environ 23,6 tonnes dans sa version Mastiff 2, il emporte deux membres d'équipage et huit soldats derrière une caisse en V qui dévie le souffle des mines et des engins explosifs improvisés, avec une protection supérieure au niveau 4 de la norme STANAG 4569 à l'avant et un blindage à barreaux contre les roquettes antichars. Un moteur Caterpillar de 330 ch lui donne 90 km/h sur route et une grande autonomie. Il peut être armé d'une mitrailleuse de 7,62 mm ou de 12,7 mm ou d'un lance-grenades de 40 mm.
+
+Dans STORM, le Mastiff est un transport de troupes lourdement protégé : très résistant aux mines et aux mitrailleuses lourdes, il est encombrant et faiblement armé, et n'est pas un véhicule de combat.'''
+
+[image]
+file = "images/ground/mastiff.webp"
+title = "British Army Mastiff Armoured Vehicle MOD 45158304.jpg"
+author = "Corporal Steve Blake RLC / UK Ministry of Defence"
+license = "OGL v1.0"
+license_url = "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/1/"
+page = "https://commons.wikimedia.org/wiki/File%3ABritish_Army_Mastiff_Armoured_Vehicle_MOD_45158304.jpg"

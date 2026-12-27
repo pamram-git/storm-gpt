@@ -1,0 +1,38 @@
+key = "litening-iii"
+name = "Litening III"
+kind = "targeting-pod"
+manufacturer = "Rafael / Carl Zeiss Optronics"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "af-litening"
+note = "FLIR moyen infrarouge de troisième génération et caméra CCD"
+
+[tv_pixels]
+value = 1024
+unit = "1"
+class = "P"
+source = "wikipedia-litening"
+note = "CCD 1K × 1K (Litening III)"
+
+[tv_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "E"
+like = "dbs:sensor:damocles"
+why = "champ étroit de la caméra CCD non publié par une source admise (Wikipedia, fiches de l US Air Force, FAS consultées le 08/12/2026) ; Damocles, nacelle de désignation européenne de même génération, dont le champ étroit publié est de 1° × 0,75° : 1° retenu"
+
+[flir_pixels]
+value = 640
+unit = "1"
+class = "P"
+source = "wikipedia-litening"
+note = "matrice 640 × 480 (tableau des caractéristiques du Litening III)"
+
+[flir_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "E"
+like = "dbs:sensor:damocles"
+why = "champ étroit du FLIR non publié par une source admise ; Damocles, nacelle de désignation européenne de même génération à imageur infrarouge de troisième génération, champ étroit publié de 1° × 0,75° : 1° retenu"

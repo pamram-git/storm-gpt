@@ -1,0 +1,15 @@
+key = "be-caesar-ng-battery"
+name = "Batterie Caesar NG / Caesar NG-batterij"
+nations = ["BE"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:caesar-ng"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-belgian-forces"
+note = "Bataillon d'artillerie de Brasschaat : deux batteries de 8 obusiers."

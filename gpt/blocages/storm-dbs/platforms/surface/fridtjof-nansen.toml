@@ -1,0 +1,287 @@
+key = "fridtjof-nansen"
+name = "Frégate Fridtjof Nansen"
+official = "Fridtjof Nansen-class frigate"
+category = "frigate"
+nations = ["NO"]
+manufacturer = "Navantia"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+note = "cinq commandées, quatre en service ; Helge Ingstad perdue en 2018"
+
+[length]
+value = 134.0
+unit = "m"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+
+[beam]
+value = 16.8
+unit = "m"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+
+[draught]
+value = 7.6
+unit = "m"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+
+[displacement_full]
+value = 5290000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+note = "5 290 t en charge"
+
+[power]
+value = 21500000.0
+unit = "W"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+note = "CODAG : une LM2500 de 21,5 MW ; deux diesels de 4,5 MW pour la croisière"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+note = "plus de 27 nœuds"
+
+[range_cruise]
+value = 8334000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+note = "4 500 milles nautiques à 16 nœuds"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+
+[crew]
+value = 120
+unit = "persons"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+note = "logement pour 146"
+
+[helicopters]
+value = "1 hélicoptère anti-sous-marin moyen (MH-60R commandés en 2023)"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+
+[visual_range]
+value = 40800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 34700.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 17400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 69400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 20800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 34700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 127.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 23.73
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "wikipedia-fridtjof-nansen"
+note = "un ou deux Mk 41 de 8 cellules"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+
+[[store]]
+key = "dbs:munition:nsm"
+source = "wikipedia-fridtjof-nansen"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+
+[[store]]
+key = "dbs:munition:sting-ray"
+source = "wikipedia-fridtjof-nansen"
+note = "quatre tubes ; rechargements non publiés"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-fridtjof-nansen"
+note = "un canon de 76 mm Super Rapide"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:an-spy-1f"
+source = "wikipedia-fridtjof-nansen"
+note = "RSR 210N non saisi"
+
+[[sensor]]
+key = "dbs:sensor:mrs-2000"
+source = "wikipedia-fridtjof-nansen"
+
+[[sensor]]
+key = "dbs:sensor:captas-2"
+source = "wikipedia-fridtjof-nansen"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-fridtjof-nansen"
+note = "3 M2HB sur affûts Sea Protector"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-fridtjof-nansen"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "frégates norvégiennes"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/fridtjof-nansen.webp"
+title = "KNM Fridtjof Nansen-2006-06-01-side.jpg"
+author = "user:ZorroIII"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:KNM_Fridtjof_Nansen-2006-06-01-side.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-fridtjof-nansen"]
+updated = "2026-11-30"
+en = '''The Fridtjof Nansen class consists of five Norwegian frigates built by Navantia in Spain and commissioned between 2006 and 2011. Derived from the Spanish F100 design but smaller, with a displacement of about 5,300 tonnes, they are equipped with the Aegis combat system and the lighter SPY-1F version of its phased-array radar, making them among the smallest ships to carry Aegis.
+
+Their main role is anti-submarine warfare in Norway's demanding northern waters, with hull and towed sonars, lightweight torpedoes and a hangar for a maritime helicopter. They also carry ESSM air defence missiles in an eight-cell Mk 41 vertical launcher, eight Norwegian Naval Strike Missiles against ships and land targets, and a 76 mm gun. Norway decided to replace the troubled NH90 with the MH-60R as their embarked helicopter.
+
+In November 2018 the frigate Helge Ingstad sank after colliding with a tanker near Bergen, leaving four ships in service. The class regularly joins NATO standing maritime groups and allied carrier groups in the North Atlantic. In STORM the Fridtjof Nansen is the Norwegian frigate for anti-submarine warfare and anti-ship strike in the High North.'''
+fr = '''La classe Fridtjof Nansen compte cinq frégates norvégiennes construites par Navantia en Espagne et mises en service entre 2006 et 2011. Dérivées du modèle espagnol F100 mais plus petites, avec un déplacement d'environ 5 300 tonnes, elles sont équipées du système de combat Aegis et de la version allégée SPY-1F de son radar à antennes réseau, ce qui en fait l'un des plus petits navires dotés d'Aegis.
+
+Leur rôle principal est la lutte anti-sous-marine dans les eaux exigeantes du nord de la Norvège, avec sonars de coque et remorqué, torpilles légères et un hangar pour un hélicoptère maritime. Elles emportent aussi des missiles de défense aérienne ESSM dans un lanceur vertical Mk 41 de huit cellules, huit missiles norvégiens Naval Strike Missile contre navires et objectifs terrestres, et un canon de 76 mm. La Norvège a décidé de remplacer le NH90, source de difficultés, par le MH-60R comme hélicoptère embarqué.
+
+En novembre 2018, la frégate Helge Ingstad coule après une collision avec un pétrolier près de Bergen, ce qui laisse quatre navires en service. La classe s'intègre régulièrement aux groupes navals permanents de l'OTAN et aux groupes aéronavals alliés dans l'Atlantique Nord. Dans STORM, la Fridtjof Nansen est la frégate norvégienne de lutte anti-sous-marine et de frappe antinavire dans le Grand Nord.'''
+
+[[ship]]
+name = "Fridtjof Nansen"
+pennant = "F310"
+commissioned = 2006
+status = "active"
+source = "wikipedia-fridtjof-nansen"
+
+[[ship]]
+name = "Roald Amundsen"
+pennant = "F311"
+commissioned = 2007
+status = "active"
+source = "wikipedia-fridtjof-nansen"
+
+[[ship]]
+name = "Otto Sverdrup"
+pennant = "F312"
+commissioned = 2008
+status = "active"
+source = "wikipedia-fridtjof-nansen"
+
+[[ship]]
+name = "Thor Heyerdahl"
+pennant = "F314"
+commissioned = 2011
+status = "active"
+source = "wikipedia-fridtjof-nansen"

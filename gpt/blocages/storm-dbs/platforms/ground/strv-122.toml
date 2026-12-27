@@ -1,0 +1,195 @@
+key = "strv-122"
+name = "Stridsvagn 122"
+category = "main-battle-tank"
+nations = ["SE", "UA"]
+manufacturer = "Krauss-Maffei Wegmann / Hägglunds / Bofors"
+official = "Stridsvagn 122"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-strv-122"
+note = "120 construits ; tous en cours de modernisation en Strv 123A (canon L/55 A1) jusqu en 2030"
+
+[length]
+value = 9.97
+unit = "m"
+class = "P"
+source = "wikipedia-strv-122"
+note = "canon vers l avant"
+
+[width]
+value = 3.75
+unit = "m"
+class = "P"
+source = "wikipedia-strv-122"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-strv-122"
+
+[mass_combat]
+value = 62500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-strv-122"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-strv-122"
+
+[power]
+value = 1103000.0
+unit = "W"
+class = "P"
+source = "wikipedia-strv-122"
+note = "MTU MB 873 Ka-501, 1 500 ch"
+
+[speed_max_road]
+value = 18.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-strv-122"
+note = "68 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-strv-122"
+
+[armour_turret_front_ke]
+value = 0.93
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "même tourelle de Leopard 2A5 à blindage frontal en coin que le 2A6, avec blindage suédois de troisième génération au moins équivalent ; épaisseur équivalente du Strv 122 non publiée"
+
+[armour_hull_front_ke]
+value = 0.62
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "même caisse de Leopard 2, renforcée ; épaisseur équivalente du Strv 122 non publiée"
+
+[threat_hull_side]
+value = 0.022
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "même caisse de Leopard 2 (flancs arrêtant les obus de 30 mm à 500 m selon Wikipedia Leopard 2) ; protection latérale du Strv 122 non publiée"
+
+[threat_angle_hull_side]
+value = 1.0472
+unit = "rad"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "menace de référence des flancs du Leopard 2, 22 mm à 60°"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-strv-122"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 491.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 737.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 491.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 737.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.044
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side", "threat_angle_hull_side"]
+note = "pénétration de la menace arrêtée, 22 mm à 60°"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l44"
+source = "wikipedia-strv-122"
+note = "12 cm kan strv 122"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-strv-122"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-strv-122"
+note = "deux Ksp m/94, désignation suédoise de la MG 3 (la Suède emploie la MG 3 sur ses Leopard 2, Wikipedia « Rheinmetall MG 3 »)"
+
+[weapon.count]
+value = 4750
+unit = "1"
+class = "P"
+source = "wikipedia-strv-122"
+note = "« 2 x 7.62×51mm NATO Ksp m/94 machine gun 4,750 rounds »"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/strv-122.webp"
+title = "Stridsvagn 122 Revinge 2018-2.jpg"
+author = "Jorchr"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Stridsvagn_122_Revinge_2018-2.jpg"
+
+[description]
+sources = ["wikipedia-strv-122"]
+updated = "2026-11-30"
+en = '''The Stridsvagn 122 is the Swedish version of the Leopard 2, derived from the Leopard 2 Improved prototype that led to the 2A5, and built by Krauss-Maffei Wegmann with Swedish industry from 1997. It was chosen after extensive trials against other Western tanks.
+
+With its 120 mm L44 smoothbore gun and wedge-shaped add-on turret armour, the Strv 122 has a protection superior to that of the German 2A5, with reinforced armour on the hull and turret roof, as well as a Swedish command and control system. Weighing about 62 tonnes, it is among the best-protected Leopard 2 versions. Sweden supplied ten Strv 122s to Ukraine in 2023 and is modernising its fleet to the Strv 123 standard.
+
+In STORM the Strv 122 is a very well protected Swedish Leopard 2, armed with the 120 mm L44 gun.'''
+fr = '''Le Stridsvagn 122 est la version suédoise du Leopard 2, dérivée du prototype Leopard 2 Improved à l'origine du 2A5, et construite par Krauss-Maffei Wegmann avec l'industrie suédoise à partir de 1997. Il a été choisi après des essais poussés face à d'autres chars occidentaux.
+
+Avec son canon lisse de 120 mm L44 et son blindage additionnel en coin sur la tourelle, le Strv 122 a une protection supérieure à celle du 2A5 allemand, avec un blindage renforcé sur la caisse et le toit de tourelle, ainsi qu'un système de commandement suédois. D'environ 62 tonnes, il compte parmi les versions de Leopard 2 les mieux protégées. La Suède a fourni dix Strv 122 à l'Ukraine en 2023 et modernise son parc au standard Strv 123.
+
+Dans STORM, le Strv 122 est un Leopard 2 suédois très bien protégé, armé du canon de 120 mm L44.'''

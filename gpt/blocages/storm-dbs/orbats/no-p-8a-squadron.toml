@@ -1,0 +1,15 @@
+key = "no-p-8a-squadron"
+name = "333 skvadron P-8A"
+nations = ["NO"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:p-8a"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-norwegian-af"
+note = "5 P-8A en service pour le 333e escadron d'Evenes."

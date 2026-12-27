@@ -1,0 +1,311 @@
+key = "mi-35m"
+name = "Mil Mi-35M"
+category = "attack-helicopter"
+nations = ["RU"]
+manufacturer = "Mil (Rostvertol)"
+official = "Ми-35М"
+nato = "Hind-E"
+derived_from = "dbs:aircraft:mi-24"
+rotor_layout = "single"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "defence24-mi-35m-krokodyl"
+ref = "Mi-35M"
+note = "premières commandes du ministère russe de la Défense en 2010 (22 appareils, puis 27 en 2011, 49 livrés fin 2014) ; production en série à Rostvertol depuis 2010 (asianmilitaryreview-mi-35m)"
+
+[length]
+value = 17.5
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+note = "fuselage seul de la famille Mi-24 (19,79 m rotors compris) ; la fiche du Mi-35M ne donne pas ses dimensions"
+
+[rotor_diameter]
+value = 17.2
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+note = "rotor principal de la famille Mi-24 ; le Mi-35M reçoit le rotor principal du Mi-28N (17,2 m, defence24-mi-35m-krokodyl) ; armyrecognition-mi-24v-mi-35 donne 17,3 m"
+
+[mass_empty]
+value = 8354.0
+unit = "kg"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "plus de 8,35 t d'après defence24-mi-35m-krokodyl"
+
+[mass_normal]
+value = 10900.0
+unit = "kg"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "masse normale au décollage"
+
+[mass_max]
+value = 11500.0
+unit = "kg"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "masse maximale au décollage ; 12 000 kg en convoyage"
+
+[speed_max]
+value = 83.3
+unit = "m/s"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "300 km/h ; 305 km/h selon roe-mi-35m, 320 km/h pour la famille Mi-24V selon armyrecognition-mi-24v-mi-35"
+
+[speed_cruise]
+value = 66.7
+unit = "m/s"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "240 km/h ; 220 km/h selon defence24-mi-35m-krokodyl"
+
+[range_internal]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "portée normale ; 460 km (rayon de combat) selon defence24-mi-35m-krokodyl et roe-mi-35m"
+
+[range_ferry]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "portée de convoyage ; plus de 970 km selon defence24-mi-35m-krokodyl"
+
+[ceiling]
+value = 5400.0
+unit = "m"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "plafond opérationnel ; stationnaire hors effet de sol 3 150 m"
+
+[climb_rate]
+value = 14.0
+unit = "m/s"
+class = "P"
+source = "defence24-mi-35m-krokodyl"
+ref = "Mi-35M"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "pilote et opérateur d'armes ; jusqu'à huit parachutistes équipés en cabine, 1 500 kg de fret interne ou 2 400 kg sous élingue"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "voies thermique et télévision de la station de visée, télémètre laser ; génération du capteur thermique non publiée"
+
+[fuel_internal]
+value = 1500.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:mi-24"
+why = "carburant interne du Mi-35M non publié ; cellule et circuit carburant du Mi-24 (1 500 kg publiés par Airforce Technology)"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "airforce-technology-mi-35m"
+ref = "Countermeasures"
+note = "suppresseur infrarouge d'échappement cité parmi les contre-mesures du Mi-35M (option du constructeur selon Russian Helicopters)"
+
+[rcs_front]
+value = 2.03
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 4.07
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 2.44
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 6.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[fuel_per_distance]
+value = 0.0015
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 9200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 5.35
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1541.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:vk-2500"
+count = 2
+source = "defence24-mi-35m-krokodyl"
+ref = "Mi-35M"
+note = "deux VK-2500 de 2 200 ch (1 618 kW) chacun d'après rhc-mi-35m ; la fiche du moteur retient 1 800 kW"
+
+[[weapon]]
+key = "dbs:weapon:gsh-23l"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "canon de 23 mm à deux tubes de la tourelle mobile de nez NPPU-23, qui remplace le canon fixe de 30 mm du Mi-24P ; deux nacelles UPK-23-250 (2 × 250 coups) possibles"
+
+[weapon.count]
+value = 450
+unit = "1"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "dotation de la tourelle NPPU-23"
+
+[[store]]
+key = "dbs:munition:9m120-ataka"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "missiles Ataka ou Shturm de 130 mm ; Vikhr-M possible sur les versions modernisées (defence24-mi-35m-krokodyl)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "huit missiles guidés au plus"
+
+[[store]]
+key = "dbs:munition:s-8kom"
+source = "rhc-mi-35m"
+ref = "Technical data"
+note = "roquettes S-8 de 80 mm en blocs ; roquettes S-13 de 122 mm (dix au plus) non saisies ; missiles air-air Igla-S possibles (defence24-mi-35m-krokodyl)"
+
+[store.count]
+value = 20
+unit = "1"
+class = "P"
+source = "militarnyi-s-8kom"
+note = "un bloc B-8V20A de 20 roquettes (dotation par défaut) ; jusqu'à 80 roquettes S-8 d'après rhc-mi-35m"
+
+[[sensor]]
+key = "dbs:sensor:helicopter-nvg"
+source = "asianmilitaryreview-mi-35m"
+note = "éclairage de cabine compatible avec les jumelles de vision nocturne, pour le vol de jour comme de nuit ; pas de radar de conduite de tir"
+
+[[loadout]]
+key = "antichar"
+name = "Antichar : 8 Ataka"
+items = [{ store = "dbs:munition:9m120-ataka", count = 8 }]
+source = "airforce-technology-mi-35m"
+ref = "Armament"
+note = "charge maximale publiée"
+
+[[loadout]]
+key = "roquettes"
+name = "Appui : 80 roquettes S-8"
+items = [{ store = "dbs:munition:s-8kom", count = 80 }]
+source = "airforce-technology-mi-35m"
+ref = "Armament"
+note = "charge maximale publiée ; variante S-8KOM non précisée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/mi-35m.webp"
+title = "Mil Mi-35M (54 yellow).jpg"
+author = "Dmitry Zherdin"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Mil_Mi-35M_(54_yellow).jpg"
+illustration = true
+note = "Mi-35M VKS russe"
+
+[description]
+sources = ["rhc-mi-35m", "defence24-mi-35m-krokodyl", "wikipedia-mil-mi-24", "asianmilitaryreview-mi-35m"]
+updated = "2026-12-03"
+en = '''The Mi-35M (NATO name Hind-E) is the modernised version of the Mi-24 attack helicopter, built by Mil at Rostvertol. The Russian Ministry of Defence placed its first orders in 2010, for 22 aircraft, then 27 in 2011, and 49 had been delivered by the end of 2014. Series production at Rostvertol has run since 2010.
+
+The fuselage of the Mi-24 family is about 17.5 m long. The Mi-35M takes the main rotor of the Mi-28N, 17.2 m in diameter. Empty mass is 8 354 kg, normal take-off mass 10 900 kg and maximum 11 500 kg. Two VK-2500 engines give a top speed of 300 km/h and a cruise speed of 240 km/h in one source, 220 km/h in another. Normal range is 550 km, ferry range 1 000 km, ceiling 5 400 m and climb rate 14 m/s. The crew is a pilot and a weapons operator, and the cabin takes up to eight paratroopers. Armament is a 23 mm gun in a mobile nose turret with 450 rounds, up to eight Ataka guided missiles and rocket pods, 20 rockets in each standard B-8V20A block. The sight has thermal and television channels and a laser rangefinder.
+
+In STORM the Mi-35M is an attack helicopter that supports ground troops, and its main limit is its lack of a fire control radar, which restricts it to visual targeting.'''
+fr = '''Le Mi-35M (désignation OTAN Hind-E) est la version modernisée de l'hélicoptère d'attaque Mi-24, construite par Mil chez Rostvertol. Le ministère russe de la Défense a passé ses premières commandes en 2010, pour 22 appareils, puis 27 en 2011, et 49 avaient été livrés fin 2014. La production en série à Rostvertol dure depuis 2010.
+
+Le fuselage de la famille Mi-24 mesure environ 17,5 m de long. Le Mi-35M reçoit le rotor principal du Mi-28N, de 17,2 m de diamètre. La masse à vide est de 8 354 kg, la masse normale au décollage de 10 900 kg et la masse maximale de 11 500 kg. Deux moteurs VK-2500 lui donnent 300 km/h en vitesse maximale et 240 km/h en croisière selon une source, 220 km/h selon une autre. La portée normale est de 550 km, la portée de convoyage de 1 000 km, le plafond de 5 400 m et la vitesse ascensionnelle de 14 m/s. L'équipage est un pilote et un opérateur d'armes, et la cabine accueille jusqu'à huit parachutistes. L'armement comprend un canon de 23 mm en tourelle mobile de nez (450 coups), jusqu'à huit missiles guidés Ataka et des nacelles de roquettes, 20 roquettes dans chaque bloc standard B-8V20A. La station de visée a des voies thermique et télévision et un télémètre laser.
+
+Dans STORM, le Mi-35M est un hélicoptère d'attaque qui appuie les troupes au sol, et sa principale limite est l'absence de radar de conduite de tir, qui le restreint au ciblage à vue.'''

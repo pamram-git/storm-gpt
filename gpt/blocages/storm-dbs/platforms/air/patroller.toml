@@ -1,0 +1,180 @@
+key = "patroller"
+name = "Safran Patroller"
+category = "male-drone"
+nations = ["FR"]
+manufacturer = "Safran Electronics & Defense"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-patroller"
+note = "exemplaire de présérie confié au 61e régiment d artillerie en mai 2023 ; 14 commandés en 2016, cinq systèmes (28 drones) prévus d ici 2030"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "wikipedia-patroller"
+note = "drone piloté depuis une station au sol"
+
+[length]
+value = 8.5
+unit = "m"
+class = "P"
+source = "wikipedia-patroller"
+
+[span]
+value = 18.0
+unit = "m"
+class = "P"
+source = "wikipedia-patroller"
+
+[payload_max]
+value = 250.0
+unit = "kg"
+class = "P"
+source = "wikipedia-patroller"
+note = "dont 80 kg sous chaque aile"
+
+[fuel_internal]
+value = 216.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:bayraktar-tb2"
+why = "carburant non publié ; drone de moyenne altitude et longue endurance à moteur Rotax de même plafond (7 620 m), dont le carburant est calculé à 216 kg"
+
+[fuel_type]
+value = "gasoline"
+class = "P"
+source = "wikipedia-patroller"
+note = "moteur à pistons Rotax"
+
+[speed_max]
+value = 87.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-patroller"
+note = "314 km/h"
+
+[speed_cruise]
+value = 25.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-patroller"
+note = "92 km/h"
+
+[endurance]
+value = 108000
+unit = "s"
+class = "P"
+source = "wikipedia-patroller"
+note = "30 heures ; missions de 20 à 30 heures démontrées en essais"
+
+[ceiling]
+value = 7620.0
+unit = "m"
+class = "P"
+source = "wikipedia-patroller"
+note = "25 000 pieds"
+
+[rcs_front]
+value = 1.03
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 4.12
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 1.55
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 5.15
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.0000783
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 2760000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 2.6
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:rotax-914f"
+source = "wikipedia-patroller"
+note = "un Rotax 914 F turbocompressé"
+
+[[sensor]]
+key = "dbs:sensor:euroflir-410"
+source = "wikipedia-patroller"
+note = "liaison de données en bande Ku limitée à 200 km en vue directe"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/patroller.webp"
+title = "Safran Patroller au salon du Bourget 2019.jpg"
+author = "Gervaisjc"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Safran_Patroller_au_salon_du_Bourget_2019.jpg"
+
+[description]
+sources = ["wikipedia-patroller", "wikipedia-rotax-914"]
+updated = "2026-12-01"
+en = '''The Safran Patroller is a French tactical drone of medium altitude and long endurance, developed by Sagem, now Safran Electronics & Defense. Ordered by the French Army in 2016, it is operated by the 61st Artillery Regiment, which received a pre-production aircraft in May 2023; five systems totalling 28 aircraft are planned by 2030.
+
+With an 18-metre wingspan and a turbocharged Rotax 914 piston engine, the Patroller flies slowly and economically, at about 90 km/h in cruise, for 20 to 30 hours, up to 7,600 metres. It can carry 250 kg of payload, including 80 kg under each wing. Its Euroflir 410 electro-optical and infrared turret detects and identifies vehicles and people at long range, and a Ku-band data link transmits video and data to its ground station in line of sight up to about 200 kilometres. The drone is designed for reconnaissance, surveillance, target acquisition and artillery fire adjustment deep in the enemy rear.
+
+In STORM the Patroller is a long-endurance reconnaissance drone for the army: it watches over the battlefield for hours, but is slow and vulnerable to air defences.'''
+fr = '''Le Safran Patroller est un drone tactique français de moyenne altitude et longue endurance, développé par Sagem, aujourd'hui Safran Electronics & Defense. Commandé par l'armée de Terre en 2016, il est mis en œuvre par le 61e régiment d'artillerie, qui reçoit un exemplaire de présérie en mai 2023 ; cinq systèmes totalisant 28 appareils sont prévus d'ici 2030.
+
+Avec ses 18 mètres d'envergure et son moteur à pistons Rotax 914 turbocompressé, le Patroller vole lentement et économiquement, à environ 90 km/h en croisière, pendant 20 à 30 heures, jusqu'à 7 600 mètres. Il peut emporter 250 kg de charge utile, dont 80 kg sous chaque aile. Sa tourelle optronique jour et infrarouge Euroflir 410 détecte et identifie véhicules et personnes à grande distance, et une liaison de données en bande Ku transmet vidéo et données à sa station au sol en vue directe jusqu'à environ 200 kilomètres. Le drone est conçu pour la reconnaissance, la surveillance, l'acquisition d'objectifs et le réglage des tirs d'artillerie dans la profondeur adverse .
+
+Dans STORM, le Patroller est un drone de reconnaissance de longue endurance pour l'armée de Terre : il surveille le champ de bataille pendant des heures, mais il est lent et vulnérable aux défenses sol-air.'''

@@ -1,0 +1,301 @@
+key = "kirov-admiral-nakhimov-11442m"
+name = "Project 11442M (modernised Kirov class), Admiral Nakhimov"
+category = "cruiser"
+nations = ["RU"]
+manufacturer = "Baltic Shipyard, Leningrad; modernisation by Sevmash, Severodvinsk"
+official = "Проект 11442М"
+nato = "Kirov"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "admis au service le 30 décembre 1988 sous le nom de Kalinine, rebaptisé en 1992 ; désarmé à la fin des années 1990 puis modernisé à Sevmash à partir de décembre 2013 ; réacteurs redémarrés en décembre 2024 et février 2025, essais en mer depuis le 18 août 2025 ; remise au service annoncée pour la fin de 2026 (militarnyi-admiral-nakhimov)"
+
+[length]
+value = 251.0
+unit = "m"
+class = "P"
+source = "armyrecognition-admiral-nakhimov-2026"
+note = "251 m (252 m dans la fiche de classe)"
+
+[beam]
+value = 28.5
+unit = "m"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "largeur de la fiche de classe"
+
+[draught]
+value = 9.1
+unit = "m"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "tirant d eau de la fiche de classe"
+
+[displacement_full]
+value = 28000000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-admiral-nakhimov-2026"
+note = "environ 28 000 t à pleine charge, confirmé par outlookindia-admiral-nakhimov"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "outlookindia-admiral-nakhimov"
+note = "deux réacteurs KN-3 conservés ; autonomie de la propulsion nucléaire illimitée dans la fiche de classe"
+
+[power]
+value = 100000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "puissance de la fiche de classe (140 000 ch à l infobox, 120 000 ch dans le texte) ; valeur après modernisation non publiée"
+
+[speed_max]
+value = 16.46
+unit = "m/s"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "32 nœuds, valeur de la fiche de classe ; valeur après modernisation non publiée"
+
+[crew]
+value = 710
+unit = "persons"
+class = "E"
+like = "dbs:surface:kirov-pyotr-velikiy"
+why = "effectif du navire modernisé non publié ; effectif de la classe, 710 personnes, la modernisation ayant surtout changé les armes et l automatisation"
+
+[visual_range]
+value = 76400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 422000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 211000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 844000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 253000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 422000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 134.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 44.44
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store_group]]
+key = "vls-uksk"
+name = "80 cellules de lancement vertical UKSK 3S14 (10 modules de 8)"
+members = ["dbs:munition:3m-54", "dbs:munition:3m-14", "dbs:munition:p-800-oniks", "dbs:munition:3m22-zircon"]
+default = "dbs:munition:3m-54"
+
+[store_group.capacity]
+value = 80
+unit = "1"
+class = "P"
+source = "armyrecognition-admiral-nakhimov-2026"
+note = "80 cellules universelles pour Kalibr, Oniks et Zircon (jusqu à 60 Zircon selon wikipedia-kirov-class) ; répartition non publiée, donnée par le scénario ; les 20 Granit d origine sont retirés"
+
+[[store]]
+key = "dbs:munition:3m-54"
+source = "janes-admiral-nakhimov"
+ref = "Armament"
+group = "vls-uksk"
+
+[[store]]
+key = "dbs:munition:3m-14"
+source = "janes-admiral-nakhimov"
+ref = "Armament"
+group = "vls-uksk"
+
+[[store]]
+key = "dbs:munition:p-800-oniks"
+source = "janes-admiral-nakhimov"
+ref = "Armament"
+group = "vls-uksk"
+
+[[store]]
+key = "dbs:munition:3m22-zircon"
+source = "armyrecognition-admiral-nakhimov-2026"
+ref = "Armament"
+group = "vls-uksk"
+
+[[store]]
+key = "dbs:munition:48n6e"
+source = "armyrecognition-admiral-nakhimov-2026"
+ref = "Armament"
+note = "96 cellules de défense aérienne à longue portée, Fort-M (S-300FM) selon armyrecognition-admiral-nakhimov-2026 et outlookindia-admiral-nakhimov, S-400 selon militarnyi-admiral-nakhimov, S-300PMU1 ou S-400 navalisé selon janes-admiral-nakhimov, S-300FM prévu et S-400 non confirmé selon twz-admiral-nakhimov-2025, S-400 selon navalnews-admiral-nakhimov-2026 (non tranché) ; missile de la famille 48N6 retenu, rattaché à la fiche du 48N6E"
+
+[store.count]
+value = 96
+unit = "1"
+class = "P"
+source = "armyrecognition-admiral-nakhimov-2026"
+ref = "Armament"
+note = "96 cellules de missiles à longue portée ; nature exacte du système non tranchée entre les sources"
+
+[[store]]
+key = "dbs:munition:57e6"
+source = "armyrecognition-admiral-nakhimov-2026"
+ref = "Armament"
+note = "six systèmes Pantsir-M : missiles 57E6 de la famille Pantsir ; nombre de missiles par système non publié"
+
+[[weapon]]
+key = "dbs:weapon:a-192m"
+source = "militarnyi-admiral-nakhimov"
+note = "un canon de 130 mm A-192M (AK-192M) neuf selon militarnyi-admiral-nakhimov, alors que wikipedia-kirov-class cite encore l affût bitube AK-130 ; source la plus récente retenue ; remplacement de l AK-130 par l AK-192M confirmé par twz-admiral-nakhimov-2025"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM)"
+
+[[weapon]]
+key = "dbs:weapon:2a38m"
+source = "armyrecognition-admiral-nakhimov-2026"
+note = "canons des six systèmes Pantsir-M : deux canons de 30 mm 2A38M par système, même canon que le Pantsir terrestre"
+
+[weapon.mounts]
+value = 12
+unit = "1"
+class = "P"
+source = "armyrecognition-admiral-nakhimov-2026"
+note = "six systèmes de deux canons"
+
+[[sensor]]
+key = "dbs:sensor:mr-800-voskhod"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "veille aérienne Voskhod de la fiche de classe ; la modernisation a ajouté des radars neufs non nommés et remplacé les Top Dome de conduite de tir (janes-admiral-nakhimov), l état exact de cette veille après refonte n est pas publié"
+
+[[sensor]]
+key = "dbs:sensor:mr-750"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "veille aérienne Fregat (Top Plate) de la fiche de classe, état après modernisation non publié"
+
+[[sensor]]
+key = "dbs:sensor:horse-jaw"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "sonar de coque de la fiche de classe, état après modernisation non publié"
+
+[[sensor]]
+key = "dbs:sensor:horse-tail"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "sonar à immersion variable de la fiche de classe, état après modernisation non publié"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Admiral Nakhimov"
+pennant = ""
+commissioned = 1988
+status = "trials"
+source = "outlookindia-admiral-nakhimov"
+note = "essais en mer terminés selon la presse du 23 juillet 2026, retour à Severomorsk ; recettes d État et remise au service attendues pour la fin de 2026, à vérifier"
+
+[description]
+sources = ["wikipedia-kirov-class", "armyrecognition-admiral-nakhimov-2026", "militarnyi-admiral-nakhimov", "outlookindia-admiral-nakhimov", "janes-admiral-nakhimov"]
+updated = "2026-12-17"
+en = '''The Admiral Nakhimov (ex-Kalinin) is the third Kirov-class cruiser, commissioned in December 1988 and laid up in the late 1990s. It was modernised at Sevmash from December 2013 to the Project 11442M standard, its reactors restarted in December 2024 and February 2025, and sea trials began on 18 August 2025. Press reports of 6 June and 23 July 2026 describe final trials and a return to Severomorsk; acceptance into the Navy is expected by the end of 2026, so the ship is listed as in trials.
+
+The hull is unchanged at about 251 to 252 m long, 28.5 m in beam and 28 000 tonnes at full load, with two KN-3 reactors and about 32 knots. The crew of the modernised ship is not published; the class figure of 710 is used as an estimate.
+
+The twenty P-700 Granit missiles were removed and replaced by 80 universal vertical launch cells in ten eight-cell modules for Kalibr, Oniks and Zircon missiles, with the mix left to the scenario. Another 96 cells hold long-range air defence missiles. Sources disagree on the system: Fort-M (S-300FM), a navalised S-400 or a navalised S-300PMU1; the S-300F was removed. Six Pantsir-M systems provide close defence, and a new 130 mm gun is reported. The anti-submarine Paket-NK and Otvet systems are not modelled. The radar and sonar fit after refit is not published, so the Voskhod, Fregat, Horse Jaw and Horse Tail of the class sheet are kept.
+
+In STORM this ship is a very heavy strike and area air defence cruiser, and its main limit is the uncertainty on its final fit and its size, which makes it a high-value target.'''
+fr = '''L'Amiral Nakhimov (ex-Kalinine) est le troisième croiseur de la classe Kirov, admis au service en décembre 1988 et désarmé à la fin des années 1990. Il a été modernisé à Sevmash à partir de décembre 2013 au standard du projet 11442M, ses réacteurs ont redémarré en décembre 2024 et février 2025, et les essais en mer ont commencé le 18 août 2025. La presse du 6 juin et du 23 juillet 2026 décrit les derniers essais et un retour à Severomorsk ; la remise à la marine est attendue pour la fin de 2026, le navire est donc inscrit en essais.
+
+La coque est inchangée, environ 251 à 252 m de long, 28,5 m de large et 28 000 tonnes à pleine charge, avec deux réacteurs KN-3 et environ 32 nœuds. L'équipage du navire modernisé n'est pas publié ; l'effectif de 710 personnes de la classe est retenu comme estimation.
+
+Les vingt missiles P-700 Granit ont été retirés et remplacés par 80 cellules de lancement vertical universelles en dix modules de huit pour les missiles Kalibr, Oniks et Zircon, la répartition étant laissée au scénario. Quatre-vingt-seize autres cellules portent des missiles de défense aérienne à longue portée. Les sources divergent sur le système : Fort-M (S-300FM), S-400 navalisé ou S-300PMU1 navalisé ; le S-300F a été retiré. Six systèmes Pantsir-M assurent la défense rapprochée, et un nouveau canon de 130 mm est signalé. Les systèmes antisous-marins Paket-NK et Otvet ne sont pas modélisés. Les radars et sonars après refonte ne sont pas publiés, ceux de la fiche de classe (Voskhod, Fregat, Horse Jaw, Horse Tail) sont donc conservés.
+
+Dans STORM, ce navire est un croiseur très lourd de frappe et de défense aérienne de zone, et sa principale limite est l'incertitude sur son armement final et sa taille, qui en fait une cible de grande valeur.'''
+
+[image]
+file = "images/surface/kirov-admiral-nakhimov-11442m.webp"
+title = "BCGN Kalinin 1991.jpg"
+author = "USN"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:BCGN_Kalinin_1991.jpg"
+illustration = true
+note = "croiseur Kalinin en 1991 (renommé Amiral Nakhimov en 1992), avant la modernisation 11442M"

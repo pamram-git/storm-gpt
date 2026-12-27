@@ -1,0 +1,78 @@
+key = "nsm-launcher"
+name = "NSM côtier (lanceur, Morski Dywizjon Rakietowy)"
+category = "coastal-defence"
+nations = ["PL", "LV"]
+manufacturer = "Kongsberg / Jelcz"
+official = "Wyrzutnia NSM Morskiej Jednostki Rakietowej"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-nsm"
+note = "division côtière complète en juin 2013 : 23 véhicules Jelcz dont 6 lanceurs, 6 véhicules de conduite de tir, 3 véhicules de commandement, 2 radars TRS-15C"
+
+[chassis]
+value = "Jelcz"
+class = "P"
+source = "wikipedia-nsm"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "E"
+like = "dbs:ground:pantsir-s1"
+why = "camion tactique porteur de missiles, comme le KAMAZ-6560 du Pantsir (90 km/h publiés) ; vitesse du Jelcz porteur non publiée dans une source admise"
+
+[width]
+value = 2.55
+unit = "m"
+class = "E"
+like = "dbs:ground:k239-chunmoo"
+why = "largeur commune des châssis Jelcz, variante du lanceur non précisée ; largeur des camions Jelcz de la série (Jelcz 800)"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 1 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:nsm"
+source = "wikipedia-nsm"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-nsm"
+note = "12 lanceurs de 4 missiles prévus au total"
+
+[[comm]]
+key = "dbs:comm:rrc-9310ap"
+source = "altair-radmor-2010"
+note = "radios PR4G F@stnet des véhicules polonais (constructeur Radmor) ; radio du lanceur non publiée"
+
+[image]
+file = "images/ground/nsm-launcher.webp"
+title = "Jelcz P662D43 NSM.JPG"
+author = "Michał Derela"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Jelcz_P662D43_NSM.JPG"
+
+[description]
+sources = ["wikipedia-nsm"]
+updated = "2026-11-30"
+en = '''This entry is the launcher of the Polish Navy's coastal missile division (Morski Dywizjon Rakietowy), armed with the Norwegian NSM (Naval Strike Missile) built by Kongsberg. Each launcher, on a Polish Jelcz truck, carries four NSM missiles, and the division includes command vehicles, TRS-15C radars and resupply vehicles. Poland was the first customer for the coastal version, delivered from 2013, and has expanded it with a second division.
+
+The NSM is a subsonic stealthy anti-ship missile with a range of about 185 kilometres, which flies close to the sea and follows the terrain over land. Its infrared imaging seeker, passive and hard to jam, can identify its target and choose the point of impact on a ship. Launchers can fire from hidden positions inland, protecting the Polish coast and the approaches to the Gulf of Gdańsk.
+
+In STORM the Polish coastal NSM launcher fires stealthy sea-skimming missiles with a passive infrared seeker, to about 185 kilometres.'''
+fr = '''Cette fiche est le lanceur de la division côtière de missiles de la marine polonaise (Morski Dywizjon Rakietowy), armée du missile norvégien NSM (Naval Strike Missile) construit par Kongsberg. Chaque lanceur, sur camion polonais Jelcz, emporte quatre missiles NSM, et la division comprend des véhicules de commandement, des radars TRS-15C et des véhicules de rechargement. La Pologne a été le premier client de la version côtière, livrée à partir de 2013, et l'a étendue avec une seconde division.
+
+Le NSM est un missile antinavire subsonique furtif d'une portée d'environ 185 kilomètres, qui vole près de la mer et suit le relief au-dessus des terres. Son autodirecteur infrarouge imageur, passif et difficile à brouiller, peut identifier sa cible et choisir le point d'impact sur le navire. Les lanceurs peuvent tirer depuis des positions cachées à l'intérieur des terres, protégeant la côte polonaise et les approches du golfe de Gdańsk.
+
+Dans STORM, le lanceur côtier polonais de NSM tire des missiles furtifs au ras des vagues, à autodirecteur infrarouge passif, jusqu'à environ 185 kilomètres.'''

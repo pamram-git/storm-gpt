@@ -1,0 +1,246 @@
+key = "a400m"
+name = "Airbus A400M Atlas"
+category = "transport"
+nations = ["DE", "FR", "GB", "ES", "BE", "LU", "TR"]
+manufacturer = "Airbus"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-a400m"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+note = "2 pilotes et 1 chef de soute (4 avec un troisième pilote)"
+
+[troops]
+value = 116
+unit = "persons"
+class = "P"
+source = "airbus-a400m"
+ref = "A400M"
+note = "116 parachutistes (configuration de largage) ; 54 soldats avec 9 palettes ou véhicules"
+
+[transport_mass]
+value = 37000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+note = "charge utile maximale, identique à payload_max"
+
+[length]
+value = 45.1
+unit = "m"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[span]
+value = 42.4
+unit = "m"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[height]
+value = 14.7
+unit = "m"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[wing_area]
+value = 225.1
+unit = "m2"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[mass_empty]
+value = 78600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[mass_max]
+value = 141000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[fuel_internal]
+value = 50500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[payload_max]
+value = 37000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[speed_max]
+value = 218.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+note = "Mach 0,72, pris à 9 450 m (célérité du son 303 m/s)"
+
+[speed_cruise]
+value = 216.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+note = "781 km/h à 9 450 m"
+
+[range_ferry]
+value = 8700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[range_max_payload]
+value = 3300000.0
+unit = "m"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[ceiling]
+value = 12200.0
+unit = "m"
+class = "P"
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[rcs_front]
+value = 61.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 184.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 73.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 245.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.0058
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 25300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[endurance]
+value = 40100.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:tp400-d6"
+count = 4
+source = "wikipedia-a400m"
+ref = "Specifications"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/a400m.webp"
+title = "Airbus A400M Atlas of the German Air Force at NATO Days 2026 in Ostrava, 20260919 0949 0588.jpg"
+author = "Jakub Hałun"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Airbus_A400M_Atlas_of_the_German_Air_Force_at_NATO_Days_2026_in_Ostrava,_20260919_0949_0588.jpg"
+
+[description]
+sources = ["wikipedia-a400m"]
+updated = "2026-11-30"
+en = '''The Airbus A400M Atlas is a European four-engine turboprop military transport designed to fill the gap between the C-130 Hercules and the C-17 Globemaster III. Seven European nations (Germany, France, Spain, the United Kingdom, Turkey, Belgium and Luxembourg) launched the programme in 2003, with procurement managed by OCCAR; Malaysia, Indonesia and Kazakhstan later joined as export customers.
+
+The programme suffered long delays and cost overruns. The aircraft first flew from Seville on 11 December 2009, received civil certification in 2013 and entered service with the French Air Force that year, followed by Turkey, Germany, the United Kingdom (where it is called Atlas C1) and Spain. Four Europrop TP400 turboprops of about 11,000 hp each give it jet-like cruise speed with the ability to land on short, unprepared strips.
+
+The A400M carries vehicles, helicopters, pallets or paratroops and can be fitted for medical evacuation or as an air-to-air refuelling tanker for fighters and helicopters. In STORM it is a strategic and tactical airlifter able to move munitions between air bases.'''
+fr = '''L'Airbus A400M Atlas est un avion de transport militaire européen quadriturbopropulseur, conçu pour combler l'écart entre le C-130 Hercules et le C-17 Globemaster III. Sept pays européens (Allemagne, France, Espagne, Royaume-Uni, Turquie, Belgique et Luxembourg) lancent le programme en 2003, dont l'acquisition est confiée à l'OCCAR ; la Malaisie, l'Indonésie et le Kazakhstan le rejoignent ensuite comme clients à l'export.
+
+Le programme connaît de longs retards et des surcoûts. L'avion vole pour la première fois à Séville le 11 décembre 2009, obtient sa certification civile en 2013 et entre en service la même année dans l'armée de l'air française, puis en Turquie, en Allemagne, au Royaume-Uni (sous le nom d'Atlas C1) et en Espagne. Ses quatre turbopropulseurs Europrop TP400 d'environ 11 000 ch lui donnent une vitesse de croisière proche d'un avion à réaction, tout en lui permettant de se poser sur des pistes courtes et sommaires.
+
+L'A400M emporte véhicules, hélicoptères, palettes ou parachutistes, et peut être aménagé pour l'évacuation sanitaire ou le ravitaillement en vol de chasseurs et d'hélicoptères. Dans STORM, c'est un transport stratégique et tactique capable d'acheminer des munitions d'une base aérienne à l'autre.'''

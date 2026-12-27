@@ -1,0 +1,58 @@
+key = "pole-21"
+name = "Pole-21 (station de brouillage GNSS sur mât)"
+category = "ground-electronic-warfare"
+nations = ["RU"]
+manufacturer = "Centre scientifique et technique de guerre électronique (NTTs REB)"
+official = "Поле-21"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "armyrecognition-pole-21"
+note = "adopté par l armée russe en 2016 (Izvestia)"
+
+[chassis]
+value = "module fixe sur mât ou pylône de téléphonie"
+class = "P"
+source = "satnews-pole-21"
+note = "modules installés sur les pylônes de téléphonie mobile, alimentés par eux ; une station isolée dans STORM"
+
+[speed_max_road]
+value = 0.0
+unit = "m/s"
+class = "P"
+source = "satnews-pole-21"
+note = "station fixe"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "satnews-pole-21"
+note = "module automatique télécommandé par le réseau GSM"
+
+[[sensor]]
+key = "dbs:sensor:pole-21"
+source = "satnews-pole-21"
+
+[image]
+file = "images/ground/pole-21.webp"
+title = "Silhouette neutre STORM (aucune photo libre : brouilleur fixe monté sur des antennes relais)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["armyrecognition-pole-21", "satnews-pole-21"]
+updated = "2026-11-30"
+en = '''Pole-21 is a Russian satellite navigation jamming system developed by the Russian scientific and technical centre for electronic warfare and in service since the mid-2010s. Its compact jamming modules are mounted on masts, including mobile phone towers, so that a network of emitters can cover a whole region.
+
+Pole-21 jams the signals of GPS, Galileo, GLONASS and BeiDou over a radius of several tens of kilometres per module, in order to deny precision-guided weapons, drones and cruise missiles that rely on satellite navigation, which then fall back on less accurate inertial guidance. Russia uses such jamming around key sites, in Kaliningrad and along its borders, and its effects on civilian aviation in the Baltic region have been widely reported since 2022.
+
+In STORM Pole-21 creates a GNSS jamming zone that degrades the accuracy of satellite-guided weapons and navigation.'''
+fr = '''Le Pole-21 est un système russe de brouillage de la navigation par satellite développé par le centre scientifique et technique russe de guerre électronique et en service depuis le milieu des années 2010. Ses modules de brouillage compacts sont montés sur des mâts, y compris des antennes-relais de téléphonie, si bien qu'un réseau d'émetteurs peut couvrir toute une région.
+
+Le Pole-21 brouille les signaux du GPS, de Galileo, du GLONASS et de BeiDou dans un rayon de plusieurs dizaines de kilomètres par module, afin de priver de leur précision les armes guidées, les drones et les missiles de croisière qui s'appuient sur la navigation par satellite, lesquels se rabattent alors sur un guidage inertiel moins précis. La Russie emploie ce brouillage autour des sites clés, à Kaliningrad et le long de ses frontières, et ses effets sur l'aviation civile dans la région de la Baltique sont largement rapportés depuis 2022.
+
+Dans STORM, le Pole-21 crée une zone de brouillage GNSS qui dégrade la précision des armes guidées par satellite et de la navigation.'''

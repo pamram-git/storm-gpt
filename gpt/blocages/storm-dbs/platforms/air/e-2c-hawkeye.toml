@@ -1,0 +1,228 @@
+key = "e-2c-hawkeye"
+name = "Northrop Grumman E-2C Hawkeye 2000"
+category = "aew"
+nations = ["FR"]
+manufacturer = "Northrop Grumman"
+official = "E-2C Hawkeye 2000"
+
+[in_service]
+value = 2000
+unit = "year"
+class = "P"
+source = "wikipedia-e-2"
+note = "flottille 4F créée le 2 juillet 2000 à Lann-Bihoué ; trois E-2C Hawkeye 2000, E-2D attendus à partir de 2027"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "navy-e-2-factfile"
+ref = "General Characteristics"
+
+[length]
+value = 17.5
+unit = "m"
+class = "P"
+source = "navy-e-2-factfile"
+ref = "General Characteristics"
+
+[span]
+value = 24.56
+unit = "m"
+class = "P"
+source = "aewa-e-2c"
+note = "80 pieds 7 pouces ; la fiche de l US Navy convertit à tort en 28 m"
+
+[height]
+value = 5.58
+unit = "m"
+class = "P"
+source = "aewa-e-2c"
+
+[wing_area]
+value = 65.0
+unit = "m2"
+class = "P"
+source = "wikipedia-e-2"
+ref = "Specifications"
+
+[mass_empty]
+value = 18364.0
+unit = "kg"
+class = "P"
+source = "aewa-e-2c"
+
+[mass_max]
+value = 23850.0
+unit = "kg"
+class = "P"
+source = "navy-e-2-factfile"
+ref = "General Characteristics"
+
+[fuel_internal]
+value = 5624.0
+unit = "kg"
+class = "P"
+source = "aewa-e-2c"
+note = "12 400 livres"
+
+[fuel_type]
+value = "kerosene"
+class = "E"
+like = "dbs:aircraft:c-130h"
+why = "même famille de turbopropulseurs Allison T56 que le C-130H, alimentée en carburéacteur ; type de carburant de l E-2C non publié par les sources retenues"
+
+[speed_max]
+value = 167.2
+unit = "m/s"
+class = "P"
+source = "nhhc-e-2c"
+note = "374 mph"
+
+[speed_cruise]
+value = 139.0
+unit = "m/s"
+class = "P"
+source = "nhhc-e-2c"
+note = "311 mph"
+
+[ceiling]
+value = 9388.0
+unit = "m"
+class = "P"
+source = "nhhc-e-2c"
+note = "30 800 pieds"
+
+[range_ferry]
+value = 2778000.0
+unit = "m"
+class = "P"
+source = "fas-e-2c"
+note = "1 500 milles nautiques (E-2C+, radar APS-145)"
+
+[endurance]
+value = 21600.0
+unit = "s"
+class = "P"
+source = "wikipedia-e-2"
+ref = "Specifications"
+note = "6 heures depuis un porte-avions (8 heures depuis la terre)"
+
+[rcs_front]
+value = 4.07
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 12.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 4.88
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 16.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00202
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 9600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:t56-a-427"
+count = 2
+source = "navy-e-2-factfile"
+ref = "General Characteristics"
+
+[[sensor]]
+key = "dbs:sensor:an-aps-145"
+source = "wikipedia-e-2"
+note = "détecteur passif AN/ALR-73 et liaisons non saisis"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/e-2c-hawkeye.webp"
+title = "French E-2C Hawkeye of Flottille 4F lands aboard USS George H.W. Bush (CVN-77) in the Atlantic Ocean on 10 May 2018 (180510-N-WX604-0247).JPG"
+author = "U.S. Navy photo by Mass Communication Specialist 2nd Class Joseph E. Montemarano"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:French_E-2C_Hawkeye_of_Flottille_4F_lands_aboard_USS_George_H.W._Bush_(CVN-77)_in_the_Atlantic_Ocean_on_10_May_2018_(180510-N-WX604-0247).JPG"
+
+[description]
+sources = ["wikipedia-e-2"]
+updated = "2026-11-30"
+en = '''The Northrop Grumman E-2 Hawkeye is the carrier-borne airborne early warning aircraft of the US Navy, recognisable by the rotating radar dome above its fuselage and its four vertical tail fins. Designed by Grumman, it first flew in 1960; the E-2C version, introduced in the 1970s, was steadily improved over the following decades, the Hawkeye 2000 standard bringing a new mission computer, cooperative engagement capability and new propellers.
+
+Twin turboprops give it long endurance at modest speed, and it is catapulted from and recovered aboard aircraft carriers with a crew of five: two pilots and three mission system operators. Its radar watches the air and the sea far beyond the horizon of the ships, and it relays the picture over tactical data links and directs fighters.
+
+France is the only foreign navy to operate the Hawkeye from a carrier: three E-2C Hawkeye 2000 fly from the Charles de Gaulle with Flottille 4F, and the more capable E-2D has been ordered to replace them. In STORM the E-2C is the eye of the French carrier group.'''
+fr = '''Le Northrop Grumman E-2 Hawkeye est l'avion embarqué de guet aérien de l'US Navy, reconnaissable à son radôme tournant au-dessus du fuselage et à ses quatre dérives. Conçu par Grumman, il vole pour la première fois en 1960 ; la version E-2C, apparue dans les années 1970, est sans cesse améliorée au cours des décennies suivantes, le standard Hawkeye 2000 apportant un nouveau calculateur de mission, la capacité d'engagement coopératif et de nouvelles hélices.
+
+Ses deux turbopropulseurs lui donnent une grande endurance à vitesse modérée ; il est catapulté et récupéré à bord des porte-avions avec un équipage de cinq : deux pilotes et trois opérateurs. Son radar surveille l'air et la mer bien au-delà de l'horizon des navires ; il diffuse la situation par liaison de données tactique et guide les chasseurs.
+
+La France est la seule marine étrangère à mettre en œuvre le Hawkeye depuis un porte-avions : trois E-2C Hawkeye 2000 opèrent depuis le Charles de Gaulle avec la flottille 4F, et l'E-2D, plus performant, a été commandé pour les remplacer. Dans STORM, l'E-2C est l'œil du groupe aéronaval français.'''

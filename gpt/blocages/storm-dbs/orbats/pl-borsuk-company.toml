@@ -1,0 +1,15 @@
+key = "pl-borsuk-company"
+name = "Kompania BWP Borsuk"
+nations = ["PL"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:borsuk"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "rp-bataliony"
+note = "même structure de 14 véhicules pour les compagnies de chars, de BWP et de KTO"

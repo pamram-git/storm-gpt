@@ -1,0 +1,15 @@
+key = "lt-caesar-ng-battery"
+name = "Savaeigių haubicų baterija Caesar NG"
+nations = ["LT"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:caesar-ng"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:lt-pzh-2000-battery"
+why = "Escadron de 18 Caesar publié pour la brigade Žemaitija, soit trois batteries de 6 par analogie avec la batterie PzH 2000."

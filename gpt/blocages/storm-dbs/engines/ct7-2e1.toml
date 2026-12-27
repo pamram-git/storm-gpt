@@ -1,0 +1,12 @@
+key = "ct7-2e1"
+name = "General Electric CT7-2E1"
+kind = "turboshaft"
+manufacturer = "General Electric"
+
+[power_max]
+value = 1479000.0
+unit = "W"
+class = "P"
+source = "wikipedia-aw149"
+ref = "Specifications"
+note = "1 479 kW au décollage par moteur (AW149) ; la version Aneto-1K de 1 715 kW existe aussi, mais l armée polonaise reçoit le CT7"

@@ -1,0 +1,82 @@
+key = "essm"
+name = "ESSM Block 1 (RIM-162)"
+official = "RIM-162 Evolved Sea Sparrow Missile"
+kind = "surface-to-air-missile"
+nations = ["US", "DE", "DK", "NL", "NO", "ES", "CA", "AU", "GR", "TR", "JP", "TH"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "usn-essm"
+note = "pleinement opérationnel aux États-Unis depuis 2004"
+
+[length]
+value = 3.658
+unit = "m"
+class = "P"
+source = "usn-essm"
+note = "12 ft convertis en m"
+
+[diameter]
+value = 0.254
+unit = "m"
+class = "P"
+source = "ran-essm"
+
+[mass]
+value = 282.1
+unit = "kg"
+class = "P"
+source = "usn-essm"
+note = "622 lb convertis en kg"
+
+[warhead_mass]
+value = 40.8
+unit = "kg"
+class = "P"
+source = "usn-essm"
+note = "charge annulaire à fragmentation de 90 lb"
+
+[guidance]
+value = "datalink midcourse and semi-active radar homing"
+class = "P"
+source = "ran-essm"
+
+[range_max]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "ran-essm"
+note = "publié comme supérieur à 50 km"
+
+[speed_max]
+value = 1361.2
+unit = "m/s"
+class = "P"
+source = "ran-essm"
+note = "publié comme supérieur à Mach 4, converti au niveau de la mer"
+
+[launch_interval]
+value = 1.0
+unit = "s"
+class = "P"
+source = "weaponsystems-mk41"
+note = "lanceur vertical Mk 41 : un missile par seconde"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 14.3
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

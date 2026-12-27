@@ -1,0 +1,222 @@
+key = "pt-91"
+name = "PT-91 Twardy"
+category = "main-battle-tank"
+nations = ["PL"]
+manufacturer = "Bumar-Łabędy"
+official = "PT-91 Twardy"
+derived_from = "dbs:ground:t-72m1"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Service in Poland"
+note = "233 livrés de 1995 à 2002, 232 en service (30 PT-91, 24 PT-91MA, 113 PT-91MA1, selon la source) ; au moins 30 envoyés en Ukraine en avril 2023"
+
+[length]
+value = 9.67
+unit = "m"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Specifications"
+note = "canon vers l'avant ; caisse de 6,95 m"
+
+[width]
+value = 3.59
+unit = "m"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Specifications"
+
+[height]
+value = 2.19
+unit = "m"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Specifications"
+
+[mass_combat]
+value = 45900.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Specifications"
+
+[power]
+value = 625000.0
+unit = "W"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Specifications"
+note = "diesel PZL-Wola S-12U de 850 ch ; S-1000 de 1 000 ch sur les versions plus récentes"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Specifications"
+note = "60 km/h"
+
+[range_road]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Specifications"
+note = "650 km ; 700 km avec réservoirs supplémentaires"
+
+[era]
+value = "light"
+class = "P"
+source = "wikipedia-pt-91"
+ref = "Armour"
+note = "blindage réactif ERAWA-1 (ERAWA-2 en complément sur certaines versions) ; classe légère retenue pour ERAWA-1"
+
+[armour_turret_front_ke]
+class = "E"
+value = 0.38
+unit = "m"
+like = "dbs:ground:t-72m1"
+why = "épaisseur du composite du PT-91 non publiée ; blindage de base du T-72M1 repris, le gain de l'ERAWA étant porté par le champ era et non compté ici"
+
+[armour_turret_front_ce]
+class = "E"
+value = 0.49
+unit = "m"
+like = "dbs:ground:t-72m1"
+why = "même raisonnement : base du T-72M1 contre charge creuse"
+
+[armour_hull_front_ke]
+class = "E"
+value = 0.4
+unit = "m"
+like = "dbs:ground:t-72m1"
+why = "même raisonnement : caisse du T-72M1"
+
+[armour_hull_front_ce]
+class = "E"
+value = 0.49
+unit = "m"
+like = "dbs:ground:t-72m1"
+why = "même raisonnement : caisse du T-72M1"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 462.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 693.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 462.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 693.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a46m"
+source = "wikipedia-pt-91"
+note = "canon lisse 2A46 (D-81TM) de 125 mm du PT-91 ; le 2A46MS des PT-91M et le 2A46M de la fiche sont de la même famille"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-pt-91"
+note = "42 coups"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-pt-91"
+note = "PKT coaxiale de 7,62 mm"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-pt-91"
+note = "2 000 coups"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-pt-91"
+note = "NSVT de 12,7 mm antiaérienne"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "P"
+source = "wikipedia-pt-91"
+note = "300 coups"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-pt-91", "wikipedia-t-72"]
+updated = "2026-12-02"
+en = '''The PT-91 Twardy is a Polish modernisation of the Soviet T-72M1 main battle tank, made by Bumar-Łabędy. 233 were delivered between 1995 and 2002, and 232 are in service in the Polish Army (30 PT-91, 24 PT-91MA and 113 PT-91MA1, according to the source). At least 30 were sent to Ukraine in April 2023.
+
+The tank is 9.67 m long with the gun forward, 3.59 m wide and 2.19 m high, and weighs 45.9 tonnes. The crew is three, with an automatic loader. A PZL-Wola S-12U diesel of 625 kW gives a road speed of 60 km/h and a range of 650 km. The main gun is a 125 mm smoothbore with 42 rounds, together with a coaxial 7.62 mm PKT (2 000 rounds) and a 12.7 mm NSVT anti-aircraft machine gun (300 rounds). ERAWA-1 explosive reactive armour is added, with ERAWA-2 on some versions.
+
+In STORM the PT-91 is the older main battle tank of Polish armoured units. The thickness of its composite armour is not published, so the model uses the T-72M1 base armour and counts the reactive armour separately; its main limit is a fire-control and protection standard well below that of the latest Western tanks.'''
+fr = '''Le PT-91 Twardy est une modernisation polonaise du char de combat soviétique T-72M1, produite par Bumar-Łabędy. 233 exemplaires ont été livrés de 1995 à 2002 et 232 sont en service dans l'armée de terre polonaise (30 PT-91, 24 PT-91MA et 113 PT-91MA1, selon la source). Au moins 30 ont été envoyés en Ukraine en avril 2023.
+
+Le char mesure 9,67 m de long canon vers l'avant, 3,59 m de large et 2,19 m de haut, pour 45,9 tonnes. L'équipage est de trois hommes, avec un chargeur automatique. Un diesel PZL-Wola S-12U de 625 kW lui donne 60 km/h sur route et 650 km d'autonomie. L'arme principale est un canon lisse de 125 mm avec 42 coups, accompagné d'une mitrailleuse coaxiale PKT de 7,62 mm (2 000 coups) et d'une NSVT antiaérienne de 12,7 mm (300 coups). Un blindage réactif ERAWA-1 est ajouté, avec de l'ERAWA-2 sur certaines versions.
+
+Dans STORM, le PT-91 est le char de combat ancien des unités blindées polonaises. L'épaisseur de son blindage composite n'est pas publiée : le modèle emploie le blindage de base du T-72M1 et compte le blindage réactif à part. Sa principale limite est un niveau de conduite de tir et de protection bien inférieur à celui des derniers chars occidentaux.'''
+
+[image]
+file = "images/ground/pt-91.webp"
+title = "PT-91 Twardy NTW 5 93 1.jpg"
+author = "Tomasz Szulc"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:PT-91_Twardy_NTW_5_93_1.jpg"
+illustration = true
+note = "PT-91 Twardy"

@@ -1,0 +1,305 @@
+key = "neustrashimy"
+name = "Neustrashimy (projet 11540, Yaroslav Mudry)"
+category = "frigate"
+nations = ["RU"]
+manufacturer = "Yantar Shipyard"
+official = "Сторожевой корабль проекта 11540 «Ястреб»"
+
+[in_service]
+value = 1993
+unit = "year"
+class = "P"
+source = "wikipedia-neustrashimy"
+note = "Neustrashimy en 1993 ; Yaroslav Mudry en 2009, flotte de la Baltique"
+
+[length]
+value = 129.0
+unit = "m"
+class = "P"
+source = "wikipedia-neustrashimy"
+
+[beam]
+value = 15.6
+unit = "m"
+class = "P"
+source = "wikipedia-neustrashimy"
+
+[draught]
+value = 5.6
+unit = "m"
+class = "P"
+source = "wikipedia-neustrashimy"
+
+[displacement_full]
+value = 4400000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-neustrashimy"
+
+[power]
+value = 82000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-neustrashimy"
+note = "COGAG, 110 000 ch"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "wikipedia-neustrashimy"
+note = "30 nœuds"
+
+[crew]
+value = 210
+unit = "persons"
+class = "P"
+source = "wikipedia-neustrashimy"
+
+[range_cruise]
+value = 5556000.0
+unit = "m"
+class = "P"
+source = "russianships-11540"
+note = "3 000 milles nautiques à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "russianships-11540"
+
+[visual_range]
+value = 39300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 26300.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 13200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 52600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 15800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 26300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 22.84
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:kh-35u"
+source = "wikipedia-neustrashimy"
+ref = "Armament"
+note = "Yaroslav Mudry seulement"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-neustrashimy"
+ref = "Armament"
+note = "deux lanceurs quadruples"
+
+[[store]]
+key = "dbs:munition:9m330"
+source = "wikipedia-neustrashimy"
+ref = "Armament"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-neustrashimy"
+ref = "Armament"
+note = "quatre lanceurs verticaux de huit cellules"
+
+[[sensor]]
+key = "dbs:sensor:mr-750"
+source = "wikipedia-neustrashimy"
+ref = "Sensors"
+note = "Top Plate"
+
+[[sensor]]
+key = "dbs:sensor:mgk-365"
+source = "wikipedia-neustrashimy"
+ref = "Sensors"
+note = "sonar d'étrave Ox Yoke (Zvezda-M1) ; le sonar à immersion variable Ox Tail n'est pas saisi (lot M11 : nécessaire au tir du RBU-6000)"
+
+[[store]]
+key = "dbs:munition:9m311"
+source = "wikipedia-kashtan"
+note = "deux modules Kashtan"
+
+[store.count]
+value = 64
+unit = "1"
+class = "P"
+source = "wikipedia-kashtan"
+note = "par module : deux lanceurs de quatre missiles prêts, rechargés depuis un magasin de 32 missiles ; deux modules"
+
+[[store_group]]
+key = "tubes-533"
+name = "6 tubes lance-torpilles de 533 mm"
+members = ["dbs:munition:set-65", "dbs:munition:53-65k"]
+default = "dbs:munition:set-65"
+
+[store_group.capacity]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-neustrashimy"
+ref = "Armament"
+note = "six tubes de 533 mm (torpilles ou SS-N-15/16, missiles non modélisés)"
+
+[[store]]
+key = "dbs:munition:set-65"
+source = "wikipedia-neustrashimy"
+group = "tubes-533"
+
+[[store]]
+key = "dbs:munition:53-65k"
+source = "wikipedia-neustrashimy"
+group = "tubes-533"
+
+[[weapon]]
+key = "dbs:weapon:ak-100"
+source = "wikipedia-neustrashimy"
+ref = "Armament"
+note = "un canon de 100 mm"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "wikipedia-kashtan"
+note = "canons des deux modules Kashtan : deux GSh-6-30K (AO-18K) de 30 mm par module, même canon que l AK-630M, 4 500 coups par minute chacun"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-kashtan"
+note = "deux modules de deux canons"
+
+[[store]]
+key = "dbs:munition:rgb-60"
+source = "naval-encyclopedia-neustrashimy"
+ref = "RBU-6000"
+note = "un RBU-6000 Smerch-2 sur le gaillard d'avant, 60 grenades RGB-60"
+
+[store.count]
+value = 60
+unit = "1"
+class = "P"
+source = "naval-encyclopedia-neustrashimy"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/neustrashimy.webp"
+title = "Frigate Neustrashimy (FF 712) 188.jpg"
+author = "Ministry of Defence"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AFrigate_Neustrashimy_%28FF_712%29_188.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-neustrashimy", "wikipedia-kashtan"]
+updated = "2026-11-30"
+en = '''The Neustrashimy class, or Project 11540, are Soviet-designed anti-submarine frigates built at the Yantar shipyard in Kaliningrad. Designed in the 1980s as successors to the Krivak class, they suffered from the economic collapse of the 1990s: the lead ship, Neustrashimy, was commissioned in 1993, the second, Yaroslav Mudry, only in 2009, and the third was never completed. Both ships serve with the Baltic Fleet.
+
+With a displacement of about 4,400 tonnes, they were designed to hunt submarines with a powerful hull sonar and a towed sonar, anti-submarine missile-torpedoes fired from torpedo tubes, rocket launchers and a Ka-27 helicopter. Their air defence relies on the Kinzhal vertical launch system, the naval version of the Tor, and Kashtan combined gun and missile close-in weapon systems. They also carry Uran anti-ship missiles, fitted later, and a 100 mm gun.
+
+The ships have deployed to the Mediterranean, the Indian Ocean and the Gulf of Aden for anti-piracy missions. Neustrashimy spent long periods in refit. In STORM the Neustrashimy is an older Russian anti-submarine frigate of the Baltic Fleet, still well armed for self-defence.'''
+fr = '''La classe Neoustrachimy, ou projet 11540, regroupe des frégates anti-sous-marines de conception soviétique construites au chantier Iantar de Kaliningrad. Conçues dans les années 1980 pour succéder à la classe Krivak, elles pâtissent de l'effondrement économique des années 1990 : le navire de tête, le Neoustrachimy, entre en service en 1993, le second, le Iaroslav Moudry, seulement en 2009, et le troisième n'est jamais achevé. Les deux navires servent dans la flotte de la Baltique.
+
+D'un déplacement d'environ 4 400 tonnes, elles sont conçues pour chasser les sous-marins avec un puissant sonar de coque et un sonar remorqué, des missiles-torpilles anti-sous-marins tirés depuis les tubes lance-torpilles, des lance-roquettes et un hélicoptère Ka-27. Leur défense aérienne repose sur le système de lancement vertical Kinjal, version navale du Tor, et sur des systèmes de défense rapprochée mixtes canons et missiles Kachtan. Elles portent aussi des missiles antinavires Ouran, ajoutés plus tard, et un canon de 100 mm.
+
+Ces navires se sont déployés en Méditerranée, dans l'océan Indien et dans le golfe d'Aden contre la piraterie. Le Neoustrachimy a passé de longues périodes en réparation. Dans STORM, le Neoustrachimy est une frégate anti-sous-marine russe ancienne de la flotte de la Baltique, encore bien armée pour son autodéfense.'''
+
+[[ship]]
+name = "Neustrashimy"
+pennant = "712"
+commissioned = 1993
+status = "active"
+source = "wikipedia-neustrashimy"
+note = "retour dans la flotte en avril 2023"
+
+[[ship]]
+name = "Yaroslav Mudry"
+pennant = "777"
+commissioned = 2009
+status = "active"
+source = "wikipedia-neustrashimy"

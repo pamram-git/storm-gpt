@@ -1,0 +1,244 @@
+key = "thetis-class"
+name = "Thetis (patrouilleur de haute mer StanFlex 3000)"
+official = "Thetis-klassen"
+category = "patrol-vessel"
+nations = ["DK"]
+manufacturer = "Svendborg Skibsværft"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "wikipedia-thetis-class"
+note = "Thetis (F357) admis le 1er juillet 1991, Hvidbjørnen en 1992 ; quatre en service en 2026, remplacement par une frégate à capacité antisous-marine envisagé"
+
+[length]
+value = 112.3
+unit = "m"
+class = "P"
+source = "wikipedia-thetis-class"
+
+[beam]
+value = 14.4
+unit = "m"
+class = "P"
+source = "wikipedia-thetis-class"
+
+[draught]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-thetis-class"
+
+[displacement_full]
+value = 3500000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-thetis-class"
+note = "3 500 t publiées (déplacement standard selon Wikipedia)"
+
+[power]
+value = 8820000.0
+unit = "W"
+class = "P"
+source = "wikipedia-thetis-class"
+note = "trois diesels MAN B&W 12V28/32A-D de 2 940 kW chacun, une ligne d'arbre ; propulseurs d'étrave et azimutal non comptés"
+
+[speed_max]
+value = 11.21
+unit = "m/s"
+class = "P"
+source = "wikipedia-thetis-class"
+note = "21,8 nœuds"
+
+[range_cruise]
+value = 16112400
+unit = "m"
+class = "P"
+source = "wikipedia-thetis-class"
+note = "8 700 milles marins à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-thetis-class"
+note = "15 nœuds"
+
+[crew]
+value = 60
+unit = "persons"
+class = "P"
+source = "wikipedia-thetis-class"
+note = "47 de base plus 16 appelés en patrouille océanique ; 60 plus 4 aviateurs en mission de combat"
+
+[visual_range]
+value = 34200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 18600.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 9300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 37200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 11200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 18600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 125.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 19.88
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+source = "wikipedia-thetis-class"
+ref = "Armament"
+note = "canon OTO Melara 76 mm"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-thetis-class"
+ref = "Armament"
+note = "deux mitrailleuses de 12,7 mm selon la fiche ; le texte de l'article les réduit à une (conflit) ; deux mitrailleuses de 7,62 mm non modélisées"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-thetis-class"
+
+[[sensor]]
+key = "dbs:sensor:scanter-4103"
+source = "wikipedia-thetis-class"
+ref = "Sensors"
+note = "radar air et surface Terma Scanter 4103"
+
+[[sensor]]
+key = "dbs:sensor:cts-36"
+source = "wikipedia-thetis-class"
+ref = "Sensors"
+note = "sonar de coque CTS-36"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Thetis"
+pennant = "F357"
+commissioned = 1991
+status = "active"
+source = "wikipedia-thetis-class"
+
+[[ship]]
+name = "Triton"
+pennant = "F358"
+commissioned = 1991
+status = "active"
+source = "wikipedia-thetis-class"
+
+[[ship]]
+name = "Vædderen"
+pennant = "F359"
+commissioned = 1992
+status = "active"
+source = "wikipedia-thetis-class"
+
+[[ship]]
+name = "Hvidbjørnen"
+pennant = "F360"
+commissioned = 1992
+status = "active"
+source = "wikipedia-thetis-class"
+
+[description]
+sources = ["wikipedia-thetis-class"]
+updated = "2026-12-02"
+en = '''The Thetis class is a group of four ocean patrol vessels of the StanFlex 3000 design, built by Svendborg Skibsvaerft for the Royal Danish Navy. Thetis (F357) was commissioned on 1 July 1991 and Hvidbjornen in 1992. Four ships are in service in 2026, and a frigate with anti-submarine capability is being considered as their successor.
+
+Each ship is 112.3 m long, 14.4 m in beam and 6.0 m in draught, displacing 3,500 tonnes. Three MAN B&W 12V28/32A-D diesels of 2,940 kW each drive a single shaft, giving 21.8 knots. Range is 8,700 nautical miles at 15 knots. The crew is 60 on a combat mission, with four aviators in addition. Armament is an OTO Melara 76 mm gun and machine guns, and sensors include a Terma Scanter 4103 air and surface radar and a CTS-36 hull sonar.
+
+In STORM the Thetis is a long-range ocean patrol ship for long patrols, suited to surveillance and presence. Its main limit is its light armament: with no anti-ship or air defence missiles, it cannot fight alone against a determined warship or air attack.'''
+fr = '''La classe Thetis est un groupe de quatre patrouilleurs de haute mer de type StanFlex 3000, construits par Svendborg Skibsværft pour la marine royale danoise. Le Thetis (F357) a été admis au service le 1er juillet 1991 et l'Hvidbjørnen en 1992. Quatre navires sont en service en 2026, et une frégate à capacité antisous-marine est envisagée pour leur succéder.
+
+Chaque navire mesure 112,3 m de long, 14,4 m de large et 6,0 m de tirant d'eau, pour un déplacement de 3 500 tonnes. Trois diesels MAN B&W 12V28/32A-D de 2 940 kW chacun entraînent une seule ligne d'arbre, pour 21,8 nœuds. Le rayon d'action est de 8 700 milles marins à 15 nœuds. L'équipage est de 60 personnes en mission de combat, plus quatre aviateurs. L'armement comprend un canon OTO Melara de 76 mm et des mitrailleuses, et les capteurs un radar air et surface Terma Scanter 4103 et un sonar de coque CTS-36.
+
+Dans STORM, le Thetis est un patrouilleur de haute mer à grand rayon d'action pour les longues patrouilles, adapté à la surveillance et à la présence. Sa principale limite est son armement léger : sans missiles antinavires ni de défense aérienne, il ne peut combattre seul un bâtiment de guerre résolu ni une attaque aérienne.'''
+
+[image]
+file = "images/surface/thetis-class.webp"
+title = "HDMS Triton in Trondheim 2009.jpg"
+author = "Trondheim Havn from Trondheim, Norway"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:HDMS_Triton_in_Trondheim_2009.jpg"
+illustration = true
+note = "Choix automatique sur titre et description Commons, non vérifié visuellement : HDMS Triton in Trondheim 2009.jpg"

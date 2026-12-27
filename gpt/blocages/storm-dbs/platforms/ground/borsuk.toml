@@ -1,0 +1,230 @@
+key = "borsuk"
+name = "Borsuk"
+category = "infantry-fighting-vehicle"
+nations = ["PL"]
+manufacturer = "Huta Stalowa Wola"
+official = "Nowy Bojowy Pływający Wóz Piechoty Borsuk"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "wikipedia-borsuk"
+
+[length]
+value = 7.6
+unit = "m"
+class = "P"
+source = "wikipedia-borsuk"
+
+[width]
+value = 3.4
+unit = "m"
+class = "P"
+source = "wikipedia-borsuk"
+
+[height]
+value = 3.34
+unit = "m"
+class = "P"
+source = "wikipedia-borsuk"
+note = "hors tout ; 2,95 m au toit de tourelle"
+
+[mass_combat]
+value = 28000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-borsuk"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-borsuk"
+
+[troops]
+value = 6
+unit = "persons"
+class = "P"
+source = "wikipedia-borsuk"
+
+[power]
+value = 530000.0
+unit = "W"
+class = "P"
+source = "wikipedia-borsuk"
+note = "MTU 8V199 TE20, 720 ch"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-borsuk"
+note = "65 km/h"
+
+[speed_max_water]
+value = 2.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-borsuk"
+note = "8 km/h, amphibie"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-borsuk"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "avant au niveau 4 STANAG 4569 (Wikipedia, Borsuk) : 14,5 mm B-32, 32 mm à 500 m ; flancs et arrière au niveau 3"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-zssw-30"
+note = "télémètre laser de 1,54 µm, 100 à 10 000 m"
+
+[thermal_generation]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-zssw-30"
+note = "tourelle ZSSW-30 : caméras thermiques françaises de troisième génération 640 × 512 (viseurs GOD-1 et GOC-1)"
+
+[smoke_salvos]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-zssw-30"
+note = "huit lance-pots fumigènes GAk-81 de 81 mm"
+
+[visual_range]
+value = 5700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 285.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 428.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 285.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 428.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "wikipedia-borsuk"
+note = "Mk44S Bushmaster II de 30 mm, tourelle téléopérée ZSSW-30"
+
+[weapon.count]
+value = 200
+unit = "1"
+class = "P"
+source = "wikipedia-zssw-30"
+note = "environ 80 perforants et 120 polyvalents"
+
+[[store]]
+key = "dbs:munition:spike-lr"
+source = "wikipedia-zssw-30"
+note = "conteneur double à droite de la tourelle"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-zssw-30"
+
+[[weapon]]
+key = "dbs:weapon:ukm-2000"
+source = "wikipedia-borsuk"
+note = "UKM-2000C coaxiale de la tourelle ZSSW-30"
+
+[weapon.count]
+value = 400
+unit = "1"
+class = "P"
+source = "wikipedia-borsuk"
+note = "400 coups prêts au tir"
+
+[[comm]]
+key = "dbs:comm:rrc-9310ap"
+source = "altair-radmor-2010"
+note = "radios PR4G F@stnet des véhicules polonais (constructeur Radmor) ; radio du Borsuk non publiée"
+
+[image]
+file = "images/ground/borsuk.webp"
+title = "Polish Army IFV Borsuk at NATO Days Ostrava-2023.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Polish_Army_IFV_Borsuk_at_NATO_Days_Ostrava-2023.jpg"
+
+[description]
+sources = ["wikipedia-borsuk", "wikipedia-zssw-30"]
+updated = "2026-11-30"
+en = '''The Borsuk is a Polish tracked infantry fighting vehicle developed by Huta Stalowa Wola to replace the old BMP-1s, known in Poland as BWP-1. After years of development, series production began with deliveries from 2025, and Poland plans to acquire well over a thousand vehicles.
+
+The Borsuk is amphibious, an unusual feature for a modern infantry fighting vehicle of its weight, about 28 tonnes, which matters in a country crossed by many rivers. It carries a crew of three and six infantrymen, and is armed with the Polish ZSSW-30 unmanned turret, fitted with a 30 mm Mk44 cannon, a machine gun and Spike-LR anti-tank missiles. Additional armour can be fitted when amphibious capability is not needed.
+
+In STORM the Borsuk is the new Polish infantry fighting vehicle, amphibious and armed with a 30 mm cannon and Spike missiles.'''
+fr = '''Le Borsuk est un véhicule de combat d'infanterie chenillé polonais développé par Huta Stalowa Wola pour remplacer les vieux BMP-1, appelés BWP-1 en Pologne. Après des années de développement, la production en série a commencé avec des livraisons à partir de 2025, et la Pologne prévoit d'en acquérir bien plus d'un millier.
+
+Le Borsuk est amphibie, une particularité rare pour un véhicule de combat d'infanterie moderne de son poids, environ 28 tonnes, qui compte dans un pays traversé par de nombreux cours d'eau. Il transporte un équipage de trois et six fantassins, et est armé de la tourelle téléopérée polonaise ZSSW-30, dotée d'un canon Mk44 de 30 mm, d'une mitrailleuse et de missiles antichars Spike-LR. Un blindage supplémentaire peut être ajouté quand l'amphibie n'est pas nécessaire.
+
+Dans STORM, le Borsuk est le nouveau véhicule de combat d'infanterie polonais, amphibie et armé d'un canon de 30 mm et de missiles Spike.'''

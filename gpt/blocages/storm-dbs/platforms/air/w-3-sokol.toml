@@ -1,0 +1,237 @@
+key = "w-3-sokol"
+name = "PZL-Świdnik W-3 Sokół (W-3A / W-3PL Głuszec)"
+category = "utility-helicopter"
+nations = ["PL", "CZ"]
+manufacturer = "PZL-Świdnik"
+official = "W-3 Sokół"
+rotor_layout = "single"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "mod-cz-w-3a-sokol"
+note = "premier vol du prototype le 16 novembre 1979, production en série à partir de 1985 ; République tchèque : onze W-3 reçus de Pologne en 1996 contre dix MiG-29 (Wikipedia) ; encore employé en 2026 par l armée de terre, l armée de l air et la marine polonaises (versions de transport, W-3PL Głuszec armé, W-3RM Anakonda de sauvetage) et par l aviation tchèque (programme de remise en état d une dizaine d appareils, retrait prévu en 2028 selon Wikipedia)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "douze passagers ou quatre brancards et un accompagnateur"
+
+[troops]
+value = 12
+unit = "persons"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "douze passagers ou quatre brancards et un accompagnateur"
+
+[length]
+value = 14.21
+unit = "m"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "longueur du fuselage (14,21 m aussi pour le ministère tchèque)"
+
+[height]
+value = 5.14
+unit = "m"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "4,12 m selon le ministère tchèque de la Défense"
+
+[rotor_diameter]
+value = 15.7
+unit = "m"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "15,2 m selon le ministère tchèque de la Défense"
+
+[mass_empty]
+value = 3850.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "3 300 kg selon le ministère tchèque de la Défense"
+
+[mass_max]
+value = 6400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "charge utile de 2 100 kg"
+
+[speed_max]
+value = 72.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "vitesse à ne jamais dépasser, 260 km/h"
+
+[speed_cruise]
+value = 66.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "238 km/h ; 235 km/h pour le ministère tchèque et pour le W-3PL"
+
+[range_internal]
+value = 745000.0
+unit = "m"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "402 milles marins ; 734 km pour le W-3PL sur réservoirs normaux"
+
+[range_ferry]
+value = 1224000.0
+unit = "m"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "661 milles marins, avec réservoirs auxiliaires ; 1 180 km pour le W-3PL"
+
+[ceiling]
+value = 4910.0
+unit = "m"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+note = "4 650 m selon le ministère tchèque de la Défense ; 5 100 m selon helis.com (non retenu)"
+
+[climb_rate]
+value = 9.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Specifications"
+
+[rcs_front]
+value = 1.95
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 3.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.34
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 5.85
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.000809
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 990.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:pzl-10w"
+count = 2
+source = "army-technology-w-3pl-guszec"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+nations = ["PL"]
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Variants"
+note = "W-3PL Głuszec seulement : une mitrailleuse de 12,7 mm WKM-Bz (WKM-Bm selon Army Technology) commandée par le pilote, 350 coups ; les W-3 de transport, tchèques comprises, ne portent pas d arme ; caractéristiques de la mitrailleuse non publiées"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-pzl-w-3-sokol"
+ref = "Variants"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-pzl-w-3-sokol", "mod-cz-w-3a-sokol", "army-technology-w-3pl-guszec"]
+updated = "2026-12-02"
+en = '''The W-3 Sokol is a twin-engined medium helicopter built by PZL-Swidnik. The prototype first flew on 16 November 1979 and series production began in 1985. The Czech Republic received eleven W-3 from Poland in 1996 in exchange for ten MiG-29. In 2026 it still serves with the Polish Army, Air Force and Navy, as transport helicopters, the armed W-3PL Gluszec and the W-3RM Anakonda rescue version, and with the Czech air force, where a refurbishment programme covers about ten aircraft and withdrawal is planned for 2028.
+
+The helicopter has a crew of two and carries twelve passengers or four stretchers with an attendant. The fuselage is 14.21 m long and the rotor diameter is 15.7 m (15.2 m for the Czech Ministry of Defence). Empty mass is 3 850 kg (3 300 kg for the Czech ministry) and maximum mass 6 400 kg. Two PZL-10W engines give a never-exceed speed of 260 km/h, a cruise of 238 km/h, a ceiling of 4 910 m and an internal range of 745 km. Only the W-3PL carries a weapon, a 12.7 mm machine gun with 350 rounds.
+
+In STORM the W-3 is a transport and utility helicopter, and its main limit is its age and the lack of weapons on most aircraft, so it can only operate in a safe air environment.'''
+fr = '''Le W-3 Sokol est un hélicoptère moyen bimoteur construit par PZL-Swidnik. Le prototype a volé pour la première fois le 16 novembre 1979 et la production en série a débuté en 1985. La République tchèque a reçu onze W-3 de Pologne en 1996 en échange de dix MiG-29. En 2026, il sert encore dans l'armée de terre, l'armée de l'air et la marine polonaises, en hélicoptères de transport, en W-3PL Gluszec armé et en W-3RM Anakonda de sauvetage, ainsi que dans l'aviation tchèque, où un programme de remise en état concerne une dizaine d'appareils et où le retrait est prévu en 2028.
+
+L'hélicoptère a un équipage de deux personnes et emporte douze passagers ou quatre brancards et un accompagnateur. Le fuselage mesure 14,21 m de long et le rotor 15,7 m de diamètre (15,2 m pour le ministère tchèque de la Défense). La masse à vide est de 3 850 kg (3 300 kg pour le ministère tchèque) et la masse maximale de 6 400 kg. Deux moteurs PZL-10W donnent une vitesse à ne jamais dépasser de 260 km/h, une croisière de 238 km/h, un plafond de 4 910 m et une autonomie interne de 745 km. Seul le W-3PL porte une arme, une mitrailleuse de 12,7 mm avec 350 coups.
+
+Dans STORM, le W-3 est un hélicoptère de transport et d'usage général, et sa principale limite est son âge et l'absence d'armement sur la plupart des appareils : il ne peut opérer que dans un environnement aérien sûr.'''
+
+[image]
+file = "images/air/w-3-sokol.webp"
+title = "0519 a Polish Air Force PZL W-3W Anakonda (3118865856).jpg"
+author = "Jerry Gunner from Lincoln, UK"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:0519_a_Polish_Air_Force_PZL_W-3W_Anakonda_(3118865856).jpg"
+illustration = true
+note = "W-3 Anakonda (SAR) de l'armée de l'air polonaise"

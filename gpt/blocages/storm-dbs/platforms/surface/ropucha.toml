@@ -1,0 +1,335 @@
+key = "ropucha"
+name = "Ropucha I class (Project 775)"
+category = "amphibious"
+nations = ["RU"]
+manufacturer = "Stocznia Północna (Gdańsk)"
+official = "Projet 775 Ropoucha"
+nato = "Ropucha"
+
+[length]
+value = 112.5
+unit = "m"
+class = "P"
+source = "wikipedia-ropucha"
+
+[beam]
+value = 15.0
+unit = "m"
+class = "P"
+source = "wikipedia-ropucha"
+
+[draught]
+value = 3.7
+unit = "m"
+class = "P"
+source = "wikipedia-ropucha"
+
+[displacement_full]
+value = 4080000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ropucha"
+note = "4 080 t à pleine charge (3 450 t standard)"
+
+[power]
+value = 14320000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ropucha"
+note = "deux diesels Zgoda-Sulzer 16ZVB40/48 de 9 600 ch"
+
+[speed_max]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-ropucha"
+note = "18 nœuds"
+
+[range_cruise]
+value = 11297200.0
+unit = "m"
+class = "P"
+source = "wikipedia-ropucha"
+note = "6 100 milles à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-ropucha"
+note = "15 nœuds"
+
+[endurance]
+value = 2592000
+unit = "s"
+class = "P"
+source = "wikipedia-ropucha"
+note = "30 jours"
+
+[crew]
+value = 87
+unit = "persons"
+class = "P"
+source = "wikipedia-ropucha"
+note = "87 à 98"
+
+[troops]
+value = 340
+unit = "persons"
+class = "P"
+source = "wikipedia-ropucha"
+note = "340 soldats avec 10 chars ; 313 soldats dans une autre configuration"
+
+[transport_vehicles]
+value = 10
+unit = "1"
+class = "P"
+source = "wikipedia-ropucha"
+note = "10 chars de bataille ; ou 12 transports blindés BTR ; ou jusqu à 25 transports de troupes blindés selon le texte"
+
+[visual_range]
+value = 34200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 23500.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 11800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 47000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 14100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 23500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 19.92
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-725"
+source = "wikipedia-ropucha"
+ref = "Armament"
+note = "Ropucha I : deux tourelles doubles AK-725 de 57 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-ropucha"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:9m22u"
+source = "missilery-grad-m"
+note = "lance-roquettes A-215 Grad-M ; tous les Ropucha ne l'ont pas reçu"
+
+[store.count]
+value = 320
+unit = "1"
+class = "P"
+source = "missilery-grad-m"
+note = "160 roquettes par lanceur de 40 tubes, deux lanceurs selon wikipedia-ropucha"
+
+[[sensor]]
+key = "dbs:sensor:ship-thermal-sight"
+source = "tass-thermal-bsf-2024"
+note = "équipement anti-drones de la flotte de la mer Noire (2024) : viseurs thermiques des mitrailleuses, contre les attaques de nuit"
+
+[[weapon]]
+key = "dbs:weapon:kord"
+source = "moscowtimes-firepower-2024"
+note = "mars 2024 : ordre d'installer des mitrailleuses lourdes supplémentaires sur les navires de la flotte de la mer Noire contre les drones de surface"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:surface:project-22160"
+why = "nombre par navire non publié ; deux mitrailleuses lourdes comme le patrouilleur projet 22160 de la même flotte, une par bord"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/ropucha.webp"
+title = "Kaliningrad2004Cartagena.jpg"
+author = "José María Casanova Colorado, Cartagena from Los Barcos de Eugenio - Eugenio´s Warships"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File%3AKaliningrad2004Cartagena.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-ropucha"]
+updated = "2026-11-30"
+en = '''The Ropucha class, or Project 775, are tank landing ships built for the Soviet Navy by the Northern Shipyard in Gdańsk, Poland, between the mid-1970s and the early 1990s. About thirty were delivered in several series; the Ropucha I is the original version. They remain the most numerous large landing ships of the Russian Navy, serving with all its fleets.
+
+With a full-load displacement of about 4,000 tonnes, they have bow doors and a ramp to unload directly onto a beach, and a stern door, with a vehicle deck running the length of the ship. A Ropucha can carry around ten main battle tanks or a larger number of lighter vehicles, together with a company or more of naval infantry. Its armament includes twin 57 mm guns, multiple rocket launchers to support landings and portable air defence missiles.
+
+Besides amphibious exercises, the ships have been widely used as transports, notably in the logistic shuttle supplying Russian forces in Syria. Since 2022, several Black Sea Fleet Ropuchas have been sunk or badly damaged by Ukrainian missiles and naval drones, including Tsezar Kunikov and Novocherkassk. In STORM the Ropucha is the Russian tank landing ship for amphibious operations and sea transport.'''
+fr = '''La classe Ropoukha, ou projet 775, regroupe des bâtiments de débarquement de chars construits pour la marine soviétique par le Chantier du Nord de Gdańsk, en Pologne, du milieu des années 1970 au début des années 1990. Une trentaine sont livrés en plusieurs séries ; le Ropoukha I est la version d'origine. Ils restent les grands bâtiments de débarquement les plus nombreux de la marine russe et servent dans toutes ses flottes.
+
+D'un déplacement à pleine charge d'environ 4 000 tonnes, ils disposent de portes et d'une rampe avant pour débarquer directement sur une plage, et d'une porte arrière, avec un garage à véhicules sur toute la longueur du navire. Un Ropoukha peut transporter une dizaine de chars de bataille ou davantage de véhicules légers, avec une compagnie ou plus d'infanterie de marine. Son armement comprend des canons doubles de 57 mm, des lance-roquettes multiples pour appuyer les débarquements et des missiles antiaériens portatifs.
+
+Outre les exercices amphibies, ces navires sont largement employés comme transports, notamment dans la navette logistique qui ravitaille les forces russes en Syrie. Depuis 2022, plusieurs Ropoukha de la flotte de la mer Noire ont été coulés ou gravement endommagés par des missiles et drones navals ukrainiens, dont le Tsezar Kounikov et le Novotcherkassk. Dans STORM, le Ropoukha est le bâtiment russe de débarquement de chars pour les opérations amphibies et le transport maritime.'''
+
+[[ship]]
+name = "Olenegorsky Gornyak"
+pennant = "012"
+commissioned = 1976
+status = "refit"
+source = "wikipedia-ropucha"
+note = "endommagé en août 2023, en réparation"
+
+[[ship]]
+name = "Kondopoga"
+pennant = "027"
+commissioned = 1976
+status = "active"
+source = "wikipedia-ropucha"
+
+[[ship]]
+name = "Aleksandr Otrakovsky"
+pennant = "031"
+commissioned = 1978
+status = "active"
+source = "wikipedia-ropucha"
+
+[[ship]]
+name = "Oslyabya"
+pennant = "066"
+commissioned = 1981
+status = "active"
+source = "wikipedia-ropucha"
+
+[[ship]]
+name = "Admiral Nevelskoy"
+pennant = "055"
+commissioned = 1982
+status = "active"
+source = "wikipedia-ropucha"
+
+[[ship]]
+name = "Minsk"
+pennant = "127"
+commissioned = 1983
+status = "refit"
+source = "wikipedia-ropucha"
+note = "très endommagé en septembre 2023 ; la Russie annonce sa remise en état"
+
+[[ship]]
+name = "Kaliningrad"
+pennant = "102"
+commissioned = 1984
+status = "active"
+source = "wikipedia-ropucha"
+
+[[ship]]
+name = "Georgy Pobedonosets"
+pennant = "016"
+commissioned = 1985
+status = "active"
+source = "wikipedia-ropucha"
+
+[[ship]]
+name = "Aleksandr Shabalin"
+pennant = "110"
+commissioned = 1985
+status = "active"
+source = "wikipedia-ropucha"
+note = "refondu de 2020 à 2024"
+
+[[ship]]
+name = "Yamal"
+pennant = "156"
+commissioned = 1988
+status = "active"
+source = "wikipedia-ropucha"
+note = "endommagé en 2024 et peut-être en 2026 selon la presse"
+
+[[ship]]
+name = "Azov"
+pennant = "151"
+commissioned = 1990
+status = "active"
+source = "wikipedia-ropucha"
+note = "endommagé par une attaque de drones en avril 2026"
+
+[[ship]]
+name = "Peresvet"
+pennant = "077"
+commissioned = 1991
+status = "active"
+source = "wikipedia-ropucha"
+
+[[ship]]
+name = "Korolyov"
+pennant = "130"
+commissioned = 1991
+status = "active"
+source = "wikipedia-ropucha"

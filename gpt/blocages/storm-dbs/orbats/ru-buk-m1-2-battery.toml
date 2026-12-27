@@ -1,0 +1,15 @@
+key = "ru-buk-m1-2-battery"
+name = "Батарея ЗРК «Бук-М1-2»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:buk-m1-2"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-buk"
+note = "deux TELAR par batterie ; le TEL 9A39 de la batterie n'est pas dans la base"

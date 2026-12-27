@@ -1,0 +1,38 @@
+key = "rbe2-aa"
+name = "Thales RBE2 AA"
+kind = "radar-airborne-fire-control"
+manufacturer = "Thales"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "wikipedia-rafale"
+
+[range_max]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rafale"
+note = "portée de détection rapportée ; cible de référence non publiée"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "E"
+like = "dbs:sensor:n001"
+why = "cible de référence non publiée pour le RBE2 AA ; un chasseur, pris à 3 m2 comme la cible de référence publiée du N001"
+
+[range_1m2]
+value = 152000.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"
+
+[band]
+value = "X"
+class = "C"
+model = "radar-family-v1"
+inputs = ["kind"]
+note = "bande publiée la plus fréquente (18 sur 18) des radars de conduite de tir aéroportés"

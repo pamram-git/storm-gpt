@@ -1,0 +1,74 @@
+key = "mk44"
+name = "Mk44 Bushmaster II 30 mm"
+kind = "gun"
+manufacturer = "Northrop Grumman"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-mk44"
+ref = "Caliber"
+
+[rate_of_fire]
+value = 3.333
+unit = "Hz"
+class = "P"
+source = "wikipedia-zssw-30"
+ref = "Main gun"
+note = "200 coups par minute"
+
+[muzzle_velocity]
+value = 1080.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-mk44"
+ref = "Muzzle velocity"
+note = "obus HEI-T"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mk44"
+ref = "Effective firing range"
+note = "emploi terrestre"
+
+[magazine]
+value = 200
+unit = "1"
+class = "P"
+source = "wikipedia-zssw-30"
+ref = "Main gun"
+note = "deux caisses de 80 et 120 coups"
+
+[penetration_kinetic]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "APFSDS-T : plus de 100 mm à 1 000 m"
+
+[penetration_range]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,275 @@
+key = "ka-52"
+name = "Ka-52 Alligator"
+category = "attack-helicopter"
+nations = ["RU"]
+manufacturer = "Kamov"
+official = "Ка-52 «Аллигатор»"
+nato = "Hokum-B"
+rotor_layout = "coaxial"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "militarnyi-ka-52"
+note = "mis en service dans l armée de l air en 2011"
+
+[length]
+value = 16.0
+unit = "m"
+class = "P"
+source = "militarnyi-ka-52"
+note = "fuselage 14,2 m"
+
+[height]
+value = 4.9
+unit = "m"
+class = "P"
+source = "lenta-ka-52"
+
+[rotor_diameter]
+value = 14.5
+unit = "m"
+class = "P"
+source = "lenta-ka-52"
+note = "deux rotors coaxiaux"
+
+[mass_normal]
+value = 9800.0
+unit = "kg"
+class = "P"
+source = "lenta-ka-52"
+
+[mass_max]
+value = 10400.0
+unit = "kg"
+class = "P"
+source = "lenta-ka-52"
+note = "10 800 kg selon d autres sources"
+
+[fuel_internal]
+value = 1487.0
+unit = "kg"
+class = "P"
+source = "militarnyi-ka-52"
+
+[speed_max]
+value = 86.1
+unit = "m/s"
+class = "P"
+source = "lenta-ka-52"
+note = "310 km/h"
+
+[speed_cruise]
+value = 69.4
+unit = "m/s"
+class = "P"
+source = "lenta-ka-52"
+note = "250 km/h"
+
+[range_internal]
+value = 520000.0
+unit = "m"
+class = "P"
+source = "lenta-ka-52"
+note = "distance pratique"
+
+[ceiling]
+value = 5500.0
+unit = "m"
+class = "P"
+source = "lenta-ka-52"
+note = "plafond dynamique ; stationnaire 3 600 m"
+
+[climb_rate]
+value = 8.0
+unit = "m/s"
+class = "P"
+source = "lenta-ka-52"
+note = "montée verticale"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-ka-50"
+ref = "Ka-52"
+note = "cabine biplace côte à côte"
+
+[load_factor_max]
+value = 3.0
+unit = "1"
+class = "P"
+source = "wikipedia-ka-50"
+ref = "Ka-52"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "mwm-ka-52-goes-451"
+note = "GOES-451 : caméra, caméra thermique, télémètre laser"
+
+[payload_max]
+value = 2000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ka-50"
+ref = "Specifications"
+note = "6 points sous voilure et 2 en bout d'aile, 2 000 kg ; la fiche porte l'équipage du Ka-50 mais la disposition des points d'emport du Ka-52"
+
+[ir_suppressor]
+value = "fitted"
+class = "E"
+like = "dbs:aircraft:mi-28n"
+why = "réducteur infrarouge non publié dans une source admise ; hélicoptère d'attaque russe de la même génération que le Mi-28N, avec les mêmes turbomoteurs VK-2500, dont les échappements portent des réducteurs infrarouges de série"
+
+[rcs_front]
+value = 1.45
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 2.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 1.74
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 4.35
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 8400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[thermal_generation]
+value = 2.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 6 plateforme(s) entrée(s) en service dans les années 2010"
+
+[[engine]]
+key = "dbs:engine:vk-2500"
+count = 2
+source = "wikipedia-ka-50"
+ref = "Ka-52"
+
+[[store]]
+key = "dbs:munition:9m120-ataka"
+source = "roe-ka-52"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "roe-ka-52"
+note = "jusqu à 12 missiles Ataka ou Vikhr-1"
+
+[[weapon]]
+key = "dbs:weapon:2a42"
+source = "roe-ka-52"
+
+[weapon.count]
+value = 460
+unit = "1"
+class = "P"
+source = "roe-ka-52"
+
+[[sensor]]
+key = "dbs:sensor:arbalet"
+source = "ruwiki-arbalet"
+note = "essais d État sur le Ka-52 ; radar de nez"
+
+[[store]]
+key = "dbs:munition:s-8kom"
+source = "plandiy-s-8"
+note = "S-8 sur Ka-52, Su-25 et autres porteurs"
+
+[store.count]
+value = 20
+unit = "1"
+class = "P"
+source = "militarnyi-s-8kom"
+note = "un bloc B-8V20A de 20 roquettes (dotation par défaut ; jusqu à quatre blocs)"
+
+[[loadout]]
+key = "antichar"
+name = "Antichar : 12 Ataka"
+items = [{ store = "dbs:munition:9m120-ataka", count = 12 }]
+source = "roe-ka-52"
+ref = "Armament"
+note = "charge maximale publiée (Ataka ou Vikhr)"
+
+[[loadout]]
+key = "roquettes"
+name = "Appui : 80 roquettes S-8"
+items = [{ store = "dbs:munition:s-8kom", count = 80 }]
+source = "roe-ka-52"
+ref = "Armament"
+note = "charge maximale publiée ; variante S-8KOM non précisée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/ka-52.webp"
+title = "Ka-52 at an air show in Voronezh 2014.jpg"
+author = "Роман Дергунов"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AKa-52_at_an_air_show_in_Voronezh_2014.jpg"
+
+[description]
+sources = ["wikipedia-ka-50"]
+updated = "2026-11-30"
+en = '''The Kamov Ka-52 Alligator is a Russian attack and reconnaissance helicopter derived from the single-seat Ka-50. Its two pilots sit side by side in an armoured cockpit, each with an ejection seat, a rare feature in helicopters made possible by explosive bolts that jettison the blades of its two coaxial contra-rotating rotors. Without a tail rotor, it is compact and agile and has no vulnerable tail drive.
+
+It first flew in 1997 and entered service with the Russian Aerospace Forces in 2011. It is armed with a 2A42 30 mm cannon mounted on the side of the fuselage, Vikhr laser-guided anti-tank missiles, unguided rockets and, on recent versions, longer-range missiles. A mast-mounted radar and an optronic turret under the nose give it day and night, all-weather capability. A naval version, the Ka-52K, was developed for ship operations.
+
+The Ka-52 has been widely used in Syria and in the war in Ukraine, where it suffered heavy losses but also proved effective against armoured columns; the Ka-52M modernisation draws on this experience. In STORM it is the main Russian attack helicopter.'''
+fr = '''Le Kamov Ka-52 Alligator est un hélicoptère russe d'attaque et de reconnaissance dérivé du monoplace Ka-50. Ses deux pilotes sont assis côte à côte dans un poste blindé, chacun sur un siège éjectable, équipement rare sur un hélicoptère, rendu possible par des boulons explosifs qui larguent les pales de ses deux rotors coaxiaux contrarotatifs. Sans rotor de queue, il est compact, agile et dépourvu de transmission arrière vulnérable.
+
+Il vole pour la première fois en 1997 et entre en service dans les forces aérospatiales russes en 2011. Il est armé d'un canon 2A42 de 30 mm monté sur le flanc du fuselage, de missiles antichars Vikhr guidés par laser, de roquettes non guidées et, sur les versions récentes, de missiles à plus longue portée. Un radar en tête de mât et une tourelle optronique sous le nez lui donnent une capacité de jour, de nuit et par tous temps. Une version navale, le Ka-52K, a été développée pour l'emploi embarqué.
+
+Le Ka-52 a été largement employé en Syrie et pendant la guerre en Ukraine, où il a subi de lourdes pertes mais s'est aussi montré efficace contre les colonnes blindées ; la modernisation Ka-52M tire parti de cette expérience. Dans STORM, c'est le principal hélicoptère d'attaque russe.'''

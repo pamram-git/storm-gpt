@@ -1,0 +1,154 @@
+key = "m109a7"
+name = "M109A7 Paladin"
+category = "self-propelled-artillery"
+nations = ["US"]
+manufacturer = "BAE Systems"
+official = "M109A7"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-m109"
+note = "premières livraisons de présérie en avril 2015"
+
+[length]
+value = 9.75
+unit = "m"
+class = "P"
+source = "wikipedia-m109"
+note = "canon vers l avant (32 pieds) ; caisse 6,19 m"
+
+[width]
+value = 3.15
+unit = "m"
+class = "P"
+source = "wikipedia-m109"
+
+[height]
+value = 3.25
+unit = "m"
+class = "P"
+source = "wikipedia-m109"
+
+[mass_combat]
+value = 38000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m109"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-m109"
+
+[power]
+value = 503000.0
+unit = "W"
+class = "P"
+source = "wikipedia-m109"
+note = "V903 de 675 ch"
+
+[speed_max_road]
+value = 16.94
+unit = "m/s"
+class = "P"
+source = "wikipedia-m109"
+note = "61 km/h"
+
+[range_road]
+value = 300000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m109"
+
+[visual_range]
+value = 5600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 469.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 704.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 469.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 704.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m284"
+source = "wikipedia-m109"
+
+[weapon.count]
+value = 39
+unit = "1"
+class = "P"
+source = "wikipedia-m109"
+note = "dotation donnée pour le Paladin M109A6, base de l A7"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-m109"
+note = "M2 de 12,7 mm ; dotation des M109A6/A7 non publiée (500 coups sur le M109 d origine) (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:sincgars-vehicular"
+source = "fm-11-32"
+note = "le SINCGARS remplace toutes les radios VHF de véhicule de la série AN/VRC-12"
+
+[image]
+file = "images/ground/m109a7.webp"
+title = "M109A7 Paladin self-propelled howitzer.jpg"
+author = "Sebastian Saarloos"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:M109A7_Paladin_self-propelled_howitzer.jpg"
+
+[description]
+sources = ["wikipedia-m109", "fm-11-32"]
+updated = "2026-11-30"
+en = '''The M109A7 Paladin is the latest version of the American M109 tracked self-propelled howitzer, in service since 2015, built by BAE Systems. The M109 family, introduced in the 1960s, is the most widespread self-propelled howitzer in the West, and many older versions serve in Europe and have been supplied to Ukraine.
+
+The A7 keeps the 155 mm M284 gun of 39 calibres and the turret of the A6, but receives a new chassis with components shared with the Bradley, a more powerful engine and an electrical power system that drives the turret and rammer. It fires standard shells to about 22 kilometres, rocket-assisted shells to about 30 kilometres and the guided Excalibur round to about 40 kilometres. Weighing about 36 tonnes, it carries a crew of four and works with the M992 ammunition carrier.
+
+In STORM the M109A7 is the American tracked 155 mm howitzer, with a shorter barrel than recent European guns but accurate guided ammunition.'''
+fr = '''Le M109A7 Paladin est la dernière version de l'obusier automoteur chenillé américain M109, en service depuis 2015 et construite par BAE Systems. La famille M109, introduite dans les années 1960, est l'obusier automoteur le plus répandu en Occident, et de nombreuses versions anciennes servent en Europe et ont été fournies à l'Ukraine.
+
+L'A7 garde le canon M284 de 155 mm de 39 calibres et la tourelle de l'A6, mais reçoit un nouveau châssis aux composants communs avec le Bradley, un moteur plus puissant et un système électrique qui entraîne tourelle et refouloir. Il tire des obus standard à environ 22 kilomètres, des obus propulsés à environ 30 kilomètres et l'obus guidé Excalibur à environ 40 kilomètres. D'environ 36 tonnes, il emporte un équipage de quatre et travaille avec le véhicule de munitions M992.
+
+Dans STORM, le M109A7 est l'obusier américain chenillé de 155 mm, au tube plus court que les canons européens récents mais doté de munitions guidées précises.'''

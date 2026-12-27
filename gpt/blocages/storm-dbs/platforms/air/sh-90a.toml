@@ -1,0 +1,265 @@
+key = "sh-90a"
+name = "NH90 NFH (SH-90A)"
+category = "naval-helicopter"
+nations = ["IT"]
+manufacturer = "NHIndustries (Leonardo)"
+official = "SH-90A"
+rotor_layout = "single"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-it-nh90"
+note = "premier NFH livré le 15 juin 2011 au 5e Gruppo Elicotteri de Luni, à un standard intermédiaire ; premier appareil au standard final (lutte ASM et antinavire) en novembre 2013 (Wikipedia) ; 46 SH-90A et 10 MH-90A de transport, le dernier livré le 29 septembre 2023 ; bases de Luni, Grottaglie et Catane"
+
+[length]
+value = 16.13
+unit = "m"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+note = "cellule commune aux versions de transport et navale"
+
+[rotor_diameter]
+value = 16.3
+unit = "m"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+
+[height]
+value = 5.31
+unit = "m"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "hauteur totale"
+
+[mass_empty]
+value = 8000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "version navale avec le kit de lutte anti-sous-marine (environ 7 500 kg sans)"
+
+[mass_max]
+value = 11000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-it-nh90"
+note = "version NFH"
+
+[speed_max]
+value = 90.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "175 nœuds ; 300 km/h (160 nœuds) dans la page anglaise"
+
+[speed_cruise]
+value = 77.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "150 nœuds"
+
+[range_internal]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+note = "version NFH, 540 milles nautiques ; même valeur dans la page italienne"
+
+[endurance]
+value = 18000.0
+unit = "s"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+note = "5 heures ; 4 heures plus 30 minutes de réserve selon la page française"
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+
+[climb_rate]
+value = 8.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "nhi-nh90-nfh"
+note = "trois en règle générale, quatre pour l entraînement opérationnel"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Design"
+note = "gaz d'échappement des moteurs traités par un système de suppression infrarouge (famille NH90)"
+
+[rcs_front]
+value = 2.99
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 5.98
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 3.59
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 8.97
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1470.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[fuel_internal]
+value = 1710.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:t700-t6e1"
+count = 2
+source = "wikipedia-nh90"
+note = "flotte de NH90 italiens équipée du GE T700-T6E1, assemblé et essayé par Avio"
+
+[[sensor]]
+key = "dbs:sensor:enr-ocean-master"
+source = "wikipedia-fr-nh90"
+note = "radar ENR (dérivé de l Ocean Master) de la version NFH ; NHIndustries décrit un radar tactique sur 360° avec mode ISAR ; modèle propre au SH-90A non publié"
+
+[[sensor]]
+key = "dbs:sensor:helras"
+source = "leonardo-nh90-italian-navy"
+note = "sonar HELRAS ou bouées acoustiques ; ESM, système électro-optique et liaison de données non saisis"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "leonardo-nh90-italian-navy"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "nhi-nh90-nfh"
+note = "deux torpilles (MU90, Mk 46 ou Stingray) ou deux missiles antinavires, ou une configuration mixte"
+
+[[store]]
+key = "dbs:munition:marte-mk2s"
+source = "leonardo-nh90-italian-navy"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "nhi-nh90-nfh"
+note = "deux missiles antinavires Marte Mk2/S"
+
+[[weapon]]
+key = "dbs:weapon:m134d"
+source = "leonardo-nh90-italian-navy"
+note = "mitrailleuses M-134D ; jusqu à deux sur le MH-90A"
+
+[[loadout]]
+key = "asw"
+name = "Lutte anti-sous-marine"
+items = [{ store = "dbs:munition:mu90", count = 2 }]
+source = "nhi-nh90-nfh"
+note = "deux torpilles"
+
+[[loadout]]
+key = "asuw"
+name = "Lutte antinavire"
+items = [{ store = "dbs:munition:marte-mk2s", count = 2 }]
+source = "nhi-nh90-nfh"
+note = "deux missiles antinavires Marte Mk2/S"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-it-nh90", "wikipedia-nh90", "wikipedia-fr-nh90", "nhi-nh90-nfh", "leonardo-nh90-italian-navy"]
+updated = "2026-12-02"
+en = '''The SH-90A is the Italian Navy designation of the NH90 NFH, the naval frigate version of the NH90 built by the European consortium NHIndustries, in which Leonardo is a partner. Italy, France, Germany and the Netherlands launched the programme in 1992, and the first NH90 prototype flew in December 1995. The first Italian NFH was delivered on 15 June 2011 to the 5th Helicopter Group at Luni, at first to an interim standard. The Navy received 46 SH-90A and 10 MH-90A transports, the last on 29 September 2023, and the type replaces the AB 212 ASW. It flies from Luni and Grottaglie and is expected to remain in service beyond 2040.
+
+Two GE T700-T6E1 turboshafts, assembled by Avio for the Italian fleet, drive a 16.3 m rotor. The maximum mass is 11 tonnes, the cruise speed about 278 km/h, the range 1 000 km and the endurance about five hours. The crew is normally three, working an integrated mission system, with a fourth seat for training. Fly-by-wire controls, a composite airframe and automatic blade and tail folding suit it to operations from frigates. Sensors include a 360° radar with an ISAR mode, a HELRAS dipping sonar or sonobuoys, an electro-optical system and electronic support measures. It carries two MU90 torpedoes, two Marte Mk2/S anti-ship missiles or a mix of both, and M-134D machine guns.
+
+In STORM the SH-90A is the standard shipborne anti-submarine and anti-ship helicopter of Italian escort ships, and its main limitation is its small weapon load of two torpedoes or missiles; its sonobuoys, electronic support measures and electro-optical system are not modelled.'''
+fr = '''Le SH-90A est la désignation dans la Marina Militare du NH90 NFH, version navale pour frégates du NH90 construit par le consortium européen NHIndustries, dont Leonardo est membre. L'Italie, la France, l'Allemagne et les Pays-Bas ont lancé le programme en 1992, et le premier prototype du NH90 a volé en décembre 1995. Le premier NFH italien a été livré le 15 juin 2011 au 5e Gruppo Elicotteri de Luni, d'abord à un standard intermédiaire. La marine a reçu 46 SH-90A et 10 MH-90A de transport, le dernier le 29 septembre 2023, et le type remplace l'AB 212 ASW. Basé à Luni et à Grottaglie, il doit rester en service au-delà de 2040.
+
+Deux turbomoteurs GE T700-T6E1, assemblés par Avio pour la flotte italienne, entraînent un rotor de 16,3 m. La masse maximale est de 11 tonnes, la vitesse de croisière d'environ 278 km/h, la distance franchissable de 1 000 km et l'endurance d'environ cinq heures. L'équipage compte normalement trois personnes, qui travaillent sur un système de mission intégré, avec une quatrième place pour l'entraînement. Les commandes de vol électriques, la cellule en composites et le repliage automatique des pales et de la queue le destinent à l'emploi depuis les frégates. Les capteurs comprennent un radar sur 360° avec mode ISAR, un sonar trempé HELRAS ou des bouées acoustiques, un système optronique et des mesures de soutien électronique. Il emporte deux torpilles MU90, deux missiles antinavires Marte Mk2/S ou une combinaison des deux, et des mitrailleuses M-134D.
+
+Dans STORM, le SH-90A est l'hélicoptère embarqué standard de lutte anti-sous-marine et antinavire des bâtiments d'escorte italiens, et sa principale limite est son faible emport de deux torpilles ou missiles ; ses bouées acoustiques, ses mesures de soutien électronique et son système optronique ne sont pas modélisés.'''
+
+[image]
+file = "images/air/sh-90a.webp"
+title = "Italian Navy NHIndustries NH90 lands aboard USS Dwight D. Eisenhower (CVN-69) in the Mediterranean Sea, 27 April 2024 (240427-N-ND021-1022).JPG"
+author = "U.S. Navy photo by Mass Communication Specialist 2nd Class Rodrigo Caldas"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Navy_NHIndustries_NH90_lands_aboard_USS_Dwight_D._Eisenhower_(CVN-69)_in_the_Mediterranean_Sea%2C_27_April_2024_(240427-N-ND021-1022).JPG"
+illustration = true
+note = "NH90 NFH (MM81619, 3-44) de la Marina Militare, type confirmé par la description ; appareil entier dans le tiers supérieur de l'image, le recadrage centré garde beaucoup de pont (recadrage manuel vers le haut conseillé)"

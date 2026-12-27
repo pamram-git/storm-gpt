@@ -1,0 +1,273 @@
+key = "laskos-class"
+name = "Vedette lance-missiles La Combattante III (Laskos et Kavaloudis)"
+official = "La Combattante IIIa (Laskos class) and IIIb (Kavaloudis class) fast attack craft"
+category = "fast-attack-craft"
+nations = ["GR"]
+manufacturer = "CMN Cherbourg (classe Laskos) ; Hellenic Shipyards (classe Kavaloudis)"
+
+[in_service]
+value = 1977
+unit = "year"
+class = "P"
+source = "wikipedia-la-combattante-iii"
+note = "Laskos admise le 20 avril 1977 ; quatre bâtiments de type IIIa (1977-1978) construits en France et six de type IIIb (1980-1981) construits en Grèce ; six bâtiments encore en service en 2026 (quatre IIIa et deux IIIb)"
+
+[length]
+value = 56.2
+unit = "m"
+class = "P"
+source = "hellenicnavy-laskos"
+
+[beam]
+value = 8.3
+unit = "m"
+class = "P"
+source = "hellenicnavy-laskos"
+note = "7,9 m selon Wikipedia"
+
+[draught]
+value = 2.7
+unit = "m"
+class = "P"
+source = "hellenicnavy-laskos"
+note = "2,5 m selon Wikipedia"
+
+[displacement_full]
+value = 430000.0
+unit = "kg"
+class = "P"
+source = "hellenicnavy-laskos"
+note = "430 t selon la fiche de la marine grecque de Laskos et de Mykonios ; 400 t pour Blessas et Starakis, 440 t pour Degiannis ; 359 à 425 t selon Wikipedia"
+
+[power]
+value = 10738000.0
+unit = "W"
+class = "P"
+source = "hellenicnavy-laskos"
+note = "quatre diesels MTU 20V 538 de 3 600 ch (hp) chacun, soit 14 400 ch ; Wikipedia donne 18 000 ch (12,54 MW) en puissance soutenue"
+
+[speed_max]
+value = 17.23
+unit = "m/s"
+class = "P"
+source = "hellenicnavy-laskos"
+note = "33,5 nœuds ; 36,5 nœuds selon Wikipedia"
+
+[range_cruise]
+value = 3704000.0
+unit = "m"
+class = "P"
+source = "wikipedia-la-combattante-iii"
+note = "2 000 milles nautiques à 15 nœuds ; 300 milles à 30 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-la-combattante-iii"
+note = "15 nœuds"
+
+[crew]
+value = 43
+unit = "persons"
+class = "P"
+source = "hellenicnavy-laskos"
+note = "44 selon les fiches de Blessas, Mykonios, Troupakis et Degiannis ; 42 selon Wikipedia"
+
+[visual_range]
+value = 17100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 803.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 402.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1610.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 482.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 803.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 117.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.95
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "hellenicnavy-laskos"
+note = "quatre lanceurs Harpoon, qui ont remplacé les Exocet MM38 (2020-2021 pour Troupakis) ; Wikipedia : tous les bâtiments de la classe emploient le Harpoon depuis 2019 ; version non précisée, rattaché au Block II de la base"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "hellenicnavy-laskos"
+note = "quatre lanceurs"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+source = "hellenicnavy-laskos"
+note = "deux canons OTO Melara 76/62 ; places sur la coque non précisées par les sources saisies"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "hellenicnavy-laskos"
+
+[[weapon]]
+key = "dbs:weapon:emerlec-30"
+source = "hellenicnavy-laskos"
+note = "deux affûts doubles Emerlec de 30 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "hellenicnavy-laskos"
+
+[[sensor]]
+key = "dbs:sensor:variant"
+source = "hellenicnavy-laskos"
+note = "radar Thales Variant installé lors de la modernisation de 2006-2008 sur les bâtiments de type IIIa (remplace le Triton) ; radars LIROD Mk 2 et Scout Mk 2, système optronique Mirador et lance-leurres non saisis ; la fiche officielle de la classe Kavaloudis ne publie pas ses capteurs, modernisée depuis 2006 selon Wikipedia"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Laskos"
+pennant = "P20"
+commissioned = 1977
+status = "active"
+source = "wikipedia-la-combattante-iii"
+note = "Antiploiarchos Laskos, type IIIa ; admise le 20 avril 1977"
+
+[[ship]]
+name = "Blessas"
+pennant = "P21"
+commissioned = 1977
+status = "active"
+source = "wikipedia-la-combattante-iii"
+note = "Plotarchis Blessas, type IIIa ; admise le 7 juillet 1977"
+
+[[ship]]
+name = "Mykonios"
+pennant = "P22"
+commissioned = 1978
+status = "active"
+source = "wikipedia-la-combattante-iii"
+note = "Ypoploiarchos Mykonios, type IIIa ; admise le 10 février 1978"
+
+[[ship]]
+name = "Troupakis"
+pennant = "P23"
+commissioned = 1977
+status = "active"
+source = "wikipedia-la-combattante-iii"
+note = "Ypoploiarchos Troupakis, type IIIa ; pavillon hissé le 8 novembre 1977"
+
+[[ship]]
+name = "Degiannis"
+pennant = "P26"
+commissioned = 1980
+status = "active"
+source = "wikipedia-la-combattante-iii"
+note = "Ypoploiarchos Degiannis (Ntegiannis sur le site de la marine), type IIIb ; admise le 11 décembre 1980"
+
+[[ship]]
+name = "Starakis"
+pennant = "P29"
+commissioned = 1981
+status = "active"
+source = "wikipedia-la-combattante-iii"
+note = "Simaioforos Starakis, type IIIb ; admise le 12 octobre 1981"
+
+[description]
+sources = ["hellenicnavy-laskos", "wikipedia-la-combattante-iii"]
+updated = "2026-12-02"
+en = '''The Laskos and Kavaloudis classes are Greek fast missile boats of the La Combattante III type. Four type IIIa boats were built by CMN in Cherbourg and commissioned in 1977 and 1978, with Laskos entering service on 20 April 1977. Six type IIIb boats followed in Greece in 1980 and 1981. Six boats remain in service in 2026, four IIIa and two IIIb. The data here follow the Hellenic Navy sheet for Laskos.
+
+The boat is 56.2 m long with an 8.3 m beam and a 2.7 m draught, and displaces about 430 t. Four MTU diesels of 3 600 hp each drive it at 33.5 knots, and it can steam 2 000 nautical miles at 15 knots. The crew is 43. Four Harpoon launchers have replaced the earlier Exocet missiles. Gun armament is two 76 mm OTO Melara guns and two twin 30 mm Emerlec mounts. The Thales Variant radar was fitted during the 2006 to 2008 modernisation of the IIIa boats; other sensors and decoy launchers are not entered.
+
+In STORM the Laskos is a coastal missile boat for the Aegean, using speed and the Harpoon's reach against larger ships. Its main limit is its age and small size: it has little air defence and little endurance, so it must operate close to its bases.'''
+fr = '''Les classes Laskos et Kavaloudis sont des vedettes lance-missiles rapides grecques de type La Combattante III. Quatre bâtiments de type IIIa ont été construits par CMN à Cherbourg et admis en 1977 et 1978, le Laskos entrant en service le 20 avril 1977. Six bâtiments de type IIIb ont suivi en Grèce en 1980 et 1981. Six bâtiments restent en service en 2026, quatre IIIa et deux IIIb. Les données retenues suivent la fiche de la marine grecque pour le Laskos.
+
+Le bâtiment mesure 56,2 m de long pour 8,3 m de large et 2,7 m de tirant d'eau, et déplace environ 430 t. Quatre diesels MTU de 3 600 ch chacun le propulsent à 33,5 nœuds, et il peut parcourir 2 000 milles marins à 15 nœuds. L'équipage est de 43 hommes. Quatre lanceurs Harpoon ont remplacé les missiles Exocet d'origine. L'artillerie comprend deux canons OTO Melara de 76 mm et deux affûts doubles Emerlec de 30 mm. Le radar Thales Variant a été installé lors de la modernisation de 2006 à 2008 des IIIa ; les autres capteurs et les lance-leurres ne sont pas saisis.
+
+Dans STORM, le Laskos est une vedette lance-missiles côtière pour la mer Égée, qui tire parti de sa vitesse et de la portée du Harpoon contre des navires plus gros. Sa principale limite est son âge et sa petite taille : sa défense aérienne et son endurance sont faibles, et il doit opérer près de ses bases.'''
+
+[image]
+file = "images/surface/laskos-class.webp"
+title = "Gunboat Ypoploiarchios Mikonios.jpg"
+author = "Luis Díaz-Bedia Astor"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Gunboat_Ypoploiarchios_Mikonios.jpg"
+illustration = true
+note = "Ypoploiarchos Mikonios, La Combattante III grecque"

@@ -1,0 +1,79 @@
+key = "a184-mod-3"
+name = "A184 Mod.3"
+kind = "heavyweight-torpedo"
+nations = ["IT"]
+manufacturer = "Leonardo (WASS)"
+
+[in_service]
+value = 1974
+unit = "year"
+class = "P"
+source = "wikipedia-a184"
+note = "famille A184 en service depuis 1974 ; version Mod.3 encore en service en 2024"
+
+[mass]
+value = 1265.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a184"
+
+[length]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-a184"
+
+[diameter]
+value = 0.533
+unit = "m"
+class = "P"
+source = "wikipedia-a184"
+
+[warhead_mass]
+value = 250.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a184"
+note = "HBX-3"
+
+[speed_max]
+value = 19.55
+unit = "m/s"
+class = "P"
+source = "wikipedia-a184"
+note = "38 nœuds à grande vitesse (24 nœuds à petite vitesse)"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "wikipedia-a184"
+note = "25 km à 24 nœuds ; 17 km à 38 nœuds"
+
+[depth_max]
+value = 400.0
+unit = "m"
+class = "P"
+source = "wikipedia-a184"
+
+[guidance]
+value = "wire-guided active/passive homing"
+class = "P"
+source = "wikipedia-a184"
+note = "filoguidée, autodirecteur sonar actif et passif"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"
+
+[explosive_mass]
+value = 250.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "100 % de la charge, moyenne des charges publiées de la même famille : 53-65k, dm2a3, dm2a4, mk-46, mk-48-adcap, mk-54, set-65, sting-ray"

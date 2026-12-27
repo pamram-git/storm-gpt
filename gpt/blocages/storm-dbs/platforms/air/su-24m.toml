@@ -1,0 +1,255 @@
+key = "su-24m"
+name = "Su-24M (Fencer-D)"
+category = "attack"
+nations = ["RU", "UA"]
+manufacturer = "Sukhoi"
+official = "Су-24М"
+nato = "Fencer-D"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Variants"
+
+[length]
+value = 22.53
+unit = "m"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[span]
+value = 17.64
+unit = "m"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+note = "ailes déployées ; 10,37 m en flèche maximale"
+
+[height]
+value = 6.19
+unit = "m"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[wing_area]
+value = 55.2
+unit = "m2"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[mass_empty]
+value = 22300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[mass_max]
+value = 43755.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[fuel_internal]
+value = 11100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[speed_max_sea_level]
+value = 365.28
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+note = "1 315 km/h"
+
+[speed_max_altitude]
+value = 459.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+note = "1 654 km/h"
+
+[ceiling]
+value = 11000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[range_ferry]
+value = 2775000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[g_max]
+value = 6.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[load_factor_max]
+value = 6.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+
+[payload_max]
+value = 8000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-24"
+ref = "Specifications"
+note = "9 points d'emport, jusqu'à 8 000 kg (famille Su-24)"
+
+[rcs_front]
+value = 11.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 56.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 16.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 67.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.004
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 10600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:al-21f-3"
+count = 2
+source = "wikipedia-su-24"
+ref = "Specifications"
+note = "AL-21F-3A selon l article"
+
+[[weapon]]
+key = "dbs:weapon:gsh-6-23"
+source = "wikipedia-su-24"
+note = "canon GSh-6-23M interne"
+
+[weapon.count]
+value = 500
+unit = "1"
+class = "P"
+source = "wikipedia-su-24"
+
+[[store]]
+key = "dbs:munition:kh-29l"
+source = "wikipedia-su-24"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:storm-shadow"
+source = "wikipedia-storm-shadow"
+note = "Su-24M ukrainiens adaptés au Storm Shadow / SCALP-EG"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-3000"
+source = "twz-su-34-fuel"
+ref = "Su-34 fuel and the Su-24"
+note = "réservoirs PTB-3000 sous la partie fixe de l'aile ; emport choisi par le scénario"
+
+[[loadout]]
+key = "storm-shadow-strike"
+name = "Frappe à distance"
+items = [{ store = "dbs:munition:storm-shadow", count = 2 }]
+source = "janes-su-24-storm-shadow"
+note = "un Storm Shadow sous chaque pylône intérieur de voilure (photo publiée par le ministre ukrainien de la Défense, 24 mai 2023)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/su-24m.webp"
+title = "Sukhoi Su-24M RF-92246 ARMY-2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Sukhoi_Su-24M_RF-92246_ARMY-2022.jpg"
+
+[description]
+sources = ["wikipedia-su-24", "wikipedia-al-21"]
+updated = "2026-11-30"
+en = '''The Sukhoi Su-24 is a Soviet supersonic strike aircraft with variable-sweep wings, designed in the 1960s to penetrate enemy air defences at low altitude, day and night and in all weathers. It first flew in 1967 and entered service in 1974. Its two crew members, a pilot and a weapons systems officer, sit side by side; two Lyulka AL-21F turbojets and a terrain-following radar allow very fast flight close to the ground, with the wings spread for take-off and swept back for the dash to the target.
+
+The Su-24M, introduced in the early 1980s, added a laser and television targeting system, in-flight refuelling and the ability to fire guided missiles such as the Kh-29 and Kh-59 and guided bombs. Russia later fitted many aircraft with the SVP-24 navigation and attack system to improve the accuracy of unguided bombs. A reconnaissance version, the Su-24MR, also exists.
+
+The Su-24M has served in Afghanistan, Chechnya, Syria and the war in Ukraine. Ukraine adapted its own aircraft to launch the Storm Shadow and SCALP cruise missiles from 2023. In STORM it is a tactical bomber used by both Russia and Ukraine.'''
+fr = '''Le Soukhoï Su-24 est un avion d'attaque supersonique soviétique à géométrie variable, conçu dans les années 1960 pour pénétrer les défenses aériennes ennemies à basse altitude, de jour comme de nuit et par tous temps. Il vole pour la première fois en 1967 et entre en service en 1974. Ses deux membres d'équipage, un pilote et un navigateur-opérateur d'armes, sont assis côte à côte ; deux turboréacteurs Lyulka AL-21F et un radar de suivi de terrain permettent un vol très rapide près du sol, ailes déployées au décollage et repliées pour la course vers l'objectif.
+
+Le Su-24M, apparu au début des années 1980, ajoute un système de désignation laser et télévision, le ravitaillement en vol et la capacité de tirer des missiles guidés comme les Kh-29 et Kh-59 ainsi que des bombes guidées. La Russie équipe ensuite de nombreux appareils du système de navigation et d'attaque SVP-24, qui améliore la précision des bombes non guidées. Une version de reconnaissance, le Su-24MR, existe aussi.
+
+Le Su-24M a servi en Afghanistan, en Tchétchénie, en Syrie et pendant la guerre en Ukraine. L'Ukraine a adapté ses propres appareils au tir des missiles de croisière Storm Shadow et SCALP à partir de 2023. Dans STORM, c'est un bombardier tactique employé par la Russie comme par l'Ukraine.'''

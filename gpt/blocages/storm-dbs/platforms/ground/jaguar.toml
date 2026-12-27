@@ -1,0 +1,179 @@
+key = "jaguar"
+name = "EBRC Jaguar"
+category = "reconnaissance-vehicle"
+nations = ["FR", "BE"]
+manufacturer = "KNDS France, Arquus, Thales"
+official = "Engin blindé de reconnaissance et de combat Jaguar"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "wikipedia-jaguar"
+note = "France : 150 commandés fermes sur 300 prévus ; Belgique : 60"
+
+[length]
+value = 7.1
+unit = "m"
+class = "P"
+source = "wikipedia-jaguar"
+note = "caisse ; 7,8 m canon compris"
+
+[width]
+value = 2.99
+unit = "m"
+class = "P"
+source = "wikipedia-jaguar"
+
+[height]
+value = 2.8
+unit = "m"
+class = "P"
+source = "wikipedia-jaguar"
+
+[mass_combat]
+value = 25000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-jaguar"
+note = "25 t en ordre de combat, 22 t à vide"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-jaguar"
+note = "pilote, tireur, chef d engin"
+
+[power]
+value = 370000.0
+unit = "W"
+class = "P"
+source = "wikipedia-jaguar"
+note = "diesel Volvo D11 de 500 ch"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-jaguar"
+note = "90 km/h sur route ; 70 km/h en tout-terrain"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-jaguar"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "niveau 4 STANAG 4569 de série (Wikipedia, Jaguar), kits de surblindage en option : 14,5 mm B-32, 32 mm à 500 m"
+
+[visual_range]
+value = 4800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 249.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 374.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 249.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 374.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:cta-40"
+source = "wikipedia-jaguar"
+note = "tourelle 40CTAS"
+
+[[store]]
+key = "dbs:munition:akeron-mp"
+source = "wikipedia-jaguar"
+note = "deux missiles dans le lanceur escamotable de tourelle et deux dans la tourelle"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-jaguar"
+note = "quatre missiles au total"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-jaguar"
+note = "tourelleau téléopéré T3 Hornet S, mitrailleuse de 7,62 mm, 550 coups"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-jaguar", "wikipedia-40ct", "wikipedia-akeron-mp"]
+updated = "2026-12-01"
+en = '''The EBRC Jaguar (engin blindé de reconnaissance et de combat) is the French six-wheeled armoured reconnaissance and combat vehicle of the Scorpion programme, built by KNDS France, Arquus and Thales. It replaces the AMX-10 RC, the ERC Sagaie and the anti-tank VAB HOT, and entered service in 2022. France plans about 300 vehicles, Belgium has ordered 60 and Luxembourg has followed.
+
+Weighing about 25 tonnes with a crew of three, the Jaguar carries a two-man turret armed with the 40 mm cased-telescoped cannon developed with the United Kingdom, whose armour-piercing round penetrates about 140 mm of steel at 1,500 metres and whose airburst rounds also engage drones and helicopters. Two Akeron MP missiles in a retractable launcher on the turret, with two more in reserve, let it destroy tanks at up to 5 kilometres. A remotely operated 7.62 mm machine gun completes its armament. Its armour meets STANAG 4569 level 4 and can be reinforced.
+
+In STORM the Jaguar is a fast and heavily armed reconnaissance vehicle: it fights light armour with its cannon and tanks with its missiles, but avoids close combat with heavier vehicles.'''
+fr = '''L'EBRC Jaguar (engin blindé de reconnaissance et de combat) est le véhicule blindé de reconnaissance et de combat français à six roues du programme Scorpion, construit par KNDS France, Arquus et Thales. Il remplace l'AMX-10 RC, l'ERC Sagaie et le VAB HOT antichar, et entre en service en 2022. La France prévoit environ 300 véhicules, la Belgique en a commandé 60 et le Luxembourg a suivi.
+
+D'environ 25 tonnes, avec un équipage de trois, le Jaguar porte une tourelle biplace armée du canon de 40 mm à munitions télescopées développé avec le Royaume-Uni, dont l'obus flèche perce environ 140 mm d'acier à 1 500 mètres et dont les obus à éclatement programmé traitent aussi drones et hélicoptères. Deux missiles Akeron MP dans un lanceur escamotable sur la tourelle, et deux autres en réserve, lui permettent de détruire des chars jusqu'à 5 kilomètres. Une mitrailleuse téléopérée de 7,62 mm complète l'armement. Son blindage atteint le niveau 4 de la norme STANAG 4569 et peut être renforcé.
+
+Dans STORM, le Jaguar est un véhicule de reconnaissance rapide et lourdement armé : il combat les blindés légers au canon et les chars au missile, mais évite le combat rapproché contre des engins plus lourds.'''
+
+[image]
+file = "images/ground/jaguar.webp"
+title = "EBRC (Engin Blindé de Reconnaissance et de Combat) Jaguar in Setermoen, Norway, March 12, 2026.jpg"
+author = "Cpl. Garrett Gillespie"
+license = "Public domain"
+license_url = ""
+page = "https://commons.wikimedia.org/wiki/File:EBRC_(Engin_Blind%C3%A9_de_Reconnaissance_et_de_Combat)_Jaguar_in_Setermoen,_Norway,_March_12,_2026.jpg"

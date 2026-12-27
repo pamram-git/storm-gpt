@@ -1,0 +1,93 @@
+key = "9m22u"
+name = "9M22U 122 mm rocket (M-21OF)"
+official = "9М22У"
+kind = "artillery-rocket"
+nations = ["RU", "UA", "PL", "GR", "SK", "FI", "BG", "MK"]
+manufacturer = "Motovilikha Plants"
+
+[in_service]
+value = 1964
+unit = "year"
+class = "P"
+source = "fas-bm-21"
+note = "entrée en service du BM-21"
+
+[mass]
+value = 66.6
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-21"
+
+[length]
+value = 2.87
+unit = "m"
+class = "P"
+source = "wikipedia-bm-21"
+
+[diameter]
+value = 0.122
+unit = "m"
+class = "P"
+source = "fas-bm-21"
+
+[warhead_mass]
+value = 18.4
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-21"
+
+[warhead_type]
+value = "high explosive fragmentation"
+class = "P"
+source = "fas-bm-21"
+
+[range_max]
+value = 20380.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-21"
+note = "20,7 km tirée du A-215 Grad-M selon missilery-grad-m"
+
+[range_min]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-21"
+
+[deviation_range]
+value = 0.003067
+unit = "1"
+class = "P"
+source = "missilery-m-21"
+note = "écart probable 1/326 de la portée, essais de la roquette M-21OF à 20,4 km"
+
+[deviation_direction]
+value = 0.003597
+unit = "1"
+class = "P"
+source = "missilery-m-21"
+note = "écart probable 1/278 de la portée"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[cep]
+value = 119.0
+unit = "m"
+class = "C"
+model = "rocket-dispersion-v1"
+inputs = ["range_max", "deviation_range", "deviation_direction"]
+note = "écarts probables 63 m en portée et 73 m en direction à 20,4 km, écarts types 93 m et 109 m, ECP = 0,5887 × leur somme"
+
+[explosive_mass]
+value = 6.97
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

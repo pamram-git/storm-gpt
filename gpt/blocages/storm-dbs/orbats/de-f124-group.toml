@@ -1,0 +1,15 @@
+key = "de-f124-group"
+name = "Fregatten Sachsen-Klasse"
+nations = ["DE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:sachsen-f124"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-f124-class"
+note = "Sachsen, Hamburg, Hessen"

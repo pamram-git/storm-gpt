@@ -1,0 +1,31 @@
+key = "el-m-2032"
+name = "EL/M-2032"
+kind = "radar-airborne-fire-control"
+manufacturer = "IAI Elta"
+
+[band]
+value = "X"
+class = "P"
+source = "radartutorial-el-m-2032"
+
+[range_max]
+value = 148000.0
+unit = "m"
+class = "P"
+source = "iai-el-m-2032"
+note = "détection et poursuite air-air jusqu à 80 milles nautiques ; cible de référence non publiée"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "E"
+like = "dbs:sensor:n001"
+why = "cible de référence non publiée pour l EL/M-2032 ; un chasseur, pris à 3 m2 comme la cible de référence publiée du N001 (radar Doppler à antenne plane du même rôle)"
+
+[range_1m2]
+value = 112500.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

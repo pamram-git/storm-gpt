@@ -1,0 +1,55 @@
+key = "stinger-team"
+name = "Équipe Stinger"
+category = "infantry-team"
+nations = ["US", "DE", "DK", "EE", "LT", "LV", "NL", "IT", "GR", "TR", "FI", "AL", "PT"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 1981
+unit = "year"
+class = "P"
+source = "wikipedia-stinger"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-stinger"
+note = "chef d équipe et tireur selon la procédure"
+
+[[store]]
+key = "dbs:munition:fim-92-stinger"
+source = "wikipedia-stinger"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-stinger"
+note = "un missile prêt au tir dans le lanceur ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/stinger-team.webp"
+title = "Launch of a FIM-92 Stinger missile, 2012.jpg"
+author = "Casey Slusser, U.S. Army"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3ALaunch_of_a_FIM-92_Stinger_missile%2C_2012.jpg"
+
+[description]
+sources = ["wikipedia-stinger"]
+updated = "2026-11-30"
+en = '''This entry is an infantry air defence team armed with the American FIM-92 Stinger man-portable surface-to-air missile, built by Raytheon and in service since 1981. It equips the United States and many NATO armies, and played a notable role in Afghanistan in the 1980s and in Ukraine since 2022.
+
+The Stinger has an infrared and ultraviolet seeker that distinguishes aircraft from flares, and engages helicopters, aircraft, drones and cruise missiles at up to about 4.8 kilometres and 3.8 kilometres altitude. Fire-and-forget, it lets the team take cover immediately after launch. Light and quickly brought into action, it is carried by a team of two soldiers, and is also mounted on vehicles and helicopters. Production has been restarted to replace stocks sent to Ukraine.
+
+In STORM the Stinger team is a Western infantry air defence, dangerous to helicopters, drones and low-flying aircraft.'''
+fr = '''Cette fiche est une équipe de défense aérienne d'infanterie armée du missile sol-air portable américain FIM-92 Stinger, construit par Raytheon et en service depuis 1981. Il équipe les États-Unis et de nombreuses armées de l'OTAN, et a joué un rôle notable en Afghanistan dans les années 1980 et en Ukraine depuis 2022.
+
+Le Stinger a un autodirecteur infrarouge et ultraviolet qui distingue les aéronefs des leurres, et engage hélicoptères, avions, drones et missiles de croisière jusqu'à environ 4,8 kilomètres et 3,8 kilomètres d'altitude. À tir et oubli, il permet à l'équipe de se mettre à couvert aussitôt après le tir. Léger et rapide à mettre en œuvre, il est porté par une équipe de deux soldats, et équipe aussi des véhicules et des hélicoptères. Sa production a été relancée pour remplacer les stocks envoyés à l'Ukraine.
+
+Dans STORM, l'équipe Stinger est une défense aérienne d'infanterie occidentale, dangereuse pour les hélicoptères, les drones et les avions volant bas.'''

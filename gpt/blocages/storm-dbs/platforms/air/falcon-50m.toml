@@ -1,0 +1,209 @@
+key = "falcon-50m"
+name = "Dassault Falcon 50M"
+category = "maritime-patrol"
+nations = ["FR"]
+manufacturer = "Dassault Aviation"
+
+[in_service]
+value = 1979
+unit = "year"
+class = "P"
+source = "wikipedia-falcon-50"
+note = "Falcon 50 ; huit Falcon 50M de surveillance maritime à la flottille 24F (Lann-Bihoué)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-falcon-50"
+note = "équipage de conduite ; opérateurs de mission non comptés"
+
+[length]
+value = 18.52
+unit = "m"
+class = "P"
+source = "wikipedia-falcon-50"
+
+[span]
+value = 18.86
+unit = "m"
+class = "P"
+source = "wikipedia-falcon-50"
+
+[height]
+value = 6.98
+unit = "m"
+class = "P"
+source = "wikipedia-falcon-50"
+
+[wing_area]
+value = 46.83
+unit = "m2"
+class = "P"
+source = "wikipedia-falcon-50"
+
+[mass_empty]
+value = 9163.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fr-falcon-50"
+
+[mass_max]
+value = 17600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fr-falcon-50"
+note = "18 500 kg en option"
+
+[fuel_internal]
+value = 6850.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:falcon-2000-albatros"
+why = "carburant non publié ; triréacteur d affaires Dassault de même formule, dont le carburant publié fait 39 % de la masse maximale (7 557 kg pour 19 414 kg), appliqué aux 17 600 kg du Falcon 50"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-falcon-50"
+
+[speed_max]
+value = 254.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-fr-falcon-50"
+note = "Mach 0,86 (915 km/h)"
+
+[speed_cruise]
+value = 250.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-falcon-50"
+note = "903 km/h à Mach 0,85"
+
+[range_ferry]
+value = 5695000.0
+unit = "m"
+class = "P"
+source = "wikipedia-falcon-50"
+note = "distance franchissable"
+
+[ceiling]
+value = 14935.0
+unit = "m"
+class = "P"
+source = "wikipedia-fr-falcon-50"
+
+[rcs_front]
+value = 5.04
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 15.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 6.04
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 20.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.0012
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 12000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.59
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:tfe731-3"
+count = 3
+source = "wikipedia-fr-falcon-50"
+note = "trois Garrett TFE731-3-1C"
+
+[[sensor]]
+key = "dbs:sensor:ocean-master-100"
+source = "wikipedia-fr-falcon-50"
+note = "radar de surveillance maritime du Falcon 50M"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/falcon-50m.webp"
+title = "Dassault.falcon.50m.fairford.arp.jpg"
+author = "Adrian Pingstone"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Dassault.falcon.50m.fairford.arp.jpg"
+
+[description]
+sources = ["wikipedia-falcon-50", "wikipedia-fr-falcon-50"]
+updated = "2026-12-01"
+en = '''The Dassault Falcon 50 is a French three-engine business jet, which first flew in 1976 and was produced until 2007. Its three Garrett TFE731 turbofans allowed long overwater flights and short runways, and it was used by several governments and armed forces for VIP transport and surveillance. The French Navy operates eight Falcon 50M converted for maritime surveillance, with flotilla 24F at Lann-Bihoué.
+
+The Falcon 50M carries a Thales Ocean Master surface search radar. Fast, with a ceiling of about 15,000 metres and a range of several thousand kilometres, it monitors the approaches to the French coast and the overseas zones, identifies ships, controls fishing, fights pollution and trafficking, and coordinates search and rescue at sea. It carries no weapons. The Falcon 2000 Albatros, delivered from 2025, will gradually replace it.
+
+In STORM the Falcon 50M is an unarmed maritime surveillance aircraft: it detects and identifies surface ships far away, but must stay away from enemy air defences.'''
+fr = '''Le Dassault Falcon 50 est un avion d'affaires français triréacteur, qui vole pour la première fois en 1976 et est produit jusqu'en 2007. Ses trois turboréacteurs Garrett TFE731 permettent les longs vols au-dessus de la mer et les pistes courtes, et il est employé par plusieurs gouvernements et forces armées pour le transport d'autorités et la surveillance. La Marine nationale met en œuvre huit Falcon 50M transformés pour la surveillance maritime, à la flottille 24F de Lann-Bihoué.
+
+Le Falcon 50M emporte un radar de surveillance de surface Ocean Master de Thales. Rapide, avec un plafond d'environ 15 000 mètres et un rayon d'action de plusieurs milliers de kilomètres, il surveille les approches maritimes de la métropole et les zones d'outre-mer, identifie les navires, contrôle les pêches, lutte contre la pollution et les trafics, et coordonne le sauvetage en mer. Il n'emporte pas d'armement. Le Falcon 2000 Albatros, livré à partir de 2025, doit progressivement le remplacer.
+
+Dans STORM, le Falcon 50M est un avion de surveillance maritime non armé : il détecte et identifie de loin les navires de surface, mais doit rester à l'écart des défenses aériennes adverses.'''

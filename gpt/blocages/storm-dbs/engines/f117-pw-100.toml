@@ -1,0 +1,33 @@
+key = "f117-pw-100"
+name = "Pratt & Whitney F117-PW-100"
+kind = "turbofan"
+manufacturer = "Pratt & Whitney"
+
+[thrust_dry]
+value = 179900.0
+unit = "N"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+note = "40 440 lbf"
+
+[mass]
+value = 3221.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pw2000"
+note = "masse à sec de la série PW2000"
+
+[bypass_ratio]
+value = 6.0
+unit = "1"
+class = "P"
+source = "wikipedia-pw2000"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

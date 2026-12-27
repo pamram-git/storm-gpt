@@ -1,0 +1,26 @@
+key = "pl-borsuk-battalion"
+name = "Batalion zmechanizowany BWP Borsuk"
+nations = ["PL"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:pl-borsuk-company"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-rosomak-battalion"
+why = "Même structure de bataillon à quatre compagnies de combat de 14 engins que le bataillon Rosomak du même pays."
+
+[[member]]
+key = "dbs:ground:borsuk"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-rosomak-battalion"
+why = "Deux véhicules de commandement comme dans le bataillon Rosomak (58 engins au total)."

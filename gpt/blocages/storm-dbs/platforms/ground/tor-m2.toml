@@ -1,0 +1,157 @@
+key = "tor-m2"
+name = "Tor-M2 (9A331M)"
+category = "short-range-air-defence"
+nations = ["RU"]
+manufacturer = "IEMZ Kupol (Almaz-Antey)"
+official = "9К332 «Тор-М2»"
+nato = "SA-15 Gauntlet"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "bre-tor-m2"
+ref = "Разработка и принятие на вооружение"
+note = "adopté en 2016, production de série depuis 2020 (premiers matériels en 2012 selon Janes)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "bre-tor-m2"
+ref = "Тактико-технические характеристики"
+
+[mass_combat]
+value = 30000.0
+unit = "kg"
+class = "P"
+source = "janes-tor-acquisition"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "janes-tor-acquisition"
+
+[reaction_time]
+value = 4.8
+unit = "s"
+class = "P"
+source = "bre-tor-m2"
+ref = "Тактико-технические характеристики"
+
+[chassis]
+value = "GM-5955"
+class = "P"
+source = "wikipedia-tor"
+note = "châssis chenillé GM-5955 (9A331)"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "army-technology-tor-m2u"
+note = "environ 65 km/h sur route, châssis 9A331 (GM-5955)"
+
+[length]
+value = 7.5
+unit = "m"
+class = "P"
+source = "armyrecognition-tor-m2u"
+note = "dimensions sur route selon la page ; valeur donnée pour le Tor-M2U, version très proche"
+
+[width]
+value = 3.3
+unit = "m"
+class = "P"
+source = "armyrecognition-tor-m2u"
+note = "dimensions sur route selon la page ; valeur donnée pour le Tor-M2U, version très proche"
+
+[height]
+value = 5.1
+unit = "m"
+class = "P"
+source = "armyrecognition-tor-m2u"
+note = "dimensions sur route selon la page. Position du radar de veille non précisée ; valeur donnée pour le Tor-M2U, version très proche"
+
+[visual_range]
+value = 8800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 278.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 417.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 278.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 417.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:tor-m2-radar"
+source = "bre-tor-m2"
+ref = "Состав"
+
+[[store]]
+key = "dbs:munition:9m338"
+source = "wikipedia-tor"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-tor"
+note = "seize 9M338 au lieu de huit 9M331"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/tor-m2.webp"
+title = "Tor-M2 at the MAKS-2011 (01).jpg"
+author = "Doomych"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3ATor-M2_at_the_MAKS-2011_%2801%29.jpg"
+
+[description]
+sources = ["wikipedia-tor", "army-technology-tor-m2u", "bre-tor-m2"]
+updated = "2026-11-30"
+en = '''The Tor-M2 is a Russian short-range self-propelled surface-to-air missile system built by the Kupol plant in Izhevsk, part of Almaz-Antey, and in service in this version since 2016. Each vehicle is autonomous: it carries its own search and tracking radars, an optronic channel and sixteen 9M338 missiles in vertical launchers, and can fire on the move.
+
+The 9M338 missile, guided by radio command, can engage aircraft, helicopters, cruise missiles, drones and precision-guided bombs at about 1 to 15 kilometres and altitudes up to about 10 kilometres, and the system can engage four targets at once. Tracked, or wheeled in some versions, the Tor accompanies manoeuvring forces and protects key sites. It has been widely used by Russia in Ukraine, notably against drones and HIMARS rockets, and Ukraine also operates older versions.
+
+In STORM the Tor-M2 is an autonomous Russian short-range air defence vehicle, able to fire on the move against drones, missiles and aircraft.'''
+fr = '''Le Tor-M2 est un système russe de missiles sol-air automoteurs à courte portée construit par l'usine Koupol d'Ijevsk, filiale d'Almaz-Anteï, et en service dans cette version depuis 2016. Chaque véhicule est autonome : il porte ses propres radars de veille et de poursuite, une voie optronique et seize missiles 9M338 en lanceurs verticaux, et peut tirer en roulant.
+
+Le missile 9M338, guidé par télécommande radio, engage avions, hélicoptères, missiles de croisière, drones et bombes guidées entre environ 1 et 15 kilomètres et jusqu'à environ 10 kilomètres d'altitude, et le système peut engager quatre cibles à la fois. Chenillé, ou à roues dans certaines versions, le Tor accompagne les forces en manœuvre et protège les sites clés. Il est largement employé par la Russie en Ukraine, notamment contre les drones et les roquettes HIMARS, et l'Ukraine met aussi en œuvre des versions plus anciennes.
+
+Dans STORM, le Tor-M2 est un véhicule russe autonome de défense aérienne à courte portée, capable de tirer en roulant contre drones, missiles et avions.'''

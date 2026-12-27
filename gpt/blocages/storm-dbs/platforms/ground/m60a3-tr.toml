@@ -1,0 +1,171 @@
+key = "m60a3-tr"
+name = "M60A3 TTS (Turquie)"
+official = "M60A3 TTS"
+category = "main-battle-tank"
+nations = ["TR"]
+manufacturer = "Chrysler Defense (General Dynamics Land Systems)"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-m60-patton"
+note = "658 M60A3 reçus des États-Unis de 1992 à 1994 ; la page ne précise pas que tous sont au standard TTS ; 650 M60A3 TTS en service selon la liste Wikipedia des matériels de l'armée de terre turque"
+
+[length]
+value = 6.94
+unit = "m"
+class = "P"
+source = "armyrecognition-m60a3"
+note = "caisse seule ; 9,309 m canon vers l'avant (Wikipedia, tableau du M60A1)"
+
+[width]
+value = 3.63
+unit = "m"
+class = "P"
+source = "armyrecognition-m60a3"
+
+[height]
+value = 3.27
+unit = "m"
+class = "P"
+source = "armyrecognition-m60a3"
+
+[mass_combat]
+value = 52600.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-m60a3"
+note = "52,6 t ; Wikipedia donne 114 600 lb, soit 51 980 kg"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "armyrecognition-m60a3"
+
+[power]
+value = 559300.0
+unit = "W"
+class = "P"
+source = "armyrecognition-m60a3"
+note = "Continental AVDS-1790-2C, 750 ch à 2 400 tr/min"
+
+[speed_max_road]
+value = 13.33
+unit = "m/s"
+class = "P"
+source = "armyrecognition-m60a3"
+note = "48 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-m60a3"
+note = "500 km, autonomie maximale ; Wikipedia : 300 miles"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "armyrecognition-m60a3"
+note = "télémètre laser Raytheon de 5 000 m de portée maximale, calculateur balistique à semi-conducteurs, voie thermique du tireur (TTS)"
+
+[visual_range]
+value = 5600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 238.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 357.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 238.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 357.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:l7a3"
+source = "armyrecognition-m60a3"
+note = "canon rayé M68 de 105 mm, variante américaine du L7 ; caractéristiques propres du M68 non saisies, arme L7A3 de la base retenue en attendant, comme pour le M48A5 MOLF"
+
+[weapon.count]
+value = 63
+unit = "1"
+class = "P"
+source = "armyrecognition-m60a3"
+note = "63 coups : 26 dans la caisse avant, 13 en ratelier de tourelle, 21 dans la niche de tourelle, 3 sous le canon"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "armyrecognition-m60a3"
+note = "mitrailleuse coaxiale de 7,62 mm M240 (dérivée de la FN MAG) ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "armyrecognition-m60a3"
+note = "M85 de 12,7 mm sur la coupole du chef de char (débattement +60° à −15°) ; caractéristiques non publiées dans une source admise ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-m60-patton", "armyrecognition-m60a3"]
+updated = "2026-12-02"
+en = '''The M60A3 TTS is the late American version of the M60 Patton main battle tank, built by Chrysler Defense, now part of General Dynamics Land Systems. TTS stands for Tank Thermal Sight, a thermal imaging sight that lets the gunner see through fog and smoke and at night. Turkey received 658 M60A3 from the United States between 1992 and 1994, and about 650 are listed as M60A3 TTS in the Turkish Army. Turkey has also upgraded other M60 tanks, which are not covered here.
+
+The tank is 6.94 m long without its gun, 3.63 m wide and 3.27 m high, with a combat mass of 52.6 t and a crew of four. A Continental diesel of 750 hp gives a road speed of 48 km/h and a range of 500 km. The 105 mm rifled gun carries 63 rounds, and a laser rangefinder and a solid-state ballistic computer support the gunner. Secondary armament is a coaxial 7.62 mm machine gun and a 12.7 mm gun on the commander cupola. Its gun is represented here by the closest 105 mm gun in the database.
+
+In STORM the M60A3 TTS is an older heavy tank for armoured units of limited ambition. Its main limit is its age: its armour and fire control fall short of recent tanks, and the tall silhouette makes it easy to see.'''
+fr = '''Le M60A3 TTS est la version américaine tardive du char de bataille M60 Patton, construit par Chrysler Defense, aujourd'hui General Dynamics Land Systems. TTS signifie Tank Thermal Sight, une lunette thermique qui permet au tireur de voir à travers le brouillard et la fumée, et de nuit. La Turquie a reçu 658 M60A3 des États-Unis de 1992 à 1994, et environ 650 sont recensés comme M60A3 TTS dans l'armée de terre turque. La Turquie a aussi modernisé d'autres M60, qui ne sont pas traités ici.
+
+Le char mesure 6,94 m de long sans son canon, 3,63 m de large et 3,27 m de haut, pour 52,6 t en ordre de combat et quatre hommes d'équipage. Un diesel Continental de 750 ch lui donne 48 km/h sur route et 500 km d'autonomie. Le canon rayé de 105 mm emporte 63 coups, et un télémètre laser et un calculateur balistique à semi-conducteurs assistent le tireur. L'armement secondaire comprend une mitrailleuse coaxiale de 7,62 mm et une arme de 12,7 mm sur la coupole du chef de char. Son canon est ici représenté par le canon de 105 mm le plus proche de la base.
+
+Dans STORM, le M60A3 TTS est un char lourd ancien pour des unités blindées aux ambitions limitées. Sa principale limite est son âge : son blindage et sa conduite de tir restent en retrait des chars récents, et sa silhouette haute le rend facile à repérer.'''
+
+[image]
+file = "images/ground/m60a3-tr.webp"
+title = "Een Turkse M-60A tank tijdens KFOR in Kosovo.jpg"
+author = "Directie Voorlichting Ministerie van Defensie"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Een_Turkse_M-60A_tank_tijdens_KFOR_in_Kosovo.jpg"
+illustration = true
+note = "M60A turc au Kosovo (KFOR) ; variante A3 non precisee"

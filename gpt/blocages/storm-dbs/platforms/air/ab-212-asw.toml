@@ -1,0 +1,220 @@
+key = "ab-212-asw"
+name = "Agusta-Bell AB 212 ASW"
+category = "naval-helicopter"
+nations = ["IT", "GR"]
+manufacturer = "Agusta (licence Bell)"
+official = "AB 212 ASW"
+rotor_layout = "single"
+
+[in_service]
+value = 1976
+unit = "year"
+class = "P"
+source = "wikipedia-it-ab-212"
+note = "68 acquis à partir de 1976 ; toujours en service fin 2026 en versions ASW-ASuW et d assaut, remplacés par le NH90 : plus de 20 en 2024, retrait prévu d ici 2032 (FlightGlobal, 2024) ; date de retrait non publiée"
+
+[length]
+value = 17.58
+unit = "m"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "Specifications"
+note = "Bell 212 / UH-1N, longueur hors tout rotors tournants"
+
+[rotor_diameter]
+value = 14.63
+unit = "m"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "Specifications"
+
+[height]
+value = 4.39
+unit = "m"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "Specifications"
+
+[mass_max]
+value = 5080.0
+unit = "kg"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "AB 212ASW"
+note = "masse brute de la version ASW, structure renforcée (11 197 livres)"
+
+[speed_max]
+value = 66.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "Specifications"
+note = "130 nœuds (UH-1N)"
+
+[speed_cruise]
+value = 56.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "Specifications"
+note = "110 nœuds (UH-1N)"
+
+[range_internal]
+value = 459000.0
+unit = "m"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "Specifications"
+note = "248 milles nautiques (UH-1N)"
+
+[ceiling]
+value = 5300.0
+unit = "m"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "Specifications"
+note = "UH-1N"
+
+[climb_rate]
+value = 8.92
+unit = "m/s"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "Specifications"
+note = "UH-1N"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-uh-1n"
+ref = "Specifications"
+note = "UH-1N ; deux pilotes et deux opérateurs sur la version ASW"
+
+[rcs_front]
+value = 4.14
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 8.27
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 4.96
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 12.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 7500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 790.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:pt6t-3"
+count = 1
+source = "wikipedia-it-ab-212"
+note = "PT6T-3 Turbo Twin Pac : deux turbines sur une boîte commune"
+
+[[sensor]]
+key = "dbs:sensor:aps-705"
+source = "wikipedia-it-ab-212"
+note = "radar de recherche en radôme au-dessus du poste ; tourelle FLIR Star Safire II non saisie"
+
+[[sensor]]
+key = "dbs:sensor:aqs-13b"
+source = "wikipedia-it-ab-212"
+note = "sonar trempé « ASQ-13B » selon la page italienne ; la page anglaise du Bell UH-1N donne un ASQ-18"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "wikipedia-it-ab-212"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-it-ab-212"
+note = "jusqu à deux torpilles Mk 46 ; guidage des missiles Teseo des navires par la liaison TG-2"
+
+[[loadout]]
+key = "asm"
+name = "Lutte anti-sous-marine : 2 torpilles Mk 46"
+items = [{ store = "dbs:munition:mk-46", count = 2 }]
+source = "wikipedia-it-ab-212"
+ref = "Armamento"
+note = "la source cite A244 ou Mk 44/Mk 46"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-it-ab-212", "wikipedia-uh-1n", "flightglobal-aw101-italy-2024"]
+updated = "2026-12-02"
+en = '''The AB 212 ASW is the anti-submarine and anti-ship version of the Bell 212 twin-engined utility helicopter, developed by Agusta, which built the 212 under licence in Italy. The airframe was reinforced and protected against salt corrosion for shipboard use, and emergency flotation gear was added. The Italian Navy acquired 68 from 1976; they first flew from the Doria-class cruisers and the Vittorio Veneto, and can also operate from frigates and destroyers. Greece and Iran, among others, also bought the version. More than 20 remained in Italian service in 2024, due to be retired by 2032; the NH90 replaces them in the anti-submarine role.
+
+A PT6T-3 Turbo Twin Pac, two turbines driving a common gearbox, turns a 14.63 m rotor. The anti-submarine version has a maximum mass of 5 080 kg. STORM takes its other dimensions and performance from the closely related UH-1N: a maximum speed of about 240 km/h, a cruise of about 204 km/h, a range of 459 km and a ceiling of 5 300 m, with a crew of four. An APS-705 search radar sits in a radome above the cockpit, a dipping sonar is lowered by a winch, and a Star Safire II FLIR turret is fitted. Armament is up to two Mk 46 torpedoes, and a TG-2 data link lets the helicopter guide Teseo anti-ship missiles fired from ships.
+
+In STORM the AB 212 ASW is the light shipborne anti-submarine helicopter of older Italian escorts, and its main limitation is its age: a light weapon load, short range and basic sensors compared with the NH90 that succeeds it.'''
+fr = '''L'AB 212 ASW est la version de lutte anti-sous-marine et antinavire de l'hélicoptère utilitaire biturbine Bell 212, développée par Agusta, qui construisait le 212 sous licence en Italie. La cellule a été renforcée et protégée contre la corrosion saline pour l'emploi embarqué, et des flotteurs de secours ont été ajoutés. La Marina Militare en a acquis 68 à partir de 1976 ; ils ont d'abord été embarqués sur les croiseurs de la classe Doria et sur le Vittorio Veneto, et peuvent aussi opérer depuis les frégates et les destroyers. La Grèce et l'Iran, entre autres, ont également acheté cette version. Plus de 20 restaient en service en Italie en 2024, avec un retrait prévu d'ici 2032 ; le NH90 les remplace dans la lutte anti-sous-marine.
+
+Un PT6T-3 Turbo Twin Pac, soit deux turbines sur une boîte de transmission commune, entraîne un rotor de 14,63 m. La version anti-sous-marine a une masse maximale de 5 080 kg. STORM reprend ses autres dimensions et performances de l'UH-1N, très proche : vitesse maximale d'environ 240 km/h, croisière d'environ 204 km/h, distance franchissable de 459 km et plafond de 5 300 m, avec un équipage de quatre personnes. Un radar de recherche APS-705 est logé dans un radôme au-dessus du poste, un sonar trempé est descendu par un treuil, et une tourelle FLIR Star Safire II est installée. L'armement comprend jusqu'à deux torpilles Mk 46, et une liaison de données TG-2 permet à l'hélicoptère de guider les missiles antinavires Teseo tirés par les navires.
+
+Dans STORM, l'AB 212 ASW est l'hélicoptère embarqué léger de lutte anti-sous-marine des bâtiments d'escorte italiens les plus anciens, et sa principale limite est son âge : faible emport, rayon d'action réduit et capteurs sommaires face au NH90 qui lui succède.'''
+
+[image]
+file = "images/air/ab-212-asw.webp"
+title = "AB-212ASW ITA.jpg"
+author = "Causa83"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:AB-212ASW_ITA.jpg"
+illustration = true
+note = "AB 212 ASW de la Marina Militare sur le pont du Caio Duilio, porte-avions Cavour en arrière-plan"

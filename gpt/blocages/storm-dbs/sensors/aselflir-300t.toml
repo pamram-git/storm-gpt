@@ -1,0 +1,11 @@
+key = "aselflir-300t"
+name = "Aselsan ASELFLIR-300T"
+kind = "electro-optical"
+manufacturer = "Aselsan"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-t129"
+ref = "Sensors"
+note = "tourelle électro-optique à voie infrarouge (FLIR) de reconnaissance, surveillance et désignation du T129"

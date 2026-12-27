@@ -1,0 +1,11 @@
+key = "arrius-1a"
+name = "Turbomeca Arrius 1A"
+kind = "turboshaft"
+manufacturer = "Safran Helicopter Engines (Turbomeca)"
+
+[power_max]
+value = 357000.0
+unit = "W"
+class = "P"
+source = "airforce-technology-fennec"
+note = "357 kW (456 ch) au décollage"

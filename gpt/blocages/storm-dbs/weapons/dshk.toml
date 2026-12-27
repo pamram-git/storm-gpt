@@ -1,0 +1,65 @@
+key = "dshk"
+name = "DShK 12,7 mm"
+official = "ДШК (12,7 × 108 mm)"
+kind = "gun"
+nations = ["RO", "BG", "RU"]
+
+[in_service]
+value = 1938
+unit = "year"
+class = "P"
+source = "wikipedia-dshk"
+note = "DShK 1938 ; version modernisée DShKM"
+
+[caliber]
+value = 0.0127
+unit = "m"
+class = "P"
+source = "wikipedia-dshk"
+note = "12,7 × 108 mm"
+
+[barrel_length]
+value = 1.07
+unit = "m"
+class = "P"
+source = "wikipedia-dshk"
+
+[mass]
+value = 34.0
+unit = "kg"
+class = "P"
+source = "wikipedia-dshk"
+note = "arme seule ; 157 kg sur affût à roues"
+
+[rate_of_fire]
+value = 10.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-dshk"
+note = "600 coups par minute"
+
+[muzzle_velocity]
+value = 850.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-dshk"
+
+[range_max]
+value = 2500.0
+unit = "m"
+class = "P"
+source = "wikipedia-dshk"
+note = "portée maximale ; portée efficace 2 000 m (2,4 km dans le texte)"
+
+[range_effective]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-dshk"
+
+[ready_rounds]
+value = 50
+unit = "1"
+class = "P"
+source = "wikipedia-dshk"
+note = "bande de 50 cartouches"

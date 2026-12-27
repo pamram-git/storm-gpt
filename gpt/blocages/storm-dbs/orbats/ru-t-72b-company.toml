@@ -1,0 +1,15 @@
+key = "ru-t-72b-company"
+name = "Танковая рота Т-72Б"
+nations = ["RU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:t-72b"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "P"
+source = "battleorder-ussr-tanks-1980s"
+note = "3 sections de 3 chars plus le char du commandant de compagnie (bataillons de chars des régiments de chars, années 1980)"

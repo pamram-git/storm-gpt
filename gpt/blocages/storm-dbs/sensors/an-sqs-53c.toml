@@ -1,0 +1,19 @@
+key = "an-sqs-53c"
+name = "AN/SQS-53C"
+kind = "sonar-bow"
+manufacturer = "General Electric, EDO"
+
+[source_level]
+value = 235.0
+unit = "dB"
+class = "P"
+source = "dosits-mfa-sonar"
+note = "niveau nominal 235 dB re 1 µPa à 1 m ; 2,6 et 3,3 kHz"
+
+[range_max]
+value = 64000.0
+unit = "m"
+class = "P"
+source = "wikipedia-an-sqs-53"
+ref = "Intro"
+note = "portée de 18 à 64 km selon le trajet (direct, réflexion sur le fond, zone de convergence)"

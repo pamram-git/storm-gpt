@@ -1,0 +1,15 @@
+key = "lt-flyvefisken-group"
+name = "Patruliniu laivu eskadrile (Flyvefisken)"
+nations = ["LT"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:flyvefisken-class"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-lithuanian-naval-force"
+note = "Žemaitis, Dzūkas, Aukštaitis, Sėlis"

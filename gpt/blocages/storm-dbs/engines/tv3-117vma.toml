@@ -1,0 +1,13 @@
+key = "tv3-117vma"
+name = "Klimov TV3-117VMA"
+kind = "turboshaft"
+manufacturer = "Klimov"
+official = "ТВ3-117ВМА"
+
+[power_max]
+value = 1864000.0
+unit = "W"
+class = "P"
+source = "wikipedia-kamov-ka-31"
+ref = "Specifications"
+note = "1 864 kW (2 500 ch) en régime de décollage ou de secours ; 2 × 2 200 ch d'après ruwiki-ka-31"

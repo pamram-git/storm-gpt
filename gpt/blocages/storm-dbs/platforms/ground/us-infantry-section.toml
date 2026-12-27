@@ -1,0 +1,49 @@
+key = "us-infantry-section"
+name = "Groupe de combat d'infanterie (États-Unis)"
+category = "infantry-section"
+nations = ["US"]
+
+[crew]
+value = 9
+unit = "persons"
+class = "P"
+source = "wikipedia-squad"
+note = "neuf soldats : un chef de groupe et deux équipes de quatre ; tient dans un Stryker (9 places), pas dans un Bradley (7)"
+
+[[weapon]]
+key = "dbs:weapon:fn-minimi"
+source = "wikipedia-fn-minimi"
+note = "M249 (Minimi) de l'équipe ; dotation non publiée (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:fgm-148-javelin"
+source = "wikipedia-fn-minimi"
+
+[store.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:ground:javelin-team"
+why = "Javelin confiés au groupe ; nombre non publié, deux par analogie avec l'équipe Javelin"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-fn-minimi", "wikipedia-squad"]
+updated = "2026-12-17"
+en = '''The US Army infantry squad has nine soldiers: a squad leader and two four-man fire teams. The vehicle crew is not part of the squad. The nine soldiers fit in a Stryker, but not in the seven seats of a Bradley, where the squad must be split. It uses the M249 light machine gun, the American version of the Minimi, and is given Javelin missiles for anti-tank combat.
+
+In STORM the US squad is the largest infantry unit to board a Stryker, and the Javelin gives it far more anti-tank reach than rocket launchers.'''
+fr = '''Le groupe de combat de l'infanterie de l'US Army compte neuf soldats : un chef de groupe et deux équipes de quatre. L'équipage du véhicule ne fait pas partie du groupe. Les neuf soldats tiennent dans un Stryker, mais pas dans les sept places d'un Bradley, où le groupe doit se partager. Il emploie la mitrailleuse légère M249, version américaine de la Minimi, et reçoit des missiles Javelin pour le combat antichar.
+
+Dans STORM, le groupe américain est l'unité d'infanterie la plus nombreuse à monter dans un Stryker, et le Javelin lui donne une portée antichar bien supérieure aux lance-roquettes.'''
+
+[image]
+file = "images/ground/us-infantry-section.webp"
+title = "I Corps Best Squad 2025 (9109152).jpg"
+author = "U.S. Army photo by Spc. Elsi Delgado"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:I_Corps_Best_Squad_2025_(9109152).jpg"

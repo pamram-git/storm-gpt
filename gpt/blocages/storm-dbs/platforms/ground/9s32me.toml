@@ -1,0 +1,75 @@
+key = "9s32me"
+name = "9S32ME (station de guidage du S-300V4)"
+official = "9С32МЕ"
+category = "ground-radar"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "armyrecognition-s-300v4-ukraine"
+note = "livraisons de l S-300V4 à l armée russe à partir de 2014 (armyrecognition-s-300v4-ukraine)"
+
+[chassis]
+value = "MT-T"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "tracteur chenillé MT-T"
+
+[mass_combat]
+value = 44000.0
+unit = "kg"
+class = "P"
+source = "ausairpower-s300v-telar"
+note = "44,0 t (ligne du tableau). La source indique un châssis GM-833 et non MT-T ; valeur du 9S32-1, version antérieure"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "tracteur chenillé MT-T nu ; le châssis du radar en dérive et peut être plus long ; 65 km/h (S-300V TELAR and TEL/TL vehicles)"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:9s32me"
+source = "wikipedia-s-300vm"
+ref = "Multichannel Missile Guidance Station"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-s-300v", "wikipedia-s-300vm", "armyrecognition-s-300vm"]
+updated = "2026-12-17"
+en = '''The 9S32ME is the multichannel missile guidance station of the S-300V4 (Antey-4000) and S-300VM systems. Mounted on a tracked chassis, it is the fire-control element of the battery: it tracks the targets designated by the surveillance radars and illuminates them for the semi-active seekers of the missiles, through 24 channels.
+
+Used with the 9S15M2 all-round radar and the 9S19 sector radar, it lets a battery engage up to 24 aerial targets or 16 ballistic missiles at the same time, with up to 48 missiles in flight; the guidance range of the original 9S32M is limited to about 200 kilometres, and Russia claims longer reach for the modern version with the 9M82MD missile. It must stay in radio view of its targets and is a priority target for anti-radiation missiles.
+
+In STORM the 9S32ME guides the missiles of an S-300V4 battery.'''
+fr = '''Le 9S32ME est la station de guidage multivoie des missiles des systèmes S-300V4 (Antey-4000) et S-300VM. Montée sur châssis chenillé, c'est l'élément de conduite de tir de la batterie : elle poursuit les cibles désignées par les radars de veille et les illumine, sur 24 voies, pour les autodirecteurs semi-actifs des missiles.
+
+Utilisée avec le radar circulaire 9S15M2 et le radar sectoriel 9S19, elle permet à une batterie d'engager jusqu'à 24 cibles aériennes ou 16 missiles balistiques en même temps, avec jusqu'à 48 missiles en vol ; la portée de guidage du 9S32M d'origine est limitée à environ 200 kilomètres, et la Russie revendique une portée plus longue pour la version moderne avec le missile 9M82MD. Elle doit rester en vue radioélectrique de ses cibles et constitue une cible prioritaire des missiles antiradars.
+
+Dans STORM, le 9S32ME guide les missiles d'une batterie de S-300V4.'''
+
+[image]
+file = "images/ground/9s32me.webp"
+title = "9S32 engagement radar.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:9S32_engagement_radar.jpg"
+illustration = true
+note = "9S32 du S-300V de première génération, à défaut d'une photo libre du 9S32ME"

@@ -1,0 +1,37 @@
+key = "it-cavour-carrier-group"
+name = "Gruppo navale portaerei Cavour (31° Gruppo Navale)"
+nations = ["IT"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:cavour"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "marina-31st-naval-group"
+note = "Porte-avions du 31e groupe naval (campagne Indo-Pacifique 2024)."
+
+[[member]]
+key = "dbs:surface:bergamini-class"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "marina-31st-naval-group"
+note = "Frégate Alpino (FREMM ASM) accompagnant le Cavour."
+
+[[member]]
+key = "dbs:surface:thaon-di-revel"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "marina-31st-naval-group"
+note = "Raimondo Montecuccoli (PPA), rejoint le groupe le 16 août 2024."

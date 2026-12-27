@@ -1,0 +1,12 @@
+key = "t700-ge-701d"
+name = "General Electric T700-GE-701D"
+kind = "turboshaft"
+manufacturer = "General Electric"
+
+[power_max]
+value = 1487000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "1 994 ch"

@@ -1,0 +1,87 @@
+key = "3m-54"
+name = "3M-54 Kalibr (SS-N-27 Sizzler)"
+official = "3M-54 (export 3M-54E Club-S)"
+nato = "SS-N-27 Sizzler"
+kind = "anti-ship-missile"
+nations = ["RU"]
+manufacturer = "Novator (Almaz-Antey)"
+
+[length]
+value = 8.22
+unit = "m"
+class = "P"
+source = "csis-3m-54"
+note = "version lancée de sous-marin"
+
+[mass]
+value = 1920.0
+unit = "kg"
+class = "P"
+source = "csis-3m-54"
+ref = "Launch weight"
+
+[warhead_mass]
+value = 200.0
+unit = "kg"
+class = "P"
+source = "fsvts-club"
+ref = "Club-S, 3M-54E"
+note = "valeurs de la version d exportation 3M-54E"
+
+[warhead_type]
+value = "high-explosive penetrating"
+class = "P"
+source = "fsvts-club"
+
+[range_max]
+value = 220000.0
+unit = "m"
+class = "P"
+source = "fsvts-club"
+ref = "Firing range, 3M-54E"
+
+[range_min]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "fsvts-club"
+ref = "Firing range, 3M-54E"
+
+[speed_cruise]
+value = 240.0
+unit = "m/s"
+class = "P"
+source = "fsvts-club"
+ref = "Cruise speed"
+note = "210 à 270 m/s publiés, milieu de la fourchette"
+
+[speed_terminal]
+value = 700.0
+unit = "m/s"
+class = "P"
+source = "fsvts-club"
+ref = "Fire phase speed"
+note = "étage final supersonique"
+
+[terminal_altitude]
+value = 5.0
+unit = "m"
+class = "P"
+source = "fsvts-club"
+ref = "Target approaching altitude"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 75.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

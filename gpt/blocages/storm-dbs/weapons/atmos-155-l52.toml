@@ -1,0 +1,49 @@
+key = "atmos-155-l52"
+name = "Obusier 155 mm L52 (ATMOS 2000)"
+kind = "howitzer"
+nations = ["IL", "DK"]
+manufacturer = "Elbit Systems"
+
+[caliber]
+value = 0.155
+unit = "m"
+class = "P"
+source = "wikipedia-atmos-2000"
+
+[range_max]
+value = 41000.0
+unit = "m"
+class = "P"
+source = "wikipedia-atmos-2000"
+note = "obus ERFB-BB (environ 41 km) ; 30 km avec l obus OTAN L15 ; 24,5 km avec l obus M107 ; plus de 50 km avec obus additionné d un propulseur selon Elbit"
+
+[rate_of_fire]
+value = 0.1083
+unit = "Hz"
+class = "P"
+source = "elbit-atmos"
+note = "6 à 7 coups par minute selon Elbit (6,5 retenu) ; Wikipedia donne 4 à 9 coups par minute"
+
+[shell_explosive_mass]
+value = 5.41
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 262.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

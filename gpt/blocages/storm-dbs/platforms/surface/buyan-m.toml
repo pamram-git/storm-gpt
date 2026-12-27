@@ -1,0 +1,340 @@
+key = "buyan-m"
+name = "Buyan-M (projet 21631)"
+category = "corvette"
+nations = ["RU"]
+manufacturer = "Zelenodolsk Shipyard"
+official = "Малый ракетный корабль проекта 21631 «Буян-М»"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-buyan"
+ref = "Ships"
+note = "Grad Sviyazhsk, admis au service le 27 juillet 2014"
+
+[length]
+value = 74.1
+unit = "m"
+class = "P"
+source = "armyrecognition-buyan-m-2025"
+
+[beam]
+value = 11.0
+unit = "m"
+class = "P"
+source = "armyrecognition-buyan-m-2025"
+
+[draught]
+value = 2.6
+unit = "m"
+class = "P"
+source = "armyrecognition-buyan-m-2025"
+
+[displacement_full]
+value = 949000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-buyan-m-2025"
+
+[height]
+value = 6.57
+unit = "m"
+class = "P"
+source = "mezha-buyan-m-2022"
+
+[speed_max]
+value = 12.86
+unit = "m/s"
+class = "P"
+source = "armyrecognition-buyan-m-2025"
+note = "25 nœuds"
+
+[range_cruise]
+value = 4630000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-buyan-m-2025"
+note = "2 500 milles nautiques"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "armyrecognition-buyan-m-2025"
+note = "12 nœuds"
+
+[endurance]
+value = 864000
+unit = "s"
+class = "P"
+source = "armyrecognition-buyan-m-2025"
+note = "10 jours"
+
+[crew]
+value = 36
+unit = "persons"
+class = "P"
+source = "mezha-buyan-m-2022"
+note = "36, jusqu à 52"
+
+[power]
+value = 17896800.0
+unit = "W"
+class = "E"
+like = "dbs:surface:karakurt"
+why = "petit navire lance-missiles russe de même déplacement et de même vitesse ; puissance du Buyan-M non publiée dans une source admise (moteurs MTU puis chinois CHD622 selon les séries)"
+
+[visual_range]
+value = 11300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 2630.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 1320.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 5260.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1580.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 2630.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 120.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store_group]]
+key = "uksk"
+name = "8 cellules UKSK (3S14)"
+members = ["dbs:munition:3m-54", "dbs:munition:3m-14"]
+default = "dbs:munition:3m-14"
+
+[store_group.capacity]
+value = 8
+unit = "1"
+class = "P"
+source = "militarnyi-buyan-m"
+note = "lanceur vertical 3S14 de huit cellules, Kalibr ou Oniks ; répartition donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:3m-54"
+group = "uksk"
+source = "militarnyi-buyan-m"
+
+[[store]]
+key = "dbs:munition:3m-14"
+group = "uksk"
+source = "militarnyi-buyan-m"
+
+[[weapon]]
+key = "dbs:weapon:a-190"
+source = "militarnyi-buyan-m"
+note = "A-190-01"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "militarnyi-buyan-m"
+note = "AK-630M-2 Duet (deux canons)"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "defence24-bujan-m-2014"
+note = "deux affûts MTPU de 14,5 mm, de part et d autre du lanceur UKSK"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "defence24-bujan-m-2014"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "defence24-bujan-m-2014"
+note = "trois mitrailleuses de 7,62 mm (modèle non publié)"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "defence24-bujan-m-2014"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/buyan-m.webp"
+title = "Caspian Corvette Astrakhan.jpg"
+author = "Vissarion"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File%3ACaspian_Corvette_Astrakhan.jpg"
+
+[description]
+sources = ["wikipedia-buyan"]
+updated = "2026-11-30"
+en = '''The Buyan-M class, or Project 21631, are small Russian missile ships built by the Zelenodolsk shipyard in Tatarstan and commissioned from 2014. With a displacement of under 1,000 tonnes and a shallow draught, they are designed for coastal seas and can transit through Russia's inland waterway network, moving between the Caspian, Black, Baltic and Azov seas without leaving Russian territory. This mobility lets Russia shift long-range firepower between theatres.
+
+Despite their small size, they carry an eight-cell vertical launcher for Kalibr cruise missiles, able to hit land targets more than a thousand kilometres away, or for Oniks anti-ship missiles, as well as a 100 mm gun, a 30 mm close-in gun system and short-range air defence missiles. Water-jet propulsion gives them good speed and manoeuvrability in shallow waters.
+
+In October 2015 Buyan-M ships of the Caspian Flotilla fired Kalibr missiles at targets in Syria, more than 1,500 km away, the first combat use of the missile. Since 2022 ships of this class have launched Kalibr strikes against Ukraine. In STORM the Buyan-M is a small but heavily armed Russian missile carrier for strikes deep inland.'''
+fr = '''La classe Buyan-M, ou projet 21631, regroupe de petits navires lance-missiles russes construits par le chantier de Zelenodolsk, au Tatarstan, et mis en service à partir de 2014. D'un déplacement inférieur à 1 000 tonnes et d'un faible tirant d'eau, ils sont conçus pour les mers côtières et peuvent emprunter le réseau de voies navigables intérieures russes, passant de la Caspienne à la mer Noire, à la Baltique ou à la mer d'Azov sans quitter le territoire russe. Cette mobilité permet à la Russie de déplacer une puissance de feu à longue portée d'un théâtre à l'autre.
+
+Malgré leur petite taille, ils emportent un lanceur vertical de huit cellules pour missiles de croisière Kalibr, capables d'atteindre des objectifs terrestres à plus de mille kilomètres, ou pour missiles antinavires Oniks, ainsi qu'un canon de 100 mm, un système de défense rapprochée de 30 mm et des missiles antiaériens à courte portée. Une propulsion par hydrojets leur donne vitesse et manœuvrabilité en eaux peu profondes.
+
+En octobre 2015, des Buyan-M de la flottille de la Caspienne tirent des Kalibr sur des objectifs en Syrie, à plus de 1 500 km, premier emploi au combat de ce missile. Depuis 2022, des navires de cette classe lancent des frappes de Kalibr contre l'Ukraine. Dans STORM, le Buyan-M est un petit porteur de missiles russe, lourdement armé pour la frappe dans la profondeur.'''
+
+[[ship]]
+name = "Grad Sviyazhsk"
+pennant = "652"
+commissioned = 2014
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flottille de la Caspienne"
+
+[[ship]]
+name = "Uglich"
+pennant = "653"
+commissioned = 2014
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flottille de la Caspienne"
+
+[[ship]]
+name = "Velikiy Ustyug"
+pennant = "651"
+commissioned = 2014
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flottille de la Caspienne ; endommagé en 2022 et réparé selon la presse"
+
+[[ship]]
+name = "Zeleny Dol"
+pennant = "562"
+commissioned = 2015
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flotte de la Baltique"
+
+[[ship]]
+name = "Serpukhov"
+pennant = "563"
+commissioned = 2015
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flotte de la Baltique"
+
+[[ship]]
+name = "Vyshniy Volochyok"
+pennant = "609"
+commissioned = 2018
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flotte de la mer Noire ; endommagé par une collision en août 2025, signalé opérationnel"
+
+[[ship]]
+name = "Orekhovo-Zuyevo"
+pennant = "626"
+commissioned = 2018
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flotte de la mer Noire"
+
+[[ship]]
+name = "Ingushetia"
+pennant = "630"
+commissioned = 2019
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flotte de la mer Noire"
+
+[[ship]]
+name = "Grayvoron"
+pennant = "600"
+commissioned = 2021
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flotte de la mer Noire"
+
+[[ship]]
+name = "Grad"
+pennant = "575"
+commissioned = 2022
+status = "active"
+source = "wikipedia-buyan-m"
+note = "touché en octobre 2025 ; l Ukraine le dit détruit, la Russie le dit actif en mai 2026"
+
+[[ship]]
+name = "Naro-Fominsk"
+pennant = "595"
+commissioned = 2023
+status = "active"
+source = "wikipedia-buyan-m"
+note = "endommagé en novembre 2026, ampleur inconnue"
+
+[[ship]]
+name = "Stavropol"
+pennant = "555"
+commissioned = 2025
+status = "active"
+source = "wikipedia-buyan-m"
+note = "flotte de la Baltique"

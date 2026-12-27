@@ -1,0 +1,66 @@
+key = "vl-mica-launcher"
+name = "VL MICA (lanceur)"
+category = "short-range-air-defence"
+nations = ["FR", "MA", "OM", "BW", "TH", "DK", "HR"]
+manufacturer = "MBDA"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "armyrecognition-vl-mica-2024"
+note = "deux systèmes livrés à l armée de l Air et de l Espace avant les Jeux olympiques de 2024 ; douze prévus d ici 2035"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 18 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:mica-ir"
+source = "armyrecognition-vl-mica"
+note = "quatre MICA IR ou EM par lanceur vertical ; portée au sol de 20 km (Wikipedia) au lieu de 60 à 80 km tirés d avion"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "armyrecognition-vl-mica"
+note = "quatre missiles par lanceur"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "E"
+like = "dbs:ground:nasams-launcher"
+why = "camion tactique porteur d un lanceur sol-air de missiles air-air, comme le lanceur NASAMS ; vitesse du porteur non publiée dans une source admise"
+
+[image]
+file = "images/ground/vl-mica-launcher.webp"
+title = "TEL des missiles MBDA MICA au Salon du Bourget 2025.jpg"
+author = "Artvill"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:TEL_des_missiles_MBDA_MICA_au_Salon_du_Bourget_2025.jpg"
+
+[description]
+sources = ["wikipedia-mica", "armyrecognition-vl-mica", "armyrecognition-vl-mica-2024", "dga-samp-t-ng-mica-vl"]
+updated = "2026-12-01"
+en = '''VL MICA (vertical launch MICA) is a French short-range surface-to-air missile system built by MBDA, which fires from the ground the MICA air-to-air missile of the Rafale and Mirage 2000. A battery combines a tactical operations centre, a three-dimensional surveillance radar and several truck-mounted launchers, each carrying four missiles in vertical containers. Vertical launch gives 360-degree coverage, and the missiles can be fired in quick succession at different targets.
+
+The MICA exists with an active radar seeker or an imaging infrared seeker, both fire-and-forget, and a battery can mix the two to complicate countermeasures. Launched from the ground, without the speed and altitude of an aircraft, the missile reaches about 20 kilometres and 9,000 metres altitude, and engages aircraft, helicopters, drones, cruise missiles and guided bombs. The system has been exported to several countries, including Morocco, Oman and Botswana, and a naval version arms frigates and corvettes.
+
+The French Air and Space Force received its first two systems before the 2024 Paris Olympic Games and plans twelve by 2035 to replace the Crotale NG; MICA VL will also complement the SAMP/T NG. In STORM the VL MICA launcher is a modern short-range air defence system, effective against a wide range of air threats.'''
+fr = '''Le VL MICA (MICA à lancement vertical) est un système français de missiles sol-air à courte portée construit par MBDA, qui tire depuis le sol le missile air-air MICA du Rafale et du Mirage 2000. Une batterie associe un centre d'opérations tactiques, un radar de veille tridimensionnel et plusieurs lanceurs sur camion, emportant chacun quatre missiles en conteneurs verticaux. Le lancement vertical donne une couverture sur 360 degrés, et les missiles peuvent être tirés en succession rapide sur des cibles différentes.
+
+Le MICA existe avec un autodirecteur radar actif ou un autodirecteur infrarouge à imagerie, tous deux « tire et oublie », et une batterie peut mêler les deux pour compliquer les contre-mesures. Tiré du sol, sans la vitesse ni l'altitude d'un avion, le missile atteint environ 20 kilomètres et 9 000 mètres d'altitude, et engage avions, hélicoptères, drones, missiles de croisière et bombes guidées. Le système est exporté dans plusieurs pays, dont le Maroc, Oman et le Botswana, et une version navale arme frégates et corvettes.
+
+L'armée de l'Air et de l'Espace reçoit ses deux premiers systèmes avant les Jeux olympiques de Paris de 2024 et en prévoit douze d'ici 2035 pour remplacer le Crotale NG ; le MICA VL complétera aussi le SAMP/T NG. Dans STORM, le lanceur VL MICA est un système moderne de défense sol-air à courte portée, efficace contre une large gamme de menaces aériennes.'''

@@ -1,0 +1,10 @@
+key = "leleka-100-eo"
+name = "Charge optronique du Leleka-100"
+kind = "electro-optical"
+manufacturer = "DeViRo"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+note = "caméra TV/EO orientable et caméra photo/vidéo sur plateforme stabilisée ; options thermiques selon la configuration"

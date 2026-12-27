@@ -1,0 +1,138 @@
+key = "fpv-ua"
+name = "Drone FPV ukrainien (générique)"
+category = "fpv-drone"
+nations = ["UA"]
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "militarnyi-fpv-2023"
+note = "emploi dès 2022, assemblage en grand nombre par les groupes de volontaires la même année ; premières frappes documentées en juillet 2022 (Euromaidan Press)"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "euromaidanpress-fpv-2024"
+note = "drone sans pilote"
+
+[length]
+value = 0.38
+unit = "m"
+class = "E"
+like = "dbs:aircraft:fpv-ru"
+why = "dimension non publiée ; même quadricoptère à hélices de 7 pouces, l'une des tailles citées par Euromaidan Press (7, 8 et 10 pouces), que le drone FPV russe ; longueur hors tout de 0,38 m (empattement de 0,28 m et hélices) justifiée sur sa fiche"
+
+[mass_max]
+value = 3.2
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:fpv-ru"
+why = "masse non publiée pour la classe ukrainienne ; même classe de quadricoptère à hélices de 7 pouces que les fiches russes du GUR (3,1 à 3,5 kg au décollage), les constructions étant comparables d'un camp à l'autre"
+
+[payload_max]
+value = 2.0
+unit = "kg"
+class = "P"
+source = "euromaidanpress-fpv-2024"
+note = "de 1,5 à 2 kg typiquement, haut de la fourchette ; 4 kg pour le modèle à hélices de 10 pouces cité"
+
+[speed_max]
+value = 41.67
+unit = "m/s"
+class = "E"
+like = "dbs:aircraft:fpv-ru"
+why = "vitesse maximale non publiée pour la classe ukrainienne ; même valeur que les fiches russes du GUR (150 km/h pour deux modèles sur cinq) ; Euromaidan Press cite 72 km/h sans préciser s'il s'agit de la croisière ou de la pointe, valeur plus basse non retenue"
+
+[range_combat]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "euromaidanpress-fpv-2024"
+note = "environ 8 km pour un modèle à hélices de 7 pouces ; la même source donne 15 km de portée moyenne en Ukraine, tous types confondus, et un record de 23 km ; les versions à fibre optique atteignent environ 40 km selon l'Atlantic Council (environ 10 km en 2024 selon le RUSI), valeur non retenue ici"
+
+[endurance]
+value = 900
+unit = "s"
+class = "E"
+like = "dbs:aircraft:fpv-ru"
+why = "autonomie non publiée pour la classe ukrainienne ; même valeur que les fiches russes du GUR (15 minutes pour deux modèles sur cinq), la capacité de batterie d'un quadricoptère de cette taille étant du même ordre"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "euromaidanpress-fpv-2024"
+note = "moteurs électriques alimentés par batteries (éléments de batterie parmi les pièces importées)"
+
+[range_ferry]
+value = 16000.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:fpv-ru"
+why = "distance de vol non publiée ; aller et retour sur le rayon de 8 km de la liaison (fiche Lun-7 du GUR, euromaidanpress-fpv-2024), l'endurance de 15 minutes bornant le vol"
+
+[ceiling]
+value = 4000.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:fpv-ru"
+why = "plafond non publié ; altitude de vol maximale du FPV russe Lun-7 (fiche du GUR), même catégorie d'appareil"
+
+[image]
+file = "images/air/fpv-ua.webp"
+title = "UA fiber-optic FPV drone 01.webp"
+author = "АрміяІнформ"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:UA_fiber-optic_FPV_drone_01.webp"
+
+[description]
+sources = ["euromaidanpress-fpv-2024", "idsa-fpv-drones", "rusi-tactical-third-year", "atlanticcouncil-fibre-optic-drones", "wikipedia-fiber-optic-drone"]
+updated = "2026-12-04"
+en = '''The Ukrainian FPV drone in STORM is a generic platform, not a named model: it stands for the small quadcopters that Ukrainian units build and fly in very large numbers to strike vehicles, trenches and artillery. The pilot, wearing goggles that show the live picture of the on-board camera ("first-person view"), steers the machine to its target, where it is lost.
+
+Ukrainian press accounts describe machines with 7-, 8- or 10-inch propellers. The common 7-inch class carries one and a half to two kilograms over about eight kilometres, the average range reaching fifteen kilometres in early 2024 with all types counted, and a larger 10-inch model carries four kilograms. Mass, top speed and endurance are not published for the Ukrainian class: STORM takes the figures of the Russian sheets of the same size.
+
+Fibre-optic versions, which radio jamming cannot reach, appeared on both sides in 2024. A British study put their range at about ten kilometres that year, and an Atlantic Council analysis reports about forty kilometres for a Ukrainian model. The same British study notes that between sixty and eighty percent of Ukrainian FPV drones fail to reach their target, so the platform is cheap and expendable rather than precise.
+
+In STORM the FPV drone is steered by its operator over a radio link, which electronic warfare can cut. The platform has no warhead of its own: the game takes only the payload mass into account.'''
+fr = '''Le drone FPV ukrainien de STORM est une plateforme générique, non un modèle nommé : il représente les petits quadricoptères que les unités ukrainiennes construisent et lancent en très grand nombre pour frapper véhicules, tranchées et artillerie. Le pilote, qui porte des lunettes montrant l'image en direct de la caméra de bord (« vue subjective », first-person view), conduit l'appareil jusqu'à son objectif, où il est perdu.
+
+La presse ukrainienne décrit des appareils à hélices de 7, 8 ou 10 pouces. La classe courante de 7 pouces emporte un kilogramme et demi à deux kilogrammes sur environ huit kilomètres, la portée moyenne atteignant quinze kilomètres début 2024 tous types confondus, et un modèle plus grand de 10 pouces emporte quatre kilogrammes. La masse, la vitesse maximale et l'autonomie ne sont pas publiées pour la classe ukrainienne : STORM reprend les valeurs des fiches russes de même taille.
+
+Les versions à fibre optique, que le brouillage radio n'atteint pas, sont apparues des deux côtés en 2024. Une étude britannique estimait leur portée à une dizaine de kilomètres cette année-là, et une analyse de l'Atlantic Council fait état d'environ quarante kilomètres pour un modèle ukrainien. La même étude britannique note que de soixante à quatre-vingts pour cent des drones FPV ukrainiens n'atteignent pas leur cible : la plateforme est bon marché et consommable plutôt que précise.
+
+Dans STORM, le drone FPV est conduit par son opérateur sur une liaison radio, que la guerre électronique peut couper. La plateforme n'a pas de charge propre : le jeu ne retient que la masse de charge utile.'''
+
+[rcs_front]
+value = 0.026
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["length"]
+note = "multirotor : 0,18 × diagonale², moyenne sur l'azimut mesurée en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[battery_energy]
+value = 223000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "62 Wh : 247 W à la vitesse d'attente de 68 km/h pendant l'endurance publiée (multirotor, finesse équivalente 4, rendement 0,7 × 0,85), soit 0,2 kg d'éléments à 250 Wh/kg (8 % de la masse au décollage)"
+
+[visual_range]
+value = 200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 0.12
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"

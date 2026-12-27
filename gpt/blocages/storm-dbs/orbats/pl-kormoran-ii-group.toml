@@ -1,0 +1,15 @@
+key = "pl-kormoran-ii-group"
+name = "13. Dywizjon Trałowców (Kormoran II)"
+nations = ["PL"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:kormoran-ii"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-kormoran-ii"
+note = "trois unités : Kormoran, Albatros, Mewa"

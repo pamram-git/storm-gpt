@@ -1,0 +1,229 @@
+key = "pizarro"
+name = "ASCOD Pizarro"
+category = "infantry-fighting-vehicle"
+nations = ["ES"]
+manufacturer = "General Dynamics Santa Bárbara Sistemas"
+official = "VCI/C Pizarro"
+
+[in_service]
+value = 2002
+unit = "year"
+class = "P"
+source = "wikipedia-ascod"
+note = "phase 1 livrée en 2002, phase 2 de 2011 à 2015"
+
+[length]
+value = 6.83
+unit = "m"
+class = "P"
+source = "wikipedia-ascod"
+
+[width]
+value = 3.64
+unit = "m"
+class = "P"
+source = "wikipedia-ascod"
+
+[height]
+value = 2.43
+unit = "m"
+class = "P"
+source = "wikipedia-ascod"
+
+[mass_combat]
+value = 26300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ascod"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-ascod"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-ascod"
+
+[power]
+value = 447400.0
+unit = "W"
+class = "P"
+source = "wikipedia-ascod"
+note = "phase 1 : 600 ch (720 ch en phase 2)"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-ascod"
+note = "70 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-pizarro"
+note = "600 km"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "arc frontal de 60° protégé contre le 14,5 mm perforant à 500 m (Wikipedia ASCOD) : B-32, 32 mm"
+
+[threat_turret_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "même protection frontale"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-ascod"
+note = "conduite de tir Indra Mk-10 avec voie thermique et télémètre laser"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-ascod"
+note = "canon stabilisé électriquement sur deux axes"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 230.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 345.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 230.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 345.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[thermal_generation]
+value = 2.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 5 plateforme(s) entrée(s) en service dans les années 2000"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mk30-2"
+source = "wikipedia-ascod"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "P"
+source = "wikipedia-ascod"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-ascod"
+note = "MG 3 de 7,62 × 51 mm ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/pizarro.webp"
+title = "ASCOD PIZARRO.JPG"
+author = "Catalan (English Wikipedia)"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:ASCOD_PIZARRO.JPG"
+
+[description]
+sources = ["wikipedia-ascod", "armyrecognition-pizarro"]
+updated = "2026-11-30"
+en = '''The ASCOD Pizarro is the Spanish version of the ASCOD tracked infantry fighting vehicle, developed jointly by the Austrian Steyr-Daimler-Puch and the Spanish Santa Bárbara Sistemas, now part of General Dynamics. Delivered to the Spanish Army from 2002, it equips its mechanised infantry alongside the Leopard 2E tank.
+
+Weighing about 28 tonnes, the Pizarro carries a crew of three and eight soldiers. Its two-man turret is armed with a 30 mm Mauser Mk30-2 cannon and a coaxial machine gun. Its welded steel hull with add-on armour protects against heavy machine guns and fragments. The same design serves in Austria as the Ulan, and in modernised form in the British Ajax and the Latvian ASCOD.
+
+In STORM the Pizarro is a Spanish infantry fighting vehicle armed with a 30 mm cannon, moderately protected.'''
+fr = '''L'ASCOD Pizarro est la version espagnole du véhicule de combat d'infanterie chenillé ASCOD, développé en commun par l'autrichien Steyr-Daimler-Puch et l'espagnol Santa Bárbara Sistemas, aujourd'hui filiale de General Dynamics. Livré à l'armée de terre espagnole à partir de 2002, il équipe son infanterie mécanisée aux côtés du char Leopard 2E.
+
+D'environ 28 tonnes, le Pizarro transporte un équipage de trois et huit soldats. Sa tourelle biplace est armée d'un canon Mauser Mk30-2 de 30 mm et d'une mitrailleuse coaxiale. Sa caisse en acier soudé avec blindage additionnel protège contre les mitrailleuses lourdes et les éclats. Le même dessin sert en Autriche sous le nom d'Ulan et, sous forme modernisée, dans l'Ajax britannique et l'ASCOD letton.
+
+Dans STORM, le Pizarro est un véhicule de combat d'infanterie espagnol armé d'un canon de 30 mm et moyennement protégé.'''

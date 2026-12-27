@@ -1,0 +1,37 @@
+key = "al-31f-3"
+name = "AL-31F série 3 (Su-33)"
+official = "АЛ-31Ф серии 3"
+kind = "turbofan-afterburning"
+manufacturer = "UEC-Saturn"
+
+[thrust_dry]
+value = 74500.0
+unit = "N"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+note = "74,5 kN à sec par moteur"
+
+[thrust_afterburner]
+value = 125500.0
+unit = "N"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+note = "125,5 kN avec postcombustion par moteur (125,57 kN dans wikipedia-al-31)"
+
+[sfc_dry]
+value = 0.0000225
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 12 turbofans à postcombustion"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"

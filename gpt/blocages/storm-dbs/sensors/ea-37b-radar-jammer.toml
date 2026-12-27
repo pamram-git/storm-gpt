@@ -1,0 +1,34 @@
+key = "ea-37b-radar-jammer"
+name = "Brouilleur de radars de l'EA-37B Compass Call"
+kind = "radar-jammer"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:krasukha-4"
+why = "aucune portée publiée ; l'EA-37B brouille à distance de sécurité les radars de veille et d'acquisition (globalsecurity-ea-37b) ; portée prise égale à la borne basse de la portée annoncée du Krasukha-4 (150 km), autre brouilleur de radars à distance ; valeur de jeu validée par P le 22/12/2026"
+
+[jam_peak_power]
+value = 1000.0
+unit = "W"
+class = "C"
+model = "ecm-v1"
+inputs = ["kind"]
+note = "puissance crête de la classe « brouilleur aéroporté à distance » du modèle ecm-v1 (1 kW, gain 10 dB, bande 1 GHz : 10 W rayonnés dans 1 MHz de bande de récepteur radar) ; puissance non publiée, fixée pour retrouver en jeu les portées publiées"
+
+[jam_gain]
+value = 10.0
+unit = "dB"
+class = "C"
+model = "ecm-v1"
+inputs = ["kind"]
+note = "gain d'antenne de la classe « brouilleur aéroporté à distance » du modèle ecm-v1"
+
+[jam_bandwidth]
+value = 1.0e9
+unit = "Hz"
+class = "C"
+model = "ecm-v1"
+inputs = ["kind"]
+note = "largeur du bruit de brouillage de la classe « brouilleur aéroporté à distance » du modèle ecm-v1 (barrage de 1 GHz)"

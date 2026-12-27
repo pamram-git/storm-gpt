@@ -1,0 +1,4 @@
+key = "watchkeeper-eo"
+name = "Boule optronique du Watchkeeper"
+kind = "electro-optical"
+manufacturer = "Elbit Systems (Instro)"

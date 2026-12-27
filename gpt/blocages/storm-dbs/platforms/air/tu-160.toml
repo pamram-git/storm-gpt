@@ -1,0 +1,240 @@
+key = "tu-160"
+name = "Tu-160 (Blackjack)"
+category = "bomber"
+nations = ["RU"]
+manufacturer = "Tupolev"
+official = "Ту-160"
+nato = "Blackjack"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-tu-160"
+note = "service opérationnel en avril 1987"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+
+[length]
+value = 54.1
+unit = "m"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+
+[span]
+value = 55.7
+unit = "m"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+note = "flèche de 20° ; 35,6 m à 65°"
+
+[height]
+value = 13.1
+unit = "m"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+
+[wing_area]
+value = 400.0
+unit = "m2"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+note = "ailes déployées ; 360 m2 en flèche"
+
+[mass_empty]
+value = 110000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+
+[mass_max]
+value = 275000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+
+[fuel_internal]
+value = 130000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+
+[speed_max_altitude]
+value = 616.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+note = "2 220 km/h à 12 200 m (Mach 2,05)"
+
+[speed_cruise]
+value = 266.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+note = "960 km/h (Mach 0,9)"
+
+[ceiling]
+value = 16000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+
+[range_ferry]
+value = 12300000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+note = "12 300 km pratiques sans ravitaillement, à Mach 0,77 avec six Kh-55SM et 5 % de réserve"
+
+[payload_max]
+value = 45000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-160"
+ref = "Specifications"
+note = "deux soutes de 22 500 kg"
+
+[rcs_front]
+value = 112.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille bombardier (facteur de forme 1,5)"
+
+[rcs_side]
+value = 448.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille bombardier)"
+
+[rcs_rear]
+value = 168.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille bombardier)"
+
+[rcs_top]
+value = 560.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille bombardier)"
+
+[fuel_per_distance]
+value = 0.0106
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 22500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[endurance]
+value = 46100.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:nk-32"
+count = 4
+source = "wikipedia-tu-160"
+note = "quatre NK-32 (NK-321) à postcombustion"
+
+[[store]]
+key = "dbs:munition:kh-101"
+source = "wikipedia-tu-160"
+note = "deux lanceurs rotatifs de six missiles en soute"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-tu-160"
+
+[[loadout]]
+key = "croisiere-kh101"
+name = "Croisière : 12 Kh-101"
+items = [{ store = "dbs:munition:kh-101", count = 12 }]
+source = "wikipedia-tu-160"
+ref = "essai de 2018"
+note = "charge complète tirée en essai par un Tu-160M"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/tu-160.webp"
+title = "Tupolev Tu-160 overflying Moscow fix.jpg"
+author = "Alex Beltyukov"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Tupolev_Tu-160_overflying_Moscow_fix.jpg"
+
+[description]
+sources = ["wikipedia-tu-160", "wikipedia-nk-32"]
+updated = "2026-11-30"
+en = '''The Tupolev Tu-160 is a Soviet and Russian supersonic strategic bomber with variable-sweep wings, the largest and heaviest combat aircraft of its kind ever built. Designed in the 1970s in response to the American B-1, it first flew in 1981 and entered service in 1987. Its crew nicknamed it the White Swan for its slender shape and anti-flash white paint. Four Kuznetsov NK-32 turbofans, the most powerful ever fitted to a combat aircraft, allow it to exceed Mach 2 at altitude, while its wings sweep forward for take-off and long-range cruise.
+
+Its two internal bays each hold a rotary launcher for long-range cruise missiles, nuclear Kh-55 or conventional Kh-101, so that it can strike from far outside enemy air defences. Only a few dozen were built; some were left in Ukraine after 1991 and later returned to Russia or scrapped. Production of a modernised Tu-160M with updated NK-32 engines and new avionics resumed in Kazan in the 2020s.
+
+The Tu-160 has fired cruise missiles at targets in Syria and Ukraine. In STORM it is the most powerful Russian strategic bomber, launching cruise missiles from very long range.'''
+fr = '''Le Tupolev Tu-160 est un bombardier stratégique supersonique soviétique puis russe à géométrie variable, le plus grand et le plus lourd avion de combat de ce type jamais construit. Conçu dans les années 1970 en réponse au B-1 américain, il vole pour la première fois en 1981 et entre en service en 1987. Ses équipages le surnomment le « Cygne blanc » pour sa silhouette élancée et sa peinture blanche antiflash. Quatre turboréacteurs Kouznetsov NK-32, les plus puissants jamais installés sur un avion de combat, lui permettent de dépasser Mach 2 en altitude, tandis que ses ailes s'avancent pour le décollage et la croisière à longue distance.
+
+Ses deux soutes internes abritent chacune un lanceur rotatif de missiles de croisière à longue portée, Kh-55 nucléaires ou Kh-101 conventionnels, pour frapper bien en dehors des défenses aériennes ennemies. Seules quelques dizaines d'exemplaires sont construits ; certains, restés en Ukraine après 1991, sont ensuite rendus à la Russie ou détruits. La production d'un Tu-160M modernisé, avec des NK-32 mis à jour et une nouvelle avionique, reprend à Kazan dans les années 2020.
+
+Le Tu-160 a tiré des missiles de croisière sur des objectifs en Syrie et en Ukraine. Dans STORM, c'est le plus puissant bombardier stratégique russe, qui lance des missiles de croisière à très longue distance.'''

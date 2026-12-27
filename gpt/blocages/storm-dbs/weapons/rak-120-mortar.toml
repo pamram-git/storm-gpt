@@ -1,0 +1,58 @@
+key = "rak-120-mortar"
+name = "Mortier de 120 mm du Rak (M120K)"
+official = "Moździerz M120K"
+kind = "howitzer"
+nations = ["PL"]
+manufacturer = "Huta Stalowa Wola"
+
+[caliber]
+value = 0.12
+unit = "m"
+class = "P"
+source = "wikipedia-m120-rak"
+note = "mortier à âme lisse chargé par la culasse"
+
+[barrel_length]
+value = 3.0
+unit = "m"
+class = "P"
+source = "defence24-last-rak-mortars"
+note = "25 calibres"
+
+[range_max]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m120-rak"
+note = "12 km (8 à 12 km selon la munition) ; Army Recognition cite jusqu à 15 km avec une munition à portée accrue"
+
+[rate_of_fire]
+value = 0.1167
+unit = "Hz"
+class = "P"
+source = "defence24-last-rak-mortars"
+note = "6 à 8 coups par minute (7 retenu)"
+
+[shell_explosive_mass]
+value = 2.51
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 77.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

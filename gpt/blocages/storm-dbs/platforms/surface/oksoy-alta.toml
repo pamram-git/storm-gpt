@@ -1,0 +1,246 @@
+key = "oksoy-alta"
+name = "Oksøy / Alta (chasseur et dragueur de mines)"
+official = "Oksøy-klassen / Alta-klassen"
+category = "mine-warfare"
+nations = ["NO"]
+manufacturer = "Umoe Mandal (Kvaerner Mandal)"
+
+[in_service]
+value = 1994
+unit = "year"
+class = "P"
+source = "wikipedia-oksoy-class"
+note = "Oksøy (M340) admis en 1994 (vendu depuis) ; classe Alta de 1996 ; quatre bâtiments en service en 2026 (Måløy, Hinnøy, Otra, Rauma), durée de vie prolongée jusque vers 2028"
+
+[length]
+value = 55.2
+unit = "m"
+class = "P"
+source = "naval-technology-oksoy"
+
+[beam]
+value = 13.6
+unit = "m"
+class = "P"
+source = "naval-technology-oksoy"
+
+[draught]
+value = 2.5
+unit = "m"
+class = "P"
+source = "naval-technology-oksoy"
+
+[displacement_full]
+value = 375000.0
+unit = "kg"
+class = "P"
+source = "naval-technology-oksoy"
+note = "375 t ; catamaran en plastique renforcé de fibres, sandwich"
+
+[power]
+value = 5400000.0
+unit = "W"
+class = "P"
+source = "wikipedia-oksoy-class"
+note = "deux diesels MTU 12V 396 TE84 de 2,7 MW, hydrojets Kvaerner ; deux diesels de sustentation non comptés"
+
+[speed_max]
+value = 11.83
+unit = "m/s"
+class = "P"
+source = "naval-technology-oksoy"
+note = "23 nœuds selon Naval Technology ; plus de 20 nœuds selon Wikipedia (Oksøy), 30 nœuds selon l'article de la classe Alta (conflit)"
+
+[range_cruise]
+value = 2400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-oksoy-class"
+note = "1 500 milles (2 400 km) ; vitesse non précisée"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:eridan"
+why = "vitesse de la distance franchissable non publiée ; chasseur de mines européen de taille voisine (605 t contre 375 t) : vitesse publiée de sa distance franchissable (12 nœuds) reprise"
+
+[crew]
+value = 32
+unit = "persons"
+class = "P"
+source = "wikipedia-oksoy-class"
+
+[visual_range]
+value = 16800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 654.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 327.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1310.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 392.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 654.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 117.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.77
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:mistral"
+source = "naval-technology-oksoy"
+ref = "Weapons"
+note = "lanceur Sadral de missiles Mistral ; nombre de missiles non publié"
+
+[[weapon]]
+key = "dbs:weapon:rh-202"
+source = "wikipedia-oksoy-class"
+ref = "Armament"
+note = "un ou deux canons Rheinmetall de 20 mm"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-oksoy-class"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-oksoy-class"
+ref = "Armament"
+note = "deux mitrailleuses de 12,7 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-oksoy-class"
+
+[[sensor]]
+key = "dbs:sensor:tsm-2022-mk3"
+source = "naval-technology-oksoy"
+ref = "Sensors"
+note = "sonar de chasse de coque TSM 2022 Mk III N commandé en mars 2007 pour les classes Oksøy et Alta (sonars d'origine TSM 2023 SATSA sur les chasseurs, SA 950 sur les dragueurs)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Måløy"
+pennant = "M342"
+commissioned = 1995
+status = "active"
+source = "tu-no-minefartoyer-levetid"
+note = "classe Oksøy ; durée de vie prolongée"
+
+[[ship]]
+name = "Hinnøy"
+pennant = "M343"
+commissioned = 1995
+status = "active"
+source = "tu-no-minefartoyer-levetid"
+note = "classe Oksøy ; durée de vie prolongée"
+
+[[ship]]
+name = "Otra"
+pennant = "M351"
+commissioned = 1996
+status = "active"
+source = "tu-no-minefartoyer-levetid"
+note = "classe Alta (dragueur) ; durée de vie prolongée"
+
+[[ship]]
+name = "Rauma"
+pennant = "M352"
+commissioned = 1996
+status = "active"
+source = "tu-no-minefartoyer-levetid"
+note = "classe Alta (dragueur) ; durée de vie prolongée"
+
+[description]
+sources = ["wikipedia-oksoy-class", "naval-technology-oksoy", "tu-no-minefartoyer-levetid"]
+updated = "2026-12-02"
+en = '''The Oksoy and Alta classes are Norwegian mine hunters and minesweepers built by Umoe Mandal (Kvaerner Mandal). Oksoy (M340) entered service in 1994 and has since been sold, and the Alta class followed from 1996. Four ships remain in service in 2026: Maloy, Hinnoy, Otra and Rauma. Their service lives have been extended to about 2028.
+
+The ships are fibre-reinforced plastic sandwich catamarans, 55.2 m long, 13.6 m in beam and 2.5 m in draught, displacing 375 tonnes. Two MTU 12V 396 TE84 diesels of 2.7 MW each drive Kvaerner water jets; two further lift diesels are not counted. Speed is about 23 knots according to Naval Technology, and range is 1,500 miles (2,400 km). The crew is 32. Armament is one or two Rheinmetall 20 mm guns, two 12.7 mm machine guns and a Sadral launcher for Mistral missiles. A TSM 2022 Mk III N hull-mounted minehunting sonar was ordered in March 2007 for both classes.
+
+In STORM the class is a fast, low-signature mine countermeasures craft for Norwegian coastal waters. Its main limit is that sources disagree on top speed, from over 20 to 30 knots, and the number of Mistral missiles is not published, so its air defence is represented only in part.'''
+fr = '''Les classes Oksøy et Alta sont des chasseurs et dragueurs de mines norvégiens construits par Umoe Mandal (Kvaerner Mandal). L'Oksøy (M340) est entré en service en 1994 et a été vendu depuis ; la classe Alta a suivi à partir de 1996. Quatre navires restent en service en 2026 : Måløy, Hinnøy, Otra et Rauma. Leur durée de vie a été prolongée jusque vers 2028.
+
+Les navires sont des catamarans en plastique renforcé de fibres de type sandwich, de 55,2 m de long, 13,6 m de large et 2,5 m de tirant d'eau, pour un déplacement de 375 tonnes. Deux diesels MTU 12V 396 TE84 de 2,7 MW chacun entraînent des hydrojets Kvaerner ; deux diesels de sustentation supplémentaires ne sont pas comptés. La vitesse est d'environ 23 nœuds selon Naval Technology, et le rayon d'action de 1 500 milles (2 400 km). L'équipage est de 32 personnes. L'armement comprend un ou deux canons Rheinmetall de 20 mm, deux mitrailleuses de 12,7 mm et un lanceur Sadral de missiles Mistral. Un sonar de chasse de coque TSM 2022 Mk III N a été commandé en mars 2007 pour les deux classes.
+
+Dans STORM, la classe est un bâtiment rapide et discret de guerre des mines pour les eaux côtières norvégiennes. Sa principale limite est que les sources divergent sur la vitesse maximale, de plus de 20 à 30 nœuds, et que le nombre de missiles Mistral n'est pas publié : sa défense aérienne n'est donc représentée qu'en partie.'''
+
+[image]
+file = "images/surface/oksoy-alta.webp"
+title = "M343 KNM Hinnøy (8643093409).jpg"
+author = "Mark Harkin"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:M343_KNM_Hinn%C3%B8y_%288643093409%29.jpg"
+illustration = true
+note = "Choix automatique sur titre et description Commons, non vérifié visuellement : M343 KNM Hinnøy (8643093409).jpg"

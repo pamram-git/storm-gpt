@@ -1,0 +1,94 @@
+key = "hot-3"
+name = "HOT 3"
+official = "HOT"
+kind = "anti-tank-missile"
+nations = ["FR", "DE", "ES", "GR", "CY"]
+manufacturer = "Euromissile (MBDA)"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-hot"
+
+[mass]
+value = 24.5
+unit = "kg"
+class = "P"
+source = "wikipedia-hot"
+
+[length]
+value = 1.3
+unit = "m"
+class = "P"
+source = "wikipedia-hot"
+
+[diameter]
+value = 0.15
+unit = "m"
+class = "P"
+source = "wikipedia-hot"
+
+[span]
+value = 0.31
+unit = "m"
+class = "P"
+source = "wikipedia-hot"
+
+[warhead_mass]
+value = 6.48
+unit = "kg"
+class = "P"
+source = "wikipedia-hot"
+
+[warhead_type]
+value = "tandem shaped charge"
+class = "P"
+source = "wikipedia-hot"
+note = "charge précurseur contre le blindage réactif"
+
+[guidance]
+value = "optically tracked, wire-guided (SACLOS)"
+class = "P"
+source = "wikipedia-hot"
+
+[range_max]
+value = 4300.0
+unit = "m"
+class = "P"
+source = "wikipedia-hot"
+
+[range_min]
+value = 75.0
+unit = "m"
+class = "P"
+source = "wikipedia-hot"
+
+[speed_max]
+value = 240.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-hot"
+
+[penetration_shaped]
+value = 1.25
+unit = "m"
+class = "P"
+source = "wikipedia-hot"
+note = "1 250 mm (estimation publiée)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 2.45
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

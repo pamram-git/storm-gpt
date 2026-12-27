@@ -1,0 +1,28 @@
+key = "apg-83"
+name = "AN/APG-83 SABR"
+kind = "radar-airborne-fire-control"
+manufacturer = "Northrop Grumman"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "wikipedia-apg-83"
+note = "radar à antenne active à balayage électronique (Scalable Agile Beam Radar)"
+
+[band]
+value = "X"
+class = "P"
+source = "radartutorial-apg-83"
+
+[sar]
+value = "yes"
+class = "P"
+source = "radartutorial-apg-83"
+note = "cartographie au sol par radar à synthèse d'ouverture"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:apg-81"
+why = "la portée de détection et le nombre de modules de l'APG-83 ne sont pas publiés (370 km est une portée instrumentée, pas une portée de détection) ; AESA de chasseur de même technologie que l'APG-81 mais à antenne plus petite : portée prise égale à la portée minimale publiée de l'APG-81 (plus de 150 km), sans la dépasser"

@@ -1,0 +1,132 @@
+key = "k-340p"
+name = "Bastion-P (lanceur K-340P)"
+category = "coastal-defence"
+nations = ["RU"]
+manufacturer = "NPO Mashinostroyeniya"
+official = "К-340П (БРК К-300П «Бастион-П»)"
+nato = "SSC-5 Stooge"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-oniks"
+note = "trois complexes livrés en 2010 à la 11e brigade côtière de la flotte de la mer Noire (Anapa)"
+
+[length]
+value = 12.7
+unit = "m"
+class = "P"
+source = "wikipedia-mzkt-7930"
+note = "châssis MZKT-7930 du K-340P"
+
+[width]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-mzkt-7930"
+
+[height]
+value = 3.29
+unit = "m"
+class = "P"
+source = "wikipedia-mzkt-7930"
+
+[mass_combat]
+value = 44500.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:buk-m1-2"
+why = "masse non publiée ; masse à vide du châssis MZKT-7930 (20,5 t) plus sa charge utile nominale (24 t), borne haute d un véhicule entièrement équipé, comme le modèle gm-chassis-v1 des châssis GM du Buk"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-bastion-p"
+note = "trois hommes par lanceur"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "weaponsystems-bastion"
+note = "80 km/h ; le châssis MZKT-7930 est donné à 70 km/h par Wikipedia"
+
+[visual_range]
+value = 5700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:p-800-oniks"
+source = "wikipedia-oniks"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-oniks"
+note = "deux missiles par lanceur, quatre lanceurs par batterie"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/k-340p.webp"
+title = "K-300P Bastion-P.jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AK-300P_Bastion-P.jpg"
+
+[description]
+sources = ["wikipedia-bastion-p", "wikipedia-oniks"]
+updated = "2026-11-30"
+en = '''The Bastion-P is a Russian mobile coastal defence missile system built by NPO Mashinostroyeniya and in service since 2010. Its K-340P launchers, on MZKT-7930 eight-wheeled trucks, each carry two P-800 Oniks supersonic anti-ship missiles, which are erected vertically for launch.
+
+The P-800 Oniks flies at about Mach 2.5 at high altitude, or lower at sea level over its final leg, with an active radar seeker and a range of about 300 kilometres, more on a high trajectory. Its speed leaves little time for the defences of a ship to react. Bastion batteries are deployed in Kaliningrad, Crimea, the Arctic and the Kuril Islands, and Russia has also used Oniks missiles against ground targets in Ukraine and Syria.
+
+In STORM the K-340P launches P-800 Oniks supersonic anti-ship missiles from the coast, to about 300 kilometres.'''
+fr = '''Le Bastion-P est un système russe mobile de défense côtière par missiles construit par NPO Machinostroïenia et en service depuis 2010. Ses lanceurs K-340P, sur camions MZKT-7930 à huit roues, emportent chacun deux missiles antinavires supersoniques P-800 Oniks, dressés à la verticale pour le tir.
+
+Le P-800 Oniks vole à environ Mach 2,5 à haute altitude, ou plus bas au ras de la mer en fin de vol, avec un autodirecteur radar actif et une portée d'environ 300 kilomètres, davantage sur trajectoire haute. Sa vitesse laisse peu de temps aux défenses d'un navire pour réagir. Des batteries Bastion sont déployées à Kaliningrad, en Crimée, dans l'Arctique et aux îles Kouriles, et la Russie a aussi tiré des Oniks contre des cibles au sol en Ukraine et en Syrie.
+
+Dans STORM, le K-340P lance depuis la côte des missiles antinavires supersoniques P-800 Oniks, jusqu'à environ 300 kilomètres.'''

@@ -1,0 +1,15 @@
+key = "ru-2s1-battalion"
+name = "Дивизион САУ 2С1 «Гвоздика»"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-2s1-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-2s19m2-battalion"
+why = "groupe d'automoteurs de trois batteries de six, comme le groupe de 2S19M2 ; effectif propre au 2S1 non publié"

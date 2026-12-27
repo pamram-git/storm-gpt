@@ -1,0 +1,76 @@
+key = "rh-120-l44"
+name = "Rh-120 L/44 120 mm"
+kind = "gun"
+manufacturer = "Rheinmetall"
+
+[caliber]
+value = 0.12
+unit = "m"
+class = "P"
+source = "wikipedia-rh-120"
+
+[barrel_length]
+value = 5.28
+unit = "m"
+class = "P"
+source = "wikipedia-rh-120"
+note = "44 calibres"
+
+[barrel_mass]
+value = 1190.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rh-120"
+
+[mass]
+value = 3780.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rh-120"
+note = "affût L/44"
+
+[muzzle_velocity]
+value = 1530.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-rh-120"
+note = "1 530 à 1 650 m/s selon la munition, valeur basse"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rh-120"
+ref = "Effective firing range"
+note = "portée efficace avec la flèche DM63"
+
+[penetration_kinetic]
+value = 0.56
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "flèche DM43, environ 560 mm à 2 000 m (affirmation sans référence dans l article)"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+
+[shell_explosive_mass]
+value = 2.51
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

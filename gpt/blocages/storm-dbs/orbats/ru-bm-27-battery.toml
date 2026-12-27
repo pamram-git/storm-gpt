@@ -1,0 +1,15 @@
+key = "ru-bm-27-battery"
+name = "Батарея РСЗО БМ-27 «Ураган»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:bm-27"
+role = "launcher"
+
+[member.count]
+value = 4
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-bm-30-battery"
+why = "lance-roquettes lourd de même rang que le Smerch ; groupe à trois batteries (trois véhicules de commandant de batterie, TWZ) ; effectif par batterie non publié"

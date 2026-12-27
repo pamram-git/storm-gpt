@@ -1,0 +1,25 @@
+key = "9s18m1"
+name = "9S18M1 Kupol-M1 (Snow Drift)"
+kind = "radar-acquisition"
+
+[range_max]
+value = 85000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-buk-m1"
+note = "portée maximale de détection 85 km"
+
+[range_low_altitude]
+value = 35000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-buk-m1"
+note = "avion à 100 m détecté à 35 km"
+
+[range_max_m1_1]
+value = 160000.0
+unit = "m"
+class = "P"
+source = "roe-buk-m1-2"
+ref = "Max target detection range"
+note = "version 9S18M1-1 du Buk-M1-2"

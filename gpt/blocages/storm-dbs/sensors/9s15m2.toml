@@ -1,0 +1,26 @@
+key = "9s15m2"
+name = "9S15M2 Bill Board (S-300V4)"
+official = "9С15М2"
+kind = "radar-ground-air-search"
+manufacturer = "Almaz-Antey"
+
+[range_max]
+value = 330000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-300v"
+note = "9S15M de base : 330 km contre une cible de 10 m2, 240 km contre 3 m2 ; portée de détection maximale de l ensemble 250 km (armyrecognition-s-300vm)"
+
+[range_ref_rcs]
+value = 10.0
+unit = "m2"
+class = "P"
+source = "wikipedia-s-300v"
+
+[range_1m2]
+value = 185600.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

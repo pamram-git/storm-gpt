@@ -1,0 +1,89 @@
+key = "rpg-7"
+name = "RPG-7 (roquette PG-7VL)"
+kind = "anti-tank-missile"
+nations = ["RU", "PL", "UA"]
+manufacturer = "Bazalt"
+official = "РПГ-7"
+
+[in_service]
+value = 1977
+unit = "year"
+class = "P"
+source = "wikipedia-rpg-7"
+note = "roquette PG-7VL vers 1977 ; lanceur RPG-7 adopté en 1961"
+
+[mass]
+value = 2.6
+unit = "kg"
+class = "P"
+source = "wikipedia-rpg-7"
+note = "roquette PG-7VL ; lanceur 6,3 kg sans lunette, 7 kg avec la PGO-7"
+
+[diameter]
+value = 0.093
+unit = "m"
+class = "P"
+source = "wikipedia-rpg-7"
+note = "diamètre de la charge de 93 mm ; tube de 40 mm"
+
+[warhead_type]
+value = "HEAT"
+class = "P"
+source = "wikipedia-rpg-7"
+note = "charge creuse simple PG-7VL, 730 g d'OKFOL"
+
+[penetration_shaped]
+value = 0.5
+unit = "m"
+class = "P"
+source = "wikipedia-rpg-7"
+note = "plus de 500 mm d'acier à blindage homogène (PG-7VL) ; 600 mm derrière réactif et 900 mm sans réactif pour la roquette en tandem PG-7VR"
+
+[range_max]
+value = 200.0
+unit = "m"
+class = "P"
+source = "wikipedia-rpg-7"
+note = "portée de la PG-7VR citée dans le texte ; sur char à l'arrêt à 180 m par vent de travers, moins d'une chance sur deux de toucher au premier coup"
+
+[speed_max]
+value = 295.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-rpg-7"
+note = "115 m/s à la sortie du tube, environ 295 m/s après l'allumage du propulseur"
+
+[guidance]
+value = "unguided"
+class = "P"
+source = "wikipedia-rpg-7"
+note = "arme non guidée, tirée à vue"
+
+[attack_profile]
+value = "direct"
+class = "P"
+source = "wikipedia-rpg-7"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[warhead_mass]
+value = 0.659
+unit = "kg"
+class = "C"
+model = "warhead-fraction-v1"
+inputs = ["mass"]
+note = "25,3 % de la masse au lancement, moyenne des munitions de la même famille : 3m-14, 3m-54, 9m112, 9m119-svir, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, 9m22u, 9m27f, 9m55k, 9m723, accular-122, agm-119-penguin, agm-65e, agm-65f, agm-65g, agm-88-harm, atacms-m39, atmaca, brimstone-2, cirit, eryx, exocet-am39, exocet-mm40-b3, exocet-sm39, extra-306, fgm-148-javelin, fp-1, geran-2, geran-3, geran-5, harpoon-block-2, helsing-hx2, hot-3, jassm-er, kemankes-1, kh-101, kh-22, kh-29l, kh-31a, kh-31p, kh-35u, kh-47m2, kh-555, kh-59mk2, lancet-3, liutyi, m21-feniks-z, marte-mk2s, martlet, mdcn, nlaw, nsm, p-15-termit, p-700-granit, p-800-oniks, palianytsia, panzerfaust-3, predator-hawk, r-360-neptune, ram-ii, rbs-15-mk1, rbs-15-mk3, sea-venom, som-a, storm-shadow, teseo-mk2a, tomahawk-block-4, tow-2a, tr-122, trg-300, uj-26-bober, warmate"
+
+[explosive_mass]
+value = 0.25
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

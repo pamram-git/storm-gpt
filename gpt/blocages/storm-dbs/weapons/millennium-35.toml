@@ -1,0 +1,71 @@
+key = "millennium-35"
+name = "Millennium 35 mm (Rheinmetall Oerlikon)"
+official = "Oerlikon Millennium Gun"
+kind = "gun"
+nations = ["BG"]
+manufacturer = "Rheinmetall Air Defence (Oerlikon)"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-millennium-gun"
+note = "2003 à nos jours"
+
+[caliber]
+value = 0.035
+unit = "m"
+class = "P"
+source = "wikipedia-millennium-gun"
+note = "35 × 228 mm"
+
+[mass]
+value = 450.0
+unit = "kg"
+class = "P"
+source = "wikipedia-millennium-gun"
+note = "canon seul ; 3 300 kg pour l'installation"
+
+[rate_of_fire]
+value = 16.67
+unit = "Hz"
+class = "P"
+source = "wikipedia-millennium-gun"
+note = "1 000 coups par minute en rafale automatique (200 coups par minute en coup par coup rapide)"
+
+[muzzle_velocity]
+value = 1175.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-millennium-gun"
+note = "obus explosif HEI ; 1 050 m/s pour l'AHEAD et 1 440 m/s pour la flèche APDS/T"
+
+[range_max]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "wikipedia-millennium-gun"
+note = "portée efficace de 3 500 à 5 000 m, borne haute retenue ; portée maximale non publiée"
+
+[ready_rounds]
+value = 252
+unit = "1"
+class = "P"
+source = "wikipedia-millennium-gun"
+note = "252 coups sans maillons dans l'installation"
+
+[shell_explosive_mass]
+value = 0.0623
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

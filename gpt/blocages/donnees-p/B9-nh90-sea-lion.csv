@@ -1,0 +1,31 @@
+champ,cle,valeur,unite,source,remarque
+Année d'entrée en service (Allemagne),in_service,1995,année,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Nombre en service en 2026,in_service_count,525,appareils,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Équipage,crew,2,personnes,https://fr.wikipedia.org/wiki/NHIndustries_NH90,0 pour un drone
+Longueur,length,16.13,m,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Hauteur,height,5.31,m,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Masse à vide,mass_empty,6400,kg,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Masse normale au décollage,mass_normal,6600,kg,https://fr.wikipedia.org/wiki/NHIndustries_NH90,si publiée
+Masse maximale au décollage,mass_max,10600,kg,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Charge utile maximale,payload_max,4200,kg,https://fr.wikipedia.org/wiki/NHIndustries_NH90,ou emport d'armement maximal
+Carburant interne,fuel_internal,2035,kg ou L,https://fr.wikipedia.org/wiki/NHIndustries_NH90,préciser l'unité
+Vitesse maximale,speed_max,300,km/h ou kt,https://fr.wikipedia.org/wiki/NHIndustries_NH90,préciser l'unité
+Vitesse de croisière,speed_cruise,250,km/h ou kt,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Plafond,ceiling,6000,m ou ft,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Distance franchissable,range_internal,880,km ou NM,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Distance de convoyage,range_ferry,1600,km ou NM,https://fr.wikipedia.org/wiki/NHIndustries_NH90,si publiée
+Endurance,endurance,5,h,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Moteur : modèle exact,engine,"
+Rolls-Royce Turbomeca RTM322",texte,https://fr.wikipedia.org/wiki/NHIndustries_NH90,ex. RB199-34R Mk 105
+Nombre de moteurs,engine_count,2,1,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Puissance ou poussée unitaire,engine_power,2388 shp,"kW, shp, kN ou lbf",https://fr.wikipedia.org/wiki/NHIndustries_NH90,préciser ; poussée avec et sans PC si avion
+"Capteur 1 : nom (radar, boule optronique, sonar, GE)",sensor_1,FLIR (NFH),texte,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Capteur 2 : nom,sensor_2,Thales ENR (NFH),texte,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Capteur 3 : nom,sensor_3,HELRAS dipping sonar,texte,https://fr.wikipedia.org/wiki/NHIndustries_NH90,
+Canon : modèle et calibre,gun,"mitrailleuse lourdes 12,7 mm type M3M  x2",texte,https://www.nhindustries.com/nh90-helicopter/,"ex. Mauser BK-27, 27 mm"
+Canon : nombre de coups,gun_rounds,1000 par minutes,coups,https://www.nhindustries.com/nh90-helicopter/,
+Arme 1 : nom et nombre emporté,store_1,MU90 torpedoes x2,texte,https://www.nhindustries.com/nh90-helicopter/,Uniquement en configuration ASW ou ASuW
+Arme 2 : nom et nombre emporté,store_2,MBDA Marte-ER  x2,texte,https://www.nhindustries.com/nh90-helicopter/,Uniquement en configuration ASW ou ASuW
+Diamètre du rotor principal,rotor_diameter,16.3,m,,
+Passagers ou civières,passengers,20,personnes,,
+Radar de recherche,radar,Thales European Naval Radar (ENR),texte,,

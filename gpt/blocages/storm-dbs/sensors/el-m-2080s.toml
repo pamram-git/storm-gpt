@@ -1,0 +1,17 @@
+key = "el-m-2080s"
+name = "IAI Elta EL/M-2080S Super Green Pine"
+kind = "radar-ground-air-search"
+manufacturer = "IAI Elta Systems"
+
+[band]
+value = "L"
+class = "P"
+source = "wikipedia-el-m-2080-green-pine"
+note = "la famille Green Pine fonctionne en bande L ; la source ne donne pas de bande propre à la version Super"
+
+[range_max]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-el-m-2080-green-pine"
+note = "800 à 900 km pour le Super Green Pine (500 km pour le Green Pine d origine), portée contre un missile balistique ; poursuite de plus de 30 cibles à plus de 3 000 m/s"

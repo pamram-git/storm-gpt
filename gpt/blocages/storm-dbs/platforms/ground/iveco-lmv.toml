@@ -1,0 +1,149 @@
+key = "iveco-lmv"
+name = "Iveco LMV (VTLM Lince)"
+category = "armoured-personnel-carrier"
+nations = ["IT", "ES", "BE", "CZ", "AL", "NO"]
+manufacturer = "Iveco Defence Vehicles"
+official = "Veicolo Tattico Leggero Multiruolo (VTLM) Lince ; LMV (Ejército de Tierra)"
+
+[length]
+value = 4.8
+unit = "m"
+class = "P"
+source = "ejercito-lmv"
+note = "4,97 m (transport, empattement de 3,5 m) et 4,67 m (exploration, 3,2 m) selon Wikipedia en italien"
+
+[width]
+value = 2.2
+unit = "m"
+class = "P"
+source = "ejercito-lmv"
+
+[height]
+value = 2.05
+unit = "m"
+class = "P"
+source = "ejercito-lmv"
+
+[mass_combat]
+value = 7100.0
+unit = "kg"
+class = "P"
+source = "ejercito-lmv"
+note = "7,1 t ; 7 t selon Army Recognition"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "ejercito-lmv"
+note = "cinq personnes en tout (1 + 4) ; pas de groupe débarqué distinct"
+
+[power]
+value = 142000.0
+unit = "W"
+class = "P"
+source = "wikipedia-iveco-lmv"
+note = "FPT F1C de 3,0 l, 190 ch ; 136 à 143 kW selon les sources et les versions (Wikipedia en italien, ministère italien de la Défense)"
+
+[speed_max_road]
+value = 36.11
+unit = "m/s"
+class = "P"
+source = "ejercito-lmv"
+note = "130 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "ejercito-lmv"
+note = "500 km"
+
+[visual_range]
+value = 3500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 114.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 171.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 114.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 171.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "ejercito-lmv"
+note = "mitrailleuse de 12,7 mm ou de 7,62 mm selon le véhicule (Ejército de Tierra) ; tourelleau téléopéré HITROLE Light en Italie (Wikipedia en italien) ; 12,7 mm retenue"
+
+[weapon.count]
+value = 1000
+unit = "1"
+class = "P"
+source = "ejercito-lmv"
+note = "1 000 coups de 12,7 mm, ou 2 500 de 7,62 mm ; valeurs indicatives selon le plan de chargement"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-iveco-lmv", "ejercito-lmv"]
+updated = "2026-12-02"
+en = '''The Iveco LMV (Light Multirole Vehicle), called VTLM Lince in Italy, is a protected light vehicle designed by Iveco in the 1990s and produced since 2001. It won the British Future Command and Liaison Vehicle competition, becoming the Panther, and more than 4 000 had been sold by September 2015. Italy had received about 2 000 by March 2013 and plans 3 850 through 2034; Spain had 395 at the same date. Many other armies use it, among them Austria, Norway, the Czech Republic, Brazil and Russia.
+
+The Spanish Army gives a length of 4.8 m, a width of 2.2 m, a height of 2.05 m and a mass of 7.1 tonnes, with five people on board. A 3.0-litre FPT F1C diesel of 142 kW (190 hp) with a six-speed automatic gearbox gives more than 130 km/h and a range of 500 km. Mine protection relies on a V-shaped underbody, a collapsible sandwich floor and suspended seats, while modular armour packs reach STANAG 4569 levels 1 to 3 and the vehicle can run on flat tyres. It carries a 12.7 mm machine gun with about 1 000 rounds or a 7.62 mm one with 2 500, on a pintle or a remote weapon station.
+
+In STORM the LMV is the protected liaison, patrol and light transport vehicle of the Italian and Spanish armies, and its main limitation is its light armour, which stops only rifle-calibre fire and fragments; its side protection is estimated from comparable vehicles.'''
+fr = '''L'Iveco LMV (Light Multirole Vehicle), appelé VTLM Lince en Italie, est un véhicule léger protégé conçu par Iveco dans les années 1990 et produit depuis 2001. Il a remporté le concours britannique Future Command and Liaison Vehicle sous le nom de Panther, et plus de 4 000 exemplaires étaient vendus en septembre 2015. L'Italie en avait reçu environ 2 000 en mars 2013 et en prévoit 3 850 d'ici 2034 ; l'Espagne en comptait 395 à la même date. De nombreuses autres armées l'utilisent, dont celles de l'Autriche, de la Norvège, de la Tchéquie, du Brésil et de la Russie.
+
+L'armée de Terre espagnole indique une longueur de 4,8 m, une largeur de 2,2 m, une hauteur de 2,05 m et une masse de 7,1 tonnes, pour cinq personnes à bord. Un diesel FPT F1C de 3,0 litres et 142 kW (190 ch), avec boîte automatique à six rapports, lui donne plus de 130 km/h et 500 km d'autonomie. La protection contre les mines repose sur un fond de caisse en V, un plancher sandwich déformable et des sièges suspendus, tandis que des modules de blindage atteignent les niveaux 1 à 3 de la STANAG 4569 ; le véhicule roule pneus crevés. Il porte une mitrailleuse de 12,7 mm avec environ 1 000 coups ou de 7,62 mm avec 2 500, sur affût ou tourelleau téléopéré.
+
+Dans STORM, le LMV est le véhicule protégé de liaison, de patrouille et de transport léger des armées italienne et espagnole, et sa principale limite est son blindage léger, qui n'arrête que les balles de fusil et les éclats ; sa protection latérale est estimée d'après des véhicules comparables.'''
+
+[image]
+file = "images/ground/iveco-lmv.webp"
+title = "Lince (5747207056).jpg"
+author = "Raffaele Sergi"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Lince_%285747207056%29.jpg"
+illustration = true
+note = "VTLM Lince de l'Esercito exposé à Turin en 2011"

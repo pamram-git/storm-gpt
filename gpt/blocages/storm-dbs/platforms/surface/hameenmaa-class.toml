@@ -1,0 +1,247 @@
+key = "hameenmaa-class"
+name = "Hämeenmaa (mouilleur de mines)"
+official = "Hämeenmaa-luokka"
+category = "mine-warfare"
+nations = ["FI"]
+manufacturer = "Kvaerner Masa-Yards (Wärtsilä)"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+note = "Hämeenmaa (02) admis le 15 avril 1992, Uusimaa (05) le 2 décembre 1992 ; modernisés de 2006 à 2008 ; remplacement par la classe Pohjanmaa"
+
+[length]
+value = 77.8
+unit = "m"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+
+[beam]
+value = 11.6
+unit = "m"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+
+[draught]
+value = 3.2
+unit = "m"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+
+[displacement_full]
+value = 1450000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+note = "1 450 t ; classe de glace ICE-1A"
+
+[power]
+value = 5200000.0
+unit = "W"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+note = "deux Wärtsilä Vasa 16V22 de 2 600 kW, hélices à pas variable KaMeWa"
+
+[speed_max]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+note = "environ 20 nœuds"
+
+[range_cruise]
+value = 2592800.0
+unit = "m"
+class = "E"
+like = "dbs:surface:lublin-class"
+why = "distance franchissable non publiée dans une source admise ; mouilleur de mines de la Baltique de déplacement voisin (1 745 t contre 1 450 t) : distance publiée (1 400 milles) reprise"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "E"
+like = "dbs:surface:lublin-class"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée du Lublin (16 nœuds) reprise"
+
+[crew]
+value = 60
+unit = "persons"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+
+[visual_range]
+value = 23700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 4970.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 2490.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 9940.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 2980.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 4970.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 122.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 13.78
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:umkhonto-ir"
+source = "wikipedia-hameenmaa-class"
+ref = "Armament"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+note = "lanceur vertical Denel de huit cellules (venu des aéroglisseurs de la classe Tuuli)"
+
+[[weapon]]
+key = "dbs:weapon:bofors-57-mk1"
+source = "wikipedia-hameenmaa-class"
+ref = "Armament"
+note = "canon Bofors de 57 mm L/70 Mk 1"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-hameenmaa-class"
+ref = "Armament"
+note = "deux mitrailleuses de 12,7 mm ; deux lance-grenades H&K GMG, lance-roquettes antisous-marins RBU-1200 et rails de mouillage de 100 à 150 mines non modélisés"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-hameenmaa-class"
+
+[[sensor]]
+key = "dbs:sensor:trs-3d"
+source = "wikipedia-hameenmaa-class"
+ref = "Sensors"
+note = "radar de surveillance EADS TRS-3D/16 ES"
+
+[[sensor]]
+key = "dbs:sensor:ss2030"
+source = "wikipedia-hameenmaa-class"
+ref = "Sensors"
+note = "sonar de coque Kongsberg SS2030 (un sonar remorqué ST2400 est aussi cité)"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-hameenmaa-class"
+note = "liaisons de données Link 16 et Link 22"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Hämeenmaa"
+pennant = "02"
+commissioned = 1992
+status = "active"
+source = "wikipedia-hameenmaa-class"
+
+[[ship]]
+name = "Uusimaa"
+pennant = "05"
+commissioned = 1992
+status = "active"
+source = "wikipedia-hameenmaa-class"
+note = "nouveaux moteurs principaux annoncés en janvier 2024"
+
+[description]
+sources = ["wikipedia-hameenmaa-class"]
+updated = "2026-12-02"
+en = '''The Hameenmaa class is a pair of minelayers built by Kvaerner Masa-Yards (Wartsila) for the Finnish Navy. Hameenmaa (02) was commissioned on 15 April 1992 and Uusimaa (05) on 2 December 1992. Both were modernised between 2006 and 2008, and the Pohjanmaa class is due to replace them.
+
+Each ship is 77.8 m long, 11.6 m in beam and 3.2 m in draught, displacing 1,450 tonnes, with an ICE-1A ice class. Two Wartsila Vasa 16V22 diesels of 2,600 kW each drive KaMeWa controllable-pitch propellers, for about 20 knots. The crew is 60. Armament is a 57 mm Bofors L/70 Mk 1 gun, an eight-cell Denel vertical launcher for Umkhonto missiles, which came from the Tuuli class hovercraft, and two 12.7 mm machine guns. Mine rails for 100 to 150 mines, two grenade launchers and an anti-submarine rocket launcher are not modelled. An EADS TRS-3D/16 ES radar, a Kongsberg SS2030 hull sonar and Link 16 and Link 22 data links complete the fit.
+
+In STORM the class is a minelayer and light escort with a medium gun and short-range air defence. Its main limit in the simulation is that mine rails are not modelled, so its main role is not represented and only its escort and air defence functions are played.'''
+fr = '''La classe Hämeenmaa est une paire de mouilleurs de mines construits par Kvaerner Masa-Yards (Wärtsilä) pour la marine finlandaise. L'Hämeenmaa (02) a été mis en service le 15 avril 1992 et l'Uusimaa (05) le 2 décembre 1992. Tous deux ont été modernisés de 2006 à 2008, et la classe Pohjanmaa doit les remplacer.
+
+Chaque navire mesure 77,8 m de long, 11,6 m de large et 3,2 m de tirant d'eau, pour un déplacement de 1 450 tonnes et une classe de glace ICE-1A. Deux diesels Wärtsilä Vasa 16V22 de 2 600 kW chacun entraînent des hélices à pas variable KaMeWa, pour environ 20 nœuds. L'équipage est de 60 personnes. L'armement comprend un canon Bofors de 57 mm L/70 Mk 1, un lanceur vertical Denel de huit cellules pour missiles Umkhonto, venu des aéroglisseurs de la classe Tuuli, et deux mitrailleuses de 12,7 mm. Les rails de mouillage de 100 à 150 mines, deux lance-grenades et un lance-roquettes antisous-marin ne sont pas modélisés. Un radar EADS TRS-3D/16 ES, un sonar de coque Kongsberg SS2030 et les liaisons de données Link 16 et Link 22 complètent l'équipement.
+
+Dans STORM, la classe est un mouilleur de mines et un escorteur léger doté d'un canon moyen et d'une défense aérienne à courte portée. Sa principale limite dans la simulation est que les rails de mouillage ne sont pas modélisés : son rôle principal n'est donc pas représenté, et seules ses fonctions d'escorte et de défense aérienne sont jouées.'''
+
+[image]
+file = "images/surface/hameenmaa-class.webp"
+title = "FNS Uusimaa Helsinki 1.jpg"
+author = "Balcer"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:FNS_Uusimaa_Helsinki_1.jpg"
+illustration = true
+note = "Choix automatique sur titre et description Commons, non vérifié visuellement : FNS Uusimaa Helsinki 1.jpg"

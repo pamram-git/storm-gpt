@@ -1,0 +1,62 @@
+key = "2a65"
+name = "2A65 Msta-B 152 mm"
+kind = "howitzer"
+nations = ["RU"]
+
+[caliber]
+value = 0.1524
+unit = "m"
+class = "P"
+source = "wikipedia-2a65"
+
+[barrel_length]
+value = 7.2
+unit = "m"
+class = "P"
+source = "wikipedia-2a65"
+note = "47 calibres ; 8,13 m (53,3 calibres) avec frein de bouche"
+
+[muzzle_velocity]
+value = 823.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-2a65"
+note = "obus OF45 ; 828 m/s avec l obus OF61"
+
+[range_max]
+value = 24700.0
+unit = "m"
+class = "P"
+source = "wikipedia-2a65"
+note = "obus explosif OF45 ; 29 km avec l obus à culot évidé OF61, 26 km avec l obus à sous-munitions OF23"
+
+[rate_of_fire]
+value = 0.1
+unit = "Hz"
+class = "P"
+source = "wikipedia-2a65"
+note = "5 à 6 coups par minute"
+
+[shell_explosive_mass]
+value = 5.14
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 158.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

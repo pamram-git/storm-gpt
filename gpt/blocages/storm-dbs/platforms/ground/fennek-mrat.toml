@@ -1,0 +1,180 @@
+key = "fennek-mrat"
+name = "Fennek MRAT (Spike)"
+category = "tank-destroyer"
+nations = ["NL"]
+manufacturer = "Krauss-Maffei Wegmann - Dutch Defence Vehicle Systems"
+official = "Fennek MRAT"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-fennek"
+note = "premier véhicule néerlandais livré en juillet 2003 (410 commandés), allemand en décembre 2003"
+
+[length]
+value = 5.58
+unit = "m"
+class = "P"
+source = "wikipedia-fennek"
+
+[width]
+value = 2.55
+unit = "m"
+class = "P"
+source = "wikipedia-fennek"
+
+[height]
+value = 2.29
+unit = "m"
+class = "P"
+source = "wikipedia-fennek"
+note = "hors tout (1,79 m au toit)"
+
+[mass_combat]
+value = 10400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fennek"
+note = "9,7 à 10,4 t selon la version, valeur haute"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-fennek"
+
+[power]
+value = 179000.0
+unit = "W"
+class = "P"
+source = "wikipedia-fennek"
+note = "Deutz, 239 ch"
+
+[speed_max_road]
+value = 31.94
+unit = "m/s"
+class = "P"
+source = "wikipedia-fennek"
+note = "115 km/h"
+
+[range_road]
+value = 860000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fennek"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; Wikipedia le donne protégé tout autour contre le 7,62 mm, comme le M113 (aluminium conçu contre le 7,62 mm et les éclats) : équivalent acier calculé du M113 repris"
+
+[armour_hull_front_ce]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; Wikipedia le donne protégé tout autour contre le 7,62 mm, comme le M113 (aluminium conçu contre le 7,62 mm et les éclats) : équivalent acier calculé du M113 repris"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; Wikipedia le donne protégé tout autour contre le 7,62 mm, comme le M113 (aluminium conçu contre le 7,62 mm et les éclats) : équivalent acier calculé du M113 repris"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fennek"
+note = "deux lance-pots à trois tubes"
+
+[visual_range]
+value = 3900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 154.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 231.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 154.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 231.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[thermal_generation]
+value = 2.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 5 plateforme(s) entrée(s) en service dans les années 2000"
+
+[[store]]
+key = "dbs:munition:spike-lr"
+source = "wikipedia-fennek"
+note = "version antichar de moyenne portée (130 commandés) armée du Spike"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-fennek"
+note = "le missile prêt au tir dans le lanceur (dotation non publiée)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/fennek-mrat.webp"
+title = "Fennek Zweden.jpg"
+author = "Ministerie van Defensie"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Fennek_Zweden.jpg"
+
+[description]
+sources = ["wikipedia-fennek"]
+updated = "2026-11-30"
+en = '''The Fennek MRAT (Medium Range Anti-Tank) is the anti-tank version of the Dutch Fennek light armoured vehicle, used by the Royal Netherlands Army. It combines the discretion of the Fennek reconnaissance vehicle with a long-range anti-tank missile, so that a small team can ambush enemy armour.
+
+The vehicle carries a Spike-LR missile launcher, which the crew can fire from the vehicle or dismount to fire from cover. The Spike-LR, an Israeli fire-and-forget or operator-guided missile with a range of about four kilometres, can destroy tanks by attacking them from above. Weighing about 10 tonnes, the Fennek MRAT keeps the low silhouette, quiet engine and reduced signatures of the Fennek, which help it get into position unseen, but its armour only protects against small arms and fragments.
+
+In STORM the Fennek MRAT is a discreet Dutch anti-tank vehicle armed with Spike-LR missiles, suited to ambushes.'''
+fr = '''Le Fennek MRAT (Medium Range Anti-Tank) est la version antichar du véhicule blindé léger néerlandais Fennek, en service dans l'armée de terre néerlandaise. Il associe la discrétion du Fennek de reconnaissance à un missile antichar à longue portée, afin qu'une petite équipe puisse tendre des embuscades aux blindés ennemis.
+
+Le véhicule emporte un lanceur de missiles Spike-LR, que l'équipage peut tirer depuis le véhicule ou débarquer pour tirer à couvert. Le Spike-LR, missile israélien à tir et oubli ou guidé par l'opérateur, d'une portée d'environ quatre kilomètres, peut détruire un char en l'attaquant par le dessus. D'environ 10 tonnes, le Fennek MRAT garde la silhouette basse, le moteur silencieux et les signatures réduites du Fennek, qui l'aident à se mettre en place sans être vu, mais son blindage ne protège que des armes légères et des éclats.
+
+Dans STORM, le Fennek MRAT est un véhicule antichar néerlandais discret armé de missiles Spike-LR, fait pour l'embuscade.'''

@@ -1,0 +1,22 @@
+DBS (Database STORM) — base de matériels de STORM
+Developed and Published by StormEngine.
+Auteur : totobimbo.
+Copyright © 2026 StormEngine. Tous droits réservés.
+
+Cette base (fichiers de données, structure, calculs et justifications) est
+la propriété de son auteur. Aucune licence n'est accordée : toute
+reproduction, diffusion, modification ou réutilisation, totale ou partielle,
+est interdite sans l'accord écrit de l'auteur.
+
+Contenus de tiers, qui restent sous leur propre régime :
+- photos du dossier `images/` : chacune sous la licence de son auteur,
+  indiquée dans le bloc `[image]` du fichier de la plateforme et récapitulée
+  dans `reports/credits.md` ;
+- faits publics (dimensions, masses, dates, dotations…) : tirés des sources
+  ouvertes citées pour chaque valeur et inscrites au registre
+  `sources/registre.toml`.
+
+All rights reserved. No licence is granted to copy, distribute, modify or
+reuse this database, in whole or in part, without the author's written
+permission. Third-party photos remain under their own licences (see
+`reports/credits.md`).

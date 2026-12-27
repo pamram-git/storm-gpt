@@ -1,0 +1,15 @@
+key = "ro-himars-battalion"
+name = "Divizion de lansatoare HIMARS"
+nations = ["RO"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:ground:m142-himars"
+role = "launcher"
+
+[member.count]
+value = 18
+unit = "1"
+class = "P"
+source = "mapn-himars-first-system"
+note = "Chaque système acquis compte 18 lanceurs (3 systèmes, 54 lanceurs) ; le 81e bataillon est le premier à l'utiliser."

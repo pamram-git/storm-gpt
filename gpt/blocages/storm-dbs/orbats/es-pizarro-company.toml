@@ -1,0 +1,16 @@
+key = "es-pizarro-company"
+name = "Compañía mecanizada Pizarro"
+nations = ["ES"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:pizarro"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:it-freccia-company"
+why = "Compagnie mécanisée sur VCI à chenilles ou roues de même génération, format de 14 à 16 véhicules."
+note = "Effectif espagnol non publié dans les pages lues ; analogie avec la compagnie Freccia."

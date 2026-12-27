@@ -1,0 +1,10 @@
+key = "peresvet"
+name = "Peresvet (laser d'éblouissement des satellites)"
+kind = "laser-dazzler"
+
+[range_max]
+value = 1100000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-peresvet"
+note = "altitude la plus haute des satellites visés (200 à 1 100 km publiés) ; zone protégée de 180 km de diamètre ; les 1 500 km annoncés en 2022 (tass-peresvet-2022) ne sont pas retenus"

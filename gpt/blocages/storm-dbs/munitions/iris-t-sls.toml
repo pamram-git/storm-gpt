@@ -1,0 +1,95 @@
+key = "iris-t-sls"
+name = "IRIS-T SLS"
+official = "IRIS-T SLS (Robot 98)"
+kind = "surface-to-air-missile"
+nations = ["SE"]
+manufacturer = "Diehl Defence"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-iris-t-sl"
+ref = "IRIS-T SLS"
+note = "livré à la Suède en 2019 (Robot 98) ; mise en service 2020 selon la même source"
+
+[mass]
+value = 87.4
+unit = "kg"
+class = "P"
+source = "wikipedia-iris-t-sl"
+ref = "IRIS-T SLS"
+
+[length]
+value = 2.94
+unit = "m"
+class = "P"
+source = "wikipedia-iris-t-sl"
+ref = "IRIS-T SLS"
+
+[diameter]
+value = 0.127
+unit = "m"
+class = "P"
+source = "wikipedia-iris-t-sl"
+ref = "IRIS-T SLS"
+
+[warhead_mass]
+value = 11.4
+unit = "kg"
+class = "P"
+source = "wikipedia-iris-t-sl"
+ref = "IRIS-T SLS"
+note = "charge explosive et à fragmentation à deux couches"
+
+[guidance]
+value = "imaging infrared"
+class = "P"
+source = "armyrecognition-iris-t-sls"
+note = "autodirecteur infrarouge imageur avec vectorisation de poussée ; tir sur coordonnées puis accrochage en vol"
+
+[range_max]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "wikipedia-iris-t-sl"
+ref = "IRIS-T SLS"
+note = "12 km (Wikipedia, armyrecognition) ; 25 km dans la version allemande de Wikipedia, valeur écartée"
+
+[range_min]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "wikipedia-iris-t-sl"
+ref = "IRIS-T SLS"
+note = "ne peut pas attaquer de cible plus proche que 1 km"
+
+[altitude_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-iris-t-sls"
+note = "8 km ; la même page de Wikipedia donne 6 km dans le texte et 8 km dans le tableau"
+
+[speed_max]
+value = 1020.0
+unit = "m/s"
+class = "P"
+source = "armyrecognition-iris-t-sls"
+note = "plus de Mach 3 (340 m/s par Mach) ; Mach 2 dans Wikipedia (IRIS-T SL)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 4.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

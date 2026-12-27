@@ -1,0 +1,15 @@
+key = "by-buk-m1-2-battery"
+name = "Батарэя ЗРК «Бук-М1-2»"
+nations = ["BY"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:buk-m1-2"
+role = "launcher"
+
+[member.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-buk-m1-2-battery"
+why = "même matériel d'origine russe, organisation de batterie publiée pour le Buk russe (deux TELAR)"

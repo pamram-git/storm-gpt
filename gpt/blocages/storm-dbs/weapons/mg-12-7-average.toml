@@ -1,0 +1,69 @@
+key = "mg-12-7-average"
+name = "Mitrailleuse lourde moyenne de 12,7 mm (modèle non publié)"
+kind = "gun"
+template = "average"
+template_caliber = 0.0127
+
+[caliber]
+value = 0.0127
+unit = "m"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "calibre du gabarit"
+
+[rate_of_fire]
+value = 10.4
+unit = "Hz"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 5 mitrailleuse(s) publiée(s) du calibre : dshk, kord, m2hb, nsvt, yakb-12-7"
+
+[muzzle_velocity]
+value = 850.0
+unit = "m/s"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 5 mitrailleuse(s) publiée(s) du calibre : dshk, kord, m2hb, nsvt, yakb-12-7"
+
+[range_max]
+value = 2000.0
+unit = "m"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 4 mitrailleuse(s) publiée(s) du calibre : dshk, kord, m2hb, nsvt, yakb-12-7"
+
+[bullet_mass]
+value = 0.0483
+unit = "kg"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 3 mitrailleuse(s) publiée(s) du calibre : dshk, kord, m2hb, nsvt, yakb-12-7"
+
+[mass]
+value = 38.0
+unit = "kg"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 5 mitrailleuse(s) publiée(s) du calibre : dshk, kord, m2hb, nsvt, yakb-12-7"
+
+[ready_rounds]
+value = 50.0
+unit = "1"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 4 mitrailleuse(s) publiée(s) du calibre : dshk, kord, m2hb, nsvt, yakb-12-7"
+
+[round_energy_tnt]
+value = 0.00417
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 17,4 kJ comptée en équivalent TNT (4,184 MJ/kg)"

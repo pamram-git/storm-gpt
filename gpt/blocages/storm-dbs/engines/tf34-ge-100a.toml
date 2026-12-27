@@ -1,0 +1,44 @@
+key = "tf34-ge-100a"
+name = "General Electric TF34-GE-100A"
+kind = "turbofan"
+manufacturer = "General Electric"
+
+[thrust_dry]
+value = 40320.0
+unit = "N"
+class = "P"
+source = "ge-tf34"
+ref = "TF34-GE-100A, sea level/standard day"
+note = "9 065 lbf (40,3 kN), moteur de l'A-10 sans postcombustion"
+
+[sfc_dry]
+value = 1.051e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "ge-tf34"
+ref = "TF34-GE-100A, sea level/standard day"
+note = "0,371 lb/(lbf·h), soit 37,8 kg/(kN·h)"
+
+[mass]
+value = 653.0
+unit = "kg"
+class = "P"
+source = "ge-tf34"
+ref = "TF34-GE-100A, sea level/standard day"
+note = "1 440 lb, masse à sec"
+
+[length]
+value = 2.54
+unit = "m"
+class = "P"
+source = "ge-tf34"
+ref = "TF34-GE-100A, sea level/standard day"
+note = "100 pouces"
+
+[diameter]
+value = 1.245
+unit = "m"
+class = "P"
+source = "ge-tf34"
+ref = "TF34-GE-100A, sea level/standard day"
+note = "diamètre maximal de 49 pouces"

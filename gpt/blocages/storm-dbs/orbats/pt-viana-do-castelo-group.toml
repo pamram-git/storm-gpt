@@ -1,0 +1,15 @@
+key = "pt-viana-do-castelo-group"
+name = "Patrulhas oceânicos classe Viana do Castelo"
+nations = ["PT"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:viana-do-castelo-class"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-viana-do-castelo-class"
+note = "Page lue : 4 patrouilleurs en service."

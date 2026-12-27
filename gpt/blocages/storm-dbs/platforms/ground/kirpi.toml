@@ -1,0 +1,155 @@
+key = "kirpi"
+name = "BMC Kirpi (4×4)"
+official = "BMC Kirpi"
+category = "armoured-personnel-carrier"
+nations = ["TR"]
+manufacturer = "BMC"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-bmc-kirpi"
+note = "livraisons à partir de 2014 ; plus de 2 000 à l'armée de terre turque, 230 à la gendarmerie, 15 à l'armée de l'air et 40 à la direction de la sûreté"
+
+[length]
+value = 7.35
+unit = "m"
+class = "P"
+source = "bmc-kirpi-technical-specifications"
+note = "version 4×4 d'origine"
+
+[width]
+value = 2.64
+unit = "m"
+class = "P"
+source = "bmc-kirpi-technical-specifications"
+
+[height]
+value = 3.21
+unit = "m"
+class = "P"
+source = "bmc-kirpi-technical-specifications"
+
+[mass_combat]
+value = 19710.0
+unit = "kg"
+class = "P"
+source = "bmc-kirpi-technical-specifications"
+note = "masse brute en charge de la version 4×4 de troupes"
+
+[crew]
+value = 13
+unit = "persons"
+class = "P"
+source = "bmc-kirpi-technical-specifications"
+note = "treize occupants dont le conducteur, le chef de véhicule et le tireur ; pas de groupe débarqué distinct dans la source"
+
+[power]
+value = 275000.0
+unit = "W"
+class = "P"
+source = "bmc-kirpi-technical-specifications"
+note = "diesel Cummins ISL9E3 de 375 PS (275 kW) ; le moteur BMC Tuna de 380 PS a remplacé le Cummins en 2025 (Wikipedia)"
+
+[speed_max_road]
+value = 29.17
+unit = "m/s"
+class = "P"
+source = "bmc-kirpi-technical-specifications"
+note = "105 km/h"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "bmc-kirpi-technical-specifications"
+note = "800 km ; 1 000 km à 60 km/h selon Wikipedia"
+
+[visual_range]
+value = 5500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 267.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 401.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 267.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 401.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-bmc-kirpi"
+note = "mitrailleuse de 12,7 mm ou de 7,62 mm sur tourelleau manuel de toit ; des tourelleaux télécommandés sont proposés ; protection STANAG 4569 niveau 3 selon Wikipedia (niveaux officiels non publiés)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-bmc-kirpi"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-bmc-kirpi", "bmc-kirpi-technical-specifications"]
+updated = "2026-12-02"
+en = '''The Kirpi is a 4x4 mine-protected armoured vehicle built by the Turkish firm BMC. Deliveries began in 2014. More than 2 000 serve with the Turkish Army, with 230 in the Gendarmerie, 15 in the Air Force and 40 with the police directorate.
+
+The original 4x4 troop version is 7.35 m long, 2.64 m wide and 3.21 m high, with a gross laden mass of 19 710 kg. A Cummins ISL9E3 diesel of 275 kW gives a road speed of 105 km/h and a range of 800 km; in 2025 a BMC Tuna engine replaced the Cummins. Thirteen occupants are carried, including the driver, the commander and the gunner. A 12.7 mm or 7.62 mm machine gun is fitted on a roof mount, and remotely operated turrets are offered. Protection is reported at STANAG 4569 level 3, though the official levels are not published.
+
+In STORM the Kirpi is the standard protected transport of Turkish army and security units. Its main limit is its light weapon and moderate armour: it survives mines and small arms well but can be destroyed by anti-tank weapons.'''
+fr = '''Le Kirpi est un véhicule blindé 4×4 protégé contre les mines, construit par l'entreprise turque BMC. Les livraisons ont commencé en 2014. Plus de 2 000 exemplaires servent dans l'armée de terre turque, 230 à la gendarmerie, 15 dans l'armée de l'air et 40 à la direction de la sûreté.
+
+La version de troupes 4×4 d'origine mesure 7,35 m de long, 2,64 m de large et 3,21 m de haut, pour une masse brute en charge de 19 710 kg. Un diesel Cummins ISL9E3 de 275 kW donne une vitesse sur route de 105 km/h et une autonomie de 800 km ; en 2025, un moteur BMC Tuna a remplacé le Cummins. Treize occupants sont transportés, dont le conducteur, le chef de véhicule et le tireur. Une mitrailleuse de 12,7 mm ou de 7,62 mm est installée sur un tourelleau de toit, et des tourelleaux télécommandés sont proposés. La protection est donnée au niveau 3 de la STANAG 4569, mais les niveaux officiels ne sont pas publiés.
+
+Dans STORM, le Kirpi est le transport protégé courant des unités de l'armée et des forces de sécurité turques. Sa principale limite est son armement léger et son blindage modéré : il résiste bien aux mines et aux armes légères, mais peut être détruit par des armes antichars.'''
+
+[image]
+file = "images/ground/kirpi.webp"
+title = "Patrouille turque Kobané 5 novembre 2019.jpg"
+author = "VOA"
+license = "Public domain"
+license_url = "https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain"
+page = "https://commons.wikimedia.org/wiki/File:Patrouille_turque_Koban%C3%A9_5_novembre_2019.jpg"
+illustration = true
+note = "Kirpi turc en patrouille"

@@ -1,0 +1,17 @@
+key = "giraffe-1x"
+name = "Saab Giraffe 1X"
+kind = "radar-ground-air-search"
+manufacturer = "Saab"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-giraffe-radar"
+note = "radar 3D à antenne active en bande X (I OTAN)"
+
+[range_max]
+value = 75000.0
+unit = "m"
+class = "P"
+source = "saab-giraffe-1x-75km-2018"
+note = "portée de détection de 75 km annoncée par Saab pour la version terrestre portable ; moins de 150 kg au total"

@@ -1,0 +1,129 @@
+key = "r-77-1"
+name = "R-77-1 (AA-12B Adder)"
+official = "R-77-1 (export RVV-SD)"
+nato = "AA-12B Adder"
+kind = "air-to-air-missile"
+nations = ["RU"]
+manufacturer = "Vympel (Tactical Missiles Corporation)"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-r-77"
+note = "mis en service par les forces aérospatiales russes en 2015"
+
+[mass]
+value = 190.0
+unit = "kg"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Launch weight"
+note = "valeurs de la version d exportation RVV-SD"
+
+[length]
+value = 3.71
+unit = "m"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Overall missile dimensions"
+
+[diameter]
+value = 0.2
+unit = "m"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Overall missile dimensions"
+
+[span]
+value = 0.42
+unit = "m"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Wing span"
+
+[control_span]
+value = 0.68
+unit = "m"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Control span"
+
+[warhead_mass]
+value = 22.5
+unit = "kg"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Warhead weight"
+
+[guidance]
+value = "inertial with mid-course update and active radar homing"
+class = "P"
+source = "wikipedia-r-77"
+
+[range_max]
+value = 110000.0
+unit = "m"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Launch range, maximum to the front aspect"
+
+[range_min]
+value = 300.0
+unit = "m"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Launch range, minimum to the rear aspect"
+
+[target_altitude_min]
+value = 20.0
+unit = "m"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Hit target altitude"
+
+[target_altitude_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Hit target altitude"
+
+[target_g_max]
+value = 12.0
+unit = "1"
+class = "P"
+source = "fsvts-rvv-sd"
+ref = "Hit target acceleration"
+
+[speed_max]
+value = 1180.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-r-77"
+ref = "Maximum speed"
+note = "Mach 4 (famille R-77), converti à 11 km"
+
+[seeker_range]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "bre-rvv-sd"
+ref = "Тактико-технические характеристики"
+note = "portée maximale d accrochage de l autodirecteur, hémisphère avant (RVV-SD, désignation d exportation de la R-77-1)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 7.9
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

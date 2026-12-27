@@ -1,0 +1,306 @@
+key = "alvaro-de-bazan"
+name = "Frégate F100 Álvaro de Bazán"
+official = "Álvaro de Bazán-class frigate (F100)"
+category = "frigate"
+nations = ["ES"]
+manufacturer = "Navantia"
+
+[in_service]
+value = 2002
+unit = "year"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+note = "F101 admise au service en septembre 2002 ; cinq frégates (F101 à F105)"
+
+[length]
+value = 146.7
+unit = "m"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[beam]
+value = 18.6
+unit = "m"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[draught]
+value = 4.75
+unit = "m"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[displacement_full]
+value = 6494000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+note = "6 391 tonnes longues en charge"
+
+[power]
+value = 34790000.0
+unit = "W"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+note = "CODOG : deux LM2500, 34,79 MW ; deux diesels Caterpillar 3600 de 8,9 MW au total"
+
+[speed_max]
+value = 14.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+note = "28 nœuds"
+
+[range_cruise]
+value = 8334000.0
+unit = "m"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+note = "4 500 milles nautiques à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[crew]
+value = 201
+unit = "persons"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[helicopters]
+value = "1 SH-60 Seahawk"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[visual_range]
+value = 44700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 47100.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 23600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 94200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 28300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 47100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 25.98
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:sm-2-block-3a"
+source = "wikipedia-alvaro-de-bazan"
+note = "Mk 41 de 48 cellules"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "wikipedia-alvaro-de-bazan"
+note = "quatre par cellule"
+
+[store.count]
+value = 64
+unit = "1"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-alvaro-de-bazan"
+note = "Harpoon (version non précisée), à remplacer par le NSM"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "wikipedia-alvaro-de-bazan"
+note = "deux tubes doubles Mk 32"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[[weapon]]
+key = "dbs:weapon:mk-45-mod-4"
+source = "wikipedia-alvaro-de-bazan"
+note = "Mk 45 Mod 2 de 54 calibres rattaché au Mod 4 de la base (portée surestimée) ; Meroka prévu, non saisi"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:an-spy-1d"
+source = "wikipedia-alvaro-de-bazan"
+note = "Aegis"
+
+[[sensor]]
+key = "dbs:sensor:de1160"
+source = "wikipedia-alvaro-de-bazan"
+note = "SPS-67(V)4 non saisi"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-alvaro-de-bazan"
+note = "4 M2 Browning sur tourelleaux Sentinel"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-alvaro-de-bazan"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "frégates espagnoles"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/alvaro-de-bazan.webp"
+title = "Spanish frigate Álvaro de Bazán (F101) underway in the Atlantic Ocean on 15 July 2005 (050715-N-8163B-020).jpg"
+author = "U.S. Navy photo by Photographer's Mate Airman Eben Boothby"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Spanish_frigate_%C3%81lvaro_de_Baz%C3%A1n_(F101)_underway_in_the_Atlantic_Ocean_on_15_July_2005_(050715-N-8163B-020).jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-alvaro-de-bazan"]
+updated = "2026-11-30"
+en = '''The Álvaro de Bazán class, known as F100, consists of five Spanish air defence frigates built by Navantia at Ferrol and commissioned between 2002 and 2012. They were the first European warships equipped with the American Aegis combat system and its SPY-1D phased-array radar, which can track hundreds of air targets simultaneously and guide several missiles at once, a capability usually found on much larger cruisers and destroyers.
+
+With a displacement of about 6,000 tonnes, they carry a 48-cell Mk 41 vertical launcher for SM-2 medium-range and ESSM short-range air defence missiles, Harpoon anti-ship missiles, a 127 mm gun, a close-in weapon system, lightweight torpedo tubes and a hangar for an SH-60 Seahawk helicopter. They protect Spanish and allied naval groups, notably the amphibious ship Juan Carlos I, and regularly join US carrier strike groups.
+
+The F100 design served as the basis for the Australian Hobart-class destroyers and influenced the Norwegian Fridtjof Nansen frigates. In STORM the Álvaro de Bazán is the area air defence frigate of the Spanish Navy.'''
+fr = '''La classe Álvaro de Bazán, dite F100, compte cinq frégates espagnoles de défense aérienne construites par Navantia à Ferrol et mises en service entre 2002 et 2012. Ce sont les premiers navires de guerre européens équipés du système de combat américain Aegis et de son radar à antennes réseau SPY-1D, capable de suivre simultanément des centaines de cibles aériennes et de guider plusieurs missiles à la fois, une capacité habituellement réservée à des croiseurs et destroyers bien plus grands.
+
+D'un déplacement d'environ 6 000 tonnes, elles emportent un lanceur vertical Mk 41 de 48 cellules pour missiles de défense aérienne SM-2 à moyenne portée et ESSM à courte portée, des missiles antinavires Harpoon, un canon de 127 mm, un système de défense rapprochée, des tubes lance-torpilles légères et un hangar pour un hélicoptère SH-60 Seahawk. Elles protègent les groupes navals espagnols et alliés, notamment le porte-aéronefs Juan Carlos I, et s'intègrent régulièrement aux groupes aéronavals américains.
+
+Le modèle F100 a servi de base aux destroyers australiens de la classe Hobart et inspiré les frégates norvégiennes Fridtjof Nansen. Dans STORM, l'Álvaro de Bazán est la frégate de défense aérienne de zone de la marine espagnole.'''
+
+[[ship]]
+name = "Álvaro de Bazán"
+pennant = "F101"
+commissioned = 2002
+status = "active"
+source = "wikipedia-active-spanish-navy-ships"
+note = "listée active en 2026, modernisation du radar depuis 2024"
+
+[[ship]]
+name = "Almirante Juan de Borbón"
+pennant = "F102"
+commissioned = 2003
+status = "active"
+source = "wikipedia-active-spanish-navy-ships"
+note = "listée active en 2026, modernisation du radar depuis 2024"
+
+[[ship]]
+name = "Blas de Lezo"
+pennant = "F103"
+commissioned = 2004
+status = "active"
+source = "wikipedia-active-spanish-navy-ships"
+note = "listée active en 2026, modernisation du radar depuis 2024"
+
+[[ship]]
+name = "Méndez Núñez"
+pennant = "F104"
+commissioned = 2006
+status = "active"
+source = "wikipedia-active-spanish-navy-ships"
+note = "listée active en 2026, modernisation du radar depuis 2024"
+
+[[ship]]
+name = "Cristóbal Colón"
+pennant = "F105"
+commissioned = 2012
+status = "active"
+source = "wikipedia-active-spanish-navy-ships"
+note = "ex-Roger de Lauria ; listée active en 2026, modernisation du radar depuis 2024"

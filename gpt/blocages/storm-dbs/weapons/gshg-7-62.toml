@@ -1,0 +1,59 @@
+key = "gshg-7-62"
+name = "GShG-7.62 7,62 mm"
+official = "ГШГ-7,62"
+kind = "gun"
+manufacturer = "Tula KBP"
+
+[in_service]
+value = 1970
+unit = "year"
+class = "P"
+source = "wikipedia-gshg-7-62"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-gshg-7-62"
+note = "7,62 × 54 mm R, quatre canons tournants"
+
+[rate_of_fire]
+value = 100.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-gshg-7-62"
+note = "6 000 coups par minute"
+
+[muzzle_velocity]
+value = 835.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-gshg-7-62"
+note = "820 à 850 m/s, valeur centrale"
+
+[range_max]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "wikipedia-gshg-7-62"
+
+[mass]
+value = 19.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gshg-7-62"
+
+[bullet_mass]
+value = 0.0096
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x54r"
+note = "balle ordinaire 57-N-323S"
+
+[round_energy_tnt]
+value = 0.0008
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,3 kJ comptée en équivalent TNT (4,184 MJ/kg)"

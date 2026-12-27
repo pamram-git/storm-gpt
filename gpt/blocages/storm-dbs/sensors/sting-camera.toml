@@ -1,0 +1,10 @@
+key = "sting-camera"
+name = "Caméra thermique du Sting"
+kind = "electro-optical"
+manufacturer = "Wild Hornets"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "nv-sting-interceptor"
+note = "caméra thermique Kurbas selon NV"

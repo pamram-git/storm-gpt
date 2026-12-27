@@ -1,0 +1,223 @@
+key = "iar-330-socat"
+name = "IAR 330 SOCAT"
+category = "attack-helicopter"
+nations = ["RO"]
+manufacturer = "IAR Brașov ; Elbit Systems"
+official = "IAR 330 SOCAT"
+derived_from = "SA 330 Puma"
+rotor_layout = "single"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "wikipedia-iar-330"
+note = "contrat avec Elbit Systems en septembre 1995, premier vol du prototype le 26 mai 1998, première livraison à une unité de combat en 2001 ; 25 SOCAT produits, prototypes reconstruits compris ; 22 en service dans l armée de l Air roumaine (Wikipedia, liste des moyens)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "airforce-technology-iar-330"
+note = "trois selon Airforce Technology ; Wikipedia donne 1 à 3 pour la famille IAR 330 ; les écrans pilote et tireur décrits par Flight International suggèrent deux personnes à la conduite et au tir"
+
+[length]
+value = 18.15
+unit = "m"
+class = "P"
+source = "wikipedia-iar-330"
+note = "longueur hors tout, rotor compris ; valeur de la famille IAR 330"
+
+[height]
+value = 5.14
+unit = "m"
+class = "P"
+source = "wikipedia-iar-330"
+
+[rotor_diameter]
+value = 15.0
+unit = "m"
+class = "P"
+source = "wikipedia-iar-330"
+
+[mass_empty]
+value = 3615.0
+unit = "kg"
+class = "P"
+source = "wikipedia-iar-330"
+note = "masse à vide de la famille IAR 330 ; non publiée pour le SOCAT, plus lourd avec ses emports et son optronique"
+
+[mass_max]
+value = 7400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-iar-330"
+note = "masse maximale au décollage de la famille IAR 330 (7 400 kg aussi chez Airforce Technology)"
+
+[payload_max]
+value = 1000.0
+unit = "kg"
+class = "P"
+source = "airforce-technology-iar-330"
+note = "charge utile de 1 000 kg donnée pour l IAR 330L"
+
+[speed_max]
+value = 76.67
+unit = "m/s"
+class = "P"
+source = "airforce-technology-iar-330"
+note = "276 km/h ; vitesse à ne jamais dépasser de 294 km/h (81,7 m/s) chez Wikipedia"
+
+[speed_cruise]
+value = 75.28
+unit = "m/s"
+class = "P"
+source = "wikipedia-iar-330"
+note = "271 km/h, vitesse de croisière maximale"
+
+[range_internal]
+value = 572000.0
+unit = "m"
+class = "P"
+source = "wikipedia-iar-330"
+note = "572 km, famille IAR 330 (592 km chez Airforce Technology)"
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-iar-330"
+note = "plafond pratique de la famille IAR 330"
+
+[rcs_front]
+value = 2.33
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 4.67
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 2.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 7.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 8800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 1150.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:turmo-ivc"
+count = 2
+source = "wikipedia-iar-330"
+note = "deux Turbomeca Turmo IVC de 1 175 kW"
+
+[[weapon]]
+key = "dbs:weapon:thl-20"
+source = "wikipedia-iar-330"
+ref = "SOCAT"
+note = "tourelle de nez Nexter THL 20, canon de 20 mm ; KNDS cite l IAR 330 parmi les hélicoptères équipés"
+
+[weapon.count]
+value = 750
+unit = "1"
+class = "P"
+source = "knds-thl-20"
+note = "750 obus emportés"
+
+[[store]]
+key = "dbs:munition:spike-er"
+source = "wikipedia-iar-330"
+ref = "SOCAT"
+note = "huit missiles antichars Spike-ER sur les deux points d emport extérieurs ; les roquettes LPR 57 de 57 mm occupent les points intérieurs (non modélisées)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-iar-330"
+ref = "SOCAT"
+
+[[loadout]]
+key = "antichar"
+name = "Antichar : 8 Spike-ER"
+items = [{ store = "dbs:munition:spike-er", count = 8 }]
+source = "wikipedia-iar-330"
+ref = "Armament (SOCAT)"
+note = "sur les deux points d'emport extérieurs"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-iar-330", "airforce-technology-iar-330", "flightglobal-iar-socat", "knds-thl-20"]
+updated = "2026-12-02"
+en = '''The IAR 330 SOCAT is the Romanian attack helicopter derived from the SA 330 Puma, produced by IAR Brasov with the Israeli firm Elbit Systems providing the combat suite. The contract was signed in September 1995, the prototype first flew on 26 May 1998 and the first delivery to a combat unit came in 2001. Twenty-five were produced, prototypes rebuilt included, and 22 serve in the Romanian Air Force.
+
+It is a single-rotor helicopter with a 15.0 m rotor, 18.15 m long overall and 5.14 m high, with a crew of three. Two Turbomeca Turmo IVC engines of 1 175 kW each drive it to a maximum speed of about 276 km/h. The empty mass of 3 615 kg and the maximum take-off mass of 7 400 kg are family values for the IAR 330, as is the range of about 570 km. A Nexter THL 20 nose turret with a 20 mm cannon holds 750 rounds, and the outer pylons carry eight Spike-ER anti-tank missiles. 57 mm LPR 57 rocket pods occupy the inner pylons and are not modelled.
+
+In STORM the SOCAT is a light anti-armour and fire-support helicopter. Its main limit is its Puma-derived airframe, slow and large for an attack aircraft, which leaves it vulnerable once it enters the reach of modern short-range air defences.'''
+fr = '''L'IAR 330 SOCAT est l'hélicoptère d'attaque roumain dérivé du SA 330 Puma, produit par IAR Brasov, la société israélienne Elbit Systems fournissant la suite de combat. Le contrat a été signé en septembre 1995, le prototype a volé pour la première fois le 26 mai 1998 et la première livraison à une unité de combat date de 2001. Vingt-cinq appareils ont été produits, prototypes reconstruits compris, et 22 servent dans l'armée de l'Air roumaine.
+
+C'est un hélicoptère monorotor, au rotor de 15,0 m, long de 18,15 m hors tout et haut de 5,14 m, avec un équipage de trois personnes. Deux Turbomeca Turmo IVC de 1 175 kW chacun lui donnent une vitesse maximale d'environ 276 km/h. La masse à vide de 3 615 kg, la masse maximale au décollage de 7 400 kg et le rayon d'action d'environ 570 km sont des valeurs de la famille IAR 330. Une tourelle de nez Nexter THL 20 à canon de 20 mm emporte 750 obus, et les points d'emport extérieurs reçoivent huit missiles antichars Spike-ER. Les roquettes LPR 57 de 57 mm occupent les points intérieurs et ne sont pas modélisées.
+
+Dans STORM, le SOCAT est un hélicoptère léger d'appui et de lutte antichar. Sa principale limite est sa cellule dérivée du Puma, grande et lente pour un appareil d'attaque, ce qui le rend vulnérable dès qu'il entre dans la portée des défenses antiaériennes modernes à courte portée.'''
+
+[image]
+file = "images/air/iar-330-socat.webp"
+title = "IAR-330 PUMA SOCAT Bucharest.jpg"
+author = "Eugen Mihai"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:IAR-330_PUMA_SOCAT_Bucharest.jpg"
+illustration = true
+note = "IAR-330 SOCAT, Roumanie"

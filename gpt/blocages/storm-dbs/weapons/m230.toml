@@ -1,0 +1,50 @@
+key = "m230"
+name = "M230 (30 mm)"
+kind = "gun"
+manufacturer = "Northrop Grumman"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-m230"
+
+[mass]
+value = 59.5
+unit = "kg"
+class = "P"
+source = "wikipedia-m230"
+
+[rate_of_fire]
+value = 10.417
+unit = "Hz"
+class = "P"
+source = "wikipedia-m230"
+note = "625 coups par minute"
+
+[muzzle_velocity]
+value = 805.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-m230"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m230"
+
+[shell_explosive_mass]
+value = 0.0215
+unit = "kg"
+class = "P"
+source = "wikipedia-m230"
+note = "obus M789 HEDP, 21,5 g en charge creuse"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

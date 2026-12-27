@@ -1,0 +1,176 @@
+key = "magura-v5"
+name = "MAGURA V5"
+category = "unmanned-surface-vessel"
+nations = ["UA"]
+manufacturer = "SpetsTechnoExport"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-magura-v5"
+
+[length]
+value = 5.5
+unit = "m"
+class = "P"
+source = "navalnews-magura-v5-2023"
+
+[beam]
+value = 1.5
+unit = "m"
+class = "P"
+source = "navalnews-magura-v5-2023"
+
+[draught]
+value = 0.4
+unit = "m"
+class = "P"
+source = "navalnews-magura-v5-2023"
+
+[height]
+value = 0.5
+unit = "m"
+class = "P"
+source = "navalnews-magura-v5-2023"
+note = "hauteur au-dessus de la flottaison"
+
+[displacement_full]
+value = 1000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-magura-v5-2024"
+note = "masse brute inférieure à 1 000 kg, valeur haute"
+
+[speed_max]
+value = 21.61
+unit = "m/s"
+class = "P"
+source = "navalnews-magura-v5-2023"
+note = "42 nœuds en pointe"
+
+[range_cruise]
+value = 833400.0
+unit = "m"
+class = "P"
+source = "navalnews-magura-v5-2023"
+note = "450 milles nautiques ; 800 km selon wikipedia-magura-v5"
+
+[range_cruise_speed]
+value = 11.32
+unit = "m/s"
+class = "P"
+source = "navalnews-magura-v5-2023"
+note = "croisière à 22 nœuds"
+
+[endurance]
+value = 216000
+unit = "s"
+class = "P"
+source = "armyrecognition-magura-v5-2024"
+note = "autonomie jusqu'à 60 heures"
+
+[crew]
+value = 0
+unit = "1"
+class = "P"
+source = "wikipedia-magura-v5"
+note = "drone de surface sans équipage, téléopéré"
+
+[visual_range]
+value = 900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 0.0901
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 0.0451
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 0.18
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 0.0541
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 0.0901
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 94.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[[sensor]]
+key = "dbs:sensor:magura-v5-camera"
+source = "wikipedia-magura-v5"
+note = "caméra vidéo et vision de nuit, navigation visuelle ; liaison : radio maillée avec relais aérien ou satellite selon navalnews-magura-v5-2023"
+
+[[comm]]
+key = "dbs:comm:starlink"
+source = "janes-magura-eurosatory-2024"
+note = "piloté par radio maillée avec relais aérien ou par satellite (Starlink) ; décision de P (25/11/2026) : liaison satellite, sans limite de distance"
+
+[[store]]
+key = "dbs:munition:magura-v5-charge"
+source = "wikipedia-magura-v5"
+note = "charge explosive ; variantes armées de missiles non saisies"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-magura-v5"
+
+[image]
+file = "images/surface/magura-v5.webp"
+title = "Illustration du drone de surface Magura V5 fournie par P le 27/11/2026 (générée par IA)"
+author = "P"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["wikipedia-magura-v5"]
+updated = "2026-11-30"
+en = '''The MAGURA V5 is a Ukrainian unmanned surface vessel developed by the state company SpetsTechnoExport and used mainly by the Defence Intelligence of Ukraine. It appeared in 2023, at a time when Ukraine had almost no navy left and needed a way to strike the Russian Black Sea Fleet. About five and a half metres long, with a low, wave-piercing hull that is hard to see by eye or on radar, it can travel several hundred kilometres at high speed and attack with an explosive charge of a few hundred kilograms.
+
+Operators steer it remotely, using cameras and satellite communications, and it can be used in coordinated swarms that saturate the defences of a target. In early 2024 MAGURA V5 drones sank several Russian warships, including the corvette Ivanovets, the landing ship Tsezar Kunikov and the patrol ship Sergei Kotov, forcing Russia to withdraw most of its fleet from Crimea to Novorossiysk. Later variants carry machine guns or air defence missiles and have shot down Russian helicopters and aircraft.
+
+In STORM the MAGURA V5 is a cheap and stealthy naval suicide drone, a threat that ships must detect and destroy before it reaches them.'''
+fr = '''Le MAGURA V5 est un drone de surface ukrainien développé par l'entreprise d'État SpetsTechnoExport et employé principalement par le renseignement militaire ukrainien. Il apparaît en 2023, alors que l'Ukraine n'a presque plus de marine et cherche un moyen de frapper la flotte russe de la mer Noire. Long d'environ cinq mètres et demi, avec une coque basse perce-vagues difficile à voir à l'œil comme au radar, il peut parcourir plusieurs centaines de kilomètres à grande vitesse et attaquer avec une charge explosive de quelques centaines de kilogrammes.
+
+Ses opérateurs le pilotent à distance grâce à des caméras et à des communications par satellite, et il peut être employé en essaims coordonnés qui saturent les défenses d'une cible. Début 2024, des drones MAGURA V5 coulent plusieurs navires de guerre russes, dont la corvette Ivanovets, le bâtiment de débarquement Tsezar Kounikov et le patrouilleur Sergueï Kotov, obligeant la Russie à replier l'essentiel de sa flotte de Crimée vers Novorossiisk. Des variantes ultérieures portent des mitrailleuses ou des missiles antiaériens et ont abattu des hélicoptères et avions russes.
+
+Dans STORM, le MAGURA V5 est un drone naval kamikaze peu coûteux et discret, une menace que les navires doivent détecter et détruire avant qu'elle ne les atteigne.'''

@@ -1,0 +1,24 @@
+key = "lynx"
+name = "GA-ASI Lynx (radar multimode)"
+kind = "radar-airborne-ground-surveillance"
+manufacturer = "General Atomics Aeronautical Systems"
+
+[range_max]
+value = 80000.0
+unit = "m"
+class = "P"
+source = "ga-asi-lynx-2023"
+note = "portée en imagerie radar à synthèse d ouverture (80 km) ; indication de cibles mobiles à 60 km, surveillance maritime à 300 km, imagerie ISAR à 150 km"
+
+[band]
+value = "Ku"
+class = "P"
+source = "ga-asi-lynx-brochure"
+note = "bande Ku"
+
+[peak_power]
+value = 320.0
+unit = "W"
+class = "P"
+source = "ga-asi-lynx-brochure"
+note = "puissance d émission crête (320 W)"

@@ -1,0 +1,87 @@
+key = "ceres"
+name = "CERES"
+official = "Capacité de renseignement électromagnétique spatiale"
+category = "sigint-satellite"
+nations = ["FR"]
+manufacturer = "Airbus Defence and Space (charge utile, intégration), Thales Alenia Space (plateforme)"
+operator = "CNES / DGA"
+
+[count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-ceres-satellite"
+note = "trois satellites en formation"
+
+[first_launch]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-ceres-satellite"
+
+[perigee]
+value = 669000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ceres-satellite"
+
+[apogee]
+value = 672000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ceres-satellite"
+
+[inclination]
+value = 1.308997
+unit = "rad"
+class = "P"
+source = "wikipedia-ceres-satellite"
+note = "75°"
+
+[mass]
+value = 516.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ceres-satellite"
+note = "chacun"
+
+[mission]
+value = "sigint"
+class = "P"
+source = "wikipedia-ceres-satellite"
+note = "renseignement d’origine électromagnétique"
+
+[tle]
+catnr = [49464, 49465, 49466]
+note = "CelesTrak ne publie aucun élément orbital pour CERES (téléchargement du 27/11/2026) : orbite de référence de la fiche (P11.2) ; numéros NORAD gardés"
+
+[image]
+file = "images/space/ceres.webp"
+title = "Vega launch VV20.jpg"
+author = "Chris Gunn"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Vega_launch_VV20.jpg"
+illustration = true
+note = "photo du lancement des trois satellites (Vega VV20, 16/11/2021), à titre d'illustration"
+
+[description]
+sources = ["wikipedia-ceres-satellite"]
+updated = "2026-11-30"
+en = '''CERES (Capacité de renseignement électromagnétique spatiale) is the French military signals intelligence system in orbit, developed for the DGA and operated with the CNES. Its three satellites, built by Airbus Defence and Space for the payload and Thales Alenia Space for the platform, were launched together by a Vega rocket in November 2021.
+
+The satellites fly in close formation in a low orbit at about 670 kilometres. By receiving the same radio signal at slightly different times and frequencies, the trio can locate the emitter on the ground: air defence and surveillance radars, communication stations or ships transmitting. CERES thus maps the electromagnetic order of battle of a theatre, whatever the weather and by day or night, and can detect new emitters. It is the first operational system of this kind in Europe, after the Essaim and Elisa demonstrators.
+
+In STORM CERES is a French electronic intelligence satellite trio: it detects and locates radars and transmitters that are switched on during its passes.'''
+fr = '''CERES (Capacité de renseignement électromagnétique spatiale) est le système militaire français d'écoute électromagnétique en orbite, développé pour la DGA et mis en œuvre avec le CNES. Ses trois satellites, construits par Airbus Defence and Space pour la charge utile et Thales Alenia Space pour la plateforme, ont été lancés ensemble par une fusée Vega en novembre 2021.
+
+Les satellites volent en formation serrée sur une orbite basse à environ 670 kilomètres. En recevant le même signal radio à des instants et des fréquences légèrement différents, le trio peut localiser l'émetteur au sol : radars de défense aérienne et de surveillance, stations de communication ou navires qui émettent. CERES dresse ainsi l'ordre de bataille électronique d'un théâtre, quel que soit le temps, de jour comme de nuit, et peut repérer de nouveaux émetteurs. C'est le premier système opérationnel de ce type en Europe, après les démonstrateurs Essaim et Elisa.
+
+Dans STORM, CERES est un trio de satellites français de renseignement électronique : il détecte et localise les radars et émetteurs allumés pendant ses passages.'''
+
+[period]
+value = 5889.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

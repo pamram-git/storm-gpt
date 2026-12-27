@@ -1,0 +1,112 @@
+key = "mim-23b"
+name = "MIM-23B I-Hawk"
+official = "MIM-23B"
+kind = "surface-to-air-missile"
+nations = ["ES"]
+manufacturer = "Raytheon"
+
+[mass]
+value = 638.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mim-23"
+ref = "Specifications"
+note = "1 407 lb au lancement ; 627,3 kg selon Army Recognition, 1 290 lb dans l encadré"
+
+[length]
+value = 5.03
+unit = "m"
+class = "P"
+source = "wikipedia-mim-23"
+ref = "Specifications"
+note = "5,08 m selon Army Recognition"
+
+[diameter]
+value = 0.37
+unit = "m"
+class = "P"
+source = "wikipedia-mim-23"
+ref = "Specifications"
+
+[span]
+value = 1.19
+unit = "m"
+class = "P"
+source = "armyrecognition-hawk"
+
+[warhead_mass]
+value = 74.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mim-23"
+ref = "Specifications"
+note = "163 lb (75 kg à un autre endroit de l article et selon Army Recognition)"
+
+[warhead_type]
+value = "blast fragmentation"
+class = "P"
+source = "wikipedia-mim-23"
+
+[guidance]
+value = "semi-active radar homing"
+class = "P"
+source = "wikipedia-mim-23"
+note = "autodirecteur semi-actif monopulse à onde entretenue en bande X"
+
+[range_max]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "ejercito-hawk"
+note = "40 km selon l Ejército de Tierra ; 35 km (40 km à haute altitude) selon Wikipedia"
+
+[range_min]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "wikipedia-mim-23"
+ref = "Specifications"
+
+[altitude_max]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "ejercito-hawk"
+note = "plafond de 18 km"
+
+[altitude_min]
+value = 60.0
+unit = "m"
+class = "P"
+source = "wikipedia-mim-23"
+ref = "Specifications"
+note = "200 pieds"
+
+[load_factor_max]
+value = 15
+unit = "1"
+class = "P"
+source = "wikipedia-mim-23"
+
+[speed_max]
+value = 850.8
+unit = "m/s"
+class = "P"
+source = "ejercito-hawk"
+note = "Mach 2,5 en croisière selon l Ejército de Tierra, converti à 340,3 m/s ; Mach 2,7 selon Army Recognition"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 26.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

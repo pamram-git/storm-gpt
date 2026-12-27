@@ -1,0 +1,99 @@
+key = "aim-120d"
+name = "AIM-120D AMRAAM"
+official = "AIM-120D"
+kind = "air-to-air-missile"
+nations = ["US", "GB", "AU", "CA", "NO", "NL", "PL"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-aim-120"
+ref = "AIM-120D"
+note = "capacité opérationnelle initiale en 2015"
+
+[mass]
+value = 161.5
+unit = "kg"
+class = "E"
+like = "dbs:munition:aim-120c"
+why = "masse du D non publiée de façon exacte (la page encyclopédique n indique qu une masse possible de 345 lb pour les C et D) ; même cellule que l AIM-120C, 161,5 kg conservés (estimation de jeu)"
+
+[length]
+value = 3.658
+unit = "m"
+class = "E"
+like = "dbs:munition:aim-120c"
+why = "même cellule que l AIM-120C, longueur de 12 ft conservée (estimation de jeu)"
+
+[diameter]
+value = 0.1778
+unit = "m"
+class = "E"
+like = "dbs:munition:aim-120c"
+why = "même cellule que l AIM-120C, diamètre de 7 in conservé (estimation de jeu)"
+
+[span]
+value = 0.3175
+unit = "m"
+class = "E"
+like = "dbs:munition:aim-120c"
+why = "même cellule que l AIM-120C, envergure conservée (estimation de jeu)"
+
+[warhead_mass]
+value = 20.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:aim-120c"
+why = "charge du D non publiée à part ; même charge à effet de souffle et fragmentation que l AIM-120C, 20 kg conservés (estimation de jeu)"
+
+[warhead_type]
+value = "blast fragmentation"
+class = "E"
+like = "dbs:munition:aim-120c"
+why = "même type de charge que l AIM-120C (estimation de jeu)"
+
+[guidance]
+value = "inertial midcourse and active radar terminal"
+class = "E"
+like = "dbs:munition:aim-120c"
+why = "guidage inertiel puis radar actif terminal comme l AIM-120C ; le D ajoute une liaison de données bidirectionnelle et une navigation inertielle assistée par GPS, non modélisées séparément (estimation de jeu)"
+
+[range_max]
+value = 160000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aim-120"
+ref = "Specifications, AIM-120D"
+note = "70 à 86 nmi (130 à 160 km), portée classifiée ; borne haute retenue"
+
+[speed_max]
+value = 1372.0
+unit = "m/s"
+class = "E"
+like = "dbs:munition:aim-120c"
+why = "vitesse du D non publiée à part ; Mach 4 de l AIM-120C conservé (estimation de jeu)"
+
+[seeker_range]
+value = 15000.0
+unit = "m"
+class = "E"
+like = "dbs:munition:aim-120c"
+why = "même autodirecteur radar actif et même diamètre que l'AIM-120C : portée calculée pour celui-ci (seeker-aperture-v1) reprise"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 7.02
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

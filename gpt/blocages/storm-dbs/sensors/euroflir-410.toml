@@ -1,0 +1,10 @@
+key = "euroflir-410"
+name = "Safran Euroflir 410"
+kind = "electro-optical"
+manufacturer = "Safran"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-patroller"
+note = "boule optronique jour et infrarouge"

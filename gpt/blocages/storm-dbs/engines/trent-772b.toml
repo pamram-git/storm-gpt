@@ -1,0 +1,31 @@
+key = "trent-772b"
+name = "Rolls-Royce Trent 772B"
+kind = "turbofan"
+manufacturer = "Rolls-Royce"
+
+[thrust_dry]
+value = 316000
+unit = "N"
+class = "P"
+source = "wikipedia-trent-700"
+note = "71 100 lbf au décollage"
+
+[sfc_dry]
+value = 1.65e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-trent-700"
+note = "16,5 g/(kN.s) en croisière"
+
+[mass]
+value = 6160.0
+unit = "kg"
+class = "P"
+source = "wikipedia-trent-700"
+note = "famille Trent 700"
+
+[bypass_ratio]
+value = 5.0
+unit = "1"
+class = "P"
+source = "wikipedia-trent-700"

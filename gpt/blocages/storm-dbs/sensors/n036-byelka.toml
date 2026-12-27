@@ -1,0 +1,56 @@
+key = "n036-byelka"
+name = "N036 Byelka (Sh-121)"
+official = "Н036 Белка"
+kind = "radar-airborne-fire-control"
+manufacturer = "Tikhomirov NIIP"
+note = "portée de détection non publiée avec sa cible de référence (400 km sans surface équivalente radar dans wikipedia-su-57) : non saisie"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-n036-byelka"
+note = "trois antennes en bande X (nez et deux joues) plus des antennes en bande L pour l'identification et la guerre électronique"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "wikipedia-n036-byelka"
+
+[radiating_elements]
+value = 1514
+unit = "1"
+class = "P"
+source = "wikipedia-n036-byelka"
+ref = "T/R modules"
+note = "antenne de nez N036-1-01 ; 404 modules par antenne latérale"
+
+[targets_tracked]
+value = 60
+unit = "1"
+class = "P"
+source = "wikipedia-n036-byelka"
+ref = "Targets"
+
+[targets_engaged]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-n036-byelka"
+ref = "Targets"
+note = "seize cibles aériennes engagées simultanément, ou quatre cibles au sol"
+
+[range_max]
+value = 168000.0
+unit = "m"
+class = "C"
+model = "radar-aperture-v1"
+inputs = ["radiating_elements", "technology"]
+note = "1514 modules ; K = 691.922 m par module^(3/4), moyenne de 3 radar(s) AESA publiés (apg-81, zhuk-ae-fga29, zhuk-ae-fga35) ; arrondie au km ; cible de 1 m2"
+
+[range_1m2]
+value = 168000.0
+unit = "m"
+class = "C"
+model = "radar-aperture-v1"
+inputs = ["radiating_elements", "technology"]
+note = "1514 modules ; K = 691.922 m par module^(3/4), moyenne de 3 radar(s) AESA publiés (apg-81, zhuk-ae-fga29, zhuk-ae-fga35) ; arrondie au km"

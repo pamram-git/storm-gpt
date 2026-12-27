@@ -1,0 +1,26 @@
+key = "ro-frigate-group"
+name = "Flotila 56 Fregate"
+nations = ["RO"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:type-22-ro"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-naval-forces"
+note = "56e flottille : Regele Ferdinand et Regina Maria."
+
+[[member]]
+key = "dbs:surface:marasesti"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-naval-forces"
+note = "56e flottille : la frégate Mărășești."

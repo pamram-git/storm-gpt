@@ -1,0 +1,308 @@
+key = "type-214"
+name = "Type 214 (Papanikolis, Reis)"
+category = "ssk"
+nations = ["GR", "TR", "PT"]
+manufacturer = "TKMS (HDW)"
+official = "Type 214"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-type-214"
+note = "Papanikolis admis le 2 novembre 2010 (4 grecs) ; Piri Reis le 25 août 2024 (6 turcs prévus)"
+
+[length]
+value = 65.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-214"
+
+[beam]
+value = 6.3
+unit = "m"
+class = "P"
+source = "wikipedia-type-214"
+
+[draught]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-214"
+
+[displacement_surfaced]
+value = 1690000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-type-214"
+
+[displacement_submerged]
+value = 1860000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-type-214"
+
+[speed_max_surfaced]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-214"
+note = "12 nœuds (10 dans le second encadré)"
+
+[speed_max_submerged]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-214"
+note = "20 nœuds"
+
+[depth_operational]
+value = 250.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-214"
+note = "plus de 250 m officiellement, près de 400 m à l essai"
+
+[range_snorkel]
+value = 22224000.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-214"
+note = "12 000 milles nautiques en surface"
+
+[range_submerged]
+value = 2311296.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-214"
+note = "1 248 milles nautiques à 4 nœuds sur piles à combustible"
+
+[range_submerged_speed]
+value = 2.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-214"
+note = "4 nœuds"
+
+[endurance]
+value = 7257600.0
+unit = "s"
+class = "P"
+source = "wikipedia-type-214"
+note = "84 jours ; 3 semaines en plongée sans schnorchel"
+
+[aip_type]
+value = "fuel-cell"
+class = "P"
+source = "wikipedia-type-214"
+note = "deux piles à combustible PEM à hydrogène"
+
+[aip_power]
+value = 240000.0
+unit = "W"
+class = "P"
+source = "wikipedia-type-214"
+note = "deux piles à combustible de 120 kW"
+
+[aip_endurance]
+value = 1123200.0
+unit = "s"
+class = "P"
+source = "wikipedia-type-214"
+note = "1 248 milles nautiques à 4 nœuds sur piles à combustible, soit 312 heures"
+
+[aip_speed]
+value = 2.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-214"
+note = "4 nœuds sur piles à combustible"
+
+[range_battery]
+value = 777840.0
+unit = "m"
+class = "P"
+source = "nti-katsonis-type-214"
+note = "420 milles nautiques à 8 nœuds en plongée, distinct des 1 248 milles à 4 nœuds sur piles à combustible : distance sur batterie"
+
+[range_battery_speed]
+value = 4.12
+unit = "m/s"
+class = "P"
+source = "nti-katsonis-type-214"
+note = "8 nœuds"
+
+[crew]
+value = 27
+unit = "persons"
+class = "P"
+source = "wikipedia-type-214"
+note = "5 officiers et 22 marins"
+
+[power]
+value = 2850000.0
+unit = "W"
+class = "P"
+source = "wikipedia-type-214"
+note = "moteur électrique Siemens Permasyn de 2,85 MW ; deux piles à combustible de 120 kW"
+
+[rcs_mean]
+value = 16.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 170 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 8.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 32.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 9.6
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 16.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[aip_energy]
+value = 25700000000.0
+unit = "J"
+class = "C"
+model = "aip-reserve-v1"
+inputs = ["power", "speed_max_submerged", "aip_speed", "aip_endurance"]
+note = "puissance de propulsion à la vitesse sous AIP par la loi du cube (23 kW) × endurance sous AIP (13,0 jours) ; réserve du modèle, pas l'énergie de l'oxygène et du combustible emportés"
+
+[range_snorkel_speed]
+value = 4.37
+unit = "m/s"
+class = "C"
+model = "snorkel-range-v1"
+inputs = []
+note = "moyenne des vitesses au schnorchel publiées de galerna-class, project-636-3, type-209, type-212a, ula-class, walrus"
+
+[[store]]
+key = "dbs:munition:dm2a4"
+source = "navalnews-reis-2024"
+note = "huit tubes de 533 mm ; DM2A4 sur les Reis turcs, en remplacement des SUT Mod 0 sur les Papanikolis grecs (contrat de 2020, Naval News) ; Sub-Harpoon et mines non saisis"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "nti-type-214"
+note = "16 torpilles et missiles (Jane s Fighting Ships cité par la NTI)"
+[[sensor]]
+key = "dbs:sensor:dbqs-40"
+source = "naval-technology-type-212"
+note = "suite sonar intégrée DBQS commune aux Type 212 et 214"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/type-214.webp"
+title = "ROKS Yun Bonggil (SS 077) 190605-N-SS370-0143.jpg"
+author = "Seaman Chase Stephens (U.S. Navy)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:ROKS_Yun_Bonggil_(SS_077)_190605-N-SS370-0143.jpg"
+
+[description]
+sources = ["wikipedia-type-214", "nti-type-214", "navalnews-reis-2024"]
+updated = "2026-11-30"
+en = '''The Type 214 is the export version of the German fuel-cell submarine developed by HDW, now TKMS, from the experience of the Type 212A. It keeps the hydrogen fuel-cell air-independent propulsion, which allows about two weeks submerged at low speed, but uses a conventional steel hull, which gives a greater diving depth, and a larger hull for longer patrols in open seas.
+
+The class has been built for several navies. Greece received the Papanikolis and three sister boats, after a difficult start: the first boat, built in Germany, was long refused because of a list and propulsion problems before being accepted in 2010. South Korea built nine boats of its Son Won-il class under licence. Turkey builds six boats of the Reis class at the Gölcük naval shipyard, the first of which, Piri Reis, entered service in the mid-2020s.
+
+About 65 metres long and 1,860 tonnes submerged, with a crew of about 27, the boat fires DM2A4 heavyweight torpedoes from eight 533 mm tubes and, depending on the navy, anti-ship missiles launched from the tubes; it can also lay mines.
+
+In STORM the Type 214 is a quiet conventional submarine with air-independent propulsion, used by the Greek and Turkish navies in the Mediterranean and the Aegean.'''
+fr = '''Le Type 214 est la version d'exportation du sous-marin allemand à piles à combustible développé par HDW, aujourd'hui TKMS, à partir de l'expérience du Type 212A. Il garde la propulsion anaérobie par piles à combustible à hydrogène, qui permet environ deux semaines en plongée à petite vitesse, mais utilise une coque en acier classique, qui autorise une plus grande profondeur d'immersion, et une coque plus grande pour de plus longues patrouilles en haute mer.
+
+La classe a été construite pour plusieurs marines. La Grèce a reçu le Papanikolis et trois sister-ships, après des débuts difficiles : la première unité, construite en Allemagne, a longtemps été refusée à cause d'une gîte et de problèmes de propulsion avant d'être acceptée en 2010. La Corée du Sud a construit sous licence neuf unités de sa classe Son Won-il. La Turquie construit six unités de la classe Reis au chantier naval de Gölcük, dont la première, le Piri Reis, est entrée en service au milieu des années 2020.
+
+Long d'environ 65 mètres pour 1 860 tonnes en plongée, avec un équipage d'environ 27 personnes, le sous-marin tire des torpilles lourdes DM2A4 depuis huit tubes de 533 mm et, selon les marines, des missiles antinavires lancés par les tubes ; il peut aussi poser des mines.
+
+Dans STORM, le Type 214 est un sous-marin classique discret à propulsion anaérobie, en service dans les marines grecque et turque en Méditerranée et en mer Égée.'''
+
+[[ship]]
+name = "Papanikolis"
+pennant = "S-120"
+commissioned = 2010
+status = "active"
+source = "wikipedia-type-214"
+note = "accord de modernisation à mi-vie en avril 2026"
+
+[[ship]]
+name = "Pipinos"
+pennant = "S-121"
+commissioned = 2014
+status = "active"
+source = "wikipedia-type-214"
+
+[[ship]]
+name = "Matrozos"
+pennant = "S-122"
+commissioned = 2016
+status = "active"
+source = "wikipedia-type-214"
+
+[[ship]]
+name = "Katsonis"
+pennant = "S-123"
+commissioned = 2016
+status = "active"
+source = "wikipedia-type-214"
+
+[[ship]]
+name = "Piri Reis"
+pennant = "S-330"
+commissioned = 2024
+status = "active"
+source = "wikipedia-type-214"
+
+[[ship]]
+name = "Hızır Reis"
+pennant = "S-331"
+commissioned = 2025
+status = "active"
+source = "wikipedia-type-214"
+
+[[ship]]
+name = "Murat Reis"
+pennant = "S-332"
+commissioned = 2026
+status = "trials"
+source = "wikipedia-type-214"
+note = "lancé en 2024 ; admission prévue en 2026 ; état non confirmé"

@@ -1,0 +1,13 @@
+key = "tv3-117vm"
+name = "Klimov TV3-117VM"
+kind = "turboshaft"
+manufacturer = "Klimov"
+official = "ТВ3-117ВМ"
+
+[power_max]
+value = 1545000.0
+unit = "W"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "1 545 kW (2 072 ch) : moteur « haute température et haute altitude » proposé en option sur la famille Mi-8MT/Mi-17 ; le Mi-171Sh tchèque en est équipé"

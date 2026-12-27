@@ -1,0 +1,19 @@
+key = "adour-951"
+name = "Rolls-Royce Turbomeca Adour Mk 951"
+kind = "turbofan"
+manufacturer = "Rolls-Royce Turbomeca"
+
+[thrust_dry]
+value = 28910.0
+unit = "N"
+class = "P"
+source = "forcesnews-hawk-t1-t2"
+note = "6 500 lbf, régulation numérique FADEC (29 kN selon Wikipedia)"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

@@ -1,0 +1,15 @@
+key = "ru-tor-m2-battalion"
+name = "Дивизион ЗРК «Тор-М2»"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-tor-m2-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "douze lanceurs Tor par brigade de manoeuvre (p. 270), soit trois batteries de quatre"

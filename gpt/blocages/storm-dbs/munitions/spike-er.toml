@@ -1,0 +1,91 @@
+key = "spike-er"
+name = "Spike-ER"
+official = "Spike-ER"
+kind = "anti-tank-missile"
+nations = ["IL", "IT", "RO"]
+manufacturer = "Rafael ; EuroSpike"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-spike"
+note = "choisi en 2010 pour l A129D Mangusta, opérationnel en Italie depuis 2014 (800 commandés)"
+
+[mass]
+value = 34.0
+unit = "kg"
+class = "P"
+source = "wikipedia-spike"
+note = "missile ; lanceur aéroporté de 55 kg, 187 kg avec quatre missiles"
+
+[length]
+value = 1.67
+unit = "m"
+class = "P"
+source = "wikipedia-spike"
+
+[diameter]
+value = 0.17
+unit = "m"
+class = "P"
+source = "wikipedia-spike"
+
+[warhead_type]
+value = "tandem HEAT"
+class = "P"
+source = "wikipedia-spike"
+
+[penetration_shaped]
+value = 1.0
+unit = "m"
+class = "P"
+source = "wikipedia-spike"
+note = "environ 1 000 mm d acier à blindage homogène"
+
+[range_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "wikipedia-spike"
+
+[range_min]
+value = 400.0
+unit = "m"
+class = "P"
+source = "wikipedia-spike"
+
+[guidance]
+value = "imaging infrared and CCD, fire and forget or fire, observe and update (fibre optic)"
+class = "P"
+source = "wikipedia-spike"
+
+[attack_profile]
+value = "direct or top attack"
+class = "P"
+source = "wikipedia-spike"
+note = "liaison par fibre optique permettant de corriger la trajectoire jusqu à l impact"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[warhead_mass]
+value = 8.61
+unit = "kg"
+class = "C"
+model = "warhead-fraction-v1"
+inputs = ["mass"]
+note = "25,3 % de la masse au lancement, moyenne des munitions de la même famille : 3m-14, 3m-54, 9m112, 9m119-svir, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, 9m22u, 9m27f, 9m55k, 9m723, accular-122, agm-119-penguin, agm-65e, agm-65f, agm-65g, agm-88-harm, atacms-m39, atmaca, brimstone-2, cirit, eryx, exocet-am39, exocet-mm40-b3, exocet-sm39, extra-306, fgm-148-javelin, fp-1, geran-2, geran-3, geran-5, harpoon-block-2, helsing-hx2, hot-3, jassm-er, kemankes-1, kh-101, kh-22, kh-29l, kh-31a, kh-31p, kh-35u, kh-47m2, kh-555, kh-59mk2, lancet-3, liutyi, m21-feniks-z, marte-mk2s, martlet, mdcn, nlaw, nsm, p-15-termit, p-700-granit, p-800-oniks, palianytsia, panzerfaust-3, predator-hawk, r-360-neptune, ram-ii, rbs-15-mk1, rbs-15-mk3, sea-venom, som-a, storm-shadow, teseo-mk2a, tomahawk-block-4, tow-2a, tr-122, trg-300, uj-26-bober, warmate"
+
+[explosive_mass]
+value = 3.26
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

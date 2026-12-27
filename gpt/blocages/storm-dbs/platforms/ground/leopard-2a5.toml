@@ -1,0 +1,251 @@
+key = "leopard-2a5"
+name = "Leopard 2A5"
+category = "main-battle-tank"
+nations = ["PL"]
+manufacturer = "Krauss-Maffei Wegmann"
+official = "Leopard 2A5"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Production history"
+note = "le 2A5 sort de l étape 2 du programme de modernisation KWS lancé en 1995 ; Pologne : 105 Leopard 2A5 ex-allemands reçus avant novembre 2015"
+
+[length]
+value = 9.97
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "même caisse et même canon L/44 que le 2A4 (9,97 m canon vers l avant, encadré de Wikipedia) ; la longueur du 2A5 n est pas publiée séparément (le wiki allemand donne 9,67 m tourelle à midi pour les A4 et A5)"
+
+[width]
+value = 3.76
+unit = "m"
+class = "P"
+source = "wikipedia-de-leopard-2"
+ref = "Technische Daten"
+note = "3,70 m pour le 2A4, 3,76 m à partir du 2A5 (jupes latérales)"
+
+[height]
+value = 3.03
+unit = "m"
+class = "P"
+source = "wikipedia-de-leopard-2"
+ref = "Technische Daten"
+note = "hauteur à la partie haute du périscope PERI du chef de char"
+
+[mass_combat]
+value = 59500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Specifications (2A5)"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-leopard-2"
+
+[power]
+value = 1100000.0
+unit = "W"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Mobility"
+note = "MTU MB 873 Ka-501, 1 500 ch"
+
+[speed_max_road]
+value = 18.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Mobility"
+note = "68 km/h (70 km/h dans l encadré)"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Mobility"
+note = "environ 500 km sur route (340 km dans l encadré)"
+
+[armour_turret_front_ke]
+value = 0.93
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "Wikipedia ne donne pas d équivalent acier propre au 2A5 ; le 2A6 reprend la tourelle du 2A5 à modules en coin (seul le canon L/55 diffère), estimation non officielle de 920 à 940 mm contre les flèches"
+
+[armour_hull_front_ke]
+value = 0.62
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "caisse commune aux 2A4, 2A5 et 2A6 ; estimation de 620 mm de Wikipedia reprise pour le 2A6, aucune valeur propre au 2A5"
+
+[armour_turret_front_ce]
+value = 1.45
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "aucune protection contre les charges creuses publiée en source admise pour les Leopard 2 à modules en coin (2A5 et suivants) : rapport charge creuse / flèche du 2A4 (1 000 mm FAS / 640 mm, soit 1,56) appliqué à la protection de tourelle contre les flèches retenue pour cette version (0,93 m), arrondi à 1,45 m"
+
+[armour_hull_front_ce]
+value = 1.03
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "même raisonnement que pour la tourelle : rapport charge creuse / flèche de la caisse du 2A4 (1 000 mm / 600 mm, soit 1,67) appliqué à la protection de caisse contre les flèches retenue pour cette version (0,62 m), arrondi à 1,03 m"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Fire control"
+note = "télémètre laser Nd:YAG du viseur EMES 15"
+
+[thermal_generation]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Fire control"
+note = "caméra thermique de première génération du viseur EMES 15 ; aucune modernisation du viseur des 2A5 polonais publiée"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "canon entièrement stabilisé"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "deux groupes de quatre lance-pots Wegmann de 76 mm"
+
+[threat_hull_side]
+value = 0.022
+unit = "m"
+class = "P"
+source = "arsenal-30x165-ap"
+ref = "Technical data"
+note = "flancs et arrière du Leopard 2 arrêtant les obus de moyen calibre (Wikipedia Leopard 2) : obus perforant de 30 mm à 500 m, 22 mm à 60° ; jupes latérales améliorées et doublure anti-éclats de 25 mm sur le 2A5"
+
+[threat_angle_hull_side]
+value = 1.0472
+unit = "rad"
+class = "P"
+source = "arsenal-30x165-ap"
+ref = "Technical data"
+note = "60°"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 491.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 737.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 491.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 737.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.044
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side", "threat_angle_hull_side"]
+note = "pénétration de la menace arrêtée, 22 mm à 60°"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l44"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "le L/44 équipe tous les Leopard 2 de série jusqu au 2A5 ; le L/55 apparaît avec le 2A6"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "27 coups dans la caisse, 15 dans la nuque de tourelle"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-leopard-2"
+note = "deux MG 3 (coaxiale et antiaérienne)"
+
+[weapon.count]
+value = 4750
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "4 750 coups en tout, dont 2 000 pour la coaxiale"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-leopard-2", "wikipedia-de-leopard-2"]
+updated = "2026-12-02"
+en = '''The Leopard 2A5 is a German-designed main battle tank from the Leopard 2 family, which Krauss-Maffei developed in the 1970s and which entered service in 1979. The 2A5 comes from the KWS modernisation programme launched in 1995, built by Krauss-Maffei Wegmann. Poland operates 105 ex-German Leopard 2A5 tanks, received before November 2015.
+
+The upgrade concentrated on protection: arrowhead-shaped laminated armour modules on the turret front, a spall liner inside and improved side skirts. The tank weighs about 59.5 tonnes with a crew of four, and is 9.97 m long with the gun forward, 3.76 m wide and 3.03 m high. An MTU engine of 1.1 MW gives about 68 km/h on roads, with a road range of about 500 km. The 120 mm L/44 smoothbore gun carries 42 rounds, and two MG 3 machine guns complete the armament. The EMES 15 sight combines a Nd:YAG laser rangefinder with a first-generation thermal camera.
+
+In STORM the Leopard 2A5 is a heavy tank for the Polish land forces, and its main limit is the L/44 gun and first-generation sight, which leave it behind the L/55 gun of the 2A6 and later sights. Its armour values are estimates by analogy with the 2A6, since no figures specific to the 2A5 are published.'''
+fr = '''Le Leopard 2A5 est un char de bataille d'origine allemande de la famille Leopard 2, développée par Krauss-Maffei dans les années 1970 et entrée en service en 1979. Le 2A5 est issu du programme de modernisation KWS lancé en 1995, construit par Krauss-Maffei Wegmann. La Pologne exploite 105 Leopard 2A5 ex-allemands, reçus avant novembre 2015.
+
+La modernisation a porté sur la protection : modules de blindage feuilleté en pointe de flèche à l'avant de la tourelle, doublure anti-éclats intérieure et jupes latérales améliorées. Le char pèse environ 59,5 tonnes pour un équipage de quatre hommes, et mesure 9,97 m de long canon vers l'avant, 3,76 m de large et 3,03 m de haut. Un moteur MTU de 1,1 MW lui donne environ 68 km/h sur route, avec une autonomie routière d'environ 500 km. Le canon lisse de 120 mm L/44 emporte 42 coups, et deux mitrailleuses MG 3 complètent l'armement. Le viseur EMES 15 associe un télémètre laser Nd:YAG à une caméra thermique de première génération.
+
+Dans STORM, le Leopard 2A5 est un char lourd des forces terrestres polonaises, et sa principale limite est le canon L/44 et le viseur de première génération, qui le placent derrière le canon L/55 du 2A6 et les viseurs plus récents. Ses valeurs de blindage sont des estimations par analogie avec le 2A6, faute de chiffres propres au 2A5.'''
+
+[image]
+file = "images/ground/leopard-2a5.webp"
+title = "Polish Leopard 2A5 main battle tank during Strong Europe Tank Challenge 2017.jpg"
+author = "Staff Sgt. Kathleen Polanco"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Polish_Leopard_2A5_main_battle_tank_during_Strong_Europe_Tank_Challenge_2017.jpg"
+illustration = true
+note = "Leopard 2A5 polonais, 2017"

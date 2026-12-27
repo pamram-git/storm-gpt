@@ -1,0 +1,90 @@
+key = "rbs-15-coastal"
+name = "Batterie côtière RBS 15 (lanceur)"
+official = "Robotbatteri 15 (RB 15KA) ; Saab Coastal Defence Missile System (CDMS)"
+category = "coastal-defence"
+nations = ["SE", "FI", "HR"]
+manufacturer = "Saab"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-rbs-15"
+ref = "Coastal battery / land-based variants"
+note = "version côtière commandée en 1984 et opérationnelle en 1985 en Suède ; Finlande (RAMETO, Sisu SK242) en 1987 ; Croatie sur camions Tatra ; le nouveau lanceur suédois sur châssis Volvo a été livré en 2024 avec des RBS 15 Mk2 (modernisation Mk3 contractée en décembre 2024)"
+
+[chassis]
+value = "camion Volvo"
+class = "P"
+source = "militarnyi-sweden-coastal-2024"
+note = "« Heavy Littoral Robotic Platform » ; le RB 15KA de 1985 utilisait un camion Scania P113 8x6 ; Sisu SK242 en Finlande ; Tatra en Croatie"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "E"
+like = "dbs:ground:nsm-launcher"
+why = "camion porteur de missiles antinavires côtiers, comme le Jelcz du lanceur NSM ; vitesse du porteur non publiée dans une source admise"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 1 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:rbs-15-mk3"
+nations = ["SE"]
+source = "armyrecognition-saab-cdms-2025"
+note = "quatre missiles par lanceur (Saab) ; la livraison suédoise de 2024 est en Mk2, version non modélisée à part : Mk3 retenu"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "armyrecognition-saab-cdms-2025"
+note = "quatre RBS 15 par lanceur, dans un module aux dimensions d'un conteneur de 20 pieds"
+
+[[store]]
+key = "dbs:munition:rbs-15-mk1"
+nations = ["HR", "FI"]
+source = "armyrecognition-saab-cdms-2025"
+note = "Croatie : missiles Mk I ; Finlande : RBS 15 de première génération, en cours de remplacement"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "armyrecognition-saab-cdms-2025"
+note = "quatre RBS 15 par lanceur, dans un module aux dimensions d'un conteneur de 20 pieds"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-rbs-15", "armyrecognition-saab-cdms-2025", "militarnyi-sweden-coastal-2024"]
+updated = "2026-12-02"
+en = '''The RBS 15 coastal battery is a truck-mounted launcher for the Saab RBS 15 anti-ship missile, used to defend a coastline. The Swedish version was ordered in 1984 and became operational in 1985 as the RB 15KA, mounted on a Scania P113 8x6 truck. Finland followed in 1987 with Sisu SK242 trucks, and Croatia uses Tatra trucks. A new Swedish launcher on a Volvo chassis, called the Heavy Littoral Robotic Platform, was delivered in 2024 with RBS 15 Mk2 missiles, and a Mk3 upgrade was contracted in December 2024.
+
+Each launcher carries four missiles in a module with the dimensions of a 20-foot container. The crew is estimated at three, and the road speed is estimated, because the speed of the carrier is not published in an admitted source. Sweden is modelled with the RBS 15 Mk3, while Croatia and Finland keep the first-generation missile, which Finland is replacing.
+
+In STORM the battery is a mobile coastal denial weapon that can move between firing positions and launch salvos at ships passing along the coast or in the approaches to a port. Its main limit is that it can only attack surface targets, and the fire of one launcher is limited to four missiles before reloading.'''
+fr = '''La batterie côtière RBS 15 est un lanceur sur camion du missile antinavire Saab RBS 15, employé pour défendre une côte. La version suédoise a été commandée en 1984 et est devenue opérationnelle en 1985 sous le nom de RB 15KA, montée sur un camion Scania P113 8x6. La Finlande a suivi en 1987 avec des camions Sisu SK242, et la Croatie emploie des camions Tatra. Un nouveau lanceur suédois sur châssis Volvo, nommé Heavy Littoral Robotic Platform, a été livré en 2024 avec des missiles RBS 15 Mk2, et une modernisation Mk3 a été contractée en décembre 2024.
+
+Chaque lanceur porte quatre missiles dans un module aux dimensions d'un conteneur de 20 pieds. L'équipage est estimé à trois personnes, et la vitesse sur route est estimée, car celle du porteur n'est pas publiée dans une source admise. La Suède est modélisée avec le RBS 15 Mk3, tandis que la Croatie et la Finlande gardent le missile de première génération, que la Finlande remplace.
+
+Dans STORM, la batterie est un moyen mobile de déni côtier qui peut changer de position de tir et lancer des salves contre les navires longeant la côte ou approchant d'un port. Sa principale limite est de ne pouvoir attaquer que des objectifs de surface, et le feu d'un lanceur est limité à quatre missiles avant rechargement.'''
+
+[image]
+file = "images/ground/rbs-15-coastal.webp"
+title = "MOL - mobilni obalni lanser.jpg"
+author = "Suradnik13"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:MOL_-_mobilni_obalni_lanser.jpg"
+illustration = true
+note = "Lanceur côtier mobile RBS-15 croate (MOL, HR)"

@@ -1,0 +1,15 @@
+key = "dk-absalon-group"
+name = "Absalon-klassen støtteskibe"
+nations = ["DK"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:absalon"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-absalon-class"
+note = "Absalon et Esbern Snare"

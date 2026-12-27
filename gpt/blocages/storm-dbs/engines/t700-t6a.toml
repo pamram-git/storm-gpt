@@ -1,0 +1,18 @@
+key = "t700-t6a"
+name = "General Electric T700-T6A"
+kind = "turboshaft"
+manufacturer = "General Electric / Avio"
+
+[power_max]
+value = 1491000.0
+unit = "W"
+class = "P"
+source = "ge-t700-t6a-datasheet"
+note = "2 000 shp (1 491 kW) en régime intermédiaire de 30 minutes et en urgence un moteur en panne ; 1 780 shp en continu ; moteur de l EH101 de la Marine italienne depuis 2000"
+
+[mass]
+value = 224.0
+unit = "kg"
+class = "P"
+source = "ge-t700-t6a-datasheet"
+note = "493 livres"

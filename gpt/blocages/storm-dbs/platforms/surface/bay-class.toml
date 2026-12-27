@@ -1,0 +1,264 @@
+key = "bay-class"
+name = "Bay (landing ship dock)"
+official = "Bay-class landing ship dock (auxiliary)"
+category = "amphibious"
+nations = ["GB"]
+manufacturer = "Swan Hunter, BAE Systems"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-bay-class"
+note = "Mounts Bay en juillet 2006, Cardigan Bay en décembre 2006, Lyme Bay en novembre 2007 ; navires de la Royal Fleet Auxiliary"
+
+[length]
+value = 176.6
+unit = "m"
+class = "P"
+source = "wikipedia-bay-class"
+
+[beam]
+value = 26.4
+unit = "m"
+class = "P"
+source = "wikipedia-bay-class"
+
+[draught]
+value = 5.8
+unit = "m"
+class = "P"
+source = "wikipedia-bay-class"
+
+[displacement_full]
+value = 16160000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bay-class"
+note = "16 160 t"
+
+[power]
+value = 22400000.0
+unit = "W"
+class = "P"
+source = "wikipedia-bay-class"
+note = "propulsion électrique : deux groupes Wärtsilä 8L26 de 4,5 MW et deux 12V26 de 6,7 MW (somme des puissances installées publiées), deux propulseurs orientables"
+
+[speed_max]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-bay-class"
+note = "18 nœuds"
+
+[range_cruise]
+value = 14816000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bay-class"
+note = "8 000 milles nautiques à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-bay-class"
+note = "15 nœuds"
+
+[crew]
+value = 70
+unit = "persons"
+class = "P"
+source = "wikipedia-bay-class"
+note = "équipage de la RFA ; 59 selon la Royal Navy, logements pour 75"
+
+[transport_vehicles]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-bay-class"
+note = "24 chars Challenger 2 ou jusqu à 150 camions légers dans le même espace (1 150 m linéaires)"
+
+[troops]
+value = 356
+unit = "persons"
+class = "P"
+source = "royal-navy-bay-class"
+note = "jusqu à 500 avec lits de camp (Royal Navy) ; 700 en surcharge selon Wikipedia"
+
+[visual_range]
+value = 53700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 185000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 92500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 370000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 111000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 185000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 131.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 31.27
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:phalanx"
+source = "wikipedia-rfa-lyme-bay"
+note = "deux Phalanx sur le Lyme Bay, seul navire de la classe en activité en 2026 ; installés selon la mission (remis avant le déploiement à l est de Suez de 2018, UK Defence Journal) ; les Mounts Bay et Cardigan Bay, en refonte, sont seulement prévus pour les recevoir"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-rfa-lyme-bay"
+
+[[weapon]]
+key = "dbs:weapon:ds30b"
+source = "wikipedia-rfa-lyme-bay"
+note = "deux canons de 30 mm DS30B Mk 1 sur le Lyme Bay"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-rfa-lyme-bay"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-rfa-lyme-bay"
+note = "quatre miniguns Mk 44 de 7,62 mm, que des Browning de 12,7 mm remplacent depuis 2023 comme sur les autres navires britanniques"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-rfa-lyme-bay"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-rfa-lyme-bay"
+note = "six mitrailleuses polyvalentes L7 de 7,62 mm (famille FN MAG)"
+
+[weapon.mounts]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-rfa-lyme-bay"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/surface/bay-class.webp"
+title = "RFA Lyme Bay L3007 (19162667268).jpg"
+author = "Tony Hisgett from Birmingham, UK"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:RFA_Lyme_Bay_L3007_(19162667268).jpg"
+
+[description]
+sources = ["wikipedia-bay-class", "royal-navy-bay-class", "wikipedia-rfa-lyme-bay", "ukdj-lyme-bay-2018"]
+updated = "2026-12-09"
+en = '''The Bay class are landing ships dock of the Royal Fleet Auxiliary, the civilian-crewed support fleet of the Royal Navy. Four were built; Largs Bay was sold to Australia in 2011, and Mounts Bay, Cardigan Bay and Lyme Bay entered service in 2006 and 2007. Shortage of crews has kept some of them in refit or in reserve in recent years.
+
+Displacing about 16,000 tonnes for a length of 176 metres, a Bay-class ship carries a crew of about 60 to 70 and 356 troops, or up to 500 in overload, with their vehicles and stores. A floodable well dock takes a landing craft, and a flight deck receives helicopters up to the size of a Chinook. Diesel-electric propulsion gives 18 knots and a range of 8,000 nautical miles at 15 knots. The ships are fitted to receive two 30 mm guns and two Phalanx close-in weapon systems according to the mission; Lyme Bay, the only one active in 2026, is listed with them, together with heavy and general-purpose machine guns. Besides amphibious operations, they serve as mine countermeasures support ships in the Gulf and for humanitarian relief in the Caribbean.
+
+In STORM a Bay-class ship lands troops and vehicles; its light self-defence weapons do not spare it an escort.'''
+fr = '''Les navires de la classe Bay sont des transports de chalands de débarquement de la Royal Fleet Auxiliary, la flotte de soutien à équipage civil de la Royal Navy. Quatre ont été construits ; le Largs Bay est vendu à l'Australie en 2011, et les Mounts Bay, Cardigan Bay et Lyme Bay entrent en service en 2006 et 2007. Le manque d'équipages en maintient certains en refonte ou en réserve ces dernières années.
+
+D'environ 16 000 tonnes pour 176 mètres de long, un navire de la classe Bay emporte un équipage d'environ 60 à 70 personnes et 356 soldats, ou jusqu'à 500 en surcharge, avec leurs véhicules et leur matériel. Un radier inondable reçoit un chaland de débarquement, et une plateforme accueille des hélicoptères jusqu'à la taille d'un Chinook. La propulsion diesel-électrique donne 18 nœuds et 8 000 milles nautiques d'autonomie à 15 nœuds. Les navires sont prévus pour recevoir deux canons de 30 mm et deux systèmes Phalanx selon la mission ; le Lyme Bay, seul en activité en 2026, est donné avec eux, ainsi qu'avec des mitrailleuses lourdes et polyvalentes. Outre les opérations amphibies, ils servent de bâtiments de soutien à la guerre des mines dans le Golfe et à l'aide humanitaire aux Antilles.
+
+Dans STORM, un navire de la classe Bay débarque troupes et véhicules ; son armement d'autodéfense léger ne le dispense pas d'escorte.'''
+
+[[ship]]
+name = "Mounts Bay"
+pennant = "L3008"
+commissioned = 2006
+status = "refit"
+source = "wikipedia-bay-class"
+note = "en refonte à Falmouth en 2026"
+
+[[ship]]
+name = "Cardigan Bay"
+pennant = "L3009"
+commissioned = 2006
+status = "refit"
+source = "wikipedia-bay-class"
+note = "désarmé à Falmouth faute d équipage en juillet 2025 ; entretien en 2026"
+
+[[ship]]
+name = "Lyme Bay"
+pennant = "L3007"
+commissioned = 2007
+status = "active"
+source = "wikipedia-bay-class"
+note = "refonte signalée à partir de juin 2025 ; en activité en mars 2026"

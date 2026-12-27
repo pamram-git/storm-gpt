@@ -1,0 +1,18 @@
+key = "pw127m"
+name = "Pratt & Whitney Canada PW127M"
+kind = "turboprop"
+manufacturer = "Pratt & Whitney Canada"
+
+[power_max]
+value = 2050000.0
+unit = "W"
+class = "P"
+source = "leonardo-atr-72mp-brochure"
+note = "puissance maximale au décollage, un moteur en panne : 2 750 shp (2 050 kW) ; Wikipedia donne 2 619 eshp (1 953 kW) pour le PW127M"
+
+[mass]
+value = 480.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pw100"
+note = "masse à sec de la série PW127 (1 060 livres), non publiée pour le PW127M seul"

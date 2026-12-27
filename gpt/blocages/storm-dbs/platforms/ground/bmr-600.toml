@@ -1,0 +1,150 @@
+key = "bmr-600"
+name = "BMR-600 (BMR-M1)"
+category = "armoured-personnel-carrier"
+nations = ["ES"]
+manufacturer = "ENASA (Pegaso), Santa Bárbara Sistemas"
+official = "Blindado Medio sobre Ruedas BMR-600 (BMR-M1)"
+
+[in_service]
+value = 1979
+unit = "year"
+class = "P"
+source = "wikipedia-pegaso-bmr"
+note = "produit par ENASA depuis 1979 ; programme BMR 2 : moteur Scania, surblindage passif et climatisation (BMR-M1) ; 682 en Espagne ; à remplacer par le Dragón"
+
+[length]
+value = 6.15
+unit = "m"
+class = "P"
+source = "ejercito-bmr"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "ejercito-bmr"
+
+[height]
+value = 2.0
+unit = "m"
+class = "P"
+source = "ejercito-bmr"
+
+[mass_combat]
+value = 15400.0
+unit = "kg"
+class = "P"
+source = "ejercito-bmr"
+note = "15,4 t"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "ejercito-bmr"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "ejercito-bmr"
+
+[power]
+value = 231000.0
+unit = "W"
+class = "P"
+source = "wikipedia-pegaso-bmr"
+note = "Scania DS9 61A 24S de 310 ch du BMR-M1 (Pegaso 9157/8 de 306 ch à l origine)"
+
+[speed_max_road]
+value = 26.67
+unit = "m/s"
+class = "P"
+source = "ejercito-bmr"
+note = "96 km/h"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "ejercito-bmr"
+note = "800 km"
+
+[visual_range]
+value = 3400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 187.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 281.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 187.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 281.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "ejercito-bmr"
+note = "mitrailleuse de 12,7 mm ; 7,62 mm MG1A1 ou lance-grenades LAG-40 de 40 mm sur certains véhicules (Wikipedia) ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-pegaso-bmr", "ejercito-bmr", "defensa-red-dragon-2026"]
+updated = "2026-12-02"
+en = '''The BMR-600 (Blindado Medio sobre Ruedas) is the Spanish Army's six-wheeled armoured personnel carrier. ENASA began producing it under the Pegaso name in 1979, and the Army now lists Santa Bárbara as its manufacturer. Spain received 682, and the vehicle was also sold to Egypt, Saudi Arabia, Morocco and Peru. The family includes command post, ambulance, mortar, anti-tank, engineer, NBC reconnaissance and repair versions. Spanish BMRs have served in the former Yugoslavia, Afghanistan, Iraq and Lebanon, and the Dragón 8x8 is now replacing them.
+
+Under the BMR 2 programme, Spanish vehicles received a 310 hp Scania DS9 diesel in place of the 306 hp Pegaso engine, additional passive armour and air conditioning, and became the BMR-M1. The Army gives a mass of 15.4 tonnes, a length of 6.15 m, a crew of two plus seven soldiers, 96 km/h on road and a range of 800 km. Standard armament is a 12.7 mm machine gun; some vehicles carry a 7.62 mm MG1A1 or a 40 mm LAG-40 grenade launcher instead. The automatic gearbox and independent suspension on all six wheels give good mobility, and the vehicle is amphibious, with optional hydrojets.
+
+In STORM the BMR-600 is the troop carrier of Spanish mechanised infantry, and its main limitation is its light armour and armament, suited to carrying troops rather than to fighting armoured vehicles; its actual protection level is not published.'''
+fr = '''Le BMR-600 (Blindado Medio sobre Ruedas) est le transport de troupes blindé à six roues de l'Ejército de Tierra. ENASA en a lancé la production sous la marque Pegaso en 1979, et l'armée désigne aujourd'hui Santa Bárbara comme constructeur. L'Espagne en a reçu 682, et le véhicule a aussi été vendu à l'Égypte, à l'Arabie saoudite, au Maroc et au Pérou. La famille comprend des versions de poste de commandement, d'ambulance, de mortier, antichar, du génie, de reconnaissance NBC et de dépannage. Les BMR espagnols ont servi dans l'ex-Yougoslavie, en Afghanistan, en Irak et au Liban, et le Dragón 8x8 commence à les remplacer.
+
+Dans le cadre du programme BMR 2, les véhicules espagnols ont reçu un diesel Scania DS9 de 310 ch à la place du moteur Pegaso de 306 ch, un surblindage passif et la climatisation, et sont devenus des BMR-M1. L'armée indique une masse de 15,4 tonnes, une longueur de 6,15 m, deux hommes d'équipage et sept passagers, 96 km/h sur route et une autonomie de 800 km. L'armement de base est une mitrailleuse de 12,7 mm ; certains véhicules portent à la place une MG1A1 de 7,62 mm ou un lance-grenades LAG-40 de 40 mm. La boîte automatique et la suspension indépendante des six roues lui donnent une bonne mobilité, et le véhicule est amphibie, avec des hydrojets en option.
+
+Dans STORM, le BMR-600 est le transport de troupes de l'infanterie mécanisée espagnole, et sa principale limite est la légèreté de son blindage et de son armement, faits pour transporter des troupes plutôt que pour combattre des blindés ; son niveau de protection réel n'est pas publié.'''
+
+[image]
+file = "images/ground/bmr-600.webp"
+title = "Spanish Army BMR-600 DF-SD-04-06607.JPEG"
+author = "Master Sgt. Scott Wagers, USAF"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Spanish_Army_BMR-600_DF-SD-04-06607.JPEG"

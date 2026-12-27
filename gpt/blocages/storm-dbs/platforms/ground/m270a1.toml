@@ -1,0 +1,156 @@
+key = "m270a1"
+name = "M270A1 MARS II"
+category = "rocket-artillery"
+nations = ["DE", "IT", "FI", "GR"]
+manufacturer = "Lockheed Martin ; modernisation Krauss-Maffei Wegmann"
+official = "Mittleres Artillerieraketensystem MARS II (M270A1)"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-m270"
+ref = "MARS II"
+note = "premiers lanceurs MARS II remis en avril 2011 (le MARS entre à la Bundeswehr en 1990) ; Allemagne : 40 lanceurs MARS II et 114 M270 en stock selon Wikipedia, 18 conversions de plus décidées en décembre 2018 ; Italie : 22 lanceurs MLRS Improved (MLRS-I) de même norme M270A1, dont 21 doivent passer au standard M270A2"
+
+[length]
+value = 6.86
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+ref = "Specifications (M270A1)"
+
+[width]
+value = 2.97
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+ref = "Specifications (M270A1)"
+
+[height]
+value = 2.57
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+ref = "Specifications (M270A1)"
+note = "lanceur replié"
+
+[mass_combat]
+value = 24756.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m270"
+ref = "Specifications (M270A1)"
+note = "chargé ; 24 040 kg dans l encadré"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "bundeswehr-mars-2"
+ref = "Technische Daten"
+
+[power]
+value = 368000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-mars-2"
+ref = "Technische Daten"
+note = "Cummins VTA-903 T de 500 ch"
+
+[speed_max_road]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "bundeswehr-mars-2"
+ref = "Technische Daten"
+note = "50 km/h ; Wikipedia donne 64 km/h pour le M270A1"
+
+[range_road]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-mars-2"
+ref = "Technische Daten"
+note = "400 km avec un plein ; Wikipedia donne 480 km"
+
+[visual_range]
+value = 4400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 232.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 348.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 232.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 348.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:m31-gmlrs"
+source = "bundeswehr-mars-2"
+note = "roquettes guidées GMLRS Unitary M31 et M31A1 de 227 mm tirées par l Allemagne (portée de 75 km avec le système de conduite de tir européen) ; la roquette antichar à mines AT2 DM 702 et la roquette d exercice M28 ne sont pas saisies ; l Italie tire aussi la GMLRS depuis ses 21 M270A1 MLRS-I (portée de 70 km ; edr-himars-italy-2023, armyrecognition-himars-italy-2025)"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "bundeswehr-mars-2"
+note = "deux conteneurs de six roquettes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-m270", "bundeswehr-mars-2"]
+updated = "2026-12-02"
+en = '''The M270A1 MARS II is the German and Italian standard of the American M270 tracked multiple rocket launcher, designed by Vought (now Lockheed Martin) and in US service since 1983. Germany received its first launchers, called MARS, in 1990. With France and Italy it developed the MARS II standard, built around a European fire-control system by Airbus that fires GPS-guided rockets and blocks cluster munitions; Krauss-Maffei Wegmann converted the launchers. The first MARS II were handed over in April 2011. Germany has 40 MARS II, with 114 older M270 in storage and 18 further conversions decided in 2018, and gave five launchers from stock to Ukraine in 2022; PULS is to replace them. Italy operates 22 launchers of the same standard, called MLRS-I, of which 21 are to be upgraded to M270A2.
+
+The launcher is 6.86 m long, 2.97 m wide and 2.57 m high when stowed, and weighs about 24.8 tonnes loaded. A 368 kW (500 hp) Cummins diesel gives 50 km/h on road according to the Bundeswehr and a range of 400 km. The crew is three. It carries two pods of six 227 mm rockets, in Germany the GPS-guided M31 GMLRS Unitary, which reach targets well beyond the range of tube artillery, and it can reload itself with two built-in cranes. The anti-tank mine rocket and the practice rocket are not modelled.
+
+In STORM the MARS II is the precision deep-strike weapon of the army, and its main limitation is its limited load, twelve rockets before reloading, and its thin aluminium armour.'''
+fr = '''Le M270A1 MARS II est le standard allemand et italien du lance-roquettes multiple chenillé américain M270, conçu par Vought (aujourd'hui Lockheed Martin) et en service aux États-Unis depuis 1983. L'Allemagne reçoit ses premiers lanceurs, appelés MARS, en 1990. Avec la France et l'Italie, elle développe le standard MARS II, bâti autour d'un système européen de conduite de tir d'Airbus qui tire des roquettes guidées par GPS et interdit les armes à sous-munitions ; Krauss-Maffei Wegmann transforme les lanceurs. Les premiers MARS II sont remis en avril 2011. L'Allemagne compte 40 MARS II, avec 114 M270 plus anciens en stock et 18 transformations supplémentaires décidées en 2018, et a cédé cinq lanceurs prélevés sur ses stocks à l'Ukraine en 2022 ; le PULS doit les remplacer. L'Italie met en œuvre 22 lanceurs du même standard, appelés MLRS-I, dont 21 doivent passer au M270A2.
+
+Le lanceur mesure 6,86 m de long, 2,97 m de large et 2,57 m de haut replié, et pèse environ 24,8 tonnes chargé. Un diesel Cummins de 368 kW (500 ch) lui donne 50 km/h sur route selon la Bundeswehr et une autonomie de 400 km. L'équipage est de trois. Il emporte deux conteneurs de six roquettes de 227 mm, en Allemagne la M31 GMLRS Unitary guidée par GPS, qui frappe bien au-delà de la portée de l'artillerie à tube, et il se recharge lui-même grâce à deux grues intégrées. La roquette antichar à mines et la roquette d'exercice ne sont pas modélisées.
+
+Dans STORM, le MARS II est l'arme de frappe précise dans la profondeur de l'armée de terre, et sa principale limite est sa faible dotation, douze roquettes avant rechargement, et son mince blindage en aluminium.'''
+
+[image]
+file = "images/ground/m270a1.webp"
+title = "German Army MARS II right side Prenzlau 2025.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0 de"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/de"
+page = "https://commons.wikimedia.org/wiki/File:German_Army_MARS_II_right_side_Prenzlau_2025.jpg"
+illustration = true
+note = "MARS II allemand (M270A1 modernisé), lanceur relevé"

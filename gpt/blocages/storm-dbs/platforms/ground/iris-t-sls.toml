@@ -1,0 +1,131 @@
+key = "iris-t-sls"
+name = "IRIS-T SLS (Eldenhet 98)"
+category = "short-range-air-defence"
+nations = ["SE"]
+manufacturer = "Diehl Defence / BAE Systems Hägglunds"
+official = "Luftvärnsrobotsystem 98 (Eldenhet 98)"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-bvs10"
+ref = "Operators"
+note = "Eldenhet 98 mise en œuvre par la Suède depuis 2019 en remplacement du RBS 70 ; mise en service 2020 selon Wikipedia (IRIS-T SL) ; huit unités de tir supplémentaires commandées en novembre-décembre 2025"
+
+[chassis]
+value = "Bv 410 (BvS10 articulé à chenilles)"
+class = "P"
+source = "esut-iris-t-sls-sweden-2020"
+note = "version spéciale du Bv 410 pour la Suède ; d autres porteurs existent pour d autres clients (camions, M113, Eagle 6×6)"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-bvs10"
+ref = "Specifications"
+note = "70 km/h, vitesse du Bv 410 de série ; vitesse de la version lanceur non publiée"
+
+[length]
+value = 8.0
+unit = "m"
+class = "E"
+like = "dbs:ground:vhm"
+why = "valeur générale du BvS10, châssis du porteur suédois ; lanceur non compris ; fiche générale du BvS10 (BvS10 (datasheet))"
+
+[width]
+value = 2.25
+unit = "m"
+class = "E"
+like = "dbs:ground:vhm"
+why = "valeur générale du BvS10, châssis du porteur suédois ; lanceur non compris ; libellé « With » sur la page, lu comme largeur (BvS10 (datasheet))"
+
+[mass_combat]
+value = 15500.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:vhm"
+why = "valeur générale du BvS10, châssis du porteur suédois ; lanceur non compris ; masse totale autorisée (BvS10 (datasheet))"
+
+[rcs_front]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 18 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:iris-t-sls"
+source = "wikipedia-iris-t-sl"
+ref = "IRIS-T SLS"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-iris-t-sl"
+ref = "IRIS-T SLS"
+note = "quatre missiles par lanceur suédois Eldenhet 98 ; six sur le porteur norvégien, huit sur le camion Zetros présenté par Diehl"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-bvs10", "esut-iris-t-sls-sweden-2020", "wikipedia-iris-t-sl"]
+updated = "2026-12-02"
+en = '''Eldenhet 98 is the Swedish designation of the IRIS-T SLS short-range air defence system, formally Luftvarnsrobotsystem 98, developed by Diehl Defence with BAE Systems Hagglunds. Sweden has used it since 2019 as a replacement for the RBS 70, although Wikipedia gives 2020 as the entry into service. Eight more firing units were ordered in November-December 2025.
+
+The launcher is mounted on a special version of the Bv 410, the articulated tracked BvS10; other customers use trucks, M113 vehicles or Eagle 6x6 carriers. The standard Bv 410 reaches 70 km/h, but the speed of the launcher version is not published. Each Swedish launcher holds four missiles, compared with six on the Norwegian carrier and eight on the Zetros truck shown by Diehl. The IRIS-T SLS missile has an imaging infrared seeker and thrust vectoring, weighs 87.4 kg, is 2.94 m long and 127 mm in diameter, and has an 11.4 kg warhead. Its range is from 1 to 12 km. The crew of three in the STORM sheet is a computed value.
+
+In STORM the Eldenhet 98 is a mobile short-range air defence launcher, and its main limit is only four missiles to fire before a reload.'''
+fr = '''L'Eldenhet 98 est la désignation suédoise du système de défense aérienne à courte portée IRIS-T SLS, officiellement Luftvarnsrobotsystem 98, développé par Diehl Defence avec BAE Systems Hagglunds. La Suède l'emploie depuis 2019 en remplacement du RBS 70, bien que Wikipedia donne 2020 comme année de mise en service. Huit unités de tir supplémentaires ont été commandées en novembre-décembre 2025.
+
+Le lanceur est monté sur une version spéciale du Bv 410, le BvS10 articulé à chenilles ; d'autres clients emploient des camions, des M113 ou des Eagle 6x6. Le Bv 410 de série atteint 70 km/h, mais la vitesse de la version lanceur n'est pas publiée. Chaque lanceur suédois porte quatre missiles, contre six sur le porteur norvégien et huit sur le camion Zetros présenté par Diehl. Le missile IRIS-T SLS a un autodirecteur infrarouge imageur et une vectorisation de poussée, pèse 87,4 kg, mesure 2,94 m de long et 127 mm de diamètre, et porte une charge de 11,4 kg. Sa portée va de 1 à 12 km. L'équipage de trois personnes de la fiche STORM est une valeur calculée.
+
+Dans STORM, l'Eldenhet 98 est un lanceur mobile de défense aérienne à courte portée, et sa principale limite est de n'avoir que quatre missiles à tirer avant rechargement.'''
+
+[image]
+file = "images/ground/iris-t-sls.webp"
+title = "Iris-T, ILA 2018, Schoenefeld (1X7A6890).jpg"
+author = "Matti Blume"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Iris-T,_ILA_2018,_Schoenefeld_(1X7A6890).jpg"
+illustration = true
+note = "IRIS-T SLS, ILA 2018"

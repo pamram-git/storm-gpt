@@ -1,0 +1,16 @@
+key = "kronos-grand-naval"
+name = "Leonardo Kronos Grand Naval (MFRA)"
+kind = "radar-naval-multifunction"
+manufacturer = "Leonardo"
+
+[band]
+value = "C"
+class = "P"
+source = "wikipedia-empar"
+note = "MFRA : radar multifonction tournant à antenne active en bande C, successeur de l EMPAR, sur les dix FREMM italiennes"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "armyrecognition-kronos-grand-naval-2018"
+note = "antenne active entièrement à l état solide ; pistage de missiles balistiques tactiques démontré en 2017 depuis la FREMM Luigi Rizzo"

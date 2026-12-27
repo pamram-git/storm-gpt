@@ -1,0 +1,12 @@
+key = "mgk-400em"
+name = "MGK-400EM Rubikon"
+kind = "sonar-submarine"
+manufacturer = "Okeanpribor"
+
+[range_max]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kilo"
+ref = "Sonar"
+note = "MGK-400E : navires de surface de bruit 10 Pa/Hz à 100 km, sous-marins de 0,05 Pa/Hz à 16 km"

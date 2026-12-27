@@ -1,0 +1,193 @@
+key = "uh-169d"
+name = "Leonardo UH-169D"
+category = "utility-helicopter"
+nations = ["IT"]
+manufacturer = "Leonardo"
+official = "UH-169D (AW169M LUH)"
+derived_from = "AW169M"
+rotor_layout = "single"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "theaviationist-uh-169d-2025"
+note = "premier UH-169D remis à l Aviation de l armée de Terre à Viterbe fin avril 2025 ; 25 commandés, livraisons jusqu en 2027 ; deux UH-169B d instruction déjà en service"
+
+[length]
+value = 14.65
+unit = "m"
+class = "P"
+source = "leonardo-aw169m-brochure"
+note = "rotors tournants"
+
+[height]
+value = 4.5
+unit = "m"
+class = "P"
+source = "leonardo-aw169m-brochure"
+
+[rotor_diameter]
+value = 12.12
+unit = "m"
+class = "P"
+source = "leonardo-aw169m-brochure"
+
+[mass_empty]
+value = 2850.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aw169"
+note = "AW169 civil ; masse de la version militaire non publiée"
+
+[mass_max]
+value = 4800.0
+unit = "kg"
+class = "P"
+source = "leonardo-aw169m-brochure"
+note = "avec le lot de masse augmentée ; 4 600 kg de base"
+
+[speed_max]
+value = 85.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw169"
+note = "306 km/h, vitesse à ne jamais dépasser"
+
+[speed_cruise]
+value = 74.4
+unit = "m/s"
+class = "P"
+source = "leonardo-aw169m-brochure"
+note = "plus de 268 km/h (145 nœuds) au niveau de la mer, puissance maximale continue"
+
+[range_internal]
+value = 816000.0
+unit = "m"
+class = "P"
+source = "leonardo-aw169m-brochure"
+note = "440 milles nautiques à 5 000 pieds, sans réserve ; 10 soldats au plus"
+
+[endurance]
+value = 15600.0
+unit = "s"
+class = "P"
+source = "leonardo-aw169m-brochure"
+note = "4 h 20, sans réserve"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "leonardo-aw169m-brochure"
+note = "un ou deux pilotes ; deux pour le vol aux jumelles de vision nocturne"
+
+[ceiling]
+value = 5085.0
+unit = "m"
+class = "P"
+source = "leonardo-aw169m-brochure"
+note = "plafond de vol stationnaire dans l'effet de sol (HIGE, plus de 16 680 pieds, masse maximale, atmosphère standard) ; plafond pratique non publié"
+
+[rcs_front]
+value = 2.08
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 4.16
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 6.24
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 7700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 740.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:pw210a"
+count = 2
+source = "leonardo-aw169m-brochure"
+
+[[sensor]]
+key = "dbs:sensor:uh-169d-eo"
+source = "theaviationist-uh-169d-2025"
+note = "système électro-optique et infrarouge ; alerte infrarouge contre missiles et tirs Leonardo MAIR"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["theaviationist-uh-169d-2025", "leonardo-aw169m-brochure", "wikipedia-aw169"]
+updated = "2026-12-02"
+en = '''The UH-169D is the light utility helicopter (LUH) of the Italian Army, a militarised version of the Leonardo AW169 in the AW169M advanced multi-role configuration. The civil AW169 was announced in July 2010, first flew on 10 May 2012 and was certified by EASA in July 2015. The Army has 25 UH-169D on order, with deliveries due to end in 2027; the first was handed over at the end of April 2025 at Viterbo, in the hangar of the 28th Squadron Group "Tucano". Two UH-169B in a commercial training configuration have been in use since 2020. The new type is meant to replace the AB 205, AB 206, AB 212 and AB 412 with a single helicopter, for utility transport, medical and casualty evacuation, and support to civil authorities.
+
+Two Pratt & Whitney Canada PW210A turboshafts drive a 12.12 m rotor; the helicopter is 14.65 m long with rotors turning and weighs up to 4 800 kg with the increased-weight kit (4 600 kg as standard). It cruises at more than 268 km/h, has a never-exceed speed of 306 km/h, and flies about 816 km or 4 h 20 without reserve, carrying up to ten soldiers. One or two pilots fly it, two for night-vision-goggle flight. The Army configuration includes an NVG-compatible glass cockpit, an electro-optical and infrared system, the Leonardo MAIR missile and gunfire warner, a rescue hoist, fast-rope gear, a cargo hook, skid landing gear, and internal and external weapon stations.
+
+In STORM the UH-169D is the army's light utility and liaison helicopter with day and night observation, and its main limitation is its small load; no weapon is published for its stations, so it is modelled unarmed.'''
+fr = '''L'UH-169D est l'hélicoptère utilitaire léger (LUH) de l'armée de Terre italienne, une version militarisée du Leonardo AW169 dans la configuration multirôle avancée AW169M. L'AW169 civil a été annoncé en juillet 2010, a volé pour la première fois le 10 mai 2012 et a été certifié par l'AESA en juillet 2015. L'armée de Terre a commandé 25 UH-169D, dont les livraisons doivent s'achever en 2027 ; le premier a été remis fin avril 2025 à Viterbe, dans le hangar du 28e groupe d'escadrons « Tucano ». Deux UH-169B en configuration d'instruction civile sont utilisés depuis 2020. Le nouvel appareil doit remplacer à lui seul les AB 205, AB 206, AB 212 et AB 412, pour le transport utilitaire, l'évacuation sanitaire et l'évacuation des blessés, et l'appui aux autorités civiles.
+
+Deux turbomoteurs Pratt & Whitney Canada PW210A entraînent un rotor de 12,12 m ; l'appareil mesure 14,65 m rotors tournants et pèse jusqu'à 4 800 kg avec le lot de masse augmentée (4 600 kg en standard). Il croise à plus de 268 km/h, a une vitesse à ne jamais dépasser de 306 km/h et parcourt environ 816 km ou vole 4 h 20 sans réserve, avec jusqu'à dix soldats. Un ou deux pilotes le conduisent, deux pour le vol sous jumelles de vision nocturne. La configuration de l'armée de Terre comprend un poste de pilotage numérique compatible avec ces jumelles, un système électro-optique et infrarouge, le détecteur d'alerte missile et de tirs Leonardo MAIR, un treuil de sauvetage, un équipement de descente en corde lisse, un crochet de charge, un train à patins et des points d'emport d'armes intérieurs et extérieurs.
+
+Dans STORM, l'UH-169D est l'hélicoptère utilitaire léger et de liaison de l'armée de Terre, capable d'observation de jour et de nuit, et sa principale limite est sa faible charge ; aucune arme n'étant publiée pour ses points d'emport, il est modélisé sans armement.'''
+
+[image]
+file = "images/air/uh-169d.webp"
+title = "UH-169 (53357366274).jpg"
+author = "Airwolfhound from Hertfordshire, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:UH-169_%2853357366274%29.jpg"
+illustration = true
+note = "UH-169 de l'Esercito en vol ; version (B ou D) non précisée par la page"

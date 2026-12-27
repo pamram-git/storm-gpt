@@ -1,0 +1,15 @@
+key = "ru-2s5-battery"
+name = "Батарея САУ 2С5 «Гиацинт-С»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:2s5"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-2s19m2-battery"
+why = "batterie d'automoteurs à six pièces comme celle du 2S19M2 ; effectif propre au 2S5 non publié"

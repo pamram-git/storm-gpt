@@ -1,0 +1,37 @@
+key = "al-41f1"
+name = "AL-41F1 (izdeliye 117)"
+official = "АЛ-41Ф1 (изделие 117)"
+kind = "turbofan-afterburning"
+manufacturer = "UEC-Saturn"
+
+[thrust_dry]
+value = 88300.0
+unit = "N"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+note = "88,3 kN à sec, moteur de série du Su-57"
+
+[thrust_afterburner]
+value = 142200.0
+unit = "N"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+note = "142,2 kN avec postcombustion (147,1 kN en régime d'urgence)"
+
+[sfc_dry]
+value = 0.0000225
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 12 turbofans à postcombustion"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"

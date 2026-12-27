@@ -1,0 +1,20 @@
+key = "tf33-pw-100a"
+name = "TF33-PW-100A"
+kind = "turbofan"
+manufacturer = "Pratt & Whitney"
+
+[thrust_dry]
+value = 91189.0
+unit = "N"
+class = "P"
+source = "usaf-e-3"
+ref = "Thrust"
+note = "20 500 lb par moteur au niveau de la mer"
+
+[sfc_dry]
+value = 2.2e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-tf33"
+ref = "Specifications"
+note = "famille TF33, à Mach 0,82 et 11 000 m"

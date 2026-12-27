@@ -1,0 +1,15 @@
+key = "pl-f-16c-block-52-squadron"
+name = "Eskadra Lotnictwa Taktycznego F-16"
+nations = ["PL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-16c-block-52"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-pl-sily-powietrzne"
+note = "48 F-16 C/D répartis en trois escadrons (2011) : 16 appareils par escadron, valeur déduite."

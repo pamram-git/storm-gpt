@@ -1,0 +1,15 @@
+key = "ro-c-27j-squadron"
+name = "Escadrila de transport C-27J"
+nations = ["RO"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:c-27j"
+role = "line"
+
+[member.count]
+value = 7
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-air-force"
+note = "902e escadrille d'Otopeni : flotte de 7 C-27J, avec An-26 et An-30 non repris."

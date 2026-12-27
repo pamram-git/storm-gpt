@@ -1,0 +1,15 @@
+key = "ru-il-76md-squadron"
+name = "Эскадрилья Ил-76МД"
+nations = ["RU"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:il-76md"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-tu-22m3-squadron"
+why = "escadrille d'aéronefs lourds de dix appareils, comme celle de Tu-22M3 ; effectif de transport non publié"

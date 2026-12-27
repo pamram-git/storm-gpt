@@ -1,0 +1,281 @@
+key = "absalon"
+name = "Absalon"
+category = "frigate"
+nations = ["DK"]
+manufacturer = "Odense Staalskibsværft"
+official = "Absalon-klassen"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "wikipedia-absalon"
+ref = "Ships"
+note = "Absalon en 2004, Esbern Snare en 2005 (dates divergentes dans l article)"
+
+[length]
+value = 137.0
+unit = "m"
+class = "P"
+source = "wikipedia-absalon"
+
+[beam]
+value = 19.5
+unit = "m"
+class = "P"
+source = "wikipedia-absalon"
+
+[draught]
+value = 6.3
+unit = "m"
+class = "P"
+source = "wikipedia-absalon"
+
+[displacement_full]
+value = 6600000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-absalon"
+note = "6 600 t à pleine charge"
+
+[power]
+value = 32800000.0
+unit = "W"
+class = "P"
+source = "wikipedia-absalon"
+note = "CODAD, 2 × 2 MTU 20V 8000 M70"
+
+[speed_max]
+value = 12.35
+unit = "m/s"
+class = "P"
+source = "wikipedia-absalon"
+note = "24 nœuds"
+
+[range_cruise]
+value = 16668000.0
+unit = "m"
+class = "P"
+source = "wikipedia-absalon"
+note = "9 000 milles nautiques à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-absalon"
+
+[crew]
+value = 100
+unit = "persons"
+class = "P"
+source = "wikipedia-absalon"
+note = "hors personnel aérien et passagers, jusqu à 300 à bord"
+
+[visual_range]
+value = 41700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 48300.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 24200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 96600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 29000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 48300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 24.26
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "wikipedia-absalon"
+ref = "Armament"
+note = "modules StanFlex"
+
+[store.count]
+value = 36
+unit = "1"
+class = "P"
+source = "wikipedia-absalon"
+ref = "Armament"
+note = "trois modules Mk 56 de 12 ESSM sur les cinq emplacements StanFlex"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-absalon"
+ref = "Armament"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-absalon"
+ref = "Armament"
+note = "deux lanceurs, 8 Harpoon Block II au total, sur les deux autres emplacements"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-absalon"
+ref = "Armament"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-absalon"
+ref = "Armament"
+note = "deux lanceurs doubles Mk 32 Mod 14, sans rechargement publié"
+
+[[weapon]]
+key = "dbs:weapon:mk-45-mod-4"
+source = "wikipedia-absalon"
+ref = "Armament"
+note = "127 mm ; deux Millennium de 35 mm non modélisés"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:smart-s-mk2"
+source = "wikipedia-absalon"
+ref = "Sensors"
+
+[[sensor]]
+key = "dbs:sensor:aso-94"
+source = "wikipedia-absalon"
+ref = "Sensors"
+note = "ASO 94-01"
+
+[[sensor]]
+key = "dbs:sensor:es-3701"
+source = "wikipedia-absalon"
+ref = "Sensors"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-absalon-support"
+note = "7 mitrailleuses lourdes M/01 LvSa de 12,7 × 99 mm (calibre de la M2)"
+
+[weapon.mounts]
+value = 7
+unit = "1"
+class = "P"
+source = "wikipedia-absalon-support"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "frégates danoises"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/absalon.webp"
+title = "KDM Absalon (L16) underway in the Atlantic Ocean off the coast of Greenland on 16 August 2019 (190816-N-TJ319-1251).JPG"
+author = "U.S. Navy photo by Mass Communication Specialist 2nd Class Jessica L. Dowell"
+license = "Public domain"
+license_url = "https://creativecommons.org/publicdomain/mark/1.0/"
+page = "https://commons.wikimedia.org/wiki/File%3AKDM_Absalon_%28L16%29_underway_in_the_Atlantic_Ocean_off_the_coast_of_Greenland_on_16_August_2019_%28190816-N-TJ319-1251%29.JPG"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-absalon", "wikipedia-absalon-support"]
+updated = "2026-11-30"
+en = '''The Absalon class consists of two Danish multi-role ships, Absalon and Esbern Snare, built at Odense and commissioned in 2004 and 2005. Initially classified as flexible support ships, they combine the armament of a frigate with a large multipurpose deck that can hold vehicles, containers, a command post, a field hospital or around two hundred troops, loaded through a stern ramp. This flexibility reflects the Danish Navy's shift in the 2000s from Baltic defence to international operations.
+
+They are armed with a 127 mm gun, Harpoon anti-ship missiles, vertical launch cells for ESSM air defence missiles and close-in weapons, and they use the Danish StanFlex system, in which weapons and equipment are mounted in standard modules that can be changed in a few hours. A flight deck and hangar accommodate two helicopters. The ships have served as command platforms for anti-piracy operations off Somalia, for the removal of Syrian chemical weapons and for NATO maritime groups.
+
+They were reclassified as frigates in 2020. In STORM the Absalon is a versatile Danish frigate able to combine combat, command and transport roles.'''
+fr = '''La classe Absalon compte deux navires multirôles danois, l'Absalon et l'Esbern Snare, construits à Odense et mis en service en 2004 et 2005. Classés d'abord comme navires de soutien flexibles, ils associent l'armement d'une frégate à un grand pont polyvalent pouvant recevoir véhicules, conteneurs, poste de commandement, hôpital de campagne ou environ deux cents soldats, chargés par une rampe arrière. Cette polyvalence traduit le passage de la marine danoise, dans les années 2000, de la défense de la Baltique aux opérations internationales.
+
+Ils sont armés d'un canon de 127 mm, de missiles antinavires Harpoon, de cellules de lancement vertical pour missiles de défense aérienne ESSM et d'armes de défense rapprochée, et utilisent le système danois StanFlex, dans lequel armes et équipements sont montés dans des modules standard remplaçables en quelques heures. Un pont d'envol et un hangar accueillent deux hélicoptères. Ces navires ont servi de bâtiments de commandement contre la piraterie au large de la Somalie, pour l'évacuation des armes chimiques syriennes et dans les groupes navals de l'OTAN.
+
+Ils sont reclassés frégates en 2020. Dans STORM, l'Absalon est une frégate danoise polyvalente capable d'associer combat, commandement et transport.'''
+
+[[ship]]
+name = "Absalon"
+pennant = "F341"
+commissioned = 2004
+status = "active"
+source = "wikipedia-absalon"
+
+[[ship]]
+name = "Esbern Snare"
+pennant = "F342"
+commissioned = 2005
+status = "active"
+source = "wikipedia-absalon"

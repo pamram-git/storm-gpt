@@ -1,0 +1,215 @@
+key = "iar-99"
+name = "IAR-99 Șoim"
+category = "trainer"
+nations = ["RO"]
+manufacturer = "Avioane Craiova (IAv Craiova)"
+official = "IAR-99 Standard / Șoim / Șoim modernizat (SM)"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-iar-99"
+note = "production en série à partir de 1987, 17 appareils livrés en 1989 ; 21 en service en 2026 (11 IAR-99C Șoim et 10 IAR-99SM selon Wikipedia, armée de l Air roumaine) ; dix IAR-99 SM supplémentaires commandés, deux livrés en 2026"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-iar-99"
+
+[length]
+value = 11.01
+unit = "m"
+class = "P"
+source = "wikipedia-iar-99"
+
+[span]
+value = 9.85
+unit = "m"
+class = "P"
+source = "wikipedia-iar-99"
+
+[height]
+value = 3.9
+unit = "m"
+class = "P"
+source = "wikipedia-iar-99"
+
+[wing_area]
+value = 18.71
+unit = "m2"
+class = "P"
+source = "wikipedia-iar-99"
+
+[mass_empty]
+value = 3200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-iar-99"
+note = "masse à vide équipé"
+
+[mass_max]
+value = 5560.0
+unit = "kg"
+class = "P"
+source = "wikipedia-iar-99"
+note = "version d attaque au sol ; 4 400 kg en version d entraînement"
+
+[speed_max]
+value = 240.28
+unit = "m/s"
+class = "P"
+source = "wikipedia-iar-99"
+note = "865 km/h, Mach 0,76, lisse, version d entraînement"
+
+[range_internal]
+value = 1100000.0
+unit = "m"
+class = "P"
+source = "wikipedia-iar-99"
+note = "1 100 km sur carburant interne en version d entraînement ; 967 km en version d attaque au sol"
+
+[ceiling]
+value = 12900.0
+unit = "m"
+class = "P"
+source = "wikipedia-iar-99"
+
+[load_factor_max]
+value = 7.0
+unit = "1"
+class = "P"
+source = "wikipedia-iar-99"
+note = "+7 g / -3,6 g"
+
+[fuel_volume]
+value = 1.37
+unit = "m3"
+class = "P"
+source = "wikipedia-iar-99"
+ref = "Specifications"
+note = "carburant interne : 1 370 L ; jusqu à 450 L en réservoirs externes, non comptés"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-iar-99"
+note = "turboréacteur Viper : kérosène aviation"
+
+[rcs_front]
+value = 1.42
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 7.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.13
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 8.52
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[visual_range]
+value = 6700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 1100.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1156.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:viper-632-41m"
+count = 1
+source = "wikipedia-iar-99"
+note = "un turboréacteur Rolls-Royce Viper Mk 632-41M construit par Turbomecanica, sans postcombustion"
+
+[[weapon]]
+key = "dbs:weapon:gsh-23l"
+source = "wikipedia-iar-99"
+note = "un canon de 23 mm GSh-23L ; nombre d obus non publié"
+
+[[store]]
+key = "dbs:munition:magic-2"
+source = "wikipedia-iar-99"
+note = "missile air-air R.550 Magic cité parmi les armes (avec R-60 et Python, non modélisés) ; quatre points sous voilure de 250 kg et un point central de 400 kg ; l intégration de l IRIS-T n a été qu essayée (2023-2025)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-iar-99"]
+updated = "2026-12-02"
+en = '''The IAR-99 Soim is a two-seat subsonic jet trainer and light attack aircraft built by Avioane Craiova for the Romanian Air Force. Series production began in 1987 and 17 aircraft were delivered in 1989. In 2026 the fleet stands at 21 aircraft, 11 IAR-99C Soim and 10 modernised IAR-99SM, and ten more SM have been ordered, two of them delivered that year.
+
+The aircraft is 11.01 m long, spans 9.85 m, is 3.9 m high and has a wing area of 18.71 m2. A single Rolls-Royce Viper Mk 632-41M turbojet, built under licence by Turbomecanica and without afterburner, gives a clean top speed of about 865 km/h (Mach 0.76) in the training version and a ceiling of 12 900 m. Empty mass is 3 200 kg; maximum take-off mass is 4 400 kg for training and 5 560 kg in the ground-attack role. The load factor reaches +7 g. A 23 mm GSh-23L cannon is fitted, and four underwing points of 250 kg and a central point of 400 kg take rockets, bombs or R.550 Magic air-to-air missiles.
+
+In STORM the IAR-99 is an advanced trainer that doubles as a light ground-attack and point-defence aircraft. Its main limit is its small load and lack of a modern radar, so it cannot take on current combat aircraft.'''
+fr = '''L'IAR-99 Soim est un avion d'entraînement à réaction subsonique biplace, aussi employé en attaque légère, construit par Avioane Craiova pour l'armée de l'Air roumaine. La production en série a débuté en 1987 et 17 appareils ont été livrés en 1989. En 2026 le parc compte 21 avions, 11 IAR-99C Soim et 10 IAR-99SM modernisés ; dix SM supplémentaires sont commandés, dont deux livrés cette année-là.
+
+L'avion mesure 11,01 m de long, 9,85 m d'envergure et 3,9 m de haut, pour une surface alaire de 18,71 m2. Un seul turboréacteur Rolls-Royce Viper Mk 632-41M, construit sous licence par Turbomecanica et sans postcombustion, lui donne en configuration lisse une vitesse maximale d'environ 865 km/h (Mach 0,76) en version d'entraînement et un plafond de 12 900 m. La masse à vide est de 3 200 kg ; la masse maximale au décollage est de 4 400 kg en entraînement et de 5 560 kg en attaque au sol. Le facteur de charge atteint +7 g. Un canon de 23 mm GSh-23L est installé, et quatre points sous voilure de 250 kg et un point central de 400 kg reçoivent roquettes, bombes ou missiles air-air R.550 Magic.
+
+Dans STORM, l'IAR-99 est un avion d'entraînement avancé qui sert aussi d'appareil léger d'attaque au sol et de défense ponctuelle. Sa principale limite est sa faible charge et l'absence de radar moderne : il ne peut pas affronter les avions de combat actuels.'''
+
+[image]
+file = "images/air/iar-99.webp"
+title = "725-Avioane IAR.99C Soim-DSC 3031.JPG"
+author = "Willy Henderickx"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:725-Avioane_IAR.99C_Soim-DSC_3031.JPG"
+illustration = true
+note = "IAR-99C Șoim, Roumanie"

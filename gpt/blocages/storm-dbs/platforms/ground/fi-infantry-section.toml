@@ -1,0 +1,51 @@
+key = "fi-infantry-section"
+name = "Groupe de combat d'infanterie (Finlande)"
+category = "infantry-section"
+nations = ["FI"]
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-section-military-unit"
+note = "un chef de groupe, un adjoint et six à huit autres soldats ; modèle présenté à huit"
+
+[[weapon]]
+key = "dbs:weapon:pkm"
+source = "wikipedia-section-military-unit"
+note = "mitrailleuse 7,62 KK PKM du groupe ; dotation non publiée (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:nlaw"
+source = "wikipedia-section-military-unit"
+
+[store.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:ground:nlaw-team"
+why = "NLAW retenu faute de fiche pour le lance-roquettes jetable 66 KES du groupe ; nombre non publié, deux par analogie avec l'équipe NLAW"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-section-military-unit"]
+updated = "2026-12-17"
+en = '''The Finnish infantry section (ryhmä) has a section leader, a second in command and six to eight other soldiers; STORM uses eight. It is armed with RK 62 assault rifles, the 7.62 mm PKM machine gun and disposable 66 KES anti-tank weapons. As the base has no record for the 66 KES, STORM gives it the NLAW, also in Finnish service.
+
+In STORM the Finnish section is numerous reserve infantry at home in forest, carried by the Patria AMV or the CV9030.'''
+fr = '''Le groupe de combat finlandais (ryhmä) compte un chef de groupe, un adjoint et six à huit autres soldats ; STORM retient huit soldats. Il est armé de fusils d'assaut RK 62, de la mitrailleuse PKM de 7,62 mm et d'armes antichars jetables 66 KES. Faute de fiche pour le 66 KES, STORM lui donne le NLAW, également en service en Finlande.
+
+Dans STORM, le groupe finlandais est une infanterie de réserve nombreuse, à l'aise en forêt, transportée par le Patria AMV ou le CV9030.'''
+
+[image]
+file = "images/ground/fi-infantry-section.webp"
+title = "U S , Finnish, and Norwegian Soldiers Participate in Exercise Ryske 22 (7348280).jpg"
+author = "U.S. Army photo by Spc. Austin Steinborn"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:U_S_,_Finnish,_and_Norwegian_Soldiers_Participate_in_Exercise_Ryske_22_(7348280).jpg"
+illustration = true
+note = "soldats finlandais de la brigade de Kainuu embarquant dans un CH-47 lors de l'exercice Ryske 22"

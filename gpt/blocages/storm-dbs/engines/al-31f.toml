@@ -1,0 +1,35 @@
+key = "al-31f"
+name = "AL-31F (Su-34 standard)"
+kind = "turbofan-afterburning"
+manufacturer = "UEC-Saturn"
+
+[thrust_afterburner]
+value = 122583.1
+unit = "N"
+class = "P"
+source = "uac-su-34"
+ref = "Engine unit"
+note = "12 500 kgf (-2 %) convertis en N"
+
+[thrust_dry]
+value = 76490.0
+unit = "N"
+class = "P"
+source = "wikipedia-al-31"
+note = "7,8 tf"
+
+[sfc_dry]
+value = 2.21e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-al-31"
+ref = "Specifications (AL-31F)"
+note = "0,78 lb/(lbf·h)"
+
+[sfc_afterburner]
+value = 5.55e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-al-31"
+ref = "Specifications (AL-31F)"
+note = "1,96 lb/(lbf·h)"

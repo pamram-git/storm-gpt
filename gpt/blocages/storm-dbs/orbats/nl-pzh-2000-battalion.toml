@@ -1,0 +1,15 @@
+key = "nl-pzh-2000-battalion"
+name = "Pantserhouwitserbataljon (41 Afdeling Veldartillerie)"
+nations = ["NL"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:nl-pzh-2000-battery"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-rnl-army"
+note = "Les bataillons 11 et 41 ont chacun deux batteries PzH 2000 (plus batterie d'état-major, PULS, peloton capteurs omis)."

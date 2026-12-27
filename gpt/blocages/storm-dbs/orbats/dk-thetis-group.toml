@@ -1,0 +1,15 @@
+key = "dk-thetis-group"
+name = "Thetis-klassen havpatruljeskibe"
+nations = ["DK"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:thetis-class"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-thetis-class-dk"
+note = "Thetis, Triton, Vædderen, Hvidbjørnen"

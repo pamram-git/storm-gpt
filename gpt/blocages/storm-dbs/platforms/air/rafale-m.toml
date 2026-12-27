@@ -1,0 +1,274 @@
+key = "rafale-m"
+name = "Dassault Rafale M"
+category = "fighter"
+nations = ["FR"]
+manufacturer = "Dassault Aviation"
+official = "Rafale M"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "wikipedia-rafale"
+note = "flottille 12F le 18 mai 2001, opérationnel en juin 2004 ; embarqué sur le Charles de Gaulle"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-rafale"
+
+[length]
+value = 15.3
+unit = "m"
+class = "P"
+source = "wikipedia-rafale"
+
+[span]
+value = 10.9
+unit = "m"
+class = "P"
+source = "wikipedia-rafale"
+
+[height]
+value = 5.34
+unit = "m"
+class = "P"
+source = "wikipedia-rafale"
+
+[wing_area]
+value = 45.7
+unit = "m2"
+class = "P"
+source = "wikipedia-rafale"
+
+[mass_empty]
+value = 10500.0
+unit = "kg"
+class = "P"
+source = "dassault-rafale-marine-2024"
+note = "environ 10,5 t (fiche Dassault Aviation du Rafale Marine monoplace)"
+
+[mass_max]
+value = 24500.0
+unit = "kg"
+class = "P"
+source = "dassault-rafale-specs"
+
+[fuel_internal]
+value = 4700.0
+unit = "kg"
+class = "P"
+source = "dassault-rafale-specs"
+note = "jusqu à 6,7 t de plus en réservoirs externes"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "dassault-rafale-specs"
+
+[speed_max_altitude]
+value = 531.0
+unit = "m/s"
+class = "P"
+source = "dassault-rafale-specs"
+note = "Mach 1,8, converti à 11 000 m"
+
+[speed_max_sea_level]
+value = 385.8
+unit = "m/s"
+class = "P"
+source = "dassault-rafale-specs"
+note = "750 nœuds"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "dassault-rafale-specs"
+note = "50 000 ft"
+
+[range_ferry]
+value = 3700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rafale"
+note = "3 700 km avec trois réservoirs externes"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "dassault-rafale-specs"
+
+[rcs_front]
+value = 2.45
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 12.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.67
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 14.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00127
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 9200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 6858.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:m88-2"
+count = 2
+source = "wikipedia-rafale"
+
+[[weapon]]
+key = "dbs:weapon:giat-30m791"
+source = "wikipedia-giat-30"
+
+[weapon.count]
+value = 125
+unit = "1"
+class = "P"
+source = "wikipedia-rafale"
+
+[[sensor]]
+key = "dbs:sensor:rbe2-aa"
+source = "wikipedia-rafale"
+
+[[store]]
+key = "dbs:munition:meteor"
+source = "wikipedia-meteor"
+
+[[store]]
+key = "dbs:munition:mica-em"
+source = "wikipedia-mica"
+
+[[store]]
+key = "dbs:munition:mica-ir"
+source = "wikipedia-mica"
+
+[[store]]
+key = "dbs:munition:exocet-am39"
+source = "wikipedia-rafale"
+note = "Exocet AM39 du standard F3 en lutte antinavire"
+
+[[store]]
+key = "dbs:munition:storm-shadow"
+source = "wikipedia-storm-shadow"
+note = "SCALP EG"
+
+[[store]]
+key = "dbs:munition:fuel-tank-rpl-1250"
+source = "theaviationist-rafale-2024"
+ref = "photo caption (patrol of two Rafales)"
+note = "réservoir supersonique de 1 250 litres ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-rpl-2000"
+source = "theaviationist-rafale-2024"
+ref = "photo caption (patrol of two Rafales)"
+note = "réservoirs subsoniques de 2 000 litres ; emport choisi par le scénario"
+
+[[loadout]]
+key = "air-air"
+name = "Air-air : 6 MICA"
+items = [{ store = "dbs:munition:mica-em", count = 6 }]
+source = "wikipedia-rafale"
+ref = "Rafale M performance"
+note = "répartition EM/IR non précisée : tout compté en MICA EM. Configuration citée à propos du Rafale M"
+
+[[loadout]]
+key = "antinavire"
+name = "Antinavire : 1 AM39 Exocet"
+items = [{ store = "dbs:munition:exocet-am39", count = 1 }]
+source = "wikipedia-rafale"
+ref = "armament"
+note = "charge maximale publiée. La source ne précise pas la version du Rafale"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/rafale-m.webp"
+title = "Dassault Rafale M of Flottille 17F lands aboard USS George H.W. Bush (CVN-77) in the Atlantic Ocean on 10 May 2018 (180510-N-UV609-0540).JPG"
+author = "U.S. Navy photo by Mass Communication Specialist 2nd Class David Mora"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Dassault_Rafale_M_of_Flottille_17F_lands_aboard_USS_George_H.W._Bush_(CVN-77)_in_the_Atlantic_Ocean_on_10_May_2018_(180510-N-UV609-0540).JPG"
+
+[description]
+sources = ["wikipedia-rafale"]
+updated = "2026-11-30"
+en = '''The Rafale M is the carrier-borne version of the Dassault Rafale, designed from the start alongside the land versions so that a single aircraft could equip both the French Air Force and the French Navy. It was the first Rafale to enter service, in 2001, initially for air defence of the fleet, replacing the F-8 Crusader and later the Super Étendard.
+
+Compared with the Rafale C it has a reinforced structure, a long-stroke landing gear designed to absorb deck landings, a stronger arresting hook, a nose-gear catapult attachment and a built-in boarding ladder; these changes make it heavier, but it keeps almost the same performance and the same weapons, including the Meteor and MICA missiles, the SCALP cruise missile, the AASM Hammer guided bombs, the Exocet anti-ship missile and the ASMPA nuclear missile. It can also act as a buddy tanker for other Rafales.
+
+The Rafale M equips three flotillas of the French naval air arm, operating from the Charles de Gaulle carrier, and India has ordered it for its own carriers. In STORM it is the combat aircraft of the French carrier group, for air defence, strike and nuclear deterrence at sea.'''
+fr = '''Le Rafale M est la version embarquée du Dassault Rafale, conçue dès l'origine en parallèle des versions terrestres pour qu'un même avion équipe l'armée de l'Air et la Marine nationale. C'est le premier Rafale à entrer en service, en 2001, d'abord pour la défense aérienne de la flotte, en remplacement du F-8 Crusader puis du Super Étendard.
+
+Par rapport au Rafale C, il a une structure renforcée, un train à grand débattement conçu pour absorber les appontages, une crosse d'appontage plus robuste, une barre de catapultage sur le train avant et une échelle d'accès intégrée ; ces modifications l'alourdissent, mais il conserve des performances presque identiques et le même armement, dont les missiles Meteor et MICA, le missile de croisière SCALP, les bombes guidées AASM Hammer, le missile antinavire Exocet et le missile nucléaire ASMPA. Il peut aussi servir de ravitailleur pour d'autres Rafale.
+
+Le Rafale M équipe trois flottilles de l'aéronautique navale, qui opèrent depuis le porte-avions Charles de Gaulle, et l'Inde l'a commandé pour ses propres porte-avions. Dans STORM, c'est l'avion de combat du groupe aéronaval français, pour la défense aérienne, la frappe et la dissuasion nucléaire en mer.'''

@@ -1,0 +1,49 @@
+key = "sincgars-vehicular"
+name = "SINCGARS, version véhicule longue portée (AN/VRC-90 à 92)"
+official = "Single Channel Ground and Airborne Radio System"
+kind = "combat-net-radio"
+nations = ["US"]
+manufacturer = "ITT (Exelis, L3Harris) ; General Dynamics"
+
+[frequency_min]
+value = 30000000.0
+unit = "Hz"
+class = "P"
+source = "fas-a2c2s-sincgars"
+ref = "Frequency Band"
+note = "VHF 30 à 87,975 MHz, 2 320 canaux de 25 kHz"
+
+[frequency_max]
+value = 87975000.0
+unit = "Hz"
+class = "P"
+source = "fas-a2c2s-sincgars"
+ref = "Frequency Band"
+
+[power]
+value = 50.0
+unit = "W"
+class = "P"
+source = "wikipedia-sincgars"
+ref = "Configurations"
+note = "AN/VRC-89 à 92 : 50 W (amplificateur de puissance)"
+
+[range_max]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sincgars"
+ref = "Range"
+note = "portée en vue directe avec l amplificateur, chiffre de planification"
+
+[data_rate]
+value = "16 kbit/s"
+class = "P"
+source = "wikipedia-sincgars"
+note = "données jusqu à 16 000 bit/s, modes paquets et RS-232"
+
+[frequency_hopping]
+value = "oui"
+class = "P"
+source = "wikipedia-sincgars"
+note = "environ 100 sauts par seconde"

@@ -1,0 +1,32 @@
+key = "leonardo-rt-400"
+name = "Leonardo RT-400 (radio HF d aéronef)"
+kind = "hf-radio"
+nations = ["IT"]
+manufacturer = "Leonardo"
+
+[frequency_min]
+value = 2000000.0
+unit = "Hz"
+class = "P"
+source = "leonardo-rt-200-400"
+ref = "Technical data"
+
+[frequency_max]
+value = 30000000.0
+unit = "Hz"
+class = "P"
+source = "leonardo-rt-200-400"
+ref = "Technical data"
+
+[power]
+value = 400.0
+unit = "W"
+class = "P"
+source = "leonardo-rt-200-400"
+note = "RT-200 : 200 W ; RT-400 : 400 W"
+
+[data_rate]
+value = "voix et données"
+class = "P"
+source = "leonardo-rt-200-400"
+note = "liaison de données HF (MIL-STD-188-110B), Link 11 et Link 22 par modem externe"

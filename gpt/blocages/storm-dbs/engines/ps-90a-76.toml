@@ -1,0 +1,30 @@
+key = "ps-90a-76"
+name = "Aviadvigatel PS-90A-76"
+kind = "turbofan"
+manufacturer = "Aviadvigatel"
+
+[thrust_dry]
+value = 142000.0
+unit = "N"
+class = "P"
+source = "wikipedia-ps-90"
+note = "14 500 kgf au décollage"
+
+[sfc_dry]
+value = 1.686e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-ps-90"
+note = "0,595 kg/(kgf·h), régime non précisé"
+
+[mass]
+value = 2950.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ps-90"
+
+[bypass_ratio]
+value = 5.4
+unit = "1"
+class = "P"
+source = "wikipedia-ps-90"

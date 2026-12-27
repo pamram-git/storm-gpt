@@ -1,0 +1,20 @@
+key = "pirate"
+name = "PIRATE"
+kind = "irst"
+manufacturer = "EuroFIRST (Leonardo, Thales, Tecnobit)"
+
+[range_rear]
+value = 90000.0
+unit = "m"
+class = "P"
+source = "wikipedia-irst"
+ref = "Performance"
+note = "avion de combat subsonique vu de l arrière"
+
+[range_front]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "wikipedia-irst"
+ref = "Performance"
+note = "avion de combat subsonique vu de face"

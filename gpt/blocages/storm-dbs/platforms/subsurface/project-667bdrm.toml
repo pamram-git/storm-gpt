@@ -1,0 +1,212 @@
+key = "project-667bdrm"
+name = "Project 667BDRM Delfin (Delta IV)"
+official = "Проект 667БДРМ «Дельфин»"
+nato = "Delta IV"
+category = "ssbn"
+nations = ["RU"]
+manufacturer = "Sevmash (bureau d'études Rubin)"
+
+[in_service]
+value = 1984
+unit = "year"
+class = "P"
+source = "wikipedia-delta-class"
+note = "Verkhoturye (K-51) admis le 28 décembre 1984 selon Wikipedia ; FAS donne décembre 1985 pour le premier"
+
+[length]
+value = 167.0
+unit = "m"
+class = "P"
+source = "fas-667bdrm"
+
+[beam]
+value = 12.0
+unit = "m"
+class = "P"
+source = "fas-667bdrm"
+
+[draught]
+value = 8.8
+unit = "m"
+class = "P"
+source = "fas-667bdrm"
+
+[displacement_surfaced]
+value = 11740000.0
+unit = "kg"
+class = "P"
+source = "fas-667bdrm"
+note = "11 740 t"
+
+[displacement_submerged]
+value = 18200000.0
+unit = "kg"
+class = "P"
+source = "fas-667bdrm"
+note = "18 200 t ; 13 600 t dans globalsecurity-667bdrm, sans précision de l état"
+
+[speed_max_surfaced]
+value = 7.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-delta-class"
+note = "14 nœuds (13 à 14 nœuds selon fas-667bdrm)"
+
+[speed_max_submerged]
+value = 12.35
+unit = "m/s"
+class = "P"
+source = "wikipedia-delta-class"
+note = "24 nœuds (22 à 24 nœuds selon fas-667bdrm, 23 nœuds selon globalsecurity-667bdrm)"
+
+[depth_operational]
+value = 320.0
+unit = "m"
+class = "P"
+source = "fas-667bdrm"
+note = "immersion de conception"
+
+[depth_max]
+value = 400.0
+unit = "m"
+class = "P"
+source = "fas-667bdrm"
+note = "immersion maximale"
+
+[crew]
+value = 130
+unit = "persons"
+class = "P"
+source = "fas-667bdrm"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "fas-667bdrm"
+note = "deux réacteurs à eau sous pression de 90 MW (thermiques) et deux turbines à vapeur"
+
+[rcs_mean]
+value = 3740.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 6460 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 1870.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 7480.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 2240.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 3740.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[power]
+value = 21500000.0
+unit = "W"
+class = "C"
+model = "admiralty-power-v1"
+inputs = ["displacement_submerged", "speed_max_submerged"]
+note = "coefficient de l'Amirauté, moyenne géométrique des sous-marins astute, galerna-class, project-636-3, project-877, project-885m, project-955, project-955a, project-971, rubis, s-80-plus, sauro-class, suffren, triomphant, type-209, type-212a, type-214, ula-class, vanguard-class, walrus"
+
+[[ship]]
+name = "Verkhoturye"
+pennant = "K-51"
+commissioned = 1984
+status = "active"
+source = "wikipedia-delta-class"
+note = "flotte du Nord"
+
+[[ship]]
+name = "Tula"
+pennant = "K-114"
+commissioned = 1987
+status = "active"
+source = "wikipedia-delta-class"
+note = "flotte du Nord"
+
+[[ship]]
+name = "Bryansk"
+pennant = "K-117"
+commissioned = 1988
+status = "active"
+source = "wikipedia-delta-class"
+note = "flotte du Nord"
+
+[[ship]]
+name = "Karelia"
+pennant = "K-18"
+commissioned = 1989
+status = "active"
+source = "wikipedia-delta-class"
+note = "flotte du Nord ; modernisation achevée en 2026 selon Wikipedia, état de service non précisé"
+
+[[ship]]
+name = "Novomoskovsk"
+pennant = "K-407"
+commissioned = 1990
+status = "active"
+source = "wikipedia-delta-class"
+note = "flotte du Nord"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-delta-class", "fas-667bdrm", "globalsecurity-667bdrm"]
+updated = "2026-12-17"
+en = '''The Project 667BDRM Delfin, known to NATO as Delta IV, is the last Soviet generation of nuclear-powered ballistic missile submarines. Designed by the Rubin bureau from 1975 and built by Sevmash at Severodvinsk between 1981 and 1992, seven boats were completed, the first entering service at the end of 1984. They were the mainstay of the Russian sea-based deterrent for three decades and have been modernised to carry the R-29RMU2 Sineva missile.
+
+A boat is about 167 metres long and displaces some 18,200 tonnes submerged, with a crew of about 130. Two pressurised-water reactors drive two steam turbines, for a published submerged speed of 22 to 24 knots. The D-9RM launch system fires its 16 liquid-fuelled missiles in a single salvo from a depth of 55 metres while moving at 6 to 7 knots. Four 533 mm bow tubes complete the armament.
+
+Several boats have left the fleet or been converted; those listed as active serve with the Northern Fleet, and their retirement is being staggered with the arrival of the Borei class.
+
+In STORM the Delta IV is a large, noisier strategic submarine than its successors. Its ballistic missiles are not modelled, as nuclear warfare is outside the scope of the simulation, and the boat has no modelled weapons: it is a high-value target to protect or to hunt.'''
+fr = '''Le projet 667BDRM Delfin, dit Delta IV par l'OTAN, est la dernière génération soviétique de sous-marins nucléaires lanceurs d'engins. Conçu par le bureau Roubine à partir de 1975 et construit par Sevmash à Severodvinsk entre 1981 et 1992, il a donné sept bâtiments, le premier admis au service fin 1984. Ils ont été le pilier de la dissuasion océanique russe pendant trente ans et ont été modernisés pour emporter le missile R-29RMU2 Sineva.
+
+Un bâtiment mesure environ 167 mètres et déplace quelque 18 200 tonnes en plongée, pour environ 130 hommes d'équipage. Deux réacteurs à eau sous pression entraînent deux turbines à vapeur, pour une vitesse publiée en plongée de 22 à 24 nœuds. Le système de lancement D-9RM tire ses 16 missiles à propergol liquide en une seule salve depuis 55 mètres d'immersion, à 6 ou 7 nœuds. Quatre tubes de 533 mm à l'avant complètent l'armement.
+
+Plusieurs bâtiments ont quitté la flotte ou ont été transformés ; ceux qui sont indiqués en service servent dans la flotte du Nord, et leur retrait s'échelonne avec l'arrivée de la classe Borei.
+
+Dans STORM, le Delta IV est un grand sous-marin stratégique plus bruyant que ses successeurs. Ses missiles balistiques ne sont pas modélisés, la guerre nucléaire étant hors du champ de la simulation, et le bâtiment n'a aucune arme modélisée : c'est une cible de grande valeur à protéger ou à traquer.'''
+
+[image]
+file = "images/subsurface/project-667bdrm.webp"
+title = "Submarine Delta IV class.jpg"
+author = "US gov"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Submarine_Delta_IV_class.jpg"

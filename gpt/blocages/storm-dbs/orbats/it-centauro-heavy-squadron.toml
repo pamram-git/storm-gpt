@@ -1,0 +1,15 @@
+key = "it-centauro-heavy-squadron"
+name = "Squadrone cavalleria pesante Centauro"
+nations = ["IT"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:centauro"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Escadron blindé lourd : 14 Centauro (page lue)."

@@ -1,0 +1,171 @@
+key = "dana"
+name = "ShKH vz. 77 Dana"
+category = "self-propelled-artillery"
+nations = ["PL", "CZ"]
+manufacturer = "ZTS Dubnica nad Váhom"
+official = "152 mm samohybná kanónová húfnica vz. 77 DANA"
+
+[in_service]
+value = 1981
+unit = "year"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+ref = "Infobox"
+note = "1981 dans l encadré (1979 dans le texte) ; Pologne : 111 vz. 77 dont 10 portés au standard Dana-M en 2024 ; République tchèque : 53 restants dont 48 en service dans deux groupes d artillerie (juin 2026), à remplacer par le Caesar"
+
+[chassis]
+value = "Tatra 815 8×8"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+note = "châssis Tatra 815 modifié, à roues"
+
+[length]
+value = 11.156
+unit = "m"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+note = "canon vers l avant"
+
+[width]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+
+[height]
+value = 3.63
+unit = "m"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+note = "avec la mitrailleuse antiaérienne"
+
+[mass_combat]
+value = 29250.0
+unit = "kg"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+note = "conducteur, chef de pièce, pointeur, chargeur, servant de munitions"
+
+[power]
+value = 253700.0
+unit = "W"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+note = "Tatra T2-930-34, 340 ch"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+note = "80 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+
+[visual_range]
+value = 6200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 615.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 923.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 615.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 923.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:dana-152-l37"
+source = "wikipedia-152-mm-spgh-dana"
+
+[weapon.count]
+value = 60
+unit = "1"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+note = "60 coups au total, dont 36 dans le chargeur automatique"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "wikipedia-152-mm-spgh-dana"
+note = "mitrailleuse antiaérienne DShK de 12,7 mm, caractéristiques non publiées dans les sources consultées"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-152-mm-spgh-dana"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-152-mm-spgh-dana"]
+updated = "2026-12-02"
+en = '''The ShKH vz. 77 Dana is a 152 mm self-propelled gun-howitzer on a wheeled Tatra 815 8x8 chassis, made by ZTS Dubnica nad Vahom. The infobox gives 1981 as its entry into service (1979 in the text). Poland has 111 vz. 77, of which 10 were brought to the Dana-M standard in 2024. The Czech Republic has 53 left, 48 of them in service in two artillery battalions as of June 2026, and plans to replace them with the Caesar.
+
+The vehicle is 11.156 m long with the gun forward, 3.0 m wide and 3.63 m high with the anti-aircraft machine gun, and weighs 29.25 t. The crew is five. A 340 hp Tatra T2-930-34 engine (253.7 kW) gives a road speed of 80 km/h and a road range of 600 km. The 152.4 mm gun has a barrel of 5.58 m and fires at up to 4 rounds a minute in semi-automatic mode. The range is 20 km with the long-range explosive shell, and 25.5 km with the DN1CZ shell. The vehicle carries 60 rounds, of which 36 are in the automatic loader, and a 12.7 mm DShK machine gun.
+
+In STORM the Dana is a mobile artillery piece for Polish and Czech batteries, and its main limit is its light protection and the 20 to 25.5 km range of its gun, which exposes it to longer-range artillery.'''
+fr = '''Le ShKH vz. 77 Dana est un canon-obusier automoteur de 152 mm sur un châssis à roues Tatra 815 8x8, fabriqué par ZTS Dubnica nad Vahom. L'encadré donne 1981 comme date d'entrée en service (1979 dans le texte). La Pologne possède 111 vz. 77, dont 10 portés au standard Dana-M en 2024. La République tchèque en conserve 53, dont 48 en service dans deux groupes d'artillerie en juin 2026, et prévoit de les remplacer par le Caesar.
+
+Le véhicule mesure 11,156 m de long canon vers l'avant, 3,0 m de large et 3,63 m de haut avec la mitrailleuse antiaérienne, et pèse 29,25 t. L'équipage est de cinq hommes. Un moteur Tatra T2-930-34 de 340 ch (253,7 kW) donne une vitesse de 80 km/h sur route et une autonomie de 600 km. Le canon de 152,4 mm a un tube de 5,58 m et tire jusqu'à 4 coups par minute en mode semi-automatique. La portée est de 20 km avec l'obus explosif à longue portée, et de 25,5 km avec l'obus DN1CZ. Le véhicule emporte 60 coups, dont 36 dans le chargeur automatique, et une mitrailleuse DShK de 12,7 mm.
+
+Dans STORM, le Dana est une pièce d'artillerie mobile pour les batteries polonaises et tchèques, et sa principale limite est sa protection légère et la portée de 20 à 25,5 km de son canon, qui l'expose à une artillerie de plus longue portée.'''
+
+[image]
+file = "images/ground/dana.webp"
+title = "A Czech Land Forces SpGH DANA howitzer with the 132nd Fire Battalion, 13th Artillery Brigade prepares to fire during a decisive action training environment exercise 121025-A-TF309-012.jpg"
+author = "SGT Kirk Evanoff"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:A_Czech_Land_Forces_SpGH_DANA_howitzer_with_the_132nd_Fire_Battalion,_13th_Artillery_Brigade_prepares_to_fire_during_a_decisive_action_training_environment_exercise_121025-A-TF309-012.jpg"
+illustration = true
+note = "Dana tchèque en tir"

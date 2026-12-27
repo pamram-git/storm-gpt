@@ -1,0 +1,18 @@
+key = "seaspray-7400e"
+name = "Leonardo Seaspray 7400E"
+kind = "radar-airborne-maritime"
+manufacturer = "Leonardo"
+
+[range_max]
+value = 92600.0
+unit = "m"
+class = "P"
+source = "leonardo-seaspray-2023"
+note = "image de surface établie à 50 milles nautiques du Wildcat"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Avionics"
+note = "radar AESA en bande X"

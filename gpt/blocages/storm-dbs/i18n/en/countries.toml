@@ -1,0 +1,7 @@
+# English names of the countries of storm-dbs (registry 26.79).
+
+["dbs:country:us"]
+name = "United States"
+
+["dbs:country:ru"]
+name = "Russia"

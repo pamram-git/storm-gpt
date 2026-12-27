@@ -1,0 +1,138 @@
+key = "fpv-ru"
+name = "Drone FPV russe (générique)"
+category = "fpv-drone"
+nations = ["RU"]
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "militarnyi-fpv-2023"
+note = "production en série des drones FPV russes à partir du second semestre 2023 (Bumerang présenté par le ministère russe le 1er mars 2023)"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "gur-shchegol"
+note = "drone sans pilote"
+
+[length]
+value = 0.38
+unit = "m"
+class = "E"
+like = "dbs:aircraft:sting"
+why = "dimension non publiée ; longueur hors tout d'un quadricoptère en X à hélices de 7 pouces (0,178 m) : empattement (distance entre moteurs opposés) × cos 45° + diamètre d'hélice = 0,28 × 0,707 + 0,178 = 0,38 m ; empattement pris à 0,28 m, borne haute de la fourchette de 65 à 280 mm citée par l'IDSA pour les cadres FPV et voisin du minimum géométrique (0,25 m) pour que les hélices voisines ne se chevauchent pas ; même architecture de quadricoptère piloté en vue subjective que le Sting"
+
+[mass_max]
+value = 3.2
+unit = "kg"
+class = "P"
+source = "gur-lun-7"
+note = "masse maximale au décollage ; de 3,1 à 3,5 kg sur les quatre fiches du GUR qui la donnent (Lun-7, Brus-1, Bumerang, version 404)"
+
+[payload_max]
+value = 2.0
+unit = "kg"
+class = "P"
+source = "gur-bumerang"
+note = "charge utile maximale ; de 1 à 2,5 kg sur les cinq fiches du GUR (Shchegol, Lun-7, Brus-1, Bumerang, version 404)"
+
+[speed_max]
+value = 41.67
+unit = "m/s"
+class = "P"
+source = "gur-brus-1"
+note = "150 km/h, valeur des fiches Brus-1 et Shchegol du GUR ; de 90 à 200 km/h sur les cinq fiches"
+
+[range_combat]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "gur-lun-7"
+note = "rayon de combat de la liaison radio, 8 km sur la fiche Lun-7 (de 4 à 8 km sur les cinq fiches du GUR) ; les versions à fibre optique russes dépassent 30 km selon l'Atlantic Council (environ 10 km en 2024 selon le RUSI), valeur non retenue ici"
+
+[endurance]
+value = 900
+unit = "s"
+class = "P"
+source = "gur-bumerang"
+note = "15 minutes, valeur des fiches Bumerang et version 404 du GUR ; de 10 à 40 minutes sur les cinq fiches"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "euromaidanpress-fpv-2024"
+note = "moteurs électriques alimentés par batteries (éléments de batterie parmi les pièces importées)"
+
+[range_ferry]
+value = 16000.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:fpv-ua"
+why = "distance de vol non publiée ; aller et retour sur le rayon de 8 km de la liaison (fiche Lun-7 du GUR, euromaidanpress-fpv-2024), l'endurance de 15 minutes bornant le vol"
+
+[ceiling]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "gur-lun-7"
+note = "altitude de vol maximale de la fiche Lun-7 du GUR (500 m sur la fiche Shchegol)"
+
+[image]
+file = "images/air/fpv-ru.webp"
+title = "FPV-drone of the Southern Group of Russian troops on the Donetsk direction (1).jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:FPV-drone_of_the_Southern_Group_of_Russian_troops_on_the_Donetsk_direction_(1).jpg"
+
+[description]
+sources = ["gur-shchegol", "gur-lun-7", "gur-brus-1", "gur-bumerang", "gur-404-version", "rusi-tactical-third-year", "atlanticcouncil-fibre-optic-drones", "wikipedia-fiber-optic-drone"]
+updated = "2026-12-04"
+en = '''The Russian FPV drone in STORM is a generic platform, not a named model: it stands for the small quadcopters that Russian units fly in great numbers against vehicles, trenches and strongpoints. The pilot wears goggles that show the live picture of the on-board camera, hence "first-person view", and steers the machine to its target, where it is lost.
+
+The values come from the technical sheets of five Russian models published by the Ukrainian intelligence directorate (Shchegol, Lun-7, Brus-1, Bumerang and the 404 version): a take-off mass of about three kilograms, a payload of one to two and a half kilograms, a top speed of 90 to 200 kilometres an hour, a combat radius of four to eight kilometres and ten to forty minutes in the air. Each figure is taken from one of these sheets, and the spread between models is given in the notes.
+
+Since 2024 Russian units have also flown versions controlled through a spooled optical fibre, which radio jamming cannot reach. A British study put their range at about ten kilometres in 2024, and a later analysis reports more than thirty kilometres. The same study notes that the wire degrades flight performance and can snag on obstacles.
+
+In STORM the FPV drone is steered by its operator over a radio link, which electronic warfare can cut. The platform has no warhead of its own: the game takes only the payload mass into account.'''
+fr = '''Le drone FPV russe de STORM est une plateforme générique, non un modèle nommé : il représente les petits quadricoptères que les unités russes lancent en grand nombre contre des véhicules, des tranchées et des points d'appui. Le pilote porte des lunettes qui montrent l'image en direct de la caméra de bord, d'où l'expression « vue subjective » (first-person view), et conduit l'appareil jusqu'à son objectif, où il est perdu.
+
+Les valeurs viennent des fiches techniques de cinq modèles russes publiées par la direction du renseignement ukrainienne (Shchegol, Lun-7, Brus-1, Bumerang et version 404) : une masse au décollage d'environ trois kilogrammes, une charge utile de un à deux kilogrammes et demi, une vitesse maximale de 90 à 200 kilomètres par heure, un rayon de combat de quatre à huit kilomètres et de dix à quarante minutes en l'air. Chaque chiffre est pris sur l'une de ces fiches, et l'écart entre modèles est donné dans les notes.
+
+Depuis 2024, les unités russes emploient aussi des versions pilotées par une fibre optique dévidée en vol, que le brouillage radio n'atteint pas. Une étude britannique estimait leur portée à une dizaine de kilomètres en 2024, et une analyse plus récente fait état de plus de trente kilomètres. La même étude note que le fil dégrade les performances de vol et peut s'accrocher aux obstacles.
+
+Dans STORM, le drone FPV est conduit par son opérateur sur une liaison radio, que la guerre électronique peut couper. La plateforme n'a pas de charge propre : le jeu ne retient que la masse de charge utile.'''
+
+[rcs_front]
+value = 0.026
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["length"]
+note = "multirotor : 0,18 × diagonale², moyenne sur l'azimut mesurée en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[battery_energy]
+value = 223000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "62 Wh : 247 W à la vitesse d'attente de 68 km/h pendant l'endurance publiée (multirotor, finesse équivalente 4, rendement 0,7 × 0,85), soit 0,2 kg d'éléments à 250 Wh/kg (8 % de la masse au décollage)"
+
+[visual_range]
+value = 200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 0.12
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"

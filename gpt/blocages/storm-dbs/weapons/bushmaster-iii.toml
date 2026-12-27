@@ -1,0 +1,75 @@
+key = "bushmaster-iii"
+name = "Bushmaster III 35 mm"
+kind = "gun"
+manufacturer = "Northrop Grumman (ATK)"
+
+[caliber]
+value = 0.035
+unit = "m"
+class = "P"
+source = "wikipedia-bushmaster-iii"
+
+[mass]
+value = 218.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bushmaster-iii"
+
+[rate_of_fire]
+value = 3.333
+unit = "Hz"
+class = "P"
+source = "wikipedia-bushmaster-iii"
+note = "200 coups par minute"
+
+[muzzle_velocity]
+value = 1400.0
+unit = "m/s"
+class = "P"
+source = "rheinmetall-35x228-pmd343"
+note = "flèche PMD343"
+
+[range_max]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "rheinmetall-35x228-pmd343"
+ref = "Main features"
+note = "distance d emploi de la flèche"
+
+[ready_rounds]
+value = 70
+unit = "1"
+class = "P"
+source = "armada-cv9035-mkiiic"
+note = "double alimentation, 35 + 35 coups"
+
+[penetration_kinetic]
+value = 0.1
+unit = "m"
+class = "E"
+like = "dbs:weapon:mk44"
+why = "flèche de moyen calibre (30 mm Nammo, 100 mm à 1 000 m) ; pénétration de la flèche de 35 mm non publiée, borne basse"
+
+[penetration_range]
+value = 1000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:mk44"
+why = "distance de référence de la valeur reprise"
+
+[shell_explosive_mass]
+value = 0.0623
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

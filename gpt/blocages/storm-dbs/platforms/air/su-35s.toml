@@ -1,0 +1,300 @@
+key = "su-35s"
+name = "Su-35S (Flanker-E)"
+official = "Su-35S"
+nato = "Flanker-E"
+category = "fighter"
+nations = ["RU", "CN"]
+manufacturer = "Sukhoi (UAC)"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "mitchell-su-35"
+ref = "IOC"
+
+[length]
+value = 21.9
+unit = "m"
+class = "P"
+source = "apa-su-35s"
+ref = "KnAAPO specifications"
+
+[span]
+value = 15.3
+unit = "m"
+class = "P"
+source = "airforce-technology-su-35"
+ref = "Design"
+
+[height]
+value = 5.9
+unit = "m"
+class = "P"
+source = "airforce-technology-su-35"
+ref = "Design"
+
+[mass_empty]
+value = 18400.0
+unit = "kg"
+class = "P"
+source = "milavia-su-35"
+ref = "Weights"
+note = "sources divergentes : 18 400 kg ici, 19 000 kg dans redstar-su-35s"
+
+[mass_normal]
+value = 25300.0
+unit = "kg"
+class = "P"
+source = "apa-su-35s"
+ref = "Take-off weight, normal (2 RVV-AE + 2 R-73E)"
+
+[mass_max]
+value = 34500.0
+unit = "kg"
+class = "P"
+source = "apa-su-35s"
+ref = "Take-off weight, maximal"
+
+[fuel_internal]
+value = 11500.0
+unit = "kg"
+class = "P"
+source = "apa-su-35s"
+ref = "Maximal fuel load in internal tanks"
+
+[payload_max]
+value = 8000.0
+unit = "kg"
+class = "P"
+source = "rostec-su-35s-2023"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "airforce-technology-su-35"
+
+[speed_max_sea_level]
+value = 388.89
+unit = "m/s"
+class = "P"
+source = "rostec-su-35s-2023"
+note = "1 400 km/h près du sol"
+
+[speed_max_altitude]
+value = 663.9
+unit = "m/s"
+class = "P"
+source = "rostec-su-35s-2023"
+note = "Mach 2,25 en altitude, converti à 11 km (atmosphère type)"
+
+[ceiling]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "rostec-su-35s-2023"
+
+[range_internal_altitude]
+value = 3600000.0
+unit = "m"
+class = "P"
+source = "apa-su-35s"
+ref = "Range with maximal fuel load, cruise altitude"
+
+[range_internal_sea_level]
+value = 1580000.0
+unit = "m"
+class = "P"
+source = "apa-su-35s"
+ref = "Range at H = 0, M = 0.7"
+
+[range_ferry]
+value = 4500000.0
+unit = "m"
+class = "P"
+source = "apa-su-35s"
+ref = "Ferry range with 2 PTB-2000 tanks"
+
+[g_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "redstar-su-35s"
+ref = "Maximum overload"
+
+[wing_area]
+value = 62.0
+unit = "m2"
+class = "P"
+source = "wikipedia-su-35"
+ref = "Specifications"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-35"
+ref = "Specifications"
+
+[rcs_front]
+value = 9.97
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 49.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 15.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 59.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00256
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 10100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:al-41f1s"
+count = 2
+
+[[store]]
+key = "dbs:munition:kh-35u"
+source = "armyrecognition-kh-35u-su-35s"
+
+[[store]]
+key = "dbs:munition:kh-31a"
+source = "redstar-kh-31ad"
+ref = "Aircraft-bearer, famille Kh-31A"
+
+[[store]]
+key = "dbs:munition:r-77-1"
+source = "wikipedia-r-77"
+
+[[store]]
+key = "dbs:munition:r-73"
+source = "apa-su-35s"
+ref = "Normal take-off weight with 2 R-73E"
+
+[[sensor]]
+key = "dbs:sensor:irbis-e"
+source = "wikipedia-irbis-e"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-gsh-30-1"
+ref = "Su-27, Su-30, Su-34, Su-35 : un canon, 150 coups"
+
+[[store]]
+key = "dbs:munition:r-37m"
+source = "gazeta-r-37m-2020"
+
+[[sensor]]
+key = "dbs:sensor:ols-35"
+source = "airforce-technology-su-35"
+
+[[sensor]]
+key = "dbs:sensor:l-150-35"
+source = "mnd-tw-l-150-35-2020"
+ref = "Abstract"
+
+[[loadout]]
+key = "escorte-mixte"
+name = "Escorte : 1 R-37M, 3 R-77-1, 2 R-73, 1 Kh-31P"
+items = [{ store = "dbs:munition:r-37m", count = 1 }, { store = "dbs:munition:r-77-1", count = 3 }, { store = "dbs:munition:r-73", count = 2 }, { store = "dbs:munition:kh-31p", count = 1 }]
+source = "armyrecognition-su-35s-night-sortie-2026"
+ref = "images d'une sortie de nuit"
+note = "emport observé sur vidéo ; R-73/74M et Kh-31PM rapprochés du R-73 et du Kh-31P"
+
+[[loadout]]
+key = "antiradar"
+name = "Antiradar : 2 Kh-31P"
+items = [{ store = "dbs:munition:kh-31p", count = 2 }]
+source = "armyrecognition-su-35s-kh-31p-2025"
+ref = "images officielles"
+note = "kh-31PM rapproché du Kh-31P ; les autres missiles ne sont pas dénombrés"
+
+[[comm]]
+key = "dbs:comm:tks-2m"
+source = "armada-russian-iads-4-2023"
+note = "terminaux du Su-35"
+
+[[store]]
+key = "dbs:munition:kh-31p"
+source = "wikipedia-kh-31"
+ref = "Platforms"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-2000"
+source = "airforce-technology-su-35"
+ref = "Su-35S fuel"
+note = "deux réservoirs PTB-2000 ; emport choisi par le scénario"
+
+[image]
+file = "images/air/su-35s.webp"
+title = "Russian Air Force, RF-81719, Sukhoi Su-35S (49581740157).jpg"
+author = "Anna Zvereva from Tallinn, Estonia"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3ARussian_Air_Force%2C_RF-81719%2C_Sukhoi_Su-35S_%2849581740157%29.jpg"
+
+[description]
+sources = ["wikipedia-su-35", "wikipedia-irbis-e", "wikipedia-al-41f1s"]
+updated = "2026-11-30"
+en = '''The Sukhoi Su-35S is the most advanced Russian development of the Su-27 family, sometimes described as a 4++ generation fighter. Unlike earlier Flanker upgrades, it has no canard foreplanes and no airbrake on its spine: control at extreme angles relies on fly-by-wire controls and the thrust-vectoring nozzles of its two AL-41F1S engines, more powerful than the AL-31F and fitted to give the aircraft supercruise-like performance at high altitude. The structure is lighter and strengthened, and internal fuel capacity increased.
+
+The prototype flew in 2008 and the aircraft entered Russian service in the mid-2010s. Its Irbis-E passive electronically scanned radar has a very long detection range against large targets, complemented by an infrared search and track sensor. It carries R-77 and R-37M long-range missiles, R-73 and R-74 short-range missiles, and a wide range of anti-radiation, anti-ship and guided air-to-ground weapons on twelve pylons.
+
+The Su-35S has been used in Syria and in the war in Ukraine, and China acquired 24 aircraft. In STORM it is the most capable Russian air superiority fighter after the few Su-57s in service.'''
+fr = '''Le Soukhoï Su-35S est le développement russe le plus abouti de la famille Su-27, parfois qualifié de chasseur de génération « 4++ ». Contrairement aux modernisations antérieures du Flanker, il n'a ni plans canard ni aérofrein dorsal : le contrôle aux grands angles repose sur les commandes de vol électriques et les tuyères orientables de ses deux moteurs AL-41F1S, plus puissants que l'AL-31F et lui donnant à haute altitude des performances proches de la supercroisière. La structure est allégée et renforcée, et la capacité en carburant interne accrue.
+
+Le prototype vole en 2008 et l'appareil entre en service en Russie au milieu des années 2010. Son radar à balayage électronique passif Irbis-E a une très grande portée de détection contre les cibles de grande taille, complété par un capteur infrarouge de veille et de poursuite. Il emporte sur douze points d'emport des missiles à longue portée R-77 et R-37M, des missiles à courte portée R-73 et R-74, ainsi qu'une large gamme d'armes antiradar, antinavires et air-sol guidées.
+
+Le Su-35S a été employé en Syrie et pendant la guerre en Ukraine, et la Chine en a acquis 24 exemplaires. Dans STORM, c'est le chasseur russe de supériorité aérienne le plus performant après les quelques Su-57 en service.'''

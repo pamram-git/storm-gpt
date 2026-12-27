@@ -1,0 +1,100 @@
+key = "panzerfaust-3"
+name = "Panzerfaust 3 (PzF 3-IT600, 3-T)"
+kind = "anti-tank-missile"
+nations = ["DE", "IT"]
+manufacturer = "Dynamit Nobel Defence"
+official = "Panzerfaust 3"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "production en série dès 1987, adoption officielle en 1992 ; la charge à tandem 3-T remplace la charge d origine à la fin des années 1990"
+
+[mass]
+value = 15.6
+unit = "kg"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "arme prête au tir, 15,2 à 15,6 kg selon la version ; poste de tir seul 2,3 kg"
+
+[length]
+value = 0.95
+unit = "m"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "950 mm dans l encadré, 1,2 m pour les versions détaillées"
+
+[diameter]
+value = 0.11
+unit = "m"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "calibre de la charge de 110 mm ; tube de 60 mm"
+
+[warhead_mass]
+value = 3.9
+unit = "kg"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+
+[warhead_type]
+value = "tandem HEAT"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "PzF 3-T et 3-IT600 à charge creuse en tandem"
+
+[penetration_shaped]
+value = 0.9
+unit = "m"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "900 mm d acier à blindage homogène pour la charge en tandem (700 mm pour la charge creuse simple)"
+
+[range_max]
+value = 600.0
+unit = "m"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "portée efficace contre cible mobile avec le viseur IS2000 du 3-IT600 ; 400 m contre cible fixe sans le viseur, 920 m portée maximale de tir"
+
+[range_min]
+value = 20.0
+unit = "m"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+
+[speed_max]
+value = 160.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "vitesse initiale de la charge standard ; 152 m/s pour la charge en tandem, 115 m/s dans l encadré"
+
+[guidance]
+value = "unguided"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "roquette non guidée ; le viseur IS2000 du 3-IT600 calcule le point de visée"
+
+[attack_profile]
+value = "direct"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.48
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

@@ -1,0 +1,248 @@
+key = "mi-17"
+name = "Mil Mi-8MT / Mi-17 / Mi-171Sh"
+category = "utility-helicopter"
+nations = ["PL", "BG", "CZ", "SK", "HR", "MK", "LT", "RU"]
+manufacturer = "Mil (Kazan Helicopters, Ulan-Ude Aviation Plant)"
+official = "Ми-8МТ / Ми-17 / Ми-171Ш"
+nato = "Hip"
+rotor_layout = "single"
+
+[in_service]
+value = 1977
+unit = "year"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Infobox"
+note = "Mi-8MT en 1977, Mi-17 en 1981 ; Pologne Mi-17-1V et Mi-17AE, Bulgarie Mi-17-1V, Tchéquie Mi-171Sh de 2005, Croatie dix Mi-171Sh de 2007-2008, Macédoine du Nord Mi-8MT, Lituanie Mi-8MTV-1, Slovaquie neuf Mi-17"
+
+[length]
+value = 18.465
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+
+[height]
+value = 5.65
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 21.25
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+
+[mass_empty]
+value = 7489.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+
+[mass_normal]
+value = 11100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "masse brute"
+
+[mass_max]
+value = 13000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "13 500 kg avec charge sous élingue"
+
+[speed_max]
+value = 77.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "280 km/h"
+
+[speed_cruise]
+value = 72.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "260 km/h"
+
+[range_internal]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "stationnaire hors effet de sol 4 000 m"
+
+[climb_rate]
+value = 8.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "deux pilotes et un mécanicien navigant ; 24 soldats, 12 civières ou 4 000 kg de fret interne, 5 000 kg sous élingue"
+
+[troops]
+value = 24
+unit = "persons"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "24 soldats ou 12 civières"
+
+[transport_mass]
+value = 4000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "fret interne ; 5 000 kg sous élingue ; payload_max (calculée, emports d armes) est une autre grandeur"
+
+[fuel_internal]
+value = 2020.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:nh90-tth"
+why = "carburant interne non publié dans une source admise (le chiffre de 3 700 L de l'article Mi-8 ne précise ni la version ni les réservoirs) ; masse maximale de 13 000 kg × rapport carburant / masse maximale médian des hélicoptères publiés (0,155), le modèle fuel-fraction-rotorcraft-v1 étant écarté par la règle du préfixe (Mi-28N publié, cellule différente)"
+
+[rcs_front]
+value = 4.98
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 9.96
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 5.98
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 14.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 2700.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:tv3-117vm"
+count = 2
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "deux TV3-117VM ; la page cite aussi des VK-2500 de 1 800 kW sur les Mi-17V-5, non retenus ici"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-mil-mi-17"
+ref = "Armament"
+note = "une ou deux mitrailleuses de sabord de 7,62 mm (type PK) ; modèle non publié, mitrailleuse moyenne du moteur"
+
+[[store]]
+key = "dbs:munition:s-8kom"
+nations = ["CZ", "HR"]
+source = "wikipedia-mil-mi-17"
+ref = "Armament"
+
+[store.count]
+value = 20
+unit = "1"
+class = "P"
+source = "militarnyi-s-8kom"
+note = "un bloc de 20 roquettes S-8 ; les Mi-171Sh emportent des roquettes S-8 sur six points d emport (nombre de blocs par appareil non publié)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mil-mi-17", "militarnyi-s-8kom"]
+updated = "2026-12-02"
+en = '''The Mi-8MT, Mi-17 and Mi-171Sh are export and modernised versions of the Soviet Mil Mi-8 twin-engine transport helicopter, known to NATO as Hip. They are built by Kazan Helicopters and the Ulan-Ude Aviation Plant. The Mi-8MT entered service in 1977 and the Mi-17 in 1981. STORM represents them in Poland, Bulgaria, the Czech Republic, Slovakia, Croatia, North Macedonia and Lithuania, including the Mi-171Sh used by the Czech Republic from 2005 and by Croatia from 2007-2008.
+
+The helicopter is 18.465 m long and 5.65 m high, with a rotor of 21.25 m. Empty mass is 7,489 kg and maximum mass 13,000 kg. Two TV3-117VM turboshafts give a maximum speed of 280 km/h, a cruising speed of 260 km/h, a range of 800 km and a ceiling of 6,000 m. Two pilots and a flight engineer crew it, and it carries 24 soldiers, 12 stretchers or 4,000 kg of freight inside, or 5,000 kg under a sling. Armament is one or two 7.62 mm door machine guns, and the Czech and Croatian Mi-171Sh also carry S-8 rocket pods.
+
+In STORM this is the common medium transport helicopter of the central and eastern European forces listed. Its main limit is that the variants differ by country, and only the TV3-117VM engine is modelled, not the more powerful VK-2500 of the Mi-17V-5.'''
+fr = '''Les Mi-8MT, Mi-17 et Mi-171Sh sont des versions d'exportation et modernisées de l'hélicoptère de transport biturbine soviétique Mil Mi-8, désigné Hip par l'OTAN. Ils sont construits par Kazan Helicopters et l'usine d'aviation d'Oulan-Oudé. Le Mi-8MT est entré en service en 1977 et le Mi-17 en 1981. STORM les représente en Pologne, en Bulgarie, en Tchéquie, en Slovaquie, en Croatie, en Macédoine du Nord et en Lituanie, dont les Mi-171Sh employés par la Tchéquie depuis 2005 et par la Croatie depuis 2007-2008.
+
+L'hélicoptère mesure 18,465 m de long et 5,65 m de haut, avec un rotor de 21,25 m. La masse à vide est de 7 489 kg et la masse maximale de 13 000 kg. Deux turbomoteurs TV3-117VM lui donnent une vitesse maximale de 280 km/h, une croisière de 260 km/h, un rayon d'action de 800 km et un plafond de 6 000 m. Deux pilotes et un mécanicien navigant l'arment, et il emporte 24 soldats, 12 civières ou 4 000 kg de fret en soute, ou 5 000 kg sous élingue. L'armement est de une ou deux mitrailleuses de sabord de 7,62 mm, et les Mi-171Sh tchèques et croates portent aussi des blocs de roquettes S-8.
+
+Dans STORM, c'est l'hélicoptère de transport moyen courant des forces d'Europe centrale et orientale citées. Sa principale limite est que les variantes diffèrent selon les pays, et seul le moteur TV3-117VM est modélisé, pas le VK-2500, plus puissant, du Mi-17V-5.'''
+
+[image]
+file = "images/air/mi-17.webp"
+title = "Mi-171Sh Czech Air Force at SIAF 2017.jpg"
+author = "Andrej-airliner"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Mi-171Sh_Czech_Air_Force_at_SIAF_2017.jpg"
+illustration = true
+note = "Mi-171Sh tchèque (CZ)"

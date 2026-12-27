@@ -1,0 +1,15 @@
+key = "lt-vilkas-company"
+name = "Mechanizuotoji kuopa (Vilkas)"
+nations = ["LT"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:vilkas"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-borsuk-company"
+why = "Compagnie d'infanterie mécanisée OTAN à trois sections de 4 véhicules plus 2 au commandement, comme la compagnie Borsuk polonaise."

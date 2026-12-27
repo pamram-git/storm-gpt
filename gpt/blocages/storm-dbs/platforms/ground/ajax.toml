@@ -1,0 +1,157 @@
+key = "ajax"
+name = "Ajax"
+category = "reconnaissance-vehicle"
+nations = ["GB"]
+manufacturer = "General Dynamics UK"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "wikipedia-ajax"
+note = "livraisons aux unités à partir de janvier 2025 ; capacité opérationnelle initiale déclarée en novembre 2025 puis retirée en janvier 2026 ; 589 véhicules de la famille commandés en 2014, dont 245 Ajax à tourelle"
+
+[length]
+value = 7.62
+unit = "m"
+class = "P"
+source = "wikipedia-ajax"
+
+[width]
+value = 3.35
+unit = "m"
+class = "P"
+source = "wikipedia-ajax"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-ajax"
+
+[mass_combat]
+value = 38000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ajax"
+note = "38 t, potentiel de croissance à 42 t ; Army Technology donne 34 t"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-ajax"
+
+[power]
+value = 600000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ajax"
+note = "diesel MTU V8 de 800 ch, boîte Renk HSWL 256B"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-ajax"
+note = "70 km/h"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "E"
+like = "dbs:ground:cv9040c"
+why = "niveau de protection non publié par une source officielle (GlobalSecurity cite le niveau 6 STANAG 4569 dans certaines configurations, non retenu) ; protection frontale prise égale à celle publiée du CV9040C (perforants de 14,5 mm), véhicule chenillé occidental de la même génération"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 287.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 431.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 287.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 431.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:cta-40"
+source = "wikipedia-ajax"
+note = "canon CTAS de 40 mm à munitions télescopées"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-ajax"
+note = "mitrailleuse à chaîne coaxiale L94A1 de 7,62 mm (caractéristiques non publiées)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-ajax", "army-technology-scout-sv"]
+updated = "2026-12-01"
+en = '''Ajax is the British Army's tracked armoured reconnaissance vehicle, built by General Dynamics UK on a design derived from the ASCOD family. The Ministry of Defence ordered 589 vehicles of the family in September 2014 for about 3.5 billion pounds, of which 245 are turreted Ajax; the others are troop carriers, command, repair and engineer versions. The programme suffered long delays, notably over noise and vibration that injured crews; deliveries to front-line units began in January 2025, and an initial operating capability declared in November 2025 was withdrawn in January 2026.
+
+Weighing about 38 tonnes, with room to grow to 42, the Ajax carries a crew of three and is driven by an 800 hp MTU diesel engine, reaching 70 km/h. Its two-man turret mounts the 40 mm cased-telescoped CTAS cannon, shared with the French Jaguar, and a 7.62 mm coaxial chain gun.
+
+In STORM the Ajax is a heavy reconnaissance vehicle: well armed and protected for its role, it can fight for information, but remains a scout rather than a tank.'''
+fr = '''L'Ajax est le véhicule blindé de reconnaissance chenillé de la British Army, construit par General Dynamics UK sur une conception dérivée de la famille ASCOD. Le ministère de la Défense commande 589 véhicules de la famille en septembre 2014 pour environ 3,5 milliards de livres, dont 245 Ajax à tourelle ; les autres sont des versions de transport de troupes, de commandement, de dépannage et du génie. Le programme subit de longs retards, notamment à cause de bruits et de vibrations qui blessent des équipages ; les livraisons aux unités commencent en janvier 2025, et une capacité opérationnelle initiale déclarée en novembre 2025 est retirée en janvier 2026.
+
+D'environ 38 tonnes, avec une marge de croissance jusqu'à 42, l'Ajax emporte un équipage de trois et est propulsé par un diesel MTU de 800 ch, qui lui donne 70 km/h. Sa tourelle biplace porte le canon CTAS de 40 mm à munitions télescopées, commun avec le Jaguar français, et une mitrailleuse à chaîne coaxiale de 7,62 mm.
+
+Dans STORM, l'Ajax est un véhicule de reconnaissance lourd : bien armé et protégé pour son rôle, il peut combattre pour obtenir le renseignement, mais reste un éclaireur et non un char.'''
+
+[image]
+file = "images/ground/ajax.webp"
+title = "AFV (52656589119).jpg"
+author = "Airwolfhound from Hertfordshire, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:AFV_(52656589119).jpg"

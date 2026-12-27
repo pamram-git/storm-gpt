@@ -1,0 +1,25 @@
+key = "76n6"
+name = "76N6 Clam Shell (détection basse altitude du S-300P)"
+official = "76Н6 (5Н66М)"
+kind = "radar-ground-air-search"
+manufacturer = "LEMZ"
+
+[band]
+value = "X"
+class = "P"
+source = "aviationweek-russian-radars"
+note = "bande I, onde continue modulée en fréquence"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "ausairpower-acquisition-gci"
+note = "65 milles nautiques contre une cible à 3 000 ft (50 milles à 1 500 ft) ; 120 km aussi chez Aviation Week pour la version améliorée"
+
+[tracks_max]
+value = 180
+unit = "1"
+class = "P"
+source = "aviationweek-russian-radars"
+note = "version améliorée"

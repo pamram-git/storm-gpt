@@ -1,0 +1,236 @@
+key = "chinook-hc6"
+name = "Chinook HC6"
+category = "utility-helicopter"
+nations = ["GB"]
+manufacturer = "Boeing"
+official = "Chinook HC6 / HC6A (CH-47F)"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-chinook-uk"
+note = "derniers des 14 HC6 (CH-47F neufs) livrés en 2015 ; flotte d environ 51 Chinook (8 HC5, 14 HC6, 29 HC6A, Janes, 2026), les HC6A retirés d ici 2030 ; Chinook dans la RAF depuis 1981"
+
+[length]
+value = 15.6
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+note = "fuselage du CH-47F (30,14 m rotors tournants)"
+
+[rotor_diameter]
+value = 18.29
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+note = "deux rotors de 60 pieds"
+
+[height]
+value = 5.685
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+
+[mass_empty]
+value = 11148.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-47"
+note = "CH-47F"
+
+[mass_max]
+value = 24494.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-47"
+note = "CH-47F, 54 000 lb"
+
+[payload_max]
+value = 10886.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-47"
+note = "24 000 lb ; jusqu à 55 soldats ou 10 t de fret selon la RAF"
+
+[fuel_volume]
+value = 4.088
+unit = "m3"
+class = "P"
+source = "wikipedia-ch-47"
+note = "1 080 gallons US"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-ch-47"
+
+[speed_max]
+value = 87.45
+unit = "m/s"
+class = "P"
+source = "wikipedia-ch-47"
+note = "170 nœuds"
+
+[speed_cruise]
+value = 80.77
+unit = "m/s"
+class = "P"
+source = "wikipedia-ch-47"
+note = "157 nœuds"
+
+[range_internal]
+value = 740000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+note = "400 milles nautiques"
+
+[range_ferry]
+value = 2252000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+note = "1 216 milles nautiques"
+
+[ceiling]
+value = 6100.0
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "raf-chinook"
+note = "deux pilotes et deux opérateurs de systèmes d armes"
+
+[troops]
+value = 55
+unit = "persons"
+class = "P"
+source = "raf-chinook"
+note = "jusqu à 55 soldats selon la RAF"
+
+[transport_mass]
+value = 10886.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-47"
+note = "24 000 lb, identique à payload_max (CH-47F ; la RAF cite 10 t de fret)"
+
+[rcs_front]
+value = 2.64
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 5.27
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 3.16
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 7.91
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.00145
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 9800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 3270.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:t55-ga-714a"
+count = 2
+source = "wikipedia-ch-47"
+note = "deux T55-GA-714A du CH-47F ; les HC6A passent au standard T55-714"
+
+[[sensor]]
+key = "dbs:sensor:helicopter-nvg"
+source = "wikipedia-chinook-uk"
+note = "tourelle optronique à deux caméras infrarouges et télévision bas niveau de lumière ; détecteurs d alerte missile, infrarouge et radar, lance-leurres"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-ch-47"
+note = "jusqu à trois armes sur pivot (rampe et deux fenêtres), en général des mitrailleuses de 7,62 mm de la famille FN MAG, minigun M134 en option (non modélisé)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-ch-47", "wikipedia-chinook-uk", "raf-chinook"]
+updated = "2026-12-02"
+en = '''The Chinook HC6 is the British version of the Boeing CH-47F, a twin-rotor heavy-lift transport helicopter. The Royal Air Force has flown Chinooks since 1981, and the last of 14 newly built HC6 aircraft was delivered in 2015. The RAF fleet is about 51 Chinooks, made up of 8 HC5, 14 HC6 and 29 HC6A, with the HC6A due to be retired by 2030.
+
+Two T55 turboshaft engines drive two 18.29 m rotors. The aircraft has a maximum take-off mass of about 24.5 tonnes, a cruising speed of about 290 km/h and a ceiling of 6 100 m. It can lift up to 10 tonnes of freight or carry as many as 55 soldiers. The crew is four, two pilots and two weapon-systems operators. Self-protection comprises missile, infrared and radar warning, a decoy dispenser and an electro-optical turret, and up to three pintle-mounted 7.62 mm machine guns can be fitted.
+
+In STORM the Chinook HC6 is the heavy transport helicopter for moving troops and loads over medium distances, and its main limitation is its vulnerability: it is large, slow and only lightly armed.'''
+fr = '''Le Chinook HC6 est la version britannique du Boeing CH-47F, un hélicoptère de transport lourd à deux rotors en tandem. La Royal Air Force exploite des Chinook depuis 1981, et le dernier des 14 HC6 neufs a été livré en 2015. La flotte de la RAF compte environ 51 Chinook, soit 8 HC5, 14 HC6 et 29 HC6A, ces derniers devant être retirés d'ici 2030.
+
+Deux turbomoteurs T55 entraînent deux rotors de 18,29 m. L'appareil a une masse maximale au décollage d'environ 24,5 tonnes, une vitesse de croisière d'environ 290 km/h et un plafond de 6 100 m. Il peut emporter jusqu'à 10 tonnes de fret ou 55 soldats. L'équipage est de quatre personnes, deux pilotes et deux opérateurs de systèmes d'armes. L'autoprotection comprend des détecteurs d'alerte missile, infrarouge et radar, un lance-leurres et une tourelle optronique, et jusqu'à trois mitrailleuses de 7,62 mm sur pivot peuvent être installées.
+
+Dans STORM, le Chinook HC6 est l'hélicoptère de transport lourd qui déplace troupes et charges sur des distances moyennes, et sa principale limite est sa vulnérabilité : il est grand, lent et peu armé.'''
+
+[image]
+file = "images/air/chinook-hc6.webp"
+title = "RAF Chinook HC6 ZK551 (40719686283).jpg"
+author = "Sarah Ward"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:RAF_Chinook_HC6_ZK551_%2840719686283%29.jpg"

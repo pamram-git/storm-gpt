@@ -1,0 +1,17 @@
+key = "mrr3d-ng"
+name = "Thales MRR 3D NG"
+kind = "radar-naval-volume-search"
+manufacturer = "Thales"
+
+[band]
+value = "C"
+class = "P"
+source = "deagel-mrr"
+note = "bande G de l OTAN (4 à 6 GHz)"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "deagel-mrr"
+note = "détection jusqu à 120 km ; portée instrumentée 180 km"

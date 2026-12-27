@@ -1,0 +1,245 @@
+key = "globaleye"
+name = "Saab GlobalEye (S 106)"
+category = "aew"
+nations = ["SE"]
+manufacturer = "Saab"
+official = "S 106 (GlobalEye)"
+derived_from = "Bombardier Global 6000"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "wikipedia-saab-globaleye"
+note = "premier appareil livré aux Émirats arabes unis en avril 2020 ; premier appareil suédois (immatriculation 061) présenté le 15 octobre 2026, livraisons à l'armée de l'air suédoise à partir de 2027 (migflug-globaleye-s106)"
+
+[crew]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-saab-globaleye"
+note = "deux pilotes de la cellule Global 6000 (wikipedia-bombardier-global-6000) et cinq postes d'opérateur ; l'avion peut aussi opérer sans opérateur à bord en transmettant ses données à des stations au sol"
+
+[length]
+value = 30.3
+unit = "m"
+class = "P"
+source = "wikipedia-bombardier-global-6000"
+ref = "Specifications"
+note = "cellule d'origine Global 6000 ; dimensions propres au GlobalEye non publiées"
+
+[span]
+value = 28.65
+unit = "m"
+class = "P"
+source = "wikipedia-bombardier-global-6000"
+ref = "Specifications"
+note = "94 pieds, cellule d'origine"
+
+[height]
+value = 7.77
+unit = "m"
+class = "P"
+source = "wikipedia-bombardier-global-6000"
+ref = "Specifications"
+note = "cellule d'origine ; le carénage dorsal de l'antenne Erieye n'est pas compté"
+
+[wing_area]
+value = 94.9
+unit = "m2"
+class = "P"
+source = "wikipedia-bombardier-global-6000"
+ref = "Specifications"
+note = "cellule d'origine"
+
+[mass_max]
+value = 45100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bombardier-global-6000"
+ref = "Specifications"
+note = "cellule d'origine, 99 500 livres ; masse du GlobalEye non publiée"
+
+[fuel_internal]
+value = 20430.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bombardier-global-6000"
+ref = "Specifications"
+note = "cellule d'origine, 45 050 livres"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-bombardier-global-6000"
+note = "turboréacteurs BR710"
+
+[speed_max]
+value = 261.4
+unit = "m/s"
+class = "E"
+like = "dbs:aircraft:g550-caew"
+why = "avion d'affaires à grande vitesse de même classe, transformé de la même manière en avion de guet (carénage dorsal ou antennes de fuselage) ; vitesse du GlobalEye non publiée"
+
+[speed_cruise]
+value = 236.1
+unit = "m/s"
+class = "E"
+like = "dbs:aircraft:g550-caew"
+why = "croisière de Mach 0,80 de la cellule de même classe ; vitesse du GlobalEye non publiée"
+
+[range_ferry]
+value = 10200000.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:g550-caew"
+why = "distance du GlobalEye non publiée ; endurance publiée de 12 heures (saab-globaleye) multipliée par la croisière estimée, inférieure à la portée de convoyage du G550 CAEW (12 500 km) à cause du carénage et de la masse du système"
+
+[endurance]
+value = 43200.0
+unit = "s"
+class = "P"
+source = "saab-globaleye"
+note = "environ 12 heures ; Wikipedia et Saab ailleurs indiquent plus de 11 heures (wikipedia-saab-globaleye)"
+
+[ceiling]
+value = 12497.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:g550-caew"
+why = "plafond du GlobalEye non publié ; plafond opérationnel de 41 000 pieds du G550 CAEW, avion de guet sur cellule d'affaires de même classe (la cellule Global 6000 seule monte à 51 000 pieds)"
+
+[mass_empty]
+value = 24690.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:g550-caew"
+why = "masse à vide du GlobalEye non publiée ; masse à vide en ordre d'exploitation du Global 6000 (23 690 kg, wikipedia-bombardier-global-6000) plus le radar Erieye ER d'environ une tonne (Wikipedia, Saab GlobalEye)"
+
+[rcs_front]
+value = 38.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 117.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 46.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 156.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.002
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 13400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:br710-a2-20"
+count = 2
+source = "wikipedia-bombardier-global-6000"
+ref = "Specifications"
+
+[[sensor]]
+key = "dbs:sensor:erieye-er"
+source = "saab-globaleye"
+ref = "Erieye ER"
+
+[[sensor]]
+key = "dbs:sensor:seaspray-7500e"
+source = "wikipedia-saab-globaleye"
+ref = "Sensors and mission equipment"
+note = "radar de surveillance maritime avec modes SAR et GMTI"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "communications vocales publiées sans modèle : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "communications par satellite publiées (wikipedia-saab-globaleye), terminal non publié : terminal générique (règle STORM)"
+
+[description]
+sources = ["wikipedia-saab-globaleye", "saab-globaleye", "wikipedia-bombardier-global-6000", "migflug-globaleye-s106"]
+updated = "2026-12-02"
+en = '''The GlobalEye, designated S 106 in Swedish service, is an airborne early warning and control aircraft built by Saab on a Bombardier Global 6000 business jet. It combines an Erieye ER radar on the back of the fuselage with a maritime surveillance radar able to produce synthetic-aperture and moving-target images. The first aircraft went to the United Arab Emirates in April 2020, and the first Swedish aircraft was presented on 15 October 2026, with deliveries to the Swedish Air Force starting in 2027.
+
+Saab does not publish dimensions for the GlobalEye, so the file uses those of the original airframe: 30.3 m long, 28.65 m across the wings and 7.77 m high, with a fuel capacity of 20,430 kg for the two BR710 engines. Endurance is about 12 hours. Seven people crew it, two pilots and five mission operators, and it can also work without operators on board by passing its data to ground stations. Satellite communications are part of the system.
+
+In STORM the GlobalEye is the airborne radar picture for the Swedish forces, spotting aircraft and ships over a wide area. Its main limit is that speed, ceiling and range are not published and are estimated from a comparable business-jet surveillance aircraft, so the file is less certain on its flight performance than on its sensors.'''
+fr = '''Le GlobalEye, désigné S 106 dans le service suédois, est un avion de guet aérien et de conduite des opérations construit par Saab sur un avion d'affaires Bombardier Global 6000. Il associe un radar Erieye ER, porté sur le dos du fuselage, à un radar de surveillance maritime capable de produire des images à synthèse d'ouverture et des indications de cibles mobiles. Le premier appareil a été livré aux Émirats arabes unis en avril 2020, et le premier appareil suédois a été présenté le 15 octobre 2026, les livraisons à l'armée de l'air suédoise commençant en 2027.
+
+Saab ne publie pas les dimensions du GlobalEye ; la fiche reprend donc celles de la cellule d'origine : 30,3 m de long, 28,65 m d'envergure et 7,77 m de haut, avec 20 430 kg de carburant pour les deux moteurs BR710. L'autonomie est d'environ 12 heures. L'équipage est de sept personnes, deux pilotes et cinq opérateurs de mission, et l'avion peut aussi travailler sans opérateur à bord en transmettant ses données à des stations au sol. Les communications par satellite font partie du système.
+
+Dans STORM, le GlobalEye fournit l'image radar aéroportée des forces suédoises et repère aéronefs et navires sur une vaste zone. Sa principale limite est que la vitesse, le plafond et la portée ne sont pas publiés et sont estimés d'après un avion de surveillance comparable sur cellule d'affaires : la fiche est donc moins sûre sur les performances de vol que sur les capteurs.'''
+
+[image]
+file = "images/air/globaleye.webp"
+title = "2023 Royal International Air Tattoo SE-RMS (53079560119).jpg"
+author = "Mike Burdett"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:2023_Royal_International_Air_Tattoo_SE-RMS_(53079560119).jpg"
+illustration = true
+note = "GlobalEye SE-RMS au RIAT 2023, au sol"

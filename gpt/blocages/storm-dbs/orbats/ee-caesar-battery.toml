@@ -1,0 +1,15 @@
+key = "ee-caesar-battery"
+name = "Caesar patarei"
+nations = ["EE"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:caesar"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:lt-caesar-ng-battery"
+why = "12 Caesar prévus pour le bataillon d'artillerie de la division, soit deux batteries de 6 comme en Lituanie."

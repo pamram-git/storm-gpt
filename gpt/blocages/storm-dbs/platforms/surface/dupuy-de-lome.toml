@@ -1,0 +1,200 @@
+key = "dupuy-de-lome"
+name = "Dupuy de Lôme (renseignement électromagnétique)"
+official = "Navire collecteur de renseignements Dupuy de Lôme"
+category = "auxiliary"
+nations = ["FR"]
+manufacturer = "Royal Niestern Sander ; Thales"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-dupuy-de-lome"
+note = "admis en avril 2006 ; navire unique, mis en œuvre pour la Direction du renseignement militaire"
+
+[length]
+value = 101.75
+unit = "m"
+class = "P"
+source = "wikipedia-dupuy-de-lome"
+
+[beam]
+value = 15.85
+unit = "m"
+class = "P"
+source = "wikipedia-dupuy-de-lome"
+
+[draught]
+value = 4.9
+unit = "m"
+class = "P"
+source = "wikipedia-dupuy-de-lome"
+
+[displacement_full]
+value = 3600000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-dupuy-de-lome"
+note = "3 100 t ; 3 600 t à pleine charge"
+
+[speed_max]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-dupuy-de-lome"
+note = "16 nœuds ; deux diesels MaK 9M25"
+
+[range_cruise]
+value = 6300000.0
+unit = "m"
+class = "P"
+source = "wikipedia-dupuy-de-lome"
+note = "vitesse non précisée"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:eridan"
+why = "vitesse de la distance franchissable non publiée ; navire à diesels de vitesse maximale voisine (15 nœuds), vitesse économique de 12 nœuds"
+
+[power]
+value = 6580000.0
+unit = "W"
+class = "E"
+like = "dbs:surface:floreal"
+why = "puissance des deux diesels MaK 9M25 non publiée dans une source admise ; navire de surveillance à diesels de déplacement voisin (3 000 t contre 3 600 t)"
+
+[crew]
+value = 108
+unit = "persons"
+class = "P"
+source = "wikipedia-dupuy-de-lome"
+note = "8 officiers, 16 officiers mariniers, 6 quartiers-maîtres, 78 techniciens"
+
+[visual_range]
+value = 31000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 19500.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 9750.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 39000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 11700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 19500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 18.02
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-dupuy-de-lome"
+note = "deux mitrailleuses de 12,7 mm ; système d écoute MINREM non modélisé"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-dupuy-de-lome"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/surface/dupuy-de-lome.webp"
+title = "Dupuy de Lome-IMG 9486.jpg"
+author = "Rama"
+license = "CC BY-SA 2.0 fr"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0/fr/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Dupuy_de_Lome-IMG_9486.jpg"
+
+[description]
+sources = ["wikipedia-dupuy-de-lome", "armyrecognition-dupuy-de-lome-2025"]
+updated = "2026-12-01"
+en = '''The Dupuy de Lôme (A759) is the French Navy's electromagnetic intelligence ship, in service since April 2006. Built to merchant standards in the Netherlands and fitted out by Thales under the MINREM programme, she replaced the Bougainville and was the first French ship designed specifically for signals intelligence. Her specialist personnel work for the Directorate of Military Intelligence (DRM).
+
+About 102 metres long and 3,600 tonnes at full load, the ship reaches 16 knots with two diesel engines. Her large radomes and antennas house systems for intercepting and analysing radio communications and radar emissions far beyond the horizon. She can be available 350 days a year, of which up to 240 at sea. Her crew of about 30 sailors is joined by nearly 80 technicians and analysts. She is armed only with two 12.7 mm machine guns.
+
+The Dupuy de Lôme has operated in the Black Sea after 2014, in the Taiwan Strait in 2021 and in the Baltic Sea in 2025, where she monitors the Russian fleet. In STORM she is a defenceless intelligence ship; her listening systems are not yet modelled by the engine.'''
+fr = '''Le Dupuy de Lôme (A759) est le navire de renseignement électromagnétique de la Marine nationale, en service depuis avril 2006. Construit aux normes civiles aux Pays-Bas et équipé par Thales dans le cadre du programme MINREM, il remplace le Bougainville et est le premier navire français conçu spécifiquement pour le renseignement d'origine électromagnétique. Ses spécialistes travaillent pour la Direction du renseignement militaire (DRM).
+
+Long d'environ 102 mètres pour 3 600 tonnes à pleine charge, le navire atteint 16 nœuds avec deux moteurs diesel. Ses grands radômes et ses antennes abritent les systèmes d'interception et d'analyse des communications radio et des émissions radar bien au-delà de l'horizon. Il peut être disponible 350 jours par an, dont jusqu'à 240 en mer. Son équipage d'une trentaine de marins est complété par près de 80 techniciens et analystes. Il n'est armé que de deux mitrailleuses de 12,7 mm.
+
+Le Dupuy de Lôme opère en mer Noire après 2014, dans le détroit de Taïwan en 2021 et en mer Baltique en 2025, où il surveille la flotte russe. Dans STORM, c'est un navire de renseignement sans défense ; ses systèmes d'écoute ne sont pas encore modélisés par le moteur.'''
+
+[[ship]]
+name = "Dupuy de Lôme"
+pennant = "A759"
+commissioned = 2006
+status = "active"
+source = "wikipedia-dupuy-de-lome"

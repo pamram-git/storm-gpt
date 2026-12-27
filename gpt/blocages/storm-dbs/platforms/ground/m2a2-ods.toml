@@ -1,0 +1,260 @@
+key = "m2a2-ods"
+name = "M2A2 ODS Bradley"
+category = "infantry-fighting-vehicle"
+nations = ["US", "UA", "HR"]
+manufacturer = "BAE Systems"
+official = "M2A2 ODS (ODS-SA) Bradley Fighting Vehicle"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "wikipedia-m2-bradley"
+note = "améliorations tirées de l opération Tempête du désert (ODS)"
+
+[length]
+value = 6.55
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Specifications"
+
+[width]
+value = 3.6
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Specifications"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+note = "M2A2 ODS, au tourelleau du chef"
+
+[mass_combat]
+value = 30120.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m2-bradley"
+note = "M2A2 ODS (30 519 kg dans le texte)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-m2-bradley"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-m2-bradley"
+
+[power]
+value = 447000.0
+unit = "W"
+class = "P"
+source = "bae-bradley"
+note = "Cummins VTA-903T, 600 ch"
+
+[speed_max_road]
+value = 16.94
+unit = "m/s"
+class = "P"
+source = "bae-bradley"
+note = "61 km/h"
+
+[range_road]
+value = 402000.0
+unit = "m"
+class = "P"
+source = "bae-bradley"
+
+[aluminium_hull_front]
+value = 0.0254
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "caisse d aluminium de 25,4 mm"
+
+[aluminium_hull_side]
+value = 0.0254
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "caisse d aluminium de 25,4 mm"
+
+[steel_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "plaques d acier de 32 mm ajoutées sur les flancs depuis le M2A2"
+
+[steel_turret_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "plaques d acier de 32 mm ajoutées à l avant de tourelle depuis le M2A2"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-m2-bradley"
+note = "télémètre laser à sécurité oculaire (ELRF) ajouté par l ODS"
+
+[thermal_generation]
+value = 1
+unit = "1"
+class = "P"
+source = "armyalt-ibas"
+note = "caméras thermiques de première génération (modules communs) des M2A2 de la guerre du Golfe ; la deuxième génération arrive avec l IBAS du M2A3 (les ODS-SA cédés à l Ukraine gardent la visée du tireur de l ODS)"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "deux lance-grenades M257 de quatre tubes"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 212.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 318.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 212.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 318.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.0087
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 25 mm d'aluminium × 0,344"
+
+[armour_hull_front_ce]
+value = 0.0087
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 25 mm d'aluminium × 0,344"
+
+[armour_turret_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "32 mm d'acier"
+
+[armour_turret_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "32 mm d'acier"
+
+[armour_hull_side]
+value = 0.0407
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side", "aluminium_hull_side"]
+note = "32 mm d'acier et 25 mm d'aluminium × 0,344"
+
+[[weapon]]
+key = "dbs:weapon:m242"
+source = "wikipedia-m2-bradley"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:tow-2a"
+source = "wikipedia-m2-bradley"
+note = "TOW 2 (ou Javelin) dans la caisse et deux dans le lanceur"
+
+[store.count]
+value = 7
+unit = "1"
+class = "P"
+source = "wikipedia-m2-bradley"
+note = "cinq missiles dans la caisse et deux dans le lanceur"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-m2-bradley"
+note = "M240C coaxiale (version de la FN MAG)"
+
+[weapon.count]
+value = 2200
+unit = "1"
+class = "P"
+source = "wikipedia-m2-bradley"
+
+[[comm]]
+key = "dbs:comm:sincgars-vehicular"
+source = "fm-11-32"
+note = "le SINCGARS remplace toutes les radios VHF de véhicule de la série AN/VRC-12"
+
+[image]
+file = "images/ground/m2a2-ods.webp"
+title = "Bradley M2A2 ODS of the Croatian Army.jpg"
+author = "Sarah Zaler"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Bradley_M2A2_ODS_of_the_Croatian_Army.jpg"
+
+[description]
+sources = ["wikipedia-m2-bradley", "bae-bradley"]
+updated = "2026-11-30"
+en = '''The M2A2 ODS (Operation Desert Storm) is a version of the American M2 Bradley infantry fighting vehicle incorporating the lessons of the 1991 Gulf War: laser rangefinder, satellite navigation, missile countermeasures and improved situational awareness. The Bradley, built by FMC and then BAE Systems, has been in service since 1981.
+
+Weighing about 30 tonnes, the Bradley carries a crew of three and six or seven infantrymen. Its two-man turret is armed with a 25 mm M242 Bushmaster chain gun, a coaxial machine gun and a twin TOW anti-tank missile launcher, able to destroy tanks at about 3.75 kilometres. Its spaced and reactive-armour-capable protection is good for an infantry fighting vehicle. The United States supplied hundreds of M2A2 ODS Bradleys to Ukraine from 2023, where they proved effective and survivable.
+
+In STORM the M2A2 ODS is an American infantry fighting vehicle with a 25 mm cannon and TOW missiles that can destroy tanks.'''
+fr = '''Le M2A2 ODS (Operation Desert Storm) est une version du véhicule de combat d'infanterie américain M2 Bradley qui intègre les leçons de la guerre du Golfe de 1991 : télémètre laser, navigation par satellite, contre-mesures antimissiles et meilleure connaissance de la situation. Le Bradley, construit par FMC puis BAE Systems, est en service depuis 1981.
+
+D'environ 30 tonnes, le Bradley transporte un équipage de trois et six ou sept fantassins. Sa tourelle biplace est armée d'un canon-mitrailleur M242 Bushmaster de 25 mm, d'une mitrailleuse coaxiale et d'un lanceur double de missiles antichars TOW, capables de détruire un char à environ 3,75 kilomètres. Sa protection, espacée et prête à recevoir du blindage réactif, est bonne pour un véhicule de combat d'infanterie. Les États-Unis ont fourni des centaines de Bradley M2A2 ODS à l'Ukraine à partir de 2023, où ils se sont montrés efficaces et résistants.
+
+Dans STORM, le M2A2 ODS est un véhicule de combat d'infanterie américain doté d'un canon de 25 mm et de missiles TOW capables de détruire des chars.'''

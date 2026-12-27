@@ -1,0 +1,255 @@
+key = "kaszub"
+name = "Kaszub (projet 620)"
+category = "corvette"
+nations = ["PL"]
+manufacturer = "Stocznia Północna (Gdańsk)"
+official = "Korweta patrolowa typu Kaszub (projekt 620)"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "ORP Kaszub admis au service le 15 mars 1987 (3 mars 1987 selon Navypedia) ; seul exemplaire achevé, sept autres coques annulées ; prêté aux gardes-frontières de 1990 à janvier 1991"
+
+[length]
+value = 82.34
+unit = "m"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "82,3 m hors tout selon Navypedia"
+
+[beam]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-kaszub-1987"
+
+[draught]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "tirant d eau de la coque ; 4,9 m avec le dôme de sonar (valeur de Navypedia)"
+
+[displacement_full]
+value = 1202000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "1 183 tonnes longues ; 1 068 t standard ; 1 185 t à pleine charge selon Navypedia"
+
+[power]
+value = 12420000.0
+unit = "W"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "quatre diesels Cegielski-Sulzer AS 16V 25/30 sur deux lignes d arbres (propulsion CODAD), 16 660 ch ; 16 900 ch selon Navypedia"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "27 nœuds ; 26 nœuds selon Navypedia"
+
+[range_cruise]
+value = 5556000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "3 000 milles marins à 14 nœuds"
+
+[range_cruise_speed]
+value = 7.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "14 nœuds"
+
+[crew]
+value = 67
+unit = "persons"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "78 selon Navypedia"
+
+[visual_range]
+value = 25100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 3750.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 1880.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 7500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 2250.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 3750.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 121.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 14.58
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-176ma"
+source = "wikipedia-kaszub-1987"
+note = "AK-176 de 76 mm monté à l avant en septembre 1991 ; AK-176MA de la base retenu faute de précision sur la version"
+[weapon.arc]
+value = "bow"
+class = "P"
+source = "navypedia-kaszub"
+note = "tourelle montée à l avant en 1991 (modernisation de 1991 selon Navypedia)"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kda"
+nations = ["PL"]
+source = "defence24-tryton-kaszub-2016"
+note = "canon automatique de 35 mm Tryton (OSU-35K, canon automatique KDA) intégré en 2016 à la place d un affût de 23 mm, certifié le 19 décembre 2018 ; le canon KDA de la base est celui du Gepard, version navale non publiée"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "un affût bitube de 35/90 mm AM-35 Tryton (OSU-35K) ; ZGS-15M optronique associé non saisi"
+
+[weapon.arc]
+value = "stern"
+class = "P"
+source = "defence24-tryton-kaszub-2016"
+note = "un affût ZU-23-2M a été retiré de la poupe pour installer le canon"
+
+[[weapon]]
+key = "dbs:weapon:2a14"
+source = "wikipedia-kaszub-1987"
+note = "affûts bitubes ZU-23-2M Wróbel de 23 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-kaszub-1987"
+note = "deux affûts doubles depuis 2016 ; trois avant le retrait d un affût de poupe (Navypedia)"
+
+[[store]]
+key = "dbs:munition:9m32m-strela-2m"
+nations = ["PL"]
+source = "navypedia-kaszub"
+note = "deux lanceurs quadruples FASTA-RM de missiles Strela-2M"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "navypedia-kaszub"
+note = "deux lanceurs de quatre tubes et réserve ; Wikipedia indique seulement deux lanceurs de Strela-2M"
+
+[[store]]
+key = "dbs:munition:rgb-60"
+nations = ["PL"]
+source = "navypedia-kaszub"
+note = "deux lance-roquettes anti-sous-marins RBU-6000 de douze tubes ; deux glissières de grenades de profondeur non saisies ; les quatre tubes lance-torpilles de 533 mm (torpilles SET-53M) ne sont pas saisis, torpille absente de la base"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "navypedia-kaszub"
+note = "tubes des deux lance-roquettes (2 × 12) ; réserve non publiée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Kaszub"
+pennant = "240"
+commissioned = 1987
+status = "active"
+source = "wikipedia-kaszub-1987"
+note = "numéro de coque 240 d après le numéro de chantier de Navypedia et la presse polonaise ; état en 2026 non reconfirmé (en service selon Navypedia en 2019)"
+
+[description]
+sources = ["wikipedia-kaszub-1987", "navypedia-kaszub", "defence24-tryton-kaszub-2016"]
+updated = "2026-12-02"
+en = '''ORP Kaszub is a Polish Navy corvette of Project 620, built by Stocznia Północna in Gdańsk. It was commissioned on 15 March 1987 and is the only ship of the type completed; seven other hulls were cancelled. From 1990 to January 1991 it was lent to the border guard. Its role is patrol and anti-submarine warfare.
+
+The ship is 82.34 m long, 10.0 m in beam and displaces about 1,200 tonnes at full load. Four Cegielski-Sulzer diesels on two shafts, totalling about 12.4 MW, give about 27 knots, with a range of 3,000 nautical miles at 14 knots, and a crew of 67. Sensors include air and surface search radars and hull-mounted and dipping sonars. The armament comprises an AK-176 76 mm gun fitted in 1991, a 35 mm Tryton twin mount installed in 2016 and certified in December 2018, two twin 23 mm mounts, two Strela-2M launchers, two RBU-6000 rocket launchers and four 533 mm torpedo tubes.
+
+In STORM Kaszub is a small escort and patrol corvette with basic anti-submarine means, and its main limit is its lack of any anti-ship or area air-defence missile, together with the torpedoes and sonars that the record does not model.'''
+fr = '''L'ORP Kaszub est une corvette de la marine polonaise du projet 620, construite par Stocznia Północna à Gdańsk. Elle a été admise au service le 15 mars 1987 et reste le seul exemplaire achevé du type ; sept autres coques ont été annulées. De 1990 à janvier 1991, elle a été prêtée aux gardes-frontières. Son rôle est la patrouille et la lutte anti-sous-marine.
+
+Le navire mesure 82,34 m de long pour 10,0 m de large et déplace environ 1 200 tonnes à pleine charge. Quatre diesels Cegielski-Sulzer sur deux lignes d'arbres, totalisant environ 12,4 MW, lui donnent environ 27 nœuds, avec une autonomie de 3 000 milles marins à 14 nœuds, pour un équipage de 67 hommes. Les capteurs comprennent des radars de veille air et surface et des sonars de coque et remorqué. L'armement comprend un canon AK-176 de 76 mm monté en 1991, un affût bitube Tryton de 35 mm installé en 2016 et certifié en décembre 2018, deux affûts doubles de 23 mm, deux lanceurs Strela-2M, deux lance-roquettes RBU-6000 et quatre tubes lance-torpilles de 533 mm.
+
+Dans STORM, le Kaszub est une petite corvette d'escorte et de patrouille aux moyens anti-sous-marins élémentaires, et sa principale limite est l'absence de tout missile antinavire ou de défense aérienne de zone, ainsi que les torpilles et sonars que la fiche ne modélise pas.'''
+
+[image]
+file = "images/surface/kaszub.webp"
+title = "ORP Kaszub Gdynia.jpg"
+author = "Łukasz Golowanow"
+license = "Attribution"
+page = "https://commons.wikimedia.org/wiki/File:ORP_Kaszub_Gdynia.jpg"
+illustration = true
+note = "ORP Kaszub à Gdynia"

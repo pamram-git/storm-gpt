@@ -1,0 +1,318 @@
+key = "steregushchiy"
+name = "Steregushchiy class (Project 20380)"
+category = "corvette"
+nations = ["RU"]
+manufacturer = "Severnaya Verf / Amur Shipyard (design Almaz)"
+official = "Projet 20380 Steregushchiy"
+nato = "Steregushchiy"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-steregushchiy"
+ref = "Ships"
+note = "navire de tête mis en service le 28 février 2008"
+
+[length]
+value = 104.5
+unit = "m"
+class = "P"
+source = "bairdmaritime-merkury"
+ref = "Specifications"
+
+[beam]
+value = 11.6
+unit = "m"
+class = "P"
+source = "bairdmaritime-merkury"
+ref = "Specifications"
+note = "à la flottaison ; 13 m au pont selon wikipedia-steregushchiy"
+
+[draught]
+value = 3.7
+unit = "m"
+class = "P"
+source = "bairdmaritime-merkury"
+ref = "Specifications"
+
+[displacement_full]
+value = 2200000.0
+unit = "kg"
+class = "P"
+source = "bairdmaritime-merkury"
+ref = "Displacement"
+note = "2 200 t convertis en kg"
+
+[power]
+value = 17600000.0
+unit = "W"
+class = "P"
+source = "bairdmaritime-merkury"
+ref = "Main engines"
+note = "4 diesels Kolomna 16D49 de 4 400 kW (CODAD)"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "bairdmaritime-merkury"
+ref = "Maximum speed"
+note = "27 nœuds"
+
+[range_cruise]
+value = 7408000.0
+unit = "m"
+class = "P"
+source = "usni-20380-2023"
+note = "environ 4 000 milles à 14 nœuds ; bairdmaritime-merkury donne 4 400"
+
+[range_cruise_speed]
+value = 7.2
+unit = "m/s"
+class = "P"
+source = "usni-20380-2023"
+note = "14 nœuds"
+
+[crew]
+value = 100
+unit = "persons"
+class = "P"
+source = "usni-20380-2023"
+note = "environ 100 ; 90 selon bairdmaritime-merkury"
+
+[helicopters]
+value = 1
+unit = "1"
+class = "P"
+source = "usni-20380-2023"
+note = "hangar pour un Ka-27"
+
+[visual_range]
+value = 31800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 9290.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 4650.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 18600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 5570.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 9290.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 124.1
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 18.5
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[sensor]]
+key = "dbs:sensor:furke-2"
+source = "wikipedia-furke"
+
+[[weapon]]
+key = "dbs:weapon:a-190"
+source = "rusnavy-a-190"
+ref = "corvettes des projets 20380/20385"
+
+[weapon.count]
+value = 80
+unit = "1"
+class = "P"
+source = "roe-a-190e"
+ref = "ammunition allowance"
+note = "80 coups dans le compartiment sous la tourelle"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[store]]
+key = "dbs:munition:kh-35u"
+source = "janes-gremyashchiy"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "janes-gremyashchiy"
+note = "deux lanceurs quadruples de Kh-35"
+
+[[store]]
+key = "dbs:munition:9m96"
+source = "janes-gremyashchiy"
+note = "lanceur vertical Redut de 12 cellules"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "janes-gremyashchiy"
+note = "12 cellules Redut, une 9M96 par cellule"
+
+[[sensor]]
+key = "dbs:sensor:zarya-m"
+source = "wikipedia-steregushchiy"
+ref = "Infobox"
+
+[[sensor]]
+key = "dbs:sensor:vinyetka"
+source = "wikipedia-steregushchiy"
+ref = "Infobox"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "wikipedia-steregushchiy"
+note = "2 mitrailleuses de 14,5 mm sur affûts MTPU"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-steregushchiy"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/steregushchiy.webp"
+title = "Corvette Steregushchiy.jpg"
+author = "Tungsten"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3ACorvette_Steregushchiy.jpg"
+
+[description]
+sources = ["wikipedia-steregushchiy", "wikipedia-furke"]
+updated = "2026-11-30"
+en = '''The Steregushchiy class, or Project 20380, are Russian multipurpose corvettes, the first new major surface combatants designed in Russia after the fall of the Soviet Union. The lead ship was built by the Severnaya Verf shipyard in Saint Petersburg and commissioned in 2008; series production continued at Severnaya Verf and at the Amur shipyard for the Pacific Fleet, with the Baltic and Pacific fleets receiving most of the ships.
+
+With a displacement of about 2,200 tonnes and a superstructure built partly of composite materials to reduce radar signature, they are designed for coastal operations: anti-surface warfare with eight Uran anti-ship missiles, anti-submarine warfare with a hull sonar, a Paket lightweight torpedo system and a hangar for a Ka-27 helicopter, and air defence with the Redut vertical launch system for short- and medium-range missiles on the later ships. A 100 mm gun and close-in weapons complete the armament.
+
+Later ships received improved radars and the Zaslon multifunction radar on the follow-on Project 20385. In STORM the Steregushchiy is a balanced Russian corvette for the Baltic and the Pacific, able to fight surface, submarine and air threats in coastal waters.'''
+fr = '''La classe Steregouchtchi, ou projet 20380, regroupe des corvettes polyvalentes russes, premiers grands combattants de surface conçus en Russie après la chute de l'Union soviétique. Le navire de tête est construit par le chantier Severnaïa Verf de Saint-Pétersbourg et mis en service en 2008 ; la production en série se poursuit à Severnaïa Verf et au chantier de l'Amour pour la flotte du Pacifique, les flottes de la Baltique et du Pacifique recevant la plupart des navires.
+
+D'un déplacement d'environ 2 200 tonnes, avec des superstructures en partie en matériaux composites pour réduire la signature radar, elles sont conçues pour les opérations côtières : lutte antisurface avec huit missiles antinavires Ouran, lutte anti-sous-marine avec un sonar de coque, un système de torpilles légères Paket et un hangar pour un hélicoptère Ka-27, et défense aérienne avec le système de lancement vertical Redout pour missiles à courte et moyenne portée sur les navires plus récents. Un canon de 100 mm et des armes de défense rapprochée complètent l'armement.
+
+Les navires plus récents reçoivent des radars améliorés, et le projet 20385 qui en dérive adopte le radar multifonction Zaslon. Dans STORM, le Steregouchtchi est une corvette russe équilibrée pour la Baltique et le Pacifique, capable de faire face aux menaces de surface, sous-marines et aériennes en eaux côtières.'''
+
+[[ship]]
+name = "Steregushchiy"
+pennant = "530"
+commissioned = 2008
+status = "refit"
+source = "wikipedia-steregushchiy"
+note = "en modernisation"
+
+[[ship]]
+name = "Soobrazitelny"
+pennant = "531"
+commissioned = 2011
+status = "active"
+source = "wikipedia-steregushchiy"
+
+[[ship]]
+name = "Boikiy"
+pennant = "532"
+commissioned = 2013
+status = "refit"
+source = "wikipedia-steregushchiy"
+note = "gravement endommagé par des drones en cale sèche en juin 2026 ; sort inconnu"
+
+[[ship]]
+name = "Stoikiy"
+pennant = "545"
+commissioned = 2014
+status = "active"
+source = "wikipedia-steregushchiy"
+
+[[ship]]
+name = "Sovershennyy"
+pennant = "333"
+commissioned = 2017
+status = "active"
+source = "wikipedia-steregushchiy"
+
+[[ship]]
+name = "Gromkiy"
+pennant = "335"
+commissioned = 2018
+status = "active"
+source = "wikipedia-steregushchiy"
+
+[[ship]]
+name = "Hero of the Russian Federation Aldar Tsydenzhapov"
+pennant = "339"
+commissioned = 2020
+status = "active"
+source = "wikipedia-steregushchiy"
+
+[[ship]]
+name = "Rezkiy"
+pennant = "343"
+commissioned = 2023
+status = "active"
+source = "wikipedia-steregushchiy"

@@ -1,0 +1,15 @@
+key = "pl-lublin-group"
+name = "2. Dywizjon Okrętów Desantowych (Lublin)"
+nations = ["PL"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:lublin-class"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-lublin-class"
+note = "trois bâtiments actifs (Lublin, Kraków, Toruń) ; Gniezno en réserve, Poznań en refonte"

@@ -1,0 +1,67 @@
+key = "grifo-camm-er"
+name = "Grifo (lanceur CAMM-ER)"
+category = "medium-range-air-defence"
+nations = ["IT"]
+manufacturer = "MBDA Italia"
+official = "Sistema GRIFO (CAMM-ER)"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "edr-grifo-samp-t-ng-2026"
+note = "premiers matériels livrés le 22 janvier 2026 à Sabaudia (COMACA) ; programme lancé en 2019, remplace le Skyguard-Aspide ; qualification au tir en avril 2024"
+
+[crew]
+value = 4.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 6 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:x-tar3d"
+source = "armyrecognition-grifo-qualification-2024"
+note = "radar X-TAR3D du module de commandement et d engagement (PCMI), porté par un véhicule séparé, rattaché au lanceur dans ce modèle"
+
+[[store]]
+key = "dbs:munition:camm-er"
+source = "edr-grifo-samp-t-ng-2026"
+note = "contre avions, hélicoptères, drones, missiles de croisière et antiradar ; plus de 40 km (Army Recognition)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-camm"
+note = "jusqu à huit CAMM ou CAMM-ER par lanceur iLauncher ; configuration du lanceur italien non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["edr-grifo-samp-t-ng-2026", "armyrecognition-grifo-qualification-2024", "wikipedia-camm"]
+updated = "2026-12-02"
+en = '''Grifo is the Italian Army's new short-range air defence system, built by MBDA Italia around the CAMM-ER missile and part of the EMADS family. Launched in 2019, it replaces the Skyguard system and its Aspide missiles. The command post and engagement module, integrated with the launcher and missile, passed its qualification firing on 27 and 28 April 2024, and the first equipment was delivered to the Army's air defence artillery command (COMACA) at Sabaudia on 22 January 2026. The Italian Air Force has also chosen the CAMM-ER, for its MAADS system.
+
+The system combines launchers with a command post and engagement module that brings together an MBDA command system, a Rheinmetall Italia X-TAR3D radar and a Leonardo identification friend-or-foe system. The CAMM-ER, developed by MBDA with Avio since 2013, has a new Avio motor and an active seeker. It is 4.2 m long and weighs about 166 kg, and reaches more than 45 km and an altitude of 10 000 m. Launched vertically, it covers 360° against aircraft, helicopters, drones, cruise missiles and anti-radiation missiles. The iLauncher can hold up to eight missiles.
+
+In STORM the Grifo entry is a launcher with the battery's X-TAR3D radar attached, and its main limitation is that its data are partly estimated: the Italian launcher configuration and its crew are not published, so eight missiles and an estimated crew are used.'''
+fr = '''Le Grifo est le nouveau système de défense antiaérienne à courte portée de l'armée de Terre italienne, construit par MBDA Italia autour du missile CAMM-ER et rattaché à la famille EMADS. Lancé en 2019, il remplace le système Skyguard et ses missiles Aspide. Le module de commandement et d'engagement, intégré au lanceur et au missile, a réussi ses tirs de qualification les 27 et 28 avril 2024, et les premiers matériels ont été livrés au commandement de l'artillerie antiaérienne (COMACA) à Sabaudia le 22 janvier 2026. L'armée de l'Air italienne a elle aussi retenu le CAMM-ER, pour son système MAADS.
+
+Le système associe des lanceurs à un module de commandement et d'engagement réunissant un système de commandement de MBDA, un radar X-TAR3D de Rheinmetall Italia et un système d'identification ami-ennemi de Leonardo. Le CAMM-ER, développé par MBDA avec Avio depuis 2013, a un nouveau moteur d'Avio et un autodirecteur actif. Long de 4,2 m pour environ 166 kg, il porte à plus de 45 km et jusqu'à 10 000 m d'altitude. Tiré verticalement, il couvre 360° contre les avions, les hélicoptères, les drones, les missiles de croisière et les missiles antiradar. Le lanceur iLauncher peut recevoir jusqu'à huit missiles.
+
+Dans STORM, le Grifo est représenté par un lanceur auquel est rattaché le radar X-TAR3D de la batterie, et sa principale limite tient à des données en partie estimées : la configuration du lanceur italien et son équipage n'étant pas publiés, huit missiles et un équipage estimé sont retenus.'''
+
+[image]
+file = "images/ground/grifo-camm-er.webp"
+title = "MalaNarew.jpg"
+author = "Ministerstwo Obrony Narodowej"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:MalaNarew.jpg"
+illustration = true
+note = "Lanceur iLauncher CAMM polonais (Mała Narew) sur châssis Jelcz ; aucune photo libre du lanceur CAMM-ER de l'Esercito trouvée"

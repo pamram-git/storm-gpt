@@ -1,0 +1,260 @@
+key = "fremm-alsace"
+name = "FREDA Alsace (défense aérienne)"
+official = "Frégate multimissions à capacité de défense aérienne renforcée (FREDA)"
+category = "frigate"
+nations = ["FR"]
+manufacturer = "Naval Group"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-fremm"
+note = "Alsace livrée le 16 avril 2021, Lorraine admise au service le 13 novembre 2023"
+
+[length]
+value = 142.0
+unit = "m"
+class = "P"
+source = "wikipedia-fremm"
+
+[beam]
+value = 20.0
+unit = "m"
+class = "P"
+source = "wikipedia-fremm"
+
+[draught]
+value = 7.6
+unit = "m"
+class = "P"
+source = "wikipedia-fremm"
+
+[displacement_full]
+value = 6000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fremm"
+note = "6 000 t, charge non précisée"
+
+[power]
+value = 32000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-fremm"
+note = "CODLOG : turbine LM2500+G4 de 32 MW, deux moteurs électriques de 2,5 MW"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-fremm"
+note = "plus de 27 nœuds"
+
+[range_cruise]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fremm"
+note = "6 000 milles nautiques à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-fremm"
+
+[crew]
+value = 145
+unit = "persons"
+class = "P"
+source = "wikipedia-fremm"
+note = "environ 123 en moyenne, détachement aérien compris"
+
+[helicopters]
+value = "1 NH90"
+class = "P"
+source = "wikipedia-fremm"
+
+[visual_range]
+value = 43200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 41900.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 21000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 83800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 25100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 41900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 25.14
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store_group]]
+key = "sylver-a50"
+name = "2 × 16 cellules Sylver A50"
+members = ["dbs:munition:aster-30", "dbs:munition:aster-15"]
+default = "dbs:munition:aster-30"
+
+[store_group.capacity]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-fremm"
+note = "32 Aster 15 ou Aster 30 ; pas de lanceur A70 (pas de MdCN)"
+
+[[store]]
+key = "dbs:munition:aster-30"
+source = "wikipedia-fremm"
+group = "sylver-a50"
+
+[[store]]
+key = "dbs:munition:aster-15"
+source = "wikipedia-fremm"
+group = "sylver-a50"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-fremm"
+note = "un canon de 76 mm"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:herakles"
+source = "wikipedia-fremm"
+note = "version plus puissante sur les FREDA"
+
+[[sensor]]
+key = "dbs:sensor:captas-4"
+source = "wikipedia-fremm"
+note = "sonar remorqué conservé sur les FREDA"
+
+[[weapon]]
+key = "dbs:weapon:narwhal-20b"
+source = "wikipedia-fremm"
+note = "deux Narwhal (section Armement des FREMM françaises)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fremm"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "frégates françaises"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/fremm-alsace.webp"
+title = "FREMM Alsace-MVI 9214 05.jpg"
+author = "Corinne (@cbreizhmabro)"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:FREMM_Alsace-MVI_9214_05.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-fremm", "wikipedia-herakles", "wikipedia-aster"]
+updated = "2026-11-30"
+en = '''The Alsace and the Lorraine are the two air defence frigates of the French FREMM programme, known as FREDA (FREMM de défense aérienne), commissioned in 2021 and 2022. They complement the two Horizon frigates in protecting the French carrier group and naval forces against aircraft, missiles and drones, while keeping the strong anti-submarine capability of the other FREMMs.
+
+Built by Naval Group at Lorient on the same hull of about 6,000 tonnes as the anti-submarine version, they carry 32 Sylver A50 vertical launch cells for Aster 15 and Aster 30 missiles, guided by an improved Herakles multifunction radar, instead of the mix of Aster and land-attack cruise missile cells of the earlier ships. They retain the hull sonar and the CAPTAS-4 towed sonar, MU90 torpedoes, Exocet anti-ship missiles, a 76 mm gun and a hangar for an NH90 Caïman helicopter, and have a reinforced command capacity for air operations.
+
+In 2024 the Alsace shot down drones and missiles launched by the Houthis during a deployment in the Red Sea. In STORM the FREDA is the French air defence frigate, able to engage many air threats simultaneously at long range.'''
+fr = '''L'Alsace et la Lorraine sont les deux frégates de défense aérienne du programme FREMM français, dites FREDA (FREMM de défense aérienne), mises en service en 2021 et 2022. Elles complètent les deux frégates Horizon pour protéger le groupe aéronaval et les forces navales françaises contre avions, missiles et drones, tout en gardant la solide capacité anti-sous-marine des autres FREMM.
+
+Construites par Naval Group à Lorient sur la même coque d'environ 6 000 tonnes que la version anti-sous-marine, elles emportent 32 cellules de lancement vertical Sylver A50 pour missiles Aster 15 et Aster 30, guidés par un radar multifonction Herakles amélioré, au lieu du mélange de cellules Aster et de missiles de croisière navals des navires précédents. Elles conservent le sonar de coque et le sonar remorqué CAPTAS-4, les torpilles MU90, les missiles antinavires Exocet, un canon de 76 mm et un hangar pour un hélicoptère NH90 Caïman, et disposent d'une capacité de commandement renforcée pour les opérations aériennes.
+
+En 2024, l'Alsace abat des drones et des missiles lancés par les Houthis lors d'un déploiement en mer Rouge. Dans STORM, la FREDA est la frégate française de défense aérienne, capable d'engager simultanément de nombreuses menaces aériennes à longue distance.'''
+
+[[ship]]
+name = "Alsace"
+pennant = "D656"
+commissioned = 2021
+status = "active"
+source = "wikipedia-fremm"
+
+[[ship]]
+name = "Lorraine"
+pennant = "D657"
+commissioned = 2023
+status = "active"
+source = "wikipedia-fremm"

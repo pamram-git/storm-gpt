@@ -1,0 +1,43 @@
+key = "cnr-average"
+name = "Radio de combat VHF moyenne (radio non publiée)"
+kind = "combat-net-radio"
+template = "average"
+
+[frequency_min]
+value = 30000000.0
+unit = "Hz"
+class = "C"
+model = "cnr-average-v1"
+inputs = []
+note = "médiane des radios publiées r-168-25u-2, rrc-9310ap, sem-80-90, sincgars-vehicular"
+
+[frequency_max]
+value = 87975000.0
+unit = "Hz"
+class = "C"
+model = "cnr-average-v1"
+inputs = []
+note = "médiane des radios publiées r-168-25u-2, rrc-9310ap, sem-80-90, sincgars-vehicular"
+
+[power]
+value = 39.8
+unit = "W"
+class = "C"
+model = "cnr-average-v1"
+inputs = []
+note = "moyenne géométrique des puissances publiées de r-168-25u-2, rrc-9310ap, sem-80-90, sincgars-vehicular"
+
+[range_max]
+value = 37100.0
+unit = "m"
+class = "C"
+model = "cnr-average-v1"
+inputs = ["power"]
+note = "portée par cnr-range-power-v1 à partir de la puissance moyenne"
+
+[data_rate]
+value = "voix et données (3 radios publiées sur 4 en mode données)"
+class = "C"
+model = "cnr-average-v1"
+inputs = []
+note = "radios publiées : r-168-25u-2, rrc-9310ap, sem-80-90, sincgars-vehicular"

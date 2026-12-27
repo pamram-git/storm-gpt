@@ -1,0 +1,15 @@
+key = "dk-atmos-2000-battery"
+name = "Ildstøttebatteri ATMOS 2000"
+nations = ["DK"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:atmos-2000"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-royal-danish-army"
+note = "Chacune des trois batteries d'appui-feu du 1er bataillon d'artillerie aligne 6 ATMOS 2000."

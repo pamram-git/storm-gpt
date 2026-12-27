@@ -1,0 +1,11 @@
+key = "pt6a-60a"
+name = "Pratt & Whitney Canada PT6A-60A"
+kind = "turboprop"
+manufacturer = "Pratt & Whitney Canada"
+
+[power_max]
+value = 783000.0
+unit = "W"
+class = "P"
+source = "naval-technology-king-air-350er"
+note = "1 050 ch"

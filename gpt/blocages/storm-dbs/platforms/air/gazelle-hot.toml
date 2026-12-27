@@ -1,0 +1,228 @@
+key = "gazelle-hot"
+name = "Gazelle SA 342M HOT (Viviane)"
+category = "attack-helicopter"
+nations = ["FR"]
+manufacturer = "Aérospatiale"
+official = "SA 342M Gazelle"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "helis-gazelle"
+note = "série SA 342M de l Aviation légère de l armée de Terre"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "defense-gazelle-hot"
+note = "2 places"
+
+[length]
+value = 11.97
+unit = "m"
+class = "P"
+source = "defense-gazelle-hot"
+
+[height]
+value = 3.19
+unit = "m"
+class = "P"
+source = "defense-gazelle-hot"
+
+[rotor_diameter]
+value = 10.5
+unit = "m"
+class = "P"
+source = "defense-gazelle-hot"
+
+[mass_empty]
+value = 1200.0
+unit = "kg"
+class = "P"
+source = "techno-science-gazelle"
+note = "SA 342"
+
+[mass_max]
+value = 2000.0
+unit = "kg"
+class = "P"
+source = "defense-gazelle-hot"
+
+[fuel_volume]
+value = 0.735
+unit = "m3"
+class = "P"
+source = "wikipedia-gazelle"
+ref = "Specifications"
+note = "735 litres, famille Gazelle"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "defense-gazelle-hot"
+note = "turbine Astazou XIV"
+
+[speed_max]
+value = 86.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-gazelle"
+ref = "Specifications"
+note = "310 km/h, famille Gazelle"
+
+[speed_cruise]
+value = 66.7
+unit = "m/s"
+class = "P"
+source = "defense-gazelle-hot"
+note = "240 km/h"
+
+[endurance]
+value = 6000.0
+unit = "s"
+class = "P"
+source = "defense-gazelle-hot"
+note = "1 h 40 plus 20 minutes de réserve"
+
+[ceiling]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "wikipedia-gazelle"
+ref = "Specifications"
+note = "famille Gazelle"
+
+[rangefinder]
+value = "none"
+class = "P"
+source = "defense-gazelle-hot"
+note = "lunette gyrostabilisée APX M397, sans télémètre laser publié"
+
+[rcs_front]
+value = 0.788
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 1.58
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 0.946
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 2.36
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 5500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 588.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 392.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:astazou-xiv"
+source = "defense-gazelle-hot"
+
+[[sensor]]
+key = "dbs:sensor:viviane"
+source = "wikipedia-gazelle"
+note = "Gazelle Viviane : système d imagerie thermique des versions antichars récentes"
+
+[[store]]
+key = "dbs:munition:hot-3"
+source = "defense-gazelle-hot"
+note = "quatre missiles HOT"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "defense-gazelle-hot"
+
+[[loadout]]
+key = "antichar"
+name = "Antichar : 4 HOT"
+items = [{ store = "dbs:munition:hot-3", count = 4 }]
+source = "defense-gazelle-hot"
+ref = "Gazelle SA 342 M HOT"
+note = "version du HOT non précisée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/gazelle-hot.webp"
+title = "French Army Gazelle Viviane (5937814172).jpg"
+author = "Jerry Gunner from Lincoln, UK"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:French_Army_Gazelle_Viviane_(5937814172).jpg"
+
+[description]
+sources = ["wikipedia-gazelle", "defense-gazelle-hot", "wikipedia-hot"]
+updated = "2026-12-01"
+en = '''The Aérospatiale SA 342M Gazelle is the anti-tank version of the Gazelle, a light five-seat helicopter that first flew in 1967 and was produced under a Franco-British programme with Westland. The Gazelle introduced the fenestron, a tail rotor enclosed in the fin, which is quieter and safer on the ground than a conventional rotor. More than 1,700 were built for civil and military users in some thirty countries.
+
+The SA 342M, powered by an Astazou XIV turboshaft, carries four HOT wire-guided anti-tank missiles. Its sight was later fitted with the Viviane thermal camera, giving the crew a night firing capability. For decades it was the backbone of the anti-tank helicopter regiments of the French Army's light aviation (ALAT), and it took part in the Gulf War, in operations in Africa and in the 2011 Libyan campaign, where it attacked at night from ships. The Gazelle is being replaced by the H160M Guépard.
+
+In STORM the Gazelle HOT is a light anti-tank helicopter: discreet and agile, it fires its four HOT missiles at a few kilometres, but it is unarmoured and vulnerable once detected.'''
+fr = '''L'Aérospatiale SA 342M Gazelle est la version antichar de la Gazelle, un hélicoptère léger à cinq places qui vole pour la première fois en 1967 et est produit dans le cadre d'un programme franco-britannique avec Westland. La Gazelle introduit le fenestron, un rotor de queue caréné dans la dérive, plus silencieux et plus sûr au sol qu'un rotor classique. Plus de 1 700 exemplaires sont construits pour des utilisateurs civils et militaires dans une trentaine de pays.
+
+La SA 342M, propulsée par un turbomoteur Astazou XIV, emporte quatre missiles antichars filoguidés HOT. Son viseur reçoit ensuite la caméra thermique Viviane, qui donne à l'équipage une capacité de tir de nuit. Elle forme pendant des décennies l'ossature des régiments d'hélicoptères antichars de l'aviation légère de l'armée de Terre (ALAT) et participe à la guerre du Golfe, aux opérations en Afrique et à la campagne de Libye de 2011, où elle attaque de nuit depuis des navires. La Gazelle est en cours de remplacement par le H160M Guépard.
+
+Dans STORM, la Gazelle HOT est un hélicoptère antichar léger : discrète et agile, elle tire ses quatre missiles HOT à quelques kilomètres, mais elle n'est pas blindée et reste vulnérable une fois détectée.'''

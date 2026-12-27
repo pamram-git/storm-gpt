@@ -1,0 +1,119 @@
+key = "m101"
+name = "M101 105 mm (pièce)"
+category = "towed-artillery"
+nations = ["GR", "LT"]
+official = "Howitzer, Light, Towed, 105 mm, M101A1"
+
+[in_service]
+value = 1941
+unit = "year"
+class = "P"
+source = "wikipedia-m101"
+note = "Grèce : 226, Lituanie : 18 (2026)"
+
+[length]
+value = 5.991
+unit = "m"
+class = "P"
+source = "fas-m101"
+note = "en ordre de route"
+
+[width]
+value = 2.159
+unit = "m"
+class = "P"
+source = "fas-m101"
+note = "en ordre de route ; 3,657 m en position de tir"
+
+[height]
+value = 1.574
+unit = "m"
+class = "P"
+source = "fas-m101"
+note = "en ordre de route"
+
+[mass_combat]
+value = 2258.0
+unit = "kg"
+class = "P"
+source = "fas-m101"
+note = "2 260 kg selon Wikipedia"
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "fas-m101"
+
+[visual_range]
+value = 2700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 177.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 266.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 177.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 266.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:m2a1-105"
+source = "wikipedia-m101"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-m101", "fas-m101"]
+updated = "2026-12-02"
+en = '''The M101 is the American 105 mm light towed howitzer adopted in 1941; the fiche follows the M101A1 version. It has been in service since 1941 and is still used by many countries, although the United States has retired it. Greece has 226 and Lithuania 18 (2026).
+
+The gun is 5.99 m long, 2.16 m wide and 1.57 m high in travelling order, and weighs about 2 260 kg. The width increases to 3.66 m when the trails are spread for firing. The crew is eight. It fires 105 mm semi-fixed ammunition, a lighter shell than that of 155 mm pieces, and is a towed piece on a split-trail carriage.
+
+In STORM the M101 is a light towed artillery piece for direct support of infantry units. Its main limit is its light shell and modest range, and as a towed piece it is slow to move and to open fire and is vulnerable to counter-battery fire.'''
+fr = '''Le M101 est l'obusier tracté léger américain de 105 mm, adopté en 1941 ; la fiche suit la version M101A1. Il est en service depuis 1941 et reste employé par de nombreux pays, bien que les États-Unis l'aient retiré. La Grèce en possède 226 et la Lituanie 18 (2026).
+
+La pièce mesure 5,99 m de long, 2,16 m de large et 1,57 m de haut en ordre de route, pour environ 2 260 kg. La largeur passe à 3,66 m lorsque les flèches sont écartées pour le tir. Le personnel de pièce compte huit hommes. Elle tire des munitions semi-fixes de 105 mm, un obus plus léger que celui des pièces de 155 mm, et c'est une pièce tractée à flèches écartables.
+
+Dans STORM, le M101 est une pièce d'artillerie tractée légère, pour l'appui direct des unités d'infanterie. Sa principale limite est son obus léger et sa portée modeste ; pièce tractée, elle est lente à déplacer et à ouvrir le feu, et vulnérable au tir de contrebatterie.'''
+
+[image]
+file = "images/ground/m101.webp"
+title = "M101 howitzer in Valpovo, Croatia.jpg"
+author = "Roko Poljak"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:M101_howitzer_in_Valpovo%2C_Croatia.jpg"
+illustration = true
+note = "M101 105 mm, Croatie"

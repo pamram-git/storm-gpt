@@ -1,0 +1,102 @@
+key = "p-1000-vulkan"
+name = "P-1000 Vulkan (SS-N-12 mod 2 Sandbox)"
+official = "П-1000 «Вулкан» (3М70)"
+nato = "SS-N-12 Sandbox"
+kind = "anti-ship-missile"
+nations = ["RU"]
+manufacturer = "NPO Mashinostroyeniya (OKB-52 Chelomey)"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-p-500-bazalt"
+ref = "P-1000 Vulkan"
+note = "admis au service le 18 décembre 1987"
+
+[length]
+value = 11.7
+unit = "m"
+class = "P"
+source = "wikipedia-p-500-bazalt"
+ref = "Specifications"
+note = "valeur de la fiche du type P-500 Bazalt, non donnée séparément pour le P-1000"
+
+[diameter]
+value = 0.88
+unit = "m"
+class = "P"
+source = "wikipedia-p-500-bazalt"
+ref = "Specifications"
+note = "valeur de la fiche du type P-500 Bazalt, non donnée séparément pour le P-1000"
+
+[warhead_mass]
+value = 1000.0
+unit = "kg"
+class = "P"
+source = "mdaa-p-1000-vulkan"
+note = "ogive explosive semi-perforante de 1 000 kg ; versions de 500 kg et nucléaire (350 kt, non modélisée) citées"
+
+[warhead_type]
+value = "high-explosive semi-armor-piercing"
+class = "P"
+source = "mdaa-p-1000-vulkan"
+
+[range_max]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "mdaa-p-1000-vulkan"
+note = "550 à 700 km selon mdaa-p-1000-vulkan, valeur haute ; 800 km selon wikipedia-p-500-bazalt (source russe citée)"
+
+[speed_max]
+value = 935.0
+unit = "m/s"
+class = "P"
+source = "mdaa-p-1000-vulkan"
+note = "935 m/s publiés ; plus de Mach 3 selon la fiche de wikipedia-p-500-bazalt"
+
+[guidance]
+value = "inertial autopilot with active radar terminal homing"
+class = "P"
+source = "mdaa-p-1000-vulkan"
+note = "pilote automatique en vol, autodirecteur radar actif en phase terminale"
+
+[terminal_altitude]
+value = 25.0
+unit = "m"
+class = "P"
+source = "mdaa-p-1000-vulkan"
+note = "descente à 10 à 40 m en phase terminale, milieu de la fourchette"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 104800.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 880 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 379.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

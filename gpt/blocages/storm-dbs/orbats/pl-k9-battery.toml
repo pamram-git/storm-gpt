@@ -1,0 +1,15 @@
+key = "pl-k9-battery"
+name = "Bateria armatohaubic K9"
+nations = ["PL"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:k9"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-krab-battery"
+why = "Même organisation de dywizjon d'artillerie (8 pièces par batterie) que le Krab dans le même pays."

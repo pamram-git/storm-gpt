@@ -1,0 +1,45 @@
+key = "an-tps-77"
+name = "AN/TPS-77 (radar de veille longue portée)"
+category = "ground-radar"
+nations = ["EE", "LV", "LT", "RO"]
+manufacturer = "Lockheed Martin"
+official = "AN/TPS-77"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:an-tps-77"
+source = "lockheed-tps-77-spec-sheet"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["lockheed-tps-77-spec-sheet", "wikipedia-an-tps-77"]
+updated = "2026-12-02"
+en = '''The AN/TPS-77 is a transportable long-range air surveillance radar made by Lockheed Martin. It belongs to the family of solid-state, L-band three-dimensional radars derived from the AN/FPS-117, itself developed by General Electric from the late 1970s. In STORM it is used by Estonia, Latvia, Lithuania and Romania; the three Baltic states operate it in their shared air surveillance network.
+
+The radar works in the L band, between 1 215 and 1 400 MHz, and reports range, azimuth and height of each target. Lockheed Martin gives a coverage from 10 to 470 km (5 to 250 nautical miles) and a ceiling of 30.5 km. It is smaller than its transportable predecessors and can be moved by a single custom prime mover, but it is installed for long periods at a site and is not meant to move with manoeuvre units. Its design stresses remote, software-monitored operation to keep staffing low; the crew modelled here is a statistical estimate, not a published figure.
+
+In STORM the AN/TPS-77 provides the wide-area air picture that cues air defence and fighters over a national territory. Its main limitation is its fixed siting: it is a high-value, emitting target that is slow to redeploy and has no self-protection.'''
+fr = '''L'AN/TPS-77 est un radar de veille aérienne à longue portée transportable, fabriqué par Lockheed Martin. Il appartient à la famille des radars tridimensionnels à état solide en bande L dérivés de l'AN/FPS-117, que General Electric a conçu à partir de la fin des années 1970. Dans STORM, il est employé par l'Estonie, la Lettonie, la Lituanie et la Roumanie ; les trois États baltes l'exploitent dans leur réseau commun de surveillance aérienne.
+
+Le radar travaille en bande L, de 1 215 à 1 400 MHz, et fournit la distance, le gisement et l'altitude de chaque cible. Lockheed Martin annonce une couverture de 10 à 470 km (5 à 250 milles nautiques) et un plafond de 30,5 km. Plus petit que ses prédécesseurs transportables, il peut être déplacé par un seul tracteur spécifique, mais il est installé durablement sur un site et n'est pas fait pour suivre les unités de manœuvre. Sa conception privilégie l'exploitation à distance, surveillée par logiciel, pour limiter les effectifs ; l'équipage retenu ici est une estimation statistique, non un chiffre publié.
+
+Dans STORM, l'AN/TPS-77 fournit la situation aérienne à grande échelle qui guide la défense aérienne et les chasseurs au-dessus d'un territoire national. Sa principale limite est son implantation fixe : c'est une cible de grande valeur, émettrice, lente à redéployer et sans autoprotection.'''
+
+[image]
+file = "images/ground/an-tps-77.webp"
+title = "TPS 77 Romania.png"
+author = "Revista Cer Senin (armée de l'air roumaine)"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File%3ATPS_77_Romania.png"

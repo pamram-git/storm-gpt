@@ -1,0 +1,26 @@
+key = "by-buk-m1-2-battalion"
+name = "Дывізіён ЗРК «Бук-М1-2»"
+nations = ["BY"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:by-buk-m1-2-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-buk-m1-2-battalion"
+why = "même matériel d'origine russe, organisation publiée du Buk"
+
+[[member]]
+key = "dbs:ground:9s18m1"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-buk-m1-2-battalion"
+why = "un radar de veille par divizion comme dans l'organisation du Buk"

@@ -1,0 +1,106 @@
+key = "9m338"
+name = "9M338 (Tor-M2)"
+official = "9М338К"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "Vympel (Tactical Missiles Corporation)"
+
+[mass]
+value = 163.0
+unit = "kg"
+class = "P"
+source = "janes-tor-e2-2019"
+note = "version d exportation 9M338KE"
+
+[length]
+value = 2.94
+unit = "m"
+class = "P"
+source = "janes-tor-e2-2019"
+
+[diameter]
+value = 0.24
+unit = "m"
+class = "P"
+source = "janes-tor-e2-2019"
+
+[guidance]
+value = "radio command"
+class = "P"
+source = "bre-tor-m2"
+ref = "Тактико-технические характеристики"
+note = "guidage par télécommande protégé contre le brouillage"
+
+[range_max]
+value = 16000.0
+unit = "m"
+class = "P"
+source = "bre-tor-m2"
+ref = "Тактико-технические характеристики"
+
+[range_min]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "bre-tor-m2"
+ref = "Тактико-технические характеристики"
+
+[altitude_max]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "bre-tor-m2"
+ref = "Тактико-технические характеристики"
+
+[altitude_min]
+value = 100.0
+unit = "m"
+class = "P"
+source = "bre-tor-m2"
+ref = "Тактико-технические характеристики"
+
+[speed_max]
+value = 1000.0
+unit = "m/s"
+class = "P"
+source = "janes-tor-e2-2019"
+
+[target_speed_max]
+value = 1000.0
+unit = "m/s"
+class = "P"
+source = "bre-tor-m2"
+ref = "Тактико-технические характеристики"
+
+[single_shot_pk]
+value = 0.8
+unit = "1"
+class = "E"
+like = "dbs:munition:9m330"
+source = "bre-tor-m2km"
+ref = "Боевое применение"
+why = "coefficient de combat annoncé par la BRE (Tor-M2KM, Haut-Karabakh 2020) : 1,1 à 1,2 missile par cible abattue, soit environ 0,85 ; arrondi à 0,8 ; un seul camp, cibles mélangées, pas une mesure par tir ; valeur reprise pour le 9M338, successeur du 9M331 sur le Tor-M2 ; cible de référence : aéronef en vol rectiligne (command-noise-v1)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[warhead_mass]
+value = 19.9
+unit = "kg"
+class = "C"
+model = "warhead-fraction-v1"
+inputs = ["mass"]
+note = "12,2 % de la masse au lancement, moyenne des munitions de la même famille : 3m9, 48n6dm, 48n6e, 57e6, 5v55r, 9m311-m1, 9m311, 9m317, 9m317m, 9m32m-strela-2m, 9m330, 9m33m3, 9m342-igla-s, 9m37, 9m38m1, 9m82md, 9m83m, 9m96, aim-120c, aim-9m, aim-9x, asraam, aster-15, camm-er, camm, essm, fim-92-stinger, gem-t, grom, iris-t-sl, iris-t-sls, iris-t, magic-2, mica-em, mica-ir, mim-23b, mistral, piorun, r-27er, r-27et, r-27r, r-27t, r-37m, r-73, r-77-1, ram-block-2, rbs-70-bolide, rim-7-sea-sparrow, sm-2-block-3a, starstreak, umkhonto-ir, vt1"
+
+[explosive_mass]
+value = 6.98
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

@@ -1,0 +1,33 @@
+key = "murmansk-bn"
+name = "Murmansk-BN (brouilleur de communications en ondes courtes)"
+kind = "hf-comms-jammer"
+
+[range_max]
+value = 5000000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-murmansk-bn"
+ref = "5,000 to 8,000 km, per Russian military sources"
+note = "borne basse de la portée annoncée par des sources militaires russes (5 000 à 8 000 km), portée par réflexion ionosphérique ; revendication non vérifiée"
+
+[frequency_min]
+value = 3.0e6
+unit = "Hz"
+class = "P"
+source = "armyrecognition-murmansk-bn"
+ref = "3-30 MHz"
+
+[frequency_max]
+value = 30.0e6
+unit = "Hz"
+class = "P"
+source = "armyrecognition-murmansk-bn"
+ref = "3-30 MHz"
+
+[jam_erp]
+value = 111000.0
+unit = "W"
+class = "C"
+model = "ecm-v1"
+inputs = ["kind", "range_max"]
+note = "puissance apparente rayonnée du modèle ecm-v1 : émetteur HF de référence de 400 W à 300 km, coupé à la portée du brouilleur, 400 × (5 000 km / 300 km)² ≈ 111 111 W, arrondie à 111 000 W"

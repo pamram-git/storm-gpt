@@ -1,0 +1,40 @@
+key = "r-330zh"
+name = "R-330Zh Zhitel (brouilleur GNSS et communications satellite)"
+kind = "gnss-jammer"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "roe-r-330zh"
+ref = "Ground user equipment jamming range, km: 20-25"
+note = "portée contre les récepteurs au sol (borne haute) : rayon maximal du modèle ludique gnss-jam-v1 (P11.5)"
+
+[range_air]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "roe-r-330zh"
+ref = "Airborne user equipment jamming range, km: not less than 50"
+note = "portée contre les récepteurs embarqués (aéronefs, munitions en vol)"
+
+[peak_power]
+value = 6000.0
+unit = "W"
+class = "P"
+source = "roe-r-330zh"
+ref = "Total energy potential of four active transmit phased arrays: not less than 6000 W"
+note = "puissance rayonnée (borne basse publiée), pour l écoute électronique (P11.5.h)"
+
+[frequency_min]
+value = 1227.6e6
+unit = "Hz"
+class = "P"
+source = "roe-r-330zh"
+ref = "Radio jamming bands: 1227,6; 1575,42; 1500-1900 MHz"
+
+[frequency_max]
+value = 1.9e9
+unit = "Hz"
+class = "P"
+source = "roe-r-330zh"

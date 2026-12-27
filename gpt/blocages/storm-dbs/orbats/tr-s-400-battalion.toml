@@ -1,0 +1,15 @@
+key = "tr-s-400-battalion"
+name = "S-400 taburu"
+nations = ["TR"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:tr-s-400-battery"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-s-400"
+note = "Chaque groupe S-400 se compose de deux batteries d'après la page lue ; d'autres chiffres (7-8 lanceurs) y coexistent."

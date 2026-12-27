@@ -1,0 +1,95 @@
+key = "9m38m1"
+name = "9M38M1"
+official = "9М38М1"
+kind = "surface-to-air-missile"
+nations = ["UA", "RU"]
+manufacturer = "MKB Novator"
+nato = "SA-11 Gadfly"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-buk"
+note = "Buk-M1 adopté en 1983"
+
+[mass]
+value = 690.0
+unit = "kg"
+class = "P"
+source = "wikipedia-buk"
+
+[length]
+value = 5.55
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+note = "longueur du 9M38, même cellule"
+
+[warhead_mass]
+value = 70.0
+unit = "kg"
+class = "P"
+source = "wikipedia-buk"
+note = "charge du 9M38, conservée sur le 9M38M1"
+
+[guidance]
+value = "semi-active radar homing"
+class = "P"
+source = "wikipedia-buk"
+note = "autodirecteur 9E50M1, navigation proportionnelle, fusée radio de proximité"
+
+[range_max]
+value = 35000.0
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+note = "3,3 à 35 km au tableau principal (3 à 42 km dans un autre tableau)"
+
+[range_min]
+value = 3300.0
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+
+[altitude_max]
+value = 22000.0
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+
+[altitude_min]
+value = 15.0
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+
+[load_factor_max]
+value = 19
+unit = "1"
+class = "P"
+source = "wikipedia-buk"
+note = "19 g pour le 9M38"
+
+[speed_max]
+value = 1020.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-buk"
+note = "Mach 3, converti à 340,3 m/s"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 24.6
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

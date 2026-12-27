@@ -1,0 +1,15 @@
+key = "fr-mirage-2000d-squadron"
+name = "Escadron Mirage 2000D"
+nations = ["FR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:mirage-2000d"
+role = "line"
+
+[member.count]
+value = 17
+unit = "1"
+class = "P"
+source = "wikipedia-en-french-air-space-force-2026"
+note = "50 Mirage 2000D répartis entre les escadrons 1/3, 2/3 et 3/3 de Nancy-Ochey, soit environ 17 par escadron (division de la flotte)."

@@ -1,0 +1,251 @@
+key = "sandown-class"
+name = "Sandown (minehunter)"
+official = "Sandown-class minehunter"
+category = "mine-warfare"
+nations = ["GB", "EE", "RO"]
+manufacturer = "Vosper Thornycroft"
+
+[in_service]
+value = 2000
+unit = "year"
+class = "P"
+source = "wikipedia-sandown-class"
+note = "HMS Bangor, admis au service en 2000, dernier navire de la classe en service dans la Royal Navy ; autres navires cédés"
+
+[length]
+value = 52.5
+unit = "m"
+class = "P"
+source = "wikipedia-sandown-class"
+
+[beam]
+value = 10.9
+unit = "m"
+class = "P"
+source = "wikipedia-sandown-class"
+
+[draught]
+value = 2.3
+unit = "m"
+class = "P"
+source = "wikipedia-sandown-class"
+
+[displacement_full]
+value = 600000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sandown-class"
+note = "600 t"
+
+[power]
+value = 1136000.0
+unit = "W"
+class = "P"
+source = "wikipedia-sandown-class"
+note = "diesels Paxman Valenta 6RP200E de 1 523 ch, propulsion diesel-électrique"
+
+[speed_max]
+value = 6.69
+unit = "m/s"
+class = "P"
+source = "wikipedia-sandown-class"
+note = "13 nœuds"
+
+[range_cruise]
+value = 5556000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:eridan"
+why = "distance franchissable non publiée dans une source admise ; chasseur de mines de même taille, comme le Tripartite (3 000 milles nautiques à 12 nœuds publiés) : distance publiée reprise"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:eridan"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée du Tripartite (12 nœuds) reprise"
+
+[crew]
+value = 34
+unit = "persons"
+class = "P"
+source = "wikipedia-sandown-class"
+note = "logements pour 40"
+
+[visual_range]
+value = 16000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1320.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 660.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 2640.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 792.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1320.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 119.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.3
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[sensor]]
+key = "dbs:sensor:sonar-2093"
+source = "wikipedia-sandown-class"
+
+[[weapon]]
+key = "dbs:weapon:ds30b"
+source = "wikipedia-sandown-class"
+note = "canon de 30 mm DS30B Mk1 (portée de 10 km selon la Royal Navy)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-sandown-class"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-sandown-class"
+note = "mitrailleuses de 12,7 mm remplaçant les miniguns depuis 2023"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-sandown-class"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-sandown-class"
+note = "mitrailleuses polyvalentes L7 de 7,62 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-sandown-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/surface/sandown-class.webp"
+title = "HMS Bangor M109.JPG"
+author = "Bruce Davidson (BruceRD)"
+license = "CC BY-SA 2.5"
+license_url = "https://creativecommons.org/licenses/by-sa/2.5"
+page = "https://commons.wikimedia.org/wiki/File:HMS_Bangor_M109.JPG"
+
+[description]
+sources = ["wikipedia-sandown-class", "royal-navy-sandown-class"]
+updated = "2026-12-01"
+en = '''The Sandown class are British single-role minehunters built by Vosper Thornycroft, with glass-reinforced plastic hulls of about 600 tonnes. Fifteen were built for the Royal Navy and for Saudi Arabia; most of the British ships were later sold to Estonia, Lithuania, Romania and Ukraine. HMS Bangor, commissioned in 2000, is the last in Royal Navy service; after years in the Gulf, it has returned to the Clyde.
+
+Fifty-two metres long, a Sandown-class ship carries a crew of 34. Its diesel-electric propulsion with Voith Schneider propellers gives it precise, quiet manoeuvring while hunting, and a top speed of 13 knots. Its Type 2093 variable-depth sonar, lowered under the hull, finds mines on the seabed or moored, which are then destroyed by remote-controlled vehicles or divers. It is armed with a 30 mm gun and machine guns.
+
+In STORM the Sandown class is a minehunter: precise and discreet, it clears mines in front of the fleet but has almost no self-defence.'''
+fr = '''Les navires de la classe Sandown sont des chasseurs de mines britanniques spécialisés construits par Vosper Thornycroft, avec des coques en plastique renforcé de verre d'environ 600 tonnes. Quinze sont construits pour la Royal Navy et l'Arabie saoudite ; la plupart des navires britanniques sont ensuite vendus à l'Estonie, à la Lituanie, à la Roumanie et à l'Ukraine. Le HMS Bangor, admis au service en 2000, est le dernier en service dans la Royal Navy ; après des années dans le Golfe, il est revenu sur la Clyde.
+
+Long de 52 mètres, un navire de la classe Sandown emporte un équipage de 34 personnes. Sa propulsion diesel-électrique à propulseurs Voith Schneider lui donne une manœuvre précise et silencieuse en chasse, et une vitesse maximale de 13 nœuds. Son sonar à immersion variable Type 2093, descendu sous la coque, trouve les mines posées sur le fond ou à orin, qui sont ensuite détruites par des robots téléguidés ou des plongeurs. Il est armé d'un canon de 30 mm et de mitrailleuses.
+
+Dans STORM, la classe Sandown est un chasseur de mines : précis et discret, il dégage les mines devant la flotte mais n'a presque pas d'autodéfense.'''
+
+[[ship]]
+name = "Bangor"
+pennant = "M109"
+commissioned = 2000
+status = "active"
+source = "wikipedia-sandown-class"
+note = "service prolongé de cinq ans"
+
+[[ship]]
+name = "Admiral Cowan"
+pennant = "M313"
+commissioned = 2007
+status = "active"
+source = "wikipedia-sandown-class"
+note = "Estonie, ex-Sandown"
+
+[[ship]]
+name = "Sakala"
+pennant = "M314"
+commissioned = 2008
+status = "active"
+source = "wikipedia-sandown-class"
+note = "Estonie, ex-Inverness"
+
+[[ship]]
+name = "Ugandi"
+pennant = "M315"
+commissioned = 2009
+status = "active"
+source = "wikipedia-sandown-class"
+note = "Estonie, ex-Bridport"

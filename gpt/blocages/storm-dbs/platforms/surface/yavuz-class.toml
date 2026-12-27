@@ -1,0 +1,268 @@
+key = "yavuz-class"
+name = "Frégate Yavuz (MEKO 200 TN)"
+official = "Yavuz sınıfı fırkateyn (MEKO 200 TN)"
+category = "frigate"
+nations = ["TR"]
+manufacturer = "Blohm + Voss et chantier naval de Gölcük"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+note = "TCG Yavuz admise au service le 11 octobre 1987 (désarmée en septembre 2026, navire-musée) ; Turgutreis, Fatih et Yıldırım en service de 1988 à 1989"
+
+[length]
+value = 110.5
+unit = "m"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+
+[beam]
+value = 13.25
+unit = "m"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+
+[draught]
+value = 3.94
+unit = "m"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+
+[displacement_full]
+value = 3030000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+note = "3 030 t en charge"
+
+[power]
+value = 22000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+note = "CODAD : quatre diesels MTU 20V 1163, 30 000 ch, deux arbres à hélices à pas variable"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+note = "27 nœuds"
+
+[range_cruise]
+value = 7408000.0
+unit = "m"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+note = "4 000 milles marins à 20 nœuds"
+
+[range_cruise_speed]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+note = "20 nœuds"
+
+[crew]
+value = 180
+unit = "persons"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+note = "29 officiers et 151 hommes du rang"
+
+[helicopters]
+value = "1 AB 212 ASW"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+note = "hangar et plateforme"
+
+[visual_range]
+value = 33600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 15000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 7500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 30000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 9000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 15000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 125.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 19.57
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:mk-45-mod-4"
+source = "wikipedia-yavuz-class-frigate"
+note = "canon de 127 mm (5 pouces/54) ; modèle exact non précisé par la page, rattaché au Mk 45 de la base"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:sea-zenith-25"
+source = "wikipedia-yavuz-class-frigate"
+note = "trois systèmes Sea Zenith de 25 mm"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+
+[[store]]
+key = "dbs:munition:rim-7-sea-sparrow"
+source = "wikipedia-yavuz-class-frigate"
+note = "lanceur Mk 21 selon la page (Mk 29 sur la classe d'après la littérature) ; seize missiles"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-yavuz-class-frigate"
+note = "Harpoon (version non précisée), deux lanceurs Mk 141 de quatre"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "wikipedia-yavuz-class-frigate"
+note = "deux lance-torpilles triples Mk 32 de 324 mm ; rechargements non publiés"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-yavuz-class-frigate"
+
+[[sensor]]
+key = "dbs:sensor:de1160"
+source = "wikipedia-yavuz-class-frigate"
+note = "sonar de coque SQS-56 / DE 1160 ; radars HSA DA08, STIR 124, TM 1126 et AWS-6 non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Turgutreis"
+pennant = "F241"
+commissioned = 1988
+status = "active"
+source = "wikipedia-yavuz-class-frigate"
+
+[[ship]]
+name = "Fatih"
+pennant = "F242"
+commissioned = 1988
+status = "active"
+source = "wikipedia-yavuz-class-frigate"
+note = "utilisée pour les essais et l'entraînement (liste Wikipedia des navires turcs)"
+
+[[ship]]
+name = "Yıldırım"
+pennant = "F243"
+commissioned = 1989
+status = "active"
+source = "wikipedia-yavuz-class-frigate"
+
+[description]
+sources = ["wikipedia-yavuz-class-frigate"]
+updated = "2026-12-02"
+en = '''The Yavuz class is a group of four frigates of the MEKO 200 TN design, built by Blohm + Voss and the Golcuk shipyard for the Turkish Navy. TCG Yavuz was commissioned on 11 October 1987 and decommissioned in September 2026 to become a museum ship; Turgutreis, Fatih and Yildirim entered service in 1988 and 1989.
+
+A ship is 110.5 m long, 13.25 m in beam, with a draught of 3.94 m and a full-load displacement of 3 030 tonnes. Four MTU diesels of 30 000 hp drive two controllable-pitch propellers, giving 27 knots and a range of 4 000 nautical miles at 20 knots. The crew is 180 and the hangar holds one AB 212 ASW helicopter. Armament is a 127 mm gun, three 25 mm Sea Zenith mounts, 16 Sea Sparrow missiles, eight Harpoon missiles and two triple 324 mm torpedo tube mounts. The hull sonar is the SQS-56, also designated DE 1160.
+
+In STORM the Yavuz class is a first-generation escort frigate for anti-submarine and anti-surface work. Its main limit is its short-range air defence, based on Sea Sparrow missiles, which falls well short of the newer Turkish frigates.'''
+fr = '''La classe Yavuz est un groupe de quatre frégates de conception MEKO 200 TN, construites par Blohm + Voss et le chantier naval de Gölcük pour la marine turque. Le TCG Yavuz a été admis au service le 11 octobre 1987 et désarmé en septembre 2026 pour devenir navire-musée ; les Turgutreis, Fatih et Yıldırım sont entrés en service en 1988 et 1989.
+
+Un bâtiment mesure 110,5 m de long, 13,25 m de large, avec un tirant d'eau de 3,94 m et un déplacement en charge de 3 030 tonnes. Quatre diesels MTU de 30 000 ch entraînent deux hélices à pas variable, pour 27 nœuds et une autonomie de 4 000 milles marins à 20 nœuds. L'équipage est de 180 hommes et le hangar abrite un hélicoptère AB 212 ASW. L'armement comprend un canon de 127 mm, trois affûts Sea Zenith de 25 mm, 16 missiles Sea Sparrow, huit missiles Harpoon et deux supports triples de tubes lance-torpilles de 324 mm. Le sonar de coque est le SQS-56, aussi désigné DE 1160.
+
+Dans STORM, la classe Yavuz est une frégate d'escorte de première génération pour la lutte anti-sous-marine et antisurface. Sa principale limite est sa défense aérienne à courte portée, fondée sur les missiles Sea Sparrow, bien en deçà de celle des frégates turques plus récentes.'''
+
+[image]
+file = "images/surface/yavuz-class.webp"
+title = "TCG Turgutreis (F-241).jpg"
+author = "MC2 Amanda S. Kitchner"
+license = "Public domain"
+license_url = "https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain"
+page = "https://commons.wikimedia.org/wiki/File:TCG_Turgutreis_(F-241).jpg"
+illustration = true
+note = "TCG Turgutreis F-241"

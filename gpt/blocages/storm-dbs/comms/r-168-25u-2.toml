@@ -1,0 +1,49 @@
+key = "r-168-25u-2"
+name = "R-168-25U-2 Akveduk"
+official = "Р-168-25У-2 «Акведук»"
+kind = "combat-net-radio"
+nations = ["RU"]
+manufacturer = "Sarapul Radio Plant (Roselectronica)"
+
+[frequency_min]
+value = 30000000.0
+unit = "Hz"
+class = "P"
+source = "roe-catalogue-r-168-25ue"
+ref = "R-168-25UE VHF/UHF radio set"
+note = "version d exportation R-168-25UE : 30,0 à 107,975 MHz"
+
+[frequency_max]
+value = 107975000.0
+unit = "Hz"
+class = "P"
+source = "roe-catalogue-r-168-25ue"
+ref = "R-168-25UE VHF/UHF radio set"
+
+[power]
+value = 25.0
+unit = "W"
+class = "P"
+source = "roe-catalogue-r-168-25ue"
+ref = "Power, W"
+
+[range_max]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "roe-catalogue-r-168-25ue"
+ref = "Communications range, km"
+note = "à l arrêt ; 20 km en marche"
+
+[range_moving]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "roe-catalogue-r-168-25ue"
+ref = "Communications range, km : on the move"
+
+[data_rate]
+value = "voix et données numériques chiffrées (débit non publié)"
+class = "P"
+source = "armyrecognition-t-72b3m"
+note = "les R-168-25UE-2 permettent la transmission chiffrée de la voix et des données"

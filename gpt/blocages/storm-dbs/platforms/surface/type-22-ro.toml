@@ -1,0 +1,236 @@
+key = "type-22-ro"
+name = "Regele Ferdinand class (Type 22 Batch 2)"
+category = "frigate"
+nations = ["RO"]
+manufacturer = "Swan Hunter / Yarrow"
+official = "Fregata tip 22 (Regele Ferdinand)"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "wikipedia-type-22"
+note = "Regele Ferdinand admise au service roumain le 9 septembre 2004"
+
+[length]
+value = 148.2
+unit = "m"
+class = "P"
+source = "mapn-regele-ferdinand"
+
+[beam]
+value = 14.75
+unit = "m"
+class = "P"
+source = "mapn-regele-ferdinand"
+
+[draught]
+value = 4.6
+unit = "m"
+class = "P"
+source = "navy-ro-f221"
+note = "tirant d eau maximal"
+
+[displacement_full]
+value = 4900000.0
+unit = "kg"
+class = "P"
+source = "mapn-regele-ferdinand"
+note = "4 900 t ; 4 800 t standard chez Wikipedia"
+
+[power]
+value = 40000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-type-22"
+note = "deux turbines Olympus TM3B, 54 000 ch (40 MW)"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "navy-ro-f221"
+note = "30 nœuds"
+
+[range_cruise]
+value = 8334000.0
+unit = "m"
+class = "P"
+source = "navy-ro-f221"
+note = "4 500 milles"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "navypedia-regele-ferdinand"
+note = "4 500 milles à 18 nœuds"
+
+[crew]
+value = 205
+unit = "persons"
+class = "P"
+source = "navy-ro-f221"
+
+[visual_range]
+value = 45100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 30900.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 15500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 61800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 18500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 30900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 127.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 26.24
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[sensor]]
+key = "dbs:sensor:type-967"
+source = "navypedia-regele-ferdinand"
+note = "radars Type 967/968 conservés"
+
+[[sensor]]
+key = "dbs:sensor:type-968"
+source = "navypedia-regele-ferdinand"
+note = "radars Type 967/968 conservés"
+
+[[sensor]]
+key = "dbs:sensor:type-2050"
+source = "navypedia-regele-ferdinand"
+note = "anciens sonars remplacés par un seul Type 2050 avant la cession"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "navy-ro-f221"
+note = "canon super-rapide OTO Melara de 76 mm"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[store]]
+key = "dbs:munition:sting-ray"
+source = "irini-regele-ferdinand"
+note = "système de lancement de torpilles Sting Ray"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "navypedia-regele-ferdinand"
+note = "2 × 3 tubes STWS.2 de 324 mm chargés, sans rechargement saisi"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/type-22-ro.webp"
+title = "Regele Ferdinand Frigate 24.jpg"
+author = "MAPN"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File%3ARegele_Ferdinand_Frigate_24.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-type-22"]
+updated = "2026-11-30"
+en = '''The Regele Ferdinand and the Regina Maria are the two largest warships of the Romanian Navy, former British Type 22 Batch 2 frigates, HMS Coventry and HMS London, commissioned in the Royal Navy in the late 1980s. Romania bought them in 2003 as part of its preparation for NATO membership, and after a refit in the United Kingdom they entered Romanian service in 2004 and 2005, based at Constanța on the Black Sea.
+
+The Type 22 was designed during the Cold War as an anti-submarine frigate for the North Atlantic, with a large hull of about 4,900 tonnes, a powerful sonar fit and a hangar for helicopters. Before their transfer the ships lost their Sea Wolf air defence missiles and Exocet anti-ship missiles; Romania fitted them with a 76 mm gun, kept their lightweight torpedo tubes and embarks IAR 330 Puma naval helicopters. Their armament is therefore limited compared with modern frigates, and a long-planned modernisation has been repeatedly delayed.
+
+The frigates take part in NATO exercises and maritime security operations in the Black Sea and the Mediterranean. In STORM the Type 22 Romanian frigate is a large patrol and anti-submarine ship with weak anti-air and anti-ship armament.'''
+fr = '''Le Regele Ferdinand et le Regina Maria sont les deux plus grands navires de guerre de la marine roumaine, d'anciennes frégates britanniques Type 22 Batch 2, les HMS Coventry et HMS London, mises en service dans la Royal Navy à la fin des années 1980. La Roumanie les achète en 2003 dans le cadre de sa préparation à l'adhésion à l'OTAN et, après un carénage au Royaume-Uni, elles entrent en service roumain en 2004 et 2005, basées à Constanța sur la mer Noire.
+
+Le Type 22 a été conçu pendant la guerre froide comme frégate anti-sous-marine pour l'Atlantique Nord, avec une grande coque d'environ 4 900 tonnes, d'importants sonars et un hangar pour hélicoptères. Avant leur cession, les navires perdent leurs missiles antiaériens Sea Wolf et antinavires Exocet ; la Roumanie les équipe d'un canon de 76 mm, conserve leurs tubes lance-torpilles légères et embarque des hélicoptères IAR 330 Puma navals. Leur armement est donc limité par rapport aux frégates modernes, et une modernisation prévue de longue date a été plusieurs fois repoussée.
+
+Ces frégates participent aux exercices de l'OTAN et aux opérations de sûreté maritime en mer Noire et en Méditerranée. Dans STORM, la frégate roumaine Type 22 est un grand bâtiment de patrouille et de lutte anti-sous-marine à l'armement antiaérien et antinavire faible.'''
+
+[[ship]]
+name = "Regele Ferdinand"
+pennant = "F221"
+commissioned = 2004
+status = "active"
+source = "tvrinfo-regele-ferdinand-2026"
+note = "ex-HMS Coventry ; à la mer pour l exercice BREEZE 2026 en juillet 2026"
+
+[[ship]]
+name = "Regina Maria"
+pennant = "F222"
+commissioned = 2005
+status = "active"
+source = "agerpres-regina-maria-2025"
+note = "ex-HMS London ; en mission Sea Guardian en Méditerranée d août à octobre 2025"

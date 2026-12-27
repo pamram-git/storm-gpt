@@ -1,0 +1,55 @@
+key = "pkt"
+name = "PKT / PKTM 7,62 mm (mitrailleuse de véhicule)"
+kind = "gun"
+nations = ["RU", "UA", "FI", "RO"]
+manufacturer = "Degtyarev Plant"
+official = "ПКТ"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-pk"
+
+[rate_of_fire]
+value = 13.33
+unit = "Hz"
+class = "P"
+source = "wikipedia-pk"
+note = "700 à 800 coups par minute (PKT, PKTM), valeur haute"
+
+[muzzle_velocity]
+value = 825
+unit = "m/s"
+class = "P"
+source = "wikipedia-pk"
+note = "825 m/s pour la famille PK ; le canon plus long du PKT ajoute 30 m/s"
+
+[range_max]
+value = 1000
+unit = "m"
+class = "P"
+source = "wikipedia-pk"
+note = "portée efficace de la famille PK ; 3 800 m au maximum"
+
+[bullet_mass]
+value = 0.0096
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x54r"
+note = "balle 57-N-323S"
+
+[ready_rounds]
+value = 250
+unit = "1"
+class = "P"
+source = "wikipedia-pk"
+note = "caisses de 250 coups"
+
+[round_energy_tnt]
+value = 0.000781
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,3 kJ comptée en équivalent TNT (4,184 MJ/kg)"

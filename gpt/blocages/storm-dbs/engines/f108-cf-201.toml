@@ -1,0 +1,20 @@
+key = "f108-cf-201"
+name = "CFM International F108-CF-201"
+kind = "turbofan"
+manufacturer = "CFM International"
+
+[thrust_dry]
+value = 97860.0
+unit = "N"
+class = "P"
+source = "wikipedia-rc-135"
+ref = "Specifications"
+note = "22 000 lbf ; version militaire du CFM56-2 (21 600 lbf selon la fiche de l'US Air Force)"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

@@ -1,0 +1,13 @@
+key = "tv3-117"
+name = "Isotov TV3-117"
+kind = "turboshaft"
+manufacturer = "Klimov"
+official = "ТВ3-117"
+
+[power_max]
+value = 1600000.0
+unit = "W"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+note = "1 600 kW (2 200 ch) par moteur sur le Mi-24V/Mi-35 ; Wikipedia donne 1 640 kW pour le TV3-117 en général"

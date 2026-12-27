@@ -1,0 +1,15 @@
+key = "lt-m113-company"
+name = "Mechanizuotoji kuopa (M113)"
+nations = ["LT"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:m113a2"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:lt-vilkas-company"
+why = "Même gabarit de compagnie mécanisée que la compagnie Vilkas des mêmes brigades, sur M113A2."

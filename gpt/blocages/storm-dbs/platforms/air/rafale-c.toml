@@ -1,0 +1,272 @@
+key = "rafale-c"
+name = "Dassault Rafale C (et B)"
+category = "fighter"
+nations = ["FR", "GR", "HR"]
+manufacturer = "Dassault Aviation"
+official = "Rafale C"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-rafale"
+note = "Rafale B biplace (police du ciel balte d avril à mai 2026)"
+
+[length]
+value = 15.3
+unit = "m"
+class = "P"
+source = "wikipedia-rafale"
+
+[span]
+value = 10.9
+unit = "m"
+class = "P"
+source = "wikipedia-rafale"
+
+[height]
+value = 5.34
+unit = "m"
+class = "P"
+source = "wikipedia-rafale"
+
+[wing_area]
+value = 45.7
+unit = "m2"
+class = "P"
+source = "wikipedia-rafale"
+
+[mass_empty]
+value = 10000.0
+unit = "kg"
+class = "P"
+source = "dassault-rafale-specs"
+note = "classe 10 t"
+
+[mass_max]
+value = 24500.0
+unit = "kg"
+class = "P"
+source = "dassault-rafale-specs"
+
+[fuel_internal]
+value = 4700.0
+unit = "kg"
+class = "P"
+source = "dassault-rafale-specs"
+note = "jusqu à 6,7 t de plus en réservoirs externes"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "dassault-rafale-specs"
+
+[speed_max_altitude]
+value = 531.0
+unit = "m/s"
+class = "P"
+source = "dassault-rafale-specs"
+note = "Mach 1,8, converti à 11 000 m"
+
+[speed_max_sea_level]
+value = 385.8
+unit = "m/s"
+class = "P"
+source = "dassault-rafale-specs"
+note = "750 nœuds"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "dassault-rafale-specs"
+note = "50 000 ft"
+
+[range_ferry]
+value = 3700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rafale"
+note = "3 700 km avec trois réservoirs externes"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "dassault-rafale-specs"
+
+[rcs_front]
+value = 2.45
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 12.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.67
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 14.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00127
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 9200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 7103.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:m88-2"
+count = 2
+source = "wikipedia-rafale"
+
+[[weapon]]
+key = "dbs:weapon:giat-30m791"
+source = "wikipedia-giat-30"
+
+[weapon.count]
+value = 125
+unit = "1"
+class = "P"
+source = "wikipedia-rafale"
+
+[[sensor]]
+key = "dbs:sensor:rbe2-aa"
+source = "wikipedia-rafale"
+
+[[store]]
+key = "dbs:munition:meteor"
+source = "wikipedia-meteor"
+
+[[store]]
+key = "dbs:munition:mica-em"
+source = "wikipedia-mica"
+
+[[store]]
+key = "dbs:munition:mica-ir"
+source = "wikipedia-mica"
+
+[[store]]
+key = "dbs:munition:storm-shadow"
+source = "wikipedia-storm-shadow"
+note = "SCALP EG"
+
+[[store]]
+key = "dbs:munition:fuel-tank-rpl-1250"
+source = "theaviationist-rafale-2024"
+ref = "photo caption (patrol of two Rafales)"
+note = "réservoir supersonique de 1 250 litres ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-rpl-2000"
+source = "theaviationist-rafale-2024"
+ref = "photo caption (patrol of two Rafales)"
+note = "réservoirs subsoniques de 2 000 litres ; emport choisi par le scénario"
+
+[[loadout]]
+key = "defense-aerienne"
+name = "Défense aérienne : 2 Meteor, 2 MICA EM, 2 MICA IR"
+items = [{ store = "dbs:munition:meteor", count = 2 }, { store = "dbs:munition:mica-em", count = 2 }, { store = "dbs:munition:mica-ir", count = 2 }]
+source = "theaviationist-rafale-2024"
+ref = "weapons loadout caption"
+note = "photo de l'armée de l'Air et de l'Espace ; la légende ne précise pas la version (C ou B)"
+
+[[loadout]]
+key = "police-du-ciel"
+name = "Air-air : 6 MICA, 1 réservoir de 1 250 l"
+items = [{ store = "dbs:munition:mica-em", count = 6 }, { store = "dbs:munition:fuel-tank-rpl-1250", count = 1 }]
+source = "theaviationist-rafale-2024"
+ref = "patrol caption"
+note = "monoplace. Répartition EM/IR non précisée : tout compté en MICA EM"
+
+[[loadout]]
+key = "frappe-scalp"
+name = "Frappe dans la profondeur : 2 SCALP"
+items = [{ store = "dbs:munition:storm-shadow", count = 2 }]
+source = "theaviationist-rafale-2024"
+ref = "Syria, April 2018"
+note = "frappe d'avril 2018 en Syrie. Autres emports non précisés"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/rafale-c.webp"
+title = "Dassault Rafale C Armée de lAir (FAF) 125 118-GD - MSN 125 (9690087908).jpg"
+author = "Laurent ERRERA from L'Union, France"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Dassault_Rafale_C_Arm%C3%A9e_de_lAir_(FAF)_125_118-GD_-_MSN_125_(9690087908).jpg"
+
+[description]
+sources = ["wikipedia-rafale"]
+updated = "2026-11-30"
+en = '''The Dassault Rafale is a French twin-engine omnirole fighter with a canard-delta wing, designed to replace on its own most of the combat aircraft of the French Air Force and Navy. The demonstrator flew in 1986 and the single-seat Rafale C entered Air Force service in 2006, after the naval version. Two Safran M88 turbofans, fly-by-wire controls and extensive use of composites give it agility and a low radar signature for its class.
+
+Its strength is the ability to perform different missions in the same sortie: air superiority with Meteor and MICA missiles, ground attack with AASM Hammer guided bombs, deep strike with the SCALP cruise missile, reconnaissance with pods, and nuclear deterrence with the ASMPA missile. Its sensors include the RBE2 radar, now electronically scanned, the Front Sector Optronics system and the integrated SPECTRA self-protection suite. Successive standards, F3R and then F4, have extended its capabilities.
+
+The Rafale has been widely exported, to Egypt, Qatar, India, Greece, Croatia, Indonesia, the United Arab Emirates and Serbia, among others. In STORM the Rafale C is the multirole fighter and nuclear strike aircraft of the French Air and Space Force.'''
+fr = '''Le Dassault Rafale est un chasseur omnirôle français biréacteur à aile delta et plans canard, conçu pour remplacer à lui seul la plupart des avions de combat de l'armée de l'Air et de la Marine. Le démonstrateur vole en 1986 et le monoplace Rafale C entre en service dans l'armée de l'Air en 2006, après la version marine. Deux turboréacteurs Safran M88, des commandes de vol électriques et un large emploi des composites lui donnent agilité et faible signature radar pour sa catégorie.
+
+Sa force est de pouvoir enchaîner plusieurs missions au cours d'un même vol : supériorité aérienne avec les missiles Meteor et MICA, attaque au sol avec les bombes guidées AASM Hammer, frappe dans la profondeur avec le missile de croisière SCALP, reconnaissance avec nacelle, et dissuasion nucléaire avec le missile ASMPA. Ses capteurs comprennent le radar RBE2, désormais à balayage électronique, l'optronique secteur frontal et la suite d'autoprotection intégrée SPECTRA. Les standards successifs, F3R puis F4, étendent ses capacités.
+
+Le Rafale est largement exporté, notamment en Égypte, au Qatar, en Inde, en Grèce, en Croatie, en Indonésie, aux Émirats arabes unis et en Serbie. Dans STORM, le Rafale C est le chasseur multirôle et l'avion de frappe nucléaire de l'armée de l'Air et de l'Espace.'''

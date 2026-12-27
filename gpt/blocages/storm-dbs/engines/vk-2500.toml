@@ -1,0 +1,13 @@
+key = "vk-2500"
+name = "Klimov VK-2500"
+kind = "turboshaft"
+manufacturer = "ODK-Klimov"
+official = "ВК-2500"
+
+[power_max]
+value = 1800000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ka-50"
+ref = "Specifications"
+note = "2 400 ch au décollage ; 1 636 kW (2 194 ch) dans la fiche du Mi-28"

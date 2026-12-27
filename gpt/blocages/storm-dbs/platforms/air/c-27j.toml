@@ -1,0 +1,275 @@
+key = "c-27j"
+name = "Leonardo C-27J Spartan"
+category = "transport"
+nations = ["IT", "LT", "RO", "BG", "SK", "GR"]
+manufacturer = "Leonardo (Alenia Aermacchi)"
+official = "C-27J Spartan"
+derived_from = "Aeritalia G.222"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-c-27j"
+note = "premier appareil accepté en octobre 2006, remis à la 46e brigade aérienne (98e Gruppo, Pise) en janvier 2007 ; flotte de 12 appareils (difesa-c-27j), dont des versions MC-27J Praetorian (renseignement, soutien des forces spéciales) et EC-27 JEDI (guerre électronique)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "raaf-c-27j"
+note = "2 pilotes et 1 chef de soute ; 2 pilotes au minimum selon wikipedia-c-27j ; 60 soldats ou 46 parachutistes"
+
+[troops]
+value = 60
+unit = "persons"
+class = "P"
+source = "raaf-c-27j"
+note = "60 soldats ou 46 parachutistes"
+
+[transport_mass]
+value = 11300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+note = "à la masse maximale, identique à payload_max ; 8 600 kg sous 2,5 g"
+
+[length]
+value = 22.7
+unit = "m"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+
+[span]
+value = 28.7
+unit = "m"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+
+[height]
+value = 9.64
+unit = "m"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+
+[wing_area]
+value = 82.0
+unit = "m2"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+
+[mass_empty]
+value = 17500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+note = "environ 17 000 kg (masse à vide en ordre d exploitation) selon raaf-c-27j"
+
+[mass_max]
+value = 32500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+
+[payload_max]
+value = 11300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+note = "à la masse maximale ; 8 600 kg sous 2,5 g ou 11 600 kg sous 2,25 g selon raaf-c-27j"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "easa-tcds-c-27j"
+note = "turbopropulseurs AE 2100 : kérosène aviation"
+
+[speed_max]
+value = 167.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+note = "602 km/h ; environ 578 km/h selon raaf-c-27j"
+
+[speed_cruise]
+value = 161.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+note = "583 km/h"
+
+[range_ferry]
+value = 5852000.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+
+[range_max_payload]
+value = 1759000.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+note = "à la masse maximale de 31 800 kg ; 5 056 km avec 4 536 kg ; 1 037 km à charge maximale selon raaf-c-27j"
+
+[ceiling]
+value = 9144.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+note = "30 000 pieds"
+
+[climb_rate]
+value = 13.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-27j"
+ref = "Specifications"
+
+[fuel_volume]
+value = 11.768
+unit = "m3"
+class = "P"
+source = "easa-tcds-c-27j"
+note = "carburant utilisable de 11 768 L ; capacité totale de 12 000 L dans deux réservoirs intégraux par aile"
+
+[rcs_front]
+value = 11.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 34.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 13.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 46.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00161
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 16600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[fuel_internal]
+value = 9410.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[endurance]
+value = 36100.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:ae2100d2a"
+count = 2
+source = "wikipedia-c-27j"
+ref = "Specifications"
+note = "mêmes moteurs que le C-130J selon difesa-c-27j (famille AE 2100)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-c-27j", "raaf-c-27j"]
+updated = "2026-12-02"
+en = '''The C-27J Spartan is a twin-turboprop tactical transport built by Leonardo (formerly Alenia Aermacchi). It descends from the Aeritalia G.222, modernised with technology from the Lockheed Martin C-130J in a programme launched in 1996; the first flight took place on 24 September 1999. The Italian Air Force, launch customer with 12 aircraft ordered in late 1999, accepted its first example in October 2006 and passed it to the 98th Gruppo of the 46th Air Brigade at Pisa in January 2007. Italian aircraft include the MC-27J Praetorian, for intelligence and special-forces support, and the JEDI electronic-warfare version. Other users include Greece, Romania, Bulgaria, Lithuania, Slovakia, Mexico, Morocco and the US Coast Guard.
+
+Two Rolls-Royce AE2100-D2A turboprops of 3 458 kW each turn six-bladed propellers. The aircraft is 22.7 m long with a span of 28.7 m and a maximum take-off mass of 32.5 tonnes. It carries up to 11.3 tonnes, or 60 troops, 46 paratroopers or 36 stretchers, and its hold accepts 463L pallets. It cruises at about 583 km/h, reaches 602 km/h and climbs to 9 144 m. Range is about 1 760 km with maximum payload and 5 850 km in ferry configuration. The Australian crew comprises two pilots and a loadmaster.
+
+In STORM the C-27J is the theatre transport for troops, paratroopers and freight, and its main limitation is a modest payload compared with larger transports and the absence of any armament.'''
+fr = '''Le C-27J Spartan est un avion de transport tactique biturbopropulseur construit par Leonardo (ex-Alenia Aermacchi). Il dérive de l'Aeritalia G.222, modernisé avec des technologies du Lockheed Martin C-130J dans un programme lancé en 1996 ; le premier vol a eu lieu le 24 septembre 1999. L'Aeronautica Militare, client de lancement avec 12 appareils commandés fin 1999, a réceptionné le premier en octobre 2006 et l'a remis au 98e Gruppo de la 46e brigade aérienne, à Pise, en janvier 2007. La flotte italienne comprend le MC-27J Praetorian, pour le renseignement et l'appui aux forces spéciales, et la version de guerre électronique JEDI. La Grèce, la Roumanie, la Bulgarie, la Lituanie, la Slovaquie, le Mexique, le Maroc et les garde-côtes américains l'utilisent aussi.
+
+Deux turbopropulseurs Rolls-Royce AE2100-D2A de 3 458 kW chacun entraînent des hélices à six pales. L'avion mesure 22,7 m de long pour 28,7 m d'envergure, avec une masse maximale au décollage de 32,5 tonnes. Il emporte jusqu'à 11,3 tonnes, ou 60 soldats, 46 parachutistes ou 36 civières, et sa soute accepte les palettes 463L. Il croise vers 583 km/h, atteint 602 km/h et monte à 9 144 m. Son rayon d'action est d'environ 1 760 km avec la charge maximale et 5 850 km en convoyage. L'équipage australien compte deux pilotes et un chef de soute.
+
+Dans STORM, le C-27J est le transport de théâtre des troupes, des parachutistes et du fret, et sa principale limite est une charge modeste face aux gros porteurs et l'absence de tout armement.'''
+
+[image]
+file = "images/air/c-27j.webp"
+title = "Alenia C-27J (c-n 4132, s-n MM62221) 2010-06-11 Andre Gerwing Collection ID 008026.jpg"
+author = "André Gerwing"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Alenia_C-27J_%28c-n_4132%2C_s-n_MM62221%29_2010-06-11_Andre_Gerwing_Collection_ID_008026.jpg"
+illustration = true
+note = "C-27J MM62221 de l'Aeronautica Militare, Berlin-Schönefeld, 2010"

@@ -1,0 +1,33 @@
+key = "apg-65"
+name = "AN/APG-65"
+kind = "radar-airborne-fire-control"
+manufacturer = "Raytheon (Hughes)"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-apg-65-73"
+note = "opérationnel depuis 1983 (F/A-18) ; adapté à l AV-8B Harrier II Plus de l USMC et des marines espagnole et italienne"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-apg-65-73"
+note = "bande I (8 à 12 GHz)"
+
+[range_max]
+value = 106000.0
+unit = "m"
+class = "C"
+model = "radar-family-v1"
+inputs = ["kind"]
+note = "moyenne des portées contre 1 m2 de 14 radars de conduite de tir aéroportés, arrondie au km ; cible de 1 m2"
+
+[range_1m2]
+value = 106000.0
+unit = "m"
+class = "C"
+model = "radar-family-v1"
+inputs = ["kind"]
+note = "moyenne des portées contre 1 m2 de 14 radars de conduite de tir aéroportés, arrondie au km"

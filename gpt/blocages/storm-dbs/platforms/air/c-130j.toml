@@ -1,0 +1,260 @@
+key = "c-130j"
+name = "Lockheed Martin C-130J Super Hercules"
+category = "transport"
+nations = ["US", "DK", "NO", "IT", "FR", "DE"]
+manufacturer = "Lockheed Martin"
+
+[in_service]
+value = 1999
+unit = "year"
+class = "P"
+source = "wikipedia-c-130j"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+note = "2 pilotes et 1 chef de soute"
+
+[troops]
+value = 92
+unit = "persons"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+note = "92 passagers (64 parachutistes) ; 128 passagers pour le C-130J-30"
+
+[transport_mass]
+value = 19051.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+note = "42 000 lb, identique à payload_max (44 000 lb pour le C-130J-30)"
+
+[length]
+value = 29.79
+unit = "m"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+note = "34,37 m pour le C-130J-30"
+
+[span]
+value = 40.41
+unit = "m"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+
+[height]
+value = 11.84
+unit = "m"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+
+[wing_area]
+value = 162.1
+unit = "m2"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+
+[mass_empty]
+value = 34274.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+
+[mass_max]
+value = 74389.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+
+[fuel_internal]
+value = 20290.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:c-130h"
+why = "même voilure et mêmes réservoirs d aile que le C-130H (6 700 gallons, kérosène à 0,80 kg/L)"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-c-130j"
+note = "turbopropulseurs"
+
+[payload_max]
+value = 19051.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+note = "42 000 lb (44 000 lb pour le C-130J-30)"
+
+[speed_max]
+value = 186.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+note = "670 km/h à 22 000 ft"
+
+[speed_cruise]
+value = 178.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+note = "644 km/h"
+
+[range_ferry]
+value = 7399000.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:c-130h"
+why = "distance de convoyage non publiée ; celle du C-130H, même cellule"
+
+[range_max_payload]
+value = 3300000.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+note = "avec 34 000 lb"
+
+[ceiling]
+value = 8500.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-130j"
+ref = "Specifications"
+note = "avec 42 000 lb"
+
+[endurance]
+value = 49200.0
+unit = "s"
+class = "E"
+like = "dbs:aircraft:c-130h"
+why = "endurance et distance de convoyage non publiées ; celles du C-130H, même cellule"
+
+[rcs_front]
+value = 36.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 109.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 43.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 145.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00274
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 20400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:ae2100d3"
+count = 4
+source = "wikipedia-c-130j"
+ref = "Specifications"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:an-arc-190"
+source = "wikipedia-an-arc-190"
+note = "radio HF des C-130 et C-17"
+
+[image]
+file = "images/air/c-130j.webp"
+title = "Hannover Airport Luftwaffe German Air Force Lockheed Martin C-130J-30 Hercules 55+02 (DSC01156).jpg"
+author = "MarcelX42"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Hannover_Airport_Luftwaffe_German_Air_Force_Lockheed_Martin_C-130J-30_Hercules_55%2B02_(DSC01156).jpg"
+
+[description]
+sources = ["wikipedia-c-130j"]
+updated = "2026-11-30"
+en = '''The C-130J Super Hercules is the modernised version of the Lockheed C-130 tactical transport. Developed by Lockheed Martin as a private venture in the 1990s, it keeps the proven layout of the Hercules but changes almost everything inside: Rolls-Royce AE 2100 turboprops driving six-bladed composite propellers, a two-pilot glass cockpit with head-up displays, and digital avionics that removed the navigator and flight engineer positions.
+
+It first flew in 1996 and entered service at the end of the 1990s. The stretched C-130J-30 offers a longer cargo hold. Compared with earlier Hercules models it climbs faster, cruises faster and flies further while using less fuel. More than twenty countries operate it, among them the United States, the United Kingdom, Italy, Denmark, Norway, and France and Germany, which created a joint squadron at Évreux.
+
+Tankers, special operations and gunship variants complete the family. In STORM the C-130J is a tactical transport able to carry munitions between air bases within its payload.'''
+fr = '''Le C-130J Super Hercules est la version modernisée du transport tactique Lockheed C-130. Développé par Lockheed Martin sur fonds propres dans les années 1990, il garde l'architecture éprouvée de l'Hercules mais change presque tout à l'intérieur : turbopropulseurs Rolls-Royce AE 2100 entraînant des hélices composites à six pales, poste de pilotage à deux pilotes avec écrans et viseurs tête haute, avionique numérique qui supprime les postes de navigateur et de mécanicien.
+
+Il vole pour la première fois en 1996 et entre en service à la fin des années 1990. La version allongée C-130J-30 offre une soute plus longue. Par rapport aux Hercules précédents, il monte et vole plus vite et plus loin en consommant moins. Plus de vingt pays l'utilisent, dont les États-Unis, le Royaume-Uni, l'Italie, le Danemark, la Norvège, ainsi que la France et l'Allemagne, qui ont créé un escadron commun à Évreux.
+
+Des versions ravitailleur, d'opérations spéciales et d'appui feu complètent la famille. Dans STORM, le C-130J est un transport tactique capable d'acheminer des munitions entre bases aériennes dans la limite de sa charge utile.'''

@@ -1,0 +1,86 @@
+key = "kh-31p"
+name = "Kh-31P (AS-17 Krypton)"
+official = "Х-31П"
+kind = "air-to-surface-missile"
+nations = ["RU"]
+manufacturer = "Tactical Missiles Corporation"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Specifications"
+
+[mass]
+value = 600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Specifications"
+
+[length]
+value = 4.7
+unit = "m"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Specifications"
+note = "Kh-31P première version"
+
+[diameter]
+value = 0.36
+unit = "m"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Specifications"
+
+[span]
+value = 0.914
+unit = "m"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Specifications"
+
+[warhead_mass]
+value = 87.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Specifications"
+
+[range_max]
+value = 110000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Specifications"
+
+[speed_max]
+value = 600.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Specifications"
+note = "2 160 à 2 520 km/h, valeur basse"
+
+[guidance]
+value = "inertial with passive radar homing"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Specifications"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 32.9
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

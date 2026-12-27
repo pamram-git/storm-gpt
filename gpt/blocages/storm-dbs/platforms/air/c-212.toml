@@ -1,0 +1,231 @@
+key = "c-212"
+name = "CASA C-212 Aviocar (T.12B)"
+official = "C-212 Aviocar (T.12)"
+category = "transport"
+nations = ["ES"]
+manufacturer = "CASA (Airbus Defence and Space)"
+
+[in_service]
+value = 1974
+unit = "year"
+class = "P"
+source = "elindependiente-aviocar-2025"
+note = "entrée en service dans l Ejército del Aire en 1974 ; fin 2025 encore employé pour le transport léger et les contre-mesures électroniques par l Ala 37, le CINTAER et le CLAEX ; remplacement par des C295 décidé en 2025, livraisons à partir de 2026"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-c-212"
+ref = "Specifications"
+note = "jusqu à 25 parachutistes ou 26 passagers (version de la fiche Wikipedia)"
+
+[troops]
+value = 26
+unit = "persons"
+class = "P"
+source = "wikipedia-c-212"
+ref = "Specifications"
+note = "26 passagers ou 25 parachutistes"
+
+[length]
+value = 15.22
+unit = "m"
+class = "P"
+source = "elindependiente-aviocar-2025"
+note = "Aviocar espagnols ; 16,15 m pour les séries ultérieures (Wikipedia)"
+
+[span]
+value = 19.0
+unit = "m"
+class = "P"
+source = "elindependiente-aviocar-2025"
+
+[height]
+value = 6.32
+unit = "m"
+class = "P"
+source = "elindependiente-aviocar-2025"
+
+[mass_empty]
+value = 3250.0
+unit = "kg"
+class = "P"
+source = "elindependiente-aviocar-2025"
+
+[mass_max]
+value = 6000.0
+unit = "kg"
+class = "P"
+source = "elindependiente-aviocar-2025"
+note = "6 500 kg pour le C-212-CB à moteurs TPE331-5 (fiche FAA citée par Wikipedia), 8 000 kg pour les séries 200 et suivantes"
+
+[fuel_volume]
+value = 2.04
+unit = "m3"
+class = "P"
+source = "wikipedia-c-212"
+ref = "Specifications"
+note = "2 040 L internes, valeur de la fiche Wikipedia (séries à moteurs TPE331-10R), non publiée pour la première série ; réservoirs auxiliaires en option"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-c-212"
+note = "turbopropulseurs Garrett TPE331"
+
+[speed_max]
+value = 103.6
+unit = "m/s"
+class = "P"
+source = "elindependiente-aviocar-2025"
+note = "373 km/h"
+
+[speed_cruise]
+value = 76.4
+unit = "m/s"
+class = "P"
+source = "elindependiente-aviocar-2025"
+note = "275 km/h"
+
+[range_ferry]
+value = 1920000.0
+unit = "m"
+class = "P"
+source = "elindependiente-aviocar-2025"
+note = "« autonomie » d environ 1 920 km ; 835 km avec la pleine charge militaire pour les séries ultérieures (Wikipedia)"
+
+[ceiling]
+value = 7500.0
+unit = "m"
+class = "P"
+source = "elindependiente-aviocar-2025"
+note = "7 925 m pour les séries ultérieures (Wikipedia)"
+
+[rcs_front]
+value = 2.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 7.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 2.88
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 9.61
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.000849
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 10900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 3.13
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[fuel_internal]
+value = 1630.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[endurance]
+value = 25100.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:tpe331-5"
+count = 2
+source = "wikipedia-c-212"
+note = "deux Garrett TPE331 (El Independiente) ; TPE331-5 sur les C-212 de première série (fiche FAA), TPE331-10R-513C sur les séries 200 et suivantes"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-c-212", "elindependiente-aviocar-2025"]
+updated = "2026-12-02"
+en = '''The C-212 Aviocar is a light twin-turboprop transport that CASA designed in the 1960s to replace the Spanish Air Force's piston-engined Junkers Ju 52 and Douglas C-47. The first prototype flew on 26 March 1971 and the Spanish Air Force, which ordered it in 1974, brought it into service that year as the T.12. Production in Seville lasted about forty years and reached some 480 aircraft, with further licence production by IPTN in Indonesia; around 290 were flying in 40 countries in 2013. In Spain the Aviocar served in transport, search and rescue until 2014, and on detachments such as Equatorial Guinea from 1979 to 1994 and the former Yugoslavia. At the end of 2025 it was still used for light transport and electronic countermeasures by Ala 37, CINTAER and CLAEX, and its replacement by the C295 was approved that year, with deliveries from 2026.
+
+The high-wing aircraft has a box-shaped, unpressurised fuselage, a fixed tricycle undercarriage with low-pressure tyres for unpaved strips, and a rear ramp, which is unusual in its class. Two Garrett TPE331 turboprops power it. The Spanish aircraft are 15.22 m long with a span of 19 m, weigh 3 250 kg empty and 6 000 kg at maximum take-off, and reach 373 km/h, cruising at 275 km/h, with a range of about 1 920 km and a ceiling of 7 500 m. Two pilots fly it, and the cabin takes up to 24 paratroopers and a jumpmaster.
+
+In STORM the C-212 is a light tactical transport for short flights with small loads to rough strips, and its main limitation is its small capacity and low speed, with no armament. Some values, such as fuel capacity, come from later production series.'''
+fr = '''Le C-212 Aviocar est un avion de transport léger biturbopropulseur conçu par CASA dans les années 1960 pour remplacer les Junkers Ju 52 et Douglas C-47 à moteurs à pistons de l'Ejército del Aire. Le premier prototype a volé le 26 mars 1971 et l'Ejército del Aire, qui l'a commandé en 1974, l'a mis en service la même année sous la désignation T.12. La production à Séville a duré une quarantaine d'années pour environ 480 avions, complétés par une fabrication sous licence par IPTN en Indonésie ; quelque 290 volaient dans 40 pays en 2013. En Espagne, l'Aviocar a servi au transport, à la recherche et au sauvetage jusqu'en 2014, et en détachement, notamment en Guinée équatoriale de 1979 à 1994 et dans l'ex-Yougoslavie. Fin 2025, il assurait encore le transport léger et les contre-mesures électroniques à l'Ala 37, au CINTAER et au CLAEX, et son remplacement par le C295 a été approuvé cette année-là, avec des livraisons à partir de 2026.
+
+Cet avion à aile haute a un fuselage en caisson non pressurisé, un train tricycle fixe à pneus basse pression pour les pistes non revêtues et une rampe arrière, rare dans sa catégorie. Deux turbopropulseurs Garrett TPE331 le propulsent. Les appareils espagnols mesurent 15,22 m de long pour 19 m d'envergure, pèsent 3 250 kg à vide et 6 000 kg au décollage, et atteignent 373 km/h, avec une croisière de 275 km/h, une distance franchissable d'environ 1 920 km et un plafond de 7 500 m. Deux pilotes le conduisent, et la cabine reçoit jusqu'à 24 parachutistes et un largueur.
+
+Dans STORM, le C-212 est un transport tactique léger pour des vols courts avec de petites charges vers des pistes sommaires, et sa principale limite est sa faible capacité et sa lenteur, sans aucun armement. Certaines valeurs, comme la capacité en carburant, viennent des séries ultérieures.'''
+
+[image]
+file = "images/air/c-212.webp"
+title = "CASA 212-100 T.12B-13 - 72-01.jpg"
+author = "Alan Wilson from Stilton, Peterborough, Cambs, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:CASA_212-100_T.12B-13_-_72-01.jpg"
+illustration = true
+note = "C-212-100 T.12B-13 (72-01) de l'Ejército del Aire, au sol, porte latérale ouverte avec un membre d'équipage"

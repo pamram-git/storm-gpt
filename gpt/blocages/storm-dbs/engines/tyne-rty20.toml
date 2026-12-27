@@ -1,0 +1,11 @@
+key = "tyne-rty20"
+name = "Rolls-Royce Tyne RTy.20 Mk 21"
+kind = "turboprop"
+manufacturer = "Rolls-Royce"
+
+[power_max]
+value = 4549000.0
+unit = "W"
+class = "P"
+source = "wikipedia-atlantic"
+note = "6 100 ch par moteur (Atlantique 2)"

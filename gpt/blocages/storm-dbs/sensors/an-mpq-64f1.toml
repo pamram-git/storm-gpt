@@ -1,0 +1,19 @@
+key = "an-mpq-64f1"
+name = "AN/MPQ-64F1 Improved Sentinel"
+kind = "radar-ground-air-search"
+manufacturer = "Raytheon"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-nasams"
+ref = "AN/MPQ-64"
+note = "radar 3D en bande X de la famille TPQ-36A"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "wikipedia-nasams"
+ref = "AN/MPQ-64"
+note = "portée de poursuite"

@@ -1,0 +1,197 @@
+key = "vanguard-class"
+name = "Sous-marin nucléaire lanceur d'engins Vanguard"
+official = "Vanguard-class submarine"
+category = "ssbn"
+nations = ["GB"]
+manufacturer = "Vickers Shipbuilding and Engineering (Barrow-in-Furness)"
+
+[in_service]
+value = 1993
+unit = "year"
+class = "P"
+source = "wikipedia-vanguard-class"
+note = "HMS Vanguard le 14 août 1993 ; quatre sous-marins basés à Clyde, à remplacer par la classe Dreadnought au début des années 2030"
+
+[length]
+value = 149.9
+unit = "m"
+class = "P"
+source = "wikipedia-vanguard-class"
+
+[beam]
+value = 12.8
+unit = "m"
+class = "P"
+source = "wikipedia-vanguard-class"
+
+[draught]
+value = 12.0
+unit = "m"
+class = "P"
+source = "wikipedia-vanguard-class"
+
+[displacement_surfaced]
+value = 14020000.0
+unit = "kg"
+class = "E"
+like = "dbs:subsurface:triomphant"
+why = "déplacement en surface non publié dans une source admise ; 15 900 t en plongée (GOV.UK) × rapport surface / plongée du Triomphant (0,882), sous-marin lanceur d engins de même génération"
+
+[displacement_submerged]
+value = 15900000.0
+unit = "kg"
+class = "P"
+source = "gov-uk-sub-types"
+note = "15 900 t"
+
+[speed_max_submerged]
+value = 12.86
+unit = "m/s"
+class = "P"
+source = "wikipedia-vanguard-class"
+note = "plus de 25 nœuds en plongée"
+
+[depth_operational]
+value = 300.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:astute"
+why = "immersion non publiée ; même chaufferie PWR2 et même constructeur que l Astute, dont l immersion d essai publiée (plus de 300 m) est reprise"
+
+[power]
+value = 20500000.0
+unit = "W"
+class = "P"
+source = "wikipedia-vanguard-class"
+note = "réacteur Rolls-Royce PWR2, deux turbines GEC, 27 500 ch (20,5 MW), une pompe-hélice"
+
+[crew]
+value = 135
+unit = "persons"
+class = "P"
+source = "wikipedia-vanguard-class"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "wikipedia-vanguard-class"
+note = "réacteur à eau pressurisée Rolls-Royce PWR2 ; autonomie limitée par les vivres et l entretien"
+
+[rcs_mean]
+value = 587.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 1880 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 294.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1170.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 352.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 587.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store]]
+key = "dbs:munition:spearfish"
+source = "royalnavy-spearfish-vanguard-2024"
+note = "Spearfish Mod 1 qualifiée en 2024 depuis un sous-marin de la classe Vanguard"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-vanguard-class"
+note = "quatre tubes de 533 mm ; dotation en torpilles non publiée, une arme par tube retenue ; 16 tubes de missiles Trident II D5 (8 missiles embarqués depuis 2010) non modélisés (règle de P)"
+
+[[sensor]]
+key = "dbs:sensor:sonar-2054"
+source = "wikipedia-vanguard-class"
+note = "suite composite 2054 : antenne remorquée 2046, sonar de coque 2043, interception 2082 ; radar de navigation Type 1007 et périscopes non saisis"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-vanguard-class", "gov-uk-sub-types", "royalnavy-spearfish-vanguard-2024"]
+updated = "2026-12-02"
+en = '''The Vanguard class is the Royal Navy's class of four nuclear-powered ballistic missile submarines, built by Vickers Shipbuilding and Engineering at Barrow-in-Furness. HMS Vanguard entered service on 14 August 1993, followed by Victorious (1995), Vigilant (1996) and Vengeance (1999). They are based on the Clyde and are due to be replaced by the Dreadnought class in the early 2030s.
+
+A Rolls-Royce PWR2 pressurised-water reactor and two GEC turbines drive a single pump-jet, and the boats exceed 25 knots submerged. Each is 149.9 m long with a beam of 12.8 m, displaces 15 900 tonnes submerged and has a crew of 135. The boats carry Trident II D5 ballistic missiles in 16 tubes and have four 533 mm torpedo tubes, from which a Spearfish Mod 1 was qualified in 2024. The sonar suite is the composite 2054, with a towed array.
+
+In STORM the Vanguard class is a very large, quiet nuclear submarine whose Trident missiles are not modelled; with only four torpedoes it is not a hunter and should avoid combat.'''
+fr = '''La classe Vanguard est la classe de quatre sous-marins nucléaires lanceurs d'engins de la Royal Navy, construits par Vickers Shipbuilding and Engineering à Barrow-in-Furness. Le HMS Vanguard est entré en service le 14 août 1993, suivi du Victorious (1995), du Vigilant (1996) et du Vengeance (1999). Ils sont basés sur la Clyde et doivent être remplacés par la classe Dreadnought au début des années 2030.
+
+Un réacteur à eau pressurisée Rolls-Royce PWR2 et deux turbines GEC entraînent une seule pompe-hélice, et les bâtiments dépassent 25 nœuds en plongée. Chacun mesure 149,9 m de long pour 12,8 m de large, déplace 15 900 tonnes en plongée et compte 135 hommes d'équipage. Les sous-marins emportent des missiles balistiques Trident II D5 dans 16 tubes et disposent de quatre tubes lance-torpilles de 533 mm, d'où une Spearfish Mod 1 a été qualifiée en 2024. La suite sonar est le système composite 2054, avec une antenne remorquée.
+
+Dans STORM, la classe Vanguard est un très grand sous-marin nucléaire discret dont les missiles Trident ne sont pas modélisés ; avec seulement quatre torpilles, ce n'est pas un chasseur et il doit éviter le combat.'''
+
+[[ship]]
+name = "Vanguard"
+pennant = "S28"
+commissioned = 1993
+status = "active"
+source = "wikipedia-vanguard-class"
+
+[[ship]]
+name = "Victorious"
+pennant = "S29"
+commissioned = 1995
+status = "refit"
+source = "wikipedia-vanguard-class"
+
+[[ship]]
+name = "Vigilant"
+pennant = "S30"
+commissioned = 1996
+status = "active"
+source = "wikipedia-vanguard-class"
+
+[[ship]]
+name = "Vengeance"
+pennant = "S31"
+commissioned = 1999
+status = "active"
+source = "wikipedia-vanguard-class"
+
+[image]
+file = "images/subsurface/vanguard-class.webp"
+title = "HMS Vanguard (SSBN-50).jpg"
+author = "OS2 John Bouvia, U.S. Navy"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:HMS_Vanguard_%28SSBN-50%29.jpg"

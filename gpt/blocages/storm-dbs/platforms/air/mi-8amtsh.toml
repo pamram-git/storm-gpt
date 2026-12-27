@@ -1,0 +1,230 @@
+key = "mi-8amtsh"
+name = "Mil Mi-8AMTSh Terminator"
+category = "utility-helicopter"
+nations = ["RU"]
+manufacturer = "Mil (Ulan-Ude Aviation Plant)"
+official = "Ми-8АМТШ"
+nato = "Hip"
+derived_from = "dbs:aircraft:mi-17"
+rotor_layout = "single"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Mi-8AMTSh"
+note = "premier lot de dix appareils livré à l'armée de l'air russe en décembre 2010, second lot en juin 2011 ; quatre appareils neufs livrés en 2014 (armyrecognition-mi-8amtsh-2014) ; les variantes Mi-8AMTSh-V, -VA et -VN suivent"
+
+[length]
+value = 18.465
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "cellule commune de la famille Mi-8/Mi-17 ; dimensions du Mi-8AMTSh non publiées à part"
+
+[height]
+value = 5.65
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 21.25
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+
+[mass_max]
+value = 13000.0
+unit = "kg"
+class = "P"
+source = "militaryleak-mi-8amtsh-v-2023"
+ref = "Mi-8AMTSh-V"
+note = "masse maximale au décollage de la version Mi-8AMTSh-V ; 13 000 kg aussi pour la famille Mi-17 (wikipedia-mil-mi-17)"
+
+[speed_max]
+value = 69.4
+unit = "m/s"
+class = "P"
+source = "militaryleak-mi-8amtsh-v-2023"
+ref = "Mi-8AMTSh-V"
+note = "250 km/h (Mi-8AMTSh-V) ; 280 km/h pour le Mi-17 de base selon wikipedia-mil-mi-17"
+
+[range_internal]
+value = 580000.0
+unit = "m"
+class = "P"
+source = "militaryleak-mi-8amtsh-v-2023"
+ref = "Mi-8AMTSh-V"
+note = "580 km ; la même page donne aussi 610 km"
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "militaryleak-mi-8amtsh-v-2023"
+ref = "Mi-8AMTSh-V"
+note = "plafond pratique"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "deux pilotes et un mécanicien de la famille Mi-17 ; équipage du Mi-8AMTSh non publié à part ; jusqu'à 36 soldats (40 personnes ou 4 t de fret selon wikipedia-mil-mi-17)"
+
+[transport_mass]
+value = 4000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-17"
+ref = "Specifications"
+note = "fret interne de la famille Mi-8/Mi-17 ; valeur du Mi-8AMTSh non publiée à part"
+
+[fuel_internal]
+value = 2020.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:nh90-tth"
+why = "carburant interne non publié dans une source admise (le chiffre de 3 700 L de l'article Mi-8 ne précise ni la version ni les réservoirs) ; masse maximale de 13 000 kg × rapport carburant / masse maximale médian des hélicoptères publiés (0,155), le modèle fuel-fraction-rotorcraft-v1 étant écarté par la règle du préfixe (Mi-28N publié, cellule différente)"
+
+[ir_suppressor]
+value = "fitted"
+class = "E"
+like = "dbs:aircraft:mi-35m"
+why = "réducteur infrarouge non publié dans une source admise ; même famille de turbomoteurs TV3-117 (VK-2500) que les Mi-24 et Mi-35M, hélicoptères du même constructeur (Mil) employés dans les mêmes zones de combat, dont les échappements portent des réducteurs infrarouges publiés"
+
+[rcs_front]
+value = 4.98
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 9.96
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 5.98
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 14.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:vk-2500"
+count = 2
+source = "militaryleak-mi-8amtsh-v-2023"
+ref = "Mi-8AMTSh-V"
+note = "deux VK-2500-03 (VK-2500PS-03 de 1 800 kW selon wikipedia-mil-mi-17) ; groupe auxiliaire TA-14 renforcé"
+
+[[weapon]]
+key = "dbs:weapon:gsh-23l"
+source = "militaryleak-mi-8amtsh-v-2023"
+ref = "Mi-8AMTSh-V"
+note = "canons de 23 mm à deux tubes en nacelles sur pylônes (armyrecognition-mi-8amtsh-2014) ; nombre de nacelles et dotation non publiés"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "militaryleak-mi-8amtsh-v-2023"
+ref = "Mi-8AMTSh-V"
+note = "mitrailleuses PKT de 7,62 mm avant et arrière, plus PKK et PKT latérales ; nombre et dotation non publiés"
+
+[[store]]
+key = "dbs:munition:9m120-ataka"
+source = "militaryleak-mi-8amtsh-v-2023"
+ref = "Mi-8AMTSh-V"
+note = "complexe Shturm-V avec missiles Ataka (Shturm 9M114 d'après armyrecognition-mi-8amtsh-2014) ; nombre de missiles non publié"
+
+[[store]]
+key = "dbs:munition:s-8kom"
+source = "armyrecognition-mi-8amtsh-2014"
+note = "roquettes S-8 de 80 mm en blocs B8V20A sur les pylônes d'aile ; missiles air-air Igla possibles"
+
+[store.count]
+value = 20
+unit = "1"
+class = "P"
+source = "militarnyi-s-8kom"
+note = "un bloc B-8V20A de 20 roquettes (dotation par défaut) ; nombre de blocs du Mi-8AMTSh non publié"
+
+[[loadout]]
+key = "antichar"
+name = "Antichar : 8 Ataka"
+items = [{ store = "dbs:munition:9m120-ataka", count = 8 }]
+source = "globalsecurity-mi-8"
+ref = "Mi-8AMTSh"
+note = "ataka ou Chtourm"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/mi-8amtsh.webp"
+title = "Mi-8AMTSh helicopter in Russia.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Mi-8AMTSh_helicopter_in_Russia.jpg"
+illustration = true
+note = "Mi-8AMTSh en Russie"
+
+[description]
+sources = ["wikipedia-mil-mi-17", "militaryleak-mi-8amtsh-v-2023", "armyrecognition-mi-8amtsh-2014"]
+updated = "2026-12-03"
+en = '''The Mi-8AMTSh, nicknamed Terminator, is the armed assault and transport version of the Mi-8/Mi-17 helicopter, built by the Ulan-Ude Aviation Plant of Mil. The Russian air force received a first batch of ten in December 2010 and a second in June 2011, with four new aircraft delivered in 2014. The Mi-8AMTSh-V, -VA and -VN variants have followed. NATO calls the family Hip.
+
+Dimensions are those of the common Mi-8/Mi-17 airframe, with a length of 18.465 m, a height of 5.65 m and a rotor of 21.25 m diameter. Maximum take-off mass is 13 000 kg. Two VK-2500 engines give a top speed of 250 km/h for the Mi-8AMTSh-V, against 280 km/h for the basic Mi-17. Range is 580 km, with the same page also giving 610 km, and the practical ceiling is 6 000 m. The crew is two pilots and a flight engineer, and the cabin takes up to 36 soldiers. Armament is 23 mm twin-barrel gun pods on pylons, 7.62 mm PKT machine guns at the front, rear and sides, Ataka guided missiles and S-8 rocket blocks of 20 rockets. The number of pods and the loads are not published.
+
+In STORM the Mi-8AMTSh is a medium transport that fights its way into a landing zone, and its main limit is that it is much less protected and less accurate than a dedicated attack helicopter.'''
+fr = '''Le Mi-8AMTSh, surnommé Terminator, est la version armée d'assaut et de transport de l'hélicoptère Mi-8/Mi-17, construite par l'usine d'aviation d'Oulan-Oudé de Mil. L'armée de l'air russe a reçu un premier lot de dix appareils en décembre 2010 et un second en juin 2011, avec quatre appareils neufs livrés en 2014. Les variantes Mi-8AMTSh-V, -VA et -VN ont suivi. L'OTAN nomme la famille Hip.
+
+Les dimensions sont celles de la cellule commune Mi-8/Mi-17, avec 18,465 m de long, 5,65 m de haut et un rotor de 21,25 m de diamètre. La masse maximale au décollage est de 13 000 kg. Deux moteurs VK-2500 lui donnent 250 km/h en vitesse maximale pour le Mi-8AMTSh-V, contre 280 km/h pour le Mi-17 de base. La portée est de 580 km, la même page donnant aussi 610 km, et le plafond pratique de 6 000 m. L'équipage est de deux pilotes et un mécanicien, et la cabine accueille jusqu'à 36 soldats. L'armement comprend des nacelles de canons bitubes de 23 mm sur pylônes, des mitrailleuses PKT de 7,62 mm à l'avant, à l'arrière et sur les côtés, des missiles guidés Ataka et des blocs de 20 roquettes S-8. Le nombre de nacelles et les dotations ne sont pas publiés.
+
+Dans STORM, le Mi-8AMTSh est un transport moyen qui se fraie un chemin vers une zone de poser, et sa principale limite est d'être bien moins protégé et moins précis qu'un hélicoptère d'attaque spécialisé.'''

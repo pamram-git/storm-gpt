@@ -1,0 +1,217 @@
+key = "galerna-class"
+name = "Sous-marin S-70 Galerna"
+official = "Submarinos clase Galerna (S-70), dérivés de l Agosta français"
+category = "ssk"
+nations = ["ES"]
+manufacturer = "Bazán (Cartagena), sous licence DCN"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "armada-galerna-s71"
+note = "Galerna (S71) livré le 21 janvier 1983 ; quatre sous-marins, seul le Galerna reste en service (Siroco retiré en 2012, Mistral vendu en 2023, Tramontana rayé en février 2024) ; remplacement par les S-80"
+
+[length]
+value = 67.9
+unit = "m"
+class = "P"
+source = "armada-galerna-s71"
+
+[beam]
+value = 6.8
+unit = "m"
+class = "P"
+source = "armada-galerna-s71"
+
+[draught]
+value = 5.4
+unit = "m"
+class = "P"
+source = "armada-galerna-s71"
+
+[displacement_surfaced]
+value = 1490000.0
+unit = "kg"
+class = "P"
+source = "armada-galerna-s71"
+note = "1 490 t en surface"
+
+[displacement_submerged]
+value = 1750000.0
+unit = "kg"
+class = "P"
+source = "armada-galerna-s71"
+note = "1 750 t en plongée"
+
+[speed_max_surfaced]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "armada-galerna-s71"
+note = "12 nœuds"
+
+[speed_max_submerged]
+value = 10.55
+unit = "m/s"
+class = "P"
+source = "armada-galerna-s71"
+note = "20,5 nœuds"
+
+[depth_operational]
+value = 300.0
+unit = "m"
+class = "P"
+source = "wikipedia-galerna-class"
+note = "profondeur d essai ; 300 m de cote opérationnelle maximale en temps de paix (wikipedia-es-clase-galerna)"
+
+[range_submerged]
+value = 555600.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "distance en plongée non publiée ; endurance en plongée publiée de 75 heures au plus (wikipedia-es-clase-galerna) parcourue à la vitesse de la distance en plongée publiée du Type 209 (4 nœuds), sous-marin diesel-électrique de déplacement voisin : 300 milles"
+
+[range_submerged_speed]
+value = 2.06
+unit = "m/s"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "vitesse de la distance en plongée non publiée ; vitesse publiée du Type 209 (4 nœuds) reprise"
+
+[range_snorkel]
+value = 16668000.0
+unit = "m"
+class = "P"
+source = "armada-galerna-s71"
+note = "9 000 milles nautiques au schnorchel à 9 nœuds"
+
+[range_snorkel_speed]
+value = 4.63
+unit = "m/s"
+class = "P"
+source = "armada-galerna-s71"
+note = "9 nœuds ; 10,5 nœuds au plus au schnorchel (wikipedia-galerna-class)"
+
+[endurance]
+value = 3888000.0
+unit = "s"
+class = "P"
+source = "armada-galerna-s71"
+note = "45 jours ; 75 heures au plus en plongée selon la consommation électrique (wikipedia-es-clase-galerna)"
+
+[crew]
+value = 88
+unit = "persons"
+class = "P"
+source = "armada-galerna-s71"
+note = "88 sous-mariniers : 10 officiers, 30 sous-officiers et 48 marins (Armada) ; 41 (5 officiers et 36 hommes) pour la classe Agosta selon Wikipedia"
+
+[power]
+value = 2200000.0
+unit = "W"
+class = "P"
+source = "armada-galerna-s71"
+note = "moteur électrique principal de 2 200 kW (550 V, 2 120 A ; 3 500 ch selon la page anglaise de la Armada) et moteur de croisière ; deux diesels de 3 600 ch au total, une hélice"
+
+[rcs_mean]
+value = 30.2
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 260 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 15.1
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 60.4
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 18.1
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 30.2
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store]]
+key = "dbs:munition:f17"
+source = "armada-galerna-s71"
+note = "quatre tubes de 533 mm ; torpilles filoguidées F17 Mod 1 et Mod 2 et torpilles anti-sous-marines L5 Mod 4 (absente de la base, non saisie) ; mines MCC-23D en remplacement des torpilles"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "armada-galerna-s71"
+note = "16 torpilles (page anglaise de la Armada) ; 20 selon wikipedia-es-clase-galerna"
+
+[[sensor]]
+key = "dbs:sensor:dsuv-22"
+source = "wikipedia-galerna-class"
+note = "suite sonar de la classe Agosta ; la Armada cite seulement des sonars actifs et passifs ; antenne remorquée DSUV 62A et radar DRUA 33 non saisis"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Galerna"
+pennant = "S71"
+commissioned = 1983
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+note = "dernier S-70 en service ; déploiement Sea Guardian achevé le 19 décembre 2025 (emad-galerna-2025)"
+
+[description]
+sources = ["armada-galerna-s71", "wikipedia-es-clase-galerna", "emad-galerna-2025"]
+updated = "2026-12-02"
+en = '''The Galerna class (S-70) is the Spanish version of the French Agosta diesel-electric attack submarine. Four boats were built at Cartagena by the Bazán company: the order for the first two was signed on 9 May 1975 and two more were ordered on 29 June 1977. Galerna (S71) was launched on 5 December 1981 and delivered on 21 January 1983. Her three sisters have since been withdrawn, between 2012 and 2024, and Galerna, based at Cartagena, is the last in service until the S-80 boats take over. In December 2025 she completed a deployment of more than 500 hours at sea in NATO's Sea Guardian operation in the Mediterranean.
+
+The boat is 67.9 m long and displaces 1 490 t surfaced and 1 750 t submerged. Two diesels of 3 600 hp in total and a 2 200 kW main electric motor drive a single propeller, for 12 knots on the surface and 20.5 knots submerged. The range is 9 000 nautical miles at 9 knots on the snorkel, endurance is 45 days, and the boat can stay submerged for up to 75 hours on its batteries. Peacetime operating depth is 300 m and the crew is 88. Four 533 mm tubes with a reload system fire F17 wire-guided torpedoes and L5 anti-submarine torpedoes, or lay MCC-23D mines; 16 torpedoes are carried.
+
+In STORM the Galerna is a conventional patrol submarine for ambush, surveillance, special forces insertion and protection of a naval force, and its main limitation is its short submerged endurance: it must snorkel regularly to recharge, which exposes it to detection. Only the F17 torpedo is modelled, without the L5 or mines.'''
+fr = '''La classe Galerna (S-70) est la version espagnole du sous-marin d'attaque diesel-électrique français Agosta. Quatre bâtiments ont été construits à Carthagène par la société Bazán : la commande des deux premiers a été signée le 9 mai 1975 et deux autres ont été commandés le 29 juin 1977. Le Galerna (S71) a été lancé le 5 décembre 1981 et livré le 21 janvier 1983. Ses trois sister-ships ont été retirés entre 2012 et 2024, et le Galerna, basé à Carthagène, reste le dernier en service en attendant les S-80. En décembre 2025, il a achevé un déploiement de plus de 500 heures en mer dans l'opération Sea Guardian de l'OTAN en Méditerranée.
+
+Le sous-marin mesure 67,9 m et déplace 1 490 t en surface et 1 750 t en plongée. Deux diesels de 3 600 ch au total et un moteur électrique principal de 2 200 kW entraînent une hélice unique, pour 12 nœuds en surface et 20,5 nœuds en plongée. Le rayon d'action est de 9 000 milles nautiques à 9 nœuds au schnorchel, l'autonomie de 45 jours, et il peut rester en plongée jusqu'à 75 heures sur ses batteries. La profondeur opérationnelle en temps de paix est de 300 m et l'équipage de 88 sous-mariniers. Quatre tubes de 533 mm avec système de rechargement lancent des torpilles filoguidées F17 et des torpilles anti-sous-marines L5, ou posent des mines MCC-23D ; 16 torpilles sont emportées.
+
+Dans STORM, le Galerna est un sous-marin de patrouille classique pour l'embuscade, la surveillance, la mise à terre de forces spéciales et la protection d'une force navale, et sa principale limite est sa faible endurance en plongée : il doit souvent recharger au schnorchel, ce qui l'expose à la détection. Seule la torpille F17 est modélisée, sans la L5 ni les mines.'''
+
+[image]
+file = "images/subsurface/galerna-class.webp"
+title = "Submarine (S 71)-Galerna-01.jpg"
+author = "Antonio Muñoz Criado"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Submarine_(S_71)-Galerna-01.jpg"
+illustration = true
+note = "Galerna (S71) en surface au port, de profil, coque entière ; importé sur Commons par Basilio"

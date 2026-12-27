@@ -1,0 +1,12 @@
+key = "t56-a-427"
+name = "Allison T56-A-427"
+kind = "turboprop"
+manufacturer = "Allison (Rolls-Royce)"
+
+[power_max]
+value = 3803000.0
+unit = "W"
+class = "P"
+source = "navy-e-2-factfile"
+ref = "General Characteristics"
+note = "5 100 ch sur l arbre (3 803 kW)"

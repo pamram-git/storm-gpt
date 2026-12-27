@@ -1,0 +1,17 @@
+key = "mesa"
+name = "Northrop Grumman MESA"
+kind = "radar-airborne-early-warning"
+manufacturer = "Northrop Grumman"
+
+[band]
+value = "L"
+class = "P"
+source = "wikipedia-mesa"
+note = "antenne active à balayage électronique dans la dérive dorsale, 360° (deux faces latérales de 120°, deux réseaux en bout de 60°)"
+
+[range_max]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mesa"
+note = "plus de 600 km en visée vers le haut ; portée moindre en visée vers le bas contre un chasseur"

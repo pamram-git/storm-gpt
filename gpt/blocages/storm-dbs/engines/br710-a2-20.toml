@@ -1,0 +1,20 @@
+key = "br710-a2-20"
+name = "BR710A2-20"
+kind = "turbofan"
+manufacturer = "Rolls-Royce"
+
+[thrust_dry]
+value = 65600.0
+unit = "N"
+class = "P"
+source = "wikipedia-bombardier-global-6000"
+ref = "Specifications"
+note = "14 750 lbf par moteur ; moteur de la cellule Global 6000 du Saab GlobalEye"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

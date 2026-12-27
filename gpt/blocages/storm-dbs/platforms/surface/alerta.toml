@@ -1,0 +1,214 @@
+key = "alerta"
+name = "Alerta (renseignement électromagnétique)"
+official = "Buque auxiliar Alerta (A-111)"
+category = "auxiliary"
+nations = ["ES"]
+manufacturer = "Neptunwerft (Rostock)"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "armada-alerta-a111"
+note = "ex-Jasmund de la Volksmarine (cargo de la classe Darss lancé en 1982, transformé en navire de renseignement vers 1988), pavillon espagnol hissé le 6 décembre 1992 ; base de Carthagène ; remplacement par un BAM de renseignement (programme Santiago II) approuvé en septembre 2025, vers 2030"
+
+[length]
+value = 76.5
+unit = "m"
+class = "P"
+source = "armada-alerta-a111"
+
+[beam]
+value = 12.3
+unit = "m"
+class = "P"
+source = "armada-alerta-a111"
+note = "12,4 m selon Wikipedia en espagnol"
+
+[draught]
+value = 4.15
+unit = "m"
+class = "P"
+source = "wikipedia-es-alerta"
+
+[displacement_full]
+value = 2292000.0
+unit = "kg"
+class = "P"
+source = "armada-alerta-a111"
+note = "2 292 t ; 1 800 t standard selon Wikipedia en espagnol"
+
+[power]
+value = 2030000.0
+unit = "W"
+class = "P"
+source = "armada-alerta-a111"
+note = "un diesel Caterpillar 3606 de 2 760 ch (2 200 ch selon Wikipedia en espagnol), une hélice à pas variable ; moteur électrique de secours de 400 ch"
+
+[speed_max]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "armada-alerta-a111"
+note = "12 nœuds"
+
+[range_cruise]
+value = 20372000.0
+unit = "m"
+class = "P"
+source = "armada-alerta-a111"
+note = "11 000 milles nautiques"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-es-alerta"
+note = "12 nœuds"
+
+[crew]
+value = 61
+unit = "persons"
+class = "P"
+source = "armada-alerta-a111"
+note = "9 officiers, 14 sous-officiers et 38 quartiers-maîtres et marins ; équipes et matériels d écoute supplémentaires embarqués selon les missions (Defensa.com, cité par Wikipedia) ; équipements de renseignement non publiés, non modélisés"
+
+[visual_range]
+value = 23300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 9880.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 4940.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 19800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 5930.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 9880.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 124.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 13.55
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "armada-alerta-a111"
+note = "deux mitrailleuses Browning de 12,7 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "armada-alerta-a111"
+
+[[weapon]]
+key = "dbs:weapon:mg42-59"
+source = "armada-alerta-a111"
+note = "deux mitrailleuses MG de 7,62 mm (modèle non précisé, MG 42/59 de la base retenue)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "armada-alerta-a111"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Alerta"
+pennant = "A111"
+commissioned = 1992
+status = "active"
+source = "armada-alerta-a111"
+
+[description]
+sources = ["armada-alerta-a111", "wikipedia-es-alerta"]
+updated = "2026-12-02"
+en = '''The Alerta (A-111) is an auxiliary ship of the Spanish Navy built in East Germany. Launched on 27 February 1982 at the Neptunwerft yard in Rostock as a Darss-class transport, it was delivered in 1985 to the East German navy as Jasmund, the sixth ship of its class, and was converted into an intelligence ship around 1988. After German reunification it was offered to Spain, hoisted the Spanish flag on 6 December 1992 as Alerta and was refitted at Las Palmas. It has been based at Cartagena since July 1993. The navy presents its tasks as logistic transport and maritime security, while the Spanish encyclopedia describes it as the navy's intelligence ship, mainly deployed off North Africa, to be replaced by an intelligence-gathering offshore patrol vessel.
+
+The ship is 76.5 m long, 12.3 m wide, draws 4.15 m and displaces 2 292 tonnes. A single Caterpillar 3606 diesel of 2 760 hp, which replaced the original Kolomna engine, drives a four-blade variable-pitch propeller, with a 400 hp electric motor for emergencies. It reaches 12 knots and has a range of 11 000 nautical miles. The hull has two cargo holds of 600 m3 in total and can sail through ice up to 20 cm thick. The crew is 61, and armament is limited to two 12.7 mm and two 7.62 mm machine guns.
+
+In STORM the Alerta is a slow, lightly armed auxiliary ship, and its main limitation is that its unpublished intelligence equipment is not modelled.'''
+fr = '''L'Alerta (A-111) est un navire auxiliaire de la marine espagnole construit en Allemagne de l'Est. Lancé le 27 février 1982 au chantier Neptunwerft de Rostock comme transport de la classe Darss, il a été livré en 1985 à la marine est-allemande sous le nom de Jasmund, sixième unité de sa classe, puis transformé en navire de renseignement vers 1988. Après la réunification allemande, il a été proposé à l'Espagne, a hissé le pavillon espagnol le 6 décembre 1992 sous le nom d'Alerta et a été remis en état à Las Palmas. Il est basé à Carthagène depuis juillet 1993. La marine présente ses tâches comme du transport logistique et de la sûreté maritime, tandis que l'encyclopédie espagnole le décrit comme le navire de renseignement de la marine, surtout déployé au large de l'Afrique du Nord, appelé à être remplacé par un patrouilleur hauturier spécialisé dans le renseignement.
+
+Le navire mesure 76,5 m de long pour 12,3 m de large et 4,15 m de tirant d'eau, et déplace 2 292 tonnes. Un seul diesel Caterpillar 3606 de 2 760 ch, qui a remplacé le moteur Kolomna d'origine, entraîne une hélice à pas variable à quatre pales, avec un moteur électrique de secours de 400 ch. Il atteint 12 nœuds et sa distance franchissable est de 11 000 milles marins. La coque comporte deux cales d'un total de 600 m3 et peut naviguer dans une glace de 20 cm d'épaisseur. L'équipage compte 61 personnes, et l'armement se limite à deux mitrailleuses de 12,7 mm et deux de 7,62 mm.
+
+Dans STORM, l'Alerta est un navire auxiliaire lent et peu armé, et sa principale limite est que ses équipements de renseignement, non publiés, ne sont pas modélisés.'''
+
+[image]
+file = "images/surface/alerta.webp"
+title = "Alerta (A-111).jpg"
+author = "Antonio Galán Cees, Cartagena"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Alerta_%28A-111%29.jpg"
+illustration = true
+note = "A111 Alerta à quai à Carthagène, profil"

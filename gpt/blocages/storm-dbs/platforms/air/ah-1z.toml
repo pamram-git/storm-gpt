@@ -1,0 +1,267 @@
+key = "ah-1z"
+name = "Bell AH-1Z Viper"
+category = "attack-helicopter"
+nations = ["CZ"]
+manufacturer = "Bell Textron"
+official = "AH-1Z Viper"
+rotor_layout = "single"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "militarnyi-czech-h1-delays-2025"
+note = "République tchèque : quatre AH-1Z du contrat du 12 décembre 2019 livrés de juillet à octobre 2023 (navair-czech-final-h-1-2024) ; six AH-1Z d'occasion du programme des surplus américains attendus en 2027-2028, donc non comptés"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "pilote et copilote-tireur"
+
+[length]
+value = 17.75
+unit = "m"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "58 pieds 3 pouces"
+
+[rotor_diameter]
+value = 14.63
+unit = "m"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "48 pieds (la page arrondit à 15 m)"
+
+[height]
+value = 4.37
+unit = "m"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+
+[mass_empty]
+value = 5579.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "12 300 livres"
+
+[mass_max]
+value = 8391.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "18 500 livres"
+
+[payload_max]
+value = 2615.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "5 764 livres sur six points d'emport"
+
+[speed_max]
+value = 114.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "411 km/h (222 nœuds), vitesse à ne jamais dépasser"
+
+[speed_cruise]
+value = 83.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "300 km/h (160 nœuds)"
+
+[range_internal]
+value = 690000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "370 milles marins ; rayon d'action 232 km avec 1 100 kg de charge"
+
+[ceiling]
+value = 6100.0
+unit = "m"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "plus de 20 000 pieds"
+
+[climb_rate]
+value = 14.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "2 790 pieds par minute"
+
+[fuel_volume]
+value = 1.5615
+unit = "m3"
+class = "P"
+source = "bellflight-ah-1z"
+note = "412,5 gallons américains (1 561 L)"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "bellflight-ah-1z"
+note = "turbomoteurs T700 : kérosène aviation"
+
+[ir_suppressor]
+value = "fitted"
+class = "E"
+like = "dbs:aircraft:ah-64e"
+why = "réducteur infrarouge non publié dans une source admise ; hélicoptère d'attaque américain de la même époque que l'AH-64E, avec des turbomoteurs de la même famille General Electric T700, dont les échappements portent des réducteurs infrarouges publiés"
+
+[rcs_front]
+value = 2.15
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 4.29
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 2.57
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 6.44
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 7500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 1250.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:t700-ge-401c"
+count = 2
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "deux General Electric T700-GE-401C"
+
+[[weapon]]
+key = "dbs:weapon:m197"
+source = "wikipedia-ah-1z"
+ref = "Specifications"
+note = "canon rotatif de 20 mm à trois tubes en tourelle A/A49E-7, 750 coups"
+
+[[store]]
+key = "dbs:munition:agm-114r"
+source = "militarnyi-czech-ah-1z-missiles"
+ref = "Hellfire"
+note = "vente approuvée de 200 AGM-114R pour les AH-1Z tchèques (le même article parle ensuite de version K, conflit non tranché) ; l'AH-1Z emporte jusqu'à seize Hellfire sur quatre lanceurs de quatre (wikipedia-ah-1z)"
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Armament"
+note = "seize au plus, quatre lanceurs M299 de quatre missiles"
+
+[[store]]
+key = "dbs:munition:aim-9x"
+source = "militarnyi-czech-h1-delays-2025"
+note = "le contrat tchèque inclut des missiles Sidewinder (version non précisée, AIM-9X retenu, seule fiche à autodirecteur récent) ; un missile à chaque bout d'aile (wikipedia-ah-1z)"
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-ah-1z"
+ref = "Armament"
+note = "un à chaque saumon d'aile"
+
+[[loadout]]
+key = "appui-sidewinder"
+name = "Appui : 16 Hellfire, 2 AIM-9"
+items = [{ store = "dbs:munition:agm-114r", count = 16 }, { store = "dbs:munition:aim-9x", count = 2 }]
+source = "bellflight-ah-1z"
+ref = "Features"
+note = "configuration du constructeur (16 missiles air-sol, 2 Sidewinder) ; versions non précisées"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-ah-1z", "militarnyi-czech-h1-delays-2025", "militarnyi-czech-ah-1z-missiles"]
+updated = "2026-12-02"
+en = '''The AH-1Z Viper is the twin-engine attack helicopter built by Bell Textron for the United States Marine Corps and exported to a few air arms. The Czech Republic ordered it on 12 December 2019 together with the UH-1Y; four aircraft arrived between July and October 2023, and six second-hand machines from the American surplus programme are expected in 2027-2028.
+
+The crew of two, pilot and co-pilot gunner, sits in tandem. The helicopter is 17.75 m long with a 14.63 m rotor and 4.37 m high. It weighs 5 579 kg empty and 8 391 kg at maximum weight. Two General Electric T700-GE-401C engines give a never-exceed speed of 411 km/h, a cruising speed of 300 km/h and a ceiling above 6 100 m. Armament comprises a three-barrel 20 mm cannon with 750 rounds, up to sixteen Hellfire missiles on four launchers, and one air-to-air missile at each wingtip. The Czech contract includes Hellfire and Sidewinder missiles.
+
+In STORM the AH-1Z is a fast, well-armed attack helicopter for close support and anti-armour missions. Its main limit is that the Czech fleet is small and the exact missile versions delivered are not published, so the modelled loads are approximations.'''
+fr = '''L'AH-1Z Viper est l'hélicoptère d'attaque bimoteur construit par Bell Textron pour le corps des Marines américain et exporté vers quelques forces aériennes. La République tchèque l'a commandé le 12 décembre 2019 avec l'UH-1Y : quatre appareils ont été livrés de juillet à octobre 2023, et six machines d'occasion issues du programme américain de surplus sont attendues en 2027-2028.
+
+L'équipage de deux hommes, pilote et copilote-tireur, est placé en tandem. L'hélicoptère mesure 17,75 m de long, pour un rotor de 14,63 m et 4,37 m de haut. Il pèse 5 579 kg à vide et 8 391 kg à la masse maximale. Deux moteurs General Electric T700-GE-401C lui donnent une vitesse à ne jamais dépasser de 411 km/h, une vitesse de croisière de 300 km/h et un plafond supérieur à 6 100 m. L'armement comprend un canon de 20 mm à trois tubes avec 750 coups, jusqu'à seize missiles Hellfire sur quatre lanceurs et un missile air-air à chaque bout d'aile. Le contrat tchèque inclut des missiles Hellfire et Sidewinder.
+
+Dans STORM, l'AH-1Z est un hélicoptère d'attaque rapide et bien armé pour l'appui rapproché et la lutte antichar. Sa principale limite est que la flotte tchèque est réduite et que les versions exactes des missiles livrés ne sont pas publiées : les chargements modélisés sont donc des approximations.'''
+
+[image]
+file = "images/air/ah-1z.webp"
+title = "Bell AH-1Z Viper CzAF 0487 at NATO Days 2023.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Bell_AH-1Z_Viper_CzAF_0487_at_NATO_Days_2023.jpg"
+illustration = true
+note = "AH-1Z Viper de l'armée de l'air tchèque (0487), NATO Days 2023, trois-quarts au sol"

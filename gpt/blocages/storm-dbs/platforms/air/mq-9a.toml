@@ -1,0 +1,235 @@
+key = "mq-9a"
+name = "MQ-9A Reaper"
+category = "male-drone"
+nations = ["US", "FR", "IT", "NL", "ES", "PL"]
+manufacturer = "General Atomics"
+official = "MQ-9A"
+
+[in_service]
+value = 2007
+unit = "year"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+note = "capacité opérationnelle initiale en octobre 2007"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+note = "équipage à distance de deux (pilote et opérateur capteurs)"
+
+[length]
+value = 11.0
+unit = "m"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+
+[span]
+value = 20.1
+unit = "m"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+
+[height]
+value = 3.8
+unit = "m"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+
+[mass_empty]
+value = 2223.0
+unit = "kg"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+
+[mass_max]
+value = 4760.0
+unit = "kg"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+note = "5 307 kg en version à autonomie accrue"
+
+[fuel_internal]
+value = 1814.0
+unit = "kg"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+note = "4 000 livres"
+
+[payload_max]
+value = 1701.0
+unit = "kg"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+
+[speed_max]
+value = 133.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-mq-9"
+ref = "Specifications"
+note = "environ 260 nœuds"
+
+[speed_cruise]
+value = 102.9
+unit = "m/s"
+class = "P"
+source = "afsoc-mq-9"
+ref = "Features"
+note = "environ 200 nœuds (150 à 170 selon Wikipedia)"
+
+[range_ferry]
+value = 1852000.0
+unit = "m"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+note = "1 000 milles nautiques"
+
+[endurance]
+value = 108000
+unit = "s"
+class = "P"
+source = "wikipedia-mq-9"
+ref = "Specifications"
+note = "environ 30 heures en reconnaissance, 23 heures avec un plein d armes"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "afsoc-mq-9"
+ref = "Features"
+note = "jusqu à 50 000 pieds ; altitude opérationnelle de 25 000 pieds (Wikipedia)"
+
+[rcs_front]
+value = 1.42
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 5.68
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 2.13
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 7.09
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000979
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 6500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[[engine]]
+key = "dbs:engine:tpe331-10gd"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+
+[[sensor]]
+key = "dbs:sensor:an-aas-52-mts-b"
+source = "wikipedia-mq-9"
+
+[[store]]
+key = "dbs:munition:agm-114r"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+note = "AGM-114 Hellfire"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "usaf-mq-9-8-hellfire"
+note = "quatre AGM-114 sur deux points avant la mise à jour logicielle OFP 2409 (huit ensuite)"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "usaf-mq-9-8-hellfire"
+note = "les deux autres points reçoivent des bombes de 500 livres ou des réservoirs"
+
+[[loadout]]
+key = "hellfire-8"
+name = "Chasse, huit Hellfire"
+items = [{ store = "dbs:munition:agm-114r", count = 8 }]
+source = "usaf-mq-9"
+ref = "Armament"
+note = "« jusqu'à huit missiles à guidage laser AGM-114 Hellfire » selon la fiche de l'US Air Force"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "airandspaceforces-mq-9"
+ref = "Other enhancements include antijam GPS, Link 16"
+note = "équipement des MQ-9A Block 5 ; GA-ASI le propose en kit de mission (brochure MQ-9A Block 5). La liaison satellite de commande (bande Ku) n'est pas modélisée : le moteur n'a pas encore de satellites (P11)"
+
+[image]
+file = "images/air/mq-9a.webp"
+title = "MQ-9 Reaper UAV (cropped).jpg"
+author = "Lt. Col. Leslie Pratt"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3AMQ-9_Reaper_UAV_%28cropped%29.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-mq-9"]
+updated = "2026-11-30"
+en = '''The General Atomics MQ-9A Reaper is a medium-altitude, long-endurance (MALE) drone designed for armed reconnaissance. Developed from the smaller MQ-1 Predator, it first flew in 2001 and entered US Air Force service in the mid-2000s. A Honeywell turboprop driving a pusher propeller gives it an endurance of more than a day and a cruising altitude well above the reach of small arms and short-range air defences.
+
+It is flown remotely by a crew of a pilot and a sensor operator, often via satellite link from a ground station thousands of kilometres away. Its sensors include a stabilised electro-optical and infrared turret with a laser designator and a synthetic aperture radar. It can carry Hellfire missiles and laser- or GPS-guided bombs, and has been widely used for surveillance and strikes in Iraq, Afghanistan, Syria, Yemen and the Sahel.
+
+Besides the United States, the MQ-9 serves with France, Italy, the Netherlands, Spain and Poland, and with the United Kingdom, which is moving to the newer MQ-9B. In STORM the MQ-9A provides persistent surveillance and precision strike, but is vulnerable to modern air defences.'''
+fr = '''Le General Atomics MQ-9A Reaper est un drone de moyenne altitude et longue endurance (MALE) conçu pour la reconnaissance armée. Développé à partir du MQ-1 Predator, plus petit, il vole pour la première fois en 2001 et entre en service dans l'US Air Force au milieu des années 2000. Un turbopropulseur Honeywell entraînant une hélice propulsive lui donne une endurance de plus d'une journée et une altitude de croisière bien au-delà de la portée des armes légères et des défenses aériennes à courte portée.
+
+Il est piloté à distance par un équipage composé d'un pilote et d'un opérateur capteurs, souvent par liaison satellite depuis une station au sol située à des milliers de kilomètres. Ses capteurs comprennent une tourelle électro-optique et infrarouge stabilisée avec désignateur laser et un radar à synthèse d'ouverture. Il peut emporter des missiles Hellfire et des bombes guidées laser ou GPS, et a été largement employé pour la surveillance et la frappe en Irak, en Afghanistan, en Syrie, au Yémen et au Sahel.
+
+Outre les États-Unis, le MQ-9 sert en France, en Italie, aux Pays-Bas, en Espagne et en Pologne, ainsi qu'au Royaume-Uni, qui passe au MQ-9B plus récent. Dans STORM, le MQ-9A assure surveillance persistante et frappe de précision, mais reste vulnérable aux défenses aériennes modernes.'''

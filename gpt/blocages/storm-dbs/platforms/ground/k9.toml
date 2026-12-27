@@ -1,0 +1,155 @@
+key = "k9"
+name = "K9 Thunder"
+category = "self-propelled-artillery"
+nations = ["KR", "PL", "FI", "EE", "NO", "RO"]
+manufacturer = "Hanwha Aerospace"
+official = "K9 자주포"
+
+[in_service]
+value = 1999
+unit = "year"
+class = "P"
+source = "wikipedia-k9"
+note = "K9A1 depuis 2018 ; K9PL, K9 FIN « Moukari », K9EST « Kõu », K9 VIDAR"
+
+[length]
+value = 12.0
+unit = "m"
+class = "P"
+source = "wikipedia-k9"
+note = "hors tout ; caisse 7,44 m"
+
+[width]
+value = 3.4
+unit = "m"
+class = "P"
+source = "wikipedia-k9"
+
+[height]
+value = 2.73
+unit = "m"
+class = "P"
+source = "wikipedia-k9"
+
+[mass_combat]
+value = 47000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-k9"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-k9"
+
+[power]
+value = 735000.0
+unit = "W"
+class = "P"
+source = "wikipedia-k9"
+note = "MTU MT881Ka-500, 1 000 ch"
+
+[speed_max_road]
+value = 18.61
+unit = "m/s"
+class = "P"
+source = "wikipedia-k9"
+note = "67 km/h"
+
+[range_road]
+value = 360000.0
+unit = "m"
+class = "P"
+source = "wikipedia-k9"
+
+[visual_range]
+value = 4700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 711.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1070.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 711.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1070.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:cn98"
+source = "wikipedia-k9"
+
+[weapon.count]
+value = 48
+unit = "1"
+class = "P"
+source = "wikipedia-k9"
+note = "32 dans la nuque de tourelle, 16 à l arrière de la caisse"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-k9"
+note = "K6 de 12,7 × 99 mm (SNT Dynamics), dérivée de la M2 ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/k9.webp"
+title = "K-9thunder.jpg"
+author = "권순삼, 국방시민연대 (Defense Citizen Network)"
+license = "CC BY-SA 2.0 kr"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0/kr/deed.en"
+page = "https://commons.wikimedia.org/wiki/File%3AK-9thunder.jpg"
+
+[description]
+sources = ["wikipedia-k9"]
+updated = "2026-11-30"
+en = '''The K9 Thunder is a South Korean tracked self-propelled howitzer built by Samsung Techwin, now Hanwha Aerospace, and in service since 1999. With more than a thousand built, it is the most exported self-propelled howitzer of its generation, used notably by Poland, Finland, Norway, Estonia, Turkey (as the T-155) and India.
+
+Weighing about 47 tonnes, the K9 has a 155 mm gun of 52 calibres firing to about 40 kilometres with extended-range shells, with an automatic fire-control system and a burst rate of three rounds in fifteen seconds. Its crew of five is protected in an armoured turret, and its powerful engine gives it good mobility. It is accompanied by the K10 ammunition resupply vehicle. Poland ordered hundreds of K9s in 2022 and plans local production.
+
+In STORM the K9 is a South Korean tracked 155 mm howitzer, widely used in Europe, combining long range, protection and mobility.'''
+fr = '''Le K9 Thunder est un obusier automoteur chenillé sud-coréen construit par Samsung Techwin, aujourd'hui Hanwha Aerospace, et en service depuis 1999. Avec plus d'un millier d'exemplaires, c'est l'obusier automoteur le plus exporté de sa génération, en service notamment en Pologne, en Finlande, en Norvège, en Estonie, en Turquie (sous le nom de T-155) et en Inde.
+
+D'environ 47 tonnes, le K9 a un canon de 155 mm de 52 calibres qui tire à environ 40 kilomètres avec des obus à portée accrue, avec une conduite de tir automatique et une rafale de trois coups en quinze secondes. Ses cinq servants sont protégés dans une tourelle blindée, et son moteur puissant lui donne une bonne mobilité. Il est accompagné du véhicule de ravitaillement en munitions K10. La Pologne a commandé des centaines de K9 en 2022 et prévoit une production locale.
+
+Dans STORM, le K9 est un obusier sud-coréen chenillé de 155 mm, très répandu en Europe, qui associe longue portée, protection et mobilité.'''

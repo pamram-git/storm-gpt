@@ -1,0 +1,11 @@
+key = "r902w"
+name = "UEL R902(W)"
+kind = "piston"
+manufacturer = "UAV Engines Ltd"
+
+[power_max]
+value = 52000.0
+unit = "W"
+class = "P"
+source = "wikipedia-hermes-450"
+note = "moteur rotatif Wankel d'environ 40 kg développant 70 ch (52 kW), retenu pour le Hermes 450"

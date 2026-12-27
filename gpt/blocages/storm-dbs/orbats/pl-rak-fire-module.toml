@@ -1,0 +1,15 @@
+key = "pl-rak-fire-module"
+name = "Kompanijny moduł ogniowy Rak"
+nations = ["PL"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:rak"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "P"
+source = "gov-pl-rak-modul-ogniowy"
+note = "8 mortiers automoteurs Rak dans la compagnie d'appui (premier palier livré ; véhicules de commandement non listés)"

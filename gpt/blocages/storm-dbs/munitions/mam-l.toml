@@ -1,0 +1,72 @@
+key = "mam-l"
+name = "MAM-L"
+official = "MAM-L"
+kind = "guided-bomb"
+nations = ["TR", "UA"]
+manufacturer = "Roketsan"
+
+[mass]
+value = 22.0
+unit = "kg"
+class = "P"
+source = "roketsan-mam-l"
+ref = "Technical Specifications"
+
+[length]
+value = 1.0
+unit = "m"
+class = "P"
+source = "roketsan-mam-l"
+ref = "Technical Specifications"
+
+[diameter]
+value = 0.16
+unit = "m"
+class = "P"
+source = "roketsan-mam-l"
+ref = "Technical Specifications"
+
+[range_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "roketsan-mam-l"
+ref = "Technical Specifications"
+note = "selon l altitude et la vitesse de largage"
+
+[warhead_mass]
+value = 10.0
+unit = "kg"
+class = "P"
+source = "janes-mam-2023"
+note = "charges de 10 kg (multi-usage, thermobarique)"
+
+[launch_altitude_max]
+value = 7620.0
+unit = "m"
+class = "P"
+source = "gbp-mam-l"
+note = "25 000 pieds"
+
+[guidance]
+value = "laser seeker"
+class = "P"
+source = "roketsan-mam-l"
+ref = "Technical Specifications"
+note = "autodirecteur laser semi-actif et centrale inertielle"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "bombe : charge comptée comme du TNT faute de type d'explosif publié"
+
+[explosive_mass]
+value = 4.51
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "45,1 % de la charge, moyenne des charges publiées de la même famille : aasm-250, fab-500-umpk, gbu-12, gbu-31, gbu-38, gbu-39, kab-500l, kab-500s-e"

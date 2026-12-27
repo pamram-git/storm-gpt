@@ -1,0 +1,15 @@
+key = "nl-ch-47f-squadron"
+name = "298 Squadron CH-47F"
+nations = ["NL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:ch-47f"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-rnl-air-force"
+note = "Page lue : 298 Squadron avec 16 CH-47F."

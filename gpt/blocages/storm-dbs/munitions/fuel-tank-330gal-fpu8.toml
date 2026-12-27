@@ -1,0 +1,28 @@
+key = "fuel-tank-330gal-fpu8"
+name = "Réservoir largable FPU-8/A de 330 gallons (F/A-18)"
+kind = "drop-tank"
+nations = ["US", "CA", "AU", "ES", "FI", "CH", "KW", "MY"]
+
+[fuel_volume]
+value = 1.25
+unit = "m3"
+class = "P"
+source = "migflug-fa-18"
+ref = "External fuel"
+note = "trois réservoirs de 330 gallons US (1 250 litres)"
+
+[fuel_capacity]
+value = 1000.0
+unit = "kg"
+class = "C"
+model = "drop-tank-fuel-v1"
+inputs = ["fuel_volume"]
+note = "1250 l × 0,80 kg/l (carburéacteur)"
+
+[mass]
+value = 120.0
+unit = "kg"
+class = "C"
+model = "drop-tank-mass-v1"
+inputs = ["fuel_capacity"]
+note = "12 % du carburant contenu (rapport du réservoir de 370 gallons du F-16)"

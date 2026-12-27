@@ -1,0 +1,16 @@
+key = "fr-vbci-company"
+name = "Compagnie VBCI"
+nations = ["FR"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:vbci"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:it-freccia-company"
+why = "Compagnie mécanisée sur VCI de même génération (trois sections plus section de commandement) ; effectif français non lu."
+note = "Effectif non publié dans les pages lues ; analogie avec la compagnie Freccia."

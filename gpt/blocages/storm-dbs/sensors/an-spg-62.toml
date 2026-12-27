@@ -1,0 +1,19 @@
+key = "an-spg-62"
+name = "AN/SPG-62"
+kind = "illuminator"
+manufacturer = "Raytheon"
+
+[frequency_min]
+value = 8000000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-an-spg-62"
+ref = "Infobox"
+note = "bande X, 8 à 12 GHz ; illumination terminale des missiles semi-actifs"
+
+[frequency_max]
+value = 12000000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-an-spg-62"
+ref = "Infobox"

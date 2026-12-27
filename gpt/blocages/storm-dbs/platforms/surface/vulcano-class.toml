@@ -1,0 +1,229 @@
+key = "vulcano-class"
+name = "Vulcano (navire de soutien logistique)"
+official = "Unità di Supporto Logistico (LSS) classe Vulcano"
+category = "auxiliary"
+nations = ["IT"]
+manufacturer = "Fincantieri"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-vulcano-class"
+note = "Vulcano admis le 12 mars 2021, Atlante le 19 décembre 2025 ; un troisième navire en option ; même plan que les BRF français (fiche jacques-chevallier), un peu plus courts et plus légers"
+
+[length]
+value = 193.0
+unit = "m"
+class = "P"
+source = "wikipedia-vulcano-class"
+note = "hors tout ; 175,9 m entre perpendiculaires"
+
+[beam]
+value = 27.2
+unit = "m"
+class = "P"
+source = "wikipedia-vulcano-class"
+
+[draught]
+value = 8.4
+unit = "m"
+class = "P"
+source = "wikipedia-vulcano-class"
+
+[displacement_full]
+value = 27200000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-vulcano-class"
+note = "27 200 t en charge ; jusqu'à 15 500 t de fret"
+
+[cargo_fuel]
+value = 10895000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-vulcano-class"
+note = "au moins 7 655 t de gazole F76 et 3 240 t de carburéacteur F44 (JP5), somme des deux ; plus 830 t d'eau douce, 220 t de munitions et 30 000 rations"
+
+[power]
+value = 24000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-vulcano-class"
+note = "CODLAD sur deux lignes d'arbres : deux diesels MAN 20V32/44CR de 24 MW au total, et moteurs électriques Marelli (2 × 1,5 MW et 2 × 1,65 MW) pour 10 nœuds"
+
+[speed_max]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-vulcano-class"
+note = "20 nœuds ; 10 nœuds sur moteurs électriques"
+
+[range_cruise]
+value = 12964000.0
+unit = "m"
+class = "P"
+source = "wikipedia-vulcano-class"
+note = "7 000 milles nautiques à 16 nœuds, 30 jours d'autonomie"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-vulcano-class"
+note = "16 nœuds"
+
+[crew]
+value = 167
+unit = "persons"
+class = "P"
+source = "wikipedia-vulcano-class"
+note = "équipage ; 188 couchettes (+5), plus 42 passagers et 13 patients (hôpital de bord)"
+
+[helicopters]
+value = "2 AW101 (hangar) ; pont d'envol pour un CH-53 ou un MV-22"
+class = "P"
+source = "wikipedia-vulcano-class"
+
+[visual_range]
+value = 58700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 404000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 202000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 808000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 242000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 404000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 133.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 34.17
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-vulcano-class"
+note = "deux affûts téléopérés OTO Melara-Oerlikon KBA de 25 mm ; installation prévue mais non réalisée d'un 76/62 Strales et de deux lance-leurres ODLS ; radar 3D GEM Columbus/N, deux veilles infrarouges Janus-N et sonar de détection de torpilles non modélisés"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-vulcano-class"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-vulcano-class"
+note = "liaisons 11, 16 et 22 (JREAP)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Vulcano"
+pennant = "A5335"
+commissioned = 2021
+status = "active"
+source = "wikipedia-vulcano-class"
+note = "port base Tarente"
+
+[[ship]]
+name = "Atlante"
+pennant = "A5336"
+commissioned = 2025
+status = "active"
+source = "wikipedia-vulcano-class"
+note = "admis le 19 décembre 2025, port base Tarente"
+
+[description]
+sources = ["wikipedia-vulcano-class"]
+updated = "2026-12-02"
+en = '''The Vulcano class are logistic support ships built by Fincantieri to supply the Italian fleet at sea with fuel and dry stores, replacing the Stromboli class. The first ship was funded by the 2014 Naval Law and assembled from a stern built at Riva Trigoso and a bow built at Castellammare di Stabia. Vulcano entered service on 12 March 2021 and Atlante, ordered in January 2022, on 19 December 2025; both are based at Taranto. France adopted a modified version, the BRF, in 2018.
+
+The ships are 193 m long and displace 27 200 t at full load, with up to 15 500 t of cargo, including at least 7 655 t of diesel, 3 240 t of aviation fuel, 830 t of fresh water and 220 t of ammunition. Four replenishment stations and an astern fuelling station serve receiving ships, and two 30 t cranes handle loads. A combined diesel-electric and diesel plant of 24 MW gives 20 knots, or 10 knots on electric motors alone, and a range of 7 000 nautical miles at 16 knots. The crew is 167. A NATO Role 2 hospital and workshops for repairs at sea are fitted. The hangar holds two AW101 helicopters, and the deck accepts a CH-53 or an MV-22. Armament is two 25 mm remotely operated guns.
+
+In STORM the Vulcano class is the replenishment ship that keeps an Italian task group at sea, and its main limitation is its weak self-defence: a large, valuable target protected only by two light guns.'''
+fr = '''Les Vulcano sont des navires de soutien logistique construits par Fincantieri pour ravitailler la flotte italienne en mer en carburant et en vivres, en remplacement de la classe Stromboli. Le premier navire, financé par la loi navale de 2014, a été assemblé à partir d'une poupe construite à Riva Trigoso et d'une proue construite à Castellammare di Stabia. Le Vulcano est entré en service le 12 mars 2021 et l'Atlante, commandé en janvier 2022, le 19 décembre 2025 ; tous deux ont pour port base Tarente. La France a adopté en 2018 une version modifiée, le BRF.
+
+Les navires mesurent 193 m et déplacent 27 200 t en charge, avec jusqu'à 15 500 t de fret, dont au moins 7 655 t de gazole, 3 240 t de carburéacteur, 830 t d'eau douce et 220 t de munitions. Quatre postes de ravitaillement à la mer et un poste de ravitaillement par l'arrière servent les navires ravitaillés, et deux grues de 30 t manutentionnent les charges. Un appareil propulsif mixte diesel et diesel-électrique de 24 MW donne 20 nœuds, ou 10 nœuds sur les seuls moteurs électriques, et une autonomie de 7 000 milles nautiques à 16 nœuds. L'équipage compte 167 personnes. Un hôpital de niveau Role 2 de l'OTAN et des ateliers de réparation en mer sont installés. Le hangar abrite deux hélicoptères AW101 et le pont accueille un CH-53 ou un MV-22. L'armement se limite à deux canons téléopérés de 25 mm.
+
+Dans STORM, la classe Vulcano est le ravitailleur qui maintient un groupe naval italien à la mer, et sa principale limite est sa faible autodéfense : une cible grande et précieuse protégée par deux canons légers seulement.'''
+
+[image]
+file = "images/surface/vulcano-class.webp"
+title = "Delivery of ITS Atlante (A5336).jpg"
+author = "Marina Militare Italiana"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Delivery_of_ITS_Atlante_(A5336).jpg"
+illustration = true
+note = "Atlante (A5336), deuxième unité de la classe, lors de sa livraison ; image Marina Militare"

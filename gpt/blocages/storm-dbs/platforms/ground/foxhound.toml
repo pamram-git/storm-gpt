@@ -1,0 +1,150 @@
+key = "foxhound"
+name = "Foxhound"
+category = "armoured-personnel-carrier"
+nations = ["GB"]
+manufacturer = "General Dynamics UK, Force Protection Europe"
+official = "Light Protected Patrol Vehicle"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "army-technology-ocelot"
+note = "200 commandés en novembre 2010 et 100 en décembre 2011 ; environ 400 livrés"
+
+[length]
+value = 5.4
+unit = "m"
+class = "P"
+source = "gd-uk-foxhound"
+
+[width]
+value = 2.1
+unit = "m"
+class = "P"
+source = "gd-uk-foxhound"
+
+[height]
+value = 2.35
+unit = "m"
+class = "P"
+source = "gd-uk-foxhound"
+
+[mass_combat]
+value = 7500.0
+unit = "kg"
+class = "P"
+source = "army-technology-ocelot"
+note = "masse totale en charge ; 5,5 t à vide ; la fiche du constructeur donne 8,5 t au maximum"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "army-mod-uk-foxhound"
+
+[troops]
+value = 4
+unit = "persons"
+class = "P"
+source = "army-mod-uk-foxhound"
+
+[speed_max_road]
+value = 30.56
+unit = "m/s"
+class = "P"
+source = "gd-uk-foxhound"
+note = "110 km/h, bridée"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "gd-uk-foxhound"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "niveau de protection balistique non publié dans une source officielle (Army Recognition indique le niveau 2 STANAG 4569) ; caisse en V à capsule de survie protégée contre les mines : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[visual_range]
+value = 4000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 144.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 216.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 144.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 216.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "gd-uk-foxhound"
+note = "mitrailleuse de 7,62 mm en option"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["gd-uk-foxhound", "army-mod-uk-foxhound", "army-technology-ocelot"]
+updated = "2026-12-01"
+en = '''The Foxhound is a British four-wheeled light protected patrol vehicle, developed from the Ocelot by Force Protection Europe and built by General Dynamics UK. Ordered in November 2010 to replace the vulnerable Snatch Land Rovers in Afghanistan, it entered service in 2012; about 400 were delivered.
+
+Weighing 5.5 tonnes empty and up to about 7.5 tonnes loaded, the Foxhound carries two crew and four soldiers in a V-shaped survival capsule tested against mine blasts to the STANAG 4569 standard, with add-on armour against small arms and kits against explosively formed projectiles and rocket-propelled grenades. Its modular rear pod can carry four soldiers on patrol, or two in the fire-support version. It reaches 110 km/h and has a range of about 500 kilometres, and can carry a 7.62 mm machine gun.
+
+In STORM the Foxhound is a light protected vehicle for patrols and liaison: it protects its occupants against mines and small arms but has little firepower.'''
+fr = '''Le Foxhound est un véhicule britannique léger de patrouille protégé à quatre roues, développé à partir de l'Ocelot par Force Protection Europe et construit par General Dynamics UK. Commandé en novembre 2010 pour remplacer les Land Rover Snatch, trop vulnérables en Afghanistan, il entre en service en 2012 ; environ 400 exemplaires sont livrés.
+
+De 5,5 tonnes à vide à environ 7,5 tonnes en charge, le Foxhound emporte deux membres d'équipage et quatre soldats dans une capsule de survie à fond en V testée contre les explosions de mines selon la norme STANAG 4569, avec un surblindage contre les armes légères et des kits contre les charges formées et les roquettes antichars. Sa capsule arrière modulaire emporte quatre soldats en patrouille, ou deux dans la version d'appui feu. Il atteint 110 km/h, dispose d'environ 500 kilomètres d'autonomie et peut porter une mitrailleuse de 7,62 mm.
+
+Dans STORM, le Foxhound est un véhicule protégé léger de patrouille et de liaison : il protège ses occupants contre les mines et les armes légères, mais a peu de puissance de feu.'''
+
+[image]
+file = "images/ground/foxhound.webp"
+title = "Foxhound Patrol Vehicle in Afghanistan - Flickr - Defence Images.jpg"
+author = "Defence Images from London, United Kingdom"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Foxhound_Patrol_Vehicle_in_Afghanistan_-_Flickr_-_Defence_Images.jpg"

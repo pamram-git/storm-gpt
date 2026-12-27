@@ -1,0 +1,15 @@
+key = "se-strv-122-company"
+name = "Stridsvagnskompani Strv 122"
+nations = ["SE"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:strv-122"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-sv-stridsvagn-122-org"
+note = "Un kompani de 14 Strv 122B est cité comme unité projetable ; chiffre global sans détail par peloton."

@@ -1,0 +1,58 @@
+key = "aa-52"
+name = "AA-52 / ANF1 7,62 mm"
+kind = "gun"
+nations = ["FR"]
+manufacturer = "MAS (Manufacture d armes de Saint-Étienne)"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-aa-52"
+
+[rate_of_fire]
+value = 15.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-aa-52"
+
+[muzzle_velocity]
+value = 830
+unit = "m/s"
+class = "P"
+source = "wikipedia-aa-52"
+
+[range_max]
+value = 600
+unit = "m"
+class = "P"
+source = "wikipedia-aa-52"
+note = "portée efficace"
+
+[mass]
+value = 9.97
+unit = "kg"
+class = "P"
+source = "wikipedia-aa-52"
+
+[bullet_mass]
+value = 0.0095
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x51"
+note = "balle M80"
+
+[ready_rounds]
+value = 50
+unit = "1"
+class = "P"
+source = "wikipedia-aa-52"
+note = "bande non désintégrable de 50 coups"
+
+[round_energy_tnt]
+value = 0.000782
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,3 kJ comptée en équivalent TNT (4,184 MJ/kg)"

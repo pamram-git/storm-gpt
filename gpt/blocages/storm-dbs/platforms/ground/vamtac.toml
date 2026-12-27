@@ -1,0 +1,144 @@
+key = "vamtac"
+name = "URO VAMTAC"
+category = "reconnaissance-vehicle"
+nations = ["ES", "PT"]
+manufacturer = "UROVESA"
+official = "Vehículo de Alta Movilidad Táctico (VAMTAC)"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-es-uro-vamtac"
+note = "production en série depuis 1998 ; environ 3 000 dans l Ejército de Tierra, versions I3, S3 et ST5"
+
+[mass_combat]
+value = 5300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-es-uro-vamtac"
+note = "masse maximale autorisée de 5 300 kg (5 800 kg en option) ; environ 8 500 kg pour le S3 blindé ; ST5 de 5 300 à 11 000 kg (UROVESA)"
+
+[power]
+value = 138000.0
+unit = "W"
+class = "P"
+source = "wikipedia-es-uro-vamtac"
+note = "S3 : 188 ch DIN ; 218 ch pour le S3 blindé ; ST5 de 187 à 245 ch (UROVESA)"
+
+[speed_max_road]
+value = 37.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-es-uro-vamtac"
+note = "135 km/h (S3)"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "ejercito-vamtac"
+note = "600 km"
+
+[length]
+value = 4.8
+unit = "m"
+class = "P"
+source = "army-technology-vamtac"
+note = "valeur générale du VAMTAC, variable selon la version"
+
+[width]
+value = 2.1
+unit = "m"
+class = "P"
+source = "army-technology-vamtac"
+note = "valeur générale du VAMTAC, variable selon la version"
+
+[height]
+value = 1.9
+unit = "m"
+class = "P"
+source = "army-technology-vamtac"
+note = "valeur générale du VAMTAC, variable selon la version"
+
+[visual_range]
+value = 3300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 114.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 171.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 114.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 171.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 10 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "ejercito-vamtac"
+note = "le véhicule peut porter missiles, canons sans recul, lance-grenades ou mitrailleuses (Ejército de Tierra) ; mitrailleuse de 12,7 mm retenue, dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-es-uro-vamtac", "ejercito-vamtac"]
+updated = "2026-12-02"
+en = '''The VAMTAC (Vehículo de Alta Movilidad Táctico) is a four-wheel-drive tactical vehicle designed by the Spanish company UROVESA in Santiago de Compostela, inspired by the American Humvee. Series production began in 1998, followed by successive generations: the I3, the S3 and, from 2013, the ST5. The Spanish Army has about 3 000, and the Navy, the Air and Space Force, the Military Emergencies Unit, the Guardia Civil and the police also use it. Export customers include Portugal, Romania, Morocco and Oman, and Ukraine received vehicles in 2024. The VAMTAC has been deployed in Afghanistan, Iraq, Kosovo, the Democratic Republic of the Congo and Lebanon.
+
+The S3 has a 188 hp six-cylinder diesel, a top speed of 135 km/h and a maximum authorised mass of 5 300 kg; the armoured S3 weighs about 8 500 kg and has a 218 hp engine. Permanent four-wheel drive, fully lockable differentials and independent suspension on all four wheels give it strong cross-country ability, and the Army quotes a range of 600 km. It serves for reconnaissance, command, fire support and transport, and can carry machine guns, grenade launchers, recoilless guns or missiles, or a remote turret with weapons up to 30 mm.
+
+In STORM the VAMTAC is a light, fast vehicle for reconnaissance and liaison, armed here with a 12.7 mm machine gun, and its main limitation is that its many versions are reduced to one unarmoured configuration; its crew is estimated from comparable vehicles.'''
+fr = '''Le VAMTAC (Vehículo de Alta Movilidad Táctico) est un véhicule tactique à quatre roues motrices conçu par l'entreprise espagnole UROVESA à Saint-Jacques-de-Compostelle, inspiré du Humvee américain. La production en série a commencé en 1998, suivie de générations successives : I3, S3 puis, à partir de 2013, ST5. L'Ejército de Tierra en possède environ 3 000, et la marine, l'armée de l'air et de l'espace, l'Unité militaire d'urgences, la Guardia Civil et la police l'emploient aussi. Parmi les clients étrangers figurent le Portugal, la Roumanie, le Maroc et Oman, et l'Ukraine en a reçu en 2024. Le VAMTAC a été déployé en Afghanistan, en Irak, au Kosovo, en République démocratique du Congo et au Liban.
+
+Le S3 dispose d'un diesel six cylindres de 188 ch, d'une vitesse maximale de 135 km/h et d'une masse maximale autorisée de 5 300 kg ; le S3 blindé pèse environ 8 500 kg et reçoit un moteur de 218 ch. Les quatre roues motrices permanentes, les différentiels entièrement blocables et la suspension indépendante des quatre roues lui donnent de bonnes aptitudes tout-terrain, et l'armée annonce une autonomie de 600 km. Il sert à la reconnaissance, au commandement, à l'appui-feu et au transport, et peut porter mitrailleuses, lance-grenades, canons sans recul ou missiles, ou une tourelle téléopérée avec des armes jusqu'au 30 mm.
+
+Dans STORM, le VAMTAC est un véhicule léger et rapide de reconnaissance et de liaison, armé ici d'une mitrailleuse de 12,7 mm, et sa principale limite est que ses nombreuses versions sont réduites à une seule configuration non blindée ; son équipage est estimé d'après des véhicules comparables.'''
+
+[image]
+file = "images/ground/vamtac.webp"
+title = "TOW E.T..JPG"
+author = "Outisnn"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:TOW_E.T..JPG"
+illustration = true
+note = "VAMTAC S3 de l'Ejército de Tierra armé d'un lanceur TOW"

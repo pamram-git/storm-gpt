@@ -1,0 +1,41 @@
+key = "m811"
+name = "GIAT M811 25 mm"
+kind = "gun"
+nations = ["FR"]
+manufacturer = "Nexter"
+
+[caliber]
+value = 0.025
+unit = "m"
+class = "P"
+source = "wikipedia-vbci"
+
+[rate_of_fire]
+value = 6.667
+unit = "Hz"
+class = "P"
+source = "wikipedia-vbci"
+note = "jusqu à 400 coups par minute"
+
+[range_max]
+value = 2000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:m242"
+why = "canon de 25 mm de même calibre (25 × 137 mm OTAN) ; portée efficace du M811 non publiée dans une source admise"
+
+[shell_explosive_mass]
+value = 0.0227
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

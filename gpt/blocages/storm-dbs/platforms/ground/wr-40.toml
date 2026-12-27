@@ -1,0 +1,162 @@
+key = "wr-40"
+name = "WR-40 Langusta"
+category = "rocket-artillery"
+nations = ["PL"]
+official = "Wyrzutnia rakietowa WR-40 Langusta"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-wr-40"
+note = "prototype livré à l armée en 2007, les 32 premiers exemplaires admis en 2010 ; 75 en service (2024), modernisation en série de lanceurs BM-21"
+
+[chassis]
+value = "Jelcz P662D.35 6×6"
+class = "P"
+source = "wikipedia-wr-40"
+
+[length]
+value = 8.588
+unit = "m"
+class = "P"
+source = "missilery-wr-40"
+
+[width]
+value = 2.54
+unit = "m"
+class = "P"
+source = "missilery-wr-40"
+
+[height]
+value = 2.74
+unit = "m"
+class = "P"
+source = "missilery-wr-40"
+note = "en position de transport"
+
+[mass_combat]
+value = 20150.0
+unit = "kg"
+class = "P"
+source = "missilery-wr-40"
+note = "masse maximale en ordre de combat ; 17 000 kg sans roquettes ni équipage"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-wr-40"
+note = "cabine de six places selon Missilery"
+
+[power]
+value = 259000.0
+unit = "W"
+class = "P"
+source = "wikipedia-wr-40"
+note = "Iveco Aifo Cursor 8 (Euro 3), 347 ch"
+
+[speed_max_road]
+value = 23.61
+unit = "m/s"
+class = "P"
+source = "wikipedia-wr-40"
+note = "85 km/h"
+
+[range_road]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "wikipedia-wr-40"
+
+[visual_range]
+value = 4700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 364.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 546.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 364.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 546.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store_group]]
+key = "tubes-122"
+name = "40 tubes de 122 mm"
+members = ["dbs:munition:m21-feniks-z", "dbs:munition:9m22u"]
+default = "dbs:munition:m21-feniks-z"
+
+[store_group.capacity]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-wr-40"
+note = "40 tubes de 122,4 mm ; salve complète en 20 s selon Missilery"
+
+[[store]]
+key = "dbs:munition:m21-feniks-z"
+source = "wikipedia-wr-40"
+group = "tubes-122"
+
+[[store]]
+key = "dbs:munition:9m22u"
+source = "missilery-wr-40"
+note = "roquette M-21 OB de 19 775 m tirée par le lanceur ; équivalent de la 9M22U soviétique de 20 380 m"
+group = "tubes-122"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-wr-40", "missilery-wr-40"]
+updated = "2026-12-02"
+en = '''The WR-40 Langusta is a Polish 122 mm multiple rocket launcher on a Jelcz P662D.35 6x6 truck. A prototype was delivered to the army in 2007 and the first 32 were accepted in 2010. Poland has 75 in service (2024), and the programme also modernises existing BM-21 launchers. It is operated by the Polish Army only.
+
+The vehicle is 8.59 m long, 2.54 m wide and 2.74 m high and weighs up to 20.15 tonnes in combat order (17 tonnes without rockets or crew). A 259 kW Iveco Cursor 8 engine gives a road speed of 85 km/h and a range of 650 km. The crew is four, although the cab has six seats. The launcher has 40 tubes of 122 mm, which can fire a full salvo in 20 seconds. It can use the Polish M-21 Feniks-Z rocket, and the Grad-type M-21 OB with a range of about 19.8 km.
+
+In STORM the WR-40 is a rocket artillery launcher for heavy area fire in support of Polish brigades. Its main limits are the short range and low accuracy of unguided rockets, and the need to move away quickly after a salvo because the launch is easy to locate.'''
+fr = '''Le WR-40 Langusta est un lance-roquettes multiple polonais de 122 mm sur camion Jelcz P662D.35 6x6. Un prototype a été livré à l'armée en 2007 et les 32 premiers exemplaires ont été admis en 2010. La Pologne en a 75 en service (2024), et le programme modernise aussi des lanceurs BM-21 existants. Seule l'armée de terre polonaise l'emploie.
+
+Le véhicule mesure 8,59 m de long, 2,54 m de large et 2,74 m de haut et pèse jusqu'à 20,15 tonnes en ordre de combat (17 tonnes sans roquettes ni équipage). Un moteur Iveco Cursor 8 de 259 kW lui donne 85 km/h sur route et 650 km d'autonomie. L'équipage est de quatre hommes, bien que la cabine ait six places. Le lanceur compte 40 tubes de 122 mm, qui peuvent tirer une salve complète en 20 secondes. Il peut utiliser la roquette polonaise M-21 Feniks-Z et la M-21 OB de type Grad, d'une portée d'environ 19,8 km.
+
+Dans STORM, le WR-40 est un lanceur d'artillerie à roquettes pour les tirs de zone massifs en appui des brigades polonaises. Ses principales limites sont la courte portée et la faible précision des roquettes non guidées, et la nécessité de se déplacer vite après une salve, car le départ est facile à localiser.'''
+
+[image]
+file = "images/ground/wr-40.webp"
+title = "WR-40 Langusta, MSPO 2007.JPG"
+author = "Łukasz Golowanow & Maciek Hypś, Konflikty.pl"
+license = "Attribution"
+page = "https://commons.wikimedia.org/wiki/File:WR-40_Langusta%2C_MSPO_2007.JPG"
+illustration = true
+note = "WR-40 Langusta (salon)"

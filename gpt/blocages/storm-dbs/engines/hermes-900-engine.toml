@@ -1,0 +1,11 @@
+key = "hermes-900-engine"
+name = "Rotax 914 du Hermes 900 (100 ch)"
+kind = "piston"
+manufacturer = "BRP-Rotax"
+
+[power_max]
+value = 74600.0
+unit = "W"
+class = "P"
+source = "airforce-technology-hermes-900"
+note = "Rotax 914 de 100 ch (74,6 kW) selon Airforce Technology et Defense Update ; Wikipédia indique un Rotax 916 de 160 kW sans source directe, non retenu"

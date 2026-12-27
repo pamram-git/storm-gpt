@@ -1,0 +1,15 @@
+key = "nl-ah-64e-squadron"
+name = "301 Squadron AH-64E"
+nations = ["NL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:ah-64e"
+role = "line"
+
+[member.count]
+value = 20
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-rnl-air-force"
+note = "Page lue : 301 Squadron avec 20 AH-64E."

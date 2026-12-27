@@ -1,0 +1,243 @@
+key = "orkan"
+name = "Orkan (projet 660)"
+category = "corvette"
+nations = ["PL"]
+manufacturer = "VEB Peenewerft / Stocznia Północna"
+official = "Okręt rakietowy typu Orkan (projekt 660)"
+nato = "Sassnitz"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "naval-technology-orkan"
+note = "Orkan en 1992, Piorun en 1994, Grom en 1995 ; 3e flottille, Gdynia"
+
+[length]
+value = 48.9
+unit = "m"
+class = "P"
+source = "navypedia-orkan"
+
+[beam]
+value = 8.65
+unit = "m"
+class = "P"
+source = "navypedia-orkan"
+
+[draught]
+value = 2.15
+unit = "m"
+class = "P"
+source = "navypedia-orkan"
+
+[displacement_full]
+value = 396000.0
+unit = "kg"
+class = "P"
+source = "navypedia-orkan"
+note = "331 t standard ; Wikipedia donne 369 t"
+
+[power]
+value = 12080000.0
+unit = "W"
+class = "P"
+source = "navypedia-orkan"
+note = "trois diesels M-520, 16 200 ch"
+
+[speed_max]
+value = 18.52
+unit = "m/s"
+class = "P"
+source = "navypedia-orkan"
+note = "36 nœuds"
+
+[range_cruise]
+value = 2963200.0
+unit = "m"
+class = "P"
+source = "navypedia-orkan"
+note = "1 600 milles nautiques à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "navypedia-orkan"
+
+[crew]
+value = 36
+unit = "persons"
+class = "P"
+source = "navypedia-orkan"
+note = "33 selon Wikipedia"
+
+[visual_range]
+value = 14900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 710.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 355.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1420.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 426.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 710.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 117.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 8.66
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:rbs-15-mk3"
+source = "navypedia-orkan"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "navypedia-orkan"
+note = "quatre lanceurs doubles depuis 2011-2012 ; lanceur FAM-14 de Strela-2M non saisi"
+
+[[weapon]]
+key = "dbs:weapon:ak-176ma"
+source = "navypedia-orkan"
+note = "AK-176 de 76 mm (version AK-176M) ; l AK-176MA de la base retenu"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "navypedia-orkan"
+
+[[sensor]]
+key = "dbs:sensor:sea-giraffe-amb"
+source = "navypedia-orkan"
+note = "veille 3D Sea Giraffe AMB après modernisation, système de combat TACTICOS"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "wikipedia-orkan"
+note = "deux postes de mitrailleuse lourde WKM-Bm de 12,7 mm, caractéristiques non publiées"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-orkan"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/orkan.webp"
+title = "ORP Orkan 2012 2 maja Oksywie.JPG"
+author = "Pomuchelskopp"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:ORP_Orkan_2012_2_maja_Oksywie.JPG"
+
+[description]
+sources = ["wikipedia-orkan", "wikipedia-rbs-15"]
+updated = "2026-11-30"
+en = '''The Orkan class, or Project 660, consists of three Polish fast missile craft, Orkan, Piorun and Grom. Their hulls were originally laid down in the late 1980s at the Peene shipyard for the East German navy as the Sassnitz class; after German reunification Poland bought the unfinished hulls and completed them in Gdańsk, commissioning them between 1992 and 1995.
+
+With a displacement of about 370 tonnes and powerful diesel engines giving a speed of over 35 knots, they are designed for rapid strikes against enemy ships in the Baltic Sea. A thorough modernisation carried out in the 2000s gave them Swedish RBS 15 Mk3 anti-ship missiles, a modern combat system, a new surveillance radar and electro-optical fire control systems. Their gun armament includes a 76 mm AK-176 gun and a 30 mm AK-630 close-in weapon system, with heavy machine guns for close defence.
+
+The Orkan-class craft form, with the coastal missile units of the Polish Navy, its main anti-ship strike force, pending the arrival of new ships. In STORM the Orkan is a fast Polish missile craft, armed with long-range missiles but with weak air defence.'''
+fr = '''La classe Orkan, ou projet 660, compte trois navires lance-missiles rapides polonais, Orkan, Piorun et Grom. Leurs coques sont à l'origine mises sur cale à la fin des années 1980 au chantier Peene pour la marine est-allemande, sous le nom de classe Sassnitz ; après la réunification allemande, la Pologne rachète les coques inachevées et les termine à Gdańsk, avec une mise en service entre 1992 et 1995.
+
+D'un déplacement d'environ 370 tonnes, avec de puissants moteurs diesel leur donnant une vitesse de plus de 35 nœuds, ils sont conçus pour des frappes rapides contre les navires ennemis en Baltique. Une modernisation approfondie menée dans les années 2000 leur apporte des missiles antinavires suédois RBS 15 Mk3, un système de combat moderne, un nouveau radar de veille et des conduites de tir électro-optiques. Leur artillerie comprend un canon de 76 mm AK-176 et un système de défense rapprochée de 30 mm AK-630, avec des mitrailleuses lourdes pour la défense immédiate.
+
+Les navires de la classe Orkan forment, avec les unités de missiles côtiers de la marine polonaise, sa principale force de frappe antinavire, en attendant l'arrivée de nouveaux bâtiments. Dans STORM, l'Orkan est un navire lance-missiles polonais rapide, armé de missiles à longue portée mais à la défense aérienne faible.'''
+
+[[ship]]
+name = "Orkan"
+pennant = "421"
+commissioned = 1992
+status = "refit"
+source = "defence24-mw-108-2026"
+note = "en grand carénage avec remplacement de la salle des machines au chantier PGZ de Gdynia en novembre 2026, date de retour au service inconnue"
+
+[[ship]]
+name = "Piorun"
+pennant = "422"
+commissioned = 1994
+status = "refit"
+source = "defence24-mw-108-2026"
+note = "en grand carénage avec remplacement de la salle des machines au chantier PGZ de Gdynia en novembre 2026, date de retour au service inconnue"
+
+[[ship]]
+name = "Grom"
+pennant = "423"
+commissioned = 1995
+status = "refit"
+source = "defence24-mw-108-2026"
+note = "en grand carénage avec remplacement de la salle des machines au chantier PGZ de Gdynia en novembre 2026, date de retour au service inconnue"

@@ -1,0 +1,17 @@
+key = "mpdr-12"
+name = "Siemens MPDR 12 (Gepard)"
+kind = "radar-ground-air-search"
+manufacturer = "Siemens"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "radar de veille Doppler à impulsions avec interrogateur MSR 400 Mk XII"
+
+[range_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "portée de détection hémisphérique"

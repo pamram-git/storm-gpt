@@ -1,0 +1,15 @@
+key = "gr-jason-group"
+name = "Αρματαγωγά κλάσης Ιάσων"
+nations = ["GR"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:jason-class"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-hn-ships"
+note = "Page lue : 5 bâtiments en service (liste des navires actifs), Chios, Samos, Ikaria, Lesvos, Rhodos."

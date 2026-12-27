@@ -1,0 +1,74 @@
+key = "ak-725"
+name = "AK-725 2 × 57 mm"
+official = "АК-725"
+kind = "gun"
+manufacturer = "TsKB-7"
+
+[in_service]
+value = 1964
+unit = "year"
+class = "P"
+source = "navweaps-ak-725"
+
+[caliber]
+value = 0.057
+unit = "m"
+class = "P"
+source = "navweaps-ak-725"
+
+[rate_of_fire]
+value = 3.333
+unit = "Hz"
+class = "P"
+source = "navweaps-ak-725"
+note = "200 coups par minute, la source ne précise pas par tube ou par tourelle : valeur basse retenue"
+
+[muzzle_velocity]
+value = 1020.0
+unit = "m/s"
+class = "P"
+source = "navweaps-ak-725"
+
+[range_max]
+value = 8420.0
+unit = "m"
+class = "P"
+source = "navweaps-ak-725"
+note = "portée balistique de l obus traceur explosif de 2,8 kg ; 6 950 m à la fusée chronométrique"
+
+[mass]
+value = 14500.0
+unit = "kg"
+class = "P"
+source = "navweaps-ak-725"
+note = "tourelle double"
+
+[tracer_frag_explosive_mass]
+value = 0.168
+unit = "kg"
+class = "P"
+source = "navweaps-ak-725"
+note = "obus traceur à fragmentation UOP-281 (antiaérien) ; charge de l obus explosif non publiée, calculée par shell-fill-v1"
+
+[ready_rounds]
+value = 1100
+unit = "1"
+class = "P"
+source = "navweaps-ak-725"
+note = "bande de 550 coups par tube, tourelle double"
+
+[shell_explosive_mass]
+value = 0.269
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

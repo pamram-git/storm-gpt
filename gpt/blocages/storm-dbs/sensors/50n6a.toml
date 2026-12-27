@@ -1,0 +1,25 @@
+key = "50n6a"
+name = "50N6A (S-350)"
+official = "50Н6А"
+kind = "radar-ground-air-search"
+manufacturer = "Almaz-Antey"
+
+[band]
+value = "X"
+class = "P"
+source = "armyrecognition-50n6a"
+note = "AESA en bande X"
+
+[range_max]
+value = 250000.0
+unit = "m"
+class = "P"
+source = "www1-s-350-2025"
+note = "portée de veille jusqu à 250 km"
+
+[tracks_max]
+value = 40
+unit = "1"
+class = "P"
+source = "armyrecognition-50n6a"
+note = "40 cibles suivies, 8 cibles engagées à la fois (deux missiles par cible)"

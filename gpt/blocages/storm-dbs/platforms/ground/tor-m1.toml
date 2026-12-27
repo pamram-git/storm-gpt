@@ -1,0 +1,158 @@
+key = "tor-m1"
+name = "Tor-M1 (9A331)"
+official = "9К331 «Тор-М1»"
+category = "short-range-air-defence"
+nations = ["GR"]
+manufacturer = "IEMZ Kupol (Almaz-Antey)"
+nato = "SA-15 Gauntlet"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "wikipedia-tor"
+ref = "Variants"
+note = "Tor-M1 introduit en 1991 avec le missile 9M331 (Tor d origine accepté en 1986) ; Grèce : 21 systèmes à l armée de terre et 4 à l armée de l air en 2025 (IISS) ; tir d entraînement au NAMFI en octobre 2024"
+
+[length]
+value = 7.5
+unit = "m"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (Tor-M1)"
+
+[width]
+value = 3.3
+unit = "m"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (Tor-M1)"
+
+[height]
+value = 5.1
+unit = "m"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (Tor-M1)"
+note = "mât radar déployé"
+
+[mass_combat]
+value = 34000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (Tor-M1)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (Tor-M1)"
+note = "3 à 4 selon l état-major de l armée grecque"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (Tor-M1)"
+note = "65 km/h"
+
+[reaction_time]
+value = 7.0
+unit = "s"
+class = "P"
+source = "army-gr-aa-guns"
+note = "5 à 7 s entre la poursuite et le tir, borne haute retenue"
+
+[chassis]
+value = "GM-5955"
+class = "P"
+source = "wikipedia-tor"
+note = "châssis chenillé GM-5955 amélioré (GM-355 sur le 9A330 d origine)"
+
+[visual_range]
+value = 8800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 278.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 417.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 278.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 417.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:tor-m1-radar"
+source = "army-gr-aa-guns"
+note = "radar d acquisition (27 km) et radar de guidage (verrouillage à 24 km)"
+
+[[store]]
+key = "dbs:munition:9m330"
+source = "wikipedia-tor"
+note = "huit missiles prêts au tir, stockés à la verticale ; 9M330 ou 9M331 ; guidage de deux missiles contre deux cibles à la fois (selon l état-major grec)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-tor"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-tor", "army-gr-aa-guns"]
+updated = "2026-12-02"
+en = '''The Tor-M1 (9A331, NATO name SA-15 Gauntlet) is a tracked short-range air defence system made by IEMZ Kupol, part of Almaz-Antey. The original Tor was accepted in 1986 and the Tor-M1, with the 9M331 missile, was introduced in 1991. Greece operates 21 systems in the army and four in the air force in 2025 (IISS), and held a training firing at the NAMFI range in October 2024.
+
+The vehicle is 7.5 m long, 3.3 m wide and 5.1 m high with the radar mast raised, and weighs 34 tonnes. It runs on an improved GM-5955 tracked chassis at up to 65 km/h, with a crew of three (three to four according to the Greek army staff). An acquisition radar reaches 27 km and the guidance radar locks on at 24 km. Eight missiles are carried ready to fire, stored vertically, of the 9M330 or 9M331 type, and two missiles can be guided at two targets at the same time. Reaction time from tracking to firing is 5 to 7 seconds.
+
+In STORM the Tor-M1 is a self-contained point defence vehicle that protects manoeuvre units against aircraft and missiles. Its main limit is its magazine of eight missiles, with no reload in the field.'''
+fr = '''Le Tor-M1 (9A331, code OTAN SA-15 Gauntlet) est un système chenillé de défense aérienne à courte portée construit par IEMZ Kupol, du groupe Almaz-Antey. Le Tor d'origine a été accepté en 1986 et le Tor-M1, avec le missile 9M331, a été introduit en 1991. La Grèce en exploite 21 systèmes à l'armée de terre et quatre à l'armée de l'air en 2025 (IISS), et a réalisé un tir d'entraînement au NAMFI en octobre 2024.
+
+Le véhicule mesure 7,5 m de long, 3,3 m de large et 5,1 m de haut mât radar déployé, pour 34 tonnes. Il roule à 65 km/h au plus sur un châssis chenillé GM-5955 amélioré, avec un équipage de trois hommes (trois à quatre selon l'état-major de l'armée grecque). Un radar d'acquisition porte à 27 km et le radar de guidage verrouille à 24 km. Huit missiles, de type 9M330 ou 9M331, sont emportés prêts au tir, stockés à la verticale, et deux missiles peuvent être guidés contre deux cibles à la fois. Le délai de réaction entre la poursuite et le tir est de 5 à 7 secondes.
+
+Dans STORM, le Tor-M1 est un véhicule autonome de défense de point qui protège les unités de manœuvre contre les avions et les missiles. Sa limite principale est son stock de huit missiles, sans rechargement sur le terrain.'''
+
+[image]
+file = "images/ground/tor-m1.webp"
+title = "Tor-M1 SAM (2).jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Tor-M1_SAM_%282%29.jpg"
+illustration = true
+note = "Tor-M1 russe, trois-quarts, pas grec"

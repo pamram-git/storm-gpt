@@ -1,0 +1,205 @@
+key = "bell-412"
+name = "Bell 412 (412SP / 412EP / 412EPI)"
+category = "utility-helicopter"
+nations = ["NO", "SI", "ME"]
+manufacturer = "Bell Helicopter Textron"
+official = "Bell 412"
+rotor_layout = "single"
+
+[in_service]
+value = 1981
+unit = "year"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Infobox"
+note = "date d introduction de la famille Bell 412 ; Norvège : 18 appareils (Rygge et Bardufoss), acquis à partir de 1987, en cours de modernisation ; Slovénie : 8 appareils ; Monténégro : 3 Bell 412EPI depuis 2018"
+
+[length]
+value = 13.0
+unit = "m"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+note = "fuselage ; 17,09 m rotors tournants"
+
+[height]
+value = 4.57
+unit = "m"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 14.02
+unit = "m"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+
+[mass_empty]
+value = 3079.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+
+[mass_max]
+value = 5398.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+note = "11 900 livres"
+
+[speed_max]
+value = 72.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+note = "260 km/h (140 nœuds)"
+
+[speed_cruise]
+value = 62.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+note = "226 km/h (122 nœuds)"
+
+[range_internal]
+value = 980000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+note = "529 milles marins"
+
+[ceiling]
+value = 6100.0
+unit = "m"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+
+[climb_rate]
+value = 6.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+note = "1 350 pieds par minute"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+note = "un ou deux pilotes ; jusqu à 13 passagers, 3 000 kg de charge externe"
+
+[troops]
+value = 13
+unit = "persons"
+class = "P"
+source = "wikipedia-bell-412"
+ref = "Specifications"
+note = "jusqu à 13 passagers"
+
+[rcs_front]
+value = 1.75
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 3.49
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 5.24
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 7900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 840.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:pt6t-3"
+count = 1
+source = "wikipedia-bell-412"
+ref = "Specifications"
+note = "un ensemble PT6T-3 Twin-Pac (deux turbines sur une boîte commune) ; les 412EP et EPI reçoivent les PT6T-3D ou 3DF, un peu plus puissants, dont la puissance n est pas publiée dans une source admise"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-bell-412"]
+updated = "2026-12-02"
+en = '''The Bell 412 is a twin-turbine utility helicopter from Bell Helicopter Textron, whose family entered service in 1981. In STORM it covers the 412SP, 412EP and 412EPI versions used by Norway (18 aircraft, based at Rygge and Bardufoss, bought from 1987 and now being modernised), Slovenia (eight) and Montenegro (three 412EPI since 2018).
+
+The fuselage is 13.0 m long (17.09 m with the rotors turning) and 4.57 m high, with a rotor diameter of 14.02 m. Empty mass is 3,079 kg and maximum mass 5,398 kg. A single PT6T-3 Twin-Pac, which couples two turbines to one gearbox, gives a maximum speed of 260 km/h, a cruising speed of 226 km/h, a range of 529 nautical miles (about 980 km) and a ceiling of 6,100 m. The climb rate is 6.9 m/s. One or two pilots fly it, and it carries up to 13 passengers or 3,000 kg of external load.
+
+In STORM the Bell 412 is a light transport and liaison helicopter, and no weapon is entered for it. Its main limit is the engine data: the later 412EP and 412EPI use slightly more powerful PT6T-3D or 3DF units whose output is not published in an admitted source, so the file keeps the earlier engine for all three versions.'''
+fr = '''Le Bell 412 est un hélicoptère utilitaire à deux turbines de Bell Helicopter Textron, dont la famille est entrée en service en 1981. Dans STORM, il couvre les versions 412SP, 412EP et 412EPI employées par la Norvège (18 appareils basés à Rygge et Bardufoss, acquis à partir de 1987 et en cours de modernisation), la Slovénie (huit) et le Monténégro (trois 412EPI depuis 2018).
+
+Le fuselage mesure 13,0 m de long (17,09 m rotors tournants) et 4,57 m de haut, pour un diamètre de rotor de 14,02 m. La masse à vide est de 3 079 kg et la masse maximale de 5 398 kg. Un seul ensemble PT6T-3 Twin-Pac, qui accouple deux turbines sur une boîte commune, donne une vitesse maximale de 260 km/h, une vitesse de croisière de 226 km/h, un rayon d'action de 529 milles marins (environ 980 km) et un plafond de 6 100 m. La vitesse ascensionnelle est de 6,9 m/s. Un ou deux pilotes le conduisent, et il emporte jusqu'à 13 passagers ou 3 000 kg de charge externe.
+
+Dans STORM, le Bell 412 est un hélicoptère léger de transport et de liaison, auquel aucune arme n'est attribuée. Sa principale limite tient aux données moteur : les 412EP et 412EPI ultérieurs utilisent des PT6T-3D ou 3DF un peu plus puissants dont la puissance n'est pas publiée dans une source admise ; la fiche garde donc le moteur d'origine pour les trois versions.'''
+
+[image]
+file = "images/air/bell-412.webp"
+title = "US Dept of Energy Bell 412 N412DE - Aviation Nation 2019.jpg"
+author = "Noah Wulf"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AUS_Dept_of_Energy_Bell_412_N412DE_-_Aviation_Nation_2019.jpg"

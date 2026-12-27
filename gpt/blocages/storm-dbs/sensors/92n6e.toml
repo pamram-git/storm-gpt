@@ -1,0 +1,18 @@
+key = "92n6e"
+name = "92N6E (S-400)"
+kind = "radar-ground-air-search"
+manufacturer = "Almaz-Antey"
+
+[range_max]
+value = 340000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Radar"
+
+[tracks_max]
+value = 20
+unit = "1"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Radar"

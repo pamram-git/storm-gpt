@@ -1,0 +1,67 @@
+key = "f17"
+name = "Torpille lourde F17"
+official = "F17 Mod 1 et Mod 2"
+kind = "heavyweight-torpedo"
+nations = ["ES"]
+manufacturer = "DCN (aujourd hui Naval Group)"
+
+[mass]
+value = 1410.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f17"
+
+[length]
+value = 5.9
+unit = "m"
+class = "P"
+source = "wikipedia-f17"
+
+[diameter]
+value = 0.55
+unit = "m"
+class = "P"
+source = "wikipedia-f17"
+note = "550 mm selon Wikipedia ; la Armada décrit des tubes de 533 mm sur le Galerna"
+
+[range_max]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "wikipedia-f17"
+note = "portée de tir maximale"
+
+[speed_max]
+value = 18.01
+unit = "m/s"
+class = "P"
+source = "wikipedia-f17"
+note = "35 nœuds"
+
+[warhead_mass]
+value = 250.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f17"
+
+[guidance]
+value = "wire guidance, passive acoustic terminal homing"
+class = "P"
+source = "wikipedia-f17"
+note = "propulsion électrique, piles argent-zinc ; produite depuis 1971 ; le Mod 2 ajoute un mode actif (détail non publié dans une source citée)"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"
+
+[explosive_mass]
+value = 250.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "100 % de la charge, moyenne des charges publiées de la même famille : 53-65k, dm2a3, dm2a4, mk-46, mk-48-adcap, mk-54, set-65, sting-ray"

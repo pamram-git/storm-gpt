@@ -1,0 +1,163 @@
+# English names of storm-dbs objects (lot ML1.4). Reference names stay in the data files.
+
+["dbs:weapon:creusot-100-tr"]
+name = "100 mm TR gun"
+
+["dbs:weapon:giat-20f2"]
+name = "20 mm modèle F2 gun"
+
+["dbs:weapon:cta-40"]
+name = "40CTC (40 mm CTA cannon)"
+
+["dbs:weapon:f2-105"]
+name = "105 mm F2 gun (AMX-10 RC)"
+
+["dbs:weapon:mo-120-rt"]
+name = "120 mm rifled towed mortar (RT F1)"
+
+["dbs:weapon:2a38m"]
+name = "2A38M 30 mm (twin barrel)"
+
+["dbs:weapon:2a64"]
+name = "2A64 (152 mm howitzer of the 2S19)"
+
+["dbs:weapon:2a70"]
+name = "2A70 100 mm (gun-launcher)"
+
+["dbs:weapon:aa-52"]
+name = "AA-52 / ANF1 7.62 mm"
+
+["dbs:weapon:ak-176ma"]
+name = "AK-176MA 76.2 mm"
+
+["dbs:weapon:caesar-155-l52"]
+name = "155 mm L52 howitzer (Caesar)"
+
+["dbs:weapon:fn-mag"]
+name = "FN MAG 7.62 mm (M240, L7, L37)"
+
+["dbs:weapon:gshg-7-62"]
+name = "GShG-7.62 7.62 mm"
+
+["dbs:weapon:kord"]
+name = "Kord 12.7 mm (6P50-3, 6U16 naval mount)"
+
+["dbs:weapon:kpv"]
+name = "KPV 14.5 mm (MTPU naval mount)"
+
+["dbs:weapon:krab-155-l52"]
+name = "155 mm L52 howitzer (Krab)"
+
+["dbs:weapon:l30a1"]
+name = "L30A1 120 mm rifled (Challenger 2)"
+
+["dbs:weapon:m284"]
+name = "M284 155 mm L39 (M109A6 and A7)"
+
+["dbs:weapon:m2hb"]
+name = "Browning M2HB 12.7 mm"
+
+["dbs:weapon:m60"]
+name = "M60 7.62 mm (vehicle M60E2)"
+
+["dbs:weapon:mg-12-7-average"]
+name = "Average 12.7 mm heavy machine gun (model not published)"
+
+["dbs:weapon:mg-7-62-average"]
+name = "Average 7.62 mm machine gun (model not published)"
+
+["dbs:weapon:mg3"]
+name = "MG 3 7.62 mm"
+
+["dbs:weapon:mg4"]
+name = "HK MG4 5.56 mm"
+
+["dbs:weapon:mg42-59"]
+name = "MG 42/59 7.62 mm"
+
+["dbs:weapon:narwhal-20b"]
+name = "Narwhal 20B 20 mm (remote naval mount)"
+
+["dbs:weapon:nsvt"]
+name = "NSVT 12.7 mm (Utyos)"
+
+["dbs:weapon:pkt"]
+name = "PKT / PKTM 7.62 mm (vehicle machine gun)"
+
+["dbs:weapon:ukm-2000"]
+name = "UKM-2000C 7.62 mm"
+
+["dbs:weapon:mlg-27"]
+name = "MLG 27 27 mm (remote light naval gun)"
+
+["dbs:weapon:moerser-120-mm"]
+name = "Bundeswehr 120 mm mortar (Panzermörser)"
+
+["dbs:weapon:mk19"]
+name = "Mk 19 40 mm automatic grenade launcher"
+
+["dbs:weapon:revolver-gun-mk3"]
+name = "Oerlikon Revolver Gun Mk3 35 mm"
+
+["dbs:weapon:oerlikon-gdf"]
+name = "Oerlikon GDF 35 mm twin gun (GDF-007)"
+
+["dbs:weapon:gam-bo1"]
+name = "Oerlikon GAM-BO1 20 mm (naval mount)"
+
+["dbs:weapon:atmos-155-l52"]
+name = "155 mm L52 howitzer (ATMOS 2000)"
+
+["dbs:weapon:boran-105-l30"]
+name = "105 mm L/30 howitzer (Boran)"
+
+["dbs:weapon:kce-30"]
+name = "Oerlikon KCE 30 mm revolver gun (30 × 173)"
+
+["dbs:weapon:oerlikon-kda"]
+name = "Oerlikon KDA 35 mm twin gun (Gepard)"
+
+["dbs:weapon:m621"]
+name = "M621 20 mm cannon (helicopter pod)"
+
+["dbs:weapon:yakb-12-7"]
+name = "YakB-12.7 (12.7 mm rotary machine gun)"
+
+["dbs:weapon:dana-152-l37"]
+name = "Dana 152 mm howitzer (L/37)"
+
+["dbs:weapon:rak-120-mortar"]
+name = "Rak 120 mm mortar (M120K)"
+
+["dbs:weapon:a-308"]
+name = "A-308 100 mm (TR-85M1 tank gun)"
+
+["dbs:weapon:creusot-100-mle-68"]
+name = "Creusot-Loire 100 mm Model 68 gun"
+
+["dbs:weapon:thl-20"]
+name = "Nexter THL 20 turret (M621 20 mm cannon)"
+
+["dbs:weapon:gokdeniz-35"]
+name = "ASELSAN Gökdeniz twin 35 mm gun"
+
+["dbs:weapon:zuzana-2-155-l52"]
+name = "Zuzana 2 155 mm L52 howitzer"
+
+["dbs:weapon:emerlec-30"]
+name = "Emerlec-30 (twin 30 mm mount)"
+
+["dbs:weapon:mke-76-62"]
+name = "MKE 76/62 (Turkish naval gun)"
+
+["dbs:weapon:2a37"]
+name = "2A37 152 mm (gun of the 2S5)"
+
+["dbs:weapon:2a44"]
+name = "2A44 203 mm (gun of the 2S7M)"
+
+["dbs:weapon:pkm"]
+name = "PKM 7.62 mm (infantry machine gun)"
+
+["dbs:weapon:fn-minimi"]
+name = "FN Minimi 5.56 mm (M249)"

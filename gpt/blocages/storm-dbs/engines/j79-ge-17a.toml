@@ -1,0 +1,28 @@
+key = "j79-ge-17a"
+name = "General Electric J79-GE-17A"
+kind = "turbojet-afterburning"
+manufacturer = "General Electric"
+
+[thrust_dry]
+value = 52960.0
+unit = "N"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications (F-4E)"
+note = "11 905 lbf par moteur"
+
+[thrust_afterburner]
+value = 79380.0
+unit = "N"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications (F-4E)"
+note = "17 845 lbf par moteur avec postcombustion"
+
+[sfc_dry]
+value = 0.0000244
+unit = "kg/(N.s)"
+class = "C"
+model = "turbojet-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 1 turboréacteur(s)"

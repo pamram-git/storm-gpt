@@ -1,0 +1,11 @@
+key = "mk-182-chaff"
+name = "Mk 182 (paillettes de séduction, 130 mm)"
+kind = "chaff"
+manufacturer = "BAE Systems"
+
+[diameter]
+value = 0.13
+unit = "m"
+class = "P"
+source = "fas-mk-36"
+ref = "six 130-mm fixed tubes"

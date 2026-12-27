@@ -1,0 +1,15 @@
+key = "cz-leopard-2a4-company"
+name = "Tanková rota Leopard 2A4"
+nations = ["CZ"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a4"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-leopard-2a4-company"
+why = "même char, mêmes pratiques de compagnie à 14 chars ; 14 Leopard 2A4 livrés correspondent à une compagnie"

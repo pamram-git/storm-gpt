@@ -1,0 +1,60 @@
+key = "arrow-3-launcher"
+name = "Arrow 3 (lanceur de l AWS-G)"
+category = "long-range-air-defence"
+nations = ["DE"]
+manufacturer = "Israel Aerospace Industries ; maître d œuvre allemand MBDA Deutschland"
+official = "Arrow Weapon System - Germany (AWS-G), lanceur"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "esut-arrow-capacite-initiale"
+note = "première unité de tir mise en service à Holzdorf le 3 décembre 2025 (capacité initiale) ; montée en puissance prévue jusqu en 2030"
+
+[chassis]
+value = "remorque à deux essieux tractée par un camion militaire"
+class = "P"
+source = "armyrecognition-arrow-3"
+note = "description de la source pour le lanceur Arrow ; porteur de la version allemande non publié"
+
+[[store]]
+key = "dbs:munition:arrow-3"
+source = "armyrecognition-arrow-3"
+note = "six conteneurs scellés par lanceur ; le lanceur accepte aussi l Arrow 2"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "armyrecognition-arrow-3"
+note = "six missiles en conteneurs individuels ; dotation de la version allemande non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["esut-arrow-capacite-initiale", "armyrecognition-arrow-3", "wikipedia-arrow-3"]
+updated = "2026-12-02"
+en = '''The Arrow 3 launcher belongs to the Arrow Weapon System - Germany (AWS-G), the upper layer of German missile defence. Arrow 3 was developed by Israel Aerospace Industries with Boeing and declared operational in Israel in January 2017. After Russia's full-scale invasion of Ukraine, Germany chose it to defend against long-range ballistic missiles: the Bundestag approved the purchase in June 2023, MBDA Deutschland acts as German prime contractor, and the German Air Force reached initial capability with its first firing unit at Holzdorf on 3 December 2025. The build-up is to continue until 2030.
+
+The launcher is a two-axle trailer towed by a military truck and carries six sealed canisters, each with one missile; it can also fire the older Arrow 2. The Arrow 3 is a hit-to-kill interceptor: a manoeuvring kill vehicle destroys the target by direct impact outside the atmosphere, above 100 km altitude, with a flight range of about 2 400 km. The vehicle that tows the German launcher and its exact load are not published.
+
+In STORM the Arrow 3 launcher is the long-range interceptor cued by the Super Green Pine radar, and its main limitation is that it is designed for the exo-atmospheric interception of ballistic missiles only.'''
+fr = '''Le lanceur Arrow 3 appartient à l'Arrow Weapon System - Germany (AWS-G), la couche haute de la défense antimissile allemande. L'Arrow 3 a été développé par Israel Aerospace Industries avec Boeing et déclaré opérationnel en Israël en janvier 2017. Après l'invasion de l'Ukraine par la Russie, l'Allemagne l'a choisi pour se protéger des missiles balistiques à longue portée : le Bundestag a approuvé l'achat en juin 2023, MBDA Deutschland est maître d'œuvre allemand, et la Luftwaffe a atteint la capacité initiale avec sa première unité de tir à Holzdorf le 3 décembre 2025. La montée en puissance doit se poursuivre jusqu'en 2030.
+
+Le lanceur est une remorque à deux essieux tractée par un camion militaire ; il porte six conteneurs scellés, chacun avec un missile, et peut aussi tirer l'ancien Arrow 2. L'Arrow 3 est un intercepteur à impact direct : un véhicule de destruction manœuvrant détruit la cible en la percutant hors de l'atmosphère, au-dessus de 100 km d'altitude, avec une portée de vol d'environ 2 400 km. Le tracteur du lanceur allemand et sa dotation exacte ne sont pas publiés.
+
+Dans STORM, le lanceur Arrow 3 est l'intercepteur à longue portée guidé par le radar Super Green Pine, et sa principale limite est d'être conçu uniquement pour l'interception exo-atmosphérique des missiles balistiques.'''
+
+[image]
+file = "images/ground/arrow-3-launcher.webp"
+title = "IAF-Arrow-3-חץ-px1066x666.jpg"
+author = "Administration for the Development of Weapons and Technological Infrastructure"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:IAF-Arrow-3-%D7%97%D7%A5-px1066x666.jpg"
+illustration = true
+note = "Tir d'un intercepteur Arrow 3 depuis un lanceur israélien (essai, photo du ministère israélien de la Défense) ; aucune photo libre du système allemand trouvée"

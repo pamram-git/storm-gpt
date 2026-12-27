@@ -1,0 +1,81 @@
+key = "pac-3-mse"
+name = "PAC-3 MSE"
+kind = "surface-to-air-missile"
+nations = ["US", "PL", "DE", "NL", "SE", "RO"]
+manufacturer = "Lockheed Martin"
+official = "Guided Missile, Aerial Intercept, XM400"
+
+[length]
+value = 5.3
+unit = "m"
+class = "P"
+source = "wikipedia-patriot"
+ref = "Specifications"
+note = "estimation de l'article"
+
+[diameter]
+value = 0.29
+unit = "m"
+class = "P"
+source = "wikipedia-patriot"
+ref = "Specifications"
+note = "estimation de l'article"
+
+[guidance]
+value = "active radar hit-to-kill"
+class = "P"
+source = "lockheed-pac-3-mse-card"
+note = "intercepteur à impact direct (Hit-to-Kill), autodirecteur radar actif ; la charge « lethality enhancer » élargit le diamètre létal contre les missiles balistiques"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "wikipedia-patriot"
+ref = "Specifications"
+note = "contre cible aérienne, estimation de l'article (60 km contre missile balistique)"
+
+[altitude_max]
+value = 36000.0
+unit = "m"
+class = "P"
+source = "wikipedia-patriot"
+ref = "Specifications"
+
+[mass]
+value = 439.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:pac-3"
+why = "masse non publiée (« Unknown » chez Wikipedia, rien chez Lockheed Martin) ; PAC-3 de 320 kg mis à l'échelle du volume de la cellule agrandie : 320 × (0,29 / 0,25)² × (5,3 / 5,2) = 439 kg"
+
+[speed_max]
+value = 1500.0
+unit = "m/s"
+class = "E"
+like = "dbs:munition:pac-3"
+why = "vitesse non publiée (« Unknown » chez Wikipedia) ; prise égale à celle du PAC-3 (Mach 5+) dont il reprend l'intercepteur, le moteur à deux impulsions allongeant surtout la portée"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[warhead_mass]
+value = 53.6
+unit = "kg"
+class = "C"
+model = "warhead-fraction-v1"
+inputs = ["mass"]
+note = "12,2 % de la masse au lancement, moyenne des munitions de la même famille : 3m9, 48n6dm, 48n6e, 57e6, 5v55r, 9m311-m1, 9m311, 9m317, 9m317m, 9m32m-strela-2m, 9m330, 9m33m3, 9m342-igla-s, 9m37, 9m38m1, 9m82md, 9m83m, 9m96, aim-120c, aim-9m, aim-9x, asraam, aster-15, camm-er, camm, essm, fim-92-stinger, gem-t, grom, iris-t-sl, iris-t-sls, iris-t, magic-2, mica-em, mica-ir, mim-23b, mistral, piorun, r-27er, r-27et, r-27r, r-27t, r-37m, r-73, r-77-1, ram-block-2, rbs-70-bolide, rim-7-sea-sparrow, sm-2-block-3a, starstreak, umkhonto-ir, vt1"
+
+[explosive_mass]
+value = 18.8
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

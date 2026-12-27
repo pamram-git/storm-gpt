@@ -1,0 +1,56 @@
+key = "eryx-team"
+name = "Équipe Eryx"
+category = "infantry-team"
+nations = ["FR"]
+manufacturer = "MBDA"
+
+[in_service]
+value = 1994
+unit = "year"
+class = "P"
+source = "wikipedia-eryx"
+
+[crew]
+value = 2
+unit = "persons"
+class = "E"
+like = "dbs:ground:javelin-team"
+why = "effectif de l équipe non publié par la source ; équipe de missile antichar portable (tireur et pourvoyeur)"
+
+[[store]]
+key = "dbs:munition:eryx"
+source = "wikipedia-eryx"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-eryx"
+note = "un missile prêt au tir sur le poste de tir ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/eryx-team.webp"
+title = "ERYX-2ndFrInReg.jpg"
+author = "davric"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:ERYX-2ndFrInReg.jpg"
+
+[description]
+sources = ["wikipedia-eryx"]
+updated = "2026-12-01"
+en = '''This entry is an infantry anti-tank team armed with the Eryx, a French short-range anti-tank missile developed by Aérospatiale, now MBDA, and in service since 1994. It equipped the French Army, Canada, Norway, Malaysia, Brazil and other countries. In France it is due to be replaced by the AT4 F2 disposable launcher.
+
+The Eryx is designed for close combat in built-up areas: its missile leaves the tube slowly, at about 18 m/s, then accelerates to 245 m/s, which allows firing from inside a room without dangerous back-blast. It is guided by wire with semi-automatic command to line of sight: the gunner keeps the target in his sight until impact. Its range runs from 50 to 600 metres. The 13 kg missile and its 4.5 kg firing post are light enough to be carried and fired from the shoulder or a tripod. Its 137 mm tandem shaped charge penetrates about 900 mm of steel behind reactive armour, or 2.5 metres of concrete.
+
+In STORM the Eryx team is a short-range infantry anti-tank unit, dangerous for armour in towns and woods but useless beyond a few hundred metres.'''
+fr = '''Cette entrée est une équipe antichar d'infanterie armée de l'Eryx, missile antichar français à courte portée développé par Aérospatiale, aujourd'hui MBDA, et en service depuis 1994. Il équipe l'armée de Terre, le Canada, la Norvège, la Malaisie, le Brésil et d'autres pays. En France, il doit être remplacé par le lance-roquettes jetable AT4 F2.
+
+L'Eryx est conçu pour le combat rapproché en zone urbaine : son missile quitte le tube lentement, à environ 18 m/s, puis accélère jusqu'à 245 m/s, ce qui permet de tirer depuis l'intérieur d'une pièce sans souffle arrière dangereux. Il est guidé par fil avec télécommande semi-automatique sur l'axe de visée : le tireur garde la cible dans son viseur jusqu'à l'impact. Sa portée s'étend de 50 à 600 mètres. Le missile de 13 kg et son poste de tir de 4,5 kg sont assez légers pour être portés et tirés à l'épaule ou sur trépied. Sa charge creuse en tandem de 137 mm perce environ 900 mm d'acier derrière un blindage réactif, ou 2,5 mètres de béton.
+
+Dans STORM, l'équipe Eryx est une unité antichar d'infanterie à courte portée, dangereuse pour les blindés en ville et en forêt mais inutile au-delà de quelques centaines de mètres.'''

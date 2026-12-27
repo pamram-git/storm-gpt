@@ -1,0 +1,84 @@
+key = "sicral-2"
+name = "Sicral 2"
+official = "SICRAL 2"
+category = "milsatcom-satellite"
+nations = ["IT", "FR"]
+manufacturer = "Thales Alenia Space, Telespazio"
+operator = "Ministère de la Défense italien et DGA"
+
+[count]
+value = 1
+unit = "1"
+class = "P"
+source = "thales-sicral-2"
+
+[first_launch]
+value = 2015
+unit = "year"
+class = "P"
+source = "thales-sicral-2"
+note = "26 avril 2015, Ariane 5"
+
+[perigee]
+value = 35786000.0
+unit = "m"
+class = "P"
+source = "wikipedia-geostationary-orbit"
+note = "orbite géostationnaire, 37° E (Leonardo)"
+
+[apogee]
+value = 35786000.0
+unit = "m"
+class = "P"
+source = "wikipedia-geostationary-orbit"
+
+[inclination]
+value = 0.0
+unit = "rad"
+class = "P"
+source = "wikipedia-geostationary-orbit"
+
+[mass]
+value = 4360.0
+unit = "kg"
+class = "P"
+source = "thales-sicral-2"
+note = "masse au lancement"
+
+[mission]
+value = "satcom"
+class = "P"
+source = "thales-sicral-2"
+note = "bandes UHF et SHF (charges italienne et française)"
+
+[tle]
+catnr = [40614]
+
+[image]
+file = "images/space/sicral-2.webp"
+title = "Silhouette neutre STORM (aucune photo libre trouvée)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["thales-sicral-2", "wikipedia-geostationary-orbit"]
+updated = "2026-11-30"
+en = '''Sicral 2 is a Franco-Italian military communications satellite built by Thales Alenia Space and Telespazio and launched by an Ariane 5 in April 2015. It is shared by the Italian Ministry of Defence, which owns most of its capacity, and the French DGA, which uses it to complement its Syracuse satellites.
+
+Placed in geostationary orbit about 36,000 kilometres above the equator, it carries UHF transponders for tactical communications with small terminals, such as those of ships, aircraft and units on the move, and SHF transponders for higher-throughput links between headquarters and deployed forces. Its signals are protected against interference, and it ensures secure links for national and NATO operations over Europe, the Mediterranean, Africa and the Middle East.
+
+In STORM Sicral 2 is a Franco-Italian geostationary military communications satellite that carries the long-distance links of the two countries' forces.'''
+fr = '''Sicral 2 est un satellite franco-italien de télécommunications militaires construit par Thales Alenia Space et Telespazio et lancé par une Ariane 5 en avril 2015. Il est partagé entre le ministère italien de la Défense, qui en détient la plus grande part, et la DGA française, qui l'utilise en complément de ses satellites Syracuse.
+
+Placé en orbite géostationnaire à environ 36 000 kilomètres au-dessus de l'équateur, il emporte des répéteurs UHF pour les communications tactiques avec de petits terminaux, comme ceux des navires, des aéronefs et des unités en mouvement, et des répéteurs SHF pour des liaisons à plus haut débit entre états-majors et forces déployées. Ses signaux sont protégés contre les interférences, et il assure des liaisons sûres pour les opérations nationales et de l'OTAN au-dessus de l'Europe, de la Méditerranée, de l'Afrique et du Moyen-Orient.
+
+Dans STORM, Sicral 2 est un satellite géostationnaire franco-italien de télécommunications militaires qui porte les liaisons à longue distance des forces des deux pays.'''
+
+[period]
+value = 86164.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

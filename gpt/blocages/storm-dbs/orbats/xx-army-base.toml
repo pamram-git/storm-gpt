@@ -1,0 +1,52 @@
+key = "xx-army-base"
+name = "Base terrestre (gabarit)"
+nations = []
+echelon = "site"
+
+[[member]]
+key = "dbs:facility:barracks"
+role = "barracks"
+
+[member.count]
+value = 6
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:warehouse"
+role = "depot"
+
+[member.count]
+value = 3
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:fuel-tank"
+role = "fuel"
+
+[member.count]
+value = 1
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:command-bunker"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"

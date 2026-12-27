@@ -1,0 +1,211 @@
+key = "a330-mrtt"
+name = "Airbus A330 MRTT Phénix"
+category = "tanker"
+nations = ["FR", "GB", "AU", "NL", "BE", "LU", "NO", "DE", "ES", "DK", "SE"]
+manufacturer = "Airbus Defence and Space"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-a330-mrtt"
+note = "premier MRTT Phénix reçu en septembre 2018 ; 13 livrés sur 15 commandés"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-a330-mrtt"
+note = "2 pilotes et 1 opérateur de ravitaillement"
+
+[length]
+value = 58.8
+unit = "m"
+class = "P"
+source = "wikipedia-a330-mrtt"
+
+[span]
+value = 60.3
+unit = "m"
+class = "P"
+source = "wikipedia-a330-mrtt"
+
+[height]
+value = 17.4
+unit = "m"
+class = "P"
+source = "wikipedia-a330-mrtt"
+
+[wing_area]
+value = 362.0
+unit = "m2"
+class = "P"
+source = "wikipedia-a330-mrtt"
+
+[mass_empty]
+value = 125000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a330-mrtt"
+
+[mass_max]
+value = 233000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a330-mrtt"
+
+[fuel_internal]
+value = 111000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a330-mrtt"
+note = "carburant transférable ou consommable"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-a330-mrtt"
+
+[payload_max]
+value = 45000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a330-mrtt"
+note = "dont 37 000 kg en soute"
+
+[speed_max]
+value = 253.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-a330"
+note = "Mach 0,86 (914 km/h), vitesse maximale d exploitation de l A330"
+
+[speed_cruise]
+value = 241.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-a330-mrtt"
+note = "870 km/h"
+
+[range_ferry]
+value = 16100000.0
+unit = "m"
+class = "P"
+source = "wikipedia-a330-mrtt"
+note = "8 700 milles nautiques"
+
+[ceiling]
+value = 12500.0
+unit = "m"
+class = "P"
+source = "wikipedia-a330-mrtt"
+
+[rcs_front]
+value = 81.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 245.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 98.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 327.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00689
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 29900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:trent-772b"
+count = 2
+source = "wikipedia-a330-mrtt"
+note = "deux Rolls-Royce Trent 772B"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/a330-mrtt.webp"
+title = "Airbus A330 MRTT F-UJCG - French Air Force - 48196620172.jpg"
+author = "Olivier CABARET"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Airbus_A330_MRTT_F-UJCG_-_French_Air_Force_-_48196620172.jpg"
+
+[description]
+sources = ["wikipedia-a330-mrtt", "wikipedia-a330"]
+updated = "2026-12-01"
+en = '''The Airbus A330 MRTT (multi role tanker transport) is a military tanker and transport aircraft derived from the A330-200 airliner. In French service it is called the MRTT Phénix: the first was received in September 2018 and thirteen of the fifteen ordered had been delivered. It replaces the C-135 tankers and the old long-range transports, and it also serves the airborne nuclear deterrence by refuelling the strike aircraft. The United Kingdom, Australia, Saudi Arabia, Singapore, South Korea and a European multinational fleet also operate it.
+
+The aircraft carries up to 111 tonnes of fuel in its wings without any additional tank in the hold, which leaves the cabin and the hold free for passengers and freight: up to 45 tonnes of payload. It refuels fighters through two underwing hose pods and receivers with a refuelling receptacle through a telescopic boom. Two Rolls-Royce Trent 772B turbofans give it a ferry range of about 16,000 kilometres.
+
+In STORM the A330 MRTT is a tanker and strategic transport: it extends the range of combat aircraft and moves troops and equipment over long distances, but must stay away from threats.'''
+fr = '''L'Airbus A330 MRTT (multi role tanker transport) est un avion ravitailleur et de transport militaire dérivé de l'avion de ligne A330-200. En service français, il est appelé MRTT Phénix : le premier est reçu en septembre 2018 et treize des quinze commandés sont livrés. Il remplace les ravitailleurs C-135 et les anciens transports à long rayon d'action, et sert aussi la dissuasion nucléaire aéroportée en ravitaillant les avions de frappe. Le Royaume-Uni, l'Australie, l'Arabie saoudite, Singapour, la Corée du Sud et une flotte multinationale européenne l'emploient aussi.
+
+L'avion emporte jusqu'à 111 tonnes de carburant dans ses ailes sans réservoir supplémentaire en soute, ce qui laisse la cabine et la soute libres pour les passagers et le fret : jusqu'à 45 tonnes de charge utile. Il ravitaille les chasseurs par deux nacelles à tuyau sous les ailes et les avions équipés d'un réceptacle par une perche télescopique. Deux turboréacteurs Rolls-Royce Trent 772B lui donnent une distance de convoyage d'environ 16 000 kilomètres.
+
+Dans STORM, l'A330 MRTT est un ravitailleur et un transport stratégique : il allonge le rayon d'action des avions de combat et transporte troupes et matériel sur de longues distances, mais doit rester à l'écart des menaces.'''

@@ -1,0 +1,43 @@
+key = "rdy"
+name = "Thomson-CSF RDY"
+official = "RDY"
+kind = "radar-airborne-fire-control"
+manufacturer = "Thomson-CSF (Thales)"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-rdy"
+note = "bande I/J (X)"
+
+[range_ref_rcs]
+value = 5.0
+unit = "m2"
+class = "P"
+source = "wikipedia-mirage-2000-5"
+ref = "Development"
+note = "portées calculées pour 85 % de probabilité de détection contre une cible de 5 m2"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mirage-2000-5"
+ref = "Development"
+note = "classe 65 milles nautiques en recherche avec mesure de distance (HFR-RD), cibles très basses comprises ; 150 km en recherche vitesse seule (HRF-RV)"
+
+[targets_tracked]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-mirage-2000-5"
+ref = "Development"
+note = "huit pistes en poursuite pendant le balayage, 24 cibles au total"
+
+[range_1m2]
+value = 80200.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

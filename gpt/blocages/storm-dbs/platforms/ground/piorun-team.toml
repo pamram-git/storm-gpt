@@ -1,0 +1,60 @@
+key = "piorun-team"
+name = "Équipe Piorun"
+category = "infantry-team"
+nations = ["PL", "BE", "NO", "EE", "LV", "LT"]
+manufacturer = "Mesko"
+official = "PPZR Piorun (GROM-M)"
+derived_from = "dbs:ground:grom-team"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-piorun"
+note = "Pologne en 2019 ; Estonie, Lettonie, Lituanie et Norvège sur commandes de 2022 et 2023 ; Belgique retenue en mai 2025 ; Slovaquie : 36 systèmes approuvés en octobre 2023, contrat non confirmé dans les sources consultées"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-piorun"
+note = "un opérateur selon la source ; équipe de deux ou trois non décrite"
+
+[[store]]
+key = "dbs:munition:piorun"
+source = "wikipedia-piorun"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-piorun"
+note = "un missile prêt au tir dans le lanceur ; dotation de l équipe non publiée (un lanceur et trois missiles par unité d achat)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-piorun"]
+updated = "2026-12-02"
+en = '''The Piorun (PPZR Piorun) is a Polish man-portable air defence missile system made by Mesko, developed from the earlier Grom. It entered Polish service in 2019. Estonia, Latvia, Lithuania and Norway have bought it under orders from 2022 and 2023, Belgium selected it in May 2025, and Slovakia has approved 36 systems, although the contract is not confirmed in the sources consulted.
+
+It is fired from the shoulder by a single operator, with one missile ready in the launcher; the number of missiles carried by a team is not published, though a purchase unit consists of a launcher and three missiles. It is meant for use against low-flying aircraft, helicopters and drones,.
+
+In STORM the Piorun team is a light infantry air defence asset that can be placed in small groups across the battlefield. Its main limits are its short range and its small missile load, which means it can fire only a few shots before needing resupply, and it offers no protection against anything but air threats.'''
+fr = '''Le Piorun (PPZR Piorun) est un système sol-air portable polonais produit par Mesko, issu du Grom plus ancien. Il est entré en service en Pologne en 2019. L'Estonie, la Lettonie, la Lituanie et la Norvège l'ont acheté sur commandes de 2022 et 2023, la Belgique l'a retenu en mai 2025 et la Slovaquie a approuvé 36 systèmes, le contrat n'étant toutefois pas confirmé dans les sources consultées.
+
+Il se tire à l'épaule par un seul opérateur, avec un missile prêt au tir dans le lanceur ; la dotation de l'équipe n'est pas publiée, mais une unité d'achat comprend un lanceur et trois missiles. Il est destiné aux aéronefs volant bas, aux hélicoptères et aux drones.
+
+Dans STORM, l'équipe Piorun est un moyen léger de défense aérienne d'infanterie, qui peut être réparti en petits groupes sur le champ de bataille. Ses principales limites sont sa courte portée et sa faible dotation en missiles : elle ne tire que quelques coups avant de devoir être ravitaillée, et ne protège que des menaces aériennes.'''
+
+[image]
+file = "images/ground/piorun-team.webp"
+title = "Exercise Shield 2024 (8343265).jpg"
+author = "U.S. Army photo by Davide Dalla Massara"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Exercise_Shield_2024_%288343265%29.jpg"
+illustration = true
+note = "Soldats polonais en tir MANPADS, Shield 2024"

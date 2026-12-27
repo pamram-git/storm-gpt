@@ -1,0 +1,87 @@
+key = "9m96e2"
+name = "9M96E2 (S-350, S-400)"
+official = "9М96Е2"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "Fakel (Almaz-Antey)"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-350"
+ref = "Missiles"
+note = "12 à 120 km pour la famille 9M96 selon la source ; 120 km aussi chez www1-s-350-2025 (missiles à moyenne portée)"
+
+[range_min]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-350"
+note = "minimum du système contre cibles aérodynamiques et balistiques"
+
+[altitude_max]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-350"
+note = "cibles aérodynamiques de 10 m à 30 km d altitude (système)"
+
+[mass]
+value = 420.0
+unit = "kg"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+note = "420 kg pour la 9M96E2 dans le tableau des missiles de la source"
+
+[length]
+value = 5.65
+unit = "m"
+class = "E"
+like = "dbs:munition:9m96"
+why = "même famille que la 9M96 (4,8 m), version à longue portée plus longue ; longueur non publiée dans une source admise"
+
+[diameter]
+value = 0.24
+unit = "m"
+class = "E"
+like = "dbs:munition:9m96"
+why = "diamètre commun à la famille 9M96"
+
+[warhead_mass]
+value = 24.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:9m96"
+why = "même charge à éclats dirigés que la 9M96"
+
+[speed_max]
+value = 1000.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+note = "1 000 m/s (Mach 2,9) pour la 9M96E2 dans le tableau des missiles de la source ; 900 m/s pour la 9M96E"
+
+[guidance]
+value = "inertial, active radar terminal"
+class = "P"
+source = "armyrecognition-50p6"
+note = "guidage publié pour la 9M96E/9M96M ; version E2 supposée identique"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 8.42
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

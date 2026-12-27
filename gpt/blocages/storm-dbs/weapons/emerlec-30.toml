@@ -1,0 +1,56 @@
+key = "emerlec-30"
+name = "Emerlec-30 (affût double de 30 mm)"
+kind = "gun"
+nations = ["GR"]
+manufacturer = "Emerson Electric ; canons Oerlikon KCB de 30 mm"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "navweaps-emerlec-30"
+note = "canons Oerlikon 30 mm/75 KCB (Mk 28 pour la marine américaine)"
+
+[rate_of_fire]
+value = 20.0
+unit = "Hz"
+class = "P"
+source = "navweaps-emerlec-30"
+note = "600 coups par minute et par canon, soit 1 200 coups par minute pour l affût double"
+
+[muzzle_velocity]
+value = 1080.0
+unit = "m/s"
+class = "P"
+source = "navweaps-emerlec-30"
+note = "obus explosif ; 1 175 m/s pour l obus perforant APDS"
+
+[range_max]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "navweaps-emerlec-30"
+note = "portée efficace contre des objectifs de surface (10 900 yards) ; 2 750 m en antiaérien"
+
+[mass]
+value = 1885.0
+unit = "kg"
+class = "P"
+source = "navweaps-emerlec-30"
+note = "affût sans munitions (4 156 lb)"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

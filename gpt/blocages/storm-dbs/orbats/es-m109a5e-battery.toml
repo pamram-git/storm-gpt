@@ -1,0 +1,16 @@
+key = "es-m109a5e-battery"
+name = "Batería M109A5E"
+nations = ["ES"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:m109a5e"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:it-pzh-2000-battery"
+why = "Batterie d'obusiers automoteurs de 155 mm à six pièces, format courant en Europe."
+note = "Effectif espagnol non publié dans les pages lues ; analogie avec la batterie italienne."

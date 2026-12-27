@@ -1,0 +1,306 @@
+key = "f-35b"
+name = "F-35B Lightning II"
+category = "fighter"
+nations = ["GB", "IT", "US"]
+manufacturer = "Lockheed Martin"
+official = "F-35B Lightning II"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-f-35"
+note = "aptitude opérationnelle initiale déclarée par l US Marine Corps le 31 juillet 2015 ; F-35B britanniques et italiens ensuite"
+
+[length]
+value = 15.6
+unit = "m"
+class = "P"
+source = "raf-lightning"
+
+[height]
+value = 4.36
+unit = "m"
+class = "P"
+source = "raf-lightning"
+
+[span]
+value = 10.7
+unit = "m"
+class = "P"
+source = "raf-lightning"
+
+[mass_empty]
+value = 14651.0
+unit = "kg"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Weight empty"
+note = "32 300 lb convertis en kg"
+
+[mass_max]
+value = 27216.0
+unit = "kg"
+class = "P"
+source = "raf-lightning"
+note = "environ 60 000 lb"
+
+[fuel_internal]
+value = 6125.0
+unit = "kg"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Internal fuel capacity"
+note = "13 500 lb"
+
+[payload_max]
+value = 6800.0
+unit = "kg"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Weapons payload"
+note = "15 000 lb"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "acc-f-35a-2019"
+
+[speed_max_altitude]
+value = 472.1
+unit = "m/s"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Speed"
+note = "Mach 1,6 avec armement interne complet, converti à 11 km"
+
+[range_internal_altitude]
+value = 1667000.0
+unit = "m"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Range (internal fuel)"
+note = "plus de 900 milles nautiques, profil USMC"
+
+[radius_max]
+value = 833000.0
+unit = "m"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Combat radius (internal fuel)"
+note = "plus de 450 milles nautiques, profil USMC"
+
+[g_max]
+value = 7.0
+unit = "1"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Max G-rating"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "raf-lightning"
+note = "altitude maximale de 50 000 pieds"
+
+[low_observable]
+value = "generation-5"
+class = "P"
+source = "lm-f-35a-card"
+note = "avion furtif de cinquième génération"
+[wing_area]
+value = 42.7
+unit = "m2"
+class = "P"
+source = "raf-lightning"
+
+[load_factor_max]
+value = 7.0
+unit = "1"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Max g-rating"
+
+[rcs_front]
+value = 0.00132
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category", "low_observable"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1) ; réduite de 33 dB (classe de signature generation-5)"
+
+[rcs_side]
+value = 0.0417
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category", "low_observable"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat) ; réduite de 25 dB (classe de signature generation-5)"
+
+[rcs_rear]
+value = 0.0395
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category", "low_observable"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat) ; réduite de 20 dB (classe de signature generation-5)"
+
+[rcs_top]
+value = 0.05
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category", "low_observable"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat) ; réduite de 25 dB (classe de signature generation-5)"
+
+[fuel_per_distance]
+value = 0.00367
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 7500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f135-pw-600"
+count = 1
+
+[[sensor]]
+key = "dbs:sensor:an-aaq-40-eots"
+source = "wikipedia-sniper"
+ref = "EOTS AN/AAQ-40, équivalent intégré du Sniper XR"
+
+[[sensor]]
+key = "dbs:sensor:apg-81"
+source = "ng-apg-81"
+
+[[loadout]]
+key = "appui-exterieur"
+name = "Appui, emports externes : 6 Paveway IV, 2 ASRAAM, 2 AIM-120"
+items = [{ store = "dbs:munition:paveway-iv", count = 6 }, { store = "dbs:munition:asraam", count = 2 }, { store = "dbs:munition:aim-120c", count = 2 }]
+source = "theaviationist-f-35b-beast-mode-2019"
+ref = "article body"
+nations = ["GB"]
+note = "F-35B britannique sur HMS Queen Elizabeth, configuration non furtive. Version de l'AIM-120 non précisée"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "navair-amraam"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "airandspace-f-35"
+ref = "Armament"
+note = "emport interne standard : deux AIM-120 et deux GBU-31"
+
+[[store]]
+key = "dbs:munition:aim-120d"
+source = "dsca-poland-aim-120d-2025"
+nations = ["US", "GB"]
+note = "AIM-120D-3 : États-Unis, Royaume-Uni, Australie, Canada, Norvège et Pays-Bas ; vente à la Pologne autorisée le 29 avril 2025 (DSCA), contrat de novembre 2025 pour ses F-35, livraisons prévues en 2030 et 2031 (Polskie Radio)"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "airandspace-f-35"
+ref = "Armament"
+note = "emport interne standard de deux AIM-120 (version non précisée par la source), en alternative à l AIM-120C"
+
+[[sensor]]
+key = "dbs:sensor:an-asq-239"
+source = "bae-an-asq-239"
+
+[[store]]
+key = "dbs:munition:gbu-31"
+source = "wikipedia-jdam"
+ref = "Specifications"
+nations = ["IT", "US"]
+note = "plateformes de la famille JDAM ; employée par tous les pays du F-35 sauf la Tchéquie et le Royaume-Uni (Wikipedia, F-35)"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "wikipedia-jdam"
+ref = "Specifications"
+nations = ["IT", "US"]
+note = "plateformes de la famille JDAM ; employée par tous les pays du F-35 sauf la Tchéquie et le Royaume-Uni (Wikipedia, F-35)"
+
+[[store]]
+key = "dbs:munition:asraam"
+source = "ukdj-f35-uk-weapons"
+nations = ["GB"]
+note = "F-35B britannique qualifié pour la Paveway IV, l AMRAAM et l ASRAAM (UK Defence Journal)"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "defense-update-f35b-uk-weapons"
+note = "deux ASRAAM sous les points d emport extérieurs"
+
+[[store]]
+key = "dbs:munition:paveway-iv"
+source = "ukdj-f35-uk-weapons"
+nations = ["GB"]
+note = "seule arme air-sol du F-35B britannique"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "raf-lightning"
+note = "en général deux missiles air-air et deux bombes en soute"
+
+[image]
+file = "images/air/f-35b.webp"
+title = "RAF F-35B Lightning II hovers at RIAT 2025.jpg"
+author = "U.S. Air Force photo by Airman 1st Class Adam Enbal"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:RAF_F-35B_Lightning_II_hovers_at_RIAT_2025.jpg"
+
+[description]
+sources = ["wikipedia-f-35"]
+updated = "2026-11-30"
+en = '''The F-35B Lightning II is the short take-off and vertical landing (STOVL) version of the Lockheed Martin F-35. To hover and land vertically, it combines a shaft-driven lift fan behind the cockpit, a swivelling rear nozzle that can point downwards and roll-control ducts in the wings, all fed by its Pratt & Whitney F135 engine. This system takes up internal volume, so the F-35B carries less fuel than the F-35A and has smaller weapon bays; it has no internal cannon but can carry a gun pod.
+
+It first flew in 2008 and was declared operational by the US Marine Corps in 2015, replacing the Harrier and the Hornet. It operates from amphibious assault ships and from carriers without catapults: the United Kingdom flies it from the Queen Elizabeth-class carriers, Italy from the Cavour, and Japan has adapted its Izumo-class ships for it.
+
+It keeps the stealth, sensor fusion and networking capabilities of the family. In STORM the F-35B gives navies without catapults a stealth fighter at sea and lets air forces operate from short or damaged runways.'''
+fr = '''Le F-35B Lightning II est la version à décollage court et atterrissage vertical (STOVL) du Lockheed Martin F-35. Pour le vol stationnaire et l'atterrissage vertical, il combine une soufflante de sustentation entraînée par arbre derrière le poste de pilotage, une tuyère arrière orientable vers le bas et des conduits de contrôle en roulis dans les ailes, le tout alimenté par son moteur Pratt & Whitney F135. Ce dispositif occupe du volume interne : le F-35B emporte moins de carburant que le F-35A et ses soutes sont plus petites ; il n'a pas de canon interne mais peut recevoir un canon en nacelle.
+
+Il vole pour la première fois en 2008 et l'US Marine Corps le déclare opérationnel en 2015, en remplacement du Harrier et du Hornet. Il opère depuis des porte-hélicoptères d'assaut et des porte-avions sans catapulte : le Royaume-Uni le met en œuvre depuis les porte-avions de la classe Queen Elizabeth, l'Italie depuis le Cavour, et le Japon a adapté ses navires de la classe Izumo.
+
+Il conserve la furtivité, la fusion des capteurs et la mise en réseau de la famille. Dans STORM, le F-35B donne aux marines sans catapulte un chasseur furtif embarqué et permet d'opérer depuis des pistes courtes ou endommagées.'''

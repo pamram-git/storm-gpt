@@ -1,0 +1,75 @@
+key = "helsing-hx2"
+name = "Helsing HX-2"
+official = "HX-2"
+kind = "loitering-munition"
+nations = ["DE", "UA"]
+manufacturer = "Helsing"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "eurosd-helsing-hx2"
+note = "Livraisons prévues au T1 2025 ; Helsing annonce la production en cours dès le 2 déc. 2024."
+
+[mass]
+value = 12.0
+unit = "kg"
+class = "P"
+source = "helsing-hx2"
+note = "Masse totale publiée (ESD : décollage jusqu'à 12 kg)."
+
+[warhead_mass]
+value = 4.5
+unit = "kg"
+class = "P"
+source = "eurosd-helsing-hx2"
+note = "Jusqu'à 4,5 kg selon ESD ; Janes rapporte 4 kg (page non consultable). Le constructeur ne publie pas de masse."
+
+[warhead_type]
+value = "modular: general-purpose, anti-armour, anti-infrastructure"
+class = "P"
+source = "helsing-hx2"
+note = "Charges modulaires."
+
+[range_max]
+value = 100000
+unit = "m"
+class = "P"
+source = "helsing-hx2"
+note = "Jusqu'à 100 km."
+
+[speed_max]
+value = 61.11
+unit = "m/s"
+class = "P"
+source = "helsing-hx2"
+note = "220 km/h (constructeur) ; ESD indique 250 km/h."
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "helsing-hx2-press-2024"
+note = "Munition de précision électrique à configuration X-wing."
+
+[guidance]
+value = "onboard AI, GNSS/comms-jamming resilient, human in the loop"
+class = "P"
+source = "helsing-hx2"
+note = "IA embarquée résistante au brouillage GNSS et liaison ; opérateur humain pour les décisions critiques."
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

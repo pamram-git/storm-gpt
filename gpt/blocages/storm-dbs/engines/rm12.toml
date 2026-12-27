@@ -1,0 +1,34 @@
+key = "rm12"
+name = "RM12"
+kind = "turbofan-afterburning"
+manufacturer = "Volvo Aero (GKN Aerospace)"
+
+[thrust_afterburner]
+value = 80500.0
+unit = "N"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "Engine"
+
+[thrust_dry]
+value = 54000.0
+unit = "N"
+class = "P"
+source = "aerospaceweb-gripen"
+ref = "Engines"
+note = "12 140 lb sans postcombustion"
+
+[sfc_dry]
+value = 2.39e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-rm12"
+ref = "Specifications"
+note = "poussée militaire"
+
+[sfc_afterburner]
+value = 5.06e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-rm12"
+ref = "Specifications"

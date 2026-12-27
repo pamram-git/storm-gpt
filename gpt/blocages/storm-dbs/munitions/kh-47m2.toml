@@ -1,0 +1,87 @@
+key = "kh-47m2"
+name = "Kh-47M2 Kinzhal (AS-24 Killjoy)"
+official = "Х-47М2 «Кинжал»"
+nato = "AS-24 Killjoy"
+kind = "ballistic-missile"
+nations = ["RU"]
+manufacturer = "Tactical Missiles Corporation"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-kinzhal"
+note = "entrée en service en décembre 2017 ; présenté publiquement par V. Poutine le 1er mars 2018"
+
+[mass]
+value = 4300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kinzhal"
+ref = "Specifications"
+note = "masse au lancement, aussi donnée par CSIS d après AIN Online (2018)"
+
+[length]
+value = 7.2
+unit = "m"
+class = "P"
+source = "wikipedia-kinzhal"
+ref = "Specifications"
+note = "longueur estimée ; CSIS donne 8,0 m"
+
+[diameter]
+value = 1.2
+unit = "m"
+class = "P"
+source = "wikipedia-kinzhal"
+ref = "Specifications"
+note = "diamètre estimé ; CSIS donne 1,0 m"
+
+[warhead_mass]
+value = 480.0
+unit = "kg"
+class = "P"
+source = "csis-kinzhal"
+note = "charge de 480 kg, classique ou nucléaire (5 à 50 kt selon Wikipedia) ; masse non annoncée officiellement, apparentée à la charge de l Iskander-M"
+
+[range_max]
+value = 480000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kinzhal"
+note = "estimation indépendante haute, 460 à 480 km pour le missile seul (analyse aérospatiale de Yap, 2023) ; les 2 000 km annoncés par la Russie avec le MiG-31K (3 000 km avec le Tu-22M3) additionnent le rayon d action de l avion et ne sont pas retenus ; CSIS rapporte 1 500 à 2 000 km"
+
+[speed_max]
+value = 1240.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-kinzhal"
+note = "environ Mach 3,6 relevé par un opérateur ukrainien de Patriot sur un missile intercepté en mai 2023 ; estimation indépendante (CSIS : environ Mach 4 après le tir) ; le Mach 10 (environ 3 400 m/s) annoncé par la Russie n est pas retenu"
+
+[propulsion]
+value = "solid-propellant rocket"
+class = "P"
+source = "wikipedia-kinzhal"
+ref = "Specifications"
+
+[guidance]
+value = "inertial navigation with mid-course update"
+class = "P"
+source = "wikipedia-kinzhal"
+ref = "Specifications"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 182.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

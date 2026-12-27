@@ -1,0 +1,254 @@
+key = "c-130h"
+name = "Lockheed C-130H Hercules"
+category = "transport"
+nations = ["US", "SE", "FR", "PL", "NL", "RO", "GR", "PT"]  # FR: 12 C-130H-30 (wikipedia-french-air-and-space-force)
+manufacturer = "Lockheed"
+
+[in_service]
+value = 1964
+unit = "year"
+class = "P"
+source = "wikipedia-c-130"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+note = "2 pilotes, navigateur, mécanicien, chef de soute"
+
+[troops]
+value = 92
+unit = "persons"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+note = "92 passagers (64 parachutistes), famille Hercules"
+
+[transport_mass]
+value = 19000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+note = "42 000 lb, identique à payload_max"
+
+[length]
+value = 29.79
+unit = "m"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+
+[span]
+value = 40.41
+unit = "m"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+
+[height]
+value = 11.66
+unit = "m"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+
+[wing_area]
+value = 162.1
+unit = "m2"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+
+[mass_empty]
+value = 34382.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+
+[mass_max]
+value = 70307.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+
+[fuel_volume]
+value = 25.36
+unit = "m3"
+class = "P"
+source = "fas-c-130"
+note = "6 700 gallons dans six réservoirs d aile (C-130E/H)"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-c-130"
+note = "turbopropulseurs"
+
+[payload_max]
+value = 19000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+
+[speed_max]
+value = 163.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+note = "590 km/h à 20 000 ft"
+
+[speed_cruise]
+value = 150.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+note = "541 km/h"
+
+[range_ferry]
+value = 7399000.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+
+[ceiling]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications"
+note = "à vide ; 7 000 m avec 42 000 lb"
+
+[rcs_front]
+value = 36.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 109.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 43.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 145.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00274
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 20000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[fuel_internal]
+value = 20300.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[endurance]
+value = 49200.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:t56-a-15"
+count = 4
+source = "wikipedia-c-130"
+ref = "Specifications"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:an-arc-190"
+source = "wikipedia-an-arc-190"
+note = "radio HF des C-130 et C-17"
+
+[image]
+file = "images/air/c-130h.webp"
+title = "Lockheed C-130H Hercules P2-LAC Lomandra Drive Brisbane Airport IMGP0945.jpg"
+author = "John Robert McPherson"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Lockheed_C-130H_Hercules_P2-LAC_Lomandra_Drive_Brisbane_Airport_IMGP0945.jpg"
+
+[description]
+sources = ["wikipedia-c-130"]
+updated = "2026-11-30"
+en = '''The Lockheed C-130 Hercules is the most widely used military transport aircraft in the world. Designed in the early 1950s to a US Air Force requirement for a tactical airlifter able to operate from short and rough strips, it first flew in 1954 and has been in continuous production ever since, in more than forty versions.
+
+The C-130H, introduced in the mid-1960s, became the most produced model: four Allison T56 turboprops, a high wing, a rear loading ramp and a cargo hold sized for vehicles, pallets, troops or paratroops. It has served with dozens of air forces, often for several decades, in transport, airdrop, medical evacuation, aerial refuelling, special operations and electronic warfare variants. Sweden, which calls it the Tp 84, used it from the 1960s for transport and refuelling.
+
+Its successor, the C-130J Super Hercules, shares the same layout with new engines and a glass cockpit. In STORM the C-130H is a tactical transport able to carry munitions between air bases within its payload.'''
+fr = '''Le Lockheed C-130 Hercules est l'avion de transport militaire le plus répandu au monde. Conçu au début des années 1950 pour répondre à un besoin de l'US Air Force en avion de transport tactique capable d'opérer depuis des pistes courtes et sommaires, il vole pour la première fois en 1954 et n'a jamais cessé d'être produit depuis, en plus de quarante versions.
+
+Le C-130H, apparu au milieu des années 1960, est le modèle le plus construit : quatre turbopropulseurs Allison T56, une aile haute, une rampe de chargement arrière et une soute dimensionnée pour des véhicules, des palettes, des troupes ou des parachutistes. Il sert dans des dizaines de forces aériennes, souvent pendant plusieurs décennies, en version de transport, de largage, d'évacuation sanitaire, de ravitaillement en vol, d'opérations spéciales ou de guerre électronique. La Suède, qui le nomme Tp 84, l'emploie depuis les années 1960 pour le transport et le ravitaillement.
+
+Son successeur, le C-130J Super Hercules, reprend la même architecture avec de nouveaux moteurs et un poste de pilotage numérique. Dans STORM, le C-130H est un transport tactique capable d'acheminer des munitions entre bases aériennes dans la limite de sa charge utile.'''

@@ -1,0 +1,10 @@
+key = "uh-169d-eo"
+name = "Système optronique de l'UH-169D"
+kind = "electro-optical"
+manufacturer = "inconnu"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "theaviationist-uh-169d-2025"
+note = "système électro-optique et infrarouge, modèle non publié ; images et vidéo transmissibles aux troupes au sol"

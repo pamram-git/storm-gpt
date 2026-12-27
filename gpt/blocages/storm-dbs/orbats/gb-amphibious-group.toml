@@ -1,0 +1,26 @@
+key = "gb-amphibious-group"
+name = "Littoral Response Group"
+nations = ["GB"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:bay-class"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikiwand-en-littoral-response-group"
+note = "Page lue : un LSD classe Bay par groupe type (le LPD Albion est absent de la base)."
+
+[[member]]
+key = "dbs:surface:type-23-duke"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikiwand-en-littoral-response-group"
+note = "Page lue : au moins une frégate ou un destroyer d'escorte."

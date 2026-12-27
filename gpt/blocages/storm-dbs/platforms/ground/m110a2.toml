@@ -1,0 +1,152 @@
+key = "m110a2"
+name = "M110A2 203 mm"
+category = "self-propelled-artillery"
+nations = ["GR", "TR"]
+official = "Howitzer, Medium, Self-Propelled: 8-inch, M110A2"
+
+[in_service]
+value = 1963
+unit = "year"
+class = "P"
+source = "wikipedia-m110"
+note = "M110 en 1963, M110A1 en 1977, M110A2 version finale ; Grèce : 145, Turquie : 219 en cours de remplacement par le T-155 Fırtına ; obus atomiques M422A1 et XM753 non modélisés ; blindage de 13 mm"
+
+[length]
+value = 10.8
+unit = "m"
+class = "P"
+source = "wikipedia-m110"
+note = "canon vers l avant ; 10,73 m selon Military Today"
+
+[width]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-m110"
+
+[height]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-m110"
+
+[mass_combat]
+value = 28300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m110"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-m110"
+note = "conducteur, deux pourvoyeurs de tir et deux chargeurs sur le véhicule ; 13 servants au total, les huit autres suivant dans un autre véhicule"
+
+[power]
+value = 302000.0
+unit = "W"
+class = "P"
+source = "wikipedia-m110"
+note = "Detroit Diesel 8V71T, 405 ch"
+
+[speed_max_road]
+value = 15.19
+unit = "m/s"
+class = "P"
+source = "wikipedia-m110"
+note = "54,7 km/h"
+
+[range_road]
+value = 520000.0
+unit = "m"
+class = "P"
+source = "militarytoday-m110"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 576.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 864.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 576.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 864.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m201"
+source = "wikipedia-m110"
+
+[weapon.count]
+value = 2
+unit = "1"
+class = "P"
+source = "militarytoday-m110"
+note = "deux coups sur le véhicule ; le reste de la dotation suit dans un véhicule d accompagnement"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-m110", "militarytoday-m110"]
+updated = "2026-12-02"
+en = '''The M110A2 is the final version of the American M110, a self-propelled 203 mm (8 inch) heavy howitzer that entered service in 1963. The M110A1 followed in 1977, then the M110A2. Greece operates 145 and Turkey 219, which are being replaced by the T-155 Fırtına.
+
+The vehicle is 10.8 m long with the gun forward, 3.1 m wide and 3.1 m high, and weighs 28.3 tonnes. A 302 kW Detroit Diesel 8V71T gives a road speed of about 55 km/h and a range of about 520 km. Hull armour is only 13 mm thick. Five crew members ride on the vehicle (driver, two gun layers and two loaders) while the rest of a 13-man detachment follows in another vehicle with most of the ammunition; two rounds are carried on board. The nuclear shells once fired by the howitzer are not modelled.
+
+In STORM the M110A2 is a heavy self-propelled gun for long-range counter-battery and deep fire support. Its main limit is its very light protection and its small ammunition load, which makes it dependent on a supply vehicle and exposed to enemy fire when it moves.'''
+fr = '''Le M110A2 est la version finale du M110 américain, obusier lourd automoteur de 203 mm (8 pouces) entré en service en 1963. Le M110A1 est apparu en 1977, puis le M110A2. La Grèce en exploite 145 et la Turquie 219, en cours de remplacement par le T-155 Fırtına.
+
+Le véhicule mesure 10,8 m de long canon vers l'avant, 3,1 m de large et 3,1 m de haut, pour 28,3 tonnes. Un Detroit Diesel 8V71T de 302 kW lui donne environ 55 km/h sur route et environ 520 km d'autonomie. Le blindage de caisse n'est que de 13 mm. Cinq hommes prennent place sur le véhicule (conducteur, deux pointeurs et deux chargeurs), les autres membres d'un détachement de 13 suivant dans un autre véhicule avec l'essentiel des munitions ; deux coups sont emportés à bord. Les obus nucléaires que l'obusier pouvait tirer ne sont pas modélisés.
+
+Dans STORM, le M110A2 est une pièce lourde automotrice pour la contrebatterie à longue portée et l'appui en profondeur. Sa principale limite est sa protection très légère et sa faible dotation en munitions : il dépend d'un véhicule de ravitaillement et reste exposé au tir ennemi lorsqu'il se déplace.'''
+
+[image]
+file = "images/ground/m110a2.webp"
+title = "203mm Self-Propelled Howitzer M110A2.JPG"
+author = "100yen"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:203mm_Self-Propelled_Howitzer_M110A2.JPG"
+illustration = true
+note = "M110A2 (exposition)"

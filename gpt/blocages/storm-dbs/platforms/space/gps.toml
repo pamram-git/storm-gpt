@@ -1,0 +1,77 @@
+key = "gps"
+name = "GPS (NAVSTAR)"
+official = "Global Positioning System"
+category = "navigation-constellation"
+nations = ["US"]
+manufacturer = "Lockheed Martin (GPS III), Boeing (blocs II)"
+operator = "United States Space Force"
+
+[count]
+value = 31
+unit = "1"
+class = "P"
+source = "wikipedia-gps"
+note = "satellites en service et sains au 25/04/2026 ; constellation nominale de 24"
+
+[planes]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-gps"
+note = "4 satellites par plan au minimum"
+
+[perigee]
+value = 20180000.0
+unit = "m"
+class = "P"
+source = "wikipedia-gps"
+note = "orbite moyenne circulaire"
+
+[apogee]
+value = 20180000.0
+unit = "m"
+class = "P"
+source = "wikipedia-gps"
+
+[inclination]
+value = 0.959931
+unit = "rad"
+class = "P"
+source = "wikipedia-gps"
+note = "55°"
+
+[period]
+value = 43080.0
+unit = "s"
+class = "P"
+source = "wikipedia-gps"
+note = "un demi-jour sidéral, environ 11 h 58 min"
+
+[mission]
+value = "navigation"
+class = "P"
+source = "wikipedia-gps"
+
+[tle]
+group = "gps-ops"
+
+[image]
+file = "images/space/gps.webp"
+title = "GPS Block IIIA.jpg"
+author = "U.S. Air Force"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:GPS_Block_IIIA.jpg"
+
+[description]
+sources = ["wikipedia-gps"]
+updated = "2026-11-30"
+en = '''The Global Positioning System (GPS), originally NAVSTAR, is the American satellite navigation system, operated by the United States Space Force. Fully operational since 1995, it has become the reference for civilian and military positioning and timing worldwide.
+
+About thirty satellites fly at about 20,200 kilometres in six orbital planes, so that at least four are visible from anywhere on Earth. Successive generations, built by Rockwell, Boeing and now Lockheed Martin for GPS III, have added signals and improved accuracy and resistance to interference. Alongside the open civilian signals, GPS broadcasts encrypted military codes, the newer M-code being designed to resist jamming and spoofing better. GPS guides a great part of Western precision weapons, from JDAM bombs to GMLRS rockets and cruise missiles, which is why jamming around Kaliningrad or in Ukraine has such an effect.
+
+In STORM GPS is the American navigation constellation: Western guided weapons depend on it, and inside a jamming zone they fall back on less accurate inertial navigation.'''
+fr = '''Le Global Positioning System (GPS), à l'origine NAVSTAR, est le système américain de navigation par satellites, mis en œuvre par l'US Space Force. Pleinement opérationnel depuis 1995, il est devenu la référence mondiale pour le positionnement et l'heure, civils comme militaires.
+
+Une trentaine de satellites volent à environ 20 200 kilomètres sur six plans orbitaux, afin qu'au moins quatre soient visibles de partout sur Terre. Les générations successives, construites par Rockwell, Boeing puis Lockheed Martin pour le GPS III, ont ajouté des signaux et amélioré la précision et la résistance aux interférences. À côté des signaux civils ouverts, le GPS diffuse des codes militaires chiffrés, le nouveau code M étant conçu pour mieux résister au brouillage et au leurrage. Le GPS guide une grande partie des armes de précision occidentales, des bombes JDAM aux roquettes GMLRS et aux missiles de croisière, d'où l'effet du brouillage autour de Kaliningrad ou en Ukraine.
+
+Dans STORM, le GPS est la constellation de navigation américaine : les armes guidées occidentales en dépendent et, dans une zone brouillée, elles se rabattent sur une navigation inertielle moins précise.'''

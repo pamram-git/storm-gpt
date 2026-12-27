@@ -1,0 +1,50 @@
+key = "2a64"
+name = "2A64 (obusier de 152 mm du 2S19)"
+kind = "howitzer"
+nations = ["RU"]
+manufacturer = "Uraltransmash"
+
+[caliber]
+value = 0.1524
+unit = "m"
+class = "P"
+source = "wikipedia-2s19"
+
+[range_max]
+value = 28900.0
+unit = "m"
+class = "P"
+source = "wikipedia-2s19"
+note = "obus à culot évidé (base bleed) ; 24,7 km avec l obus standard, 36 km assisté par fusée"
+
+[rate_of_fire]
+value = 0.1667
+unit = "Hz"
+class = "P"
+source = "wikipedia-2s19"
+ref = "2S19M2"
+note = "10 coups par minute (2S19M2) ; 6 à 8 pour le modèle de base"
+
+[shell_explosive_mass]
+value = 5.14
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 185.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

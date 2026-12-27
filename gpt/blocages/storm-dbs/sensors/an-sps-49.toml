@@ -1,0 +1,43 @@
+key = "an-sps-49"
+name = "AN/SPS-49"
+kind = "radar-naval-volume-search"
+manufacturer = "Raytheon"
+
+[band]
+value = "L"
+class = "P"
+source = "wikipedia-an-sps-49"
+note = "851 à 942 MHz"
+
+[frequency_min]
+value = 851000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-an-sps-49"
+
+[frequency_max]
+value = 942000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-an-sps-49"
+
+[rotation_rate]
+value = 0.628
+unit = "rad/s"
+class = "P"
+source = "wikipedia-an-sps-49"
+note = "6 tours par minute en mode longue portée ; 12 en mode courte portée"
+
+[range_max]
+value = 474000.0
+unit = "m"
+class = "P"
+source = "wikipedia-an-sps-49"
+note = "256 milles nautiques, valeur publiée pour l AN/SPS-49A(V)1 ; portée des versions (V)4 et (V)5 non publiée"
+
+[peak_power]
+value = 360000.0
+unit = "W"
+class = "P"
+source = "wikipedia-an-sps-49"
+note = "puissance de crête publiée pour l AN/SPS-49A(V)1"

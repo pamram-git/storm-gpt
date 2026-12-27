@@ -1,0 +1,246 @@
+key = "koncar-class"
+name = "Vedette lance-missiles Končar (RTOP-21)"
+official = "Končar-class missile boat (Šibenik, RTOP-21 ; RTOP-406)"
+category = "fast-attack-craft"
+nations = ["HR", "ME"]
+manufacturer = "Tito's Shipyard Kraljevica"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "wikipedia-koncar-class"
+note = "Šibenik (ex-Vlado Ćetković, admis en 1978 dans la marine yougoslave) admis dans la marine croate le 28 septembre 1991 ; six unités yougoslaves de 1977 à 1980"
+
+[length]
+value = 44.9
+unit = "m"
+class = "P"
+source = "wikipedia-koncar-class"
+
+[beam]
+value = 8.4
+unit = "m"
+class = "P"
+source = "wikipedia-koncar-class"
+
+[draught]
+value = 2.6
+unit = "m"
+class = "P"
+source = "wikipedia-koncar-class"
+
+[displacement_full]
+value = 271000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-koncar-class"
+note = "271 t en charge"
+
+[power]
+value = 12080000.0
+unit = "W"
+class = "P"
+source = "navypedia-shibenik"
+note = "CODAG : deux turbines à gaz Rolls-Royce Proteus (9 000 ch) et deux diesels MTU 20V538 TB92 (7 200 ch), 16 200 ch au total"
+
+[speed_max]
+value = 20.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-koncar-class"
+note = "38 à 40 nœuds, milieu retenu ; 22 nœuds en croisière sur les diesels"
+
+[range_cruise]
+value = 1527900.0
+unit = "m"
+class = "P"
+source = "wikipedia-koncar-class"
+note = "780 à 870 milles nautiques à 22-23 nœuds sur diesels seuls, milieu retenu ; 380 à 490 milles à 38 nœuds ; les valeurs varient selon les sources"
+
+[range_cruise_speed]
+value = 11.57
+unit = "m/s"
+class = "P"
+source = "wikipedia-koncar-class"
+note = "22 à 23 nœuds, milieu retenu"
+
+[endurance]
+value = 518400.0
+unit = "s"
+class = "P"
+source = "wikipedia-koncar-class"
+note = "cinq à sept jours, borne haute (sept jours)"
+
+[crew]
+value = 30
+unit = "persons"
+class = "P"
+source = "wikipedia-koncar-class"
+
+[visual_range]
+value = 13700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 402.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 201.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 804.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 241.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 402.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 115.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 7.95
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:rbs-15-mk1"
+nations = ["HR"]
+source = "wikipedia-koncar-class"
+note = "Šibenik : lance-missiles P-20 retirés entre 1991 et 1994, deux affûts pour au plus quatre RBS-15 installés ; version Mk I (RBS-15B) selon la marine croate ; les bateaux monténégrins n'ont plus de missiles"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-koncar-class"
+note = "deux missiles selon l'introduction de la page (jusqu'à quatre possibles)"
+
+[[weapon]]
+key = "dbs:weapon:bofors-57-mk1"
+source = "wikipedia-koncar-class"
+note = "un canon Bofors de 57/70 Mk 1 ; le canon arrière a été retiré à la modernisation"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "wikipedia-koncar-class"
+note = "un affût de 30 mm AK-630 (CIWS soviétique) installé sur les Rade Končar et Vlado Ćetković"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-koncar-class"
+
+[weapon.arc]
+value = "stern"
+class = "P"
+source = "wikipedia-koncar-class"
+note = "un AK-630 installé à la place du canon arrière (modernisation des années 1980-1990)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[ship]]
+name = "Šibenik"
+pennant = "RTOP-21"
+commissioned = 1991
+status = "active"
+source = "wikipedia-koncar-class"
+note = "ex-Vlado Ćetković (RTOP-402) ; marine croate ; en service en 2022 selon la page, état ensuite non confirmé"
+
+[[ship]]
+name = "Durmitor"
+pennant = "P-105"
+commissioned = 1979
+status = "active"
+source = "wikipedia-koncar-class"
+note = "ex-Jordan Nikolov Orce (RTOP-405, 1979) ; marine monténégrine ; converti en patrouilleur, sans missiles"
+
+[[ship]]
+name = "Ante Banina"
+pennant = "RTOP-406"
+commissioned = 1980
+status = "active"
+source = "wikipedia-koncar-class"
+note = "marine monténégrine ; en attente de conversion en patrouilleur selon la page"
+
+[description]
+sources = ["wikipedia-koncar-class"]
+updated = "2026-12-02"
+en = '''The Končar class, designated RTOP-21 in its Croatian form, is a class of fast missile boats built by Tito's Shipyard Kraljevica. Six boats entered Yugoslav service from 1977 to 1980. After the break-up of Yugoslavia, Croatia commissioned the Šibenik on 28 September 1991; the boat had entered the Yugoslav navy in 1978 as the Vlado Ćetković. Montenegro operates two other boats, the Durmitor and the Ante Banina.
+
+The boat is 44.9 m long and 8.4 m wide, with a draught of 2.6 m, and displaces 271 tonnes at full load. Maximum speed is 38 to 40 knots, with a cruising speed of 22 knots on diesels. Range on diesels alone is about 780 to 870 nautical miles, and the figures vary by source. The crew is 30, and endurance is five to seven days. The Šibenik carries two launchers for up to four RBS-15 missiles, which replaced the old P-20 missiles between 1991 and 1994, a 57 mm Bofors gun in the bow and a 30 mm AK-630 close-in gun in the stern. The Montenegrin boats no longer have missiles.
+
+In STORM the class is a small coastal strike craft for the Croatian and Montenegrin navies. Its main limit is its small size and thin armament: the Croatian boat can fire only two missiles, and the Montenegrin boats none.'''
+fr = '''La classe Končar, désignée RTOP-21 dans sa forme croate, est une classe de vedettes lance-missiles rapides construites par Tito's Shipyard Kraljevica. Six bateaux sont entrés en service yougoslave de 1977 à 1980. Après l'éclatement de la Yougoslavie, la Croatie a admis le Šibenik le 28 septembre 1991 ; le bateau était entré dans la marine yougoslave en 1978 sous le nom de Vlado Ćetković. Le Monténégro exploite deux autres bateaux, le Durmitor et l'Ante Banina.
+
+Le bateau mesure 44,9 m de long et 8,4 m de large, avec un tirant d'eau de 2,6 m, et déplace 271 tonnes en charge. La vitesse maximale est de 38 à 40 nœuds, avec une croisière de 22 nœuds sur les diesels. L'autonomie sur diesels seuls est d'environ 780 à 870 milles marins, les valeurs variant selon les sources. L'équipage est de 30 personnes, et l'endurance de cinq à sept jours. Le Šibenik porte deux affûts pour au plus quatre missiles RBS-15, qui ont remplacé les anciens P-20 entre 1991 et 1994, un canon Bofors de 57 mm à l'avant et un canon de défense rapprochée AK-630 de 30 mm à l'arrière. Les bateaux monténégrins n'ont plus de missiles.
+
+Dans STORM, la classe est une petite unité de frappe côtière des marines croate et monténégrine. Sa principale limite est sa petite taille et son armement réduit : le bateau croate ne tire que deux missiles, et les bateaux monténégrins aucun.'''
+
+[image]
+file = "images/surface/koncar-class.webp"
+title = "RTOP-21 Sibenik.jpg"
+author = "Branko Cesljas"
+license = "CC BY-SA 2.5"
+license_url = "https://creativecommons.org/licenses/by-sa/2.5"
+page = "https://commons.wikimedia.org/wiki/File:RTOP-21_Sibenik.jpg"
+illustration = true
+note = "RTOP-21 Šibenik croate (HR)"

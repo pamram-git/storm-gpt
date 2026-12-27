@@ -1,0 +1,24 @@
+key = "phantomstrike"
+name = "Raytheon PhantomStrike"
+kind = "radar-airborne-fire-control"
+manufacturer = "Raytheon (RTX)"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "rtx-phantomstrike"
+note = "radar à antenne active à balayage électronique, refroidi par air, électronique numérique à nitrure de gallium (GaN) ; moins de 150 livres (68 kg) ; modes air et sol entrelacés ; bande non publiée"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:apg-83"
+why = "la portée de détection du PhantomStrike n'est pas publiée ; AESA de chasseur léger, plus léger que l'APG-83 (moins de 68 kg), donc portée prise un peu inférieure à celle de l'APG-83 retenue dans la base"
+
+[band]
+value = "X"
+class = "C"
+model = "radar-family-v1"
+inputs = ["kind"]
+note = "bande publiée la plus fréquente (18 sur 18) des radars de conduite de tir aéroportés"

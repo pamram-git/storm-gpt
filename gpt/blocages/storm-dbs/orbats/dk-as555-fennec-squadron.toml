@@ -1,0 +1,15 @@
+key = "dk-as555-fennec-squadron"
+name = "Eskadrille 724 Fennec"
+nations = ["DK"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:as555-fennec"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-danish-air-force"
+note = "11 AS550 C2 Fennec à l'escadrille 724 de Karup."

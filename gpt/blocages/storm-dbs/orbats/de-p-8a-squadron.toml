@@ -1,0 +1,15 @@
+key = "de-p-8a-squadron"
+name = "P-8A-Staffel (MFG 3)"
+nations = ["DE"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:p-8a"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "E"
+like = "dbs:formation:gb-p-8a-squadron"
+why = "Huit P-8A de la commande initiale pour une seule unité à Nordholz ; analogie avec la flotte britannique (9)."

@@ -1,0 +1,228 @@
+key = "berlin-class"
+name = "Berlin (groupe de ravitaillement)"
+official = "Berlin-Klasse (Typ 702), Einsatzgruppenversorger"
+category = "auxiliary"
+nations = ["DE"]
+manufacturer = "Flensburger Schiffbau-Gesellschaft ; Lürssen ; Krögerwerft ; Peene-Werft"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "bundeswehr-berlin-class"
+note = "Berlin admis le 11 avril 2001 ; trois navires, Bonn (2013) construit par Peene-Werft"
+
+[length]
+value = 174.0
+unit = "m"
+class = "P"
+source = "bundeswehr-berlin-class"
+note = "hors tout (Wikipedia : 173,7 m)"
+
+[beam]
+value = 24.0
+unit = "m"
+class = "P"
+source = "bundeswehr-berlin-class"
+
+[draught]
+value = 7.4
+unit = "m"
+class = "P"
+source = "bundeswehr-berlin-class"
+
+[displacement_full]
+value = 20200000.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-berlin-class"
+note = "20 200 t (Bonn : 20 900 t ; Wikipedia : 20 240 t)"
+
+[power]
+value = 10600000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-berlin-class"
+note = "deux diesels MAN, puissance totale (Bonn : 14 400 kW)"
+
+[speed_max]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "bundeswehr-berlin-class"
+note = "plus de 20 nœuds"
+
+[range_cruise]
+value = 15000000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-berlin-class"
+note = "plus de 15 000 km de rayon d'action, vitesse non précisée ; Wikipedia donne 45 jours d'autonomie"
+
+[range_cruise_speed]
+value = 6.69
+unit = "m/s"
+class = "E"
+like = "dbs:surface:patino"
+why = "vitesse du rayon d'action non publiée dans une source admise ; ravitailleur d'escadre à diesels de taille voisine (17 000 t contre 20 200 t, 22 nœuds contre 20) : vitesse publiée de sa distance franchissable (13 nœuds) reprise"
+
+[crew]
+value = 161
+unit = "persons"
+class = "P"
+source = "bundeswehr-berlin-class"
+note = "équipage permanent (Bonn : 167) ; jusqu'à 72 personnes supplémentaires (médecins, aviateurs navals, équipes d'arraisonnement)"
+
+[visual_range]
+value = 53000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 259000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 130000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 518000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 155000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 259000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 132.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 30.81
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:mlg-27"
+source = "bundeswehr-berlin-class"
+note = "quatre canons de 27 mm MLG télécommandés ; deux Stinger non modélisés ; deux hélicoptères Sea King Mk41 ou NH90 NTH Sea Lion, hangar et soutes non modélisés"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "bundeswehr-berlin-class"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "bundeswehr-berlin-class"
+note = "quatre mitrailleuses lourdes de 12,7 mm"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "bundeswehr-berlin-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Berlin"
+pennant = "A1411"
+commissioned = 2001
+status = "active"
+source = "bundeswehr-berlin-class"
+
+[[ship]]
+name = "Frankfurt am Main"
+pennant = "A1412"
+commissioned = 2002
+status = "active"
+source = "bundeswehr-berlin-class"
+
+[[ship]]
+name = "Bonn"
+pennant = "A1413"
+commissioned = 2013
+status = "active"
+source = "bundeswehr-berlin-class"
+
+[description]
+sources = ["bundeswehr-berlin-class", "wikipedia-berlin-class"]
+updated = "2026-12-02"
+en = '''The Berlin class (Type 702) are the German Navy's task force supply ships, the Einsatzgruppenversorger. They were built by a group of German yards led by Flensburger Schiffbau-Gesellschaft with Lürssen and Krögerwerft: Berlin was commissioned on 11 April 2001 and Frankfurt am Main in 2002. A third ship, Bonn, built by Peene-Werft to a modified design with more power and accommodation, followed in 2013. They support naval task groups far from home with fuel, water, ammunition, food and spare parts.
+
+The ships are 174 m long and 24 m wide, with a draught of 7.4 m and a full-load displacement of about 20 200 tonnes (20 900 tonnes for Bonn). Two MAN diesels of 10.6 MW in total give more than 20 knots and a range of more than 15 000 km. The permanent crew is 161 (167 on Bonn), and up to 72 more people, such as medical staff, naval aviators and boarding teams, can be embarked. A modular naval rescue centre (MERZ) can treat up to 50 patients, with surgery and intensive care. Two Sea King Mk41 or NH90 Sea Lion helicopters can operate from the ship; the aircraft, hangar and cargo holds are not represented. Armament is four remotely controlled 27 mm MLG guns and four 12.7 mm machine guns, with Stinger missiles that are not represented.
+
+In STORM the Berlin class is the large replenishment ship that keeps a task group at sea, and its main limitation is that its supply role is not yet modelled and that it depends on escorts for protection.'''
+fr = '''Les navires de la classe Berlin (Type 702) sont les ravitailleurs de groupe naval de la Marine allemande, les Einsatzgruppenversorger. Ils ont été construits par un groupement de chantiers allemands mené par la Flensburger Schiffbau-Gesellschaft avec Lürssen et Krögerwerft : le Berlin a été admis au service le 11 avril 2001 et le Frankfurt am Main en 2002. Un troisième navire, le Bonn, construit par Peene-Werft sur un plan modifié, plus puissant et mieux doté en logements, a suivi en 2013. Ils soutiennent les groupes navals loin de leurs bases en carburant, eau, munitions, vivres et pièces de rechange.
+
+Les navires mesurent 174 m de long et 24 m de large, pour un tirant d'eau de 7,4 m et un déplacement en charge d'environ 20 200 tonnes (20 900 tonnes pour le Bonn). Deux diesels MAN de 10,6 MW au total leur donnent plus de 20 nœuds et un rayon d'action de plus de 15 000 km. L'équipage permanent est de 161 marins (167 sur le Bonn), et jusqu'à 72 personnes supplémentaires, personnel médical, aviateurs navals ou équipes d'arraisonnement, peuvent être embarquées. Un centre de secours naval modulaire (MERZ) peut accueillir jusqu'à 50 patients, avec chirurgie et soins intensifs. Deux hélicoptères Sea King Mk41 ou NH90 Sea Lion peuvent opérer depuis le navire ; les appareils, le hangar et les soutes ne sont pas représentés. L'armement comprend quatre canons MLG de 27 mm télécommandés et quatre mitrailleuses de 12,7 mm, ainsi que des missiles Stinger non représentés.
+
+Dans STORM, la classe Berlin est le grand ravitailleur qui maintient un groupe naval à la mer, et sa principale limite est que son rôle de ravitaillement n'est pas encore modélisé et qu'elle dépend de ses escorteurs pour sa protection.'''
+
+[image]
+file = "images/surface/berlin-class.webp"
+title = "FGS Frankfurt-am-Main-2012-1.jpg"
+author = "Brian Burnell"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:FGS_Frankfurt-am-Main-2012-1.jpg"
+illustration = true
+note = "A1412 Frankfurt am Main, deuxième bâtiment de la classe Berlin"

@@ -1,0 +1,243 @@
+key = "m1a2-sepv3"
+name = "M1A2 Abrams SEPv3"
+category = "main-battle-tank"
+nations = ["US", "PL", "RO"]
+manufacturer = "General Dynamics Land Systems"
+official = "M1A2C"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "dote-abrams-2020"
+note = "mise en service par l US Army pendant l exercice 2020"
+
+[length]
+value = 9.77
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications"
+note = "canon vers l avant"
+
+[width]
+value = 3.66
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications"
+
+[height]
+value = 2.44
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications"
+
+[mass_combat]
+value = 66800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-m1-abrams"
+
+[power]
+value = 1120000.0
+unit = "W"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications"
+note = "turbine AGT1500"
+
+[speed_max_road]
+value = 18.61
+unit = "m/s"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications"
+note = "67 km/h bridés"
+
+[range_road]
+value = 426000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications"
+
+[armour_turret_front_ke]
+value = 0.95
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Protection"
+note = "Zaloga : 940 à 960 mm contre les flèches (M1A2 ; gain du SEPv3 non publié)"
+
+[armour_turret_front_ce]
+value = 1.47
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Protection"
+note = "Zaloga : 1 320 à 1 620 mm contre les charges creuses, milieu retenu"
+
+[armour_hull_front_ke]
+value = 0.575
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Protection"
+note = "glacis : 560 à 590 mm contre les flèches"
+
+[armour_hull_front_ce]
+value = 0.78
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Protection"
+note = "glacis : 510 à 1 050 mm contre les charges creuses, milieu retenu"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Fire control"
+note = "télémètre laser alimentant la conduite de tir"
+
+[thermal_generation]
+value = 3
+unit = "1"
+class = "P"
+source = "esd-us-army-gcs-2023"
+note = "viseur du tireur IFLIR numérique de troisième génération"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Armament"
+note = "tourelle et canon stabilisés"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Protection"
+note = "deux lance-grenades M250 de six tubes"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 471.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 707.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 471.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 707.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l44"
+source = "wikipedia-rh-120"
+ref = "M256"
+note = "M256 : version américaine du L/44 produite sous licence ; flèches M829 plus récentes non comptées"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Armament"
+note = "42 coups sur les M1A2"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-m1-abrams"
+note = "M2HB de chef de char"
+
+[weapon.count]
+value = 900
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-m1-abrams"
+note = "deux M240 (version américaine de la FN MAG), coaxiale et sur pivot"
+
+[weapon.count]
+value = 10400
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+
+[[comm]]
+key = "dbs:comm:sincgars-vehicular"
+source = "fm-11-32"
+note = "le SINCGARS remplace toutes les radios VHF de véhicule de la série AN/VRC-12"
+
+[image]
+file = "images/ground/m1a2-sepv3.webp"
+title = "M1A2 SEPv3 Abrams tanks arrive in CENTCOM (8732127).jpg"
+author = "U.S. Army USARCENT by Sgt. Richard Cole"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3AM1A2_SEPv3_Abrams_tanks_arrive_in_CENTCOM_%288732127%29.jpg"
+
+[description]
+sources = ["wikipedia-m1-abrams", "dote-abrams-2020", "esd-us-army-gcs-2023"]
+updated = "2026-11-30"
+en = '''The M1A2 SEPv3 is the latest production version of the American Abrams main battle tank, built by General Dynamics Land Systems and delivered to the US Army from 2020. In 2022 Poland ordered 250 M1A2 SEPv3s, delivered from 2025, alongside older M1A1s.
+
+Weighing about 66 tonnes, the Abrams is powered by a gas-turbine engine that gives it strong acceleration at the cost of high fuel consumption. The SEPv3 improves the electrical power supply, with an auxiliary power unit, adds an ammunition data link to fire programmable rounds, updates its sights and electronics and improves armour; some tanks are fitted with the Trophy active protection system. Its 120 mm smoothbore gun fires depleted-uranium armour-piercing rounds in American service.
+
+In STORM the M1A2 SEPv3 is a heavily protected and powerfully armed American tank, also in Polish service.'''
+fr = '''Le M1A2 SEPv3 est la dernière version de série du char de combat américain Abrams, construite par General Dynamics Land Systems et livrée à l'US Army depuis 2020. En 2022, la Pologne a commandé 250 M1A2 SEPv3, livrés à partir de 2025, à côté de M1A1 plus anciens.
+
+D'environ 66 tonnes, l'Abrams est propulsé par une turbine à gaz qui lui donne de fortes accélérations au prix d'une grande consommation de carburant. Le SEPv3 améliore l'alimentation électrique, avec un groupe auxiliaire de puissance, ajoute une liaison de données vers les munitions pour tirer des obus programmables, modernise viseurs et électronique et renforce le blindage ; certains chars reçoivent le système de protection active Trophy. Son canon lisse de 120 mm tire, dans l'armée américaine, des obus perforants à l'uranium appauvri.
+
+Dans STORM, le M1A2 SEPv3 est un char américain très protégé et puissamment armé, aussi en service en Pologne.'''

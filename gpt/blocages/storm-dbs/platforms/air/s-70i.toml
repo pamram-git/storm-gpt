@@ -1,0 +1,243 @@
+key = "s-70i"
+name = "Sikorsky S-70i Black Hawk"
+category = "utility-helicopter"
+nations = ["PL"]
+manufacturer = "Sikorsky (PZL Mielec)"
+official = "S-70i Black Hawk International"
+rotor_layout = "single"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "defence24-polish-sof-black-hawk-2019"
+note = "quatre S-70i commandés en janvier 2019 en procédure d urgence opérationnelle et remis aux forces spéciales fin 2019 ; quatre autres commandés en décembre 2021 ; huit appareils livrés aux forces armées polonaises en novembre 2024 (Lockheed Martin) ; configuration finale confidentielle"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "deux pilotes et deux tireurs ou chefs de bord (brochure du S-70i) ; onze sièges de troupe repliables, six brancards"
+
+[troops]
+value = 11
+unit = "persons"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "onze sièges de troupe repliables"
+
+[length]
+value = 19.76
+unit = "m"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+
+[height]
+value = 5.33
+unit = "m"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+
+[rotor_diameter]
+value = 16.36
+unit = "m"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+
+[mass_empty]
+value = 5348.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "11 790 livres"
+
+[mass_normal]
+value = 8165.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "masse brute de 18 000 livres"
+
+[mass_max]
+value = 9979.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "22 000 livres ; 10 659 kg avec charge externe ; charge sous élingue de 4 082 kg"
+
+[fuel_volume]
+value = 1.363
+unit = "m3"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "360 gallons américains, réservoirs internes"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+note = "turbomoteurs T700-GE-701D"
+
+[speed_max]
+value = 100.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "195 nœuds (361 km/h)"
+
+[speed_cruise]
+value = 83.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "300 km/h en croisière maximale ; 276 km/h en croisière économique"
+
+[range_internal]
+value = 463000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "250 milles marins avec réserve de 20 minutes"
+
+[ceiling]
+value = 6100.0
+unit = "m"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "20 000 pieds à 18 000 livres, tous moteurs"
+
+[climb_rate]
+value = 11.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+note = "2 250 pieds par minute"
+
+[rcs_front]
+value = 6.48
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 13.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.78
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 19.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 1090.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:t700-ge-701d"
+count = 2
+source = "wikipedia-sikorsky-s-70"
+ref = "Specifications (S-70i)"
+
+[[weapon]]
+key = "dbs:weapon:m134d"
+nations = ["PL"]
+source = "defence24-polish-sof-black-hawk-2019"
+note = "minimitrailleuses de 7,62 mm de l équipement de base remis en 2019, à compléter selon les besoins de l utilisateur ; nombre non publié"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+nations = ["PL"]
+source = "defence24-polish-sof-black-hawk-2019"
+note = "mitrailleuses de 12,7 mm (calibre .50) de l équipement de base remis en 2019 ; nombre non publié"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-sikorsky-s-70", "defence24-polish-sof-black-hawk-2019"]
+updated = "2026-12-02"
+en = '''The S-70i Black Hawk International is the export utility helicopter built by PZL Mielec, a Sikorsky subsidiary, and used by the Polish armed forces. Four aircraft were ordered in January 2019 under an urgent operational procedure and handed to special forces at the end of that year. Four more were ordered in December 2021, and eight aircraft were delivered to the Polish armed forces in November 2024. The final configuration is confidential.
+
+The helicopter has a crew of four (two pilots and two gunners or crew chiefs) and folding seats for eleven troops or six stretchers. It is 19.76 m long and 5.33 m high, with a rotor diameter of 16.36 m. Empty mass is 5 348 kg, normal mass 8 165 kg and maximum mass 9 979 kg, with a 4 082 kg sling load. Two T700-GE-701D turboshafts give a maximum speed of 361 km/h, a ceiling of 6 100 m and an internal range of 463 km with a 20-minute reserve. Fuel capacity is 1.363 m3. The basic kit delivered in 2019 includes 7.62 mm miniguns.
+
+In STORM the S-70i is a medium transport and assault helicopter for special forces and air mobility, and its main limit is its light armament and absence of armour data, so it is exposed to short-range air defence.'''
+fr = '''Le S-70i Black Hawk International est l'hélicoptère utilitaire d'exportation construit par PZL Mielec, filiale de Sikorsky, et employé par les forces armées polonaises. Quatre appareils ont été commandés en janvier 2019 en procédure d'urgence opérationnelle et remis aux forces spéciales à la fin de la même année. Quatre autres ont été commandés en décembre 2021, et huit appareils ont été livrés aux forces armées polonaises en novembre 2024. La configuration finale est confidentielle.
+
+L'hélicoptère a un équipage de quatre personnes (deux pilotes et deux tireurs ou chefs de bord) et des sièges repliables pour onze soldats ou six brancards. Il mesure 19,76 m de long et 5,33 m de haut, avec un rotor de 16,36 m de diamètre. La masse à vide est de 5 348 kg, la masse normale de 8 165 kg et la masse maximale de 9 979 kg, avec une charge sous élingue de 4 082 kg. Deux turbomoteurs T700-GE-701D donnent une vitesse maximale de 361 km/h, un plafond de 6 100 m et une autonomie interne de 463 km avec une réserve de 20 minutes. La capacité de carburant est de 1,363 m3. L'équipement de base remis en 2019 comprend des minimitrailleuses de 7,62 mm.
+
+Dans STORM, le S-70i est un hélicoptère de transport et d'assaut moyen pour les forces spéciales et l'aéromobilité, et sa principale limite est son armement léger et l'absence de données de protection : il est exposé à la défense aérienne à courte portée.'''
+
+[image]
+file = "images/air/s-70i.webp"
+title = "Polish SOF S-70i Black Hawk.jpg"
+author = "Ministerstwo Obrony Narodowej"
+license = "CC BY 3.0 pl"
+license_url = "https://creativecommons.org/licenses/by/3.0/pl/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Polish_SOF_S-70i_Black_Hawk.jpg"

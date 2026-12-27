@@ -1,0 +1,16 @@
+key = "es-leopard-2e-company"
+name = "Compañía de carros Leopard 2E"
+nations = ["ES"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2e"
+role = "line"
+
+[member.count]
+value = 13
+unit = "1"
+class = "E"
+like = "dbs:formation:it-ariete-company"
+why = "Compagnie de chars d'un pays voisin européen équipé de chars de même génération."
+note = "Effectif espagnol non publié dans les pages lues ; analogie avec la compagnie Ariete."

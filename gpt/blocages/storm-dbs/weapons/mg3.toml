@@ -1,0 +1,59 @@
+key = "mg3"
+name = "MG 3 7,62 mm"
+kind = "gun"
+nations = ["DE", "PL", "SE", "FI", "NO"]
+manufacturer = "Rheinmetall"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-mg3"
+
+[rate_of_fire]
+value = 20.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-mg3"
+note = "1 000 à 1 200 coups par minute avec la culasse standard, valeur haute ; 800 à 950 avec la culasse lourde"
+
+[muzzle_velocity]
+value = 820
+unit = "m/s"
+class = "P"
+source = "wikipedia-mg3"
+
+[range_max]
+value = 1200
+unit = "m"
+class = "P"
+source = "wikipedia-mg3"
+note = "hausse graduée de 200 à 1 200 m"
+
+[mass]
+value = 11.5
+unit = "kg"
+class = "P"
+source = "wikipedia-mg3"
+
+[bullet_mass]
+value = 0.0095
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x51"
+note = "balle M80"
+
+[ready_rounds]
+value = 50
+unit = "1"
+class = "P"
+source = "wikipedia-mg3"
+note = "bande DM1 de 50 coups (bande DM6/M13 de 100 coups)"
+
+[round_energy_tnt]
+value = 0.000763
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,2 kJ comptée en équivalent TNT (4,184 MJ/kg)"

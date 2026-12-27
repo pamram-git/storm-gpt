@@ -1,0 +1,59 @@
+key = "apg-68v9"
+name = "AN/APG-68(V)9"
+kind = "radar-airborne-fire-control"
+manufacturer = "Northrop Grumman"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-apg-68"
+note = "vers 9,86 GHz"
+
+[range_max_baseline]
+value = 80000.0
+unit = "m"
+class = "P"
+source = "wikipedia-apg-68"
+note = "portée maximale de détection de l APG-68 de base"
+
+[range_gain]
+value = 1.33
+unit = "1"
+class = "P"
+source = "globalsecurity-apg-68v10-2005"
+note = "+33 % de portée air-air par rapport aux versions antérieures"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "E"
+like = "dbs:sensor:apg-66v2"
+why = "cible de référence des portées publiées de la famille APG-66/68 non publiée ; chasseur de 3 m2 comme pour l APG-66(V)2 de la même famille"
+
+[gmti]
+value = "yes"
+class = "P"
+source = "lm-apg-68v9-2002"
+note = "mode d indication des cibles mobiles au sol (GMTI) amélioré sur la version (V)9"
+
+[sar]
+value = "yes"
+class = "P"
+source = "lm-apg-68v9-sar"
+note = "cartographie au sol haute résolution par radar à synthèse d ouverture (SAR), standard des F-16 Block 50/52"
+
+[range_max]
+value = 106400.0
+unit = "m"
+class = "C"
+model = "radar-gain-v1"
+inputs = ["range_max_baseline", "range_gain"]
+note = "portée de la version de base (80 km) × gain publié de la version (1.33)"
+
+[range_1m2]
+value = 80800.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

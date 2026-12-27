@@ -1,0 +1,150 @@
+key = "strela-10"
+name = "Strela-10 (9A34/9A35 sur MT-LB)"
+category = "short-range-air-defence"
+nations = ["HR", "MK", "RU"]
+official = "9К35 «Стрела-10»"
+nato = "SA-13 Gopher"
+
+[in_service]
+value = 1976
+unit = "year"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "accepté en service le 16 mai 1976 ; Croatie : trois Strela-10M3 et six Strela-10CRO (2024) ; Macédoine du Nord : huit lanceurs ; Bulgarie : retiré du service selon Wikipedia"
+
+[length]
+value = 6.6
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+
+[width]
+value = 2.85
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+
+[height]
+value = 2.3
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "en route ; 3,8 m en position de tir"
+
+[mass_combat]
+value = 12300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "chef de bord, tireur et conducteur"
+
+[chassis]
+value = "MT-LB"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "châssis chenillé MT-LB modifié (version Kolchan sur BTR-60 à roues, non retenue)"
+
+[power]
+value = 179000.0
+unit = "W"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "diesel YaMZ-238V de 240 ch"
+
+[speed_max_road]
+value = 17.08
+unit = "m/s"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "61,5 km/h ; 6 km/h à la nage"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+
+[visual_range]
+value = 4000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 215.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 323.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 215.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 323.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:9m37"
+source = "wikipedia-9k35-strela-10"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-9k35-strela-10"
+note = "quatre missiles prêts au tir sur la tourelle et huit en réserve dans la caisse, rechargement en trois minutes environ"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-9k35-strela-10"]
+updated = "2026-12-02"
+en = '''The 9K35 Strela-10 (NATO name SA-13 Gopher) is a Soviet self-propelled short-range air defence missile system accepted into service on 16 May 1976. The fiche covers the version on a modified MT-LB tracked chassis. Croatia has three Strela-10M3 and six Strela-10CRO (2024) and North Macedonia eight launchers; Bulgaria has withdrawn its vehicles, according to the source.
+
+The vehicle is 6.6 m long, 2.85 m wide and 2.3 m high when travelling (3.8 m in firing position) and weighs 12.3 tonnes. A 179 kW YaMZ-238V diesel gives a road speed of 61.5 km/h and a range of 500 km, and the vehicle swims at 6 km/h. The crew of three is commander, gunner and driver. It carries 12 missiles: four ready to fire on the turret and eight in reserve in the hull, reloaded in about three minutes.
+
+In STORM the Strela-10 gives mobile low-altitude air defence to older mechanised units. Its main limits are the short range of its missiles and its light armour.'''
+fr = '''Le 9K35 Strela-10 (nom OTAN SA-13 Gopher) est un système de défense aérienne à courte portée soviétique, automoteur, accepté en service le 16 mai 1976. La fiche couvre la version sur châssis chenillé MT-LB modifié. La Croatie possède trois Strela-10M3 et six Strela-10CRO (2024) et la Macédoine du Nord huit lanceurs ; la Bulgarie a retiré ses véhicules, selon la source.
+
+Le véhicule mesure 6,6 m de long, 2,85 m de large et 2,3 m de haut en route (3,8 m en position de tir) et pèse 12,3 tonnes. Un diesel YaMZ-238V de 179 kW lui donne 61,5 km/h sur route et 500 km d'autonomie, et le véhicule nage à 6 km/h. L'équipage de trois hommes comprend le chef de bord, le tireur et le conducteur. Il emporte 12 missiles : quatre prêts au tir sur la tourelle et huit en réserve dans la caisse, rechargés en trois minutes environ.
+
+Dans STORM, le Strela-10 apporte une défense aérienne mobile à basse altitude aux unités mécanisées anciennes. Ses principales limites sont la courte portée de ses missiles et son blindage léger.'''
+
+[image]
+file = "images/ground/strela-10.webp"
+title = "9K35 Strieła-10 Darłowo.JPG"
+author = "Łukasz Golowanow & Maciek Hypś, Konflikty.pl"
+license = "Attribution"
+page = "https://commons.wikimedia.org/wiki/File:9K35_Strie%C5%82a-10_Dar%C5%82owo.JPG"
+illustration = true
+note = "9K35 Strela-10 (Pologne)"

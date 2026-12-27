@@ -1,0 +1,17 @@
+key = "v004"
+name = "V004 (complexe Sh141)"
+kind = "radar-airborne-multimode"
+manufacturer = "Leninets"
+
+[band]
+value = "X"
+class = "P"
+source = "twz-su-34"
+note = "grande antenne à balayage électronique passif, optimisée air-sol"
+
+[range_max]
+value = 170000.0
+unit = "m"
+class = "P"
+source = "www1-su-34-2025"
+note = "avion de type Su-27 ou MiG-29 détecté vers 170 à 200 km (borne basse retenue), puissance crête 14 kW"

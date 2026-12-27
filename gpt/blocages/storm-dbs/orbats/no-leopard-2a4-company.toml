@@ -1,0 +1,15 @@
+key = "no-leopard-2a4-company"
+name = "Stridsvognskvadron Leopard 2A4NO"
+nations = ["NO"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a4"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:dk-leopard-2a7-squadron"
+why = "Effectif norvégien non publié ; même doctrine de compagnie de 14 chars qu'au Danemark et en Suède."

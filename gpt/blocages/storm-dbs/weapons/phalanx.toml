@@ -1,0 +1,61 @@
+key = "phalanx"
+name = "Phalanx CIWS Mk 15 Block 1B 20 mm"
+kind = "gun"
+nations = ["US", "GB", "GR", "TR", "PL"]
+manufacturer = "Raytheon"
+
+[caliber]
+value = 0.02
+unit = "m"
+class = "P"
+source = "wikipedia-phalanx"
+note = "20 × 102 mm, canon rotatif M61A1 à six tubes, conduite de tir radar autonome"
+
+[rate_of_fire]
+value = 75.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-phalanx"
+note = "4 500 coups par minute (Block 1B)"
+
+[muzzle_velocity]
+value = 1100.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-phalanx"
+
+[range_max]
+value = 1486.0
+unit = "m"
+class = "P"
+source = "wikipedia-phalanx"
+note = "portée efficace maximale"
+
+[mass]
+value = 6200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-phalanx"
+note = "affût complet des modèles récents (5 700 kg pour les premiers)"
+
+[ready_rounds]
+value = 1550
+unit = "1"
+class = "P"
+source = "wikipedia-phalanx"
+
+[shell_explosive_mass]
+value = 0.0116
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

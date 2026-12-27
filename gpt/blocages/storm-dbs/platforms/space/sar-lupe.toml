@@ -1,0 +1,95 @@
+key = "sar-lupe"
+name = "SAR-Lupe"
+official = "SAR-Lupe"
+category = "imint-radar-satellite"
+nations = ["DE"]
+manufacturer = "OHB System, Thales Alenia Space (radar)"
+operator = "Bundeswehr"
+
+[count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-sar-lupe"
+note = "cinq satellites identiques sur trois plans ; fonctionnement continu arrêté au moins depuis 2020, remplacés par SARah"
+
+[perigee]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sar-lupe"
+
+[apogee]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sar-lupe"
+
+[inclination]
+value = 1.712391
+unit = "rad"
+class = "P"
+source = "celestrak-gp-2026-11-27"
+note = "98,11° : élément orbital public de SAR-Lupe 2 (CelesTrak, 27/11/2026), seul satellite publié de la série ; orbite polaire"
+
+[mass]
+value = 770.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sar-lupe"
+
+[resolution]
+value = 0.5
+unit = "m"
+class = "P"
+source = "wikipedia-sar-lupe"
+note = "mode spotlight (scènes de 5,5 × 5,5 km) ; 1 m en mode bande (8 × 60 km)"
+
+[swath]
+value = 5500.0
+unit = "m"
+class = "P"
+source = "wikipedia-sar-lupe"
+note = "scène du mode spotlight (5,5 × 5,5 km), qui va avec la résolution de 0,5 m ; 8 × 60 km en mode bande à 1 m"
+
+[mission]
+value = "sar"
+class = "P"
+source = "wikipedia-sar-lupe"
+note = "radar en bande X, antenne parabolique de 3 m"
+
+[tle]
+names = ["SAR-LUPE"]
+note = "un seul SAR-Lupe a des éléments publics chez CelesTrak (téléchargement du 27/11/2026) ; système hors service continu depuis 2020"
+
+[image]
+file = "images/space/sar-lupe.webp"
+title = "Plececk 11.jpg"
+author = "Минобороны России"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Plececk_11.jpg"
+illustration = true
+note = "photo du lancement du premier SAR-Lupe (Kosmos-3M, Plesetsk, 19/12/2006), à titre d'illustration"
+
+[description]
+sources = ["wikipedia-sar-lupe"]
+updated = "2026-11-30"
+en = '''SAR-Lupe was Germany's first military reconnaissance satellite system, built by OHB System with a radar from Thales Alenia Space and operated by the Bundeswehr. Its five small satellites, each weighing about 770 kilograms, were launched between 2006 and 2008 from Plesetsk on Kosmos-3M rockets.
+
+The satellites fly in three orbital planes at about 500 kilometres and each carries an X-band synthetic aperture radar fixed to the body: to image a target, the whole satellite turns to point its antenna. This simple design keeps the satellites small and cheap. In its spotlight mode, SAR-Lupe produces images of about 5.5 by 5.5 kilometres with a resolution of about half a metre, by day or night and through cloud. Germany exchanges its radar images with France's optical images under a bilateral agreement. The system is now being replaced by SARah.
+
+In STORM SAR-Lupe is a German radar reconnaissance satellite with fine resolution over small scenes, independent of weather and light.'''
+fr = '''SAR-Lupe a été le premier système allemand de satellites de reconnaissance militaire, construit par OHB System avec un radar de Thales Alenia Space et mis en œuvre par la Bundeswehr. Ses cinq petits satellites, d'environ 770 kilogrammes chacun, ont été lancés entre 2006 et 2008 depuis Plessetsk par des fusées Kosmos-3M.
+
+Les satellites volent sur trois plans orbitaux à environ 500 kilomètres et emportent chacun un radar à synthèse d'ouverture en bande X fixé à la structure : pour imager une cible, c'est tout le satellite qui pivote pour pointer son antenne. Ce dessin simple garde les satellites petits et peu coûteux. En mode spotlight, SAR-Lupe produit des images d'environ 5,5 kilomètres sur 5,5 avec une résolution d'environ un demi-mètre, de jour comme de nuit et à travers les nuages. L'Allemagne échange ses images radar contre les images optiques françaises dans le cadre d'un accord bilatéral. Le système est en cours de remplacement par SARah.
+
+Dans STORM, SAR-Lupe est un satellite allemand de reconnaissance radar, à fine résolution sur de petites scènes, indépendant du temps et de la lumière.'''
+
+[period]
+value = 5677.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

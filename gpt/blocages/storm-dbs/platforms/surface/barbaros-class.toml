@@ -1,0 +1,291 @@
+key = "barbaros-class"
+name = "Frégate Barbaros (MEKO 200 TN II)"
+official = "Barbaros sınıfı fırkateyn (MEKO 200 TN Track II)"
+category = "frigate"
+nations = ["TR"]
+manufacturer = "Blohm + Voss et chantier naval de Gölcük"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "TCG Barbaros et TCG Oruçreis admises au service le 23 mai 1997 ; Salihreis en 1998, Kemalreis en 2000"
+
+[length]
+value = 116.7
+unit = "m"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "116,7 m pour Barbaros et Oruçreis (Track II-A) ; 118,0 m pour Salihreis et Kemalreis (Track II-B)"
+
+[beam]
+value = 14.8
+unit = "m"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+
+[draught]
+value = 4.25
+unit = "m"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+
+[displacement_full]
+value = 3350000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "3 350 t en charge (3 100 t standard)"
+
+[power]
+value = 44742000.0
+unit = "W"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "CODOG : deux turbines General Electric LM2500 de 60 000 ch ; deux diesels MTU 20V 1163 de 9 740 kW pour la croisière"
+
+[speed_max]
+value = 16.46
+unit = "m/s"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "32 nœuds sur turbines à gaz, 22 nœuds sur diesels"
+
+[range_cruise]
+value = 7593200.0
+unit = "m"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "4 100 milles marins à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "18 nœuds"
+
+[crew]
+value = 180
+unit = "persons"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "24 officiers et 156 hommes du rang"
+
+[helicopters]
+value = "1 S-70B Seahawk ou AB 212"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "hangar et plateforme"
+
+[visual_range]
+value = 35500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 17500.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 8750.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 35000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 10500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 17500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 125.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 20.66
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:mk-45-mod-4"
+source = "wikipedia-barbaros-class-frigate"
+note = "canon de 127 mm (5 pouces/54) ; modèle exact non précisé par la page, rattaché au Mk 45 de la base ; la modernisation à mi-vie (MLU) prévoit un Mk 45 de 127 mm modernisé"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:sea-zenith-25"
+source = "wikipedia-barbaros-class-frigate"
+note = "trois systèmes Sea Zenith de 25 mm ; remplacés par un Gökdeniz de 35 mm, un Phalanx et deux affûts STOP de 25 mm sur TCG Oruçreis après sa modernisation à mi-vie (Euro-SD, avril 2025)"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "wikipedia-barbaros-class-frigate"
+note = "cellules Mk 41 : une cellule de 8 sur Barbaros et Oruçreis (32 ESSM) ; Salihreis et Kemalreis en ont deux (64 ESSM) ; capacité en ESSM Block 1 ou, à raison de 4 par cellule, 8 à 16 Sea Sparrow"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+note = "32 ESSM (une cellule Mk 41 de 8 avec quadruple support) pour les deux premiers bâtiments ; 64 pour les deux derniers"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-barbaros-class-frigate"
+note = "Harpoon (version non précisée), deux lanceurs Mk 141 de quatre ; l'Atmaca doit les remplacer lors de la modernisation à mi-vie"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-barbaros-class-frigate"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "wikipedia-barbaros-class-frigate"
+note = "deux ensembles de tubes Mk 32 de 324 mm ; le type de tube (triple) n'est précisé que pour la classe Yavuz"
+
+[store.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:surface:yavuz-class"
+why = "mêmes tubes Mk 32 que la classe Yavuz, même famille MEKO 200 TN : six tubes (deux supports triples) ; rechargements non publiés"
+
+[[sensor]]
+key = "dbs:sensor:smart-s-mk2"
+source = "wikipedia-barbaros-class-frigate"
+note = "radar 3D de veille, installé sur les quatre bâtiments en remplacement du DA-08 ; Decca 2040, STIR 24 et le sonar SQS-56 : voir les autres entrées"
+
+[[sensor]]
+key = "dbs:sensor:stir-1-8"
+source = "wikipedia-barbaros-class-frigate"
+note = "un STIR 18 de conduite de tir ; le STIR 24 n'est pas saisi"
+
+[[sensor]]
+key = "dbs:sensor:de1160"
+source = "wikipedia-barbaros-class-frigate"
+note = "sonar de coque SQS-56 / DE 1160"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Barbaros"
+pennant = "F244"
+commissioned = 1997
+status = "active"
+source = "wikipedia-barbaros-class-frigate"
+note = "construite par Blohm + Voss, Hambourg"
+
+[[ship]]
+name = "Oruçreis"
+pennant = "F245"
+commissioned = 1997
+status = "active"
+source = "wikipedia-barbaros-class-frigate"
+note = "construite à Gölcük ; modernisation à mi-vie (MLU) achevée en 2025 (Aselsan, 9 avril 2025)"
+
+[[ship]]
+name = "Salihreis"
+pennant = "F246"
+commissioned = 1998
+status = "active"
+source = "wikipedia-barbaros-class-frigate"
+note = "construite par Blohm + Voss, Hambourg ; coque de 118 m, deux cellules Mk 41"
+
+[[ship]]
+name = "Kemalreis"
+pennant = "F247"
+commissioned = 2000
+status = "active"
+source = "wikipedia-barbaros-class-frigate"
+note = "construite à Gölcük ; coque de 118 m, deux cellules Mk 41"
+
+[description]
+sources = ["wikipedia-barbaros-class-frigate"]
+updated = "2026-12-02"
+en = '''The Barbaros class is a group of four frigates of the MEKO 200 TN Track II design, built by Blohm + Voss and the Gölcük shipyard for the Turkish Navy. TCG Barbaros and TCG Oruçreis were commissioned on 23 May 1997, TCG Salihreis in 1998 and TCG Kemalreis in 2000. Oruçreis completed a mid-life modernisation in 2025.
+
+A ship is 116.7 m long (118.0 m for the last two), 14.8 m in beam, with a draught of 4.25 m and a full-load displacement of 3 350 tonnes. A combined diesel or gas arrangement uses two General Electric LM2500 gas turbines and two MTU diesels, giving 32 knots on gas turbines and 22 on diesels, with a range of 4 100 nautical miles at 18 knots. The crew is 180 and a hangar holds one S-70B Seahawk or AB 212 helicopter. Armament is a 127 mm gun, three 25 mm Sea Zenith mounts, ESSM missiles from Mk 41 cells (32 on the first two ships, 64 on the last two), eight Harpoon missiles and two sets of 324 mm torpedo tubes. A SMART-S Mk2 three-dimensional radar and a hull sonar complete the sensors.
+
+In STORM the Barbaros class is the Turkish Navy's general-purpose escort frigate. Its main limit is its ageing close-in defence and Harpoon missiles, which the planned modernisation is meant to replace.'''
+fr = '''La classe Barbaros est un groupe de quatre frégates de conception MEKO 200 TN Track II, construites par Blohm + Voss et le chantier naval de Gölcük pour la marine turque. Les TCG Barbaros et TCG Oruçreis ont été admises au service le 23 mai 1997, le TCG Salihreis en 1998 et le TCG Kemalreis en 2000. L'Oruçreis a achevé une modernisation à mi-vie en 2025.
+
+Un bâtiment mesure 116,7 m de long (118,0 m pour les deux derniers), 14,8 m de large, avec un tirant d'eau de 4,25 m et un déplacement en charge de 3 350 tonnes. Une propulsion combinée diesel ou gaz associe deux turbines à gaz General Electric LM2500 et deux diesels MTU, soit 32 nœuds sur turbines à gaz et 22 sur diesels, avec une autonomie de 4 100 milles marins à 18 nœuds. L'équipage est de 180 hommes et un hangar abrite un hélicoptère S-70B Seahawk ou AB 212. L'armement comprend un canon de 127 mm, trois affûts Sea Zenith de 25 mm, des missiles ESSM en cellules Mk 41 (32 sur les deux premiers bâtiments, 64 sur les deux derniers), huit missiles Harpoon et deux ensembles de tubes lance-torpilles de 324 mm. Un radar 3D SMART-S Mk2 et un sonar de coque complètent les capteurs.
+
+Dans STORM, la classe Barbaros est la frégate d'escorte polyvalente de la marine turque. Sa principale limite est la défense rapprochée et les missiles Harpoon vieillissants, que la modernisation prévue doit remplacer.'''
+
+[image]
+file = "images/surface/barbaros-class.webp"
+title = "TCG Barbaros (F 244).jpg"
+author = "Mass Communication Specialist Seaman Austin G. Collins"
+license = "Public domain"
+license_url = "https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain"
+page = "https://commons.wikimedia.org/wiki/File:TCG_Barbaros_(F_244).jpg"
+illustration = true
+note = "TCG Barbaros F-244"

@@ -1,0 +1,218 @@
+key = "h225m-caracal"
+name = "Airbus H225M Caracal"
+category = "utility-helicopter"
+nations = ["FR", "BR", "MX", "MY", "ID", "TH", "KW", "SG", "HU", "NL", "PL"]
+manufacturer = "Airbus Helicopters"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-ec725"
+note = "armée de l Air et de l Espace : 19 en service et 4 commandés ; aviation légère de l armée de Terre : 8"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-ec725"
+note = "1 ou 2 pilotes ; un chef de groupe et 28 soldats"
+
+[troops]
+value = 29
+unit = "persons"
+class = "P"
+source = "wikipedia-ec725"
+note = "un chef de groupe et 28 soldats"
+
+[transport_mass]
+value = 5670.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ec725"
+note = "charge utile publiée, identique à payload_max"
+
+[length]
+value = 19.5
+unit = "m"
+class = "P"
+source = "wikipedia-ec725"
+
+[height]
+value = 4.6
+unit = "m"
+class = "P"
+source = "wikipedia-ec725"
+
+[rotor_diameter]
+value = 16.2
+unit = "m"
+class = "P"
+source = "wikipedia-ec725"
+
+[mass_empty]
+value = 5330.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ec725"
+
+[mass_normal]
+value = 11000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ec725"
+note = "masse brute de référence"
+
+[mass_max]
+value = 11200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ec725"
+
+[payload_max]
+value = 5670.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ec725"
+
+[speed_max]
+value = 90.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-ec725"
+note = "324 km/h"
+
+[speed_cruise]
+value = 72.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-ec725"
+note = "262 km/h"
+
+[range_internal]
+value = 920000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ec725"
+
+[range_ferry]
+value = 1253000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ec725"
+
+[ceiling]
+value = 6095.0
+unit = "m"
+class = "P"
+source = "wikipedia-ec725"
+
+[rcs_front]
+value = 6.13
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 12.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.36
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 18.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.00139
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 7900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 1740.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:makila-2a1"
+count = 2
+source = "wikipedia-ec725"
+note = "deux Makila 2A1 (le texte cite le Makila 1A4)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-ec725"
+note = "deux mitrailleuses de sabord de 7,62 mm en option ; ravitaillable en vol"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/h225m-caracal.webp"
+title = "French Air Force EC725 lift off.jpg"
+author = "Dylan Agbagni"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:French_Air_Force_EC725_lift_off.jpg"
+
+[description]
+sources = ["wikipedia-ec725", "defense-gouv-caracal"]
+updated = "2026-12-01"
+en = '''The Airbus H225M Caracal, formerly the Eurocopter EC725, is a twin-engine medium transport helicopter derived from the Super Puma family. It entered French service in the mid-2000s; the French Air and Space Force operates about twenty, mainly for combat search and rescue and special operations, and the Army light aviation eight for its special forces. It has also been exported to Brazil, Mexico, Malaysia, Indonesia, Singapore, Kuwait, Hungary, the Netherlands and other countries.
+
+The Caracal carries up to 28 troops or more than 5 tonnes of payload and is powered by two Makila turboshafts of about 1,776 kW each. It flies at about 260 km/h and can be refuelled in flight by C-130 or KC-130J tankers, which greatly extends its range for long-distance missions in hostile territory. It has armour, a self-protection suite and can be armed with door-mounted machine guns, rocket pods or other weapons.
+
+In STORM the Caracal is a medium transport and rescue helicopter, with long range thanks to in-flight refuelling, able to insert and recover small units deep in enemy territory.'''
+fr = '''L'Airbus H225M Caracal, ex-Eurocopter EC725, est un hélicoptère de transport moyen biturbine dérivé de la famille Super Puma. Il entre en service en France au milieu des années 2000 ; l'armée de l'Air et de l'Espace en met en œuvre une vingtaine, surtout pour la recherche et le sauvetage au combat et les opérations spéciales, et l'aviation légère de l'armée de Terre huit pour ses forces spéciales. Il est aussi exporté au Brésil, au Mexique, en Malaisie, en Indonésie, à Singapour, au Koweït, en Hongrie, aux Pays-Bas et dans d'autres pays.
+
+Le Caracal emporte jusqu'à 28 soldats ou plus de 5 tonnes de charge utile et est propulsé par deux turbomoteurs Makila d'environ 1 776 kW chacun. Il vole à environ 260 km/h et peut être ravitaillé en vol par des C-130 ou KC-130J, ce qui allonge beaucoup son rayon d'action pour les missions lointaines en territoire hostile. Il dispose d'un blindage, d'un système d'autoprotection et peut être armé de mitrailleuses de sabord, de paniers de roquettes ou d'autres armes.
+
+Dans STORM, le Caracal est un hélicoptère de transport moyen et de sauvetage, de grande allonge grâce au ravitaillement en vol, capable d'insérer et de récupérer de petites unités loin en territoire adverse.'''

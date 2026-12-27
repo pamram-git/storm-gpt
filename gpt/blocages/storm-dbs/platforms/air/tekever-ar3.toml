@@ -1,0 +1,160 @@
+key = "tekever-ar3"
+name = "Tekever AR3"
+category = "tactical-drone"
+nations = ["PT", "UA"]
+manufacturer = "TEKEVER"
+official = "AR3 Evolution"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "tekever-ar3-evo"
+note = "système TEKEVER portugais ; emploi opérationnel rapporté en Ukraine depuis 2023 ; la fiche porte sur l'AR3 Evolution, qui peut différer des premières séries"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "tekever-ar3-evo"
+note = "drone sans pilote"
+
+[length]
+value = 1.96
+unit = "m"
+class = "P"
+source = "tekever-ar3-evo"
+
+[span]
+value = 4.2
+unit = "m"
+class = "P"
+source = "tekever-ar3-evo"
+
+[mass_max]
+value = 25.0
+unit = "kg"
+class = "P"
+source = "tekever-ar3-evo"
+note = "25 kg, jusqu'à 30 kg en configuration VTOL"
+
+[payload_max]
+value = 6.0
+unit = "kg"
+class = "P"
+source = "tekever-ar3-evo"
+
+[speed_max]
+value = 23.61
+unit = "m/s"
+class = "P"
+source = "tekever-ar3-evo"
+note = "46 nœuds, environ 85 km/h"
+
+[speed_cruise]
+value = 23.61
+unit = "m/s"
+class = "P"
+source = "tekever-ar3-evo"
+note = "46 nœuds, environ 85 km/h"
+
+[endurance]
+value = 79200
+unit = "s"
+class = "P"
+source = "tekever-ar3-evo"
+note = "22 h en aile fixe et 14 h en VTOL, valeurs maximales du constructeur"
+
+[range_combat]
+value = 230000.0
+unit = "m"
+class = "P"
+source = "tekever-ar3-evo"
+note = "portée de communication maximale annoncée"
+
+[ceiling]
+value = 3600.0
+unit = "m"
+class = "P"
+source = "tekever-ar3"
+note = "plafond pratique de l'AR3 (fiche de la version précédente) ; non publié pour l'AR3 Evolution"
+
+[fuel_internal]
+value = 5.5
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:scaneagle"
+why = "carburant non publié ; consommation du ScanEagle (0,25 kg/h, Armada), drone tactique de même masse (26,5 kg contre 25 kg) lancé par catapulte et mû par un petit moteur à piston, sur l'endurance publiée de 22 h"
+
+[rcs_front]
+value = 0.0794
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["span", "mass_max"]
+note = "voilure fixe de 25 kg au plus : 0,0045 × envergure², calée sur le Pelikan Gama 2100 mesuré en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[fuel_per_distance]
+value = 0.00000294
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 1000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 1870000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 0.6
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:tekever-ar3-engine"
+count = 1
+source = "aaib-tekever-ar3-2023"
+note = "un moteur à piston Sky Power (AR3, 2022) ; 3W, Desert Aircraft, Hirth ou ZDZ selon Uncrewed Systems (AR3 Evolution)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/tekever-ar3.webp"
+title = "StormShroud (Tekever AR3) prepared for launch by RAF personnel, 2025.jpg"
+author = "Royal Air Force / Ministry of Defence – Crown Copyright"
+license = "OGL 3"
+license_url = "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/3"
+page = "https://commons.wikimedia.org/wiki/File:StormShroud_(Tekever_AR3)_prepared_for_launch_by_RAF_personnel,_2025.jpg"
+
+[description]
+sources = ["tekever-ar3-evo"]
+updated = "2026-12-04"
+en = '''The AR3 is a tactical reconnaissance drone made by the Portuguese company TEKEVER. The AR3 Evolution described on the manufacturer's page is 1.96 metres long with a wingspan of 4.2 metres, a take-off mass of 25 kg (30 kg in vertical take-off configuration) and a payload of up to 6 kg.
+
+The manufacturer announces up to 22 hours of flight in fixed-wing configuration and 14 hours in vertical take-off configuration, a speed of about 85 km/h and a communication range of up to 230 km. This endurance allows persistent surveillance over a large area without a runway.
+
+TEKEVER systems have been reported in service with several armed forces, and the AR3 has been reported in Ukraine since 2023. In STORM it gives a unit long-endurance surveillance.'''
+fr = '''L'AR3 est un drone tactique de reconnaissance fabriqué par la société portugaise TEKEVER. L'AR3 Evolution décrit sur la page du constructeur mesure 1,96 mètre de long pour 4,2 mètres d'envergure, avec une masse au décollage de 25 kg (30 kg en configuration à décollage vertical) et une charge utile allant jusqu'à 6 kg.
+
+Le constructeur annonce jusqu'à 22 heures de vol en configuration à voilure fixe et 14 heures en décollage vertical, une vitesse d'environ 85 km/h et une portée de communication allant jusqu'à 230 km. Cette autonomie permet une surveillance persistante sur une grande zone sans piste.
+
+Des systèmes TEKEVER sont signalés au service de plusieurs forces armées, et l'AR3 a été signalé en Ukraine depuis 2023. Dans STORM, il donne à une unité une surveillance de longue endurance.'''

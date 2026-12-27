@@ -1,0 +1,60 @@
+key = "m2a1-105"
+name = "M2A1 105 mm L/22 (M101)"
+kind = "howitzer"
+nations = ["US", "GR", "LT"]
+
+[caliber]
+value = 0.105
+unit = "m"
+class = "P"
+source = "wikipedia-m101"
+
+[barrel_length]
+value = 2.31
+unit = "m"
+class = "P"
+source = "wikipedia-m101"
+note = "22 calibres"
+
+[range_max]
+value = 11270.0
+unit = "m"
+class = "P"
+source = "wikipedia-m101"
+
+[rate_of_fire]
+value = 0.05
+unit = "Hz"
+class = "P"
+source = "fas-m101"
+note = "3 coups par minute en tir soutenu ; 10 coups par minute au maximum"
+
+[muzzle_velocity]
+value = 472.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-m101"
+
+[shell_explosive_mass]
+value = 1.68
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 72.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

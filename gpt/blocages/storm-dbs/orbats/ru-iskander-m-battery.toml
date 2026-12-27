@@ -1,0 +1,15 @@
+key = "ru-iskander-m-battery"
+name = "Батарея ОТРК «Искандер-М»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:9p78-1"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "globalsecurity-iskander-deploy"
+note = "un bataillon compte deux batteries de deux lanceurs ; brigade de 12 lanceurs en trois bataillons"

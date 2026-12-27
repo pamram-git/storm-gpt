@@ -1,0 +1,45 @@
+key = "rs-m3ar"
+name = "R&S M3AR (radio V/UHF d aéronef)"
+kind = "vuhf-radio"
+nations = ["DE"]
+manufacturer = "Rohde & Schwarz"
+
+[frequency_min]
+value = 30000000.0
+unit = "Hz"
+class = "P"
+source = "rs-m3ar-brochure"
+ref = "Key facts"
+
+[frequency_max]
+value = 400000000.0
+unit = "Hz"
+class = "P"
+source = "rs-m3ar-brochure"
+ref = "Key facts"
+
+[power]
+value = 30.0
+unit = "W"
+class = "P"
+source = "rs-m3ar-brochure"
+ref = "Key facts"
+note = "jusqu à 20 W en AM et 30 W en FM"
+
+[data_rate]
+value = "voix et données"
+class = "P"
+source = "rs-m3ar-brochure"
+note = "relais voix et données SATURN"
+
+[frequency_hopping]
+value = "oui"
+class = "P"
+source = "rs-m3ar-brochure"
+note = "Have Quick I/II, SATURN"
+
+[line_of_sight]
+value = "oui"
+class = "P"
+source = "rs-m3ar-brochure"
+note = "propagation en visibilité directe (bandes VHF et UHF)"

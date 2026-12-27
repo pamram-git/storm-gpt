@@ -1,0 +1,71 @@
+key = "mu90"
+name = "MU90 Impact"
+kind = "lightweight-torpedo"
+nations = ["FR", "IT", "DE", "DK", "AU", "PL", "GR"]
+manufacturer = "EuroTorp"
+
+[mass]
+value = 304.0
+unit = "kg"
+class = "P"
+source = "naval-group-mu90"
+ref = "Key figures"
+
+[length]
+value = 2.85
+unit = "m"
+class = "P"
+source = "naval-group-mu90"
+ref = "Key figures"
+
+[diameter]
+value = 0.3237
+unit = "m"
+class = "P"
+source = "naval-group-mu90"
+ref = "Key figures"
+
+[speed_max]
+value = 25.72
+unit = "m/s"
+class = "P"
+source = "naval-group-mu90"
+ref = "Key figures"
+note = "30 à 50 nœuds"
+
+[range_max]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "naval-group-mu90"
+ref = "Key figures"
+note = "à vitesse maximale ; 23 km à vitesse minimale"
+
+[warhead_mass]
+value = 32.7
+unit = "kg"
+class = "P"
+source = "wikipedia-mu90"
+ref = "Specifications"
+note = "charge creuse PBX"
+
+[guidance]
+value = "active/passive acoustic homing"
+class = "P"
+source = "wikipedia-mu90"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"
+
+[explosive_mass]
+value = 32.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "100 % de la charge, moyenne des charges publiées de la même famille : 53-65k, dm2a3, dm2a4, mk-46, mk-48-adcap, mk-54, set-65, sting-ray"

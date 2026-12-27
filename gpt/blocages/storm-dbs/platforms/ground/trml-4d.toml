@@ -1,0 +1,51 @@
+key = "trml-4d"
+name = "TRML-4D (radar de l IRIS-T SLM)"
+category = "ground-radar"
+nations = ["DE", "EE", "LV"]
+manufacturer = "Hensoldt"
+official = "TRML-4D"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "armyrecognition-iris-t-slm-2024"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:trml-4d"
+source = "diehl-iris-t-slm-fire-unit"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/trml-4d.webp"
+title = "IRIS-T SLM radar unit TRML-4D ILA-2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File%3AIRIS-T_SLM_radar_unit_TRML-4D_ILA-2022.jpg"
+
+[description]
+sources = ["diehl-iris-t-slm-fire-unit", "armyrecognition-iris-t-slm-2024"]
+updated = "2026-11-30"
+en = '''The TRML-4D is a German air surveillance and target acquisition radar built by Hensoldt, used notably with the IRIS-T SLM air defence system. Mounted on a truck, it combines high mobility with a rotating active electronically scanned antenna in the C band.
+
+The radar can detect and track many targets at once, from aircraft and helicopters to small drones, cruise missiles and rockets, at ranges of up to about 250 kilometres for large targets. It classifies targets automatically and passes its tracks to the IRIS-T SLM command post, which assigns them to the launchers. TRML-4D radars delivered to Ukraine with IRIS-T systems have contributed to the high interception rate of these batteries.
+
+In STORM the TRML-4D is the radar of the IRIS-T SLM fire unit, which detects aircraft, missiles and drones at long range.'''
+fr = '''Le TRML-4D est un radar allemand de veille aérienne et d'acquisition construit par Hensoldt, employé notamment avec le système de défense aérienne IRIS-T SLM. Monté sur camion, il allie grande mobilité et antenne active tournante à balayage électronique en bande C.
+
+Le radar détecte et poursuit de nombreuses cibles à la fois, des avions et hélicoptères aux petits drones, missiles de croisière et roquettes, jusqu'à environ 250 kilomètres pour les grandes cibles. Il classe automatiquement les cibles et transmet ses pistes au poste de commandement de l'IRIS-T SLM, qui les attribue aux lanceurs. Les radars TRML-4D livrés à l'Ukraine avec les systèmes IRIS-T ont contribué au taux d'interception élevé de ces batteries.
+
+Dans STORM, le TRML-4D est le radar de l'unité de tir IRIS-T SLM, qui détecte avions, missiles et drones à grande distance.'''

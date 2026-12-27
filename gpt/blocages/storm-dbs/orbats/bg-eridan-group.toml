@@ -1,0 +1,15 @@
+key = "bg-eridan-group"
+name = "3-ти дивизион ловци на мини"
+nations = ["BG"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:eridan"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-bulgarian-navy"
+note = "Trois chasseurs tripartites (Tsibar, Mesta, Struma) ; seul Tsibar est placé explicitement à la 3e division."

@@ -1,0 +1,15 @@
+key = "ru-2s3m-battalion"
+name = "Дивизион САУ 2С3М «Акация»"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-2s3m-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-2s3"
+note = "groupe de canons de 18 automoteurs Akatsiya (wikipedia-2s3), soit 3 batteries de 6 (Grau et Bartles, p. 260)"

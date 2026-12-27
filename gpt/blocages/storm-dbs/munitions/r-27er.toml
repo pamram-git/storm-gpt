@@ -1,0 +1,101 @@
+key = "r-27er"
+name = "R-27ER (AA-10 Alamo-C)"
+official = "Р-27ЭR"
+nato = "AA-10 Alamo-C"
+kind = "air-to-air-missile"
+nations = ["RU", "UA"]
+manufacturer = "Vympel"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-r-27"
+note = "famille R-27 en service depuis 1983"
+
+[mass]
+value = 350.0
+unit = "kg"
+class = "P"
+source = "globalsecurity-r-27"
+note = "R-27ER1 (exportation)"
+
+[length]
+value = 4.8
+unit = "m"
+class = "P"
+source = "globalsecurity-r-27"
+note = "version d exportation R-27ER1, corps allongé du moteur à deux régimes"
+
+[diameter]
+value = 0.23
+unit = "m"
+class = "P"
+source = "globalsecurity-r-27"
+
+[span]
+value = 0.772
+unit = "m"
+class = "P"
+source = "wikipedia-r-27"
+note = "envergure de la famille R-27"
+
+[warhead_mass]
+value = 39.0
+unit = "kg"
+class = "P"
+source = "globalsecurity-r-27"
+
+[warhead_type]
+value = "blast fragmentation or continuous rod"
+class = "P"
+source = "wikipedia-r-27"
+
+[guidance]
+value = "semi-active radar homing"
+class = "P"
+source = "wikipedia-r-27"
+
+[range_max]
+value = 65500.0
+unit = "m"
+class = "P"
+source = "wikipedia-r-27"
+note = "portée efficace face à face ; 117 km au maximum"
+
+[range_min]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-r-27"
+note = "face à face ; 700 m en poursuite"
+
+[launch_altitude_max]
+value = 27000.0
+unit = "m"
+class = "P"
+source = "wikipedia-r-27"
+note = "tir de 20 à 27 000 m"
+
+[speed_max]
+value = 1531.4
+unit = "m/s"
+class = "P"
+source = "deagel-r-27"
+note = "Mach 4,5 (famille R-27), converti à 340,3 m/s ; borne basse de Mach 4,5 à 5,8 chez Wikipedia, non sourcée"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 13.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

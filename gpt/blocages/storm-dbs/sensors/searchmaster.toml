@@ -1,0 +1,32 @@
+key = "searchmaster"
+name = "Thales Searchmaster (AirMaster S)"
+official = "SEARCHMASTER"
+kind = "radar-airborne-maritime"
+manufacturer = "Thales"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "navalnews-atl2-std6"
+note = "deux premiers Atlantique 2 rénovés livrés en octobre 2019"
+
+[range_max]
+value = 370000.0
+unit = "m"
+class = "P"
+source = "flightglobal-searchmaster"
+note = "vue sur 360° et portée de 200 milles nautiques contre cibles aériennes et de surface"
+
+[targets_tracked]
+value = 1000
+unit = "1"
+class = "P"
+source = "thales-airmaster-s"
+note = "plus de 1 000 pistes simultanées"
+
+[band]
+value = "X"
+class = "E"
+like = "dbs:sensor:rbe2-aa"
+why = "bande non publiée ; antenne active dérivée de celle du RBE2 du Rafale, en bande X"

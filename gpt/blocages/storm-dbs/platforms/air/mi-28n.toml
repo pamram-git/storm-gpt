@@ -1,0 +1,275 @@
+key = "mi-28n"
+name = "Mi-28N Night Hunter"
+category = "attack-helicopter"
+nations = ["RU"]
+manufacturer = "Mil"
+official = "Ми-28Н «Ночной охотник»"
+nato = "Havoc"
+rotor_layout = "single"
+
+[length]
+value = 17.01
+unit = "m"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "hors rotors"
+
+[height]
+value = 3.82
+unit = "m"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "au moyeu du rotor"
+
+[rotor_diameter]
+value = 17.2
+unit = "m"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+
+[mass_empty]
+value = 8590.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "équipé"
+
+[mass_normal]
+value = 10700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "masse brute"
+
+[mass_max]
+value = 11500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+
+[fuel_internal]
+value = 1337.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "plus 445 kg dans quatre réservoirs largables"
+
+[speed_max]
+value = 88.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "320 km/h"
+
+[speed_cruise]
+value = 75.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "270 km/h, croisière maximale"
+
+[range_internal]
+value = 435000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "avec 5 % de réserve"
+
+[ceiling]
+value = 5700.0
+unit = "m"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "stationnaire hors effet de sol 3 600 m"
+
+[climb_rate]
+value = 13.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "armyrecognition-mi-28n"
+note = "station de visée stabilisée avec voies optique, télévision et thermique ; télémètre laser"
+
+[thermal_generation]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:aircraft:ah-64e"
+why = "OPS-28 avec voie thermique, génération non publiée ; même époque que le M-TADS"
+
+[payload_max]
+value = 2350.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "Mi-28N : charge maximale 2 350 kg"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Design"
+note = "moteurs en nacelles à échappements orientés vers le bas, à suppression infrarouge ; suppresseurs infrarouges de série selon Army Recognition"
+
+[rcs_front]
+value = 1.83
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 3.65
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 2.19
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 5.48
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 6600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:vk-2500"
+count = 2
+source = "wikipedia-mi-28"
+ref = "Specifications"
+
+[[store]]
+key = "dbs:munition:9m120-ataka"
+source = "wikipedia-mi-28"
+ref = "Armament"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Armament"
+note = "charge habituelle ; 16 au maximum"
+
+[[weapon]]
+key = "dbs:weapon:2a42"
+source = "wikipedia-mi-28"
+ref = "Armament"
+
+[weapon.count]
+value = 250
+unit = "1"
+class = "P"
+source = "wikipedia-mi-28"
+ref = "Armament"
+
+[[sensor]]
+key = "dbs:sensor:arbalet"
+source = "lenta-mi-28n"
+note = "radar millimétrique Arbalet monté au-dessus du moyeu du rotor"
+
+[[store]]
+key = "dbs:munition:s-8kom"
+source = "plandiy-s-8"
+note = "porteurs Mi-24 puis Ka-50/52 ; pylônes du Mi-28N pour roquettes"
+
+[store.count]
+value = 20
+unit = "1"
+class = "P"
+source = "militarnyi-s-8kom"
+note = "un bloc B-8V20A de 20 roquettes (dotation par défaut)"
+
+[[loadout]]
+key = "mixte-lourde"
+name = "Antichar lourde : 16 Ataka, 40 S-8"
+items = [{ store = "dbs:munition:9m120-ataka", count = 16 }, { store = "dbs:munition:s-8kom", count = 40 }]
+source = "wikipedia-mi-28"
+ref = "Specifications"
+note = "armement principal publié ; l'article porte sur le Mi-28 en général"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/mi-28n.webp"
+title = "Mi-28N Havoc (3861848788).jpg"
+author = "Carlos Menendez San Juan"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Mi-28N_Havoc_(3861848788).jpg"
+
+[description]
+sources = ["wikipedia-mi-28"]
+updated = "2026-11-30"
+en = '''The Mil Mi-28N Night Hunter is a Russian two-seat attack helicopter with the classic tandem layout: the weapons operator in front and the pilot behind and above, both in an armoured cockpit with flat bulletproof glazing. The original Mi-28 first flew in 1982 but lost the Soviet competition to the Kamov Ka-50; the program survived and the Mi-28N, its day and night all-weather version, flew in 1996 and entered service with Russian army aviation around 2009.
+
+It carries a 2A42 30 mm cannon in a turret under the nose, Ataka or Shturm anti-tank missiles, unguided rockets and gun pods on four stub-wing pylons. A radar in a dome above the main rotor and an optronic targeting system give it the ability to fight at night and in bad weather. Two Klimov turboshafts power it, and its design emphasises survivability against small-arms and cannon fire.
+
+The Mi-28N has been used in Syria and in the war in Ukraine, and exported to Iraq and Algeria; the Mi-28NM modernisation adds a new radar and longer-range missiles. In STORM it is, with the Ka-52, the main Russian attack helicopter.'''
+fr = '''Le Mil Mi-28N Night Hunter (« chasseur de nuit ») est un hélicoptère d'attaque russe biplace à disposition en tandem classique : l'opérateur d'armes à l'avant, le pilote derrière et plus haut, tous deux dans un poste blindé à vitrages plats pare-balles. Le Mi-28 d'origine vole en 1982 mais perd la compétition soviétique face au Kamov Ka-50 ; le programme survit et le Mi-28N, sa version de jour, de nuit et tous temps, vole en 1996 et entre en service dans l'aviation de l'armée de terre russe vers 2009.
+
+Il porte un canon 2A42 de 30 mm en tourelle sous le nez, des missiles antichars Ataka ou Chtourm, des roquettes non guidées et des nacelles canon sur quatre points d'emport d'aile. Un radar dans un dôme au-dessus du rotor principal et un système de visée optronique lui permettent de combattre de nuit et par mauvais temps. Deux turbomoteurs Klimov le propulsent, et sa conception privilégie la survie face aux tirs d'armes légères et de canons.
+
+Le Mi-28N a été employé en Syrie et pendant la guerre en Ukraine, et exporté en Irak et en Algérie ; la modernisation Mi-28NM ajoute un nouveau radar et des missiles à plus longue portée. Dans STORM, c'est avec le Ka-52 le principal hélicoptère d'attaque russe.'''

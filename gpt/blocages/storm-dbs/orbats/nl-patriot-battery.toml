@@ -1,0 +1,26 @@
+key = "nl-patriot-battery"
+name = "Patriot-vuureenheid"
+nations = ["NL"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:patriot-m903-mse"
+role = "launcher"
+
+[member.count]
+value = 8
+unit = "1"
+class = "E"
+like = "dbs:formation:us-patriot-battery"
+why = "Effectif par vuureenheid non publié ; même système que l'unité de tir américaine (8 lanceurs M903)."
+
+[[member]]
+key = "dbs:ground:an-mpq-65"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:us-patriot-battery"
+why = "Un radar AN/MPQ-65 par unité de tir, comme dans l'unité américaine."

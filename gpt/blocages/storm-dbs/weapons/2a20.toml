@@ -1,0 +1,92 @@
+key = "2a20"
+name = "U-5TS (2A20) 115 mm"
+official = "У-5ТС (2А20)"
+kind = "gun"
+nations = ["RU"]
+
+[in_service]
+value = 1961
+unit = "year"
+class = "P"
+source = "wikipedia-u-5ts"
+ref = "Service history"
+note = "en service de 1961 à aujourd hui, presque exclusivement sur le T-62"
+
+[caliber]
+value = 0.115
+unit = "m"
+class = "P"
+source = "wikipedia-u-5ts"
+ref = "Specifications"
+note = "canon lisse"
+
+[barrel_length]
+value = 6.05
+unit = "m"
+class = "P"
+source = "wikipedia-u-5ts"
+ref = "Specifications"
+note = "L/52,6"
+
+[muzzle_velocity]
+value = 1600.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-u-5ts"
+ref = "Specifications"
+note = "obus-flèche"
+
+[rate_of_fire]
+value = 0.167
+unit = "Hz"
+class = "P"
+source = "wikipedia-u-5ts"
+ref = "Specifications"
+note = "6 à 10 coups par minute, valeur haute"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "fas-t-62"
+ref = "T-62M ammunition"
+note = "portée de tir direct maximale des obus-flèches ; 4 000 m pour l obus explosif"
+
+[magazine]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-t-62"
+ref = "Armament"
+note = "dotation du T-62"
+
+[penetration_kinetic]
+value = 0.35
+unit = "m"
+class = "P"
+source = "wikipedia-u-5ts"
+ref = "Penetration table"
+note = "obus-flèche 3BM-28 : 350 mm à 0° à 2 000 m ; la table donne de 220 à 385 mm selon l obus (3BM-3 à 3BM-36), l obus employé par les T-62M russes n est pas publié"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-u-5ts"
+ref = "Penetration table"
+
+[shell_explosive_mass]
+value = 2.21
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

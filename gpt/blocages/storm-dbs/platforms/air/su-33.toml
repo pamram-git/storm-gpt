@@ -1,0 +1,249 @@
+key = "su-33"
+name = "Su-33"
+official = "Су-33"
+category = "fighter"
+nations = ["RU"]
+manufacturer = "Sukhoi (KnAAPO)"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Service entry"
+note = "admis officiellement le 31 août 1998 sous la désignation Su-33 ; emploi à bord de l'Amiral Kouznetsov depuis 1995"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[length]
+value = 21.19
+unit = "m"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[span]
+value = 14.7
+unit = "m"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[height]
+value = 5.93
+unit = "m"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[wing_area]
+value = 67.84
+unit = "m2"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[mass_empty]
+value = 18400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[mass_normal]
+value = 29940.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+note = "masse au décollage (gross weight)"
+
+[mass_max]
+value = 33000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[fuel_internal]
+value = 9500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[payload_max]
+value = 6500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Armament"
+note = "douze points d'emport"
+
+[speed_max_altitude]
+value = 638.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+note = "2 300 km/h à 10 000 m (Mach 2,17)"
+
+[ceiling]
+value = 17000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[range_internal_altitude]
+value = 3000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+note = "portée de 3 000 km, conditions non précisées"
+
+[g_max]
+value = 8.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[load_factor_max]
+value = 8.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-33"
+ref = "Specifications"
+
+[rcs_front]
+value = 8.69
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 43.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 13.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 52.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00317
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 10200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:al-31f-3"
+count = 2
+
+[[sensor]]
+key = "dbs:sensor:n001"
+source = "wikipedia-mech"
+ref = "Su-33 and N001"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-su-33"
+ref = "un canon GSh-30-1 de 30 mm, 150 coups"
+
+[[store]]
+key = "dbs:munition:r-73"
+source = "wikipedia-su-33"
+ref = "Armament"
+note = "quatre R-73 au maximum"
+
+[[store]]
+key = "dbs:munition:r-27er"
+source = "wikipedia-su-33"
+ref = "Armament"
+note = "la source cite six R-27E (famille à portée étendue) ; la version semi-active ER est retenue faute de précision"
+
+[[loadout]]
+key = "chasse-max"
+name = "Chasse : 8 R-27ER, 4 R-73"
+items = [{ store = "dbs:munition:r-27er", count = 8 }, { store = "dbs:munition:r-73", count = 4 }]
+source = "www1-su-33-2026"
+ref = "armement"
+note = "charge maximale publiée. R-27 sans version précisée : R-27ER retenu"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+
+[image]
+file = "images/air/su-33.webp"
+title = "Sukhoi Su-33 launching from the Admiral Kuznetsov.jpg"
+author = "И. Руденко"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:Sukhoi_Su-33_launching_from_the_Admiral_Kuznetsov.jpg"
+illustration = true
+note = "Su-33 décollant de l'Amiral Kouznetsov (marine russe)"
+
+[description]
+sources = ["wikipedia-su-33"]
+updated = "2026-12-03"
+en = '''The Su-33 is the carrier-based version of the Sukhoi Flanker family, built by Sukhoi at KnAAPO for the Russian Navy. It has operated from the carrier Admiral Kuznetsov since 1995, and was formally accepted into service on 31 August 1998.
+
+The single-seat fighter is 21.19 m long, with a span of 14.7 m, a height of 5.93 m and a wing area of 67.84 m2. Empty mass is 18 400 kg, take-off mass 29 940 kg and maximum mass 33 000 kg. It carries 9 500 kg of internal fuel and, with two AL-31F-3 engines, reaches 2 300 km/h at 10 000 m with a ceiling of 17 000 m. The published range is 3 000 km, without stated conditions, and the load limit is 8 g. Twelve hardpoints carry up to 6 500 kg. Armament is a 30 mm GSh-30-1 gun with 150 rounds, up to four R-73 short-range missiles and R-27 type medium-range missiles. The radar is the N001.
+
+In STORM the Su-33 is the long-range air-superiority fighter of the carrier air wing, and its main limit is that it is restricted to the small number of airframes that can operate from the carrier.'''
+fr = '''Le Su-33 est la version embarquée de la famille Flanker de Soukhoï, construite par Soukhoï à KnAAPO pour la marine russe. Il opère depuis le porte-avions Amiral Kouznetsov depuis 1995 et a été officiellement admis au service le 31 août 1998.
+
+Ce chasseur monoplace mesure 21,19 m de long pour 14,7 m d'envergure, 5,93 m de haut et 67,84 m2 de surface alaire. La masse à vide est de 18 400 kg, la masse au décollage de 29 940 kg et la masse maximale de 33 000 kg. Il emporte 9 500 kg de carburant interne et ses deux moteurs AL-31F-3 lui donnent 2 300 km/h à 10 000 m, avec un plafond de 17 000 m. La portée publiée est de 3 000 km, sans conditions précisées, et la limite de charge de 8 g. Douze points d'emport reçoivent jusqu'à 6 500 kg. L'armement comprend un canon GSh-30-1 de 30 mm (150 coups), jusqu'à quatre missiles à courte portée R-73 et des missiles à moyenne portée de type R-27. Le radar est le N001.
+
+Dans STORM, le Su-33 est le chasseur de supériorité aérienne à long rayon d'action du groupe aérien embarqué, et sa principale limite est de dépendre du petit nombre de cellules pouvant opérer depuis le porte-avions.'''

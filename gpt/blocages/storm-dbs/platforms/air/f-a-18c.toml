@@ -1,0 +1,310 @@
+key = "f-a-18c"
+name = "F/A-18C Hornet"
+category = "fighter"
+nations = ["US", "FI", "CH", "ES", "AU", "CA"]
+manufacturer = "McDonnell Douglas (Boeing)"
+official = "F/A-18C Hornet"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "usn-f-a-18"
+note = "Hornet en service au Corps des Marines en 1983, dans la Navy en 1984"
+
+[length]
+value = 17.07
+unit = "m"
+class = "P"
+source = "usn-history-f-a-18"
+note = "56 ft"
+
+[span]
+value = 11.4
+unit = "m"
+class = "P"
+source = "usn-history-f-a-18"
+note = "37 ft 5 in"
+
+[height]
+value = 4.66
+unit = "m"
+class = "P"
+source = "usn-history-f-a-18"
+note = "15 ft 3,5 in"
+
+[mass_normal]
+value = 16651.0
+unit = "kg"
+class = "P"
+source = "usn-history-f-a-18"
+ref = "Weight, fighter mission takeoff"
+note = "36 710 lb"
+
+[speed_max_altitude]
+value = 608.0
+unit = "m/s"
+class = "P"
+source = "usn-history-f-a-18"
+ref = "Speed"
+note = "plus de 1 360 mph"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "usn-history-f-a-18"
+note = "monoplace (C)"
+
+[mass_max]
+value = 23541.0
+unit = "kg"
+class = "P"
+source = "usn-f-a-18"
+ref = "Weight"
+note = "51 900 lb"
+
+[fuel_internal]
+value = 4926.0
+unit = "kg"
+class = "P"
+source = "aerospaceweb-f-18"
+ref = "Fuel Capacity"
+note = "10 860 lb"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "usn-f-a-18"
+ref = "Ceiling"
+note = "plus de 50 000 ft"
+
+[wing_area]
+value = 38.0
+unit = "m2"
+class = "P"
+source = "wikipedia-f-a-18"
+ref = "Specifications"
+
+[load_factor_max]
+value = 7.5
+unit = "1"
+class = "P"
+source = "wikipedia-f-18"
+note = "facteur de charge de calcul de 7,5 g de la cellule du F/A-18A, conservé sur le F/A-18C"
+
+[mass_empty]
+value = 10433.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-a-18"
+ref = "Specifications"
+
+[range_internal_altitude]
+value = 2017000.0
+unit = "m"
+class = "P"
+source = "wikipedia-f-a-18"
+ref = "Specifications"
+note = "1 089 milles nautiques en lisse avec deux AIM-9"
+
+[payload_max]
+value = 6200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-a-18"
+ref = "Specifications"
+note = "13 700 lb (6 200 kg) de carburant externe et d'armement"
+
+[rcs_front]
+value = 3.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 18.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 5.55
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 22.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00244
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 8000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f404-ge-402"
+count = 2
+
+[[sensor]]
+key = "dbs:sensor:litening-at"
+source = "wikipedia-litening"
+ref = "F/A-18 finlandais (MLU 2) : Litening AT"
+
+[[sensor]]
+key = "dbs:sensor:apg-73"
+source = "wikipedia-apg-65-73"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "fas-mids-lvt"
+ref = "Platforms identified for MIDS-LVT integration"
+
+[[weapon]]
+key = "dbs:weapon:m61a1"
+source = "wikipedia-m61"
+ref = "adopté en standard sur les chasseurs de la série « teen », dont F-16 et F/A-18"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "navair-amraam"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-f-18"
+ref = "Specifications, Armament"
+note = "2 AIM-7 ou 2 AIM-120 aux points sous le fuselage ; jusqu à 8 AIM-120 avec des lance-missiles doubles"
+
+[[sensor]]
+key = "dbs:sensor:an-alr-67"
+source = "wikipedia-an-alr-67"
+ref = "Platforms"
+
+[[store]]
+key = "dbs:munition:agm-88-harm"
+source = "wikipedia-harm"
+ref = "Launch platforms"
+note = "F/A-18A/B/C/D"
+
+[[store]]
+key = "dbs:munition:gbu-31"
+source = "wikipedia-jdam"
+ref = "Specifications"
+note = "plateformes de la famille JDAM"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "wikipedia-jdam"
+ref = "Specifications"
+note = "plateformes de la famille JDAM"
+
+[[store]]
+key = "dbs:munition:agm-65e"
+nations = ["US", "ES"]
+source = "navy-agm-65"
+note = "AGM-65E sur F/A-18 (US Navy) ; Ejército del Aire sur F/A-18 (wikipedia-agm-65, Export), version non publiée"
+
+[[store]]
+key = "dbs:munition:fuel-tank-330gal-fpu8"
+source = "migflug-fa-18"
+ref = "External fuel"
+note = "jusqu'à trois réservoirs de 330 gallons ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:aim-9x"
+nations = ["US", "FI", "CH"]
+source = "theaviationist-hornet-davos-2018"
+note = "AIM-9X en Suisse ; en Finlande (wikipedia-f-18, modernisation MLU 1) et aux États-Unis (wikipedia-aim-9)"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "theaviationist-hornet-davos-2018"
+ref = "standard configuration"
+note = "deux AIM-9X en bout d'aile, configuration standard suisse"
+
+[[store]]
+key = "dbs:munition:aim-9m"
+nations = ["ES", "CA", "AU"]
+source = "wikipedia-aim-9"
+note = "AIM-9M au Canada et en Australie ; AIM-9 des EF-18 espagnols (inta-ef-18-cm-08e), version non publiée"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-f-18"
+ref = "Specifications, Armament"
+note = "deux AIM-9 en bout d'aile"
+
+[[loadout]]
+key = "police-du-ciel"
+name = "Police du ciel : 2 AIM-120, 2 AIM-9X, 1 réservoir"
+items = [{ store = "dbs:munition:aim-120c", count = 2 }, { store = "dbs:munition:aim-9x", count = 2 }, { store = "dbs:munition:fuel-tank-330gal-fpu8", count = 1 }]
+source = "theaviationist-hornet-davos-2018"
+ref = "standard configuration"
+nations = ["US", "FI", "CH"]
+note = "configuration standard suisse au forum de Davos en 2018 ; volume du réservoir ventral non précisé"
+
+[image]
+file = "images/air/f-a-18c.webp"
+title = "An F-A-18C Hornet launches from the flight deck of the conventionally powered aircraft carrier.jpg"
+author = "U.S. Navy photo by Photographer's Mate 3rd Class Jonathan Chandler"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:An_F-A-18C_Hornet_launches_from_the_flight_deck_of_the_conventionally_powered_aircraft_carrier.jpg"
+
+[description]
+sources = ["wikipedia-f-a-18", "wikipedia-f-18"]
+updated = "2026-11-30"
+en = '''The McDonnell Douglas F/A-18 Hornet is a twin-engine multirole fighter designed for the US Navy and Marine Corps, able to operate from aircraft carriers as well as land bases. Derived from the Northrop YF-17 prototype, it first flew in 1978 and entered service in 1983. Its name reflects its dual role: the same aircraft switches between fighter and attack missions at the press of a button.
+
+The F/A-18C, introduced in 1987, brought the AIM-120 AMRAAM missile, new mission computers and, later, the improved APG-73 radar and night attack equipment. Two General Electric F404 turbofans, a reinforced landing gear and folding wings suit it to carrier operations. The type flew in every US operation from the 1986 strikes on Libya to the 2000s before handing over to the larger Super Hornet.
+
+Finland and Switzerland bought C and D models, while Canada, Australia and Spain operate or have operated the earlier A and B versions, upgraded close to the same standard. In STORM the F/A-18C is a robust multirole fighter of the Western air forces and navies.'''
+fr = '''Le McDonnell Douglas F/A-18 Hornet est un chasseur multirôle biréacteur conçu pour l'US Navy et le Corps des Marines, capable d'opérer depuis les porte-avions comme depuis des bases terrestres. Dérivé du prototype Northrop YF-17, il vole pour la première fois en 1978 et entre en service en 1983. Son nom traduit son double rôle : le même appareil passe de la chasse à l'attaque d'une simple commande.
+
+Le F/A-18C, apparu en 1987, apporte le missile AIM-120 AMRAAM, de nouveaux calculateurs de mission puis le radar amélioré APG-73 et des équipements d'attaque de nuit. Deux turboréacteurs General Electric F404, un train renforcé et des ailes repliables l'adaptent à l'emploi embarqué. Il participe à toutes les opérations américaines, des frappes sur la Libye en 1986 aux années 2000, avant de céder la place au Super Hornet, plus grand.
+
+La Finlande et la Suisse achètent des versions C et D, tandis que le Canada, l'Australie et l'Espagne emploient ou ont employé les versions A et B, modernisées à un standard proche. Dans STORM, le F/A-18C est un chasseur multirôle robuste des forces aériennes et navales occidentales.'''

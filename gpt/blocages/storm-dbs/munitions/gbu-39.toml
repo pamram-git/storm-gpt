@@ -1,0 +1,88 @@
+key = "gbu-39"
+name = "GBU-39/B Small Diameter Bomb"
+official = "GBU-39/B"
+kind = "guided-bomb"
+nations = ["US", "IL", "UA"]
+manufacturer = "Boeing"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Service history"
+
+[mass]
+value = 129.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Specifications"
+note = "285 livres ; l introduction donne 250 livres"
+
+[length]
+value = 1.8
+unit = "m"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Specifications"
+
+[diameter]
+value = 0.19
+unit = "m"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Specifications"
+note = "largeur ailes repliées (7,5 pouces), corps non circulaire"
+
+[span]
+value = 1.61
+unit = "m"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Specifications"
+note = "ailes déployées"
+
+[warhead_mass]
+value = 93.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Specifications"
+
+[explosive_mass]
+value = 16.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Specifications"
+note = "AFX-757"
+
+[range_max]
+value = 111000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Specifications"
+note = "plus de 60 milles nautiques largué d avion ; conditions de largage non publiées"
+
+[cep]
+value = 1.0
+unit = "m"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Specifications"
+
+[guidance]
+value = "GPS/INS"
+class = "P"
+source = "wikipedia-sdb"
+ref = "Specifications"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "bombe : charge comptée comme du TNT faute de type d'explosif publié"

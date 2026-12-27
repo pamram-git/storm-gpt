@@ -1,0 +1,167 @@
+key = "gerbera"
+name = "Gerbera"
+category = "decoy-drone"
+nations = ["RU"]
+manufacturer = "JSC Alabuga"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "twz-gerbera-2024"
+note = "première apparition en Ukraine en juillet 2024"
+
+[length]
+value = 2.0
+unit = "m"
+class = "P"
+source = "wikipedia-gerbera-drone"
+
+[span]
+value = 1.8
+unit = "m"
+class = "P"
+source = "gur-war-sanctions-gerbera"
+note = "déclaré par le renseignement ukrainien ; 2,5 m selon Wikipédia, environ 2 m selon The War Zone"
+
+[mass_max]
+value = 18.0
+unit = "kg"
+class = "P"
+source = "gur-war-sanctions-gerbera"
+note = "masse maximale au décollage déclarée ; moins de 20 kg, en mousse et contreplaqué, selon le Kyiv Independent"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "gur-war-sanctions-gerbera"
+note = "drone sans pilote"
+
+[speed_max]
+value = 44.44
+unit = "m/s"
+class = "P"
+source = "gur-war-sanctions-gerbera"
+note = "160 km/h"
+
+[ceiling]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-gerbera-drone"
+
+[range_combat]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "gur-war-sanctions-gerbera"
+note = "600 km déclarés ; 300 à 600 km selon Wikipédia ; 1 200 km pour la version Gerbera-2, non saisie"
+
+[range_ferry]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "gur-war-sanctions-gerbera"
+note = "distance de vol de 600 km déclarée ; drone leurre non récupéré, qui vole donc toute sa distance en aller simple"
+
+[endurance]
+value = 18900
+unit = "s"
+class = "E"
+like = "dbs:aircraft:pd-2"
+why = "endurance non publiée ; distance de vol publiée de 600 km à une croisière de 114 km/h, soit 5 h 15 ; croisière prise dans le même rapport à la vitesse maximale (0,71) que celui du PD-2 (100 km/h pour 140 km/h, fiche Ukrspecsystems), drone à moteur à essence de même puissance (5,22 kW)"
+
+[fuel_internal]
+value = 5.2
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:pd-2"
+why = "carburant non publié (essence en poche souple) ; consommation horaire du PD-2, dont le moteur à essence a la même puissance que le DLE-60 (5,22 kW) : 7,9 kg (réservoir publié de 11 L) en 8 h, soit 0,99 kg/h, sur l'endurance estimée de 5 h 15"
+
+[rcs_front]
+value = 0.0581
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 0.232
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.0871
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 0.29
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.00000867
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 1000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 0.61
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:dle-60"
+count = 1
+source = "isis-gerbera-parts"
+
+[image]
+file = "images/air/gerbera.webp"
+title = "Russian drone Gerbera, downed in Ukraine (2025-01-05).jpg"
+author = "State Border Guard Service of Ukraine"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Russian_drone_Gerbera,_downed_in_Ukraine_(2025-01-05).jpg"
+
+[description]
+sources = ["gur-war-sanctions-gerbera", "wikipedia-gerbera-drone", "kyivindependent-drones-2025"]
+updated = "2026-12-04"
+en = '''The Gerbera is a Russian drone first seen in Ukraine in the summer of 2024 and produced, according to Ukrainian intelligence, by the Alabuga factory that also builds the Geran-2 (Shahed-136). It is small and cheap, about two metres long and under twenty kilograms, made largely of foam and plywood, with a delta-shaped wing that imitates the silhouette of the Geran-2 on a radar screen.
+
+Its first role is the decoy. Launched in swarms among real attack drones, it forces air defences to waste interceptors, to reveal their radars and to spread their fire over targets that cost only a few thousand dollars each. The same airframe exists in other versions: an electronic reconnaissance drone that records radar emissions, and a one-way attack drone carrying a small explosive charge. Its declared speed is about 160 km/h and its range several hundred kilometres. A larger Gerbera-2 with a range of 1,200 km was described by Ukraine in late 2026.
+
+A decoy fits badly with a combat unit: the warhead is optional and the value of the drone lies in the response it provokes.
+
+In STORM the Gerbera is a decoy that draws fire; it is entered here without a warhead.'''
+fr = '''Le Gerbera est un drone russe apparu en Ukraine à l'été 2024 et produit, selon le renseignement ukrainien, par l'usine d'Alabuga qui construit aussi le Geran-2 (Shahed-136). Il est petit et peu coûteux, long d'environ deux mètres et de moins de vingt kilogrammes, fait en grande partie de mousse et de contreplaqué, avec une aile delta qui imite sur un écran radar la silhouette du Geran-2.
+
+Son premier rôle est celui de leurre. Lancé en essaims au milieu de vrais drones d'attaque, il oblige les défenses antiaériennes à gaspiller des intercepteurs, à révéler leurs radars et à répartir leur tir sur des cibles qui ne coûtent que quelques milliers de dollars. La même cellule existe en d'autres versions : un drone de reconnaissance électronique qui enregistre les émissions radar, et un drone d'attaque à sens unique emportant une petite charge explosive. Sa vitesse déclarée est d'environ 160 km/h et sa portée de plusieurs centaines de kilomètres. Un Gerbera-2 plus grand, d'une portée de 1 200 km, a été décrit par l'Ukraine fin 2026.
+
+Un leurre s'accorde mal avec une unité de combat : la charge est facultative et l'intérêt du drone tient à la réaction qu'il provoque.
+
+Dans STORM, le Gerbera est un leurre qui attire le tir ; il est saisi ici sans charge.'''

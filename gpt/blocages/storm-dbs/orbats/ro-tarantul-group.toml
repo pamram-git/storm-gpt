@@ -1,0 +1,15 @@
+key = "ro-tarantul-group"
+name = "Divizionul 150 Nave Purtătoare de Rachete"
+nations = ["RO"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:tarantul"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-naval-forces"
+note = "150e division : Zborul, Pescărușul, Lăstunul ; le Mulniya de la base est un navire bulgare."

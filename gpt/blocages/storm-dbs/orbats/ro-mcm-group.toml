@@ -1,0 +1,26 @@
+key = "ro-mcm-group"
+name = "Divizionul 146 Luptă Contra Mine"
+nations = ["RO"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:musca-class"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-naval-forces"
+note = "4 dragueurs Musca listés, dont le Lepri transféré à l'école navale en 2023 : 3 comptés."
+
+[[member]]
+key = "dbs:surface:sandown-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-naval-forces"
+note = "Deux chasseurs de mines Sandown (Ghiculescu, Dumitrescu)."

@@ -1,0 +1,187 @@
+key = "sh-60f"
+name = "Sikorsky SH-60F Seahawk (transport tactique)"
+official = "SH-60F Seahawk (HT.23)"
+category = "utility-helicopter"
+nations = ["ES"]
+manufacturer = "Sikorsky (Lockheed Martin)"
+derived_from = "dbs:aircraft:sh-60b"
+rotor_layout = "single"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "defensa-com-sh-60f-2017"
+note = "premier appareil arrivé à Rota le 10 août 2017 ; ex-US Navy reconfigurés en hélicoptères de transport tactique naval (programme HTTN) sans les capteurs de lutte anti-sous-marine ; septième des huit prévus reçu en 2026 (Helis), 10ª Escuadrilla, intérim jusqu au NH90 naval"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "defensa-com-sh-60f-2017"
+note = "trois membres d équipage et vraisemblablement 11 combattants équipés"
+
+[troops]
+value = 11
+unit = "persons"
+class = "P"
+source = "defensa-com-sh-60f-2017"
+note = "vraisemblablement 11 combattants équipés selon la source (Wikipedia donne 5 passagers pour la famille SH-60) : valeur incertaine"
+
+[length]
+value = 19.71
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "famille SH-60, hors tout rotors tournants"
+
+[rotor_diameter]
+value = 16.36
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[height]
+value = 5.23
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[mass_max]
+value = 9926.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "famille SH-60 ; masse à vide de la version espagnole allégée non publiée"
+
+[speed_max]
+value = 75.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "146 nœuds (270 km/h), famille SH-60 ; defensa.com signale de meilleures performances sans les équipements anti-sous-marins, sans chiffre"
+
+[range_internal]
+value = 830000.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "450 milles nautiques, famille SH-60"
+
+[ceiling]
+value = 3700.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[climb_rate]
+value = 8.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[rcs_front]
+value = 6.41
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 12.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.69
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 19.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 1540.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:t700-ge-401c"
+count = 2
+source = "wikipedia-seahawk"
+note = "moteurs T700 révisés aux États-Unis avant livraison (Helis)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["defensa-com-sh-60f-2017", "helis-sh-60f-2026", "libertaddigital-sh-60f-2026", "wikipedia-seahawk", "wikipedia-es-seahawk"]
+updated = "2026-12-02"
+en = '''The SH-60F was built by Sikorsky as the US Navy's carrier-based anti-submarine helicopter, an SH-60B airframe fitted with an AQS-13F dipping sonar. It first flew on 19 March 1987 and entered operational service in June 1989; 76 were built, and the US Navy withdrew them in 2015 and 2016. In September 2010 Spain asked to buy refurbished ex-US Navy SH-60F, and eight were eventually acquired under the Spanish Navy's tactical naval transport helicopter programme (HTTN). Converted into transport helicopters without their anti-submarine sensors and modernised in the United States, including overhauled T700 engines, they join the 10th Squadron (10ª Escuadrilla) at Rota. The first arrived there on 10 August 2017, and the seventh was handed over in 2026, the eighth being the last. They replace the old Sea Kings as an interim solution until the naval NH90 arrives.
+
+The airframe is that of the SH-60 family: two T700-GE-401C turboshafts, a 16.36 m rotor, a maximum mass of 9 926 kg, a speed of 270 km/h, a range of 830 km and a ceiling of 3 700 m. Removing the anti-submarine equipment improves performance, but no figure has been published for the lighter Spanish version. With a crew of three it can probably carry 11 equipped troops, and its missions include support to the marines, amphibious operations, insertion and extraction of special forces, medical evacuation, search and rescue and logistic support to ships.
+
+In STORM the SH-60F is the Spanish Navy's ship-based tactical transport helicopter, and its main limitation is its small troop capacity and the absence of armament in the base. Its performance is that of the SH-60 family rather than the lighter Spanish conversion.'''
+fr = '''Le SH-60F a été construit par Sikorsky comme hélicoptère anti-sous-marin embarqué sur les porte-avions de l'US Navy : une cellule de SH-60B dotée d'un sonar trempé AQS-13F. Il a volé le 19 mars 1987 et est entré en service opérationnel en juin 1989 ; 76 exemplaires ont été construits, et l'US Navy les a retirés en 2015 et 2016. En septembre 2010, l'Espagne a demandé à acheter des SH-60F d'occasion de l'US Navy remis à niveau, et huit ont finalement été acquis dans le cadre du programme d'hélicoptère de transport tactique naval (HTTN) de l'Armada. Transformés en hélicoptères de transport sans leurs capteurs anti-sous-marins et modernisés aux États-Unis, moteurs T700 révisés compris, ils rejoignent la 10ª Escuadrilla de Rota. Le premier y est arrivé le 10 août 2017, et le septième a été remis en 2026, le huitième étant le dernier. Ils succèdent aux vieux Sea King en solution intérimaire jusqu'à l'arrivée du NH90 naval.
+
+La cellule est celle de la famille SH-60 : deux turbomoteurs T700-GE-401C, un rotor de 16,36 m, une masse maximale de 9 926 kg, une vitesse de 270 km/h, une distance franchissable de 830 km et un plafond de 3 700 m. Le retrait des équipements anti-sous-marins améliore les performances, mais aucun chiffre n'est publié pour la version espagnole allégée. Avec un équipage de trois, il peut vraisemblablement emporter 11 combattants équipés, et ses missions comprennent l'appui à l'infanterie de marine, les opérations amphibies, l'insertion et l'extraction de forces spéciales, l'évacuation sanitaire, le sauvetage et le soutien logistique des navires.
+
+Dans STORM, le SH-60F est l'hélicoptère de transport tactique embarqué de l'Armada, et sa principale limite est sa faible capacité en troupes et l'absence d'armement dans la base. Ses performances sont celles de la famille SH-60, non de la version espagnole allégée.'''
+
+[image]
+file = "images/air/sh-60f.webp"
+title = "NAVSTA Rota Spanish Armada receives U S SH-60F Seahawk (9713935).jpg"
+author = "U.S. Navy photo by Petty Officer 2nd Class Jett Morgan"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:NAVSTA_Rota_Spanish_Armada_receives_U_S_SH-60F_Seahawk_%289713935%29.jpg"
+illustration = true
+note = "SH-60F ex-US Navy livré à l'Armada à Rota, dans un hangar, pales et queue repliées, trois personnes à droite"

@@ -1,0 +1,32 @@
+key = "mg42-59"
+name = "MG 42/59 7,62 mm"
+kind = "gun"
+nations = ["IT", "ES"]
+manufacturer = "Beretta, Whitehead Motofides, Franchi"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-mg3"
+
+[rate_of_fire]
+value = 13.33
+unit = "Hz"
+class = "P"
+source = "wikipedia-mg3"
+note = "culasse lourde de 1 200 g : 800 coups par minute"
+
+[range_max]
+value = 1200
+unit = "m"
+class = "P"
+source = "wikipedia-mg3"
+note = "famille de la MG 3 (hausse de 200 à 1 200 m), version italienne surtout montée sur véhicule"
+
+[bullet_mass]
+value = 0.0095
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x51"
+note = "balle M80"

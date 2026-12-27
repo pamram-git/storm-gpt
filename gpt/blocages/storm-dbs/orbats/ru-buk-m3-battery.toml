@@ -1,0 +1,15 @@
+key = "ru-buk-m3-battery"
+name = "Батарея ЗРК «Бук-М3»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:buk-m3"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-buk-m1-2-battery"
+why = "même organisation de batterie de la famille Buk (deux TELAR et un TEL, wikipedia-buk) ; TEL 9A316M non présent dans la base"

@@ -1,0 +1,104 @@
+key = "kondor-fka"
+name = "Kondor-FKA"
+official = "Kondor-FKA"
+category = "imint-radar-satellite"
+nations = ["RU"]
+manufacturer = "NPO Mashinostroyeniya"
+operator = "Roscosmos"
+
+[count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-kondor"
+note = "lancés le 26/05/2023 et le 29/11/2024"
+
+[first_launch]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-kondor"
+
+[perigee]
+value = 512000.0
+unit = "m"
+class = "P"
+source = "eoportal-kondor-fka"
+note = "héliosynchrone, 512 à 515 km"
+
+[apogee]
+value = 515000.0
+unit = "m"
+class = "P"
+source = "eoportal-kondor-fka"
+
+[inclination]
+value = 1.699951
+unit = "rad"
+class = "P"
+source = "eoportal-kondor-fka"
+note = "97,4°"
+
+[period]
+value = 5688.0
+unit = "s"
+class = "P"
+source = "eoportal-kondor-fka"
+note = "94,8 min"
+
+[mass]
+value = 1050.0
+unit = "kg"
+class = "P"
+source = "russianspaceweb-kondor-fka"
+
+[resolution]
+value = 1.0
+unit = "m"
+class = "P"
+source = "eoportal-kondor-fka"
+note = "radar SAR-10 en bande S, 1 à 30 m selon le mode"
+
+[swath]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "eoportal-kondor-fka"
+note = "mode haute résolution ; jusqu’à 150 km en mode large"
+
+[frequency]
+value = 3000000000.0
+unit = "Hz"
+class = "P"
+source = "eoportal-kondor-fka"
+note = "bande S, 3 à 3,13 GHz"
+
+[mission]
+value = "sar"
+class = "P"
+source = "eoportal-kondor-fka"
+note = "satellite civil de Roscosmos, données utilisables par les armées"
+
+[tle]
+names = ["KONDOR-FKA"]
+
+[image]
+file = "images/space/kondor-fka.webp"
+title = "Silhouette neutre STORM (aucune photo libre trouvée)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["wikipedia-kondor", "eoportal-kondor-fka", "russianspaceweb-kondor-fka"]
+updated = "2026-11-30"
+en = '''Kondor-FKA is a Russian radar imaging satellite built by NPO Mashinostroyeniya and operated by Roscosmos. The first was launched in May 2023 and the second in 2024, both from the Vostochny cosmodrome.
+
+Flying in a sun-synchronous orbit at about 510 kilometres, the satellite carries an S-band synthetic aperture radar with a large deployable mesh antenna. It produces images by day and night and through cloud, with a resolution of about one metre in its detailed mode and wider swaths at lower resolution. Officially a civilian satellite for mapping, agriculture and environmental monitoring, it gives Russia an all-weather imaging capacity that can also serve military intelligence, at a time when the country has few such satellites in orbit.
+
+In STORM Kondor-FKA is a Russian radar imaging satellite, able to see through cloud and at night with a resolution of about one metre.'''
+fr = '''Kondor-FKA est un satellite russe d'imagerie radar construit par NPO Machinostroïenia et mis en œuvre par Roscosmos. Le premier a été lancé en mai 2023 et le second en 2024, tous deux depuis le cosmodrome de Vostotchny.
+
+Volant sur une orbite héliosynchrone à environ 510 kilomètres, le satellite emporte un radar à synthèse d'ouverture en bande S avec une grande antenne déployable en treillis. Il produit des images de jour comme de nuit et à travers les nuages, avec une résolution d'environ un mètre dans son mode détaillé et des fauchées plus larges à résolution moindre. Officiellement satellite civil pour la cartographie, l'agriculture et la surveillance de l'environnement, il donne à la Russie une capacité d'imagerie tous temps qui peut aussi servir le renseignement militaire, alors que le pays a peu de satellites de ce type en orbite.
+
+Dans STORM, Kondor-FKA est un satellite russe d'imagerie radar, capable de voir à travers les nuages et de nuit avec une résolution d'environ un mètre.'''

@@ -1,0 +1,140 @@
+key = "zu-23-2"
+name = "ZU-23-2 (canon bitube de 23 mm)"
+category = "short-range-air-defence"
+nations = ["PL", "GR", "EE", "BG", "FI", "RU"]
+manufacturer = "Production soviétique, puis sous licence (Bulgarie)"
+official = "ЗУ-23-2"
+
+[in_service]
+value = 1960
+unit = "year"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "reçu par l armée soviétique en 1960 ; Pologne : 252 ZU-23 et 72 ZUR-23-2, Grèce : 503, Estonie : 198 (dont une partie sur camion MAN 4520 6×6), Finlande : 1 100 (23 ItK 61 et 23 ItK 95)"
+
+[length]
+value = 4.57
+unit = "m"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "en position de tir"
+
+[width]
+value = 2.88
+unit = "m"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "en position de tir"
+
+[height]
+value = 1.22
+unit = "m"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "en position de tir"
+
+[mass_combat]
+value = 950.0
+unit = "kg"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "pièce en position de tir ; masse en route non publiée"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "tireur et chef de pièce ; une autre liste de la source indique six servants"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "army-guide-zu-23"
+note = "70 km/h en remorquage sur route (20 km/h en tout terrain)"
+
+[visual_range]
+value = 2100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 103.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 155.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 103.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 155.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:2a14"
+source = "wikipedia-zu-23-2"
+
+[[store]]
+key = "dbs:munition:grom"
+source = "wikipedia-zu-23-2"
+nations = ["PL"]
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "version polonaise ZUR 23-2KG Jodek-G (produite depuis 2002) : lanceur double de missiles Grom ; la version ZUR-23-2S Jod emploie des Strela-2M, non modélisés"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-zu-23-2"]
+updated = "2026-12-02"
+en = '''The ZU-23-2 is a Soviet twin-barrel 23 mm anti-aircraft gun adopted by the Soviet army in 1960 and later built under licence, notably in Bulgaria. It is widely exported and often mounted on trucks. Poland has 252 ZU-23 and 72 ZUR-23-2, Greece 503, Estonia 198 and Finland about 1 100 (23 ItK 61 and 23 ItK 95).
+
+The piece is 4.57 m long, 2.88 m wide and 1.22 m high in firing position and weighs 950 kg. The crew is two, though another listing in the source gives six. It fires from the 2A14 twin cannon, and has no radar, relying on optical sights. The Polish ZUR-23-2KG Jodek-G, produced since 2002, adds a twin launcher for two Grom missiles, while the ZUR-23-2S Jod uses Strela-2M missiles, which are not modelled.
+
+In STORM the ZU-23-2 is a light air defence gun for protecting small positions against helicopters, low-flying aircraft and drones, and it can also fire at ground targets. Its main limits are its very short range and its lack of protection for the gunners, who are exposed to return fire.'''
+fr = '''Le ZU-23-2 est un canon antiaérien bitube de 23 mm soviétique, adopté par l'armée soviétique en 1960 et construit ensuite sous licence, notamment en Bulgarie. Il est très exporté et souvent monté sur camion. La Pologne possède 252 ZU-23 et 72 ZUR-23-2, la Grèce 503, l'Estonie 198 et la Finlande environ 1 100 (23 ItK 61 et 23 ItK 95).
+
+La pièce mesure 4,57 m de long, 2,88 m de large et 1,22 m de haut en position de tir et pèse 950 kg. Le personnel de pièce compte deux hommes, une autre liste de la source en donnant six. Elle tire avec le canon double 2A14 et n'a pas de radar, s'appuyant sur des viseurs optiques. Le ZUR-23-2KG Jodek-G polonais, produit depuis 2002, ajoute un lanceur double pour deux missiles Grom, tandis que le ZUR-23-2S Jod emploie des Strela-2M, non modélisés.
+
+Dans STORM, le ZU-23-2 est un canon antiaérien léger, qui protège de petites positions contre les hélicoptères, les aéronefs volant bas et les drones, et peut aussi tirer sur des objectifs terrestres. Ses principales limites sont sa très courte portée et l'absence de protection des servants, exposés au tir en retour.'''
+
+[image]
+file = "images/ground/zu-23-2.webp"
+title = "ZU-23-2-hatzerim-1.jpg"
+author = "Bukvoed (présumé)"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:ZU-23-2-hatzerim-1.jpg"
+illustration = true
+note = "ZU-23-2 (musée)"

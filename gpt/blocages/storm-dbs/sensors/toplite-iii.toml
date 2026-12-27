@@ -1,0 +1,10 @@
+key = "toplite-iii"
+name = "Rafael TopLite III"
+kind = "electro-optical"
+manufacturer = "Rafael"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-a129"
+note = "viseur de l AW129D, voie FLIR avec poursuite manuelle et automatique, remplace le HeliTOW"

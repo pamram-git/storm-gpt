@@ -1,0 +1,67 @@
+key = "aspide-2000"
+name = "Aspide 2000"
+official = "Aspide 2000"
+kind = "surface-to-air-missile"
+nations = ["ES"]
+manufacturer = "Alenia Marconi Systems (MBDA)"
+
+[mass]
+value = 240.0
+unit = "kg"
+class = "P"
+source = "army-technology-spada"
+
+[length]
+value = 3.7
+unit = "m"
+class = "P"
+source = "army-technology-spada"
+
+[diameter]
+value = 0.234
+unit = "m"
+class = "P"
+source = "wikipedia-aspide"
+note = "234 mm selon Wikipedia ; 0,20 m selon Army Technology (203 mm pour l Aspide Mk1)"
+
+[warhead_type]
+value = "high explosive fragmentation"
+class = "P"
+source = "army-technology-spada"
+note = "fusée de proximité adaptée aux très basses altitudes"
+
+[guidance]
+value = "semi-active radar homing"
+class = "P"
+source = "army-technology-spada"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "army-technology-spada"
+note = "interception jusqu à 25 km ; plus de 25 km selon Wikipedia"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[warhead_mass]
+value = 29.3
+unit = "kg"
+class = "C"
+model = "warhead-fraction-v1"
+inputs = ["mass"]
+note = "12,2 % de la masse au lancement, moyenne des munitions de la même famille : 3m9, 48n6dm, 48n6e, 57e6, 5v55r, 9m311-m1, 9m311, 9m317, 9m317m, 9m32m-strela-2m, 9m330, 9m33m3, 9m342-igla-s, 9m37, 9m38m1, 9m82md, 9m83m, 9m96, aim-120c, aim-9m, aim-9x, asraam, aster-15, camm-er, camm, essm, fim-92-stinger, gem-t, grom, iris-t-sl, iris-t-sls, iris-t, magic-2, mica-em, mica-ir, mim-23b, mistral, piorun, r-27er, r-27et, r-27r, r-27t, r-37m, r-73, r-77-1, ram-block-2, rbs-70-bolide, rim-7-sea-sparrow, sm-2-block-3a, starstreak, umkhonto-ir, vt1"
+
+[explosive_mass]
+value = 10.3
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

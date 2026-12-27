@@ -1,0 +1,327 @@
+key = "doria-class"
+name = "Destroyer Andrea Doria (classe Orizzonte)"
+official = "Cacciatorpediniere classe Orizzonte (Andrea Doria)"
+category = "destroyer"
+nations = ["IT"]
+manufacturer = "Fincantieri (Orizzonte Sistemi Navali)"
+derived_from = "dbs:surface:horizon-forbin"
+
+[in_service]
+value = 2007
+unit = "year"
+class = "P"
+source = "wikipedia-horizon"
+note = "Andrea Doria accepté le 22 décembre 2007, Caio Duilio le 3 avril 2009 ; opérationnels en 2010-2011 ; rénovation à mi-vie en cours, livraisons prévues fin 2027 (Andrea Doria) et mi-2029 (Caio Duilio) (navalnews-horizon-mlu-2023)"
+
+[length]
+value = 152.87
+unit = "m"
+class = "P"
+source = "wikipedia-horizon"
+
+[beam]
+value = 20.3
+unit = "m"
+class = "P"
+source = "wikipedia-horizon"
+
+[draught]
+value = 5.4
+unit = "m"
+class = "P"
+source = "wikipedia-horizon"
+note = "5,10 m d immersion moyenne selon Wikipedia en italien"
+
+[displacement_full]
+value = 7050000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-horizon"
+note = "7 050 t en charge, 5 290 t lège ; Wikipedia en italien donne 7 770 t, valeur égale aux 7 770 tonnes courtes américaines de la page anglaise"
+
+[power]
+value = 41000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-horizon"
+note = "CODOG : deux turbines LM2500+ de 20,5 MW ; deux diesels SEMT Pielstick 12 PA6 STC de 4,32 MW pour la croisière (18 nœuds)"
+
+[speed_max]
+value = 14.92
+unit = "m/s"
+class = "P"
+source = "wikipedia-horizon"
+note = "plus de 29 nœuds"
+
+[range_cruise]
+value = 11297000.0
+unit = "m"
+class = "P"
+source = "wikipedia-horizon"
+note = "6 100 milles nautiques à 18 nœuds ; 3 500 milles à 25 nœuds ; 7 000 milles à 18 nœuds selon Wikipedia en italien"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-horizon"
+note = "18 nœuds"
+
+[crew]
+value = 236
+unit = "persons"
+class = "P"
+source = "wikipedia-horizon"
+note = "unités italiennes : 195 d équipage de base, 13 pour l aviation embarquée, 18 autres ; 255 couchettes"
+
+[helicopters]
+value = "1 AW101 ou SH90A"
+class = "P"
+source = "wikipedia-horizon"
+
+[visual_range]
+value = 46500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 53300.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 26700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 107000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 32000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 53300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.6
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 27.07
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store_group]]
+key = "sylver-a50"
+name = "48 cellules Sylver A50 (PAAMS)"
+members = ["dbs:munition:aster-30", "dbs:munition:aster-15"]
+default = "dbs:munition:aster-30"
+
+[store_group.capacity]
+value = 48
+unit = "1"
+class = "P"
+source = "wikipedia-it-orizzonte"
+note = "six modules Sylver A50 de 8 cellules, 48 Aster 15 ou Aster 30 ; 16 cellules supplémentaires en option"
+
+[[store]]
+key = "dbs:munition:aster-30"
+source = "wikipedia-it-orizzonte"
+group = "sylver-a50"
+
+[[store]]
+key = "dbs:munition:aster-15"
+source = "wikipedia-it-orizzonte"
+group = "sylver-a50"
+
+[[store]]
+key = "dbs:munition:teseo-mk2a"
+source = "wikipedia-horizon"
+note = "Teseo/Otomat Mk2 Block IV à la place des Exocet des unités françaises ; quatre lanceurs doubles"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-horizon"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-it-orizzonte"
+note = "deux tubes de 324 mm B515/3"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-it-orizzonte"
+note = "dotation de 24 torpilles MU90"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-it-orizzonte"
+note = "trois 76/62 Super Rapido Multi Feeding Davide/Strales, munition guidée DART contre les missiles : deux à l avant, une à l arrière"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-it-orizzonte"
+
+[weapon.arc]
+value = "bow"
+class = "P"
+source = "wikipedia-it-orizzonte"
+note = "trois pièces : deux à l avant, une à l arrière"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-it-orizzonte"
+note = "trois 76/62 Super Rapido Multi Feeding Davide/Strales, munition guidée DART contre les missiles : deux à l avant, une à l arrière"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-it-orizzonte"
+
+[weapon.arc]
+value = "stern"
+class = "P"
+source = "wikipedia-it-orizzonte"
+note = "trois pièces : deux à l avant, une à l arrière"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-horizon"
+note = "deux tourelles OTO Melara 25/80 avec canon Oerlikon KBA de 25 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-horizon"
+
+[[sensor]]
+key = "dbs:sensor:empar"
+source = "wikipedia-it-orizzonte"
+note = "radar multifonction du PAAMS ; remplacé par le Kronos Grand Naval lors de la rénovation à mi-vie (navalnews-horizon-mlu-2023)"
+[sensor.place]
+value = "centre"
+class = "P"
+source = "naval-technology-horizon"
+note = "radôme du radar multifonction au sommet du mât avant (tranche centrale)"
+
+[[sensor]]
+key = "dbs:sensor:s1850m"
+source = "wikipedia-it-orizzonte"
+note = "veille lointaine en bande D ; RAN-30X/I (veille de surface), deux RTN-30X de conduite de tir, SPN-753 et IRST Vampir MB non saisis"
+[sensor.place]
+value = "machinery"
+class = "P"
+source = "naval-technology-horizon"
+note = "radar de veille lointaine au sommet du mât arrière, au-dessus de la tranche des machines"
+
+[[sensor]]
+key = "dbs:sensor:ums-4110-cl"
+source = "wikipedia-it-orizzonte"
+note = "sonar de coque moyenne fréquence"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-it-orizzonte"
+note = "Link 11 et Link 16, SATCOM"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Andrea Doria"
+pennant = "D553"
+commissioned = 2007
+status = "active"
+source = "wikipedia-horizon"
+note = "rénovation à mi-vie : livraison prévue fin 2027 pour l Andrea Doria, mi-2029 pour le Caio Duilio (navalnews-horizon-mlu-2023)"
+
+[[ship]]
+name = "Caio Duilio"
+pennant = "D554"
+commissioned = 2009
+status = "active"
+source = "wikipedia-horizon"
+note = "rénovation à mi-vie : livraison prévue fin 2027 pour l Andrea Doria, mi-2029 pour le Caio Duilio (navalnews-horizon-mlu-2023)"
+
+[description]
+sources = ["wikipedia-horizon", "wikipedia-it-orizzonte"]
+updated = "2026-12-02"
+en = '''The Andrea Doria class is the Italian branch of the Horizon programme, which Italy calls the Orizzonte class and rates as destroyers. The project began in 1992 as a three-nation frigate with France and the United Kingdom; after the British withdrawal in April 1999, France and Italy signed in September 2000 for four ships, two for each navy. Fincantieri built the Italian pair at Riva Trigoso and Muggiano: Andrea Doria (D553) was commissioned on 22 December 2007 and Caio Duilio (D554) on 3 April 2009. They replaced the Audace class.
+
+The ships are 152.87 m long and 20.3 m wide and displace about 7 050 t at full load. The CODOG plant combines two LM2500+ gas turbines of 20.5 MW with two Pielstick diesels for cruising; top speed is over 29 knots and range 6 100 nautical miles at 18 knots. The crew is 236. The core is the PAAMS air-defence system: the EMPAR multifunction radar, an S1850M long-range radar and 48 Sylver A50 cells for Aster 15 and Aster 30 missiles. Italian units also carry eight Teseo anti-ship missiles, three 76/62 Strales guns able to fire DART guided rounds, two 25 mm guns, two 324 mm launchers for MU90 torpedoes, a hull-mounted sonar and one AW101 or SH90A helicopter.
+
+In STORM the Andrea Doria is the area air-defence escort of an Italian task group, and its main limitation is its modest anti-submarine fit, a hull sonar and a single helicopter, which leaves the submarine threat to other ships.'''
+fr = '''La classe Andrea Doria est la branche italienne du programme Horizon, appelée classe Orizzonte en Italie, où ces navires sont classés destroyers. Le projet est né en 1992 sous la forme d'une frégate commune à la France, à l'Italie et au Royaume-Uni ; après le retrait britannique d'avril 1999, la France et l'Italie ont signé en septembre 2000 pour quatre navires, deux par marine. Fincantieri a construit la paire italienne à Riva Trigoso et au Muggiano : l'Andrea Doria (D553) a été admis au service le 22 décembre 2007 et le Caio Duilio (D554) le 3 avril 2009. Ils ont remplacé la classe Audace.
+
+Les navires mesurent 152,87 m de long et 20,3 m de large et déplacent environ 7 050 t à pleine charge. L'appareil propulsif CODOG associe deux turbines LM2500+ de 20,5 MW à deux diesels Pielstick de croisière ; la vitesse dépasse 29 nœuds et l'autonomie atteint 6 100 milles nautiques à 18 nœuds. L'équipage compte 236 personnes. Le cœur du navire est le système de défense aérienne PAAMS : radar multifonction EMPAR, radar de veille lointaine S1850M et 48 cellules Sylver A50 pour missiles Aster 15 et Aster 30. Les unités italiennes portent aussi huit missiles antinavires Teseo, trois canons de 76/62 Strales capables de tirer la munition guidée DART, deux canons de 25 mm, deux lanceurs de 324 mm pour torpilles MU90, un sonar de coque et un hélicoptère AW101 ou SH90A.
+
+Dans STORM, l'Andrea Doria est l'escorteur de défense aérienne de zone d'un groupe naval italien, et sa principale limite est son équipement anti-sous-marin modeste, un sonar de coque et un seul hélicoptère, qui laisse la menace sous-marine à d'autres navires.'''
+
+[image]
+file = "images/surface/doria-class.webp"
+title = "131026-N-QL471-168 (cropped).jpg"
+author = "Billy Ho, U.S. Navy"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:131026-N-QL471-168_(cropped).jpg"
+illustration = true
+note = "Andrea Doria (D 553) en route, vue de trois quarts, ciel et mer dégagés"

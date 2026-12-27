@@ -1,0 +1,15 @@
+key = "be-f-16am-mlu-squadron"
+name = "Escadrille F-16 / F-16-smaldeel"
+nations = ["BE"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-16am-mlu"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "E"
+like = "dbs:formation:ro-f-16am-mlu-squadron"
+why = "Parc de 54 F-16 non réparti par escadrille dans la source lue ; même appareil que l'escadrille roumaine F-16 MLU."

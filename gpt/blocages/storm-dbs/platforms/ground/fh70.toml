@@ -1,0 +1,127 @@
+key = "fh70"
+name = "FH70 155 mm (pièce)"
+category = "towed-artillery"
+nations = ["IT"]
+manufacturer = "Vickers, Rheinmetall, OTO Melara"
+official = "Obice da 155/39 FH70"
+
+[in_service]
+value = 1978
+unit = "year"
+class = "P"
+source = "wikipedia-fh70"
+note = "en service depuis 1978 ; Italie : 90 en service sur 162 commandés (Wikipedia), une partie cédée à l Ukraine"
+
+[mass_combat]
+value = 9300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fh70"
+note = "9,3 t ; groupe auxiliaire de propulsion permettant des déplacements autonomes jusqu à 20 km à faible vitesse"
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-fh70"
+note = "huit servants ; quatre au minimum"
+
+[length]
+value = 9.8
+unit = "m"
+class = "P"
+source = "army-guide-fh70"
+note = "position de route"
+
+[width]
+value = 2.58
+unit = "m"
+class = "P"
+source = "army-guide-fh70"
+note = "position de route"
+
+[height]
+value = 2.45
+unit = "m"
+class = "P"
+source = "army-guide-fh70"
+note = "position de route ; la FAS donne 2,56 m"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "weaponsystems-fh70"
+note = "80 km/h en remorquage ; Army Guide dit 100 km/h"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 711.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 711.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:fh70"
+source = "wikipedia-fh70"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-fh70"]
+updated = "2026-12-02"
+en = '''The FH70 is a towed 155 mm field howitzer developed jointly by the United Kingdom, West Germany and Italy. Studies began in 1968, Italy joined in 1970, and the design was completed in 1973, with Vickers as coordinating design authority alongside Rheinmetall and OTO Melara; Japan Steel Works later built 480 under licence. The gun entered service in 1978. Italy ordered 162 and has 90 in service, some having been given to Ukraine. Other users include Germany, the United Kingdom, Saudi Arabia and Morocco.
+
+The piece weighs 9.3 tonnes and has a 6.022 m barrel of 39 calibres. It is served by eight men, although four can operate it. It fires two rounds a minute in sustained fire, six in rapid fire, or a burst of three in 15 seconds. The standard L15A1 shell reaches 24.7 km and a rocket-assisted shell 31.5 km. The barrel elevates from −4.5° to +70° and traverses 56°. A detachable auxiliary power unit with a 1 700 cm³ Volkswagen engine drives the hydraulics and lets the gun move by itself for up to 20 km at low speed.
+
+In STORM the FH70 is a piece of Italian towed field artillery for indirect fire support, and its main limitation is slow redeployment: beyond short moves under its own power it depends on a tractor, which leaves it exposed to counter-battery fire.'''
+fr = '''Le FH70 est un obusier de campagne tracté de 155 mm développé en commun par le Royaume-Uni, l'Allemagne de l'Ouest et l'Italie. Les études ont commencé en 1968, l'Italie s'y est jointe en 1970 et la conception s'est achevée en 1973, sous l'autorité de coordination de Vickers avec Rheinmetall et OTO Melara ; Japan Steel Works en a ensuite construit 480 sous licence. La pièce est entrée en service en 1978. L'Italie en a commandé 162 et en a 90 en service, une partie ayant été cédée à l'Ukraine. Parmi les autres utilisateurs figurent l'Allemagne, le Royaume-Uni, l'Arabie saoudite et le Maroc.
+
+La pièce pèse 9,3 tonnes et a un tube de 6,022 m, soit 39 calibres. Elle est servie par huit hommes, mais quatre suffisent à la mettre en œuvre. Elle tire deux coups par minute en tir soutenu, six en tir rapide, ou une rafale de trois coups en 15 secondes. L'obus standard L15A1 porte à 24,7 km, et l'obus à propulsion additionnelle à 31,5 km. Le tube pointe de −4,5° à +70° en site et sur 56° en direction. Un groupe auxiliaire amovible, à moteur Volkswagen de 1 700 cm³, alimente l'hydraulique et permet à la pièce de se déplacer seule sur 20 km au plus à faible vitesse.
+
+Dans STORM, le FH70 est une pièce d'artillerie de campagne tractée italienne pour l'appui feu indirect, et sa principale limite est la lenteur de ses changements de position : au-delà de courts déplacements autonomes, elle dépend d'un tracteur, ce qui l'expose à la contre-batterie.'''
+
+[image]
+file = "images/ground/fh70.webp"
+title = "Italian Army 155mm FH70 towed howitzers conduct live fires during Exercise Dynamic Front 25 (8759583).jpg"
+author = "U.S. Army, Capt. Thomas McCarty"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Army_155mm_FH70_towed_howitzers_conduct_live_fires_during_Exercise_Dynamic_Front_25_%288759583%29.jpg"
+illustration = true
+note = "FH70 du régiment d'artillerie « a Cavallo » de l'Esercito, exercice Dynamic Front 25 à Grafenwöhr"

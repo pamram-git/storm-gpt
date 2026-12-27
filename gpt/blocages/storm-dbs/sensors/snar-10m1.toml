@@ -1,0 +1,16 @@
+key = "snar-10m1"
+name = "SNAR-10M1 battlefield surveillance radar"
+kind = "radar-ground-surveillance"
+
+[range_min]
+value = 200.0
+unit = "m"
+class = "P"
+source = "shephard-snar-10m1"
+
+[range_max]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "shephard-snar-10m1"
+note = "chars et véhicules jusqu à 40 km"

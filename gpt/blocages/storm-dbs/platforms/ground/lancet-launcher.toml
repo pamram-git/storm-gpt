@@ -1,0 +1,50 @@
+key = "lancet-launcher"
+name = "Catapulte et poste de contrôle du Lancet"
+category = "drone-launcher"
+nations = ["RU"]
+manufacturer = "ZALA Aero Group"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "wikipedia-lancet"
+
+[[store]]
+key = "dbs:munition:lancet-3"
+source = "wikipedia-lancet"
+note = "lancement par catapulte depuis le sol"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "armytechnology-lancet"
+note = "le système Lancet-E comprend deux drones d attaque (articles 51-E et 52-E) et un drone de reconnaissance"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/lancet-launcher.webp"
+title = "Army-2020-314.JPG"
+author = "Nickel nitride"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File%3AArmy-2020-314.JPG"
+
+[description]
+sources = ["wikipedia-lancet", "armytechnology-lancet"]
+updated = "2026-11-30"
+en = '''This entry is the catapult and ground control station of the Russian Lancet loitering munition, developed by ZALA Aero, part of the Kalashnikov group, and widely used in Ukraine since 2022. A small team launches the drone from a pneumatic catapult and guides it from a control station.
+
+The Lancet-3 has a cruciform wing and an electric motor, flies for up to about 40 minutes over a range of about 40 kilometres, and carries a warhead of a few kilograms. Its operator watches the video from its camera, often cued by a reconnaissance drone, chooses a target and steers the Lancet onto it in a steep dive. It has been particularly effective against artillery pieces, air defence systems and armoured vehicles, forcing Ukraine to protect its equipment with nets and cages.
+
+In STORM the Lancet launcher fires loitering munitions that search an area and strike the best target seen on video, as long as the radio link holds.'''
+fr = '''Cette fiche est la catapulte et le poste de contrôle au sol de la munition rôdeuse russe Lancet, développée par ZALA Aero, filiale du groupe Kalachnikov, et largement employée en Ukraine depuis 2022. Une petite équipe lance le drone depuis une catapulte pneumatique et le guide depuis un poste de contrôle.
+
+Le Lancet-3 a une voilure cruciforme et un moteur électrique, vole jusqu'à environ 40 minutes dans un rayon d'environ 40 kilomètres et emporte une charge de quelques kilogrammes. Son opérateur suit la vidéo de sa caméra, souvent orienté par un drone de reconnaissance, choisit une cible et dirige le Lancet sur elle en piqué. Il s'est montré particulièrement efficace contre les pièces d'artillerie, les systèmes de défense aérienne et les blindés, obligeant l'Ukraine à protéger ses matériels avec des filets et des cages.
+
+Dans STORM, le lanceur de Lancet tire des munitions rôdeuses qui fouillent une zone et frappent la meilleure cible vue sur la vidéo, tant que la liaison radio tient.'''

@@ -1,0 +1,4 @@
+key = "ums-3000"
+name = "Thales UMS-3000 (Suffren)"
+kind = "sonar-submarine"
+manufacturer = "Thales"

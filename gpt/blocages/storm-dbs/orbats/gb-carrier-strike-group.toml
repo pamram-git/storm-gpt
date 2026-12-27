@@ -1,0 +1,59 @@
+key = "gb-carrier-strike-group"
+name = "Carrier Strike Group"
+nations = ["GB"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:queen-elizabeth"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "usni-csg25-prince-of-wales-2025"
+note = "CSG25 : un porte-avions (HMS Prince of Wales)."
+
+[[member]]
+key = "dbs:surface:type-45-daring"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "usni-csg25-prince-of-wales-2025"
+note = "CSG25 : un destroyer (HMS Dauntless)."
+
+[[member]]
+key = "dbs:surface:type-23-duke"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "usni-csg25-prince-of-wales-2025"
+note = "CSG25 : une frégate britannique (HMS Richmond, classe Duke)."
+
+[[member]]
+key = "dbs:surface:tide-class"
+role = "support"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "usni-csg25-prince-of-wales-2025"
+note = "CSG25 : un pétrolier RFA Tidespring (le second est norvégien)."
+
+[[member]]
+key = "dbs:subsurface:astute"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "usni-csg25-prince-of-wales-2025"
+note = "CSG25 : un sous-marin classe Astute."

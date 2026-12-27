@@ -1,0 +1,90 @@
+key = "warmate"
+name = "Warmate"
+official = "WARMATE"
+kind = "loitering-munition"
+nations = ["PL"]
+manufacturer = "WB Group"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "twz-warmate-poland"
+note = "Emploi opérationnel approuvé par l'état-major polonais le 13 janvier 2021 ; contrat de 1 000 unités en 2017, production initiale 2016 (Wikipédia)."
+
+[mass]
+value = 5.7
+unit = "kg"
+class = "P"
+source = "wbgroup-warmate-brochure"
+note = "Masse maximale au décollage."
+
+[length]
+value = 1.1
+unit = "m"
+class = "P"
+source = "wikipedia-warmate"
+note = "Source encyclopédique ; la brochure ne donne pas la longueur."
+
+[span]
+value = 1.6
+unit = "m"
+class = "P"
+source = "wbgroup-warmate-brochure"
+
+[warhead_mass]
+value = 1.4
+unit = "kg"
+class = "P"
+source = "wikipedia-warmate"
+note = "Ogive 1,4 kg de la version de base selon Wikipédia ; la brochure WB ne publie pas de masse (explosif, thermobare)."
+
+[warhead_type]
+value = "high-explosive or thermobaric (interchangeable)"
+class = "P"
+source = "wbgroup-warmate-brochure"
+
+[range_max]
+value = 30000
+unit = "m"
+class = "P"
+source = "wbgroup-warmate-brochure"
+note = "Portée opérationnelle (liaison de données 30 km)."
+
+[speed_cruise]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "wbgroup-warmate-brochure"
+
+[speed_max]
+value = 41.67
+unit = "m/s"
+class = "P"
+source = "wbgroup-warmate-brochure"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "wbgroup-warmate-brochure"
+
+[guidance]
+value = "EO/IR camera, onboard video tracker, autopilot, C-band data link"
+class = "P"
+source = "wbgroup-warmate-brochure"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 0.53
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

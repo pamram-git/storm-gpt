@@ -1,0 +1,59 @@
+key = "green-pine"
+name = "Super Green Pine (radar de l Arrow 3)"
+category = "ground-radar"
+nations = ["DE"]
+manufacturer = "IAI Elta Systems"
+official = "EL/M-2080S Super Green Pine"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "esut-arrow-capacite-initiale"
+note = "radar de tir de la première unité de tir Arrow mise en service à Holzdorf le 3 décembre 2025 ; version israélienne opérationnelle depuis 2012"
+
+[chassis]
+value = "remorque à deux essieux, six vérins hydrauliques"
+class = "P"
+source = "armyrecognition-green-pine"
+note = "antenne tournante sur remorque tractée par un camion ; installation sous radôme à Holzdorf selon ESUT"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:el-m-2080s"
+source = "wikipedia-el-m-2080-green-pine"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-el-m-2080-green-pine", "armyrecognition-green-pine", "esut-arrow-capacite-initiale"]
+updated = "2026-12-02"
+en = '''The EL/M-2080S Super Green Pine is the fire control and early warning radar of the Arrow system, built by IAI Elta Systems. It is an improved version of the original Green Pine, operational in Israel since November 1998; the Super Green Pine has been operational in Israel since 2012. Germany bought it as part of the Arrow Weapon System - Germany, and the radar of the first German firing unit was commissioned with it at Holzdorf on 3 December 2025, where it is installed under a radome.
+
+The Green Pine family works in L band with an active electronically scanned array. The Super Green Pine detects and tracks ballistic missiles at 800 to 900 km, against about 500 km for the original model, and can follow more than 30 targets moving at over 3 000 m/s. In its mobile form the rotating antenna stands on a two-axle trailer levelled by six hydraulic jacks and towed by a truck, with a separate power system, cooling system and radar control centre. The size of its crew is not published.
+
+In STORM the Super Green Pine is the long-range sensor that detects incoming ballistic missiles and guides the Arrow 3, and its main limitation is that it is a large, powerful emitter with no protection of its own, easy to locate and attack.'''
+fr = '''L'EL/M-2080S Super Green Pine est le radar de conduite de tir et d'alerte avancée du système Arrow, construit par IAI Elta Systems. C'est une version améliorée du Green Pine d'origine, opérationnel en Israël depuis novembre 1998 ; le Super Green Pine y est opérationnel depuis 2012. L'Allemagne l'a acheté avec l'Arrow Weapon System - Germany, et le radar de la première unité de tir allemande a été mis en service avec elle à Holzdorf le 3 décembre 2025, où il est installé sous radôme.
+
+La famille Green Pine fonctionne en bande L avec une antenne active à balayage électronique. Le Super Green Pine détecte et poursuit les missiles balistiques à 800 à 900 km, contre environ 500 km pour le modèle d'origine, et peut suivre plus de 30 cibles volant à plus de 3 000 m/s. Dans sa forme mobile, l'antenne tournante est montée sur une remorque à deux essieux, calée par six vérins hydrauliques et tractée par un camion, avec un groupe d'énergie, un système de refroidissement et un centre de contrôle séparés. L'effectif de son équipe n'est pas publié.
+
+Dans STORM, le Super Green Pine est le capteur à longue portée qui détecte les missiles balistiques et guide l'Arrow 3, et sa principale limite est d'être un émetteur puissant et volumineux, sans protection propre, facile à localiser et à attaquer.'''
+
+[image]
+file = "images/ground/green-pine.webp"
+title = "Arrow system.jpg"
+author = "United States Missile Defense Agency"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Arrow_system.jpg"
+illustration = true
+note = "schéma du système Arrow de l'Agence américaine de défense antimissile, avec le faisceau du radar Green Pine (accepté par P le 17/12/2026) ; aucune photo libre du radar"

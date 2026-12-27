@@ -1,0 +1,68 @@
+key = "rbs-23-bamse"
+name = "RBS 23 BAMSE (poste de tir)"
+category = "medium-range-air-defence"
+nations = ["SE"]
+manufacturer = "Saab Bofors Dynamics"
+official = "Luftvärnsrobotsystem 23 (Eldenhet 23)"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-rbs-23"
+ref = "Service history"
+note = "système livré en 2008 puis resté en réserve de matériel ; pris en compte par l armée suédoise le 1er juillet 2019 et réactivé sur Gotland (mise à jour livrée en mars 2021)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-rbs-23"
+ref = "Missile Control Center"
+note = "un ou deux opérateurs"
+
+[chassis]
+value = "remorque de poste de tir tractée par un véhicule tout-terrain quelconque"
+class = "P"
+source = "forsvarsmakten-eldenhet-23-2021"
+note = "mât extensible d environ 8 m portant le radar de conduite de tir et la caméra infrarouge ; la veille est assurée par le radar Giraffe AMB (UndE 23) ou le PS-90"
+
+[[store]]
+key = "dbs:munition:rbs-23-bamse"
+source = "forsvarsmakten-eldenhet-23-2021"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "forsvarsmakten-eldenhet-23-2021"
+note = "six missiles prêts au tir sur le toit du poste ; rechargement en moins de quatre minutes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-rbs-23", "forsvarsmakten-eldenhet-23-2021", "army-technology-bamse"]
+updated = "2026-12-02"
+en = '''The RBS 23 BAMSE (Luftvärnsrobotsystem 23) is a Swedish medium-range surface-to-air missile system developed by Bofors and Ericsson Microwave Systems, now part of Saab. The Swedish government ordered it in 2000. It was delivered in 2008, then kept in reserve; the Swedish Army took it into use on 1 July 2019 and reactivated it on Gotland, with an upgrade delivered in March 2021. Sweden is its only user.
+
+This record covers the fire unit (Eldenhet 23), a trailer that any off-road vehicle can tow. It carries six ready-to-fire missiles on its roof, and can be reloaded in under four minutes. An extendable mast of about 8 m carries the Ka-band fire control radar and an infrared camera, and one or two operators run it. The missile uses radar command guidance and has a fragmentation and shaped-charge warhead; the system is credited with a range of 20 km. Surveillance comes from a Giraffe AMB radar or a PS-90, which can serve several fire units.
+
+In STORM the BAMSE fire unit is a medium-range air defence battery element, and its main limit is that it has no radar to search for targets itself, and so depends on a separate surveillance radar.'''
+fr = '''Le RBS 23 BAMSE (Luftvärnsrobotsystem 23) est un système suédois de missiles sol-air à moyenne portée développé par Bofors et Ericsson Microwave Systems, aujourd'hui dans le groupe Saab. Le gouvernement suédois l'a commandé en 2000. Il a été livré en 2008, puis maintenu en réserve ; l'armée de terre suédoise l'a pris en compte le 1er juillet 2019 et l'a réactivé sur Gotland, avec une mise à jour livrée en mars 2021. La Suède en est le seul utilisateur.
+
+La fiche couvre le poste de tir (Eldenhet 23), une remorque que n'importe quel véhicule tout-terrain peut tracter. Il porte six missiles prêts au tir sur son toit, et peut être rechargé en moins de quatre minutes. Un mât extensible d'environ 8 m porte le radar de conduite de tir en bande Ka et une caméra infrarouge, et un ou deux opérateurs le servent. Le missile est guidé par commande radar et emporte une charge à fragmentation et à charge creuse ; la portée du système est donnée à 20 km. La veille est assurée par un radar Giraffe AMB ou un PS-90, qui peut desservir plusieurs postes de tir.
+
+Dans STORM, le poste de tir BAMSE est un élément de batterie de défense aérienne à moyenne portée, et sa principale limite est de ne pas avoir de radar de veille propre : il dépend d'un radar de surveillance distinct.'''
+
+[image]
+file = "images/ground/rbs-23-bamse.webp"
+title = "RBS 23 BAMSE 2.jpg"
+author = "Swadim"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:RBS_23_BAMSE_2.jpg"
+illustration = true
+note = "RBS 23 Bamse, autre vue"

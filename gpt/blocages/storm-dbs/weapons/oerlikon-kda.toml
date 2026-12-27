@@ -1,0 +1,63 @@
+key = "oerlikon-kda"
+name = "Oerlikon KDA bitube de 35 mm (Gepard)"
+kind = "gun"
+nations = ["DE", "BE", "NL", "RO", "JO", "PL"]
+manufacturer = "Oerlikon Contraves"
+
+[caliber]
+value = 0.035
+unit = "m"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "35 × 228 mm (STANAG 4516), deux canons"
+
+[barrel_length]
+value = 3.15
+unit = "m"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "90 calibres"
+
+[rate_of_fire]
+value = 18.33
+unit = "Hz"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "550 coups par minute et par canon, soit 1 100 coups par minute pour les deux"
+
+[muzzle_velocity]
+value = 1440.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "obus FAPDS"
+
+[range_max]
+value = 5500.0
+unit = "m"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "portée efficace ; 3,5 à 5 km selon la munition (defence24)"
+
+[magazine]
+value = 680
+unit = "1"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "320 obus antiaériens et 20 obus antichars par canon (640 antiaériens et 40 antichars en tout)"
+
+[shell_explosive_mass]
+value = 0.0623
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

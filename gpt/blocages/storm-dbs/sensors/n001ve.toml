@@ -1,0 +1,73 @@
+key = "n001ve"
+name = "N001VE"
+kind = "radar-airborne-fire-control"
+manufacturer = "Tikhomirov NIIP"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-mech"
+ref = "Frequency"
+
+[antenna_diameter]
+value = 1.075
+unit = "m"
+class = "P"
+source = "wikipedia-mech"
+ref = "Diameter"
+
+[average_power]
+value = 1000.0
+unit = "W"
+class = "P"
+source = "wikipedia-mech"
+ref = "Power"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "P"
+source = "wikipedia-mech"
+note = "cible de référence des portées suivantes"
+
+[range_max]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mech"
+note = "80 à 100 km face à face, N001 de base"
+
+[range_tail]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mech"
+note = "en poursuite"
+
+[range_track]
+value = 65000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mech"
+
+[targets_tracked]
+value = 10
+unit = "1"
+class = "P"
+source = "wikipedia-mech"
+note = "N001VE"
+
+[targets_engaged]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-mech"
+note = "N001VE, missiles semi-actifs"
+
+[range_1m2]
+value = 76000.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

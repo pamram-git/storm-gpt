@@ -1,0 +1,55 @@
+key = "javelin-team"
+name = "Équipe Javelin"
+category = "infantry-team"
+nations = ["US", "GB", "EE", "LT", "LV", "PL", "NO", "RO", "BG", "AL"]
+manufacturer = "Javelin Joint Venture"
+
+[in_service]
+value = 1996
+unit = "year"
+class = "P"
+source = "wikipedia-javelin"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-javelin"
+note = "un tireur et un pourvoyeur facultatif"
+
+[[store]]
+key = "dbs:munition:fgm-148-javelin"
+source = "wikipedia-javelin"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-javelin"
+note = "un missile prêt au tir dans le lanceur ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/javelin-team.webp"
+title = "FGM-148 Javelin at Saber Strike, 2016.jpg"
+author = "Photo by Sgt. 1st Class Ben Houtkooper 34th Red Bull Infantry Division"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3AFGM-148_Javelin_at_Saber_Strike%2C_2016.jpg"
+
+[description]
+sources = ["wikipedia-javelin"]
+updated = "2026-11-30"
+en = '''This entry is an infantry anti-tank team armed with the American FGM-148 Javelin, built by the Javelin Joint Venture of Raytheon and Lockheed Martin and in service since 1996. It is in service with the United States and many European armies, including the Baltic states, Poland and the United Kingdom, and became a symbol of Ukrainian resistance in 2022.
+
+The Javelin is a fire-and-forget missile: the gunner locks its infrared imaging seeker on the target through the command launch unit, which also serves as a thermal sight, fires and can take cover at once. In top-attack mode the missile climbs and dives onto the thin roof armour of the tank; its tandem warhead defeats reactive armour. Its range is about 2.5 kilometres for early versions and 4 kilometres for recent ones, and its soft launch allows firing from enclosed spaces.
+
+In STORM the Javelin team is an infantry anti-tank team able to destroy tanks from above while remaining hidden.'''
+fr = '''Cette fiche est une équipe antichar d'infanterie armée du missile américain FGM-148 Javelin, construit par la coentreprise Javelin de Raytheon et Lockheed Martin et en service depuis 1996. Il équipe les États-Unis et de nombreuses armées européennes, dont les pays baltes, la Pologne et le Royaume-Uni, et est devenu un symbole de la résistance ukrainienne en 2022.
+
+Le Javelin est un missile à tir et oubli : le tireur accroche son autodirecteur infrarouge imageur sur la cible au moyen de l'unité de commande de tir, qui sert aussi de lunette thermique, tire et peut aussitôt se mettre à couvert. En mode attaque par le dessus, le missile monte puis plonge sur le blindage mince du toit du char ; sa charge tandem vient à bout du blindage réactif. Sa portée est d'environ 2,5 kilomètres pour les premières versions et de 4 kilomètres pour les récentes, et son lancement à froid permet de tirer depuis un espace clos.
+
+Dans STORM, l'équipe Javelin est une équipe antichar d'infanterie capable de détruire des chars par le dessus tout en restant cachée.'''

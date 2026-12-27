@@ -1,0 +1,20 @@
+key = "f124-ga-100"
+name = "Honeywell/ITEC F124-GA-100"
+kind = "turbofan"
+manufacturer = "Honeywell / ITEC"
+
+[thrust_dry]
+value = 28000.0
+unit = "N"
+class = "P"
+source = "wikipedia-honeywell-itec-f124"
+ref = "Specifications"
+note = "poussée maximale 6 280 lbf (28 kN), sans postcombustion ; 28,2 kN dans la fiche de l'Aero L-159 (wikipedia-aero-l-159)"
+
+[sfc_dry]
+value = 0.0000229
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-honeywell-itec-f124"
+ref = "Specifications"
+note = "0,81 lb/(lbf·h) publié, converti en kg/(N·s)"

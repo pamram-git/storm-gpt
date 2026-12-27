@@ -1,0 +1,11 @@
+key = "makila-1a1"
+name = "Turbomeca Makila 1A1"
+kind = "turboshaft"
+manufacturer = "Safran Helicopter Engines (Turbomeca)"
+
+[power_max]
+value = 1357000.0
+unit = "W"
+class = "P"
+source = "wikipedia-cougar"
+note = "1 357 kW (1 820 ch)"

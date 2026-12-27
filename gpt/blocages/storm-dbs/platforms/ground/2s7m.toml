@@ -1,0 +1,167 @@
+key = "2s7m"
+name = "2S7M Malka (canon automoteur de 203 mm)"
+category = "self-propelled-artillery"
+nations = ["RU"]
+official = "2С7М «Малка»"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-2s7"
+note = "2S7 en service depuis 1976 ; 2S7M en service en 1983 ou 1986 selon la source ; Russie : 60 2S7M en service et 260 2S7 en réserve (2022) ; modernisation russe achevée fin 2021"
+
+[length]
+value = 10.5
+unit = "m"
+class = "P"
+source = "wikipedia-2s7"
+ref = "Specifications"
+
+[width]
+value = 3.38
+unit = "m"
+class = "P"
+source = "wikipedia-2s7"
+ref = "Specifications"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-2s7"
+ref = "Specifications"
+
+[mass_combat]
+value = 46500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2s7"
+ref = "Specifications"
+note = "véhicule complet ; le canon seul pèse 14,6 t"
+
+[crew]
+value = 14
+unit = "persons"
+class = "P"
+source = "wikipedia-2s7"
+ref = "Specifications"
+note = "sept dans le Pion, les autres dans un véhicule auxiliaire"
+
+[power]
+value = 630000.0
+unit = "W"
+class = "P"
+source = "wikipedia-2s7"
+ref = "Specifications"
+note = "diesel V-46-I de 840 ch (infobox) ; le texte donne aussi 560 kW (750 ch)"
+
+[speed_max_road]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-2s7"
+ref = "Specifications"
+note = "50 km/h"
+
+[range_road]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2s7"
+ref = "Specifications"
+
+[steel_hull_side]
+value = 0.01
+unit = "m"
+class = "P"
+source = "wikipedia-2s7"
+note = "blindage de 10 mm"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 544.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 816.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 544.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 816.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "10 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:2a44"
+source = "wikipedia-2s7"
+
+[weapon.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-2s7"
+note = "dotation de la version 2S7M : huit coups, dont quatre dans le véhicule auxiliaire"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-2s7"]
+updated = "2026-12-03"
+en = '''The 2S7M Malka is the modernised version of the Soviet 2S7 Pion, a heavy self-propelled gun with a 203 mm barrel on a tracked chassis. The 2S7 has been in service since 1976 and the modernised 2S7M since 1983 or 1986, depending on the source. In 2022 Russia was credited with 60 2S7M in service and 260 older 2S7 in reserve, and its modernisation programme was completed at the end of 2021.
+
+The vehicle is 10.5 m long, 3.38 m wide and 3.0 m high, and weighs 46.5 tonnes, the gun alone accounting for 14.6 tonnes. A V-46-I diesel of 630 kW (840 hp) gives 50 km/h on roads and a range of 650 km. Hull armour is about 10 mm of steel. The 2A44 gun has a 12 m barrel and a muzzle velocity of 960 m/s. It fires 2.5 rounds a minute on the 2S7M, against 1.5 on the original, and reaches 37.5 km unassisted, or 47.5 km with rocket-assisted shells. Eight rounds are carried, four of them in the auxiliary vehicle. Fourteen men serve the gun, seven in the vehicle itself.
+
+In STORM the 2S7M is a very long-range heavy gun for deep fire support, and its main limitation is its small ammunition load and its weight: it needs a supply vehicle and has only light armour.'''
+fr = '''Le 2S7M Malka est la version modernisée du 2S7 Pion soviétique, un lourd canon automoteur de 203 mm monté sur châssis chenillé. Le 2S7 est en service depuis 1976 et le 2S7M depuis 1983 ou 1986 selon la source. En 2022, la Russie aurait 60 2S7M en service et 260 anciens 2S7 en réserve, et son programme de modernisation s'est achevé fin 2021.
+
+Le véhicule mesure 10,5 m de long, 3,38 m de large et 3,0 m de haut, pour 46,5 tonnes, dont 14,6 tonnes pour le seul canon. Un diesel V-46-I de 630 kW (840 ch) donne 50 km/h sur route et 650 km d'autonomie. Le blindage de caisse est d'environ 10 mm d'acier. Le canon 2A44, long de 12 m, a une vitesse initiale de 960 m/s. Il tire 2,5 coups par minute sur le 2S7M, contre 1,5 sur l'original, et porte à 37,5 km sans assistance, ou 47,5 km avec des obus à propulsion additionnelle. Huit coups sont emportés, dont quatre dans le véhicule auxiliaire. Quatorze hommes servent la pièce, dont sept dans le véhicule lui-même.
+
+Dans STORM, le 2S7M est un canon lourd de très longue portée pour l'appui-feu en profondeur, et sa principale limite est sa faible dotation en munitions et sa masse : il dépend d'un véhicule de ravitaillement et n'a qu'un blindage léger.'''
+
+[image]
+file = "images/ground/2s7m.webp"
+title = "2S7 Pion at ARMY-2018.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:2S7_Pion_at_ARMY-2018.jpg"
+illustration = true
+note = "2S7 en démonstration dynamique au forum Army-2018 (Russie) ; version M (Malka) non vérifiable sur la photo"

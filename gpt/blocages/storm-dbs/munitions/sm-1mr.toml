@@ -1,0 +1,105 @@
+key = "sm-1mr"
+name = "SM-1MR Block VI (RIM-66E)"
+official = "RIM-66 Standard SM-1MR"
+kind = "surface-to-air-missile"
+nations = ["ES", "PL", "TR"]
+manufacturer = "General Dynamics, puis Raytheon"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-rim-66"
+note = "Block VI (RIM-66E) en service en 1983, retiré par l US Navy en 2003, toujours employé à l exportation"
+
+[length]
+value = 4.47
+unit = "m"
+class = "P"
+source = "designation-systems-rim-66"
+note = "valeur publiée du RIM-66B (SM-1MR Block V) ; pas de colonne RIM-66E dans la source"
+
+[diameter]
+value = 0.34
+unit = "m"
+class = "P"
+source = "designation-systems-rim-66"
+note = "RIM-66B"
+
+[span]
+value = 1.07
+unit = "m"
+class = "P"
+source = "designation-systems-rim-66"
+note = "envergure des gouvernes, RIM-66B"
+
+[mass]
+value = 621.0
+unit = "kg"
+class = "P"
+source = "designation-systems-rim-66"
+note = "RIM-66B"
+
+[propulsion]
+value = "dual thrust solid fuel rocket"
+class = "P"
+source = "designation-systems-rim-66"
+note = "moteur Aerojet MK 56 à double poussée (RIM-66B)"
+
+[range_max]
+value = 46000.0
+unit = "m"
+class = "P"
+source = "designation-systems-rim-66"
+note = "25 milles nautiques (RIM-66B) ; 20,5 milles selon wikipedia-santa-maria-class"
+
+[altitude_max]
+value = 24400.0
+unit = "m"
+class = "P"
+source = "designation-systems-rim-66"
+note = "80 000 pieds (RIM-66B)"
+
+[speed_max]
+value = 1190.0
+unit = "m/s"
+class = "P"
+source = "designation-systems-rim-66"
+note = "Mach 3,5"
+
+[guidance]
+value = "monopulse semi-active radar homing"
+class = "P"
+source = "wikipedia-rim-66"
+note = "Block VI : autodirecteur semi-actif monopulse, sans guidage inertiel ni par liaison de données à mi-course ; charge MK 115 à éclats, masse non publiée"
+
+[launch_interval]
+value = 8.0
+unit = "s"
+class = "P"
+source = "wikipedia-mk-13"
+note = "lanceur Mk 13 : un Standard toutes les 8 secondes (un Harpoon toutes les 22 secondes)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[warhead_mass]
+value = 75.9
+unit = "kg"
+class = "C"
+model = "warhead-fraction-v1"
+inputs = ["mass"]
+note = "12,2 % de la masse au lancement, moyenne des munitions de la même famille : 3m9, 48n6dm, 48n6e, 57e6, 5v55r, 9m311-m1, 9m311, 9m317, 9m317m, 9m32m-strela-2m, 9m330, 9m33m3, 9m342-igla-s, 9m37, 9m38m1, 9m82md, 9m83m, 9m96, aim-120c, aim-9m, aim-9x, asraam, aster-15, camm-er, camm, essm, fim-92-stinger, gem-t, grom, iris-t-sl, iris-t-sls, iris-t, magic-2, mica-em, mica-ir, mim-23b, mistral, piorun, r-27er, r-27et, r-27r, r-27t, r-37m, r-73, r-77-1, ram-block-2, rbs-70-bolide, rim-7-sea-sparrow, sm-2-block-3a, starstreak, umkhonto-ir, vt1"
+
+[explosive_mass]
+value = 26.6
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

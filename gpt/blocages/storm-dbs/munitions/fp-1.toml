@@ -1,0 +1,82 @@
+key = "fp-1"
+name = "FP-1"
+kind = "loitering-munition"
+nations = ["UA"]
+manufacturer = "Fire Point"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "wikipedia-fire-point-fp-1"
+note = "production en série depuis octobre 2024"
+
+[mass]
+value = 330
+unit = "kg"
+class = "P"
+source = "mspo-2026-fire-point"
+
+[span]
+value = 6
+unit = "m"
+class = "P"
+source = "mspo-2026-fire-point"
+
+[warhead_mass]
+value = 60
+unit = "kg"
+class = "P"
+source = "mspo-2026-fire-point"
+note = "60 kg selon le constructeur ; jusqu à 120 kg selon ArmyInform"
+
+[warhead_type]
+value = "modular fragmentation or shaped charge"
+class = "P"
+source = "wikipedia-fire-point-fp-1"
+
+[range_max]
+value = 3400000
+unit = "m"
+class = "P"
+source = "mspo-2026-fire-point"
+note = "3 400 km d après la fiche constructeur du salon MSPO 2026 ; 1 600 km dans les annonces de 2025"
+
+[speed_cruise]
+value = 44.44
+unit = "m/s"
+class = "P"
+source = "mspo-2026-fire-point"
+note = "milieu de la plage publiée de 140 à 180 km/h"
+
+[speed_max]
+value = 56.94
+unit = "m/s"
+class = "P"
+source = "mspo-2026-fire-point"
+
+[propulsion]
+value = "twin-cylinder piston, pusher propeller"
+class = "P"
+source = "wikipedia-fire-point-fp-1"
+
+[guidance]
+value = "inertial and satellite, jamming-resistant"
+class = "P"
+source = "wikipedia-fire-point-fp-1"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 22.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

@@ -1,0 +1,63 @@
+key = "gam-bo1"
+name = "Oerlikon GAM-BO1 20 mm (affût naval)"
+kind = "gun"
+nations = ["GB", "ES"]
+manufacturer = "Oerlikon ; BMARC (Royaume-Uni)"
+
+[caliber]
+value = 0.02
+unit = "m"
+class = "P"
+source = "navweaps-20mm-85-gam-bo1"
+note = "canon Oerlikon KAA de 20 mm/85, munition de 20 × 128 mm, sur affût manuel GAM-BO1"
+
+[rate_of_fire]
+value = 15.83
+unit = "Hz"
+class = "P"
+source = "navweaps-20mm-85-gam-bo1"
+note = "cadence théorique de 900 à 1 000 coups par minute, valeur médiane (950)"
+
+[muzzle_velocity]
+value = 1050.0
+unit = "m/s"
+class = "P"
+source = "navweaps-20mm-85-gam-bo1"
+note = "3 440 pieds par seconde"
+
+[range_max]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "navweaps-20mm-85-gam-bo1"
+note = "portée efficace contre une cible de surface ; 1 500 m contre un aéronef, 6 800 m au maximum (obus explosif)"
+
+[mass]
+value = 454.0
+unit = "kg"
+class = "P"
+source = "navweaps-20mm-85-gam-bo1"
+note = "affût complet, environ 1 000 livres ; canon seul 92 kg"
+
+[ready_rounds]
+value = 200
+unit = "1"
+class = "P"
+source = "navweaps-20mm-85-gam-bo1"
+note = "bande de 200 coups sur l affût"
+
+[shell_explosive_mass]
+value = 0.0116
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

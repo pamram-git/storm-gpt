@@ -1,0 +1,86 @@
+key = "48n6e"
+name = "48N6E (S-300PMU1)"
+official = "48Н6Е"
+kind = "surface-to-air-missile"
+nations = ["RU", "GR"]
+manufacturer = "Fakel (Almaz-Antey)"
+
+[in_service]
+value = 1993
+unit = "year"
+class = "P"
+source = "wikipedia-s-300"
+ref = "Variants"
+note = "S-300PMU-1 introduit en 1993, premier S-300 terrestre à tirer le 48N6"
+
+[mass]
+value = 1799.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-s-300pmu1"
+note = "valeur de la page pour le missile 48N6 ; même valeur dans la table de Wikipedia (48N6, production de 1990) ; la page ne détaille pas le 48N6E séparément"
+
+[warhead_mass]
+value = 143.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-s-300pmu1"
+note = "charge explosive de 143 kg selon Army Recognition et Wikipedia (48N6) ; 140 kg selon GlobalSecurity"
+
+[guidance]
+value = "radio command (track-via-missile)"
+class = "P"
+source = "armyrecognition-s-300pmu1"
+note = "guidage par commande radio avec poursuite par le missile (TVM)"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-s-300pmu1"
+note = "150 km contre cibles aérodynamiques"
+
+[range_min]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-s-300pmu1"
+
+[altitude_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-s-300pmu1"
+note = "25 à 30 km selon GlobalSecurity (niveau du système), borne basse retenue"
+
+[speed_max]
+value = 1900.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-300"
+ref = "Missile specifications"
+note = "1 900 m/s pour le 48N6 (production de 1990) ; plus de 2 000 m/s selon GlobalSecurity"
+
+[target_speed_max]
+value = 2800.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-300"
+ref = "Missile specifications"
+note = "vitesse maximale des cibles engagées"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 50.2
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

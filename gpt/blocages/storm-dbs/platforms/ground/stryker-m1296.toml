@@ -1,0 +1,153 @@
+key = "stryker-m1296"
+name = "Stryker M1296 Dragoon"
+category = "infantry-fighting-vehicle"
+nations = ["US", "BG"]
+manufacturer = "General Dynamics Land Systems"
+official = "M1296 Infantry Carrier Vehicle – Dragoon"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-stryker"
+note = "premier Dragoon livré au 2e régiment de cavalerie en Allemagne en décembre 2017 ; 83 en janvier 2025"
+
+[length]
+value = 6.95
+unit = "m"
+class = "P"
+source = "wikipedia-m1296"
+
+[width]
+value = 2.72
+unit = "m"
+class = "P"
+source = "wikipedia-m1296"
+
+[mass_combat]
+value = 19525.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m1296"
+note = "19,525 t avec tourelle Kongsberg et canon XM813 de 30 mm"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-m1296"
+note = "chef de char et pilote, plus 9 fantassins"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-m1296"
+note = "100 km/h"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "caisse de Stryker résistant au 14,5 mm sur l arc frontal : 14,5 mm B-32, 32 mm à 500 m"
+
+[rcs_front]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "wikipedia-stryker"
+note = "canon XM813 de 30 mm (famille Mk44 Bushmaster II) en tourelle téléopérée Kongsberg"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-m1296"
+note = "mitrailleuse coaxiale M240C de 7,62 mm (famille FN MAG)"
+
+[weapon.count]
+value = 400
+unit = "1"
+class = "P"
+source = "wikipedia-m1296"
+note = "400 coups prêts au tir"
+
+[[comm]]
+key = "dbs:comm:sincgars-vehicular"
+source = "fm-11-32"
+note = "le SINCGARS remplace toutes les radios VHF de véhicule de la série AN/VRC-12"
+
+[image]
+file = "images/ground/stryker-m1296.webp"
+title = "M1296 ICV-D Dragoon.jpg"
+author = "Markus Rauchenberger"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:M1296_ICV-D_Dragoon.jpg"
+
+[description]
+sources = ["wikipedia-m1296", "wikipedia-stryker"]
+updated = "2026-11-30"
+en = '''The M1296 Dragoon is an up-gunned version of the American Stryker infantry carrier, developed urgently for the 2nd Cavalry Regiment in Germany and delivered from 2018. It responded to concerns that the lightly armed Stryker would be outgunned by Russian armoured vehicles in a conflict in Europe.
+
+The Dragoon receives an unmanned Kongsberg turret armed with a 30 mm Mk44 Bushmaster II cannon and a coaxial machine gun, which gives it a firepower close to that of a tracked infantry fighting vehicle against light armoured vehicles. It keeps the Stryker's double-V hull, its road mobility and its capacity to carry infantry, with a reduced squad of about seven soldiers. Weighing about 20 tonnes, it remains much less protected than a Bradley or a CV90.
+
+In STORM the Stryker Dragoon is an American wheeled infantry fighting vehicle with an unmanned 30 mm turret.'''
+fr = '''Le M1296 Dragoon est une version mieux armée du transport d'infanterie américain Stryker, développée en urgence pour le 2e régiment de cavalerie basé en Allemagne et livrée à partir de 2018. Elle répondait à la crainte que le Stryker, peu armé, soit surclassé par les blindés russes dans un conflit en Europe.
+
+Le Dragoon reçoit une tourelle téléopérée Kongsberg armée d'un canon Mk44 Bushmaster II de 30 mm et d'une mitrailleuse coaxiale, ce qui lui donne une puissance de feu proche de celle d'un véhicule de combat d'infanterie chenillé contre les blindés légers. Il garde la coque en double V du Stryker, sa mobilité sur route et sa capacité de transport d'infanterie, avec un groupe réduit d'environ sept soldats. D'environ 20 tonnes, il reste bien moins protégé qu'un Bradley ou un CV90.
+
+Dans STORM, le Stryker Dragoon est un véhicule de combat d'infanterie américain à roues, à tourelle téléopérée de 30 mm.'''

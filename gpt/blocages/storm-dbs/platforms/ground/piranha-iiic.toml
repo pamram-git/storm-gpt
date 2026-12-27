@@ -1,0 +1,136 @@
+key = "piranha-iiic"
+name = "Piranha IIIC (Infantería de Marina)"
+category = "armoured-personnel-carrier"
+nations = ["ES", "BE", "RO"]
+manufacturer = "MOWAG (General Dynamics European Land Systems)"
+official = "Piranha IIIC 8x8"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "army-technology-piranha"
+note = "livraisons à l Infantería de Marina depuis 2003 ; 39 commandés (18 en 2001, 21 en 2008) selon Wikipedia ; 21 en cours de modernisation (programme F10, 8 livrés en mai 2024)"
+
+[length]
+value = 7.3
+unit = "m"
+class = "P"
+source = "armyrecognition-piranha-iiic-2024"
+note = "valeur générale du Piranha IIIC ; largeur et hauteur non retenues (2,20 et 2,66 m, apparemment inversées dans la source)"
+
+[mass_combat]
+value = 14000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-piranha-iiic-2024"
+note = "masse opérationnelle ; 14 t de masse maximale selon Army Technology"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-mowag-piranha"
+note = "pilote, chef et tireur, plus cinq passagers dans l encadré général ; jusqu à 13 personnes à bord selon Army Recognition"
+
+[power]
+value = 205000.0
+unit = "W"
+class = "P"
+source = "army-technology-piranha"
+note = "Detroit Diesel 6V53T de 205 kW dans le tableau du Piranha III ; la même page cite des moteurs de 350 à 400 ch, la motorisation des véhicules espagnols n est pas précisée"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "armyrecognition-piranha-iiic-2024"
+note = "100 km/h ; 10 km/h dans l eau"
+
+[speed_max_water]
+value = 2.78
+unit = "m/s"
+class = "P"
+source = "armyrecognition-piranha-iiic-2024"
+note = "10 km/h dans l eau"
+
+[range_road]
+value = 750000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-piranha-iiic-2024"
+note = "750 km sur route"
+
+[rcs_front]
+value = 263.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 395.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 263.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 395.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-mowag-piranha"
+note = "26 véhicules de combat à tourelleau téléopéré KMW de 12,7 mm ou lance-grenades de 40 mm ; 4 véhicules à tourelle Lance de 30 mm Mauser non modélisés ici ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mowag-piranha", "army-technology-piranha", "armyrecognition-piranha-iiic-2024"]
+updated = "2026-12-02"
+en = '''The Piranha IIIC is an eight-wheeled armoured vehicle designed in Switzerland by MOWAG, now part of General Dynamics European Land Systems. The Spanish Navy's marines (Infantería de Marina) ordered 39, 18 in 2001 and 21 in 2008, with deliveries from 2003. Their fleet comprises 26 combat vehicles with a 12.7 mm remote weapon station or a 40 mm grenade launcher, four with a 30 mm Lance turret, four engineer vehicles, two command posts, an electronic warfare vehicle, an ambulance and a recovery vehicle. Other Piranha III users include Switzerland, Belgium, Denmark, Ireland, Brazil and Sweden. Under the F10 mid-life programme, GDELS-Santa Bárbara Sistemas is refurbishing 21 Spanish vehicles; eight had been handed back by May 2024.
+
+The Piranha IIIC is 7.3 m long, weighs about 14 tonnes and reaches 100 km/h on road, with a range of 750 km. It is amphibious and swims at 10 km/h, a useful asset for a landing force. The crew is three, driver, commander and gunner, and up to 13 people can be on board. Protection is modular and scalable against bullets, mines, improvised explosive devices and rocket-propelled grenades, with NBC protection, fire suppression and a self-recovery winch. The engine of the Spanish vehicles is not specified in the sources.
+
+In STORM the Piranha IIIC is the armoured carrier of Spanish marines once ashore, and its main limitation is its light armament, a 12.7 mm machine gun, and the lack of published armour figures; the 30 mm Lance turret version is not modelled.'''
+fr = '''Le Piranha IIIC est un véhicule blindé à huit roues conçu en Suisse par MOWAG, aujourd'hui intégré à General Dynamics European Land Systems. L'Infantería de Marina espagnole en a commandé 39, 18 en 2001 et 21 en 2008, avec des livraisons à partir de 2003. Sa flotte comprend 26 véhicules de combat à tourelleau téléopéré de 12,7 mm ou à lance-grenades de 40 mm, quatre à tourelle Lance de 30 mm, quatre véhicules du génie, deux postes de commandement, un véhicule de guerre électronique, une ambulance et un dépanneur. Parmi les autres utilisateurs du Piranha III figurent la Suisse, la Belgique, le Danemark, l'Irlande, le Brésil et la Suède. Dans le cadre du programme de mi-vie F10, GDELS-Santa Bárbara Sistemas rénove 21 véhicules espagnols ; huit avaient été rendus en mai 2024.
+
+Le Piranha IIIC mesure 7,3 m, pèse environ 14 tonnes et atteint 100 km/h sur route, avec une autonomie de 750 km. Il est amphibie et nage à 10 km/h, un atout pour une force de débarquement. L'équipage compte trois hommes, pilote, chef et tireur, et jusqu'à 13 personnes peuvent prendre place à bord. La protection, modulaire et évolutive, couvre les balles, les mines, les engins explosifs improvisés et les roquettes antichars, avec protection NBC, extinction automatique et treuil d'autodépannage. Le moteur des véhicules espagnols n'est pas précisé par les sources.
+
+Dans STORM, le Piranha IIIC est le transport blindé de l'infanterie de marine espagnole une fois à terre, et sa principale limite est son armement léger, une mitrailleuse de 12,7 mm, et l'absence de valeurs de blindage publiées ; la version à tourelle Lance de 30 mm n'est pas modélisée.'''
+
+[image]
+file = "images/ground/piranha-iiic.webp"
+title = "Vehículo de combate de infantería Piranha III de la Infantería de Marina española en el garaje del L-61 (34292845303).jpg"
+author = "Contando Estrelas from Vigo, España / Spain"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Veh%C3%ADculo_de_combate_de_infanter%C3%ADa_Piranha_III_de_la_Infanter%C3%ADa_de_Marina_espa%C3%B1ola_en_el_garaje_del_L-61_%2834292845303%29.jpg"
+illustration = true
+note = "Version VCI à tourelle 25 mm, dans le garage du L-61 Juan Carlos I"

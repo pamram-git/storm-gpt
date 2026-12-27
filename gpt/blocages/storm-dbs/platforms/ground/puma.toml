@@ -1,0 +1,268 @@
+key = "puma"
+name = "Puma (niveau C)"
+category = "infantry-fighting-vehicle"
+nations = ["DE"]
+manufacturer = "PSM (KNDS Deutschland, Rheinmetall)"
+official = "Schützenpanzer Puma"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-puma"
+note = "mise en service officielle le 24 juin 2015"
+
+[length]
+value = 7.4
+unit = "m"
+class = "P"
+source = "wikipedia-puma"
+ref = "Specifications"
+
+[width]
+value = 4.0
+unit = "m"
+class = "P"
+source = "wikipedia-puma"
+ref = "Specifications"
+note = "avec surblindage ; 3,7 m en niveau A"
+
+[height]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-puma"
+ref = "Specifications"
+note = "toit de tourelle ; 3,6 m aux optiques"
+
+[mass_combat]
+value = 43000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-puma"
+ref = "Specifications"
+note = "niveau de protection C ; 31,4 t en niveau A"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-puma"
+
+[troops]
+value = 6
+unit = "persons"
+class = "P"
+source = "wikipedia-puma"
+
+[power]
+value = 800000.0
+unit = "W"
+class = "P"
+source = "wikipedia-puma"
+ref = "Specifications"
+note = "MTU MT 892, 1 088 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-puma"
+ref = "Specifications"
+note = "70 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-puma"
+ref = "Specifications"
+
+[threat_hull_front]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "avant au-delà du niveau 6 STANAG 4569 (flèche de 30 mm, Wikipedia Puma) : flèche 30 × 173 mm, 100 mm à 1 000 m"
+
+[threat_turret_front]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "même protection frontale"
+
+[threat_hull_side]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "flancs du niveau C protégés à peu près comme l avant contre les flèches de moyen calibre (Wikipedia Puma)"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-puma"
+ref = "Fire control"
+note = "télémètres laser au périscope PERI et au viseur du tireur"
+
+[thermal_generation]
+value = 3
+unit = "1"
+class = "P"
+source = "edr-leopard-2"
+note = "périscope PERI RTWL du Puma avec caméra thermique de troisième génération"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-puma"
+ref = "Fire control"
+note = "tourelle téléopérée stabilisée, tir en roulant"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-puma"
+ref = "Protection"
+note = "huit lance-pots fumigènes, système MUSS"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 270.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 405.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 270.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 405.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ke]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ce]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side"]
+note = "pénétration de la menace arrêtée"
+
+[[store]]
+key = "dbs:munition:spike-lr"
+source = "wikipedia-puma"
+note = "lanceur EuroSpike sur la tourelle (MELLS), deux missiles"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-puma"
+
+[[weapon]]
+key = "dbs:weapon:mk30-2"
+source = "wikipedia-puma"
+ref = "Armament"
+
+[[weapon]]
+key = "dbs:weapon:mg4"
+source = "wikipedia-puma"
+note = "MG4 coaxiale de 5,56 mm"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-puma"
+note = "1 000 coups prêts et 1 000 en réserve"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/puma.webp"
+title = "Puma IFV Wettin Sword 2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Puma_IFV_Wettin_Sword_2022.jpg"
+
+[description]
+sources = ["wikipedia-puma"]
+updated = "2026-11-30"
+en = '''The Puma is the German tracked infantry fighting vehicle built by PSM, a joint venture of KNDS Deutschland and Rheinmetall, and delivered to the Bundeswehr from 2015 to replace the Marder. It is one of the most advanced and best-protected vehicles of its kind, but also one of the most expensive, and its introduction was marked by reliability problems.
+
+The Puma's modular armour gives two levels of protection: level A, light enough for air transport, and level C, about 41 tonnes, which protects against heavy anti-tank weapons and mines. Its unmanned turret is armed with a 30 mm Mk30-2 cannon firing programmable air-burst rounds, a machine gun and, on modernised vehicles, Spike-LR anti-tank missiles. It carries a crew of three and six soldiers, and offers advanced electronics and a defensive suite.
+
+In STORM the Puma is a heavily protected German infantry fighting vehicle with an unmanned 30 mm turret.'''
+fr = '''Le Puma est le véhicule de combat d'infanterie chenillé allemand construit par PSM, coentreprise de KNDS Deutschland et Rheinmetall, et livré à la Bundeswehr à partir de 2015 pour remplacer le Marder. C'est l'un des véhicules de ce type les plus avancés et les mieux protégés, mais aussi l'un des plus coûteux, et son introduction a été marquée par des problèmes de fiabilité.
+
+Le blindage modulaire du Puma donne deux niveaux de protection : le niveau A, assez léger pour le transport aérien, et le niveau C, d'environ 41 tonnes, qui protège contre les armes antichars lourdes et les mines. Sa tourelle téléopérée est armée d'un canon Mk30-2 de 30 mm tirant des obus programmables à explosion aérienne, d'une mitrailleuse et, sur les véhicules modernisés, de missiles antichars Spike-LR. Il transporte un équipage de trois et six soldats et dispose d'une électronique avancée et d'un ensemble défensif.
+
+Dans STORM, le Puma est un véhicule de combat d'infanterie allemand très protégé, à tourelle téléopérée de 30 mm.'''

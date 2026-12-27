@@ -1,0 +1,85 @@
+key = "gbu-31"
+name = "GBU-31 JDAM (Mk 84)"
+official = "GBU-31"
+kind = "guided-bomb"
+nations = ["US"]
+manufacturer = "Boeing"
+
+[in_service]
+value = 1999
+unit = "year"
+class = "P"
+source = "wikipedia-jdam"
+note = "famille JDAM en service depuis 1999"
+
+[mass]
+value = 925.4
+unit = "kg"
+class = "P"
+source = "wikipedia-jdam"
+ref = "Bomb specifications"
+note = "version Mk 84 (961,4 kg avec BLU-109)"
+
+[length]
+value = 3.85
+unit = "m"
+class = "P"
+source = "wikipedia-jdam"
+ref = "Bomb specifications"
+
+[diameter]
+value = 0.46
+unit = "m"
+class = "P"
+source = "wikipedia-mk84"
+ref = "Specifications"
+note = "corps de bombe Mk 84"
+
+[warhead_mass]
+value = 429.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mk84"
+ref = "Specifications"
+
+[explosive_mass]
+value = 429.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mk84"
+note = "tritonal"
+
+[range_max]
+value = 24000.0
+unit = "m"
+class = "P"
+source = "wikipedia-jdam"
+ref = "Bomb specifications"
+note = "13 milles nautiques ; l introduction donne jusqu à 15 milles nautiques"
+
+[cep]
+value = 5.0
+unit = "m"
+class = "P"
+source = "wikipedia-jdam"
+ref = "Bomb specifications"
+note = "avec GPS ; 30 m en inertiel seul"
+
+[guidance]
+value = "GPS/INS"
+class = "P"
+source = "wikipedia-jdam"
+ref = "Bomb specifications"
+
+[explosive_type]
+value = "Tritonal"
+class = "P"
+source = "wikipedia-mk84"
+
+[tnt_factor]
+value = 1.05
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["explosive_type"]
+note = "efficacité relative publiée de l'explosif (Tritonal)"

@@ -1,0 +1,70 @@
+key = "m31-gmlrs"
+name = "M31 GMLRS Unitary"
+kind = "guided-rocket"
+nations = ["US", "GB", "DE", "PL", "EE", "LT", "FI", "NO", "FR", "IT"]
+manufacturer = "Lockheed Martin"
+
+[length]
+value = 3.937
+unit = "m"
+class = "P"
+source = "fas-gmlrs-2012"
+
+[diameter]
+value = 0.227
+unit = "m"
+class = "P"
+source = "fas-gmlrs-2012"
+
+[warhead_mass]
+value = 91.0
+unit = "kg"
+class = "P"
+source = "wikipedia-himars"
+ref = "GMLRS"
+note = "charge unitaire de 200 livres"
+
+[explosive_mass]
+value = 23.0
+unit = "kg"
+class = "P"
+source = "wikipedia-himars"
+ref = "GMLRS"
+note = "51 livres de PBX-109"
+
+[range_max]
+value = 92000.0
+unit = "m"
+class = "P"
+source = "wikipedia-himars"
+ref = "GMLRS"
+note = "15 à 92 km ; plus de 70 km selon Lockheed Martin"
+
+[range_min]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "wikipedia-himars"
+ref = "GMLRS"
+
+[cep]
+value = 2.7
+unit = "m"
+class = "P"
+source = "dote-gmlrs-2014"
+ref = "Executive summary"
+note = "écart médian de 2,7 m aux essais de 2014 de la GMLRS-AW, même guidage que la M31A1 (dote-gmlrs-2015) ; spécification inférieure à 15 m"
+
+[guidance]
+value = "inertial, GPS"
+class = "P"
+source = "fas-gmlrs-2012"
+note = "guidage inertiel recalé par GPS"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

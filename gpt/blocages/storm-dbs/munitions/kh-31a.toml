@@ -1,0 +1,136 @@
+key = "kh-31a"
+name = "Kh-31A (AS-17 Krypton)"
+official = "Kh-31A"
+nato = "AS-17 Krypton"
+kind = "anti-ship-missile"
+nations = ["RU"]
+manufacturer = "Tactical Missiles Corporation"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "wikipedia-kh-31"
+ref = "Service history"
+note = "famille Kh-31"
+
+[mass]
+value = 610.0
+unit = "kg"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Launching missile weight"
+
+[length]
+value = 4.7
+unit = "m"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Overall missile dimensions"
+
+[diameter]
+value = 0.36
+unit = "m"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Overall missile dimensions"
+
+[span]
+value = 0.914
+unit = "m"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Canard span"
+
+[warhead_mass]
+value = 94.0
+unit = "kg"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Warhead weight"
+
+[warhead_type]
+value = "penetrating"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Warhead type"
+
+[guidance]
+value = "active radar homing"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Guidance system"
+
+[propulsion]
+value = "combined (rocket booster and ramjet)"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Propulsion system"
+
+[range_max]
+value = 70000.0
+unit = "m"
+class = "P"
+source = "roe-kh-31a"
+ref = "Firing range, max"
+note = "70 km en tir à 15 km d altitude, 50 km à 10 km, 25 km sous 6,5 km (fsvts-kh-31a)"
+
+[range_min]
+value = 7500.0
+unit = "m"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Minimum launch range"
+
+[launch_altitude_min]
+value = 100.0
+unit = "m"
+class = "P"
+source = "roe-kh-31a"
+ref = "Operational altitude envelope"
+
+[launch_altitude_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "roe-kh-31a"
+ref = "Operational altitude envelope"
+
+[speed_max]
+value = 1000.0
+unit = "m/s"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Maximum path speed"
+
+[speed_mean]
+value = 650.0
+unit = "m/s"
+class = "P"
+source = "fsvts-kh-31a"
+ref = "Average flight speed"
+note = "600 à 700 m/s publiés, milieu de la fourchette"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 42900.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 360 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[explosive_mass]
+value = 35.6
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

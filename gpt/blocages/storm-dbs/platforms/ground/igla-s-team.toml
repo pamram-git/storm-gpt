@@ -1,0 +1,57 @@
+key = "igla-s-team"
+name = "Équipe Igla-S"
+category = "infantry-team"
+nations = ["RU"]
+manufacturer = "KBM"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "wikipedia-igla-s"
+
+[crew]
+value = 1.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 11 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:9m342-igla-s"
+source = "wikipedia-igla-s"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-igla-s"
+note = "un missile prêt au tir dans le lanceur ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/igla-s-team.webp"
+title = "IGLA-S MANPADS at IDELF-2008.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:IGLA-S_MANPADS_at_IDELF-2008.jpg"
+
+[description]
+sources = ["wikipedia-igla-s"]
+updated = "2026-11-30"
+en = '''This entry is a Russian infantry air defence team armed with the 9K338 Igla-S man-portable surface-to-air missile, developed by the KBM bureau and in service since 2004. Two soldiers carry the launcher and its missiles, and can fire within seconds from cover, a rooftop or a vehicle.
+
+The 9M342 missile has a two-colour infrared seeker that resists flares better than earlier models, and a proximity fuze that lets it destroy a target without a direct hit. It can engage helicopters, aircraft, drones and cruise missiles at up to about 6 kilometres and 3.5 kilometres altitude. Cheap, light and hard to spot, man-portable missiles are a major threat to low-flying aircraft and helicopters, as both sides have shown in Ukraine.
+
+In STORM the Igla-S team is a discreet Russian infantry air defence, dangerous to helicopters and aircraft flying low.'''
+fr = '''Cette fiche est une équipe russe de défense aérienne d'infanterie armée du missile sol-air portable 9K338 Igla-S, développé par le bureau KBM et en service depuis 2004. Deux soldats portent le lanceur et ses missiles, et peuvent tirer en quelques secondes depuis un couvert, un toit ou un véhicule.
+
+Le missile 9M342 a un autodirecteur infrarouge bicolore qui résiste mieux aux leurres que les modèles précédents, et une fusée de proximité qui lui permet de détruire une cible sans coup direct. Il engage hélicoptères, avions, drones et missiles de croisière jusqu'à environ 6 kilomètres et 3,5 kilomètres d'altitude. Bon marché, légers et difficiles à repérer, les missiles portables sont une menace majeure pour les avions et hélicoptères volant bas, comme les deux camps l'ont montré en Ukraine.
+
+Dans STORM, l'équipe Igla-S est une défense aérienne d'infanterie russe discrète, dangereuse pour les hélicoptères et les avions volant bas.'''

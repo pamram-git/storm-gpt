@@ -1,0 +1,180 @@
+# English names of storm-dbs objects (lot ML1.4). Reference names stay in the data files.
+
+["dbs:munition:9m22u"]
+name = "9M22U 122 mm rocket (M-21OF)"
+
+["dbs:munition:chaff-cartridge"]
+name = "Chaff cartridge (aircraft, generic)"
+
+["dbs:munition:cirit"]
+name = "Cirit (70 mm laser-guided rocket)"
+
+["dbs:munition:f21"]
+name = "F21 Artemis"
+
+["dbs:munition:fab-500-umpk"]
+name = "FAB-500 M-62 with UMPK glide kit"
+
+["dbs:munition:fg29"]
+name = "FG29 (multi-influence mine)"
+
+["dbs:munition:flare-cartridge"]
+name = "Infrared flare (aircraft, generic)"
+
+["dbs:munition:hydra-70-m151"]
+name = "Hydra 70 (Mk 66, M151 warhead)"
+
+["dbs:munition:lancet-3"]
+name = "Lancet-3 (item 51)"
+
+["dbs:munition:magura-v5-charge"]
+name = "Magura V5 warhead"
+
+["dbs:munition:mdcn"]
+name = "MdCN (naval cruise missile)"
+
+["dbs:munition:mdm-1"]
+name = "MDM-1 (influence bottom mine)"
+
+["dbs:munition:mk-182-chaff"]
+name = "Mk 182 (seduction chaff, 130 mm)"
+
+["dbs:munition:mk-46"]
+name = "Mk 46 Mod 5 lightweight torpedo"
+
+["dbs:munition:mk-54"]
+name = "Mk 54 lightweight torpedo"
+
+["dbs:munition:naval-chaff"]
+name = "Naval seduction chaff (generic)"
+
+["dbs:munition:rgb-60"]
+name = "RGB-60 (anti-submarine depth charge of the RBU-6000 Smerch-2)"
+
+["dbs:munition:sting-ray"]
+name = "Sting Ray lightweight torpedo"
+
+["dbs:munition:l5-mod4"]
+name = "L5 Mod 4 (533 mm torpedo)"
+
+["dbs:munition:lar-160-mk4"]
+name = "LAR-160 Mk IV (LAROM 160 mm rocket)"
+
+["dbs:munition:hisar-o"]
+name = "Hisar-O (medium-altitude surface-to-air missile)"
+
+["dbs:munition:tr-122"]
+name = "TR-122 122 mm rocket"
+
+["dbs:munition:hisar-a-plus"]
+name = "Hisar-A+ (short-range surface-to-air missile)"
+
+["dbs:munition:trg-300"]
+name = "TRG-300 Tiger guided rocket (Kasırga)"
+
+
+
+["dbs:munition:magura-v7-charge"]
+name = "Magura V7 warhead"
+
+["dbs:munition:sea-baby-charge"]
+name = "Sea Baby warhead"
+
+["dbs:munition:ram-ii"]
+name = "RAM II"
+
+["dbs:munition:sting-charge"]
+name = "Sting warhead"
+
+["dbs:munition:rpg-7"]
+name = "RPG-7 (PG-7VL rocket)"
+
+["dbs:munition:carl-gustaf"]
+name = "Carl-Gustaf 84 mm (FFV 751 round)"
+
+["dbs:munition:at4"]
+name = "AT4 CS 84 mm (ABL, Pansarskott m/86)"
+
+["dbs:munition:9m729"]
+name = "9M729 (Iskander-K)"
+
+["dbs:munition:9m728"]
+name = "9M728 (Iskander-K, R-500)"
+
+["dbs:munition:9m96e2"]
+name = "9M96E2 (S-350, S-400)"
+
+["dbs:munition:9m83m"]
+name = "9M83M (S-300V4)"
+
+["dbs:munition:9m82md"]
+name = "9M82MD (S-300V4)"
+
+["dbs:munition:40n6m"]
+name = "40N6M (S-500)"
+
+["dbs:munition:77n6"]
+name = "77N6-N (S-500)"
+
+["dbs:munition:40n6e"]
+name = "40N6E (S-400, long range)"
+
+["dbs:munition:fuel-tank-1000l-eurofighter"]
+name = "1,000 l drop tank (Eurofighter)"
+
+["dbs:munition:fuel-tank-370gal"]
+name = "370-gallon drop tank (F-16, underwing)"
+
+["dbs:munition:fuel-tank-300gal"]
+name = "300-gallon drop tank (F-16, centreline)"
+
+["dbs:munition:fuel-tank-ptb-2500"]
+name = "PTB-2500 drop tank (MiG-31)"
+
+["dbs:munition:fuel-tank-330gal-fpu8"]
+name = "FPU-8/A 330-gallon drop tank (F/A-18)"
+
+["dbs:munition:fuel-tank-600gal-f-4"]
+name = "600-gallon centreline drop tank (F-4)"
+
+["dbs:munition:fuel-tank-150gal-t-50"]
+name = "150-gallon drop tank (T-50 / FA-50)"
+
+["dbs:munition:fuel-tank-1000l-gripen"]
+name = "1,000-litre drop tank (Gripen)"
+
+["dbs:munition:fuel-tank-rpl-1250"]
+name = "1,250-litre supersonic drop tank (Rafale)"
+
+["dbs:munition:fuel-tank-rpl-2000"]
+name = "2,000-litre subsonic drop tank (Rafale)"
+
+["dbs:munition:fuel-tank-1700l-mirage-2000"]
+name = "1,700-litre drop tank (Mirage 2000, underwing)"
+
+["dbs:munition:fuel-tank-1300l-mirage-2000"]
+name = "1,300-litre drop tank (Mirage 2000, centreline)"
+
+["dbs:munition:fuel-tank-300gal-av-8b"]
+name = "300-gallon drop tank (AV-8B)"
+
+["dbs:munition:fuel-tank-ptb-1500"]
+name = "PTB-1500 drop tank (MiG-29, centreline)"
+
+["dbs:munition:fuel-tank-ptb-1150"]
+name = "PTB-1150 drop tank (MiG-29, underwing)"
+
+["dbs:munition:fuel-tank-ptb-2150"]
+name = "PTB-2150 drop tank (MiG-29K)"
+
+["dbs:munition:fuel-tank-ptb-3000"]
+name = "PTB-3000 drop tank (Su-24M, Su-34)"
+
+["dbs:munition:fuel-tank-ptb-800"]
+name = "PTB-800 drop tank (Su-25)"
+
+["dbs:munition:fuel-tank-ptb-2000"]
+name = "PTB-2000 drop tank (Su-35S)"
+
+["dbs:munition:fuel-tank-600gal-a-10"]
+name = "600-gallon drop tank (A-10)"

@@ -1,0 +1,17 @@
+key = "an-aps-115"
+name = "AN/APS-115"
+kind = "radar-airborne-maritime"
+manufacturer = "Raytheon (Texas Instruments)"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-an-aps-115"
+note = "bande non indiquée pour l'APS-115 lui-même ; son prédécesseur AN/APS-80, dont il est une version automatique, est un radar en bande X"
+
+[range_1m2]
+value = 37040.0
+unit = "m"
+class = "P"
+source = "wikipedia-an-aps-115"
+note = "environ 20 milles nautiques contre une cible de 1 m2 ; 15,5 milles nautiques contre un périscope"

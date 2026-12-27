@@ -1,0 +1,56 @@
+key = "verba-team"
+name = "Tireur Verba"
+category = "infantry-team"
+nations = ["RU"]
+manufacturer = "KBM"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-verba"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "armyrecognition-verba"
+note = "un soldat"
+
+[[store]]
+key = "dbs:munition:9m336-verba"
+source = "fsvts-verba"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "fsvts-verba"
+note = "un missile prêt au tir dans le lanceur ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/verba-team.webp"
+title = "9K333 Verba MANPAD at Military-technical forum ARMY-2016 01.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3A9K333_Verba_MANPAD_at_Military-technical_forum_ARMY-2016_01.jpg"
+
+[description]
+sources = ["wikipedia-verba", "armyrecognition-verba"]
+updated = "2026-11-30"
+en = '''This entry is a Russian soldier armed with the 9K333 Verba man-portable surface-to-air missile, developed by the KBM bureau and in service since 2015 as the successor to the Igla-S. It equips Russian ground forces and airborne troops, and is used in Ukraine against drones, helicopters and aircraft.
+
+The 9M336 missile has a three-band seeker, ultraviolet, near infrared and mid infrared, which makes it much more resistant to flares and infrared countermeasures and more sensitive to targets with a weak heat signature, such as small drones and cruise missiles. Its range reaches about 6.4 kilometres and its ceiling about 4.5 kilometres. Verba gunners can be linked to a command system that gives them early warning of targets.
+
+In STORM the Verba gunner is a modern Russian man-portable air defence, very hard to decoy with flares.'''
+fr = '''Cette fiche est un tireur russe armé du missile sol-air portable 9K333 Verba, développé par le bureau KBM et en service depuis 2015 pour succéder à l'Igla-S. Il équipe les forces terrestres et les troupes aéroportées russes, et est employé en Ukraine contre les drones, les hélicoptères et les avions.
+
+Le missile 9M336 a un autodirecteur à trois bandes, ultraviolet, proche et moyen infrarouge, qui le rend bien plus résistant aux leurres et contre-mesures infrarouges et plus sensible aux cibles à faible signature thermique, comme les petits drones et les missiles de croisière. Sa portée atteint environ 6,4 kilomètres et son plafond environ 4,5 kilomètres. Les tireurs de Verba peuvent être reliés à un système de commandement qui les alerte à l'avance de l'arrivée des cibles.
+
+Dans STORM, le tireur Verba est une défense aérienne portable russe moderne, très difficile à leurrer.'''

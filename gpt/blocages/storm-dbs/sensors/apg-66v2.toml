@@ -1,0 +1,32 @@
+key = "apg-66v2"
+name = "AN/APG-66(V)2"
+kind = "radar-airborne-fire-control"
+manufacturer = "Westinghouse (Northrop Grumman)"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-apg-66"
+note = "émetteur de 6,2 à 10,9 GHz"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "E"
+like = "dbs:sensor:n001"
+why = "cible de référence non publiée pour le APG-66(V)2 ; un chasseur, pris à 3 m2 comme la cible de référence publiée du N001 (même époque, même rôle)"
+
+[range_max]
+value = 83000.0
+unit = "m"
+class = "P"
+source = "wikipedia-apg-66"
+note = "83 km pour la version (V)2 des F-16 MLU ; cible de référence non publiée"
+
+[range_1m2]
+value = 63100.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

@@ -1,0 +1,15 @@
+key = "pt-type-214-group"
+name = "Submarinos classe Tridente"
+nations = ["PT"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:subsurface:type-214"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-tridente-class"
+note = "Page lue : Tridente et Arpão en service."

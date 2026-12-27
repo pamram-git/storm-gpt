@@ -1,0 +1,68 @@
+key = "9a83me"
+name = "S-300V4 (lanceur 9A83ME)"
+official = "9А83МЕ (ЗРС С-300В4 «Антей-4000»)"
+nato = "SA-23a Gladiator"
+category = "long-range-air-defence"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "armyrecognition-s-300v4-ukraine"
+note = "livraisons de l S-300V4 à l armée russe à partir de 2014 (armyrecognition-s-300v4-ukraine)"
+
+[chassis]
+value = "MT-T"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "tracteur chenillé MT-T"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "valeur du tracteur chenillé MT-T, équivalent le plus proche du châssis porteur ; lanceur non compris ; 65 km/h (S-300V TELAR and TEL/TL vehicles)"
+
+[[store]]
+key = "dbs:munition:9m83m"
+source = "armyrecognition-s-300vm"
+ref = "Launchers"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "quatre missiles 9M83M/ME en conteneurs de transport et de tir"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-s-300v", "wikipedia-s-300vm", "armyrecognition-s-300vm", "armyrecognition-s-300v4-ukraine", "roe-antey-4000"]
+updated = "2026-12-17"
+en = '''The 9A83ME is the launcher of the S-300V4 air defence system, called Antey-4000 on the export market, the most recent development of the tracked S-300V family built by Almaz-Antey. Unlike the S-300P family, the S-300V (Voyska, for ground forces) rides on tracked vehicles and was designed to protect army formations from aircraft and from tactical and theatre ballistic missiles. Deliveries of the V4 version to the Russian army began in 2014.
+
+The 9A83ME carries four 9M83M missiles in tubes raised vertically to fire, with a range of about 200 kilometres, while a companion launcher, the 9A84ME, carries two heavier 9M82MD missiles that can reach 400 kilometres. The battery works with a command post, circular and sector surveillance radars and a multichannel guidance station that can engage up to 24 aerial targets or 16 ballistic missiles at once. The system entered combat duty in Russia's Far East and has been deployed in Syria and Ukraine.
+
+In STORM the 9A83ME fires 9M83M missiles that threaten aircraft and ballistic missiles in the army's zone of action.'''
+fr = '''Le 9A83ME est le lanceur du système de défense aérienne S-300V4, appelé Antey-4000 à l'exportation, le développement le plus récent de la famille chenillée S-300V construite par Almaz-Anteï. À la différence de la famille S-300P, le S-300V (V pour Voïska, forces terrestres) roule sur des véhicules chenillés et a été conçu pour protéger les formations de l'armée contre les avions et contre les missiles balistiques tactiques et de théâtre. Les livraisons de la version V4 à l'armée russe ont commencé en 2014.
+
+Le 9A83ME emporte quatre missiles 9M83M dans des tubes dressés à la verticale pour le tir, d'une portée d'environ 200 kilomètres, tandis qu'un lanceur compagnon, le 9A84ME, emporte deux missiles 9M82MD plus lourds qui atteignent 400 kilomètres. La batterie travaille avec un poste de commandement, des radars de veille circulaire et sectorielle et une station de guidage multivoie capable d'engager jusqu'à 24 cibles aériennes ou 16 missiles balistiques à la fois. Le système est entré en service de combat en Extrême-Orient russe et a été déployé en Syrie et en Ukraine.
+
+Dans STORM, le 9A83ME tire des missiles 9M83M qui menacent les avions et les missiles balistiques dans la zone d'action de l'armée.'''
+
+[image]
+file = "images/ground/9a83me.webp"
+title = "9A83 TELAR side view.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:9A83_TELAR_side_view.jpg"
+illustration = true
+note = "9A83 du S-300V de première génération (même châssis), à défaut d'une photo libre du 9A83ME du S-300V4"

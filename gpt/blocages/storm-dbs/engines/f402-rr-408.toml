@@ -1,0 +1,25 @@
+key = "f402-rr-408"
+name = "Rolls-Royce Pegasus F402-RR-408 (Mk 107)"
+kind = "turbofan"
+manufacturer = "Rolls-Royce"
+
+[thrust_dry]
+value = 105900.0
+unit = "N"
+class = "P"
+source = "wikipedia-pegasus"
+note = "Pegasus 11-61 (Mk 107) : 23 800 lbf (106 kN) ; la page de l AV-8B donne 23 500 lbf (105 kN) ; turbofan à poussée orientable, sans postcombustion"
+
+[mass]
+value = 1796.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pegasus"
+note = "3 960 livres, caractéristiques générales du Pegasus (non propres au Mk 107)"
+
+[sfc_dry]
+value = 0.00002153
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-pegasus"
+note = "0,76 lb/(lbf.h), caractéristiques générales du Pegasus"

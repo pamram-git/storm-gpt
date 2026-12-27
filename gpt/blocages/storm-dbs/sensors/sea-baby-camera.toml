@@ -1,0 +1,7 @@
+key = "sea-baby-camera"
+name = "Caméra du Sea Baby"
+kind = "electro-optical"
+manufacturer = "Service de sécurité d'Ukraine (SBU)"
+
+[thermal]
+class = "I"

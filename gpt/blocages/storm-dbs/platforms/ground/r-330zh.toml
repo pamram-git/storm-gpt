@@ -1,0 +1,134 @@
+key = "r-330zh"
+name = "R-330Zh Zhitel (station de brouillage)"
+category = "ground-electronic-warfare"
+nations = ["RU"]
+manufacturer = "Protek (Voronej)"
+official = "Р-330Ж «Житель»"
+
+[chassis]
+value = "Ural-43203"
+class = "P"
+source = "roe-r-330zh"
+ref = "Standard transport vehicle: URAL-43203 truck"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "roe-r-330zh"
+ref = "Crew: 3 in peacetime, 4 in wartime"
+
+[deploy_time]
+value = 2400.0
+unit = "s"
+class = "P"
+source = "roe-r-330zh"
+ref = "Emplacement (displacement) time: not more than 40 minutes"
+
+[speed_max_road]
+value = 23.61
+unit = "m/s"
+class = "P"
+source = "armyrecognition-r-330zh"
+note = "camion Ural-43203, 85 km/h"
+
+[length]
+value = 7.36
+unit = "m"
+class = "P"
+source = "armyrecognition-r-330zh"
+note = "camion en ordre de route"
+
+[width]
+value = 2.55
+unit = "m"
+class = "P"
+source = "armyrecognition-r-330zh"
+note = "camion en ordre de route"
+
+[height]
+value = 2.71
+unit = "m"
+class = "P"
+source = "armyrecognition-r-330zh"
+note = "camion en ordre de route"
+
+[mass_combat]
+value = 15300.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:bm-21"
+why = "masse totale autorisée de la famille Ural-4320, dont dérive le 43203 ; masse totale autorisée de l'Ural-4320 (14 975 kg selon le moteur) (Ural-4320)"
+
+[visual_range]
+value = 4700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 268.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 402.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 268.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 402.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:r-330zh"
+source = "roe-r-330zh"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/r-330zh.webp"
+title = "R-330Zh Zhitel jammer.jpg"
+author = "Денис Абрамов (Denis Abramov), Минобороны России"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:R-330Zh_Zhitel_jammer.jpg"
+illustration = true
+note = "station déployée en exercice, 19/07/2018 (ministère russe de la Défense)"
+
+[description]
+sources = ["armyrecognition-r-330zh"]
+updated = "2026-11-30"
+en = '''The R-330Zh Zhitel is a Russian automated jamming station developed by Protek in Voronezh, mounted on a KamAZ truck with several antennas. It is used by Russian electronic warfare units to detect, locate and jam radio communications and satellite navigation signals.
+
+The Zhitel can jam satellite communication terminals, such as Inmarsat and Iridium, cellular networks and GPS receivers over a radius of about 20 to 30 kilometres, disrupting the communications of enemy units and the guidance of drones and precision-guided weapons. It has been used by Russian forces in Donbas since 2014 and in the war since 2022, and several have been destroyed by Ukrainian strikes, since a jammer that radiates can be located.
+
+In STORM the R-330Zh is a Russian jamming station that disrupts communications and satellite navigation around it.'''
+fr = '''Le R-330Jh Jitel est une station de brouillage automatisée russe développée par Protek à Voronej, montée sur camion KamAZ avec plusieurs antennes. Il est employé par les unités russes de guerre électronique pour détecter, localiser et brouiller les communications radio et les signaux de navigation par satellite.
+
+Le Jitel peut brouiller les terminaux de télécommunications par satellite, comme Inmarsat et Iridium, les réseaux de téléphonie mobile et les récepteurs GPS dans un rayon d'environ 20 à 30 kilomètres, perturbant les communications des unités ennemies et le guidage des drones et des armes guidées. Il a été employé par les forces russes dans le Donbass depuis 2014 et dans la guerre depuis 2022, et plusieurs ont été détruits par des frappes ukrainiennes, car un brouilleur qui émet peut être localisé.
+
+Dans STORM, le R-330Jh est une station de brouillage russe qui perturbe les communications et la navigation par satellite autour d'elle.'''

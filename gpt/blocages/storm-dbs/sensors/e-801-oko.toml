@@ -1,0 +1,66 @@
+key = "e-801-oko"
+name = "E-801 Oko"
+kind = "radar-airborne-early-warning"
+manufacturer = "NPO Lev (Nizhny Novgorod)"
+official = "Е-801 «Око»"
+
+[technology]
+value = "phased-array"
+class = "P"
+source = "ruwiki-ka-31"
+ref = "Ка-31"
+note = "antenne à réseau phasé tournante, repliée sous le fuselage hors service"
+
+[band]
+value = "UHF"
+class = "P"
+source = "ruwiki-ka-31"
+ref = "Ка-31"
+note = "bande décimétrique d'après ruwiki-ka-31 ; wikipedia-kamov-ka-31 parle de bande L (même plage de fréquences, 1 à 2 GHz contre 0,3 à 1 GHz)"
+
+[antenna_diameter]
+value = 5.75
+unit = "m"
+class = "P"
+source = "ruwiki-ka-31"
+ref = "Ка-31"
+note = "antenne plate de 5,75 m de long (6 m² de surface) ; 6 m de large sur 1 m de haut selon wikipedia-kamov-ka-31 ; tourne six fois par minute"
+
+[range_max]
+value = 110000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kamov-ka-31"
+ref = "E-801 Oko"
+note = "contre un chasseur ; 100 à 150 km selon ruwiki-ka-31"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "E"
+like = "dbs:sensor:n001"
+why = "cible de référence non publiée ; un chasseur, pris à 3 m2 comme la cible de référence publiée du N001 (cible aérienne de même type)"
+
+[range_ground]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kamov-ka-31"
+ref = "E-801 Oko"
+note = "cibles de surface de la taille d'un navire ; 250 à 285 km selon ruwiki-ka-31"
+
+[targets_tracked]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-kamov-ka-31"
+ref = "E-801 Oko"
+note = "jusqu'à 40 cibles suivies entre 5 et 3 500 m d'altitude ; 20 cibles selon ruwiki-ka-31"
+
+[range_1m2]
+value = 83600.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

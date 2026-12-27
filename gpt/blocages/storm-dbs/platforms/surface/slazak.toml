@@ -1,0 +1,245 @@
+key = "slazak"
+name = "Ślązak (projet 621 Gawron)"
+category = "corvette"
+nations = ["PL"]
+manufacturer = "Stocznia Marynarki Wojennej (Gdynia)"
+official = "Okręt patrolowy ORP Ślązak (projekt 621 Gawron)"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-gawron-class-corvette"
+note = "mis en service le 28 novembre 2019 ; seul navire achevé de la classe, lancé le 2 juillet 2015 après des travaux commencés en 2001 ; transformé de corvette Gawron en patrouilleur en 2012-2013"
+
+[length]
+value = 95.2
+unit = "m"
+class = "P"
+source = "wikipedia-pl-orp-slazak-2015"
+note = "hors tout ; 86,4 m entre perpendiculaires (Navypedia)"
+
+[beam]
+value = 13.4
+unit = "m"
+class = "P"
+source = "navypedia-slazak"
+note = "13,5 m selon Wikipedia en polonais"
+
+[draught]
+value = 3.35
+unit = "m"
+class = "P"
+source = "navypedia-slazak"
+note = "tirant d eau moyen de la coque ; 4,55 m sous le sonar ; 3,6 m selon Wikipedia en polonais"
+
+[displacement_full]
+value = 2050000.0
+unit = "kg"
+class = "P"
+source = "navypedia-slazak"
+note = "1 600 t standard ; 2 100 t en charge et 1 800 t standard selon Wikipedia en polonais"
+
+[power]
+value = 25950000.0
+unit = "W"
+class = "P"
+source = "navypedia-slazak"
+note = "34 800 ch, propulsion CODAG : une turbine à gaz GE-Avio LM2500 (25 000 kW selon Wikipedia en polonais) et deux diesels MTU 12V 595 TE90 de 3 240 kW ; deux lignes d arbres"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "navypedia-slazak"
+note = "30 nœuds"
+
+[range_cruise]
+value = 7408000.0
+unit = "m"
+class = "P"
+source = "navypedia-slazak"
+note = "4 000 milles marins à 15 nœuds ; 2 000 milles à 18 nœuds et 4 500 milles à 14 nœuds selon Wikipedia en polonais"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "navypedia-slazak"
+note = "15 nœuds"
+
+[crew]
+value = 94
+unit = "persons"
+class = "P"
+source = "navypedia-slazak"
+note = "effectif cible de 97 selon Wikipedia en polonais"
+
+[helicopters]
+value = "1 hélicoptère"
+class = "P"
+source = "navypedia-slazak"
+
+[visual_range]
+value = 29000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 8360.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 4180.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 16700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 5020.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 8360.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 123.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 16.86
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-pl-orp-slazak-2015"
+note = "OTO Melara 76 mm Super Rapido, monté le 15 juin 2016"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "seaforces-marlin-ws"
+note = "deux tourelles OTO Melara Marlin-WS de 30 mm (canon Mk 44 de 30 × 173 mm)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-pl-orp-slazak-2015"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "wikipedia-pl-orp-slazak-2015"
+note = "quatre mitrailleuses lourdes WKM-B de 12,7 mm, caractéristiques non publiées"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-pl-orp-slazak-2015"
+
+[[store]]
+key = "dbs:munition:grom"
+source = "navypedia-slazak"
+note = "lanceur de missiles sol-air portables Grom ; quatre lanceurs selon Wikipedia en polonais ; l armement antinavire et antiaérien prévu au projet (RBS-15, ESSM, RAM, torpilles MU90) n a jamais été installé"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "navypedia-slazak"
+note = "un lanceur de quatre missiles ; réserve non publiée"
+
+[[sensor]]
+key = "dbs:sensor:smart-s-mk2"
+source = "wikipedia-pl-orp-slazak-2015"
+note = "radar de veille air et surface ; la conduite de tir STING EO Mk 2 (STIR 1.2 EO), la tête optronique Mirador, le sonar Vanguard et le système de guerre électronique LEMUR ne sont pas saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Ślązak"
+pennant = "241"
+commissioned = 2019
+status = "active"
+source = "navypedia-slazak"
+note = "numéro de coque 241 d après Navypedia ; état en 2026 non reconfirmé (en service selon Navypedia en 2019 et Wikipedia)"
+
+[description]
+sources = ["wikipedia-gawron-class-corvette", "wikipedia-pl-orp-slazak-2015", "navypedia-slazak"]
+updated = "2026-12-02"
+en = '''ORP Ślązak is a Polish Navy patrol ship, the only vessel completed of the Gawron class. It began as the Project 621 Gawron multipurpose corvette, derived from the German MEKO A-100 design. Work started in 2001 and the hull was launched on 2 July 2015. After the corvette programme was cancelled in 2012, it was converted into a patrol ship, and it was commissioned on 28 November 2019. It was completed by PGZ Stocznia Wojenna.
+
+The ship is 95.2 m long, 13.4 m in beam and displaces about 2,050 tonnes at full load. A CODAG plant, with one LM2500 gas turbine and two MTU diesels on two shafts, totals about 26 MW and gives 30 knots. The range is 4,000 nautical miles at 15 knots, and the crew is 94. The armament comprises an OTO Melara 76 mm gun, two Marlin-WS 30 mm turrets, four 12.7 mm machine guns and a launcher for Grom portable missiles. It carries a helicopter and a SMART-S Mk2 air and surface search radar.
+
+In STORM the Ślązak is a patrol ship that can handle surface and low-level air threats, and its main limit is that the anti-ship missiles, ESSM, RAM and MU90 torpedoes planned in the design were never installed, which leaves it without a real anti-ship or anti-submarine capability.'''
+fr = '''L'ORP Ślązak est un patrouilleur de la marine polonaise, seul navire achevé de la classe Gawron. Il est né comme corvette polyvalente Gawron du projet 621, dérivée du modèle allemand MEKO A-100. Les travaux ont commencé en 2001 et la coque a été lancée le 2 juillet 2015. Après l'annulation du programme de corvettes en 2012, il a été transformé en patrouilleur, et mis en service le 28 novembre 2019. Il a été achevé par PGZ Stocznia Wojenna.
+
+Le navire mesure 95,2 m de long pour 13,4 m de large et déplace environ 2 050 tonnes à pleine charge. Une propulsion CODAG, avec une turbine à gaz LM2500 et deux diesels MTU sur deux lignes d'arbres, totalise environ 26 MW et donne 30 nœuds. L'autonomie est de 4 000 milles marins à 15 nœuds, pour un équipage de 94 hommes. L'armement comprend un canon OTO Melara de 76 mm, deux tourelles Marlin-WS de 30 mm, quatre mitrailleuses de 12,7 mm et un lanceur de missiles portables Grom. Il embarque un hélicoptère et un radar de veille air et surface SMART-S Mk2.
+
+Dans STORM, le Ślązak est un patrouilleur capable de faire face aux menaces de surface et aériennes à basse altitude, et sa principale limite est que les missiles antinavires, l'ESSM, le RAM et les torpilles MU90 prévus au projet n'ont jamais été installés, ce qui le prive de vraie capacité antinavire ou anti-sous-marine.'''
+
+[image]
+file = "images/surface/slazak.webp"
+title = "ORP Ślązak 2015-1.jpg"
+author = "Żeglarz"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:ORP_%C5%9Al%C4%85zak_2015-1.jpg"
+illustration = true
+note = "ORP Ślązak 2015"

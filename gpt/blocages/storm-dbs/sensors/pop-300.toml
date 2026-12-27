@@ -1,0 +1,10 @@
+key = "pop-300"
+name = "POP-300"
+kind = "electro-optical"
+manufacturer = "IAI Tamam"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-rq-7"
+note = "caméra infrarouge frontale, caméra de télévision de jour à filtre proche infrarouge et pointeur laser ; la version POP-300D ajoute un désignateur"

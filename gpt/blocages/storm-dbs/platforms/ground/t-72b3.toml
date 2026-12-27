@@ -1,0 +1,255 @@
+key = "t-72b3"
+name = "T-72B3"
+category = "main-battle-tank"
+nations = ["RU", "BY"]
+manufacturer = "Uralvagonzavod"
+official = "T-72B3"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "armyrecognition-t-72b3"
+note = "contrat de modernisation signé en 2012"
+
+[mass_combat]
+value = 46000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-t-72b3"
+ref = "Weight"
+
+[power]
+value = 626388.0
+unit = "W"
+class = "P"
+source = "armyrecognition-t-72b3"
+ref = "Description"
+note = "diesel V-84-1 de 840 ch ; 1 130 ch (V-92S2F) sur le T-72B3M"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "armyrecognition-t-72b3"
+ref = "Speed"
+note = "70 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-t-72b3"
+ref = "Range"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-t-72b3"
+ref = "Crew"
+
+[length]
+value = 9.53
+unit = "m"
+class = "P"
+source = "armyrecognition-t-72b3"
+ref = "Dimensions"
+note = "canon vers l avant"
+
+[width]
+value = 3.59
+unit = "m"
+class = "P"
+source = "armyrecognition-t-72b3"
+ref = "Dimensions"
+
+[height]
+value = 2.22
+unit = "m"
+class = "P"
+source = "armyrecognition-t-72b3"
+ref = "Dimensions"
+
+[armour_turret_front_ke]
+value = 0.785
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Protection"
+note = "estimation 770 à 800 mm, T-72B avec Kontakt-5, conservé par le T-72B3"
+
+[armour_turret_front_ce]
+value = 1.18
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Protection"
+note = "estimation, T-72B avec Kontakt-5"
+
+[armour_hull_front_ke]
+value = 0.69
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Protection"
+note = "estimation, T-72B avec Kontakt-5"
+
+[armour_hull_front_ce]
+value = 0.94
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Protection"
+note = "estimation, T-72B avec Kontakt-5"
+
+[era]
+value = "heavy"
+class = "P"
+source = "wikipedia-t-72"
+ref = "T-72B3"
+note = "Kontakt-5"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-sosna-u"
+note = "viseur Sosna-U : voie jour, voie thermique, télémètre laser"
+
+[thermal_generation]
+value = 2
+unit = "1"
+class = "P"
+source = "army-technology-t-72b3m"
+note = "caméra thermique de deuxième génération du Sosna-U"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "fas-t-72"
+ref = "Main Gun Stabilization"
+note = "stabilisateur 2E42 dans deux plans (série T-72B)"
+
+[steel_hull_side]
+value = 0.08
+unit = "m"
+class = "P"
+source = "cyclowiki-t-72"
+ref = "Бронирование"
+note = "flanc supérieur de la caisse du T-72 : 80 mm"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 448.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 672.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 448.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 672.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.08
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "80 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:2a46m-5"
+source = "armyrecognition-t-72b3"
+
+[[store]]
+key = "dbs:munition:9m119m"
+source = "armyrecognition-t-72b3"
+note = "missile tiré par le canon 2A46M-5 (9M119 et 9M119M)"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "janes-modern-battle-tanks"
+note = "45 coups dont 6 missiles AT-11 sur la série T-72B ; ces 6 coups quittent la dotation du canon"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-72"
+note = "PKT coaxiale (Wikipedia, T-72 : « 7.62 mm PKT coax. machine gun »)"
+
+[weapon.count]
+value = 1250
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-t-72"
+note = "NSVT de 12,7 mm"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[comm]]
+key = "dbs:comm:r-168-25u-2"
+source = "naked-science-t-72b3-2017"
+note = "spécification de modernisation du ministère de la Défense : radio R-168-25U-2"
+
+[image]
+file = "images/ground/t-72b3.webp"
+title = "T-72B3 - TankBiathlon2013-09.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AT-72B3_-_TankBiathlon2013-09.jpg"
+
+[description]
+sources = ["wikipedia-t-72", "army-technology-t-72b3m", "armyrecognition-t-72b3", "wikipedia-sosna-u"]
+updated = "2026-11-30"
+en = '''The T-72B3 is the main Russian modernisation of the T-72B tank, carried out by Uralvagonzavod from 2012 on a large part of the Russian fleet, and the most numerous tank of the Russian army at the start of the war against Ukraine in 2022.
+
+The upgrade installs the Sosna-U multichannel gunner's sight with a thermal channel, a modernised 125 mm 2A46M-5 gun with better accuracy, new ammunition and digital radios. The 9M119M Refleks laser-guided missile can be fired through the gun. The T-72B3 model 2016 adds a more powerful engine and Relikt reactive armour in places. Weighing about 46 tonnes, the tank remains compact and low, with an autoloader and a crew of three, but its ammunition carousel under the turret makes it prone to catastrophic explosion when penetrated, as many losses in Ukraine have shown.
+
+In STORM the T-72B3 is the standard modernised Russian tank: accurate and able to fight at night, but vulnerable when its armour is pierced.'''
+fr = '''Le T-72B3 est la principale modernisation russe du char T-72B, menée par Ouralvagonzavod à partir de 2012 sur une grande partie du parc russe, et le char le plus nombreux de l'armée russe au début de la guerre contre l'Ukraine en 2022.
+
+La modernisation installe le viseur multicanal Sosna-U avec voie thermique pour le tireur, un canon 2A46M-5 de 125 mm modernisé plus précis, de nouvelles munitions et des radios numériques. Le missile 9M119M Refleks à guidage laser peut être tiré par le canon. Le T-72B3 modèle 2016 ajoute un moteur plus puissant et, par endroits, du blindage réactif Relikt. D'environ 46 tonnes, le char reste compact et bas, avec chargeur automatique et équipage de trois, mais son carrousel de munitions sous la tourelle l'expose à une explosion catastrophique en cas de perforation, comme de nombreuses pertes en Ukraine l'ont montré.
+
+Dans STORM, le T-72B3 est le char russe modernisé standard : précis et capable de combattre de nuit, mais vulnérable quand son blindage est percé.'''

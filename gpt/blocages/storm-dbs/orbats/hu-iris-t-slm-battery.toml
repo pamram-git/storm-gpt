@@ -1,0 +1,15 @@
+key = "hu-iris-t-slm-battery"
+name = "IRIS-T SLM üteg"
+nations = ["HU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:iris-t-slm-launcher"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:de-iris-t-slm-battery"
+why = "même système, trois lanceurs par batterie ; radar TRML-4D absent de la liste hongroise"

@@ -1,0 +1,34 @@
+key = "barracks"
+name = "Bâtiment de casernement"
+category = "garrison"
+nations = []
+manufacturer = "générique"
+template = "barracks"
+
+[image]
+file = "images/facility/barracks.webp"
+title = "Mannschaftsgebäude Khevenhüllerkaserne 02.jpg"
+author = "Niki.L"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AMannschaftsgeb%C3%A4ude_Khevenh%C3%BCllerkaserne_02.jpg"
+illustration = true
+note = "photo d'un exemple réel du type, à titre d'illustration"
+
+[description]
+sources = ["wikipedia-barracks"]
+updated = "2026-11-30"
+en = '''Barracks are the buildings in which military personnel live: sleeping quarters, messes, sanitary facilities and often offices and stores, grouped in a garrison or within a larger military base. Most are ordinary buildings of masonry or reinforced concrete, designed for everyday life rather than for protection.
+
+In wartime, barracks and the troops they house are vulnerable targets: an ordinary building offers little protection against a bomb or a missile, and a strike on occupied barracks can cause heavy losses and disrupt the units based there. For this reason forces in contact with the enemy tend to disperse and leave permanent buildings, while those further back remain exposed to long-range missiles and drones, as the war in Ukraine has repeatedly shown.
+
+This entry is a generic barracks building, not a particular site.
+
+In STORM a barracks building is a soft structure that a single bomb or missile can put out of action.'''
+fr = '''Le casernement regroupe les bâtiments où vivent les militaires : chambrées, popotes, sanitaires et souvent bureaux et magasins, rassemblés dans une garnison ou au sein d'une base militaire plus vaste. La plupart sont des bâtiments ordinaires en maçonnerie ou en béton armé, conçus pour la vie courante plutôt que pour la protection.
+
+En temps de guerre, les casernements et les troupes qu'ils abritent sont des cibles vulnérables : un bâtiment ordinaire protège peu d'une bombe ou d'un missile, et une frappe sur un casernement occupé peut causer de lourdes pertes et désorganiser les unités qui y stationnent. C'est pourquoi les forces au contact se dispersent et quittent les bâtiments permanents, tandis que celles de l'arrière restent exposées aux missiles et drones à longue portée, comme la guerre en Ukraine l'a souvent montré.
+
+Cette fiche est un bâtiment de casernement générique, et non un site particulier.
+
+Dans STORM, un bâtiment de casernement est une structure légère qu'une seule bombe ou un seul missile peut mettre hors service.'''

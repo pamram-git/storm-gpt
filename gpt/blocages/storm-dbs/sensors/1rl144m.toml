@@ -1,0 +1,12 @@
+key = "1rl144m"
+name = "1RL144M (Tunguska-M1, veille et poursuite)"
+official = "1РЛ144М"
+kind = "radar-ground-air-search"
+manufacturer = "KBP"
+
+[range_max]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+note = "détection sur 360° jusqu'à environ 18 km, cibles volant jusqu'à 15 m ; portée de poursuite 16 km ; bandes non publiées pour la 1RL144M"

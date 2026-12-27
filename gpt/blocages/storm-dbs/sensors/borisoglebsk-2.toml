@@ -1,0 +1,32 @@
+key = "borisoglebsk-2"
+name = "Borisoglebsk-2 (brouilleur de communications HF, VHF et UHF)"
+kind = "comms-jammer"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:r-330zh"
+why = "aucune portée publiée dans les sources consultées ; portée prise égale à celle du R-330Zh contre les récepteurs au sol (20-25 km), autre station russe de brouillage tactique des communications ; valeur de jeu à valider par P"
+
+[frequency_min]
+value = 3.0e6
+unit = "Hz"
+class = "P"
+source = "3gimbals-russian-ew-2023"
+note = "0,003 à 3 GHz publiés en chiffres par 3gimbals-russian-ew-2023 (bandes HF, VHF et UHF aussi chez armyrecognition-borisoglebsk-2)"
+
+[frequency_max]
+value = 3.0e9
+unit = "Hz"
+class = "P"
+source = "3gimbals-russian-ew-2023"
+note = "0,003 à 3 GHz publiés en chiffres par 3gimbals-russian-ew-2023 ; la navigation par satellite (L1) y est incluse"
+
+[jam_erp]
+value = 312.5
+unit = "W"
+class = "C"
+model = "ecm-v1"
+inputs = ["kind", "range_max"]
+note = "puissance apparente rayonnée du modèle ecm-v1 : radio V/UHF de référence de 50 W sur une liaison de 10 km, coupée à la portée du brouilleur, 50 × (25 km / 10 km)² = 312,5 W"

@@ -1,0 +1,82 @@
+key = "exocet-mm40-b3"
+name = "Exocet MM40 Block 3"
+kind = "anti-ship-missile"
+nations = ["FR", "GR"]
+manufacturer = "MBDA"
+
+[mass]
+value = 780.0
+unit = "kg"
+class = "P"
+source = "navalnews-exocet-b3c-2022"
+
+[length]
+value = 6.0
+unit = "m"
+class = "P"
+source = "navalnews-exocet-b3c-2022"
+note = "moins de 6 m"
+
+[diameter]
+value = 0.348
+unit = "m"
+class = "P"
+source = "wikipedia-exocet"
+
+[warhead_mass]
+value = 165.0
+unit = "kg"
+class = "P"
+source = "wikipedia-exocet"
+
+[range_max]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "navalnews-exocet-b3c-2022"
+note = "classe 200 km ; plus de 250 km pour le Block 3c"
+
+[speed_cruise]
+value = 316.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-exocet"
+note = "Mach 0,93"
+
+[guidance]
+value = "inertial, GPS, active radar terminal"
+class = "P"
+source = "navalnews-exocet-b3c-2022"
+note = "autodirecteur radar du Block 2, navigation GPS du Block 3"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 41400.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 348 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 62.5
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

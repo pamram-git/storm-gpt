@@ -1,0 +1,52 @@
+key = "mk8-114"
+name = "BAE 4.5 inch Mk 8 (114 mm)"
+kind = "gun"
+manufacturer = "BAE Systems"
+
+[caliber]
+value = 0.114
+unit = "m"
+class = "P"
+source = "wikipedia-mk8-gun"
+
+[rate_of_fire]
+value = 0.4167
+unit = "Hz"
+class = "P"
+source = "wikipedia-mk8-gun"
+note = "25 coups par minute en automatique"
+
+[muzzle_velocity]
+value = 869.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-mk8-gun"
+
+[range_max]
+value = 27500.0
+unit = "m"
+class = "P"
+source = "wikipedia-mk8-gun"
+note = "environ 22 km avec l obus explosif à portée accrue"
+
+[shell_explosive_mass]
+value = 3.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mk8-gun"
+note = "obus HE ER de 20,6 kg, 3 kg de RDX/TNT 60/40"
+
+[magazine]
+value = 600
+unit = "1"
+class = "E"
+like = "dbs:weapon:mk-45-mod-4"
+why = "soute du canon principal moyen d une frégate, comme les 600 coups publiés du Mk 45 ; la source parle seulement d une soute profonde"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

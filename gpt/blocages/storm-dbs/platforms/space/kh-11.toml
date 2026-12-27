@@ -1,0 +1,109 @@
+key = "kh-11"
+name = "KH-11 (KENNEN, CRYSTAL)"
+official = "KH-11"
+category = "imint-optical-satellite"
+nations = ["US"]
+manufacturer = "Lockheed Martin"
+operator = "National Reconnaissance Office"
+
+[count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-kh-11"
+note = "USA-224, 245, 290, 314, 338 ; deux plans, un principal et un secondaire chacun"
+
+[perigee]
+value = 548000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kh-11"
+note = "USA-314 (548 × 773 km, 98,0°) ; USA-290 et 338 vers 400 km à 73,6°"
+
+[apogee]
+value = 773000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kh-11"
+
+[inclination]
+value = 1.710423
+unit = "rad"
+class = "P"
+source = "wikipedia-kh-11"
+note = "98,0°"
+
+[mass]
+value = 17000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kh-11"
+note = "estimation publiée : 17 000 à 19 600 kg pour les derniers blocs"
+
+[resolution]
+value = 0.2
+unit = "m"
+class = "E"
+like = "dbs:satellite:cso"
+why = "résolution classifiée ; satellite optique militaire de très haute résolution, pris au niveau du meilleur chiffre publié en Europe (CSO-2, environ 20 cm)"
+note = "miroir de 2,4 m (bloc V) ; la limite théorique publiée est de 6 cm à 250 km"
+
+[mission]
+value = "optical"
+class = "P"
+source = "wikipedia-kh-11"
+
+[night_imaging]
+value = "infrared"
+class = "E"
+like = "dbs:satellite:cso"
+why = "capteurs classifiés ; satellite optique militaire de très haute résolution, doté comme CSO d'une voie infrarouge pour la nuit"
+
+[tle]
+note = "aucun élément orbital public : orbite construite à partir du périgée, de l’apogée et de l’inclinaison (P11.2)"
+
+[image]
+file = "images/space/kh-11.webp"
+title = "KH-11 KENNEN 01.jpg"
+author = "Giuseppe De Chiara 1968"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:KH-11_KENNEN_01.jpg"
+
+[description]
+sources = ["wikipedia-kh-11"]
+updated = "2026-11-30"
+en = '''KH-11, known by the code names KENNEN and later CRYSTAL, is the family of American optical reconnaissance satellites of the National Reconnaissance Office, built by Lockheed. The first was launched in 1976, and successive improved versions have flown since, with usually several satellites in orbit at the same time.
+
+The KH-11 introduced digital imaging: instead of dropping film capsules, it transmits its pictures almost in real time through relay satellites. Each satellite is a large spacecraft weighing well over ten tonnes, built around a telescope whose main mirror is thought to be about 2.4 metres in diameter, comparable to that of the Hubble Space Telescope. Its orbits are elliptical, with a perigee of a few hundred kilometres, and the satellites can manoeuvre to change their passes. Their actual resolution is classified, but an image published in 2019 suggested details of the order of ten centimetres.
+
+In STORM the KH-11 is the American high-resolution optical reconnaissance satellite, among the most capable in orbit, assumed to have an infrared channel for the night.'''
+fr = '''Le KH-11, connu sous les noms de code KENNEN puis CRYSTAL, est la famille des satellites américains de reconnaissance optique du National Reconnaissance Office, construits par Lockheed. Le premier a été lancé en 1976, et des versions améliorées ont volé depuis, avec en général plusieurs satellites en orbite en même temps.
+
+Le KH-11 a introduit l'imagerie numérique : au lieu de larguer des capsules de film, il transmet ses images presque en temps réel par des satellites relais. Chaque satellite est un gros engin de bien plus de dix tonnes, construit autour d'un télescope dont le miroir principal mesurerait environ 2,4 mètres de diamètre, comparable à celui du télescope spatial Hubble. Ses orbites sont elliptiques, avec un périgée de quelques centaines de kilomètres, et les satellites peuvent manœuvrer pour changer leurs passages. Leur résolution réelle est classifiée, mais une image publiée en 2019 laisse penser à des détails de l'ordre de dix centimètres.
+
+Dans STORM, le KH-11 est le satellite américain de reconnaissance optique à haute résolution, parmi les plus performants en orbite, supposé doté d'une voie infrarouge pour la nuit.'''
+
+[period]
+value = 5877.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"
+
+[swath]
+value = 9000.0
+unit = "m"
+class = "C"
+model = "optical-swath-detector-v1"
+inputs = ["resolution"]
+note = "45 000 pixels en travers de la fauchée (Pléiades Neo, WorldView-3), au nadir"
+
+[night_resolution]
+value = 1.2
+unit = "m"
+class = "C"
+model = "ir-night-resolution-v1"
+inputs = ["resolution", "night_imaging"]
+note = "diffraction : résolution de jour × 4,0 µm / 0,65 µm (infrarouge moyen)"

@@ -1,0 +1,15 @@
+key = "it-pzh-2000-battery"
+name = "Batteria obici PzH 2000"
+nations = ["IT"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:pzh-2000"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Six obusiers (PzH 2000 ou FH70) par batterie de tir."

@@ -1,0 +1,238 @@
+key = "ka-29"
+name = "Ka-29"
+category = "naval-helicopter"
+nations = ["RU"]
+manufacturer = "Kamov"
+official = "Ка-29"
+nato = "Helix-B"
+rotor_layout = "coaxial"
+
+[length]
+value = 11.3
+unit = "m"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+note = "cellule commune aux Ka-27 et Ka-29 selon airforce-technology-ka-27"
+
+[height]
+value = 5.5
+unit = "m"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 15.8
+unit = "m"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[mass_empty]
+value = 5520.0
+unit = "kg"
+class = "P"
+source = "airforce-technology-ka-27"
+
+[mass_max]
+value = 11500.0
+unit = "kg"
+class = "P"
+source = "airforce-technology-ka-27"
+
+[fuel_internal]
+value = 2352.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:ka-27pl"
+why = "carburant interne du Ka-29 non publié ; même cellule et mêmes moteurs que le Ka-27PL (2 940 L à 0,8 kg/L)"
+
+[speed_max]
+value = 77.8
+unit = "m/s"
+class = "P"
+source = "airforce-technology-ka-27"
+note = "280 km/h"
+
+[speed_cruise]
+value = 65.3
+unit = "m/s"
+class = "P"
+source = "militarnyi-ka-29"
+note = "235 km/h ; 240 km/h selon airforce-technology-ka-27"
+
+[range_internal]
+value = 460000.0
+unit = "m"
+class = "P"
+source = "militarnyi-ka-29"
+note = "distance pratique ; 740 km en convoyage"
+
+[ceiling]
+value = 4300.0
+unit = "m"
+class = "P"
+source = "militarnyi-ka-29"
+note = "plafond dynamique ; stationnaire 3 700 m"
+
+[climb_rate]
+value = 15.5
+unit = "m/s"
+class = "P"
+source = "militarnyi-ka-29"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "militarnyi-ka-29"
+note = "plus 16 fusiliers marins"
+
+[rcs_front]
+value = 1.47
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 2.93
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 1.76
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 4.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 2929.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:tv3-117v"
+count = 2
+source = "airforce-technology-ka-27"
+
+[[weapon]]
+key = "dbs:weapon:gshg-7-62"
+source = "wikipedia-ka-27"
+ref = "Armament"
+note = "Ka-29TB : mitrailleuse mobile de tir avant"
+
+[weapon.count]
+value = 1800
+unit = "1"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Armament"
+
+[[weapon]]
+key = "dbs:weapon:2a42"
+source = "wikipedia-ka-27"
+ref = "Armament"
+note = "Ka-29TB : canon amovible, munitions dans la cabine"
+
+[weapon.count]
+value = 250
+unit = "1"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:s-8kom"
+source = "wikipedia-ka-27"
+ref = "Armament"
+note = "quatre points d'emport pour bombes, roquettes, nacelles canon ou Shturm"
+
+[store.count]
+value = 20
+unit = "1"
+class = "E"
+like = "dbs:aircraft:ka-52"
+why = "dotation en roquettes non publiée ; un bloc B-8V20A de 20 roquettes S-8, comme la dotation par défaut du Ka-52"
+
+[[sensor]]
+key = "dbs:sensor:helicopter-nvg"
+source = "armyrecognition-usv-black-sea-2024"
+note = "chasse aux drones de surface avec les Mi-8 et les Su-30, selon defence-ua-be12-ka29"
+
+[[loadout]]
+key = "appui"
+name = "Appui : 80 roquettes S-8"
+items = [{ store = "dbs:munition:s-8kom", count = 80 }]
+source = "weaponsystems-ka-29"
+ref = "Armament"
+note = "charge maximale publiée (4 paniers B-8V20A)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées (liaison avec les navires et l'infanterie de marine)"
+
+[image]
+file = "images/air/ka-29.webp"
+title = "Kamov Ka-29 ’16 yellow’ (24221036478).jpg"
+author = "Alan Wilson from Stilton, Peterborough, Cambs, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3AKamov_Ka-29_%E2%80%9916_yellow%E2%80%99_%2824221036478%29.jpg"
+
+[description]
+sources = ["wikipedia-ka-27", "militarnyi-ka-29"]
+updated = "2026-11-30"
+en = '''The Kamov Ka-29 is the assault transport and fire support version of the Ka-27 naval helicopter, designed for the Soviet naval infantry. It keeps the coaxial rotors, engines and folding blades of the Ka-27, which let it operate from amphibious ships and aircraft-carrying cruisers, but has a new, wider forward fuselage with a flat armoured cockpit for its pilots and a cabin that can carry about sixteen troops or wounded.
+
+It first flew in 1976 and entered service in the mid-1980s. Unlike the anti-submarine Ka-27, it is armed: a flexible 7.62 mm machine gun behind a door in the nose, and four pylons on stub wings for unguided rocket pods, gun pods or Shturm anti-tank missiles. It can therefore both land a raiding party and support it on the beach.
+
+About sixty were built. The Ka-29 serves with the Russian Navy, notably in the Black Sea and Northern fleets, and has been used in the war in Ukraine. In STORM it gives the Russian amphibious forces an armed transport helicopter for landings and coastal operations.'''
+fr = '''Le Kamov Ka-29 est la version de transport d'assaut et d'appui feu de l'hélicoptère naval Ka-27, conçue pour l'infanterie de marine soviétique. Il garde les rotors coaxiaux, les moteurs et les pales repliables du Ka-27, qui lui permettent d'opérer depuis les navires amphibies et les croiseurs porte-aéronefs, mais reçoit un nouvel avant de fuselage, plus large, avec un poste de pilotage blindé à vitres plates et une cabine pouvant transporter environ seize soldats ou blessés.
+
+Il vole pour la première fois en 1976 et entre en service au milieu des années 1980. Contrairement au Ka-27 anti-sous-marin, il est armé : une mitrailleuse mobile de 7,62 mm derrière une porte dans le nez, et quatre points d'emport sur des moignons d'aile pour des paniers de roquettes non guidées, des nacelles canon ou des missiles antichars Chtourm. Il peut ainsi débarquer un détachement et l'appuyer sur la plage.
+
+Une soixantaine d'exemplaires sont construits. Le Ka-29 sert dans la marine russe, notamment dans les flottes de la mer Noire et du Nord, et a été employé pendant la guerre en Ukraine. Dans STORM, il donne aux forces amphibies russes un hélicoptère de transport armé pour les débarquements et les opérations côtières.'''

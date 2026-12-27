@@ -1,0 +1,20 @@
+key = "magura-v7-charge"
+name = "Charge militaire du Magura V7"
+kind = "contact-charge"
+nations = ["UA"]
+manufacturer = "Uforce"
+
+[warhead_mass]
+value = 650.0
+unit = "kg"
+class = "P"
+source = "militarnyi-magura-v7-2025"
+note = "charge utile de 650 kg (une seule source) ; charge de combat et explosif non publiés"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "charge de contact : explosif non publié, compté comme du TNT"

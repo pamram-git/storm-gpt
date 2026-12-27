@@ -1,0 +1,84 @@
+key = "glonass"
+name = "GLONASS"
+official = "Global'naya Navigatsionnaya Sputnikovaya Sistema"
+category = "navigation-constellation"
+nations = ["RU"]
+manufacturer = "ISS Reshetnev"
+operator = "Forces spatiales russes"
+
+[count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-glonass"
+note = "en service (GLONASS-M et K) au 12/03/2026"
+
+[planes]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-glonass"
+note = "8 satellites par plan"
+
+[perigee]
+value = 19130000.0
+unit = "m"
+class = "P"
+source = "wikipedia-glonass"
+
+[apogee]
+value = 19130000.0
+unit = "m"
+class = "P"
+source = "wikipedia-glonass"
+
+[inclination]
+value = 1.130973
+unit = "rad"
+class = "P"
+source = "wikipedia-glonass"
+note = "64,8°"
+
+[period]
+value = 40560.0
+unit = "s"
+class = "P"
+source = "wikipedia-glonass"
+note = "11 h 16 min"
+
+[mass]
+value = 750.0
+unit = "kg"
+class = "P"
+source = "wikipedia-glonass"
+note = "GLONASS-K"
+
+[mission]
+value = "navigation"
+class = "P"
+source = "wikipedia-glonass"
+
+[tle]
+group = "glo-ops"
+
+[image]
+file = "images/space/glonass.webp"
+title = "Glonass-K - MAKS2015part8-12.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Glonass-K_-_MAKS2015part8-12.jpg"
+
+[description]
+sources = ["wikipedia-glonass"]
+updated = "2026-11-30"
+en = '''GLONASS (Globalnaya Navigatsionnaya Sputnikovaya Sistema) is the Russian global navigation satellite system, developed in the Soviet Union from the 1970s and operated by the Russian space forces. After a decline in the 1990s, the full constellation of 24 satellites was restored in 2011.
+
+The satellites, built by ISS Reshetnev, fly at about 19,100 kilometres in three orbital planes inclined at about 65 degrees, which gives better coverage at high latitudes than GPS, an advantage for Russia. Several generations coexist, from GLONASS-M to the newer GLONASS-K, which add signals compatible with other systems. Like GPS, GLONASS provides an open civilian service and an encrypted military service. It guides Russian precision weapons, such as cruise missiles and glide bombs, often in combination with inertial navigation.
+
+In STORM GLONASS is the Russian navigation constellation: Russian guided weapons depend on it and it is vulnerable to jamming like the other systems.'''
+fr = '''Le GLONASS (Global'naïa Navigatsionnaïa Spoutnikovaïa Sistema) est le système russe de navigation par satellites, développé en Union soviétique dès les années 1970 et mis en œuvre par les forces spatiales russes. Après un déclin dans les années 1990, la constellation complète de 24 satellites a été rétablie en 2011.
+
+Les satellites, construits par ISS Reshetnev, volent à environ 19 100 kilomètres sur trois plans orbitaux inclinés d'environ 65 degrés, ce qui donne une meilleure couverture aux hautes latitudes que le GPS, un avantage pour la Russie. Plusieurs générations coexistent, du GLONASS-M au plus récent GLONASS-K, qui ajoute des signaux compatibles avec les autres systèmes. Comme le GPS, le GLONASS offre un service civil ouvert et un service militaire chiffré. Il guide les armes de précision russes, comme les missiles de croisière et les bombes planantes, souvent en association avec une navigation inertielle.
+
+Dans STORM, le GLONASS est la constellation de navigation russe : les armes guidées russes en dépendent, et il est vulnérable au brouillage comme les autres systèmes.'''

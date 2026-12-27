@@ -1,0 +1,15 @@
+key = "fi-leopard-2a6-company"
+name = "Panssarikomppania Leopard 2A6"
+nations = ["FI"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a6"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:se-strv-122-company"
+why = "Effectif finlandais non publié ; même char, doctrine nordique voisine, compagnie de 14 chars comme en Suède et au Danemark."

@@ -1,0 +1,31 @@
+# Noms français des objets de storm-dbs (lot ML1.4), repris du nom de référence ou rédigés en français.
+
+["dbs:comm:an-arc-190"]
+name = "AN/ARC-190 (radio HF d aéronef)"
+
+["dbs:comm:an-arc-210"]
+name = "AN/ARC-210 (radio V/UHF d aéronef)"
+
+["dbs:comm:cnr-average"]
+name = "Radio de combat VHF moyenne (radio non publiée)"
+
+["dbs:comm:hf-average"]
+name = "Radio HF moyenne (radio non publiée)"
+
+["dbs:comm:leonardo-rt-400"]
+name = "Leonardo RT-400 (radio HF d aéronef)"
+
+["dbs:comm:milsatcom-terminal"]
+name = "Terminal satellite militaire (générique, bande X)"
+
+["dbs:comm:rs-m3ar"]
+name = "R&S M3AR (radio V/UHF d aéronef)"
+
+["dbs:comm:sincgars-vehicular"]
+name = "SINCGARS, version véhicule longue portée (AN/VRC-90 à 92)"
+
+["dbs:comm:starlink"]
+name = "Starlink (terminal satellite)"
+
+["dbs:comm:vuhf-average"]
+name = "Radio V/UHF moyenne d aéronef ou de navire (radio non publiée)"

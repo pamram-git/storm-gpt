@@ -1,0 +1,62 @@
+key = "2a14"
+name = "2A14 23 mm (bitube, ZU-23-2)"
+kind = "gun"
+nations = ["PL", "GR", "EE", "BG", "FI", "RU"]
+
+[caliber]
+value = 0.023
+unit = "m"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "23 × 152 mm B, deux tubes"
+
+[barrel_length]
+value = 2.008
+unit = "m"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "87,3 calibres"
+
+[rate_of_fire]
+value = 66.67
+unit = "Hz"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "2 000 coups par minute et par tube en cadence théorique, deux tubes ; cadence pratique de 400 coups par minute et par tube"
+
+[muzzle_velocity]
+value = 970.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "980 m/s pour l obus explosif OFZ, 1 220 m/s pour l obus APDS-T"
+
+[range_max]
+value = 2500.0
+unit = "m"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "portée efficace contre les cibles aériennes ; 2 000 m contre les véhicules blindés au sol"
+
+[mass]
+value = 950.0
+unit = "kg"
+class = "P"
+source = "wikipedia-zu-23-2"
+note = "pièce en position de tir"
+
+[shell_explosive_mass]
+value = 0.0177
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

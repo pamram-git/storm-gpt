@@ -1,0 +1,56 @@
+key = "gau-12"
+name = "GAU-12/U Equalizer 25 mm"
+kind = "gun"
+nations = ["US", "IT", "ES"]
+manufacturer = "General Dynamics"
+
+[caliber]
+value = 0.025
+unit = "m"
+class = "P"
+source = "wikipedia-gau-12"
+note = "25 × 137 mm, canon rotatif à cinq tubes"
+
+[rate_of_fire]
+value = 60.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-gau-12"
+note = "3 600 coups par minute en cadence normale, 4 200 au maximum"
+
+[muzzle_velocity]
+value = 1040.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-gau-12"
+note = "obus explosif incendiaire (3 400 pieds par seconde)"
+
+[mass]
+value = 122.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gau-12"
+note = "arme complète, 270 livres ; installation en nacelles de l AV-8B : 560 kg chargée"
+
+[range_max]
+value = 3660.0
+unit = "m"
+class = "P"
+source = "wikipedia-gau-12"
+note = "portée de tir maximale (12 000 pieds)"
+
+[shell_explosive_mass]
+value = 0.0227
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

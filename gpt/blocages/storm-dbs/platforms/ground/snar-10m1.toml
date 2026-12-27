@@ -1,0 +1,126 @@
+key = "snar-10m1"
+name = "SNAR-10M1 (1RL232-2M)"
+category = "ground-radar"
+nations = ["RU"]
+manufacturer = "NPO Strela"
+official = "SNAR-10M1 1RL232-2M"
+nato = "Big Fred"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "armyrecognition-snar-10m1"
+
+[endurance]
+value = 259200
+unit = "s"
+class = "P"
+source = "armyrecognition-snar-10m1"
+note = "fonctionnement autonome jusqu à 3 jours"
+
+[length]
+value = 6.45
+unit = "m"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "radar sur châssis MT-LB : valeurs du MT-LB de base reprises, sans l’antenne"
+
+[width]
+value = 2.86
+unit = "m"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "radar sur châssis MT-LB : valeurs du MT-LB de base reprises, sans l’antenne"
+
+[height]
+value = 1.86
+unit = "m"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "radar sur châssis MT-LB : valeurs du MT-LB de base reprises, sans l’antenne"
+
+[mass_combat]
+value = 11900.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "radar sur châssis MT-LB : valeurs du MT-LB de base reprises, sans l’antenne"
+
+[speed_max_road]
+value = 16.94
+unit = "m/s"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "radar sur châssis MT-LB : valeurs du MT-LB de base reprises, sans l’antenne"
+
+[visual_range]
+value = 3200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 205.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 205.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:snar-10m1"
+source = "armyrecognition-snar-10m1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/snar-10m1.webp"
+title = "SNAR-10 - IWM Duxford (51294088077).jpg"
+author = "Alan Wilson from Peterborough, Cambs, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3ASNAR-10_-_IWM_Duxford_%2851294088077%29.jpg"
+
+[description]
+sources = ["armyrecognition-snar-10m1"]
+updated = "2026-11-30"
+en = '''The SNAR-10M1 (1RL232-2M), known to NATO as Big Fred, is a Russian battlefield surveillance radar mounted on an MT-LBu tracked armoured chassis, built by NPO Strela. It is used by artillery and reconnaissance units to detect ground targets.
+
+The radar can detect moving vehicles out to about 10 to 20 kilometres and personnel at shorter range, and can also observe the fall of shells to correct artillery fire. Mounted on an armoured, amphibious vehicle, it can accompany manoeuvring units and operate close to the front. Like all radars, however, it radiates and can be located by electronic warfare, which makes it vulnerable to counter-battery fire and drones.
+
+In STORM the SNAR-10M1 is a Russian ground surveillance radar on an armoured vehicle, which detects moving vehicles for the artillery.'''
+fr = '''Le SNAR-10M1 (1RL232-2M), connu à l'OTAN sous le nom de Big Fred, est un radar russe de surveillance du champ de bataille monté sur un châssis blindé chenillé MT-LBu, construit par NPO Strela. Il est employé par les unités d'artillerie et de reconnaissance pour détecter les cibles au sol.
+
+Le radar détecte les véhicules en mouvement jusqu'à environ 10 à 20 kilomètres et le personnel à plus courte distance, et peut aussi observer les points de chute des obus pour régler le tir de l'artillerie. Monté sur un véhicule blindé et amphibie, il peut accompagner les unités en manœuvre et opérer près du front. Comme tout radar, il émet toutefois et peut être localisé par la guerre électronique, ce qui l'expose à la contre-batterie et aux drones.
+
+Dans STORM, le SNAR-10M1 est un radar russe de surveillance du sol sur véhicule blindé, qui détecte les véhicules en mouvement pour l'artillerie.'''

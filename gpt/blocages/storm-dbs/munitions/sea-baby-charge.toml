@@ -1,0 +1,20 @@
+key = "sea-baby-charge"
+name = "Charge militaire du Sea Baby"
+kind = "contact-charge"
+nations = ["UA"]
+manufacturer = "SBU"
+
+[warhead_mass]
+value = 850.0
+unit = "kg"
+class = "P"
+source = "hisutton-sea-baby"
+note = "charge utile de 850 kg de la première génération ; 2 000 kg annoncés pour la génération 2025 ; charge de combat non publiée"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "charge de contact : explosif non publié, compté comme du TNT"

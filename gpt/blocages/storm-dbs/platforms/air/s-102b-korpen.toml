@@ -1,0 +1,182 @@
+key = "s-102b-korpen"
+name = "Gulfstream IV S 102B Korpen"
+category = "reconnaissance"
+nations = ["SE"]
+manufacturer = "Gulfstream Aerospace"
+official = "S 102B Korpen (Gulfstream IV-SP)"
+# deux appareils en service (janes-korpen-2019)
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "équipage de conduite du Gulfstream IV ; opérateurs de mission non publiés"
+
+[length]
+value = 26.92
+unit = "m"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "88 ft 4 in"
+
+[span]
+value = 23.72
+unit = "m"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "77 ft 10 in"
+
+[height]
+value = 7.45
+unit = "m"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "24 ft 5 in"
+[wing_area]
+value = 88.29
+unit = "m2"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "950,39 pieds carrés"
+
+[mass_empty]
+value = 16103.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "35 500 lb, avion d affaires de série ; masse de l appareil transformé non publiée dans une source admise"
+[mass_max]
+value = 33838.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "74 600 lb, version GIV-SP"
+[speed_max]
+value = 259.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "Mach 0,88, 935 km/h"
+[range_ferry]
+value = 7815000.0
+unit = "m"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "4 220 milles marins"
+[ceiling]
+value = 13716.0
+unit = "m"
+class = "P"
+source = "wikipedia-gulfstream-iv"
+note = "45 000 ft ; vols en palier FL250 et transit FL390 observés (theaviationist-korpen-2023)"
+[fuel_internal]
+value = 13381.0
+unit = "kg"
+class = "P"
+source = "easa-tcds-gulfstream-g1159"
+note = "carburant utilisable du G-IV : 13 381 kg (29 500 livres)"
+
+[rcs_front]
+value = 23.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 118.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 35.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 142.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00171
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 12800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:tay-611-8"
+count = 2
+source = "wikipedia-gulfstream-iv"
+note = "deux Rolls-Royce Tay 611-8 de 61,6 kN"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées ; suite de collecte de renseignement d origine électromagnétique non saisie (équipements non publiés), nacelle ventrale allongée visible"
+
+[description]
+sources = ["wikipedia-gulfstream-iv", "janes-korpen-2019", "theaviationist-korpen-2023"]
+updated = "2026-12-02"
+en = '''The S 102B Korpen is the Swedish Air Force's signals intelligence aircraft, a Gulfstream IV-SP business jet converted for reconnaissance. Two aircraft are in service, according to Janes (2019). Flights observed in 2023 show level flight at FL250 and transit at FL390, as reported by The Aviationist, and an extended ventral fairing is visible under the fuselage.
+
+Basic figures are those of the Gulfstream IV-SP: a length of 26.92 m, a span of 23.72 m, a height of 7.45 m and a wing area of 88.29 m2. The empty mass of a standard business jet is 16 103 kg and the maximum mass is 33 838 kg. Two Rolls-Royce Tay 611-8 engines of 61.6 kN each give a maximum speed of Mach 0.88 (935 km/h), a ceiling of 13 716 m and a ferry range of 7 815 km. The flight crew is two. The mission equipment and the mass of the converted aircraft are not published, so the STORM sheet does not model the collection suite.
+
+In STORM the Korpen is a long-endurance, high-altitude platform that flies far from the front, and its main limit is that its armament and self-protection are not modelled beyond decoys, so any fighter can threaten it.'''
+fr = '''Le S 102B Korpen est l'avion de renseignement d'origine électromagnétique de l'armée de l'air suédoise, un jet d'affaires Gulfstream IV-SP transformé pour la reconnaissance. Deux appareils sont en service, selon Janes (2019). Des vols observés en 2023 montrent un vol en palier à FL250 et un transit à FL390, d'après The Aviationist, et une nacelle ventrale allongée est visible sous le fuselage.
+
+Les valeurs de base sont celles du Gulfstream IV-SP : longueur 26,92 m, envergure 23,72 m, hauteur 7,45 m et surface alaire 88,29 m2. La masse à vide d'un jet d'affaires de série est de 16 103 kg et la masse maximale de 33 838 kg. Deux Rolls-Royce Tay 611-8 de 61,6 kN chacun donnent une vitesse maximale de Mach 0,88 (935 km/h), un plafond de 13 716 m et une distance de convoyage de 7 815 km. L'équipage de conduite est de deux personnes. L'équipement de mission et la masse de l'appareil transformé ne sont pas publiés : la fiche STORM ne modélise donc pas la suite de collecte.
+
+Dans STORM, le Korpen est une plate-forme de grande endurance et de haute altitude qui vole loin du front, et sa principale limite est que son armement et son autoprotection ne sont modélisés qu'à travers des leurres : tout chasseur le menace.'''
+
+[image]
+file = "images/air/s-102b-korpen.webp"
+title = "Swedish Air Force Gulfstream Aerospace Tp102A Gulfstream IV; 021@ZRH;28.01.2012 640bt (6796506521).jpg"
+author = "Aero Icarus from Zürich, Switzerland"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Swedish_Air_Force_Gulfstream_Aerospace_Tp102A_Gulfstream_IV%3B_021%40ZRH%3B28.01.2012_640bt_(6796506521).jpg"
+illustration = true
+note = "Tp 102A (Gulfstream IV) suédois au sol"

@@ -1,0 +1,20 @@
+key = "br710-c4-11"
+name = "BR710 C4-11"
+kind = "turbofan"
+manufacturer = "Rolls-Royce"
+
+[thrust_dry]
+value = 68436.0
+unit = "N"
+class = "P"
+source = "acc-ec-37b-2023"
+ref = "Thrust"
+note = "15 385 lb par moteur"
+
+[sfc_dry]
+value = 1.8e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-br700"
+ref = "Specifications"
+note = "BR710 à Mach 0,8 et 10 700 m"

@@ -1,0 +1,244 @@
+key = "m1a1-fep"
+name = "M1A1 FEP Abrams"
+category = "main-battle-tank"
+nations = ["PL"]
+manufacturer = "General Dynamics Land Systems"
+official = "M1A1 Abrams (FEP)"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Operators (Poland)"
+note = "entrée en service polonaise : 116 M1A1 ex-US Marine Corps achetés en janvier 2023, les 14 premiers reçus le 28 juin 2023, livraison achevée en juin 2024 ; la fiche décrit la version américaine du M1A1"
+
+[length]
+value = 9.77
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+note = "canon vers l avant"
+
+[width]
+value = 3.66
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+
+[height]
+value = 2.44
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+
+[mass_combat]
+value = 57000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+note = "63 tonnes courtes"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+
+[power]
+value = 1119000.0
+unit = "W"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+note = "turbine Honeywell AGT1500, 1 500 ch (1 119 kW)"
+
+[speed_max_road]
+value = 20.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+note = "72 km/h, vitesse bridée"
+
+[range_road]
+value = 465000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+note = "289 miles"
+
+[armour_turret_front_ke]
+value = 0.8
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Armour"
+note = "estimation de 800 mm contre les flèches pour l avant de tourelle du M1A1HA (blindage à uranium appauvri introduit en production d octobre 1988) ; la présence de ce blindage sur les chars polonais n est pas établie dans les sources consultées"
+
+[armour_turret_front_ce]
+value = 1.3
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Armour"
+note = "estimation de 1 300 mm contre les charges creuses, avant de tourelle du M1A1HA"
+
+[armour_hull_front_ke]
+value = 0.6
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Armour"
+note = "estimation de 600 mm contre les flèches, avant de caisse du M1A1HA"
+
+[armour_hull_front_ce]
+value = 0.7
+unit = "m"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Armour"
+note = "estimation de 700 mm contre les charges creuses, avant de caisse du M1A1HA (une estimation plus ancienne de Zaloga, 1982-1992, donne 600 mm et 1 300 mm pour l avant du M1A1HA sans distinguer caisse et tourelle)"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Fire control"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Armament"
+note = "tourelle et canon stabilisés"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Armament"
+note = "deux lanceurs M250 à six tubes sur la tourelle"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 471.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 707.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 471.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 707.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l44"
+source = "wikipedia-rh-120"
+ref = "M256"
+note = "M256 : version américaine du L/44 produite sous licence"
+
+[weapon.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+note = "40 coups sur le M1A1 (42 sur le M1A2)"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-m1-abrams"
+note = "M2HB de chef de char"
+
+[weapon.count]
+value = 900
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-m1-abrams"
+note = "deux M240 (version américaine de la FN MAG), coaxiale et sur pivot"
+
+[weapon.count]
+value = 10400
+unit = "1"
+class = "P"
+source = "wikipedia-m1-abrams"
+ref = "Specifications (M1A1)"
+
+[[comm]]
+key = "dbs:comm:sincgars-vehicular"
+source = "fm-11-32"
+note = "le SINCGARS remplace toutes les radios VHF de véhicule de la série AN/VRC-12"
+
+[description]
+sources = ["wikipedia-m1-abrams", "wikipedia-rh-120"]
+updated = "2026-12-02"
+en = '''The M1A1 Abrams is the American main battle tank built by General Dynamics Land Systems. The M1 entered United States Army service in 1980, and the M1A1 version was produced from 1986 to 1992. It added a turret overpressure system for protection against nuclear, biological and chemical threats. Poland bought 116 M1A1 tanks formerly used by the US Marine Corps in January 2023, received the first 14 on 28 June 2023 and completed deliveries in June 2024.
+
+The tank weighs about 57 tonnes with a crew of four, and measures 9.77 m with the gun forward, 3.66 m wide and 2.44 m high. A Honeywell AGT1500 gas turbine of 1.12 MW drives it at a governed 72 km/h, with a road range of about 465 km. The M256 120 mm smoothbore gun, a licence-built version of the German L/44, carries 40 rounds. Secondary armament is a commander's M2HB heavy machine gun and two M240 machine guns. The armour figures are published estimates for the M1A1HA variant.
+
+In STORM the M1A1 is a heavy tank in Polish service, and its main limit is that the record describes the American version: whether Polish tanks have the depleted-uranium armour of the HA version is not confirmed.'''
+fr = '''Le M1A1 Abrams est le char de bataille américain construit par General Dynamics Land Systems. Le M1 est entré au service de l'US Army en 1980, et la version M1A1 a été produite de 1986 à 1992. Elle ajoute une surpression de tourelle pour se protéger des menaces nucléaires, biologiques et chimiques. La Pologne a acheté en janvier 2023 116 M1A1 ayant servi au Corps des Marines américain, reçu les 14 premiers le 28 juin 2023 et achevé les livraisons en juin 2024.
+
+Le char pèse environ 57 tonnes pour un équipage de quatre hommes, et mesure 9,77 m canon vers l'avant, 3,66 m de large et 2,44 m de haut. Une turbine à gaz Honeywell AGT1500 de 1,12 MW l'entraîne à 72 km/h, vitesse bridée, avec une autonomie routière d'environ 465 km. Le canon lisse M256 de 120 mm, version sous licence du L/44 allemand, emporte 40 coups. L'armement secondaire comprend une mitrailleuse lourde M2HB du chef de char et deux mitrailleuses M240. Les valeurs de blindage sont des estimations publiées pour la variante M1A1HA.
+
+Dans STORM, le M1A1 est un char lourd en service polonais, et sa principale limite est que la fiche décrit la version américaine : la présence sur les chars polonais du blindage à uranium appauvri de la version HA n'est pas confirmée.'''
+
+[image]
+file = "images/ground/m1a1-fep.webp"
+title = "M1A1 Poland IMG 20240903.jpg"
+author = "Michał Derela"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:M1A1_Poland_IMG_20240903.jpg"
+illustration = true
+note = "M1A1 FEP polonais (2024)"

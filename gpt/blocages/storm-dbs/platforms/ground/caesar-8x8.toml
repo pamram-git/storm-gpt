@@ -1,0 +1,152 @@
+key = "caesar-8x8"
+name = "Caesar 8×8 (Tatra, armée tchèque)"
+category = "self-propelled-artillery"
+nations = ["CZ"]
+manufacturer = "KNDS France ; Tatra Defence Vehicles ; Excalibur Army"
+official = "CAESAR 8×8"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "knds-caesar-8x8-czech-2025"
+note = "62 commandés (52 en 2021 et 10 en décembre 2022), 40 % de la production en Tchéquie, assemblage final par Excalibur Army, premières livraisons prévues en 2026 (livraison complète fin 2026 selon Militarnyi) ; le Danemark a cédé ses 19 Caesar 8×8 à l Ukraine en 2023 et a choisi l ATMOS 2000"
+
+[chassis]
+value = "Tatra 815-7 8×8"
+class = "P"
+source = "wikipedia-caesar"
+
+[length]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[width]
+value = 2.8
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[height]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[mass_combat]
+value = 30000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-caesar"
+note = "28,7 à 30,2 t selon le blindage"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-caesar"
+note = "trois en urgence ; chiffre de la famille Caesar"
+
+[power]
+value = 305700.0
+unit = "W"
+class = "P"
+source = "wikipedia-caesar"
+note = "diesel de 410 ch"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "E"
+like = "dbs:ground:caesar-ng"
+why = "vitesse du Caesar 8×8 tchèque non publiée ; prise égale à celle du Caesar de nouvelle génération (100 km/h, chiffre de la famille Caesar), même canon et mobilité routière comparable"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 494.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 741.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 494.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 741.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:caesar-155-l52"
+source = "wikipedia-caesar"
+
+[weapon.count]
+value = 36
+unit = "1"
+class = "P"
+source = "wikipedia-caesar"
+note = "jusqu à 36 coups pour le Caesar 8×8 tchèque"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-caesar", "knds-caesar-8x8-czech-2025"]
+updated = "2026-12-02"
+en = '''The Caesar is a wheeled 155 mm self-propelled howitzer made by KNDS France (formerly Nexter), with a 52-calibre barrel that fires NATO standard ammunition. This version is the 8×8 on a Tatra 815-7 chassis ordered by the Czech Republic: 52 systems in 2021 and 10 more in December 2022, with about 40 per cent of production in the country and final assembly by Excalibur Army. The first deliveries are planned for 2026.
+
+The gun fires six rounds per minute and reaches about 40 km with an extended-range shell, and further with rocket-assisted projectiles. The vehicle is 10 m long, 2.8 m wide and 3.1 m high and weighs 28.7 to 30.2 tonnes depending on the armour fitted. A 410 hp diesel drives it; the road speed of the Czech version is not published, so the 100 km/h given for the Caesar family is used as an estimate. The crew is five, reducible to three in an emergency, and the 8×8 variant carries up to 36 rounds.
+
+In STORM the Czech Caesar is a long-range, fast-deploying fire support gun. Its main limitation is the lack of armour on the open gun and on much of the truck, so it must shoot and move quickly to avoid counter-battery fire.'''
+fr = '''Le Caesar est un obusier automoteur de 155 mm sur roues fabriqué par KNDS France (ex-Nexter), avec un tube de 52 calibres qui tire les munitions standard de l'OTAN. Cette version est le 8×8 sur châssis Tatra 815-7 commandé par la République tchèque : 52 systèmes en 2021 et 10 de plus en décembre 2022, avec environ 40 % de la production dans le pays et l'assemblage final par Excalibur Army. Les premières livraisons sont prévues en 2026.
+
+La pièce tire six coups par minute et porte à environ 40 km avec un obus à longue portée, et plus loin avec des projectiles à propulsion additionnelle. Le véhicule mesure 10 m de long, 2,8 m de large et 3,1 m de haut et pèse de 28,7 à 30,2 tonnes selon le blindage monté. Un diesel de 410 ch l'entraîne ; la vitesse sur route de la version tchèque n'est pas publiée, on retient donc par estimation les 100 km/h donnés pour la famille Caesar. L'équipage est de cinq hommes, réductible à trois en cas d'urgence, et la variante 8×8 emporte jusqu'à 36 coups.
+
+Dans STORM, le Caesar tchèque est un canon d'appui à longue portée et à déploiement rapide. Sa principale limite est l'absence de blindage de la pièce à l'air libre et d'une grande partie du camion : il doit tirer puis se déplacer vite pour échapper à la contrebatterie.'''
+
+[image]
+file = "images/ground/caesar-8x8.webp"
+title = "Nexter caesar 8x8 ukraine dshv 01.jpg"
+author = "Служба зв’язків з громадськістю 199 навчального центру Десантно-штурмових військ ЗС України"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Nexter_caesar_8x8_ukraine_dshv_01.jpg"
+illustration = true
+note = "Caesar 8x8 (Tatra) en Ukraine"

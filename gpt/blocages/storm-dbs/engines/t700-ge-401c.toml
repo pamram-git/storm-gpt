@@ -1,0 +1,12 @@
+key = "t700-ge-401c"
+name = "General Electric T700-GE-401C"
+kind = "turboshaft"
+manufacturer = "General Electric"
+
+[power_max]
+value = 1410000.0
+unit = "W"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "1 890 ch au décollage"

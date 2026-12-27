@@ -1,0 +1,48 @@
+key = "sea-zenith-25"
+name = "Oerlikon Sea Zenith 25 mm (quadruple)"
+kind = "gun"
+nations = ["TR"]
+manufacturer = "Oerlikon Contraves"
+
+[caliber]
+value = 0.025
+unit = "m"
+class = "P"
+source = "wikipedia-sea-zenith"
+note = "25 × 184 mm, quatre canons indépendants"
+
+[rate_of_fire]
+value = 53.33
+unit = "Hz"
+class = "P"
+source = "wikipedia-sea-zenith"
+note = "3 200 coups par minute pour l'ensemble des quatre canons (environ 800 par canon)"
+
+[range_max]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sea-zenith"
+note = "portée efficace"
+
+[mass]
+value = 3500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sea-zenith"
+
+[shell_explosive_mass]
+value = 0.0227
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,151 @@
+key = "vector-qs"
+name = "Vector (Quantum Systems)"
+category = "tactical-drone"
+nations = ["DE", "UA"]
+manufacturer = "Quantum-Systems"
+official = "Vector / Vector AI"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "quantum-systems-vector"
+note = "fourni à des utilisateurs militaires, notamment l'Ukraine depuis 2022 ; date d'adoption variable selon le client"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "quantum-systems-vector"
+note = "drone sans pilote"
+
+[length]
+value = 1.5
+unit = "m"
+class = "P"
+source = "quantum-systems-vector"
+
+[span]
+value = 2.8
+unit = "m"
+class = "P"
+source = "quantum-systems-vector"
+
+[mass_max]
+value = 9.5
+unit = "kg"
+class = "P"
+source = "quantum-systems-vector"
+note = "masse maximale au décollage de la version à aile fixe"
+
+[speed_max]
+value = 20.0
+unit = "m/s"
+class = "P"
+source = "quantum-systems-vector"
+note = "72 km/h, haut de la plage publiée de 15 à 20 m/s"
+
+[speed_cruise]
+value = 15.0
+unit = "m/s"
+class = "P"
+source = "quantum-systems-vector"
+note = "54 km/h, bas de la plage publiée de 15 à 20 m/s (54 à 72 km/h)"
+
+[ceiling]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "quantum-systems-vector"
+note = "altitude maximale d'exploitation au-dessus du niveau de la mer ; altitude maximale de décollage indiquée à part : 3 000 m"
+
+[endurance]
+value = 10800
+unit = "s"
+class = "P"
+source = "quantum-systems-vector"
+note = "plus de 180 minutes en aile fixe ; version multicoptère : 35 minutes"
+
+[range_combat]
+value = 60000.0
+unit = "m"
+class = "P"
+source = "quantum-systems-vector"
+note = "liaison de plus de 60 km sur la fiche Vector AI ; une autre page du constructeur affiche plus de 40 km selon la version"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "quantum-systems-vector"
+note = "propulsion électrique"
+
+[rcs_front]
+value = 0.0353
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["span", "mass_max"]
+note = "voilure fixe de 25 kg au plus : 0,0045 × envergure², calée sur le Pelikan Gama 2100 mesuré en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[battery_energy]
+value = 1520000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "423 Wh : 141 W à la vitesse d'attente de 32 km/h pendant l'endurance publiée (finesse 10, rendement 0,7 × 0,85), soit 1,7 kg d'éléments à 250 Wh/kg (18 % de la masse au décollage)"
+
+[visual_range]
+value = 800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 162000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 0.46
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[sensor]]
+key = "dbs:sensor:vector-eo"
+source = "quantum-systems-vector"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/vector-qs.webp"
+title = "UA Quantum Vector 01.jpg"
+author = "АрміяInform"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:UA_Quantum_Vector_01.jpg"
+
+[description]
+sources = ["quantum-systems-vector"]
+updated = "2026-12-04"
+en = '''The Vector is a modular tactical drone made by the German company Quantum-Systems. It takes off and lands vertically, then flies as a fixed-wing aircraft: it is 1.5 metres long with a wingspan of 2.8 metres and a maximum take-off mass of 9.5 kg, with electric propulsion.
+
+According to the manufacturer it flies for more than three hours in fixed-wing mode at 54 to 72 km/h, with a data link of over 60 km and an operating altitude up to 4,000 metres. The payload, swapped according to the mission, can carry electro-optical and infrared cameras, signals intelligence or other sensors.
+
+The Vector has been delivered to military customers, including Ukraine since 2022. In STORM it gives a unit a quiet, runway-free reconnaissance drone.'''
+fr = '''Le Vector est un drone tactique modulaire fabriqué par la société allemande Quantum-Systems. Il décolle et atterrit à la verticale, puis vole comme un avion à voilure fixe : il mesure 1,5 mètre de long pour 2,8 mètres d'envergure et 9,5 kg de masse maximale au décollage.
+
+Selon le constructeur, il vole plus de trois heures en mode voilure fixe à 54 à 72 km/h, avec une liaison de données de plus de 60 km et une altitude d'exploitation allant jusqu'à 4 000 mètres. La charge utile, changée selon la mission, peut comprendre des caméras optoélectroniques et infrarouges, du renseignement électromagnétique ou d'autres capteurs.
+
+Le Vector a été livré à des clients militaires, dont l'Ukraine depuis 2022. Dans STORM, il donne à une unité un drone de reconnaissance discret et sans piste.'''

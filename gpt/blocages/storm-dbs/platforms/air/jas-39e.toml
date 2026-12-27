@@ -1,0 +1,281 @@
+key = "jas-39e"
+name = "JAS 39E Gripen E"
+category = "fighter"
+nations = ["SE"]
+manufacturer = "Saab"
+official = "JAS 39E Gripen"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "wikipedia-gripen"
+ref = "Gripen E"
+note = "premier Gripen E livré à l armée de l air suédoise le 20 octobre 2025 ; Brésil depuis 2022"
+
+[length]
+value = 15.2
+unit = "m"
+class = "P"
+source = "saab-gripen-e"
+
+[span]
+value = 8.6
+unit = "m"
+class = "P"
+source = "saab-gripen-e"
+
+[mass_empty]
+value = 8000.0
+unit = "kg"
+class = "P"
+source = "saab-gripen-e-in-brief"
+ref = "Key data"
+note = "masse de base à vide"
+
+[mass_max]
+value = 16500.0
+unit = "kg"
+class = "P"
+source = "saab-gripen-e"
+
+[fuel_internal]
+value = 3400.0
+unit = "kg"
+class = "P"
+source = "saab-gripen-e-in-brief"
+ref = "Key data"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "saab-gripen-e"
+
+[speed_max_sea_level]
+value = 388.89
+unit = "m/s"
+class = "P"
+source = "saab-gripen-maritime"
+ref = "Key data"
+note = "plus de 1 400 km/h"
+
+[speed_max_altitude]
+value = 590.1
+unit = "m/s"
+class = "P"
+source = "saab-gripen-canada"
+ref = "Gripen E Technical Specification"
+note = "Mach 2"
+
+[ceiling]
+value = 16000.0
+unit = "m"
+class = "P"
+source = "saab-gripen-canada"
+ref = "Gripen E Technical Specification"
+note = "plus de 16 000 m"
+
+[range_ferry]
+value = 4000320.0
+unit = "m"
+class = "P"
+source = "saab-gripen-canada"
+ref = "Range and endurance"
+note = "2 160 milles nautiques"
+
+[g_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "saab-gripen-maritime"
+ref = "Key data"
+
+[g_min]
+value = -3.0
+unit = "1"
+class = "P"
+source = "saab-gripen-maritime"
+ref = "Key data"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "saab-gripen-maritime"
+ref = "Key data"
+
+[payload_max]
+value = 7200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gripen"
+ref = "Specifications"
+note = "JAS 39E/F : charge utile de 7 200 kg"
+
+[wing_area]
+value = 31.0
+unit = "m2"
+class = "P"
+source = "wikipedia-gripen"
+ref = "Specifications (JAS 39E/F)"
+note = "31 m²"
+
+[rcs_front]
+value = 2.39
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 11.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.58
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 14.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00085
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 4.65
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f414-ge-39e"
+source = "saab-gripen-canada"
+ref = "Gripen E Technical Specification"
+
+[[weapon]]
+key = "dbs:weapon:bk-27"
+source = "saab-gripen-e"
+note = "canon BK 27 interne à alimentation sans maillons"
+
+[weapon.count]
+value = 120
+unit = "1"
+class = "P"
+source = "coletti-gripen"
+
+[[sensor]]
+key = "dbs:sensor:litening-iii"
+source = "wikipedia-litening"
+ref = "Gripen : Litening III, Litening 5 en cours d entrée en service"
+
+[[sensor]]
+key = "dbs:sensor:raven-es-05"
+source = "wikipedia-gripen"
+ref = "Gripen E"
+
+[[store]]
+key = "dbs:munition:meteor"
+source = "wikipedia-gripen"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:iris-t"
+source = "wikipedia-gripen"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "wikipedia-gripen"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:rbs-15-mk3"
+source = "wikipedia-gripen"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:fuel-tank-1000l-gripen"
+source = "fmv-jas-39"
+ref = "Bränsle (JAS 39C/D)"
+note = "réservoir du Gripen C/D, faute de valeur publiée pour le E ; emport choisi par le scénario"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-gripen"
+ref = "Avionics"
+
+[[loadout]]
+key = "air-supremacy"
+name = "Supériorité aérienne"
+items = [{ store = "dbs:munition:meteor", count = 7 }, { store = "dbs:munition:iris-t", count = 2 }]
+source = "saab-gripen-e-factsheet-laad"
+ref = "Air Supremacy"
+note = "« jusqu'à 7 Meteor et 2 IRIS-T » selon la fiche Saab"
+
+[image]
+file = "images/air/jas-39e.webp"
+title = "JAS-39E Gripen - Side View at ADAS 2018.jpg"
+author = "Rhk111"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:JAS-39E_Gripen_-_Side_View_at_ADAS_2018.jpg"
+
+[description]
+sources = ["wikipedia-gripen"]
+updated = "2026-11-30"
+en = '''The JAS 39E Gripen E is the new generation of the Saab Gripen. Under a similar outline it is a largely new aircraft: a longer fuselage with the main landing gear moved to the wing roots frees room for more internal fuel, the General Electric F414 engine delivers more thrust than the RM12 of earlier versions, and the number of weapon stations rises to ten.
+
+Its avionics are built around an active electronically scanned radar mounted on a repositioner that widens its field of view, a passive infrared search and track sensor, a new electronic warfare suite and a large single cockpit display. The software architecture separates flight-critical functions from mission functions, so that new capabilities can be added quickly. The test aircraft first flew in 2017.
+
+Sweden has ordered 60 Gripen E to succeed its C/D fleet from the mid-2020s, and Brazil builds the F-39E and the two-seat F-39F, partly assembled in Brazil. In STORM the Gripen E is a modern multirole fighter with long-range sensors, still designed for dispersed road basing.'''
+fr = '''Le JAS 39E Gripen E est la nouvelle génération du Saab Gripen. Sous une silhouette proche, c'est un appareil largement nouveau : le fuselage allongé et le train principal déplacé vers l'emplanture des ailes libèrent de la place pour davantage de carburant interne, le moteur General Electric F414 est plus puissant que le RM12 des versions précédentes, et le nombre de points d'emport passe à dix.
+
+Son avionique s'articule autour d'un radar à balayage électronique actif monté sur un support orientable qui élargit son champ de vision, d'un capteur infrarouge passif de veille et de poursuite, d'une nouvelle suite de guerre électronique et d'un grand écran unique dans le poste de pilotage. L'architecture logicielle sépare les fonctions critiques du vol des fonctions de mission, pour ajouter rapidement de nouvelles capacités. L'avion d'essai vole pour la première fois en 2017.
+
+La Suède a commandé 60 Gripen E pour succéder à ses C/D à partir du milieu des années 2020, et le Brésil acquiert le F-39E et le biplace F-39F, en partie assemblés sur place. Dans STORM, le Gripen E est un chasseur multirôle moderne doté de capteurs à longue portée, toujours conçu pour les bases routières dispersées.'''

@@ -1,0 +1,110 @@
+key = "cosmo-skymed"
+name = "COSMO-SkyMed (1re génération)"
+official = "COSMO-SkyMed"
+category = "imint-radar-satellite"
+nations = ["IT"]
+manufacturer = "Thales Alenia Space"
+operator = "Agence spatiale italienne / ministère italien de la Défense"
+
+[count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+note = "COSMO-1 à 4, lancés de 2007 à 2010, 4 opérationnels"
+
+[first_launch]
+value = 2007
+unit = "year"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+
+[perigee]
+value = 619000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+note = "altitude nominale, héliosynchrone"
+
+[apogee]
+value = 619000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+
+[inclination]
+value = 1.708677
+unit = "rad"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+note = "97,90°"
+
+[mass]
+value = 1700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+
+[resolution]
+value = 1.0
+unit = "m"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+note = "mode SPOTLIGHT2 ; 3 à 5 m en HIMAGE, 30 m en WIDEREGION"
+
+[frequency]
+value = 9600000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+note = "bande X"
+
+[mission]
+value = "sar"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+
+[swath]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "planetek-cosmo-skymed"
+note = "scène de 10 × 10 km en mode Spotlight (1 m) ; 40 km en StripMap (3 m)"
+
+[tle]
+names = ["COSMO-SKYMED"]
+
+[image]
+file = "images/space/cosmo-skymed.webp"
+title = "Vandenberg launches D-II, COSMO-SkyMed satellite (070607-F-3452P-025).jpg"
+author = "U.S. Air Force/Matthew Plew"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Vandenberg_launches_D-II,_COSMO-SkyMed_satellite_(070607-F-3452P-025).jpg"
+illustration = true
+note = "photo du lancement du satellite, à titre d'illustration (pas de photo libre du satellite)"
+
+[description]
+sources = ["wikipedia-cosmo-skymed", "planetek-cosmo-skymed"]
+updated = "2026-11-30"
+en = '''COSMO-SkyMed is an Italian constellation of four radar imaging satellites, built by Thales Alenia Space for the Italian Space Agency and the Italian Ministry of Defence, and launched between 2007 and 2010. It was designed from the outset for dual use, civil and military.
+
+The satellites fly in a sun-synchronous dawn-to-dusk orbit at about 620 kilometres and carry an X-band synthetic aperture radar. Unlike an optical camera, the radar illuminates the ground itself: it sees through clouds and at night, with a resolution of about one metre in its most detailed mode. With four satellites, the constellation can revisit the same area several times a day, which suits the monitoring of ports, airfields, troop movements or natural disasters. Its images are shared with France within the framework of the ORFEO agreement.
+
+The first-generation satellites, now beyond their design life, are being replaced by the Second Generation.
+
+In STORM COSMO-SkyMed is an Italian radar imaging satellite that sees through cloud and at night.'''
+fr = '''COSMO-SkyMed est une constellation italienne de quatre satellites d'imagerie radar, construits par Thales Alenia Space pour l'Agence spatiale italienne et le ministère italien de la Défense, et lancés entre 2007 et 2010. Elle a été conçue dès l'origine pour un double usage, civil et militaire.
+
+Les satellites volent sur une orbite héliosynchrone aube-crépuscule à environ 620 kilomètres et emportent un radar à synthèse d'ouverture en bande X. Contrairement à une caméra optique, le radar éclaire lui-même le sol : il voit à travers les nuages et de nuit, avec une résolution d'environ un mètre dans son mode le plus détaillé. Avec quatre satellites, la constellation peut revoir la même zone plusieurs fois par jour, ce qui convient à la surveillance des ports, des aérodromes, des mouvements de troupes ou des catastrophes naturelles. Ses images sont partagées avec la France dans le cadre de l'accord ORFEO.
+
+Les satellites de première génération, au-delà de leur durée de vie prévue, sont remplacés par la deuxième génération.
+
+Dans STORM, COSMO-SkyMed est un satellite italien d'imagerie radar qui voit à travers les nuages et de nuit.'''
+
+[period]
+value = 5825.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

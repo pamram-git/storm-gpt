@@ -1,0 +1,29 @@
+key = "sampson"
+name = "BAE SAMPSON (Type 1045)"
+kind = "radar-naval-multifunction"
+manufacturer = "BAE Systems"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-sampson"
+
+[range_max]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sampson"
+note = "distance maximale de détection, cibles aériennes et de surface ; 1 000 pistes"
+
+[rotation_rate]
+value = 3.1416
+unit = "rad/s"
+class = "P"
+source = "wikipedia-sampson"
+note = "30 tours par minute"
+
+[tracks_max]
+value = 1000
+unit = "1"
+class = "P"
+source = "wikipedia-sampson"

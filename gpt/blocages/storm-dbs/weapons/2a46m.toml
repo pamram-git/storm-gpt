@@ -1,0 +1,74 @@
+key = "2a46m"
+name = "2A46M 125 mm"
+kind = "gun"
+manufacturer = "Motovilikha Plants (design Spetstekhnika)"
+
+[caliber]
+value = 0.125
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+
+[barrel_length]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Specifications"
+note = "L48"
+
+[mass]
+value = 2400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Specifications"
+note = "2A46M"
+
+[muzzle_velocity]
+value = 1715.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Specifications"
+note = "flèche : 1 715 à 1 800 m/s selon la munition, borne basse retenue"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2a46"
+ref = "Specifications"
+note = "portée efficace des flèches et des obus à charge creuse ; 4 000 m pour l'obus explosif"
+
+[ready_rounds]
+value = 22
+unit = "1"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Armament"
+note = "chargeur automatique du T-72 : 22 coups chargés automatiquement"
+
+[magazine]
+value = 39
+unit = "1"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Armament"
+note = "dotation totale du T-72 (22 au chargeur automatique et 17 dans la caisse)"
+
+[shell_explosive_mass]
+value = 2.84
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

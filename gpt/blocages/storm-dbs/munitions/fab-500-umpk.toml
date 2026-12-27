@@ -1,0 +1,72 @@
+key = "fab-500-umpk"
+name = "FAB-500 M-62 avec kit planant UMPK"
+official = "ФАБ-500 М-62 УМПК"
+kind = "guided-bomb"
+nations = ["RU"]
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-umpk"
+note = "première bombe équipée, photographiée en janvier 2023"
+
+[mass]
+value = 500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fab-500"
+ref = "Specifications"
+note = "bombe seule ; masse du kit non publiée"
+
+[length]
+value = 2.47
+unit = "m"
+class = "P"
+source = "wikipedia-fab-500"
+ref = "Specifications"
+note = "bombe seule"
+
+[diameter]
+value = 0.4
+unit = "m"
+class = "P"
+source = "wikipedia-fab-500"
+ref = "Specifications"
+
+[warhead_mass]
+value = 500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fab-500"
+ref = "Specifications"
+note = "bombe complète"
+
+[explosive_mass]
+value = 201.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fab-500"
+ref = "Specifications"
+note = "famille FAB-500 ; un blogueur militaire russe cite 150 kg"
+
+[range_max]
+value = 70000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fab-500"
+ref = "Production history"
+note = "jusqu à 70 km avec les ailes"
+
+[guidance]
+value = "inertial with GPS/GLONASS (Kometa-M)"
+class = "P"
+source = "wikipedia-umpk"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "bombe : charge comptée comme du TNT faute de type d'explosif publié"

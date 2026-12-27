@@ -1,0 +1,57 @@
+key = "ak-130"
+name = "AK-130 130 mm bitube"
+official = "АК-130"
+kind = "gun"
+manufacturer = "KB Arsenal"
+
+[caliber]
+value = 0.13
+unit = "m"
+class = "P"
+source = "wikipedia-ak-130"
+ref = "Specifications"
+note = "calibre 130 mm, longueur de tube de 70 calibres, deux tubes"
+
+[rate_of_fire]
+value = 1.5
+unit = "Hz"
+class = "P"
+source = "wikipedia-ak-130"
+note = "10 à 40 coups par minute et par tube, jusqu'à 90 coups par minute publiés pour l'affût ; valeur haute"
+
+[range_max]
+value = 23000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ak-130"
+note = "23 km contre objectifs de surface ; 15 km contre aéronefs"
+
+[magazine]
+value = 340
+unit = "1"
+class = "P"
+source = "wikipedia-ak-130"
+note = "340 coups par tourelle sur les croiseurs de la classe Slava"
+
+[shell_mass]
+value = 33.4
+unit = "kg"
+class = "P"
+source = "wikipedia-ak-130"
+note = "obus F-44, ZS-44 et ZS-44R"
+
+[shell_explosive_mass]
+value = 3.19
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

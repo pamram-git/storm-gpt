@@ -1,0 +1,15 @@
+key = "pl-krab-battery"
+name = "Bateria haubic Krab (DMO Regina)"
+nations = ["PL"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:krab"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "P"
+source = "hsw-krab-bateria"
+note = "deuxième batterie du premier module Regina : 8 Krab et véhicules d accompagnement ; un module (dywizjon) compte 24 Krab en trois batteries"

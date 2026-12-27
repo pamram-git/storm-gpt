@@ -1,0 +1,242 @@
+key = "m-28-bryza"
+name = "PZL Mielec M28B Bryza (patrouille maritime 1R)"
+category = "maritime-patrol"
+nations = ["PL"]
+manufacturer = "PZL Mielec"
+official = "M28B Bryza 1R"
+
+[in_service]
+value = 1994
+unit = "year"
+class = "P"
+source = "defence24-bryza-nowy-naped"
+note = "le premier exemplaire de série (numéro 1022) est entré en service à la marine polonaise en octobre 1994 ; la marine compte 16 Bryza de plusieurs versions (1R de patrouille et de reconnaissance, 1RM bis de lutte anti-sous-marine, 1E écologique, transport) et l armée de l air 25 M28B, d après Wikipedia (effectifs non datés)"
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "deux pilotes, un mécanicien et trois opérateurs ; deux ou trois membres d équipage pour Naval Technology (trois pour la marine)"
+
+[length]
+value = 16.04
+unit = "m"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "avec la boule optronique (FLIR) ; 13,1 m pour le M28 de base selon Wikipedia"
+
+[span]
+value = 22.3
+unit = "m"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "22,06 m selon Wikipedia (M28 de base)"
+
+[height]
+value = 4.9
+unit = "m"
+class = "P"
+source = "wikipedia-pzl-m28-skytruck"
+ref = "Specifications"
+note = "M28 de base"
+
+[wing_area]
+value = 39.72
+unit = "m2"
+class = "P"
+source = "wikipedia-pzl-m28-skytruck"
+ref = "Specifications"
+note = "M28 de base"
+
+[mass_empty]
+value = 4354.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pzl-m28-skytruck"
+ref = "Specifications"
+note = "M28 de base (données PZL Mielec du M28 civil à PT6A-65B) ; masse à vide du Bryza 1R équipé non publiée ; 4 350 kg selon Naval Technology"
+
+[mass_max]
+value = 7500.0
+unit = "kg"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "masse maximale en vol ; 7 000 kg selon Naval Technology"
+
+[fuel_volume]
+value = 1.96
+unit = "m3"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "1 960 L dans les réservoirs extérieurs de voilure et le caisson central"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+note = "turbopropulseurs"
+
+[speed_max]
+value = 97.2
+unit = "m/s"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "350 km/h, vitesse maximale d emploi ; 355 km/h selon Wikipedia"
+
+[range_ferry]
+value = 1400000.0
+unit = "m"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "1 400 km (4 h 50) à 3 000 m sans réserve ; 1 220 km (4 h 10) avec réserve de navigation de 45 minutes"
+
+[endurance]
+value = 17400.0
+unit = "s"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "4 h 50 à 3 000 m sans réserve ; 4 h 10 avec réserve de 45 minutes"
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "avec masques à oxygène ; 7 620 m pour le M28 civil selon Wikipedia"
+
+[climb_rate]
+value = 9.0
+unit = "m/s"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+
+[rcs_front]
+value = 2.93
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 8.78
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 3.51
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 11.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00112
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 3.0
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[fuel_internal]
+value = 1570.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:pzl-10s"
+count = 2
+source = "defence24-bryza-nowy-naped"
+note = "PZL-10S à hélices Hartzell à cinq pales, installés à la place des TWD-10B et des hélices AW-24AN à trois pales (modernisation de 2015, appareil 1022)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["pzl-mielec-m28b-bryza", "wikipedia-pzl-m28-skytruck", "defence24-bryza-nowy-naped"]
+updated = "2026-12-02"
+en = '''The M28B Bryza 1R is the maritime patrol and reconnaissance version of the twin-turboprop light transport built by PZL Mielec and used by the Polish Navy. The first production aircraft entered naval service in October 1994. The navy operates 16 Bryza of several versions (patrol, anti-submarine, environmental survey and transport), while the Polish Air Force flies 25 M28B, according to Wikipedia, without dates for these numbers.
+
+The 1R has a crew of six: two pilots, a flight engineer and three operators. It is 16.04 m long with its optronic ball, spans 22.3 m and takes off at up to 7 500 kg. Its tanks hold 1 960 litres, giving a ferry range of 1 400 km and an endurance of 4 h 50 at 3 000 m without reserve. Maximum operating speed is 350 km/h and the ceiling is 6 000 m when the crew uses oxygen masks. The empty mass of the equipped 1R is not published; the STORM sheet keeps the 4 354 kg of the basic M28.
+
+In STORM the Bryza is a short-range maritime surveillance aircraft for coastal waters, and its main limit is its low speed, short range and light airframe, which leave it defenceless against any fighter or ship-borne air defence.'''
+fr = '''Le M28B Bryza 1R est la version de patrouille maritime et de reconnaissance du transport léger bimoteur à turbopropulseurs de PZL Mielec, employé par la marine polonaise. Le premier exemplaire de série est entré en service dans la marine en octobre 1994. La marine exploite 16 Bryza de plusieurs versions (patrouille, lutte anti-sous-marine, surveillance de l'environnement et transport), tandis que l'armée de l'air polonaise met en œuvre 25 M28B, d'après Wikipedia, sans date pour ces effectifs.
+
+Le 1R a un équipage de six hommes : deux pilotes, un mécanicien et trois opérateurs. Il mesure 16,04 m de long avec sa boule optronique, 22,3 m d'envergure, et décolle jusqu'à 7 500 kg. Ses réservoirs contiennent 1 960 litres, ce qui donne une distance de convoyage de 1 400 km et une endurance de 4 h 50 à 3 000 m sans réserve. La vitesse maximale d'emploi est de 350 km/h et le plafond de 6 000 m avec masques à oxygène. La masse à vide du 1R équipé n'est pas publiée ; la fiche STORM retient les 4 354 kg du M28 de base.
+
+Dans STORM, le Bryza est un avion de surveillance maritime à courte distance pour les eaux côtières, et sa principale limite est sa faible vitesse, son rayon réduit et sa cellule légère, qui le laissent sans défense face à un chasseur ou à une défense aérienne embarquée.'''
+
+[image]
+file = "images/air/m-28-bryza.webp"
+title = "PZL M28B-1R Bryza 1006 (9376395060).jpg"
+author = "Alan Wilson"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:PZL_M28B-1R_Bryza_1006_(9376395060).jpg"
+illustration = true
+note = "M28B-1R Bryza 1006 de la marine polonaise"

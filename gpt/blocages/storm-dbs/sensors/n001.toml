@@ -1,0 +1,53 @@
+key = "n001"
+name = "N001 Mech (Su-27S)"
+official = "Н001"
+kind = "radar-airborne-fire-control"
+manufacturer = "Tikhomirov NIIP"
+
+[band]
+value = "X"
+class = "P"
+source = "microwavejournal-soviet-radars"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "P"
+source = "wikipedia-mech"
+note = "cible de référence des portées du N001 de base (chasseur de 3 m2)"
+
+[range_max]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mech"
+note = "80 à 100 km face à face contre 3 m2, N001 de base ; 100 km contre un chasseur aussi chez Microwave Journal"
+
+[range_tail]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "microwavejournal-soviet-radars"
+note = "portées divisées par deux en poursuite"
+
+[targets_tracked]
+value = 1
+unit = "1"
+class = "P"
+source = "microwavejournal-soviet-radars"
+note = "une seule cible, pas de poursuite pendant le balayage (N001 de série)"
+
+[targets_engaged]
+value = 1
+unit = "1"
+class = "P"
+source = "microwavejournal-soviet-radars"
+note = "une seule cible, missiles semi-actifs R-27"
+
+[range_1m2]
+value = 76000.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

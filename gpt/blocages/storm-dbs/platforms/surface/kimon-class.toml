@@ -1,0 +1,310 @@
+key = "kimon-class"
+name = "Frégate Kimon (FDI HN)"
+official = "Kimon-class frigate (FDI HN, Belharra)"
+category = "frigate"
+nations = ["GR"]
+manufacturer = "Naval Group"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "wikipedia-fdi"
+note = "Kimon livrée le 18 décembre 2025 à Lorient, arrivée en Grèce en janvier 2026 ; Nearchos (essais en mer depuis le 4 février 2026) et Formion (essais depuis le 22 juin 2026) attendues en octobre 2026 et avril 2027 ; Themistokles (livraison prévue fin 2028) non listée"
+
+[length]
+value = 122.0
+unit = "m"
+class = "P"
+source = "wikipedia-fdi"
+note = "même coque que la FDI française"
+
+[beam]
+value = 17.7
+unit = "m"
+class = "P"
+source = "wikipedia-fdi"
+
+[draught]
+value = 7.4
+unit = "m"
+class = "E"
+like = "dbs:surface:fremm-aquitaine"
+why = "tirant d'eau non publié ; estimé à partir de la FREMM Aquitaine, frégate du même constructeur (Naval Group) : même coefficient de remplissage, tirant d'eau = 7,6 m × (4 460 t / 6 000 t) / ((122 m × 17,7 m) / (142 m × 20 m)) ; comme celui de la FREMM, mesuré sous le dôme du sonar"
+
+[displacement_full]
+value = 4460000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fdi"
+note = "4 460 t ; environ 4 500 t selon Army Recognition"
+
+[power]
+value = 32000000.0
+unit = "W"
+class = "P"
+source = "armyrecognition-fdi-frigate"
+note = "propulsion CODAD de 32 MW (valeur de la FDI)"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-fdi"
+note = "27 nœuds"
+
+[range_cruise]
+value = 9260000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fdi"
+note = "5 000 milles nautiques à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-fdi"
+note = "15 nœuds"
+
+[crew]
+value = 125
+unit = "persons"
+class = "P"
+source = "wikipedia-fdi"
+note = "plus 28 passagers"
+
+[helicopters]
+value = "1 hélicoptère de 10 t (NH90 ou H160M selon la page, type grec non précisé), 1 drone Schiebel Camcopter S-100"
+class = "P"
+source = "wikipedia-fdi"
+note = "drone S-100 cité par Naval News"
+
+[visual_range]
+value = 37100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 26800.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 13400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 53600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 16100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 26800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 21.6
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store_group]]
+key = "sylver-a50"
+name = "Cellules Sylver A50"
+members = ["dbs:munition:aster-15", "dbs:munition:aster-30"]
+default = "dbs:munition:aster-30"
+
+[store_group.capacity]
+value = 32
+unit = "1"
+class = "P"
+source = "armyrecognition-fdi-frigate"
+note = "jusqu à 32 Aster 30 B1 sur la variante grecque (Army Recognition et Wikipedia) ; 16 cellules à la livraison (Standard 1), 32 au standard 2 ; Naval News ne cite que 16 Aster 30 au standard 2++, conflit non tranché"
+
+[[store]]
+key = "dbs:munition:aster-15"
+source = "wikipedia-fdi"
+group = "sylver-a50"
+
+[[store]]
+key = "dbs:munition:aster-30"
+source = "wikipedia-fdi"
+group = "sylver-a50"
+
+[[store]]
+key = "dbs:munition:exocet-mm40-b3"
+source = "wikipedia-fdi"
+note = "huit Exocet MM40 Block 3 (Block 3c selon Army Recognition)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-fdi"
+
+[[store]]
+key = "dbs:munition:ram-block-2"
+source = "wikipedia-fdi"
+note = "lanceur Mk 31 de 21 cellules, RAM Block 2B : particularité des FDI grecques par rapport aux françaises"
+
+[store.count]
+value = 21
+unit = "1"
+class = "P"
+source = "wikipedia-fdi"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-fdi"
+note = "deux lanceurs doubles ; quatre torpilles prêtes au tir, dotation non publiée"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-fdi"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-fdi"
+note = "un canon de 76 mm Super Rapid"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:narwhal-20b"
+source = "wikipedia-fdi"
+note = "deux tourelleaux Narwhal de 20 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fdi"
+
+[[sensor]]
+key = "dbs:sensor:sea-fire"
+source = "wikipedia-fdi"
+note = "quatre panneaux actifs fixes"
+
+[[sensor]]
+key = "dbs:sensor:kingklip-mk2"
+source = "armyrecognition-fdi-frigate"
+note = "sonar de coque Kingklip Mk II"
+
+[[sensor]]
+key = "dbs:sensor:captas-4"
+source = "armyrecognition-fdi-frigate"
+note = "sonar à profondeur variable CAPTAS-4 Compact"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Kimon"
+pennant = "F601"
+commissioned = 2025
+status = "active"
+source = "wikipedia-fdi"
+note = "livrée le 18 décembre 2025 dans une configuration hybride Standard 2, passée à Standard 2/2+ prévue le 31 octobre 2027 ; arrivée en Grèce en janvier 2026"
+
+[[ship]]
+name = "Nearchos"
+pennant = "F602"
+commissioned = 2026
+status = "trials"
+source = "wikipedia-fdi"
+note = "essais en mer depuis le 4 février 2026 ; livraison au standard 2 prévue le 30 octobre 2026"
+
+[[ship]]
+name = "Formion"
+pennant = "F603"
+commissioned = 2027
+status = "trials"
+source = "wikipedia-fdi"
+note = "essais en mer depuis le 22 juin 2026 ; livraison au standard 2+ prévue le 30 avril 2027 ; écrite Phormion dans la liste des navires actifs"
+
+[description]
+sources = ["wikipedia-fdi", "armyrecognition-fdi-frigate", "wikipedia-hellenic-navy-active-ships"]
+updated = "2026-12-02"
+en = '''The Kimon class is the Greek version of the FDI (Belharra) frigate designed by Naval Group. Kimon was delivered at Lorient on 18 December 2025 and reached Greece in January 2026. Nearchos and Formion were in sea trials in 2026, with deliveries planned for October 2026 and April 2027; a fourth ship, Themistokles, is not listed. The ships share the hull of the French FDI.
+
+A ship is 122 m long, 17.7 m wide and displaces about 4,460 tonnes. CODAD propulsion of 32 MW gives 27 knots, with a range of 5,000 nautical miles at 15 knots. The crew is 125, plus 28 passengers. The ship carries one 10-tonne helicopter and a Schiebel Camcopter S-100 drone. Sylver A50 cells hold Aster 15 or Aster 30 missiles, up to 32 Aster 30 B1 on the Greek variant (sources differ on the final number). Other weapons are eight Exocet MM40 Block 3, a 21-cell Mk 31 launcher for RAM Block 2B, two twin MU90 torpedo launchers, a 76 mm Super Rapid gun and two 20 mm Narwhal mounts. Sensors include four fixed active Sea Fire panels, a Kingklip hull sonar and a CAPTAS-4 Compact variable-depth sonar.
+
+In STORM the Kimon class is a modern Greek frigate for air defence, anti-surface and anti-submarine warfare. Its main limit is the missile load, which is not settled between sources.'''
+fr = '''La classe Kimon est la version grecque de la frégate FDI (Belharra) conçue par Naval Group. Kimon a été livrée à Lorient le 18 décembre 2025 et est arrivée en Grèce en janvier 2026. Nearchos et Formion étaient en essais en mer en 2026, avec des livraisons prévues en octobre 2026 et avril 2027 ; un quatrième navire, Themistokles, n'est pas listé. Les navires partagent la coque de la FDI française.
+
+Un navire mesure 122 m de long, 17,7 m de large et déplace environ 4 460 tonnes. Une propulsion CODAD de 32 MW donne 27 nœuds, avec une autonomie de 5 000 milles nautiques à 15 nœuds. L'équipage est de 125 personnes, plus 28 passagers. Le navire emporte un hélicoptère de 10 tonnes et un drone Schiebel Camcopter S-100. Les cellules Sylver A50 reçoivent des Aster 15 ou Aster 30, jusqu'à 32 Aster 30 B1 sur la variante grecque (les sources divergent sur le nombre final). Les autres armes sont huit Exocet MM40 Block 3, un lanceur Mk 31 de 21 cellules pour RAM Block 2B, deux lanceurs doubles de torpilles MU90, un canon de 76 mm Super Rapid et deux tourelleaux Narwhal de 20 mm. Les capteurs comprennent quatre panneaux actifs fixes Sea Fire, un sonar de coque Kingklip et un sonar à profondeur variable CAPTAS-4 Compact.
+
+Dans STORM, la classe Kimon est une frégate grecque moderne pour la défense aérienne, la lutte anti-surface et la lutte anti-sous-marine. Sa limite principale est la dotation en missiles, non tranchée entre les sources.'''
+
+[image]
+file = "images/surface/kimon-class.webp"
+title = "Φρεγάτα ΚΙΜΩΝ στον Πειραιά.jpg"
+author = "Spartacos31"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:%CE%A6%CF%81%CE%B5%CE%B3%CE%AC%CF%84%CE%B1_%CE%9A%CE%99%CE%9C%CE%A9%CE%9D_%CF%83%CF%84%CE%BF%CE%BD_%CE%A0%CE%B5%CE%B9%CF%81%CE%B1%CE%B9%CE%AC.jpg"
+illustration = true
+note = "Frégate Kimon au Pirée, marine grecque"

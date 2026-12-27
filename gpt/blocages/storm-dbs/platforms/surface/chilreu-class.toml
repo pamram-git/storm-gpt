@@ -1,0 +1,231 @@
+key = "chilreu-class"
+name = "Patrouilleur de soutien des pêches classe Chilreu"
+official = "Patrulleros clase Chilreu"
+category = "patrol-vessel"
+nations = ["ES"]
+manufacturer = "Construcciones Navales Paulino Freire (Vigo)"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-es-clase-chilreu"
+note = "trois patrouilleurs de soutien des pêches en service, tous différents (Alborán 1997, Arnomendi 2000, Tarifa 2004) ; le Chilreu (P-61), ancien chalutier, est retiré le 29 juin 2012 et n est pas listé ; valeurs de la fiche : Tarifa (P-64), le plus récent"
+
+[length]
+value = 68.3
+unit = "m"
+class = "P"
+source = "armada-tarifa-p64"
+note = "Tarifa ; 66,5 m pour l Arnomendi, 66 m pour l Alborán"
+
+[beam]
+value = 11.0
+unit = "m"
+class = "P"
+source = "armada-tarifa-p64"
+note = "10,5 m pour l Alborán"
+
+[draught]
+value = 4.4
+unit = "m"
+class = "P"
+source = "wikipedia-es-clase-chilreu"
+
+[displacement_full]
+value = 1976000.0
+unit = "kg"
+class = "P"
+source = "armada-tarifa-p64"
+note = "Tarifa ; 1 928 t pour l Arnomendi, 1 962 t pour l Alborán"
+
+[power]
+value = 2398000.0
+unit = "W"
+class = "P"
+source = "wikipedia-es-clase-chilreu"
+note = "3 260 ch : un diesel MaK 8M25, une hélice à pas variable, propulseur d étrave et moteur électrique de 560 kW ; la Armada écrit « 2 400 HP », valeur qui correspond à 2 400 kW ; Alborán : un MaK 6M-453-C de 3 000 ch"
+
+[speed_max]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-es-clase-chilreu"
+note = "16 nœuds (Arnomendi et Tarifa) ; 14 nœuds pour l Alborán"
+
+[range_cruise]
+value = 44448000.0
+unit = "m"
+class = "P"
+source = "wikipedia-es-clase-chilreu"
+note = "24 000 milles nautiques (Arnomendi et Tarifa), vitesse non précisée ; 20 000 milles pour l Alborán"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:rhon-class"
+why = "vitesse de la distance franchissable non publiée ; navire à un seul ensemble diesel de même vitesse maximale (16 nœuds) : vitesse publiée de sa distance franchissable (12 nœuds) reprise"
+
+[crew]
+value = 37
+unit = "persons"
+class = "P"
+source = "armada-tarifa-p64"
+note = "plus 4 inspecteurs des pêches ; bloc opératoire et personnel médical à bord"
+
+[helicopters]
+value = "pont d'envol pour un hélicoptère léger, sans hangar"
+class = "P"
+source = "armada-tarifa-p64"
+note = "ravitaillement en carburant des hélicoptères possible"
+
+[visual_range]
+value = 20800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 7910.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 3960.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 15800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 4750.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 7910.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 123.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 12.09
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "armada-tarifa-p64"
+note = "deux mitrailleuses Browning de 12,7 mm ; radars de navigation Furuno non saisis"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "armada-tarifa-p64"
+
+[[weapon]]
+key = "dbs:weapon:mg42-59"
+source = "armada-alboran-p62"
+note = "une mitrailleuse de 7,62 mm (MG-42 sur l Alborán), MG 42/59 de la base retenue"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "armada-tarifa-p64"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Alborán"
+pennant = "P62"
+commissioned = 1997
+status = "active"
+source = "wikipedia-es-clase-chilreu"
+note = "livré en janvier 1997"
+
+[[ship]]
+name = "Arnomendi"
+pennant = "P63"
+commissioned = 2000
+status = "active"
+source = "armada-arnomendi-p63"
+
+[[ship]]
+name = "Tarifa"
+pennant = "P64"
+commissioned = 2004
+status = "active"
+source = "armada-tarifa-p64"
+
+[description]
+sources = ["armada-tarifa-p64", "armada-alboran-p62", "armada-arnomendi-p63", "wikipedia-es-clase-chilreu"]
+updated = "2026-12-02"
+en = '''The Chilreu class groups the fisheries support patrol vessels of the Spanish Navy. It takes its name from Chilreu (P-61), a former fishing vessel built at Gijón, which served from 1992 until 29 June 2012. The three ships in service were designed as patrol vessels from the start and built by Freire at Vigo: Alborán was delivered on 8 January 1997, Arnomendi on 13 December 2000 and Tarifa on 22 June 2004. Tarifa was ordered by the State Sea Secretariat and then handed to the navy, and is based at Cartagena. Typical tasks are fisheries inspection campaigns of 45 to 60 days off Newfoundland or Iceland, monitoring of the bluefin tuna season in the Mediterranean, medical help to fishing fleets, search and rescue and, for Tarifa, pollution response.
+
+The three ships differ. Tarifa, the newest, is 68.3 m long and 11 m wide and displaces 1 976 tonnes. A single MaK 8M25 diesel and a 560 kW electric motor drive one variable-pitch propeller, with a bow thruster, for 16 knots and a range of 24 000 nautical miles. The crew is 37, plus four fisheries inspectors, and an operating theatre is fitted. A flight deck takes a light helicopter, without a hangar but with refuelling. Alborán is smaller and slower, at 14 knots. Armament is two 12.7 mm machine guns and one 7.62 mm machine gun.
+
+In STORM the Chilreu class is a long-endurance fisheries patrol vessel, and its main limitation is that one sheet, based on Tarifa, stands for three different ships, with armament suited only to policing.'''
+fr = '''La classe Chilreu regroupe les patrouilleurs de soutien des pêches de la marine espagnole. Elle tient son nom du Chilreu (P-61), ancien navire de pêche construit à Gijón, en service de 1992 au 29 juin 2012. Les trois navires en service ont été conçus d'emblée comme patrouilleurs et construits par Freire à Vigo : l'Alborán a été livré le 8 janvier 1997, l'Arnomendi le 13 décembre 2000 et le Tarifa le 22 juin 2004. Le Tarifa a été commandé par le secrétariat général de la Mer avant d'être remis à la marine, et il est basé à Carthagène. Les missions types sont des campagnes d'inspection des pêches de 45 à 60 jours au large de Terre-Neuve ou de l'Islande, le suivi de la saison du thon rouge en Méditerranée, l'aide médicale aux flottilles de pêche, le sauvetage en mer et, pour le Tarifa, la lutte contre la pollution.
+
+Les trois navires diffèrent. Le Tarifa, le plus récent, mesure 68,3 m de long pour 11 m de large et déplace 1 976 tonnes. Un seul diesel MaK 8M25 et un moteur électrique de 560 kW entraînent une hélice à pas variable, avec un propulseur d'étrave, pour 16 nœuds et une distance franchissable de 24 000 milles marins. L'équipage compte 37 personnes, plus quatre inspecteurs des pêches, et un bloc opératoire est installé. Un pont d'envol reçoit un hélicoptère léger, sans hangar mais avec ravitaillement en carburant. L'Alborán est plus petit et plus lent, à 14 nœuds. L'armement comprend deux mitrailleuses de 12,7 mm et une de 7,62 mm.
+
+Dans STORM, la classe Chilreu est un patrouilleur des pêches de grande endurance, et sa principale limite est qu'une seule fiche, fondée sur le Tarifa, représente trois navires différents, avec un armement adapté à la seule police en mer.'''
+
+[image]
+file = "images/surface/chilreu-class.webp"
+title = "P-62 Alborán.jpg"
+author = "Diego Quevedo Carmona"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:P-62_Albor%C3%A1n.jpg"
+illustration = true
+note = "P62 Alborán, classe Chilreu, en mer, trois quarts avant"

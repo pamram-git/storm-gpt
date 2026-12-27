@@ -1,0 +1,96 @@
+key = "3m22-zircon"
+name = "3M22 Zircon (SS-N-33)"
+official = "3М22 «Циркон»"
+nato = "SS-N-33"
+kind = "anti-ship-missile"
+nations = ["RU"]
+manufacturer = "NPO Mashinostroyeniya"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-zircon"
+note = "4 janvier 2023 ; production de série depuis 2021"
+
+[length]
+value = 9.0
+unit = "m"
+class = "P"
+source = "wikipedia-zircon"
+
+[diameter]
+value = 0.6
+unit = "m"
+class = "P"
+source = "wikipedia-zircon"
+
+[mass]
+class = "E"
+value = 2230.0
+unit = "kg"
+like = "dbs:munition:p-800-oniks"
+why = "masse au lancement non publiée ; Oniks du même constructeur, de 8,9 m de long et 0,7 m de diamètre pour 3 000 kg, ramené au volume du Zircon (9 m de long, 0,6 m de diamètre) : 3 000 × (0,6 / 0,7)² × (9 / 8,9) ≈ 2 230 kg"
+
+[warhead_mass]
+class = "E"
+value = 300.0
+unit = "kg"
+like = "dbs:munition:p-800-oniks"
+why = "charge non publiée dans une source admise ; missile antinavire lourd du même constructeur, même charge de 300 kg que l Oniks russe"
+
+[guidance]
+class = "I"
+
+[range_max]
+value = 740000.0
+unit = "m"
+class = "P"
+source = "wikipedia-zircon"
+note = "estimation indépendante haute, 740 km en trajectoire semi-balistique (250 à 500 km en trajectoire basse) ; les 1 000 km annoncés par des responsables russes ne sont pas retenus (décision de P du 17/12/2026, registre 42.5)"
+
+[speed_cruise]
+value = 1870.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-zircon"
+note = "Mach 5,5 (1,87 km/s), estimation indépendante basse (Mach 5,5 à 6) ; le Mach 6,8 soutenu et le Mach 9 revendiqués côté russe ne sont pas retenus (décision de P du 17/12/2026, registre 42.5)"
+
+[altitude_max]
+value = 28000.0
+unit = "m"
+class = "P"
+source = "wikipedia-zircon"
+note = "altitude de vol de 28 km annoncée lors d un essai en 2020"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 71400.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 600 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 114.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

@@ -1,0 +1,219 @@
+key = "bmd-4m"
+name = "BMD-4M"
+category = "infantry-fighting-vehicle"
+nations = ["RU"]
+manufacturer = "Kurganmashzavod"
+official = "БМД-4М"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Introduction"
+note = "présenté en 2008, officiellement en service en avril 2016 (BMD-4 de base adopté fin 2004) ; IISS 2024 cité par Wikipedia : environ 200 BMD-4M et 90 BTR-MDM ; 16 kits de bataillon aéroporté prévus (31 BMD-4M et 16 BTR-MDM chacun) ; au moins 178 BMD-4M détruits ou pris au 25/03/2026 (Oryx)"
+
+[mass_combat]
+value = 13600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Specifications"
+note = "valeur de la famille BMD-4"
+
+[length]
+value = 6.36
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Specifications"
+note = "canon vers l avant ; 6,1 m pour la caisse"
+
+[width]
+value = 3.11
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Specifications"
+
+[height]
+value = 2.45
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Specifications"
+
+[troops]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Specifications"
+
+[power]
+value = 368000.0
+unit = "W"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Engine"
+note = "diesel polycarburant UTD-29 de 500 ch (368 kW)"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Mobility"
+note = "70 km/h sur route ; 45 km/h en terrain accidenté"
+
+[speed_max_water]
+value = 2.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Mobility"
+note = "10 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Mobility"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Fire control"
+note = "viseur panoramique du chef et viseur du tireur à voie télémétrique de 10 km, voies thermiques (génération non publiée) ; protection frontale contre le 30 mm, épaisseurs non publiées"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 200.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a70"
+source = "wikipedia-bmd-4"
+ref = "Armament"
+note = "canon-lanceur de 100 mm ; 34 obus explosifs prêts au tir (3UOF17 et 3UOF19) ; portée de 7 km en tir non guidé"
+
+[[store]]
+key = "dbs:munition:9m117m1"
+source = "wikipedia-bmd-4"
+ref = "Armament"
+note = "missile 9M117M1 Arkan tiré par le canon 2A70"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Armament"
+note = "quatre missiles en tourelle"
+
+[[weapon]]
+key = "dbs:weapon:2a72"
+source = "wikipedia-bmd-4"
+ref = "Armament"
+note = "canon coaxial de 30 mm"
+
+[weapon.count]
+value = 500
+unit = "1"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Armament"
+note = "500 coups dont 245 explosifs"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-bmd-4"
+ref = "Armament"
+note = "PKT coaxiale de 7,62 mm ; une PKT et une RPK-74 de caisse tenues par les fantassins, non comptées"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-bmd-4"
+ref = "Armament"
+note = "2 000 coups sur une bande"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/bmd-4m.webp"
+title = "BMD-4M front left view.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:BMD-4M_front_left_view.jpg"
+
+[description]
+sources = ["wikipedia-bmd-4"]
+updated = "2026-12-03"
+en = '''The BMD-4M is the modernised Russian airborne infantry fighting vehicle of the BMD-4 family, built by Kurganmashzavod. It was shown in 2008 and officially accepted into service in April 2016. It equips the Russian airborne troops, which plan battalion kits of 31 BMD-4M and 16 BTR-MDM each, and the type has been lost in numbers in Ukraine.
+
+The vehicle weighs 13.6 tonnes and measures 6.36 m long with the gun forward, 3.11 m wide and 2.45 m high. A 368 kW multi-fuel diesel gives 70 km/h on roads, 10 km/h afloat and a road range of 500 km. Three crew carry five infantrymen. The turret combines a 100 mm gun-launcher with 34 ready high-explosive rounds and four 9M117M1 Arkan guided missiles, a coaxial 30 mm 2A72 cannon with 500 rounds and a coaxial 7.62 mm PKT with 2 000 rounds. The gunner's sight has a 10 km laser rangefinder channel and thermal channels, of unpublished generation. Frontal protection against 30 mm fire is reported, but plate thicknesses are not.
+
+In STORM the BMD-4M is a heavily armed airborne vehicle able to engage both infantry and armour from its turret, and its main limitation is its light protection, with plate thicknesses not published.'''
+fr = '''Le BMD-4M est le véhicule de combat d'infanterie aéroporté russe modernisé de la famille BMD-4, construit par Kurganmashzavod. Il a été présenté en 2008 et officiellement mis en service en avril 2016. Il équipe les troupes aéroportées russes, qui prévoient des kits de bataillon de 31 BMD-4M et 16 BTR-MDM chacun, et le type a subi des pertes importantes en Ukraine.
+
+Le véhicule pèse 13,6 tonnes et mesure 6,36 m de long canon en avant, 3,11 m de large et 2,45 m de haut. Un diesel polycarburant de 368 kW donne 70 km/h sur route, 10 km/h en flottaison et 500 km d'autonomie sur route. Trois hommes d'équipage emmènent cinq fantassins. La tourelle réunit un canon-lanceur de 100 mm avec 34 obus explosifs prêts au tir et quatre missiles guidés 9M117M1 Arkan, un canon coaxial de 30 mm 2A72 avec 500 coups et une PKT coaxiale de 7,62 mm avec 2 000 coups. Le viseur du tireur dispose d'une voie télémétrique laser de 10 km et de voies thermiques, de génération non publiée. Une protection frontale contre le 30 mm est signalée, mais les épaisseurs ne sont pas publiées.
+
+Dans STORM, le BMD-4M est un véhicule aéroporté lourdement armé, capable d'engager fantassins et blindés depuis sa tourelle, et sa principale limite est sa protection légère, dont les épaisseurs ne sont pas publiées.'''

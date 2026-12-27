@@ -1,0 +1,89 @@
+key = "9m32m-strela-2m"
+name = "9M32M Strela-2M (SA-N-5 Grail en version navale)"
+official = "9К32М Strela-2M"
+nato = "SA-7b Grail ; SA-N-5 Grail"
+kind = "surface-to-air-missile"
+nations = ["RU", "RO", "PL"]
+manufacturer = "KBM"
+
+[in_service]
+value = 1970
+unit = "year"
+class = "P"
+source = "wikipedia-strela-2"
+note = "Strela-2 en 1968 ; Strela-2M acceptée en 1970 ; affût naval quadruple SA-N-5"
+
+[mass]
+value = 9.8
+unit = "kg"
+class = "P"
+source = "wikipedia-strela-2"
+note = "missile ; 15 kg pour le système prêt au tir"
+
+[length]
+value = 1.44
+unit = "m"
+class = "P"
+source = "wikipedia-strela-2"
+
+[diameter]
+value = 0.072
+unit = "m"
+class = "P"
+source = "wikipedia-strela-2"
+
+[warhead_mass]
+value = 1.15
+unit = "kg"
+class = "P"
+source = "wikipedia-strela-2"
+note = "1,17 kg dans le corps du texte"
+
+[range_max]
+value = 4200.0
+unit = "m"
+class = "P"
+source = "wikipedia-strela-2"
+note = "3 700 m pour la Strela-2 d'origine"
+
+[range_min]
+value = 800.0
+unit = "m"
+class = "P"
+source = "wikipedia-strela-2"
+note = "portée efficace minimale"
+
+[altitude_max]
+value = 2300.0
+unit = "m"
+class = "P"
+source = "wikipedia-strela-2"
+note = "plafond de 50 à 2 300 m"
+
+[speed_max]
+value = 500.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-strela-2"
+
+[guidance]
+value = "passive infrared homing"
+class = "P"
+source = "wikipedia-strela-2"
+note = "chercheur à réticule modulé en amplitude et détecteur PbS non refroidi, navigation proportionnelle"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 0.404
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

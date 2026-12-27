@@ -1,0 +1,11 @@
+key = "ar741"
+name = "UEL AR741"
+kind = "piston"
+manufacturer = "UAV Engines Ltd"
+
+[power_max]
+value = 28000.0
+unit = "W"
+class = "P"
+source = "wikipedia-rq-7"
+note = "moteur rotatif Wankel AR741-1101 de 28 kW (38 ch), essence aviation 100LL"

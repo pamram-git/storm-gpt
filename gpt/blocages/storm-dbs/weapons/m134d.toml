@@ -1,0 +1,55 @@
+key = "m134d"
+name = "M134D Minigun 7,62 mm"
+kind = "gun"
+nations = ["US", "IT", "PL"]
+manufacturer = "Dillon Aero"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-m134"
+note = "7,62 × 51 mm OTAN, mitrailleuse rotative à six tubes"
+
+[rate_of_fire]
+value = 50.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-m134"
+note = "3 000 coups par minute, bas de la plage usuelle (3 000 à 4 000) ; 2 000 à 6 000 possibles"
+
+[muzzle_velocity]
+value = 853.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-m134"
+note = "famille M134 (2 800 pieds par seconde)"
+
+[range_max]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m134"
+note = "portée de tir maximale"
+
+[mass]
+value = 28.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m134"
+note = "M134D à carcasse acier (62 livres) ; 19 kg pour le M134D-T en titane"
+
+[bullet_mass]
+value = 0.0095
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x51"
+note = "balle M80"
+
+[round_energy_tnt]
+value = 0.000826
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,5 kJ comptée en équivalent TNT (4,184 MJ/kg)"

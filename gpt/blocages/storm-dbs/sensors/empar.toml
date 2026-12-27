@@ -1,0 +1,24 @@
+key = "empar"
+name = "Selex EMPAR"
+kind = "radar-naval-multifunction"
+manufacturer = "Selex (Alenia Marconi Systems)"
+
+[band]
+value = "C"
+class = "P"
+source = "wikipedia-empar"
+note = "radar multifonction tournant à balayage électronique en bande C"
+
+[range_max]
+value = 480000.0
+unit = "m"
+class = "P"
+source = "wikipedia-empar"
+note = "relèvement, distance et altitude jusqu à 300 milles (480 km) selon la source ; valeur élevée pour un radar en bande C, à confirmer"
+
+[rotation_rate]
+value = 6.283
+unit = "rad/s"
+class = "P"
+source = "wikipedia-empar"
+note = "60 tours par minute"

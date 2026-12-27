@@ -1,0 +1,34 @@
+key = "hangar"
+name = "Hangar d aviation"
+category = "air-base"
+nations = []
+manufacturer = "générique"
+template = "hangar"
+
+[image]
+file = "images/facility/hangar.webp"
+title = "Last 3 F-16's Twenthe Airbase 4th june 07 (6933073962).jpg"
+author = "Archangel12"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3ALast_3_F-16%27s_Twenthe_Airbase_4th_june_07_%286933073962%29.jpg"
+illustration = true
+note = "photo d'un exemple réel du type, à titre d'illustration"
+
+[description]
+sources = ["wikipedia-hangar"]
+updated = "2026-11-30"
+en = '''An aircraft hangar is a large building used to shelter aircraft for maintenance, storage and protection from the weather. On a military air base, hangars house maintenance workshops, transport, tanker and patrol aircraft too large for hardened shelters, and helicopters. They are usually steel or concrete structures with wide doors, built for convenience rather than protection.
+
+A conventional hangar offers no real protection against attack: a single bomb or missile can destroy it together with the aircraft inside, and its large roof makes it easy to spot. This is why air forces disperse their aircraft, build hardened shelters for combat aircraft, or, in a few countries such as Sweden and Switzerland, have dug hangars into mountains. Hangars are nevertheless indispensable to keep a fleet in service, and their loss slows maintenance considerably.
+
+This entry is a generic light aviation hangar of about 60 by 50 metres, not a particular site.
+
+In STORM a hangar protects its aircraft from the weather but not from strikes: a hit destroys it and can destroy the aircraft inside.'''
+fr = '''Un hangar d'aviation est un grand bâtiment qui abrite les aéronefs pour l'entretien, le stockage et la protection contre les intempéries. Sur une base aérienne militaire, les hangars accueillent les ateliers de maintenance, les avions de transport, ravitailleurs et de patrouille trop grands pour les abris durcis, et les hélicoptères. Ce sont en général des structures en acier ou en béton aux larges portes, construites pour la commodité plutôt que pour la protection.
+
+Un hangar classique n'offre pas de vraie protection contre une attaque : une seule bombe ou un seul missile peut le détruire avec les aéronefs qu'il abrite, et sa grande toiture le rend facile à repérer. C'est pourquoi les armées de l'air dispersent leurs avions, construisent des abris durcis pour les avions de combat ou, dans quelques pays comme la Suède et la Suisse, ont creusé des hangars dans la montagne. Les hangars restent néanmoins indispensables pour maintenir une flotte en service, et leur perte ralentit fortement l'entretien.
+
+Cette fiche est un hangar d'aviation léger générique d'environ 60 mètres sur 50, et non un site particulier.
+
+Dans STORM, un hangar protège ses aéronefs des intempéries mais pas des frappes : un coup au but le détruit et peut détruire les aéronefs à l'intérieur.'''

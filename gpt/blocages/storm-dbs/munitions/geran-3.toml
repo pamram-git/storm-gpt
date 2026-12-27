@@ -1,0 +1,95 @@
+key = "geran-3"
+name = "Geran-3"
+kind = "loitering-munition"
+nations = ["RU"]
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "defensemirror-geran-3"
+note = "annoncé opérationnel et en production en mai 2025 ; production arrêtée en 2026 selon le renseignement ukrainien"
+
+[mass]
+value = 350
+unit = "kg"
+class = "P"
+source = "aviationsmilitaires-geran-3"
+note = "masse maximale au décollage ; 250 à 370 kg selon le CSIS"
+
+[length]
+value = 3.5
+unit = "m"
+class = "P"
+source = "aviationsmilitaires-geran-3"
+
+[span]
+value = 3
+unit = "m"
+class = "P"
+source = "aviationsmilitaires-geran-3"
+
+[warhead_mass]
+value = 50
+unit = "kg"
+class = "P"
+source = "aviationsmilitaires-geran-3"
+note = "50 kg, jusqu à 90 kg au détriment de la portée ; 300 kg cité par une seule source, non retenu"
+
+[warhead_type]
+value = "high-explosive"
+class = "P"
+source = "aviationsmilitaires-geran-3"
+
+[range_max]
+value = 1000000
+unit = "m"
+class = "P"
+source = "militarnyi-geran-3-halt"
+note = "1 000 km selon le renseignement ukrainien ; 600 km selon Aviations Militaires"
+
+[speed_cruise]
+value = 77.78
+unit = "m/s"
+class = "P"
+source = "aviationsmilitaires-geran-3"
+note = "280 km/h selon Aviations Militaires"
+
+[speed_max]
+value = 102.78
+unit = "m/s"
+class = "P"
+source = "militarnyi-geran-3-halt"
+note = "370 km/h, borne haute de 300 à 370 km/h (renseignement ukrainien) ; 550 à 600 km/h selon d autres médias"
+
+[propulsion]
+value = "turbojet (Telefly JT80)"
+class = "P"
+source = "militarnyi-geran-3-halt"
+
+[thrust_dry]
+value = 784
+unit = "N"
+class = "P"
+source = "aviationsmilitaires-geran-3"
+
+[guidance]
+value = "satellite (Kometa-M12) and inertial (SADRA)"
+class = "P"
+source = "militarnyi-geran-3-halt"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 18.9
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

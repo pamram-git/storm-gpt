@@ -1,0 +1,206 @@
+key = "il-78m"
+name = "Ilyushin Il-78M"
+category = "tanker"
+nations = ["RU"]
+manufacturer = "Ilyushin"
+official = "Ил-78М"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+note = "Il-78M entré en service en 1987 (premier vol le 7 mars 1987) ; 13 Il-78M construits à Tachkent ; 19 Il-78 et Il-78M en service dans les forces aérospatiales russes en 2019 ; version Il-78M-90A (premier vol le 25 janvier 2018, commande de 10 le 12 décembre 2020) non saisie ici"
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+
+[length]
+value = 46.59
+unit = "m"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+
+[span]
+value = 50.5
+unit = "m"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+
+[height]
+value = 14.76
+unit = "m"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+
+[wing_area]
+value = 300.0
+unit = "m2"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+
+[mass_empty]
+value = 72000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+
+[mass_max]
+value = 210000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+
+[fuel_internal]
+value = 138000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+note = "138 t de carburant au total, dont 105,7 t transférables (valeur de la source, en tonnes)"
+
+[speed_max]
+value = 236.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+note = "850 km/h"
+
+[range_ferry]
+value = 7300000.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+note = "7 300 km, conditions non précisées par la source"
+
+[ceiling]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-78"
+ref = "Specifications"
+
+[rcs_front]
+value = 63.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 190.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 76.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 254.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.0189
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 25400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:d-30kp"
+count = 4
+source = "wikipedia-il-78"
+note = "quatre turboréacteurs Aviadvigatel D-30KP de 118 kN"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/il-78m.webp"
+title = "Ilyushin Il-78M (RA-78824).jpg"
+author = "Alex Beltyukov"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:Ilyushin_Il-78M_%28RA-78824%29.jpg"
+illustration = true
+note = "Il-78M russe RA-78824"
+
+[description]
+sources = ["wikipedia-il-78"]
+updated = "2026-12-03"
+en = '''The Il-78M is the aerial refuelling tanker derived from the Il-76 transport, built by Ilyushin and flown by the Russian Aerospace Forces. It entered service in 1987 after a first flight on 7 March 1987, and 13 were built at Tashkent. In 2019, 19 Il-78 and Il-78M were in Russian service. The newer Il-78M-90A, first flown on 25 January 2018, is not represented here.
+
+The aircraft is 46.59 m long, with a span of 50.5 m, a height of 14.76 m and a wing area of 300 m2. Empty mass is 72 000 kg and maximum mass 210 000 kg. It carries 138 tonnes of fuel in total, of which 105.7 tonnes can be transferred to other aircraft. Four D-30KP engines give a top speed of 850 km/h, a ceiling of 12 000 m and a published range of 7 300 km, with no conditions stated. The crew is six.
+
+In STORM the Il-78M extends the range of fighters, bombers and patrol aircraft, and its main limit is that it is unarmed and has no self-protection beyond the escort of other aircraft, so it must stay well back from the threat.'''
+fr = '''L'Il-78M est le ravitailleur en vol dérivé du transport Il-76, construit par Iliouchine et employé par les forces aérospatiales russes. Il est entré en service en 1987 après un premier vol le 7 mars 1987, et 13 exemplaires ont été construits à Tachkent. En 2019, 19 Il-78 et Il-78M étaient en service en Russie. Le nouvel Il-78M-90A, dont le premier vol date du 25 janvier 2018, n'est pas représenté ici.
+
+L'avion mesure 46,59 m de long pour 50,5 m d'envergure, 14,76 m de haut et 300 m2 de surface alaire. La masse à vide est de 72 000 kg et la masse maximale de 210 000 kg. Il emporte 138 tonnes de carburant au total, dont 105,7 tonnes transférables à d'autres aéronefs. Quatre moteurs D-30KP lui donnent 850 km/h en vitesse maximale, un plafond de 12 000 m et une portée publiée de 7 300 km, sans conditions précisées. L'équipage est de six personnes.
+
+Dans STORM, l'Il-78M prolonge le rayon d'action des chasseurs, bombardiers et avions de patrouille, et sa principale limite est d'être désarmé et sans autoprotection hors l'escorte d'autres appareils, ce qui l'oblige à rester loin de la menace.'''

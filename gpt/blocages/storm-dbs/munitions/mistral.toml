@@ -1,0 +1,80 @@
+key = "mistral"
+name = "Mistral 3"
+official = "Mistral"
+kind = "surface-to-air-missile"
+nations = ["FR", "BE", "CY", "EE", "HU", "NO", "ES"]
+manufacturer = "MBDA"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-mistral"
+note = "Mistral 1 en 1990, Mistral 2 en 1998, Mistral 3 en 2013"
+
+[mass]
+value = 19.7
+unit = "kg"
+class = "P"
+source = "wikipedia-mistral"
+
+[length]
+value = 1.86
+unit = "m"
+class = "P"
+source = "wikipedia-mistral"
+
+[diameter]
+value = 0.09
+unit = "m"
+class = "P"
+source = "wikipedia-mistral"
+
+[warhead_mass]
+value = 2.95
+unit = "kg"
+class = "P"
+source = "wikipedia-mistral"
+note = "charge explosive à billes de tungstène, fusée laser de proximité ou d impact"
+
+[range_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mistral"
+note = "portée efficace du Mistral 3"
+
+[altitude_max]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mistral"
+
+[speed_max]
+value = 930.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-mistral"
+note = "environ Mach 2,71"
+
+[guidance]
+value = "infrared homing"
+class = "P"
+source = "wikipedia-mistral"
+note = "autodirecteur infrarouge bicolore refroidi, tous aspects"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.04
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

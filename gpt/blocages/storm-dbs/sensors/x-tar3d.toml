@@ -1,0 +1,17 @@
+key = "x-tar3d"
+name = "Rheinmetall X-TAR3D"
+kind = "radar-ground-air-search"
+manufacturer = "Rheinmetall Italia"
+
+[band]
+value = "X"
+class = "P"
+source = "rheinmetall-skynex-brochure"
+note = "radar tridimensionnel d acquisition tactique en bande X"
+
+[range_max]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "rheinmetall-skynex-brochure"
+note = "portée instrumentée de 25 à 50 km selon le mode : 50 km en surveillance (rafraîchissement 3 s), 35 km en combat (1,5 s), 25 km en alerte (1 s) ; 50 km également selon le communiqué italien"

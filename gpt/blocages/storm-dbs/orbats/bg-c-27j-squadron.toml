@@ -1,0 +1,15 @@
+key = "bg-c-27j-squadron"
+name = "Транспортна ескадрила C-27J"
+nations = ["BG"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:c-27j"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-bulgarian-air-force"
+note = "Escadrille de transport de Vrazhdebna : 3 C-27J, avec d'autres types non repris."

@@ -1,0 +1,11 @@
+key = "ps-95"
+name = "PS-95 (Lvkv 90, Thomson-CSF)"
+kind = "radar-ground-air-search"
+manufacturer = "Thomson-CSF (Thales)"
+
+[range_max]
+value = 14000.0
+unit = "m"
+class = "P"
+source = "weaponsystems-cv90-triad"
+note = "radar de veille de tourelle, désigné Gerfaut TRS 2620 dans le tableau de la source (Wikipedia : radar PS-95 de Thomson-CSF Harfang), recevant aussi la situation aérienne par LuLIS"

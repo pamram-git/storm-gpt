@@ -1,0 +1,178 @@
+key = "zuzana-2"
+name = "Zuzana 2"
+category = "self-propelled-artillery"
+nations = ["SK"]
+manufacturer = "Konštrukta-Defence"
+official = "155 mm SpGH ZUZANA 2"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-zuzana-2"
+ref = "Zuzana 2"
+note = "Zuzana 2 en service depuis 2019 ; Slovaquie : 25 commandés, environ 19 en service selon Wikipedia (incertitude sur les 6 derniers à fin 2025) ; la vz. 2000 Zuzana d'origine (tube de 45 calibres) date de 1998 ; Ukraine : 24 Zuzana 2 acquis en septembre 2024"
+
+[chassis]
+value = "Tatra 817 8×8"
+class = "P"
+source = "wikipedia-zuzana-2"
+note = "camion Tatra 817 à roues ; les prototypes chenillés sur châssis T-72 ne sont pas retenus"
+
+[length]
+value = 14.2
+unit = "m"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "maximale, canon vers l'avant ; 14,02 m selon Army Recognition"
+
+[width]
+value = 3.11
+unit = "m"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "maximale ; 3,02 m selon Army Recognition et Army Technology"
+
+[height]
+value = 3.6
+unit = "m"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "maximale ; 3,5 m selon Wikipedia, 3,52 m selon Army Recognition"
+
+[mass_combat]
+value = 33800.0
+unit = "kg"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "masse en ordre de combat ; 32 400 kg selon Army Recognition, 32 000 kg selon Army Technology"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "conducteur, chef de pièce, pointeur, chargeur selon Army Recognition"
+
+[power]
+value = 325000.0
+unit = "W"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "Tatra T3D-928, V8 de 12,67 dm³, 325 kW à 1 800 tr/min ; 442 ch selon Army Recognition"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "90 km/h ; 80 km/h selon Army Recognition et Army Technology"
+
+[range_road]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "rayon d'action de 650 km ; 600 km selon Wikipedia, Army Recognition et Army Technology"
+
+[visual_range]
+value = 6200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 996.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1490.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 996.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1490.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:zuzana-2-155-l52"
+source = "konstrukta-zuzana-2"
+note = "obusier de 155 mm de 52 calibres avec chargeur automatique, tir en mode MRSI"
+
+[weapon.count]
+value = 40
+unit = "1"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "40 obus (30 dans le chargeur automatique et 10 dans le chargeur fixe selon Army Recognition) ; 40 charges propulsives"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "armyrecognition-zuzana-2"
+note = "une mitrailleuse lourde de 12,7 mm sur le toit de tourelle ; modèle non publié"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["konstrukta-zuzana-2", "armyrecognition-zuzana-2", "wikipedia-zuzana-2"]
+updated = "2026-12-02"
+en = '''The Zuzana 2 is a 155 mm self-propelled howitzer made by Konštrukta-Defence in Slovakia, on a Tatra 817 eight-wheel truck chassis. It has been in service since 2019, after the original Zuzana with a 45-calibre barrel entered service in 1998. Slovakia ordered 25, of which about 19 are in service according to Wikipedia, and Ukraine acquired 24 in September 2024.
+
+The vehicle is at most 14.2 m long with the gun forward, 3.11 m wide and 3.6 m high, and weighs 33.8 t in combat order. The crew is four: driver, gun commander, gunner and loader. A Tatra T3D-928 V8 diesel of 325 kW gives 90 km/h on the road and a range of 650 km. The 155 mm howitzer has a 52-calibre barrel and an autoloader, and can fire in multiple-round simultaneous impact mode. It carries 40 shells and 40 propelling charges, and a 12.7 mm machine gun on the turret roof.
+
+In STORM the Zuzana 2 is a fast wheeled howitzer for fire support and shoot-and-scoot tactics. Its main limit is its light protection and its unarmoured wheeled chassis, which are vulnerable to counter-battery fire and drones.'''
+fr = '''Le Zuzana 2 est un obusier automoteur de 155 mm fabriqué par Konštrukta-Defence en Slovaquie, sur un châssis de camion à huit roues Tatra 817. Il est en service depuis 2019, après l'entrée en service en 1998 du Zuzana d'origine à tube de 45 calibres. La Slovaquie en a commandé 25, dont environ 19 sont en service selon Wikipedia, et l'Ukraine en a acquis 24 en septembre 2024.
+
+Le véhicule mesure au plus 14,2 m de long canon vers l'avant, 3,11 m de large et 3,6 m de haut, et pèse 33,8 t en ordre de combat. L'équipage est de quatre hommes : conducteur, chef de pièce, pointeur et chargeur. Un diesel Tatra T3D-928 V8 de 325 kW lui donne 90 km/h sur route et un rayon de 650 km. L'obusier de 155 mm a un tube de 52 calibres et un chargeur automatique, et peut tirer en mode MRSI. Il emporte 40 obus et 40 charges propulsives, ainsi qu'une mitrailleuse de 12,7 mm sur le toit de la tourelle.
+
+Dans STORM, le Zuzana 2 est un obusier à roues rapide pour l'appui feu et la tactique de tir et de repli. Sa principale limite est sa protection légère et son châssis à roues non blindé, vulnérables à la contrebatterie et aux drones.'''
+
+[image]
+file = "images/ground/zuzana-2.webp"
+title = "Slovak Ground Forces Zuzana 2 first time outside Slovakia (1).jpg"
+author = "Pfc. Jacob Bradford"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Slovak_Ground_Forces_Zuzana_2_first_time_outside_Slovakia_(1).jpg"
+illustration = true
+note = "Zuzana 2 slovaque"

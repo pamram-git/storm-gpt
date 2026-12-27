@@ -1,0 +1,19 @@
+key = "an-apg-78"
+name = "AN/APG-78 Longbow (version 6, AH-64E)"
+kind = "radar-airborne-ground-surveillance"
+manufacturer = "Longbow LLC (Lockheed Martin, Northrop Grumman)"
+
+[band]
+value = "Ka"
+class = "P"
+source = "lockheed-longbow-v6"
+ref = "Frequency"
+note = "radar millimétrique de conduite de tir"
+
+[range_max]
+value = 16000.0
+unit = "m"
+class = "P"
+source = "lockheed-longbow-v6"
+ref = "Range"
+note = "version 6 de l AH-64E : 16 km, le double des 8 km d origine (Northrop Grumman)"

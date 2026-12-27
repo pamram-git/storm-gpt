@@ -1,0 +1,221 @@
+key = "bayraktar-tb2"
+name = "Bayraktar TB2"
+category = "male-drone"
+nations = ["TR", "UA", "AZ", "PL", "RO", "HR", "AL"]
+manufacturer = "Baykar"
+official = "Bayraktar TB2"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Operators"
+note = "Turquie [2014], premier vol en août 2014"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "trois opérateurs par station au sol"
+
+[length]
+value = 6.5
+unit = "m"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+
+[span]
+value = 12.0
+unit = "m"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+
+[mass_max]
+value = 700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+
+[payload_max]
+value = 150.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+
+[fuel_volume]
+value = 0.3
+unit = "m3"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "300 litres"
+
+[fuel_type]
+value = "gasoline"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+
+[speed_max]
+value = 61.73
+unit = "m/s"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "120 nœuds"
+
+[speed_cruise]
+value = 36.11
+unit = "m/s"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "70 nœuds"
+
+[endurance]
+value = 72000
+unit = "s"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "plus de 20 heures"
+
+[ceiling]
+value = 7620.0
+unit = "m"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "25 000 pieds ; altitude opérationnelle 18 000 pieds"
+
+[rcs_front]
+value = 0.613
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 2.45
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.92
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 3.07
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.0000831
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 3400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 216.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (essence, 0,72 kg/L)"
+
+[range_ferry]
+value = 2600000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 1.99
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:rotax-912-is"
+source = "wikipedia-tb2"
+ref = "Specifications"
+
+[[sensor]]
+key = "dbs:sensor:aselflir-500"
+source = "wikipedia-tb2"
+ref = "Specifications"
+
+[[store]]
+key = "dbs:munition:mam-l"
+source = "wikipedia-mam"
+note = "le MAM-L est associé au seul TB2 (Washington Post)"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "quatre points d emport"
+
+[[loadout]]
+key = "mam-l-4"
+name = "Frappe, quatre MAM-L"
+items = [{ store = "dbs:munition:mam-l", count = 4 }]
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "quatre points d'emport ; une MAM-L par point"
+
+[image]
+file = "images/air/bayraktar-tb2.webp"
+title = "Bayraktar TB2 Runway.jpg"
+author = "Bayhaluk"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Bayraktar_TB2_Runway.jpg"
+
+[description]
+sources = ["wikipedia-tb2"]
+updated = "2026-11-30"
+en = '''The Bayraktar TB2 is a medium-altitude long-endurance armed drone built by the Turkish company Baykar, developed from the TB1 tactical drone. Its development was partly driven by restrictions on exports of armed drones to Turkey. It first flew in 2014 and entered service with the Turkish Armed Forces the same year; test firings of Roketsan guided munitions followed in 2015. Several hundred have since been built.
+
+The TB2 is a light aircraft with a single piston engine driving a pusher propeller, flying for more than a day with an electro-optical and infrared turret under the nose and four hardpoints for small laser-guided munitions. It can take off, fly and land autonomously. Its combat use in Syria, Libya, the Nagorno-Karabakh war of 2020 and, from 2022, by Ukraine against Russian forces made it one of the best-known drones of the decade, although it proved vulnerable once modern air defences and jammers were in place.
+
+The TB2 was exported to more than thirty countries; Poland was the first NATO and European Union member to order it, in 2021. In STORM it is a slow armed reconnaissance drone.'''
+fr = '''Le Bayraktar TB2 est un drone armé de moyenne altitude et longue endurance construit par la société turque Baykar, dérivé du drone tactique TB1. Son développement répond en partie aux restrictions d'exportation de drones armés vers la Turquie. Il vole pour la première fois en 2014 et entre en service dans les forces armées turques la même année ; les tirs d'essai de munitions guidées Roketsan suivent en 2015. Plusieurs centaines d'exemplaires ont été construits depuis.
+
+Le TB2 est un aéronef léger à moteur à pistons et hélice propulsive, qui vole plus d'une journée avec une tourelle électro-optique et infrarouge sous le nez et quatre points d'emport pour de petites munitions à guidage laser. Il peut décoller, voler et atterrir de façon autonome. Son emploi en Syrie, en Libye, dans la guerre du Haut-Karabakh de 2020 puis, à partir de 2022, par l'Ukraine contre les forces russes en fait l'un des drones les plus connus de la décennie, même s'il s'est montré vulnérable face à des défenses aériennes et des brouilleurs modernes.
+
+Le TB2 est exporté dans plus de trente pays ; la Pologne est en 2021 le premier membre de l'OTAN et de l'Union européenne à le commander. Dans STORM, c'est un drone lent de reconnaissance armée.'''

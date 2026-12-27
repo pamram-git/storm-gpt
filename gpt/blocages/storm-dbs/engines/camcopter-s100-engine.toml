@@ -1,0 +1,11 @@
+key = "camcopter-s100-engine"
+name = "Moteur rotatif du Camcopter S-100"
+kind = "piston"
+manufacturer = "Schiebel"
+
+[power_max]
+value = 44000.0
+unit = "W"
+class = "P"
+source = "schiebel-s100-brochure"
+note = "moteur rotatif : 44 kW pour la version S2, 40 kW pour la S1"

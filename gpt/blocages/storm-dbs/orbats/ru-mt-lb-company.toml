@@ -1,0 +1,15 @@
+key = "ru-mt-lb-company"
+name = "Мотострелковая рота на МТ-ЛБ"
+nations = ["RU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:mt-lb"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "P"
+source = "battleorder-rus-bmp-platoon"
+note = "3 sections de 3 véhicules plus 2 au commandement ; la page cite le MT-LBM parmi les véhicules de ce gabarit"

@@ -1,0 +1,168 @@
+key = "wolfhound"
+name = "Wolfhound"
+category = "logistics-vehicle"
+nations = ["GB"]
+manufacturer = "General Dynamics, Morgan Advanced Materials"
+official = "Tactical Support Vehicle (Heavy)"
+derived_from = "dbs:ground:mastiff"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-cougar"
+note = "en service en Afghanistan en octobre 2010 ; 125 en service (130 commandés) selon Wikipedia"
+
+[length]
+value = 7.08
+unit = "m"
+class = "P"
+source = "army-mod-uk-wolfhound"
+
+[width]
+value = 2.74
+unit = "m"
+class = "P"
+source = "army-mod-uk-wolfhound"
+
+[height]
+value = 2.64
+unit = "m"
+class = "P"
+source = "army-mod-uk-wolfhound"
+
+[mass_combat]
+value = 23600.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:mastiff"
+why = "masse non publiée ; version à plateau du Mastiff (Cougar 6×6), dont la masse publiée en charge est reprise"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "army-mod-uk-wolfhound"
+
+[troops]
+value = 10
+unit = "persons"
+class = "P"
+source = "army-mod-uk-wolfhound"
+note = "« 2 + 10 »"
+
+[power]
+value = 243000.0
+unit = "W"
+class = "P"
+source = "wikipedia-cougar"
+note = "Caterpillar C7 de 330 ch de la famille Cougar"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "army-mod-uk-wolfhound"
+note = "90 km/h"
+
+[range_road]
+value = 966000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cougar"
+note = "600 milles (966 km), valeur de la famille Cougar ; non publiée pour le Wolfhound"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "E"
+like = "dbs:ground:mastiff"
+why = "décrit comme « lourdement blindé » par la British Army sans niveau publié ; protection du Mastiff (niveau 4 STANAG 4569 à l'avant) reprise"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 248.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 372.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 248.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 372.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "army-mod-uk-wolfhound"
+note = "mitrailleuse polyvalente de 7,62 mm d'autodéfense"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["army-mod-uk-wolfhound", "wikipedia-cougar"]
+updated = "2026-12-02"
+en = '''The Wolfhound is the British Army's Tactical Support Vehicle (Heavy), a six-wheeled armoured truck with a flatbed, built by General Dynamics with armour from Morgan Advanced Materials. It is a variant of the Cougar family, like the Mastiff. It entered service in Afghanistan in October 2010, and about 125 are in service out of 130 ordered.
+
+The vehicle is 7.08 m long, 2.74 m wide and 2.64 m high. A 330 hp Caterpillar C7 engine gives a road speed of 90 km/h. The crew is two, and ten more people can be carried. The British Army describes it as heavily armoured, without giving a protection level, and the only weapon is a 7.62 mm general-purpose machine gun for self-defence. Mass and range are not published and are taken from the Mastiff, which has the same chassis and engine.
+
+In STORM the Wolfhound is a protected heavy logistics vehicle for convoys in threatened areas, and its main limitation is that it can only defend itself with a light machine gun.'''
+fr = '''Le Wolfhound est le Tactical Support Vehicle (Heavy) de la British Army, un camion blindé à six roues à plateau, construit par General Dynamics avec un blindage de Morgan Advanced Materials. C'est une variante de la famille Cougar, comme le Mastiff. Il est entré en service en Afghanistan en octobre 2010, et environ 125 sont en service sur 130 commandés.
+
+Le véhicule mesure 7,08 m de long, 2,74 m de large et 2,64 m de haut. Un moteur Caterpillar C7 de 330 ch lui donne une vitesse sur route de 90 km/h. L'équipage est de deux personnes, et dix autres peuvent être transportées. La British Army le décrit comme lourdement blindé, sans donner de niveau de protection, et la seule arme est une mitrailleuse polyvalente de 7,62 mm d'autodéfense. La masse et l'autonomie ne sont pas publiées et sont reprises du Mastiff, qui a le même châssis et le même moteur.
+
+Dans STORM, le Wolfhound est un véhicule logistique lourd et protégé pour les convois en zone menacée, et sa principale limite est de ne pouvoir se défendre qu'avec une mitrailleuse légère.'''
+
+[image]
+file = "images/ground/wolfhound.webp"
+title = "Wolfhound MOD 45151644.jpg"
+author = "Andrew Linnett"
+license = "OGL v1.0"
+license_url = "http://NationalArchives.gov.uk/doc/open-government-licence/version/1/"
+page = "https://commons.wikimedia.org/wiki/File%3AWolfhound_MOD_45151644.jpg"

@@ -1,0 +1,167 @@
+key = "amx-10-rcr"
+name = "AMX-10 RCR"
+category = "reconnaissance-vehicle"
+nations = ["FR", "MA", "QA", "UA"]
+manufacturer = "GIAT Industries"
+official = "AMX 10 RC rénové"
+
+[in_service]
+value = 1981
+unit = "year"
+class = "P"
+source = "wikipedia-amx-10-rc"
+note = "premier véhicule livré en 1979 ; 464 construits ; remplacé par le Jaguar depuis 2021"
+
+[length]
+value = 6.24
+unit = "m"
+class = "P"
+source = "wikipedia-amx-10-rc"
+note = "caisse ; 9,15 m canon en avant"
+
+[width]
+value = 2.84
+unit = "m"
+class = "P"
+source = "defense-gouv-amx-10-rcr"
+note = "avec la surprotection de la rénovation"
+
+[height]
+value = 2.56
+unit = "m"
+class = "P"
+source = "wikipedia-amx-10-rc"
+
+[mass_combat]
+value = 17200.0
+unit = "kg"
+class = "P"
+source = "defense-gouv-amx-10-rcr"
+note = "AMX-10 RCR en ordre de combat ; 22 t avec le kit SEPAR"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-amx-10-rc"
+
+[power]
+value = 209000.0
+unit = "W"
+class = "P"
+source = "wikipedia-amx-10-rc"
+note = "diesel Baudouin 6F11 SRX de 280 ch"
+
+[speed_max_road]
+value = 23.61
+unit = "m/s"
+class = "P"
+source = "wikipedia-amx-10-rc"
+note = "85 km/h sur route ; 40 km/h en tout-terrain"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-amx-10-rc"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection tout autour contre le 14,5 mm perforant avec le surblindage (Wikipedia, AMX-10 RC) : 14,5 mm B-32, 32 mm à 500 m"
+
+[visual_range]
+value = 4400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 192.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 288.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 192.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 288.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:f2-105"
+source = "wikipedia-amx-10-rc"
+note = "canon de 105 mm F2 à moyenne pression, 38 obus"
+
+[[weapon]]
+key = "dbs:weapon:aa-52"
+source = "wikipedia-amx-10-rc"
+note = "mitrailleuse coaxiale de 7,62 mm NF1, 4 000 cartouches"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-amx-10-rc", "defense-gouv-amx-10-rcr"]
+updated = "2026-12-01"
+en = '''The AMX-10 RC is a French six-wheeled armoured reconnaissance vehicle built by GIAT, delivered from 1979; 464 were produced, including exports to Morocco and Qatar. Often called a light tank, it combines the mobility of a wheeled vehicle, steered by skidding, with the firepower of a 105 mm gun.
+
+The vehicle has a crew of four. Its F2 105 mm medium-pressure gun fires its own ammunition, including an armour-piercing fin-stabilised round at 1,400 m/s, a hollow-charge round and a high-explosive shell; 38 rounds are carried. The AMX-10 RCR renovation added appliqué armour protecting against 14.5 mm fire all round, new optronics and digital systems, raising the combat weight to about 17 tonnes, and the SEPAR kit adds protection against mines and improvised explosive devices. Its aluminium hull remains vulnerable to modern anti-tank weapons.
+
+The AMX-10 RC fought in the Gulf War, in Africa, the Balkans and the Sahel. Since 2023 several dozen have been transferred to Ukraine, where they serve in direct fire support. It is being replaced in France by the Jaguar. In STORM the AMX-10 RCR is a fast fire-support vehicle, well armed against light armour but poorly protected.'''
+fr = '''L'AMX-10 RC est un véhicule blindé de reconnaissance français à six roues construit par GIAT et livré à partir de 1979 ; 464 exemplaires sont produits, dont des exportations vers le Maroc et le Qatar. Souvent qualifié de char léger, il associe la mobilité d'un engin à roues, dirigé par ripage, à la puissance de feu d'un canon de 105 mm.
+
+L'équipage compte quatre hommes. Son canon de 105 mm F2 à moyenne pression tire des munitions qui lui sont propres, dont un obus flèche à 1 400 m/s, un obus à charge creuse et un obus explosif ; 38 coups sont emportés. La rénovation AMX-10 RCR ajoute un surblindage qui protège tout autour contre les tirs de 14,5 mm, de nouvelles optiques et des systèmes numériques, portant la masse de combat à environ 17 tonnes, et le kit SEPAR ajoute une protection contre les mines et les engins explosifs improvisés. Sa caisse en aluminium reste vulnérable aux armes antichars modernes.
+
+L'AMX-10 RC combat pendant la guerre du Golfe, en Afrique, dans les Balkans et au Sahel. Depuis 2023, plusieurs dizaines sont cédés à l'Ukraine, où ils servent à l'appui feu direct. Il est remplacé en France par le Jaguar. Dans STORM, l'AMX-10 RCR est un véhicule d'appui feu rapide, bien armé contre les blindés légers mais peu protégé.'''
+
+[image]
+file = "images/ground/amx-10-rcr.webp"
+title = "AMX-10 RCR SEPAR.jpg"
+author = "KyūMaruOtami"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:AMX-10_RCR_SEPAR.jpg"

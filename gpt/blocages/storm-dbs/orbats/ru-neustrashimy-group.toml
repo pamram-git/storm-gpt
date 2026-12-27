@@ -1,0 +1,15 @@
+key = "ru-neustrashimy-group"
+name = "Дивизион сторожевых кораблей проекта 11540"
+nations = ["RU"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:neustrashimy"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-baltic-fleet"
+note = "Neustrashimy et Yaroslav Mudry"

@@ -1,0 +1,154 @@
+key = "archer"
+name = "Archer (FH77BW L52)"
+category = "self-propelled-artillery"
+nations = ["SE", "GB"]
+manufacturer = "BAE Systems Bofors"
+official = "Artillerisystem 08"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "wikipedia-archer"
+note = "premiers canons en service le 1er février 2016 ; 48 sur Volvo A30D, 48 sur HX2 commandés en 2023"
+
+[chassis]
+value = "Volvo A30D 6×6"
+class = "P"
+source = "wikipedia-archer"
+
+[length]
+value = 14.3
+unit = "m"
+class = "P"
+source = "army-mod-uk-archer"
+
+[width]
+value = 3.0
+unit = "m"
+class = "P"
+source = "army-mod-uk-archer"
+
+[height]
+value = 3.4
+unit = "m"
+class = "P"
+source = "wikipedia-archer"
+note = "4,0 m avec tourelleau téléopéré"
+
+[mass_combat]
+value = 34000.0
+unit = "kg"
+class = "P"
+source = "bae-archer"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-archer"
+note = "trois ou quatre ; peut être servi par un seul opérateur"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "army-mod-uk-archer"
+note = "70 km/h"
+
+[range_road]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "army-mod-uk-archer"
+
+[visual_range]
+value = 5800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 1010.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1520.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 1010.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1520.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:fh77bw-l52"
+source = "wikipedia-archer"
+
+[weapon.count]
+value = 21
+unit = "1"
+class = "P"
+source = "wikipedia-archer"
+note = "magasin automatique de 21 obus"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "armyrecognition-archer"
+note = "station téléopérée Protector sur le toit de la cabine avec une mitrailleuse polyvalente de 7,62 mm (ou 12,7 mm selon la fiche technique) ; modèle et dotation non publiés"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/archer.webp"
+title = "Archer i Eldställning (cropped).jpg"
+author = "Stridsvagn122"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Archer_i_Eldst%C3%A4llning_(cropped).jpg"
+
+[description]
+sources = ["wikipedia-archer", "bae-archer", "army-mod-uk-archer"]
+updated = "2026-11-30"
+en = '''The Archer is a Swedish wheeled self-propelled howitzer developed by BAE Systems Bofors, combining a 155 mm 52-calibre gun with a fully automated loading system on a Volvo articulated six-wheeled truck chassis. In service with Sweden since 2016, it was also bought by the United Kingdom to replace the AS-90 handed to Ukraine, and Sweden supplied Archers to Ukraine in 2023.
+
+Its strength is speed: the crew of three to four stays inside the armoured cab, and the Archer can stop, fire a burst of rounds and leave its position in a few minutes, before counter-battery fire arrives. It can fire several shells on different trajectories so that they land simultaneously. Its range reaches about 40 kilometres with extended-range shells and more with guided Excalibur rounds, and it carries about twenty rounds.
+
+In STORM the Archer is a fast, automated Swedish wheeled howitzer, able to fire and move before the enemy can respond.'''
+fr = '''L'Archer est un obusier automoteur suédois à roues développé par BAE Systems Bofors, qui associe un canon de 155 mm de 52 calibres à un chargement entièrement automatisé sur un châssis de camion articulé Volvo à six roues. En service en Suède depuis 2016, il a aussi été acheté par le Royaume-Uni pour remplacer les AS-90 cédés à l'Ukraine, et la Suède a fourni des Archer à l'Ukraine en 2023.
+
+Sa force est la rapidité : l'équipage de trois ou quatre reste dans la cabine blindée, et l'Archer peut s'arrêter, tirer une rafale et quitter sa position en quelques minutes, avant l'arrivée de la contre-batterie. Il peut tirer plusieurs obus sur des trajectoires différentes pour qu'ils arrivent en même temps. Sa portée atteint environ 40 kilomètres avec des obus à portée accrue et davantage avec les obus guidés Excalibur, et il emporte une vingtaine de coups.
+
+Dans STORM, l'Archer est un obusier suédois à roues, rapide et automatisé, capable de tirer et de changer de position avant que l'ennemi puisse riposter.'''

@@ -1,0 +1,245 @@
+key = "t-64bv"
+name = "T-64BV"
+category = "main-battle-tank"
+nations = ["UA"]
+manufacturer = "Malyshev Factory (design Morozov KMDB)"
+official = "Т-64БВ"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-t-64"
+note = "désignation BV introduite en 1985 avec le blindage réactif Kontakt-1"
+
+[mass_combat]
+value = 38000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-64"
+note = "38 t, valeur du T-64A"
+
+[length]
+value = 9.225
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "canon vers l avant, T-64A"
+
+[width]
+value = 3.415
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "T-64A"
+
+[height]
+value = 2.172
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "T-64A"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-t-64"
+
+[power]
+value = 522000.0
+unit = "W"
+class = "P"
+source = "wikipedia-t-64"
+note = "diesel 5TDF de 700 ch"
+
+[speed_max_road]
+value = 16.81
+unit = "m/s"
+class = "P"
+source = "wikipedia-t-64"
+note = "60,5 km/h au maximum"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "700 km avec réservoirs extérieurs"
+
+[steel_hull_side]
+value = 0.08
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "flanc en acier de 80 mm"
+
+[era]
+value = "light"
+class = "P"
+source = "wikipedia-t-64"
+note = "Kontakt-1 sur la tourelle, le glacis et les jupes ; modules Nizh sur la version 2017"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-t-64"
+note = "viseur 1G42 à télémètre laser intégré (conduite de tir 1A33)"
+
+[steel_hull_front]
+value = 0.16
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "glacis : 120 mm d acier, 105 mm de fibre de verre et 40 mm d acier ; acier seul compté, la fibre de verre n est pas convertie"
+
+[steel_turret_front]
+value = 0.19
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "avant de tourelle : 150 mm d acier, 150 mm de fibre de verre et 40 mm d acier ; acier seul compté"
+
+[armour_hull_front_ke]
+value = 0.37
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "370 à 440 mm contre les obus-flèches, caisse et tourelle confondues : borne basse prise pour la caisse"
+
+[armour_hull_front_ce]
+value = 0.5
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "500 à 575 mm contre les charges creuses, caisse et tourelle confondues : borne basse prise pour la caisse"
+
+[armour_turret_front_ke]
+value = 0.44
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "370 à 440 mm contre les obus-flèches, caisse et tourelle confondues : borne haute prise pour la tourelle"
+
+[armour_turret_front_ce]
+value = 0.575
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "500 à 575 mm contre les charges creuses, caisse et tourelle confondues : borne haute prise pour la tourelle"
+
+[visual_range]
+value = 3700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 420.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 630.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 420.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 630.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.08
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "80 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:2a46m-4"
+source = "wikipedia-t-64"
+note = "canon 2A46M-1 (D-81TM) de 125 mm, même famille que le 2A46M-4 saisi ; 28 obus dans le chargeur automatique"
+
+[[store]]
+key = "dbs:munition:9m112"
+source = "armyrecognition-t-64bv"
+note = "le canon du T-64B tire le missile 9K112-1 Kobra ; les stocks ukrainiens de 9M112 sont anciens, le scénario peut retirer la dotation"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-t-64"
+note = "dotation du T-64B : 8 missiles et 28 obus pour 36 coups"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-64"
+note = "PKT coaxiale"
+
+[weapon.count]
+value = 1250
+unit = "1"
+class = "P"
+source = "wikipedia-t-64"
+note = "« coaxial machine gun 7.62 mm PKT with 1,250 rounds » (T-64B)"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-t-64"
+note = "NSVT « Utyos » téléopérée"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "P"
+source = "wikipedia-t-64"
+note = "« 12.7 mm NSVT \\\"Utyos\\\" with 300 rounds » (T-64B)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/t-64bv.webp"
+title = "T-64BV mod.1987.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AT-64BV_mod.1987.jpg"
+
+[description]
+sources = ["wikipedia-t-64", "armyrecognition-t-64bv"]
+updated = "2026-11-30"
+en = '''The T-64 was a revolutionary Soviet main battle tank designed in Kharkiv by the Morozov bureau: the first tank with composite armour and an autoloader, allowing a crew of three. The T-64BV version, introduced in 1985, added Kontakt-1 explosive reactive armour bricks to the hull and turret.
+
+Armed with a 125 mm smoothbore gun that can also fire the 9M112 Kobra radio-guided anti-tank missile, the T-64BV weighs about 42 tonnes and is compact and low. Long kept within Soviet units in Europe, the T-64 then became the main tank of the Ukrainian army after 1991, since it was built in Ukraine, and has been widely used by Ukraine in the war since 2014 and especially since 2022. Its lack of modern thermal sights in the basic version is a major handicap at night.
+
+In STORM the T-64BV is the main older tank of the Ukrainian army, compact and well armed but poorly equipped for night combat.'''
+fr = '''Le T-64 a été un char de combat soviétique révolutionnaire conçu à Kharkiv par le bureau Morozov : le premier char doté d'un blindage composite et d'un chargeur automatique, ce qui permet un équipage de trois. La version T-64BV, introduite en 1985, a ajouté des briques de blindage réactif Kontakt-1 sur la caisse et la tourelle.
+
+Armé d'un canon lisse de 125 mm qui peut aussi tirer le missile antichar radioguidé 9M112 Kobra, le T-64BV pèse environ 42 tonnes et est compact et bas. Longtemps réservé aux unités soviétiques d'Europe, le T-64 est devenu après 1991 le principal char de l'armée ukrainienne, puisqu'il était construit en Ukraine, et a été largement employé par l'Ukraine dans la guerre depuis 2014 et surtout depuis 2022. L'absence de caméra thermique moderne dans la version de base est un lourd handicap la nuit.
+
+Dans STORM, le T-64BV est le principal char ancien de l'armée ukrainienne, compact et bien armé mais mal équipé pour le combat de nuit.'''

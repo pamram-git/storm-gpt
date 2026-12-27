@@ -1,0 +1,27 @@
+key = "ua-bmp-1-battalion"
+name = "Механізований батальйон на БМП-1"
+nations = ["UA"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ua-bmp-1-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-mechanized-infantry-ua"
+note = "Trois compagnies de fusiliers mécanisés (3 ou 4 selon la page) ; trois retenues."
+
+[[member]]
+key = "dbs:ground:bmp-1"
+role = "support"
+
+[member.count]
+value = 7
+unit = "1"
+class = "E"
+like = "dbs:formation:ua-bmp-1-company"
+why = "Solde de 40 véhicules après trois compagnies de 11."
+note = "Bataillon BMP de 40 véhicules (page) moins 33 des compagnies : véhicules de commandement et d'appui."

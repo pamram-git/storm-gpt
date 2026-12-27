@@ -1,0 +1,208 @@
+key = "wedgetail-aew1"
+name = "Wedgetail AEW1"
+category = "aew"
+nations = ["GB", "TR"]
+manufacturer = "Boeing"
+official = "Wedgetail AEW Mk1 (E-7A)"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "wikipedia-e-7"
+note = "premier appareil reçu le 18 octobre 2024 (8 Sqn, Lossiemouth), mise en service repoussée à 2026 ; 3 commandés (5 en 2019)"
+
+[length]
+value = 33.6
+unit = "m"
+class = "P"
+source = "wikipedia-e-7"
+
+[span]
+value = 35.8
+unit = "m"
+class = "P"
+source = "wikipedia-e-7"
+
+[height]
+value = 12.5
+unit = "m"
+class = "P"
+source = "wikipedia-e-7"
+
+[wing_area]
+value = 91.0
+unit = "m2"
+class = "P"
+source = "wikipedia-e-7"
+
+[mass_empty]
+value = 46606.0
+unit = "kg"
+class = "P"
+source = "wikipedia-e-7"
+
+[mass_max]
+value = 77600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-e-7"
+
+[speed_cruise]
+value = 236.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-e-7"
+note = "853 km/h"
+
+[range_ferry]
+value = 6500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-e-7"
+
+[ceiling]
+value = 12500.0
+unit = "m"
+class = "P"
+source = "wikipedia-e-7"
+
+[crew]
+value = 21
+unit = "persons"
+class = "P"
+source = "wikipedia-e-7"
+note = "2 navigants et 19 opérateurs de mission (valeur du type) ; missions courantes de 13 heures"
+
+[speed_max]
+value = 265.3
+unit = "m/s"
+class = "P"
+source = "raaf-e-7a-wedgetail"
+note = "955 km/h ; croisière 760 km/h"
+
+[fuel_internal]
+value = 20800.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:p-8a"
+why = "carburant interne non publié ; réservoirs standard du 737-700 (26 022 L, 737-600/700, wikipedia-737ng) à 0,8 kg/L, sans réservoir auxiliaire"
+
+[rcs_front]
+value = 44.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 133.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 53.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 178.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.0032
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 21500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:cfm56-7b27"
+count = 2
+source = "wikipedia-e-7"
+note = "deux CFM56-7B27A, 121 kN chacun"
+
+[[sensor]]
+key = "dbs:sensor:mesa"
+source = "wikipedia-mesa"
+
+[[sensor]]
+key = "dbs:sensor:e-7-esm"
+source = "wikipedia-e-7"
+note = "ESM de BAE Systems ; l antenne du radar sert aussi de réseau ELINT, plus de 850 km à 9 000 m"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "raf-wedgetail"
+note = "commandement et contrôle de la bataille aérienne"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-e-7", "wikipedia-mesa", "raf-wedgetail"]
+updated = "2026-12-02"
+en = '''The Wedgetail AEW1 is the Royal Air Force version of the Boeing E-7A, an airborne early warning and control aircraft built on the Boeing 737-700 airframe. The first aircraft was received on 18 October 2024 at Lossiemouth (8 Squadron), and entry into service slipped to 2026. Three are on order, after five were planned in 2019.
+
+Its main sensor is the MESA electronically scanned radar, whose antenna also serves as an ELINT array. A BAE Systems electronic support measures suite is also fitted. Two CFM56-7B27A engines give a cruising speed of about 850 km/h, a ceiling of 12 500 m, a ferry range of 6 500 km and missions of around 13 hours. The type carries two navigators and 19 mission operators, and Link 16 connects it to the air battle management network. Its role is to watch the air picture and direct fighters.
+
+In STORM the Wedgetail AEW1 is the high-value airborne radar and command platform, and its main limitation is that it is large, unarmed and must be protected by escorts.'''
+fr = '''Le Wedgetail AEW1 est la version de la Royal Air Force du Boeing E-7A, un avion de détection et de commandement aéroporté construit sur la cellule du Boeing 737-700. Le premier appareil a été reçu le 18 octobre 2024 à Lossiemouth (8 Sqn), et l'entrée en service a été repoussée à 2026. Trois exemplaires sont commandés, contre cinq prévus en 2019.
+
+Son capteur principal est le radar à balayage électronique MESA, dont l'antenne sert aussi de réseau ELINT. Un système de mesures de soutien électronique de BAE Systems est également installé. Deux CFM56-7B27A donnent une vitesse de croisière d'environ 850 km/h, un plafond de 12 500 m, un rayon de convoyage de 6 500 km et des missions d'environ 13 heures. Le type emporte deux navigants et 19 opérateurs de mission, et la Liaison 16 le relie au réseau de gestion de la bataille aérienne. Son rôle est de surveiller la situation aérienne et de guider les chasseurs.
+
+Dans STORM, le Wedgetail AEW1 est la plateforme radar et de commandement aéroportée de haute valeur, et sa principale limite est d'être grand, non armé et de devoir être protégé par une escorte.'''
+
+[image]
+file = "images/air/wedgetail-aew1.webp"
+title = "WT001 Boeing E-7 Wedgetail RAF 8 Sqdn BHX 110625.jpg"
+author = "kitmasterbloke"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:WT001_Boeing_E-7_Wedgetail_RAF_8_Sqdn_BHX_110625.jpg"

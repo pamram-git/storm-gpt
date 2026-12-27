@@ -1,0 +1,35 @@
+key = "vuhf-average"
+name = "Radio V/UHF moyenne d aéronef ou de navire (radio non publiée)"
+kind = "vuhf-radio"
+template = "average"
+
+[frequency_min]
+value = 30000000.0
+unit = "Hz"
+class = "C"
+model = "radio-average-v1"
+inputs = []
+note = "médiane des radios publiées an-arc-210, rs-m3ar"
+
+[frequency_max]
+value = 670500000.0
+unit = "Hz"
+class = "C"
+model = "radio-average-v1"
+inputs = []
+note = "médiane des radios publiées an-arc-210, rs-m3ar"
+
+[power]
+value = 26.3
+unit = "W"
+class = "C"
+model = "radio-average-v1"
+inputs = []
+note = "moyenne géométrique des puissances publiées de an-arc-210, rs-m3ar"
+
+[data_rate]
+value = "voix et données (2 radios publiées sur 2 en mode données)"
+class = "C"
+model = "radio-average-v1"
+inputs = []
+note = "radios publiées : an-arc-210, rs-m3ar"

@@ -1,0 +1,18 @@
+key = "pt6t-3"
+name = "Pratt & Whitney Canada PT6T-3 Twin-Pac"
+kind = "turboshaft"
+manufacturer = "Pratt & Whitney Canada"
+
+[power_max]
+value = 1342000.0
+unit = "W"
+class = "P"
+source = "wikipedia-pt6t"
+note = "ensemble de deux turbines sur une boîte de transmission commune : 1 800 shp (1 342 kW) au décollage ; une section seule donne 671 kW pendant 30 minutes (Wikipedia, Bell UH-1N)"
+
+[mass]
+value = 280.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pt6t"
+note = "617 livres"

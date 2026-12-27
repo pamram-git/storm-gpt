@@ -1,0 +1,180 @@
+# Noms français des objets de storm-dbs (lot ML1.4), repris du nom de référence ou rédigés en français.
+
+["dbs:munition:9m22u"]
+name = "Roquette 9M22U de 122 mm (M-21OF)"
+
+["dbs:munition:chaff-cartridge"]
+name = "Cartouche de paillettes (aéronef, générique)"
+
+["dbs:munition:cirit"]
+name = "Cirit (roquette guidée laser de 70 mm)"
+
+["dbs:munition:f21"]
+name = "F21 Artémis"
+
+["dbs:munition:fab-500-umpk"]
+name = "FAB-500 M-62 avec kit planant UMPK"
+
+["dbs:munition:fg29"]
+name = "FG29 (mine à influences multiples)"
+
+["dbs:munition:flare-cartridge"]
+name = "Leurre infrarouge (aéronef, générique)"
+
+["dbs:munition:hydra-70-m151"]
+name = "Hydra 70 (Mk 66, tête M151)"
+
+["dbs:munition:lancet-3"]
+name = "Lancet-3 (article 51)"
+
+["dbs:munition:magura-v5-charge"]
+name = "Charge militaire du Magura V5"
+
+["dbs:munition:mdcn"]
+name = "MdCN (missile de croisière naval)"
+
+["dbs:munition:mdm-1"]
+name = "MDM-1 (mine de fond à influences)"
+
+["dbs:munition:mk-182-chaff"]
+name = "Mk 182 (paillettes de séduction, 130 mm)"
+
+["dbs:munition:mk-46"]
+name = "Torpille légère Mk 46 Mod 5"
+
+["dbs:munition:mk-54"]
+name = "Torpille légère Mk 54"
+
+["dbs:munition:naval-chaff"]
+name = "Paillettes de séduction navales (générique)"
+
+["dbs:munition:rgb-60"]
+name = "RGB-60 (grenade anti-sous-marine du RBU-6000 Smerch-2)"
+
+["dbs:munition:sting-ray"]
+name = "Torpille légère Sting Ray"
+
+["dbs:munition:l5-mod4"]
+name = "L5 Mod 4 (torpille de 533 mm)"
+
+["dbs:munition:lar-160-mk4"]
+name = "LAR-160 Mk IV (roquette de 160 mm du LAROM)"
+
+["dbs:munition:hisar-o"]
+name = "Hisar-O (missile sol-air de moyenne altitude)"
+
+["dbs:munition:tr-122"]
+name = "Roquette TR-122 de 122 mm"
+
+["dbs:munition:hisar-a-plus"]
+name = "Hisar-A+ (missile sol-air à courte portée)"
+
+["dbs:munition:trg-300"]
+name = "Roquette guidée TRG-300 Tiger (Kasırga)"
+
+
+
+["dbs:munition:magura-v7-charge"]
+name = "Charge militaire du Magura V7"
+
+["dbs:munition:sea-baby-charge"]
+name = "Charge militaire du Sea Baby"
+
+["dbs:munition:ram-ii"]
+name = "RAM II"
+
+["dbs:munition:sting-charge"]
+name = "Charge du Sting"
+
+["dbs:munition:rpg-7"]
+name = "RPG-7 (roquette PG-7VL)"
+
+["dbs:munition:carl-gustaf"]
+name = "Carl-Gustaf 84 mm (obus FFV 751)"
+
+["dbs:munition:at4"]
+name = "AT4 CS 84 mm (ABL, Pansarskott m/86)"
+
+["dbs:munition:9m729"]
+name = "9M729 (Iskander-K)"
+
+["dbs:munition:9m728"]
+name = "9M728 (Iskander-K, R-500)"
+
+["dbs:munition:9m96e2"]
+name = "9M96E2 (S-350, S-400)"
+
+["dbs:munition:9m83m"]
+name = "9M83M (S-300V4)"
+
+["dbs:munition:9m82md"]
+name = "9M82MD (S-300V4)"
+
+["dbs:munition:40n6m"]
+name = "40N6M (S-500)"
+
+["dbs:munition:77n6"]
+name = "77N6-N (S-500)"
+
+["dbs:munition:40n6e"]
+name = "40N6E (S-400, longue portée)"
+
+["dbs:munition:fuel-tank-1000l-eurofighter"]
+name = "Réservoir largable de 1 000 l (Eurofighter)"
+
+["dbs:munition:fuel-tank-370gal"]
+name = "Réservoir largable de 370 gallons (F-16, sous voilure)"
+
+["dbs:munition:fuel-tank-300gal"]
+name = "Réservoir largable de 300 gallons (F-16, ventral)"
+
+["dbs:munition:fuel-tank-ptb-2500"]
+name = "Réservoir largable PTB-2500 (MiG-31)"
+
+["dbs:munition:fuel-tank-330gal-fpu8"]
+name = "Réservoir largable FPU-8/A de 330 gallons (F/A-18)"
+
+["dbs:munition:fuel-tank-600gal-f-4"]
+name = "Réservoir ventral de 600 gallons (F-4)"
+
+["dbs:munition:fuel-tank-150gal-t-50"]
+name = "Réservoir largable de 150 gallons (T-50 / FA-50)"
+
+["dbs:munition:fuel-tank-1000l-gripen"]
+name = "Réservoir largable de 1 000 l (Gripen)"
+
+["dbs:munition:fuel-tank-rpl-1250"]
+name = "Réservoir supersonique de 1 250 l (Rafale)"
+
+["dbs:munition:fuel-tank-rpl-2000"]
+name = "Réservoir subsonique de 2 000 l (Rafale)"
+
+["dbs:munition:fuel-tank-1700l-mirage-2000"]
+name = "Réservoir largable de 1 700 l (Mirage 2000, sous voilure)"
+
+["dbs:munition:fuel-tank-1300l-mirage-2000"]
+name = "Réservoir largable de 1 300 l (Mirage 2000, ventral)"
+
+["dbs:munition:fuel-tank-300gal-av-8b"]
+name = "Réservoir largable de 300 gallons (AV-8B)"
+
+["dbs:munition:fuel-tank-ptb-1500"]
+name = "Réservoir largable PTB-1500 (MiG-29, ventral)"
+
+["dbs:munition:fuel-tank-ptb-1150"]
+name = "Réservoir largable PTB-1150 (MiG-29, sous voilure)"
+
+["dbs:munition:fuel-tank-ptb-2150"]
+name = "Réservoir largable PTB-2150 (MiG-29K)"
+
+["dbs:munition:fuel-tank-ptb-3000"]
+name = "Réservoir largable PTB-3000 (Su-24M, Su-34)"
+
+["dbs:munition:fuel-tank-ptb-800"]
+name = "Réservoir largable PTB-800 (Su-25)"
+
+["dbs:munition:fuel-tank-ptb-2000"]
+name = "Réservoir largable PTB-2000 (Su-35S)"
+
+["dbs:munition:fuel-tank-600gal-a-10"]
+name = "Réservoir largable de 600 gallons (A-10)"

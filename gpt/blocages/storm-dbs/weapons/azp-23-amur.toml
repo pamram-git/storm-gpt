@@ -1,0 +1,49 @@
+key = "azp-23-amur"
+name = "AZP-23 Amur 23 mm (quadritube, ZSU-23-4)"
+official = "2А7 АЗП-23 «Амур»"
+kind = "gun"
+nations = ["PL"]
+
+[caliber]
+value = 0.023
+unit = "m"
+class = "P"
+source = "wikipedia-zsu-23-4"
+note = "23 × 152 mm B, quatre tubes"
+
+[rate_of_fire]
+value = 56.67
+unit = "Hz"
+class = "P"
+source = "wikipedia-zsu-23-4"
+note = "850 à 1 000 coups par minute et par tube, soit 3 400 à 4 000 pour les quatre (valeur basse retenue) ; la surchauffe limite le tir continu"
+
+[muzzle_velocity]
+value = 970.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-zsu-23-4"
+note = "970 m/s pour l obus traceur BZT, 980 m/s pour l obus explosif OFZ, 1 220 m/s pour l obus APDS-T"
+
+[range_max]
+value = 2500.0
+unit = "m"
+class = "P"
+source = "wikipedia-zsu-23-4"
+note = "portée directe efficace contre une cible aérienne à 250 m/s (1,5 km en hauteur) ; 7 km de portée maximale en horizontal"
+
+[shell_explosive_mass]
+value = 0.0177
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

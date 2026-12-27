@@ -1,0 +1,17 @@
+key = "bystra"
+name = "PIT-RADWAR ZDPSR Bystra"
+kind = "radar-ground-air-search"
+manufacturer = "PIT-RADWAR"
+
+[band]
+value = "C"
+class = "P"
+source = "pitradwar-bystra"
+note = "bande C, antenne active à balayage électronique, couverture de 360 degrés en azimut et jusqu à 70 degrés en site"
+
+[range_max]
+value = 80000.0
+unit = "m"
+class = "P"
+source = "pitradwar-bystra"
+note = "portée instrumentée de 80 km ; détecte avions de combat, hélicoptères (y compris en vol stationnaire), missiles, drones et obus de mortier"

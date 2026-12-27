@@ -1,0 +1,60 @@
+key = "nsvt"
+name = "NSVT 12,7 mm (Utyos)"
+kind = "gun"
+nations = ["RU", "UA", "FI"]
+manufacturer = "Degtyarev Plant (Kovrov)"
+official = "НСВТ «Утёс»"
+
+[caliber]
+value = 0.0127
+unit = "m"
+class = "P"
+source = "wikipedia-nsv"
+
+[rate_of_fire]
+value = 13.33
+unit = "Hz"
+class = "P"
+source = "wikipedia-nsv"
+note = "700 à 800 coups par minute, valeur haute"
+
+[muzzle_velocity]
+value = 845
+unit = "m/s"
+class = "P"
+source = "wikipedia-nsv"
+
+[range_max]
+value = 2000
+unit = "m"
+class = "P"
+source = "wikipedia-nsv"
+note = "portée efficace contre le sol ; 1 500 m contre avion"
+
+[mass]
+value = 25.0
+unit = "kg"
+class = "P"
+source = "wikipedia-nsv"
+
+[bullet_mass]
+value = 0.0483
+unit = "kg"
+class = "P"
+source = "wikipedia-12-7x108"
+note = "balle B-32"
+
+[ready_rounds]
+value = 50
+unit = "1"
+class = "P"
+source = "wikipedia-nsv"
+note = "bande de 50 coups"
+
+[round_energy_tnt]
+value = 0.00412
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 17,2 kJ comptée en équivalent TNT (4,184 MJ/kg)"

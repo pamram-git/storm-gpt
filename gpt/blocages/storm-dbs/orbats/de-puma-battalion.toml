@@ -1,0 +1,26 @@
+key = "de-puma-battalion"
+name = "Panzergrenadierbataillon Puma"
+nations = ["DE"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:de-puma-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-de-panzergrenadiertruppe"
+note = "trois compagnies de combat de 14 Puma"
+
+[[member]]
+key = "dbs:ground:puma"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-de-panzergrenadiertruppe"
+note = "deux Puma servant de poste de commandement mobile du chef de corps (44 au total)"

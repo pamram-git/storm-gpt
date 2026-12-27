@@ -1,0 +1,220 @@
+key = "aw139m"
+name = "Leonardo AW139M"
+category = "utility-helicopter"
+nations = ["IT"]
+manufacturer = "Leonardo"
+official = "HH-139A / HH-139B (AW139M)"
+derived_from = "AW139"
+rotor_layout = "single"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-aw139"
+note = "premiers HH-139A de recherche et sauvetage au combat de l Aeronautica Militare mis en œuvre en 2012 ; 17 HH-139B livrés de décembre 2020 au 31 janvier 2022 (15e Stormo, Cervia), en plus de 13 HH-139A et 4 VH-139A (scramble-hh-139b-2022) ; UH-139 de l Esercito non trouvé dans les sources consultées"
+
+[length]
+value = 16.66
+unit = "m"
+class = "P"
+source = "leonardo-aw139m-brochure"
+note = "rotors tournants"
+
+[height]
+value = 4.98
+unit = "m"
+class = "P"
+source = "leonardo-aw139m-brochure"
+
+[rotor_diameter]
+value = 13.8
+unit = "m"
+class = "P"
+source = "leonardo-aw139m-brochure"
+
+[mass_max]
+value = 6400.0
+unit = "kg"
+class = "P"
+source = "leonardo-aw139m-brochure"
+note = "6 800 kg en masse augmentée, 7 000 kg avec le lot de masse augmentée"
+
+[fuel_volume]
+value = 1.568
+unit = "m3"
+class = "P"
+source = "wikipedia-aw139"
+note = "1 568 L (414 gallons US), réservoirs principaux"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-aw139"
+
+[speed_max]
+value = 86.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw139"
+note = "310 km/h (167 nœuds) ; 309 km/h selon leonardo-aw139m-brochure"
+
+[speed_cruise]
+value = 85.0
+unit = "m/s"
+class = "P"
+source = "leonardo-aw139m-brochure"
+note = "306 km/h (165 nœuds), vitesse de croisière maximale"
+
+[range_ferry]
+value = 1061000.0
+unit = "m"
+class = "P"
+source = "leonardo-aw139m-brochure"
+note = "573 milles nautiques, sans réserve, avec réservoir auxiliaire ; 15 passagers légers ou 10 soldats équipés"
+
+[endurance]
+value = 18780.0
+unit = "s"
+class = "P"
+source = "leonardo-aw139m-brochure"
+note = "5 h 13, sans réserve, avec réservoir auxiliaire"
+
+[ceiling]
+value = 6096.0
+unit = "m"
+class = "P"
+source = "leonardo-aw139m-brochure"
+note = "20 000 pieds, puissance maximale continue"
+
+[climb_rate]
+value = 10.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw139"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "leonardo-aw139m-brochure"
+note = "un ou deux pilotes"
+
+[troops]
+value = 15
+unit = "persons"
+class = "P"
+source = "wikipedia-aw139"
+ref = "Specifications"
+note = "jusqu à 15 passagers selon la configuration (AW139 en général, pas la seule version militaire)"
+
+[rcs_front]
+value = 3.38
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 6.76
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 4.05
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 10.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.00118
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 1250.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:pt6c-67c"
+count = 2
+source = "leonardo-aw139m-brochure"
+
+[[sensor]]
+key = "dbs:sensor:helicopter-nvg"
+source = "leonardo-aw139m-brochure"
+note = "cabine compatible avec les jumelles de vision nocturne ; capteur optronique et radar de nez proposés en option, équipement des HH-139 non publié"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-aw139", "scramble-hh-139b-2022", "leonardo-aw139m-brochure"]
+updated = "2026-12-02"
+en = '''The AW139M is the military version of the AW139, a medium twin-engined helicopter designed jointly by Agusta and Bell as the AB139 and renamed when Bell left the project. The prototype first flew at Vergiate on 3 February 2001, the type entered service in 2003, and more than 1 200 had been built by July 2024. The Italian Air Force began operating the HH-139A for search and rescue and combat search and rescue in 2012. Leonardo then delivered 17 HH-139B, a dedicated Air Force variant, between December 2020 and 31 January 2022 to the 15th Wing at Cervia, joining 13 multi-role HH-139A and 4 VH-139A VIP aircraft. The Carabinieri, the State Police and the Coast Guard also fly the AW139.
+
+Two Pratt & Whitney Canada PT6C-67C turboshafts drive a 13.8 m rotor; the helicopter is 16.66 m long with rotors turning and has a maximum take-off mass of 6 400 kg, or up to 7 000 kg with the increased-weight kit. It reaches 310 km/h, cruises at up to 306 km/h and climbs to 6 096 m. With an auxiliary tank it flies 1 061 km or 5 h 13 without reserve. The cabin takes up to 15 light passengers, 10 equipped troops, or four stretchers with medics. One or two pilots fly it, and the cockpit is compatible with night-vision goggles. On the HH-139B a winch operator and an air rescuer join the pilots, and a dual hoist is fitted; tasks include combat search and rescue, firefighting and slow-mover interception training.
+
+In STORM the AW139M is the Air Force's rescue and combat rescue helicopter, also usable for utility transport, and its main limitation is that it carries no armament and no modelled sensor beyond night-vision goggles.'''
+fr = '''L'AW139M est la version militaire de l'AW139, hélicoptère moyen biturbine conçu en commun par Agusta et Bell sous le nom d'AB139, puis rebaptisé après le retrait de Bell. Le prototype a volé à Vergiate le 3 février 2001, le type est entré en service en 2003, et plus de 1 200 exemplaires avaient été construits en juillet 2024. L'Aeronautica Militare a commencé à mettre en œuvre le HH-139A pour la recherche et le sauvetage, y compris au combat, en 2012. Leonardo a ensuite livré 17 HH-139B, variante propre à l'armée de l'Air italienne, entre décembre 2020 et le 31 janvier 2022 au 15e Stormo de Cervia, en plus de 13 HH-139A multirôles et de 4 VH-139A de transport d'autorités. Les Carabiniers, la police d'État et les garde-côtes utilisent aussi l'AW139.
+
+Deux turbomoteurs Pratt & Whitney Canada PT6C-67C entraînent un rotor de 13,8 m ; l'appareil mesure 16,66 m rotors tournants et sa masse maximale au décollage est de 6 400 kg, ou jusqu'à 7 000 kg avec le lot de masse augmentée. Il atteint 310 km/h, croise jusqu'à 306 km/h et monte à 6 096 m. Avec un réservoir auxiliaire, il parcourt 1 061 km ou vole 5 h 13 sans réserve. La cabine reçoit jusqu'à 15 passagers légers, 10 soldats équipés, ou quatre civières avec leurs soignants. Un ou deux pilotes le conduisent, et le poste est compatible avec les jumelles de vision nocturne. Sur le HH-139B, un opérateur de treuil et un sauveteur rejoignent les pilotes, et un double treuil est installé ; ses missions comprennent le sauvetage au combat, la lutte contre les incendies et l'entraînement à l'interception d'aéronefs lents.
+
+Dans STORM, l'AW139M est l'hélicoptère de sauvetage et de sauvetage au combat de l'armée de l'Air, utilisable aussi pour le transport utilitaire, et sa principale limite est de n'emporter ni armement ni capteur modélisé autre que les jumelles de vision nocturne.'''
+
+[image]
+file = "images/air/aw139m.webp"
+title = "Italian Helicopter HH139, Trident Juncture 15 (cropped).jpg"
+author = "Antonio Stellato"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Helicopter_HH139%2C_Trident_Juncture_15_%28cropped%29.jpg"
+illustration = true
+note = "HH-139A de l'Aeronautica Militare en vol, Trident Juncture 2015"

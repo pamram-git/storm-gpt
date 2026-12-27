@@ -1,0 +1,29 @@
+key = "tks-2m"
+name = "TKS-2M (TCS-2M)"
+kind = "tactical-data-link"
+manufacturer = "NPP Polyot"
+
+[frequency_min]
+value = 3000000.0
+unit = "Hz"
+class = "P"
+source = "armada-russian-iads-4-2023"
+note = "HF et VHF, 3 à 300 MHz"
+
+[frequency_max]
+value = 300000000.0
+unit = "Hz"
+class = "P"
+source = "armada-russian-iads-4-2023"
+
+[data_rate]
+value = "1,024 kbit/s ; 20 abonnés par réseau"
+class = "P"
+source = "armada-russian-iads-4-2023"
+
+[range_max]
+value = 555600.0
+unit = "m"
+class = "E"
+like = "dbs:comm:link-16"
+why = "portée non publiée ; liaison tactique air-air et air-sol de même emploi"

@@ -1,0 +1,226 @@
+key = "il-20m"
+name = "Ilyushin Il-20M"
+category = "reconnaissance"
+nations = ["RU"]
+manufacturer = "Ilyushin"
+official = "Ил-20М"
+nato = "Coot-A"
+
+[in_service]
+value = 1969
+unit = "year"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+note = "entré en service en 1969 ; version modernisée (radar, radio et équipements optroniques) entrée en service en juillet 2020, fournissant des données de ciblage au système Kh-47M2 Kinjal"
+
+[crew]
+value = 13
+unit = "persons"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+note = "cinq navigants et huit opérateurs d'équipements de renseignement"
+
+[length]
+value = 35.9
+unit = "m"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+note = "36,0 m selon armyrecognition-il-20m"
+
+[span]
+value = 37.42
+unit = "m"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+note = "37,5 m selon armyrecognition-il-20m"
+
+[height]
+value = 10.17
+unit = "m"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+
+[wing_area]
+value = 140.6
+unit = "m2"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+
+[mass_empty]
+value = 33760.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+
+[mass_max]
+value = 64000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+
+[speed_max]
+value = 187.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+note = "675 km/h à 8 000 m ; 685 km/h selon armyrecognition-il-20m"
+
+[speed_cruise]
+value = 172.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+note = "620 km/h ; environ 650 km/h selon armyrecognition-il-20m"
+
+[range_ferry]
+value = 6200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+note = "6 200 km dans la fiche technique ; le texte de la même page donne jusqu'à 5 400 km ; armyrecognition-il-20m donne 4 300 km"
+
+[ceiling]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-20m"
+ref = "Specifications"
+
+[fuel_internal]
+value = 30000.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:il-38n"
+why = "carburant interne de l'Il-20M non publié ; cellule de l'Il-18 comme l'Il-38N (30 000 kg publiés par Red Star)"
+
+[endurance]
+value = 36000.0
+unit = "s"
+class = "E"
+like = "dbs:aircraft:il-38n"
+why = "endurance non publiée ; distance publiée de 6 200 km / croisière publiée de 620 km/h, soit 10 h (la formule d'endurance-from-range-v1, qui ne couvre que les transports et les bombardiers), du même ordre que les 13 h de l'Il-38N"
+
+[rcs_front]
+value = 47.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 71.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 287.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00484
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 17500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:ai-20m"
+count = 4
+source = "wikipedia-il-20m"
+note = "quatre turbopropulseurs Ivtchenko AI-20M de 3 169 kW"
+
+[[sensor]]
+key = "dbs:sensor:il-20m-sigint"
+source = "ruwiki-il-20"
+note = "stations de reconnaissance radio Romb-4 (générale) et Kvadrat-2 (détaillée), système d'interception V/UHF Vishnya ; équipements, bandes et portées non publiés"
+
+[[sensor]]
+key = "dbs:sensor:igla-1"
+source = "ruwiki-il-20"
+note = "radar de visée latérale en nacelle sous le fuselage, cartographie du terrain de part et d'autre de la route ; appareils photographiques A-87P non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/il-20m.webp"
+title = "Ilyushin Il-20M (3).jpg"
+author = "Alex Beltyukov"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:Ilyushin_Il-20M_%283%29.jpg"
+illustration = true
+note = "Il-20M russe"
+
+[description]
+sources = ["wikipedia-il-20m", "armyrecognition-il-20m"]
+updated = "2026-12-03"
+en = '''The Il-20M (NATO name Coot-A) is the Russian electronic and signals intelligence aircraft built by Ilyushin. It entered service in 1969. A modernised version with new radar, radio and electro-optical equipment entered service in July 2020 and supplies targeting data for the Kh-47M2 Kinzhal missile.
+
+The aircraft is about 35.9 m long, with a span of 37.42 m, a height of 10.17 m and a wing area of 140.6 m2. Empty mass is 33 760 kg and maximum mass 64 000 kg. Four AI-20M turboprops give a top speed of 675 km/h and a cruise speed of 620 km/h, with a ceiling of 10 000 m. Published range varies: 6 200 km in the data table, up to 5 400 km in the text of the same page, and 4 300 km in another source. The crew is thirteen, five flight crew and eight intelligence operators. Its sensors are the Romb-4 and Kvadrat-2 radio reconnaissance stations, the Vishnya V/UHF intercept system and the Igla-1 side-looking radar in a pod under the fuselage. Their bands and ranges are not published.
+
+In STORM the Il-20M is a long-endurance intelligence aircraft that locates emitters from a distance, and its main limit is that it is unarmed and slow, so it needs protection near hostile air defences.'''
+fr = '''L'Il-20M (désignation OTAN Coot-A) est l'avion russe de renseignement électronique et d'origine électromagnétique construit par Iliouchine. Il est entré en service en 1969. Une version modernisée, avec radar, radio et équipements optroniques nouveaux, est entrée en service en juillet 2020 et fournit des données de ciblage au missile Kh-47M2 Kinjal.
+
+L'avion mesure environ 35,9 m de long, 37,42 m d'envergure et 10,17 m de haut, pour 140,6 m2 de surface alaire. La masse à vide est de 33 760 kg et la masse maximale de 64 000 kg. Quatre turbopropulseurs AI-20M lui donnent 675 km/h en vitesse maximale et 620 km/h en croisière, avec un plafond de 10 000 m. La portée publiée varie : 6 200 km dans la fiche technique, jusqu'à 5 400 km dans le texte de la même page et 4 300 km dans une autre source. L'équipage est de treize personnes, cinq navigants et huit opérateurs de renseignement. Ses capteurs sont les stations de reconnaissance radio Romb-4 et Kvadrat-2, le système d'interception V/UHF Vishnya et le radar de visée latérale Igla-1 en nacelle sous le fuselage. Leurs bandes et portées ne sont pas publiées.
+
+Dans STORM, l'Il-20M est un avion de renseignement à grande endurance qui localise les émetteurs à distance, et sa principale limite est d'être désarmé et lent, ce qui exige une protection près des défenses aériennes hostiles.'''

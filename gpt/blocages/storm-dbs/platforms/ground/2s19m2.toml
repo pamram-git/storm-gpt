@@ -1,0 +1,178 @@
+key = "2s19m2"
+name = "2S19M2 Msta-S"
+category = "self-propelled-artillery"
+nations = ["RU"]
+manufacturer = "Uraltransmash"
+official = "2С19М2 «Мста-С»"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-2s19"
+note = "2S19 en 1989 ; 2S19M2 produit depuis 2013"
+
+[length]
+value = 7.15
+unit = "m"
+class = "P"
+source = "wikipedia-2s19"
+ref = "Specifications"
+note = "caisse"
+
+[width]
+value = 3.38
+unit = "m"
+class = "P"
+source = "wikipedia-2s19"
+ref = "Specifications"
+
+[height]
+value = 2.99
+unit = "m"
+class = "P"
+source = "wikipedia-2s19"
+ref = "Specifications"
+
+[mass_combat]
+value = 42000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2s19"
+ref = "Specifications"
+note = "2S19 ; 43,2 t pour le 2S19M2 selon la presse"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-2s19"
+ref = "Specifications"
+
+[power]
+value = 630000.0
+unit = "W"
+class = "P"
+source = "wikipedia-2s19"
+ref = "Specifications"
+note = "V-84A, 840 ch"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-2s19"
+ref = "Specifications"
+note = "60 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2s19"
+ref = "Specifications"
+
+[steel_hull_side]
+value = 0.015
+unit = "m"
+class = "P"
+source = "wikipedia-2s19"
+note = "« 15 mm all-around » (Wikipedia, 2S19 Msta-S)"
+
+[visual_range]
+value = 5100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 252.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 378.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 252.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 378.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "15 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:2a64"
+source = "wikipedia-2s19"
+
+[weapon.count]
+value = 50
+unit = "1"
+class = "P"
+source = "wikipedia-2s19"
+note = "unité de feu de 50 coups"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-2s19"
+note = "NSVT de 12,7 mm antiaérienne sur le tourelleau du chef"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "P"
+source = "army-technology-2s19"
+note = "300 cartouches pour la mitrailleuse"
+
+[[comm]]
+key = "dbs:comm:r-168-25u-2"
+source = "mirea-svyaz-tactical-2-3"
+note = "radio de véhicule du complexe R-168, qui arme les réseaux du bataillon motorisé, du bataillon de chars et du groupe d artillerie"
+
+[image]
+file = "images/ground/2s19m2.webp"
+title = "2S19M2 Msta-S.jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:2S19M2_Msta-S.jpg"
+
+[description]
+sources = ["wikipedia-2s19", "army-technology-2s19"]
+updated = "2026-11-30"
+en = '''The 2S19 Msta-S is the standard Russian 152 mm self-propelled howitzer, built by Uraltransmash since 1989 on a chassis derived from the T-72 and T-80 tanks. The 2S19M2 version, delivered from 2013, has an automated fire-control system, satellite navigation and a higher rate of fire.
+
+Weighing about 42 tonnes, the Msta-S has a 152 mm 2A64 gun of 47 calibres with a semi-automatic loading system, firing high-explosive shells to about 25 kilometres and rocket-assisted shells to about 29 kilometres, as well as the Krasnopol laser-guided projectile. It carries a crew of five and about fifty rounds, and has a remotely operated machine gun for self-defence. The 2S19 has been one of the main Russian artillery systems in the war in Ukraine, where counter-battery fire and drones have caused heavy losses.
+
+In STORM the 2S19M2 is the standard Russian self-propelled howitzer, firing 152 mm shells to about 25 kilometres.'''
+fr = '''Le 2S19 Msta-S est l'obusier automoteur russe standard de 152 mm, construit par Ouraltransmach depuis 1989 sur un châssis dérivé des chars T-72 et T-80. La version 2S19M2, livrée depuis 2013, dispose d'une conduite de tir automatisée, de la navigation par satellite et d'une cadence de tir accrue.
+
+D'environ 42 tonnes, le Msta-S a un canon 2A64 de 152 mm de 47 calibres avec chargement semi-automatique, qui tire des obus explosifs à environ 25 kilomètres et des obus propulsés à environ 29 kilomètres, ainsi que le projectile Krasnopol à guidage laser. Il emporte un équipage de cinq et une cinquantaine de coups, et a une mitrailleuse téléopérée pour l'autodéfense. Le 2S19 a été l'un des principaux systèmes d'artillerie russes de la guerre en Ukraine, où la contre-batterie et les drones ont causé de lourdes pertes.
+
+Dans STORM, le 2S19M2 est l'obusier automoteur russe standard, qui tire des obus de 152 mm à environ 25 kilomètres.'''

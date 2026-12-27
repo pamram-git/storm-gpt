@@ -1,0 +1,95 @@
+key = "harpoon-block-2"
+name = "Harpoon Block II (RGM-84L)"
+official = "RGM-84 Harpoon Block II"
+kind = "anti-ship-missile"
+nations = ["US", "DE", "DK", "AU", "TR", "GR"]
+manufacturer = "Boeing"
+
+[length]
+value = 4.6
+unit = "m"
+class = "P"
+source = "ran-harpoon-block-2"
+note = "avec accélérateur"
+
+[diameter]
+value = 0.343
+unit = "m"
+class = "P"
+source = "ran-harpoon-block-2"
+
+[span]
+value = 0.914
+unit = "m"
+class = "P"
+source = "ran-harpoon-block-2"
+
+[mass]
+value = 690.8
+unit = "kg"
+class = "P"
+source = "ran-harpoon-block-2"
+note = "avec accélérateur"
+
+[warhead_mass]
+value = 224.0
+unit = "kg"
+class = "P"
+source = "navalhistory-dk-harpoon"
+
+[explosive_mass]
+value = 97.5
+unit = "kg"
+class = "P"
+source = "fas-agm-84"
+ref = "Warhead section"
+note = "215 livres d explosif DESTEX dans une charge pénétrante de 488 livres"
+
+[guidance]
+value = "sea-skimming cruise with radar altimeter and active radar terminal homing"
+class = "P"
+source = "navalhistory-dk-harpoon"
+
+[range_max]
+value = 124000.0
+unit = "m"
+class = "P"
+source = "ran-harpoon-block-2"
+
+[speed_cruise]
+value = 289.2
+unit = "m/s"
+class = "P"
+source = "navalhistory-dk-harpoon"
+note = "Mach 0,85 converti au niveau de la mer"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "boeing-harpoon-block-2-2001"
+note = "fin des essais du Block II en octobre 2001"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 40800.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 343 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"

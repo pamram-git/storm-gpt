@@ -1,0 +1,87 @@
+key = "aster-30"
+name = "Aster 30 Block 1"
+kind = "surface-to-air-missile"
+nations = ["FR", "IT", "GB", "GR"]
+manufacturer = "MBDA (Eurosam)"
+
+[mass]
+value = 450.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aster"
+
+[length]
+value = 4.9
+unit = "m"
+class = "P"
+source = "wikipedia-aster"
+
+[diameter]
+value = 0.18
+unit = "m"
+class = "P"
+source = "wikipedia-aster"
+note = "même dard que l Aster 15"
+
+[guidance]
+value = "inertial with datalink midcourse, active radar homing terminal"
+class = "P"
+source = "wikipedia-aster"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "csis-samp-t"
+note = "Aster 30 ; 100 km contre un avion au-dessus de 3 km, 50 km en dessous (Army Recognition)"
+
+[range_min]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aster"
+
+[altitude_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "csis-samp-t"
+
+[speed_max]
+value = 1400.0
+unit = "m/s"
+class = "P"
+source = "csis-samp-t"
+note = "Mach 4,5"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 21400.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 180 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[warhead_mass]
+value = 55.0
+unit = "kg"
+class = "C"
+model = "warhead-fraction-v1"
+inputs = ["mass"]
+note = "12,2 % de la masse au lancement, moyenne des munitions de la même famille : 3m9, 48n6dm, 48n6e, 57e6, 5v55r, 9m311-m1, 9m311, 9m317, 9m317m, 9m32m-strela-2m, 9m330, 9m33m3, 9m342-igla-s, 9m37, 9m38m1, 9m82md, 9m83m, 9m96, aim-120c, aim-9m, aim-9x, asraam, aster-15, camm-er, camm, essm, fim-92-stinger, gem-t, grom, iris-t-sl, iris-t-sls, iris-t, magic-2, mica-em, mica-ir, mim-23b, mistral, piorun, r-27er, r-27et, r-27r, r-27t, r-37m, r-73, r-77-1, ram-block-2, rbs-70-bolide, rim-7-sea-sparrow, sm-2-block-3a, starstreak, umkhonto-ir, vt1"
+
+[explosive_mass]
+value = 19.3
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

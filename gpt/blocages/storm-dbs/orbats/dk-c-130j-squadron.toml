@@ -1,0 +1,15 @@
+key = "dk-c-130j-squadron"
+name = "Eskadrille 721 C-130J"
+nations = ["DK"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:c-130j"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-danish-air-force"
+note = "4 C-130J-30 à l'escadrille 721 d'Aalborg."

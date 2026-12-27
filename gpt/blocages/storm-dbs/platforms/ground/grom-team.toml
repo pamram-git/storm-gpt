@@ -1,0 +1,59 @@
+key = "grom-team"
+name = "Équipe Grom"
+category = "infantry-team"
+nations = ["PL"]
+manufacturer = "Mesko (ex Bumar Amunicja)"
+official = "PPZR Grom"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "wikipedia-pzr-grom"
+note = "premier lot GROM-1 en 1995 ; remplacé progressivement par le Piorun ; environ 400 lanceurs et 2 000 missiles en Pologne selon Wikipedia"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "armyrecognition-grom"
+note = "un opérateur ; équipe de deux ou trois non décrite"
+
+[[store]]
+key = "dbs:munition:grom"
+source = "wikipedia-pzr-grom"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-pzr-grom"
+note = "un missile prêt au tir dans le lanceur à usage unique ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-pzr-grom", "armyrecognition-grom"]
+updated = "2026-12-02"
+en = '''The Grom is a Polish man-portable air defence system, developed by the Military Institute of Armament Technology, the WAT Military University of Technology and the Skarżysko Rocket Design Bureau, and made by Mesko. It entered service in 1995, with the first batch called GROM-1. It is based on the Soviet 9K38 Igla, whose design Polish engineers reportedly obtained when the Soviet Union collapsed, and it is being replaced progressively by the Piorun. In STORM it represents the Polish team.
+
+One soldier fires the weapon, shouldering a launch tube from which a missile with an infrared seeker is launched. The listed effective range is 5.5 km and the flight ceiling is 3.5 km, at a maximum speed of 650 m/s. The complete system weighs 16.5 kg, of which the missile is 10.5 kg. Wikipedia gives about 400 launchers and 2 000 missiles in Polish service. The Grom was used by Georgian forces in 2008, with Polish press reports of nine hits out of twelve firings. Only one missile per team is modelled.
+
+In STORM the Grom team gives infantry a light weapon against helicopters and low-flying aircraft. Its main limitation is its short range and altitude, and a single missile that must be reloaded before a second shot, which makes it a point defence rather than an area one.'''
+fr = '''Le Grom est un système portable de défense aérienne polonais, développé par l'Institut militaire de technologie de l'armement, l'Université militaire de technologie WAT et le bureau d'études de fusées de Skarżysko, et fabriqué par Mesko. Il est entré en service en 1995, avec un premier lot appelé GROM-1. Il est dérivé du 9K38 Igla soviétique, dont les ingénieurs polonais auraient obtenu les plans lors de l'effondrement de l'Union soviétique, et il est remplacé progressivement par le Piorun. Dans STORM, il représente l'équipe polonaise.
+
+Un seul soldat tire l'arme, un tube lanceur sur l'épaule d'où part un missile à autodirecteur infrarouge. La portée efficace indiquée est de 5,5 km et le plafond de vol de 3,5 km, à une vitesse maximale de 650 m/s. Le système complet pèse 16,5 kg, dont 10,5 kg pour le missile. Wikipedia donne environ 400 lanceurs et 2 000 missiles en service en Pologne. Le Grom a été employé par les forces géorgiennes en 2008, avec neuf coups au but sur douze tirs selon la presse polonaise. Un seul missile par équipe est modélisé.
+
+Dans STORM, l'équipe Grom donne à l'infanterie une arme légère contre les hélicoptères et les aéronefs volant bas. Sa principale limite est sa courte portée et son faible plafond, et un missile unique à recharger avant un second tir, ce qui en fait une défense ponctuelle plutôt qu'une défense de zone.'''
+
+[image]
+file = "images/ground/grom-team.webp"
+title = "Polish and Romanian Soldiers work together to accomplish training tasks during eFP (6077172).jpg"
+author = "U.S. Army photo by Sgt. Timothy Hamlin"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Polish_and_Romanian_Soldiers_work_together_to_accomplish_training_tasks_during_eFP_%286077172%29.jpg"
+illustration = true
+note = "Tireur polonais avec lanceur (Grom, d'après la légende), exercice eFP"

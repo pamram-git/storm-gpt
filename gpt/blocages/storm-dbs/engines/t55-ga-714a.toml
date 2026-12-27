@@ -1,0 +1,12 @@
+key = "t55-ga-714a"
+name = "Honeywell T55-GA-714A"
+kind = "turboshaft"
+manufacturer = "Honeywell (Lycoming)"
+
+[power_max]
+value = 3529000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ch-47"
+ref = "Specifications (CH-47F)"
+note = "4 733 ch"

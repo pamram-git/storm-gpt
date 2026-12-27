@@ -1,0 +1,54 @@
+key = "gm200-mmc"
+name = "Ground Master 200 MM/C"
+category = "ground-radar"
+nations = ["NL", "LT", "BE"]
+manufacturer = "Thales"
+official = "Ground Master 200 Multi-Mission Compact (GM200 MM/C)"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "shephard-gm200-mmc-netherlands-2024"
+note = "première livraison aux Pays-Bas en février 2024 ; Lituanie : premières livraisons prévues en 2026 ; Belgique : mise en service progressive à partir de 2027"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:gm200-mmc"
+source = "shephard-gm200-mmc-netherlands-2024"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["shephard-gm200-mmc-netherlands-2024", "wikipedia-ground-master-200-multi-mission"]
+updated = "2026-12-02"
+en = '''The Ground Master 200 Multi-Mission Compact (GM200 MM/C) is a mobile radar made by Thales that combines air surveillance, weapon locating and surface surveillance. It uses an active electronically scanned antenna in S band. The Netherlands received its first system in February 2024; in STORM, it is also used by Lithuania, which expects first deliveries in 2026, and Belgium, which will bring it into service gradually from 2027.
+
+The air surveillance channel has an instrumented range of 250 km, and the weapon-locating channel 100 km; another source gives a smaller figure for the latter. The radar is described as four-dimensional, adding the measurement of target speed to the three position coordinates. It is a compact development of the GM200 family, whose standard radar fits in a 20-foot shelter, weighs under ten tonnes and can be carried by road, rail or aircraft. The crew modelled here is a statistical estimate.
+
+In STORM the GM200 MM/C is a flexible sensor that lets an air defence or artillery unit detect aircraft and drones and locate enemy artillery and mortars from the trajectory of their shells. Its main limitation is its radar horizon, which restricts the detection of low-flying targets, and the fact that it emits strongly and can be located.'''
+fr = '''Le Ground Master 200 Multi-Mission Compact (GM200 MM/C) est un radar mobile fabriqué par Thales qui combine veille aérienne, localisation d'armes et surveillance de surface. Il utilise une antenne à balayage électronique actif en bande S. Les Pays-Bas ont reçu leur premier système en février 2024 ; dans STORM, il est aussi employé par la Lituanie, qui attend ses premières livraisons en 2026, et par la Belgique, qui le mettra en service progressivement à partir de 2027.
+
+La voie de veille aérienne a une portée instrumentée de 250 km, et la voie de localisation d'armes de 100 km ; une autre source donne un chiffre plus faible pour cette dernière. Le radar est qualifié de quadridimensionnel : il ajoute la mesure de la vitesse de la cible aux trois coordonnées de position. C'est un développement compact de la famille GM200, dont le radar standard tient dans un abri de 20 pieds, pèse moins de dix tonnes et peut être transporté par route, rail ou avion. L'équipage retenu ici est une estimation statistique.
+
+Dans STORM, le GM200 MM/C est un capteur polyvalent qui permet à une unité de défense aérienne ou d'artillerie de détecter les aéronefs et les drones et de localiser l'artillerie et les mortiers ennemis d'après la trajectoire de leurs obus. Sa principale limite est son horizon radar, qui restreint la détection des cibles volant bas, et le fait qu'il émet fortement et peut être localisé.'''
+
+[image]
+file = "images/ground/gm200-mmc.webp"
+title = "Thales Ground Master GM200 ILA-2018.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Thales_Ground_Master_GM200_ILA-2018.jpg"
+illustration = true
+note = "GM200 au salon ILA 2018"

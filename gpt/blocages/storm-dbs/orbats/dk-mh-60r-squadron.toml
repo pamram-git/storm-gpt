@@ -1,0 +1,15 @@
+key = "dk-mh-60r-squadron"
+name = "Eskadrille 723 MH-60R"
+nations = ["DK"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:mh-60r"
+role = "line"
+
+[member.count]
+value = 9
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-danish-air-force"
+note = "9 MH-60R à l'escadrille 723 de Karup."

@@ -1,0 +1,15 @@
+key = "gb-eurofighter-typhoon-squadron"
+name = "Typhoon Squadron"
+nations = ["GB"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:eurofighter-typhoon"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "E"
+like = "dbs:formation:us-f-35a-squadron"
+why = "effectif d'escadron de la RAF non publié ; 12 appareils retenus, en dessous des escadrons de l'USAF (18 à 24), les escadrons britanniques étant plus petits"

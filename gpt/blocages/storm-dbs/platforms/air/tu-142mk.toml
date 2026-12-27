@@ -1,0 +1,234 @@
+key = "tu-142mk"
+name = "Tupolev Tu-142MK/MZ"
+category = "maritime-patrol"
+nations = ["RU"]
+manufacturer = "Tupolev"
+official = "Ту-142МК / Ту-142МЗ"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "Operational service"
+note = "directive du 19 novembre 1980 autorisant le Tu-142MK en service ; Tu-142M3 (MZ) opérationnel dans l'aéronavale russe depuis 1993 ; 29 Tu-142M3/MR/MK en service d'après une source de 2018"
+
+[crew]
+value = 13
+unit = "persons"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "General characteristics"
+note = "11 à 13"
+
+[length]
+value = 53.08
+unit = "m"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "General characteristics"
+
+[span]
+value = 50.0
+unit = "m"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "General characteristics"
+
+[height]
+value = 12.12
+unit = "m"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "General characteristics"
+
+[wing_area]
+value = 311.1
+unit = "m2"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "General characteristics"
+
+[mass_empty]
+value = 90000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "General characteristics"
+
+[mass_max]
+value = 185000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "General characteristics"
+note = "masse maximale au décollage"
+
+[speed_max]
+value = 256.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "Performance"
+note = "925 km/h"
+
+[speed_cruise]
+value = 197.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "Performance"
+note = "711 km/h"
+
+[range_combat]
+value = 6500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "Performance"
+note = "rayon de 6 500 km selon la source (champ Combat range)"
+
+[ceiling]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tu-142"
+ref = "Performance"
+
+[fuel_internal]
+value = 67200.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:tu-95ms"
+why = "carburant interne du Tu-142 non publié dans une source admise ; cellule et moteurs NK-12 du Tu-95MS (67 200 kg publiés)"
+
+[range_ferry]
+value = 15000000.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:tu-95ms"
+why = "distance de convoyage non publiée (Wikipedia ne donne que 6 500 km de rayon d action en mission) ; distance du Tu-95MS, même cellule et même carburant"
+
+[endurance]
+value = 76000.0
+unit = "s"
+class = "E"
+like = "dbs:aircraft:tu-95ms"
+why = "endurance non publiée ; distance de 15 000 km / croisière publiée de 711 km/h, comme le Tu-95MS (endurance-from-range-v1)"
+
+[rcs_front]
+value = 73.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 220.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 87.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 293.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00448
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 20800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:nk-12mp"
+count = 4
+source = "wikipedia-tu-142"
+note = "quatre turbopropulseurs Kouznetsov NK-12MP, hélices contrarotatives à huit pales"
+
+[[sensor]]
+key = "dbs:sensor:korshun-k"
+source = "wikipedia-tu-142"
+note = "radar Korshun-K du système d'acquisition de cibles du Tu-142MK ; le Tu-142M3 (MZ) reçoit le système Korshun-KN-N avec l'avionique Nashatyr-Nefrit (sonar Zarechye, bouées RGB-1A, RGB-2, RGB-16, RGB-26) ; détecteur d'anomalie magnétique MMS-106 Ladoga non saisi"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/tu-142mk.webp"
+title = "Tu-142 Landing.jpg"
+author = "Alexander Kopitar"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:Tu-142_Landing.jpg"
+illustration = true
+note = "Tu-142 à l'atterrissage (version exacte à vérifier)"
+
+[description]
+sources = ["wikipedia-tu-142"]
+updated = "2026-12-03"
+en = '''The Tu-142 is the Russian long-range maritime patrol and anti-submarine aircraft built by Tupolev, derived from the Tu-95 bomber. A directive of 19 November 1980 authorised the Tu-142MK for service, and the Tu-142M3 (MZ) has been operational in naval aviation since 1993. One source from 2018 counts 29 Tu-142M3, MR and MK in service.
+
+The aircraft is 53.08 m long, with a span of 50 m, a height of 12.12 m and a wing area of 311.1 m2. Empty mass is 90 000 kg and maximum take-off mass 185 000 kg. Four NK-12MP turboprops give a top speed of 925 km/h and a cruise speed of 711 km/h, with a ceiling of 12 000 m. The source gives a combat radius of 6 500 km. The crew is 11 to 13. The record covers the Korshun-K radar of the Tu-142MK target acquisition system. The Tu-142M3 has the Korshun-KN-N system with the Nashatyr-Nefrit avionics, a sonar and sonobuoys; the magnetic anomaly detector is not entered.
+
+In STORM the Tu-142MK is a patrol aircraft that searches large areas of sea, and its main limit is that the record holds only its radar, so its underwater search capability is not represented.'''
+fr = '''Le Tu-142 est l'avion russe de patrouille maritime et de lutte anti-sous-marine à long rayon d'action construit par Tupolev, dérivé du bombardier Tu-95. Une directive du 19 novembre 1980 a autorisé le Tu-142MK en service, et le Tu-142M3 (MZ) est opérationnel dans l'aéronavale depuis 1993. Une source de 2018 compte 29 Tu-142M3, MR et MK en service.
+
+L'avion mesure 53,08 m de long pour 50 m d'envergure, 12,12 m de haut et 311,1 m2 de surface alaire. La masse à vide est de 90 000 kg et la masse maximale au décollage de 185 000 kg. Quatre turbopropulseurs NK-12MP lui donnent 925 km/h en vitesse maximale et 711 km/h en croisière, avec un plafond de 12 000 m. La source donne un rayon d'action de 6 500 km. L'équipage compte de 11 à 13 personnes. La fiche retient le radar Korshun-K du système d'acquisition de cibles du Tu-142MK. Le Tu-142M3 reçoit le système Korshun-KN-N avec l'avionique Nashatyr-Nefrit, un sonar et des bouées acoustiques ; le détecteur d'anomalie magnétique n'est pas saisi.
+
+Dans STORM, le Tu-142MK est un avion de patrouille qui explore de vastes zones de mer, et sa principale limite est que la fiche ne contient que son radar : sa capacité de recherche sous-marine n'est pas représentée.'''

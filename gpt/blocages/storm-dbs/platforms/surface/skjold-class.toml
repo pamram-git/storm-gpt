@@ -1,0 +1,282 @@
+key = "skjold-class"
+name = "Skjold (corvette furtive à coussin d'air)"
+official = "Skjold-klassen"
+category = "corvette"
+nations = ["NO"]
+manufacturer = "Umoe Mandal (Kockums, Kongsberg)"
+
+[in_service]
+value = 1999
+unit = "year"
+class = "P"
+source = "wikipedia-skjold-class"
+note = "Skjold (P960) admis en 1999 ; cinq autres de 2010 à 2012 ; six en service en 2026"
+
+[length]
+value = 47.5
+unit = "m"
+class = "P"
+source = "wikipedia-skjold-class"
+note = "44,3 m sur coussin d'air"
+
+[beam]
+value = 13.5
+unit = "m"
+class = "P"
+source = "wikipedia-skjold-class"
+
+[draught]
+value = 1.0
+unit = "m"
+class = "P"
+source = "wikipedia-skjold-class"
+
+[displacement_full]
+value = 274000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-skjold-class"
+note = "274 t à pleine charge ; catamaran à coussin d'air en composite"
+
+[power]
+value = 12170000.0
+unit = "W"
+class = "P"
+source = "wikipedia-skjold-class"
+note = "COGAG Renk : deux turbines Pratt & Whitney ST18M et deux ST40M"
+
+[speed_max]
+value = 30.87
+unit = "m/s"
+class = "P"
+source = "wikipedia-skjold-class"
+note = "60 nœuds par mer calme ; 45 nœuds à l'état de mer 3 ; plus de 25 nœuds à l'état de mer 5"
+
+[range_cruise]
+value = 1481600
+unit = "m"
+class = "P"
+source = "wikipedia-skjold-class"
+note = "800 milles marins à 40 nœuds"
+
+[range_cruise_speed]
+value = 20.58
+unit = "m/s"
+class = "P"
+source = "wikipedia-skjold-class"
+note = "40 nœuds"
+
+[crew]
+value = 15
+unit = "persons"
+class = "P"
+source = "wikipedia-skjold-class"
+note = "15 à 16 personnes"
+
+[visual_range]
+value = 14500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 408.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 204.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 816.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 245.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 408.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 115.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 8.41
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:nsm"
+source = "wikipedia-skjold-class"
+ref = "Armament"
+note = "soute d'armement interne"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-skjold-class"
+note = "huit missiles Naval Strike Missile en soute interne"
+
+[[store]]
+key = "dbs:munition:mistral"
+source = "wikipedia-skjold-class"
+ref = "Armament"
+note = "affût portable SIMBAD pour missiles Mistral ; nombre de missiles non publié"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-skjold-class"
+ref = "Armament"
+note = "canon OTO Melara 76 mm Super Rapid"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-skjold-class"
+ref = "Armament"
+note = "deux mitrailleuses lourdes Browning M2HB de 12,7 mm (un poste Sea Protector non modélisé)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-skjold-class"
+
+[[sensor]]
+key = "dbs:sensor:mrr3d-ng"
+source = "wikipedia-skjold-class"
+ref = "Sensors"
+note = "radar air et surface Thales MRR-3D-NG ; Terma Scanter 6000 après la modernisation à mi-vie (non modélisé)"
+
+[[sensor]]
+key = "dbs:sensor:cs-3701"
+source = "wikipedia-skjold-class"
+ref = "Sensors"
+note = "système de guerre électronique CS-3701"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-skjold-class"
+note = "liaisons de données Link 11 et Link 16"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Skjold"
+pennant = "P960"
+commissioned = 1999
+status = "active"
+source = "wikipedia-skjold-class"
+
+[[ship]]
+name = "Storm"
+pennant = "P961"
+commissioned = 2010
+status = "active"
+source = "wikipedia-skjold-class"
+
+[[ship]]
+name = "Skudd"
+pennant = "P962"
+commissioned = 2010
+status = "active"
+source = "wikipedia-skjold-class"
+
+[[ship]]
+name = "Steil"
+pennant = "P963"
+commissioned = 2011
+status = "active"
+source = "wikipedia-skjold-class"
+
+[[ship]]
+name = "Glimt"
+pennant = "P964"
+commissioned = 2012
+status = "active"
+source = "wikipedia-skjold-class"
+
+[[ship]]
+name = "Gnist"
+pennant = "P965"
+commissioned = 2012
+status = "active"
+source = "wikipedia-skjold-class"
+
+[description]
+sources = ["wikipedia-skjold-class"]
+updated = "2026-12-02"
+en = '''The Skjold class is a group of six stealthy air-cushion catamaran corvettes built by Umoe Mandal for the Royal Norwegian Navy. Skjold (P960) was commissioned in 1999, and the other five followed between 2010 and 2012. All six remain in service in 2026.
+
+Each craft has a composite hull 47.5 m long (44.3 m on the cushion), 13.5 m in beam and 1.0 m in draught, and displaces 274 tonnes fully loaded. A Renk COGAG system combines two Pratt and Whitney ST18M and two ST40M gas turbines, giving 12,170 kW. Top speed is 60 knots in calm seas, 45 knots in sea state 3 and over 25 knots in sea state 5. Range is 800 nautical miles at 40 knots, and the crew is 15 to 16. Armament is a 76 mm OTO Melara Super Rapid gun, two 12.7 mm Browning M2HB machine guns, eight Naval Strike Missiles in an internal bay and SIMBAD mounts for Mistral missiles. A Thales MRR-3D-NG radar, a CS-3701 electronic warfare system and Link 11 and Link 16 data links complete the fit.
+
+In STORM the Skjold is a very fast missile boat armed with anti-ship missiles. Its main limit is its small hull, which restricts endurance and rough-water performance, and the number of Mistral missiles is not published.'''
+fr = '''La classe Skjold est un groupe de six corvettes furtives catamarans à coussin d'air construites par Umoe Mandal pour la marine royale norvégienne. Le Skjold (P960) a été mis en service en 1999, et les cinq autres ont suivi de 2010 à 2012. Les six restent en service en 2026.
+
+Chaque bâtiment a une coque en composite de 47,5 m de long (44,3 m sur coussin d'air), 13,5 m de large et 1,0 m de tirant d'eau, et déplace 274 tonnes à pleine charge. Un système COGAG Renk associe deux turbines à gaz Pratt & Whitney ST18M et deux ST40M, pour 12 170 kW. La vitesse maximale est de 60 nœuds par mer calme, 45 nœuds à l'état de mer 3 et plus de 25 nœuds à l'état de mer 5. Le rayon d'action est de 800 milles marins à 40 nœuds, et l'équipage de 15 à 16 personnes. L'armement comprend un canon OTO Melara 76 mm Super Rapid, deux mitrailleuses Browning M2HB de 12,7 mm, huit missiles Naval Strike Missile en soute interne et des affûts SIMBAD pour missiles Mistral. Un radar Thales MRR-3D-NG, un système de guerre électronique CS-3701 et les liaisons de données Link 11 et Link 16 complètent l'équipement.
+
+Dans STORM, le Skjold est une vedette lance-missiles très rapide armé de missiles antinavires. Sa principale limite est sa petite coque, qui restreint l'autonomie et la tenue à la mer, et le nombre de missiles Mistral n'est pas publié.'''
+
+[image]
+file = "images/surface/skjold-class.webp"
+title = "Norwegian missile patrol craft KNM Skjold (P 690) (2 Nov 2001).jpg"
+author = "Don Montgomery, U.S. Navy"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Norwegian_missile_patrol_craft_KNM_Skjold_%28P_690%29_%282_Nov_2001%29.jpg"
+illustration = true
+note = "Choix automatique sur titre et description Commons, non vérifié visuellement : Norwegian missile patrol craft KNM Skjold (P 690) (2 Nov 2001).jpg"

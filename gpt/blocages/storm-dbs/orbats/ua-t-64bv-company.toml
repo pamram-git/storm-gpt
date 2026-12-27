@@ -1,0 +1,15 @@
+key = "ua-t-64bv-company"
+name = "Compagnie de chars T-64BV"
+nations = ["UA"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:t-64bv"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "P"
+source = "dtic-soviet-tank-company"
+note = "3 sections de 3 chars plus le char du commandant ; organisation soviétique héritée"

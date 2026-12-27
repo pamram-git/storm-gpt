@@ -1,0 +1,16 @@
+key = "pl-mig-29-squadron"
+name = "Eskadra MiG-29"
+nations = ["PL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:mig-29"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-f-16c-block-52-squadron"
+why = "Les 14 MiG-29 polonais sont tous à la 22e base de Malbork ; la flotte tient en un seul escadron."
+note = "Flotte totale de 14 appareils (11 MiG-29, 3 UB) sur une seule base."

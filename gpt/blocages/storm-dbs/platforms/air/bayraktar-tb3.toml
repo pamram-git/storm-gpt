@@ -1,0 +1,211 @@
+key = "bayraktar-tb3"
+name = "Bayraktar TB3"
+category = "male-drone"
+nations = ["TR"]
+manufacturer = "Baykar"
+official = "Bayraktar TB3"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "baykar-tb3"
+note = "essais opérationnels embarqués à partir de 2024 ; à distinguer de l'entrée en service à pleine capacité"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "baykar-tb3"
+note = "aéronef piloté à distance"
+
+[length]
+value = 8.35
+unit = "m"
+class = "P"
+source = "baykar-tb3"
+
+[span]
+value = 14.0
+unit = "m"
+class = "P"
+source = "baykar-tb3"
+
+[height]
+value = 2.6
+unit = "m"
+class = "P"
+source = "baykar-tb3"
+
+[mass_max]
+value = 1600.0
+unit = "kg"
+class = "P"
+source = "baykar-tb3"
+note = "la masse maximale peut varier selon la version navale"
+
+[payload_max]
+value = 280.0
+unit = "kg"
+class = "P"
+source = "baykar-tb3"
+
+[fuel_internal]
+value = 494.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:bayraktar-tb2"
+why = "carburant non publié ; même part de la masse maximale que le TB2 (216 kg sur 700 kg, soit 31 %), drone MALE à moteur à pistons de même famille"
+
+[speed_max]
+value = 66.88
+unit = "m/s"
+class = "P"
+source = "baykar-tb3"
+note = "130 nœuds vrais, soit environ 241 km/h"
+
+[speed_cruise]
+value = 56.59
+unit = "m/s"
+class = "P"
+source = "baykar-tb3"
+note = "110 nœuds vrais, soit environ 204 km/h"
+
+[ceiling]
+value = 7620.0
+unit = "m"
+class = "P"
+source = "baykar-tb3"
+note = "25 000 pieds"
+
+[endurance]
+value = 86400
+unit = "s"
+class = "P"
+source = "baykar-tb3"
+note = "plus de 24 heures ; 24 h retenues"
+
+[rcs_front]
+value = 1.01
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 4.03
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 1.51
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 5.04
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000101
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 4890000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[[engine]]
+key = "dbs:engine:baykar-tb3-engine"
+count = 1
+source = "baykar-tb3"
+note = "turbodiesel de 170 ch"
+
+[[sensor]]
+key = "dbs:sensor:baykar-tb3-eo"
+source = "baykar-tb3"
+
+[[store]]
+key = "dbs:munition:mam-l"
+source = "armyrecognition-bayraktar-tb3"
+ref = "Armament and Payloads"
+note = "tirs réels depuis le TB3 publiés ; six points d’emport (Wikipedia) ; MAM-T aussi tirée, mais absente de la base"
+
+[[store]]
+key = "dbs:munition:mam-c"
+source = "wikipedia-bayraktar-tb3"
+ref = "Armaments"
+note = "emport prévu sur les six points d’emport"
+
+[[store]]
+key = "dbs:munition:cirit"
+source = "wikipedia-bayraktar-tb3"
+ref = "Armaments"
+note = "emport prévu ; dotation non publiée"
+
+[[store]]
+key = "dbs:munition:kemankes-1"
+source = "armyrecognition-bayraktar-tb3"
+ref = "Demonstrated weapons"
+note = "arme démontrée sur le TB3 selon la source"
+
+[[loadout]]
+key = "embarquee"
+name = "Embarquée : 2 MAM-L"
+items = [{ store = "dbs:munition:mam-l", count = 2 }]
+source = "navalnews-tb3-denizkurdu"
+ref = "Denizkurdu 2025"
+note = "emport d'exercice, pas un maximum"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/air/bayraktar-tb3.webp"
+title = "Bayraktar TB3 on the runway of TCG Anadolu - 2.jpg"
+author = "Ata Barış"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Bayraktar_TB3_on_the_runway_of_TCG_Anadolu_-_2.jpg"
+
+[description]
+sources = ["baykar-tb3"]
+updated = "2026-12-04"
+en = '''The Bayraktar TB3 is a Turkish armed drone made by Baykar and designed to operate from short-deck ships such as Turkey's amphibious assault ship. It is 8.35 metres long with a 14-metre wingspan, folding wings and a 1,600 kg maximum take-off mass, powered by a turbodiesel engine of about 170 horsepower.
+
+Baykar announces a payload of 280 kg, a cruise speed of 110 knots, a ceiling of 25,000 feet and more than 24 hours of flight, with line-of-sight and beyond-line-of-sight data links. It carries electro-optical and infrared sensors with laser designation, a surveillance radar and signals intelligence depending on the payload, plus guided weapons offered by the maker.
+
+Shipborne trials began in 2024 and the programme is still in qualification. In STORM it gives a navy a drone that operates from a small carrier.'''
+fr = '''Le Bayraktar TB3 est un drone armé turc fabriqué par Baykar et conçu pour opérer depuis des navires à pont court, comme le bâtiment d'assaut amphibie turc. Il mesure 8,35 mètres de long pour 14 mètres d'envergure, a des ailes repliables et une masse maximale au décollage de 1 600 kg, et est propulsé par un turbodiesel d'environ 170 chevaux.
+
+Baykar annonce une charge utile de 280 kg, une vitesse de croisière de 110 nœuds, un plafond de 25 000 pieds et plus de 24 heures de vol, avec des liaisons de données en vue directe et au-delà de la vue directe. Il emporte des capteurs électro-optiques et infrarouges avec désignation laser, un radar de surveillance et du renseignement électromagnétique selon la charge, ainsi que des armements guidés proposés par le constructeur.
+
+Les essais embarqués ont commencé en 2024 et le programme est encore en qualification. Dans STORM, il donne à une marine un drone qui opère depuis un petit porte-aéronefs.'''

@@ -1,0 +1,264 @@
+key = "t-90a"
+name = "T-90A"
+category = "main-battle-tank"
+nations = ["RU"]
+manufacturer = "Uralvagonzavod"
+official = "Т-90А"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Infobox"
+note = "à partir de 2004 (reprise des livraisons en 2005, blindage réactif Kontakt-5) ; Wikipedia : certains T-90A et 620 T-90M en service en 2026 ; au moins 46 T-90A perdus au 13/05/2026 (Oryx)"
+
+[mass_combat]
+value = 46500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+
+[length]
+value = 9.63
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+note = "6,86 m pour la caisse"
+
+[width]
+value = 3.78
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+
+[height]
+value = 2.22
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+
+[power]
+value = 736000.0
+unit = "W"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+note = "diesel V-92S2 de 1 000 ch (736 kW)"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+note = "60 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+note = "sans fûts supplémentaires"
+
+[armour_turret_front_ke]
+value = 0.89
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+note = "T-90A/T-90S avec Kontakt-5 : 870 à 910 mm contre les flèches, milieu retenu ; l encadré donne 800 à 830 mm"
+
+[armour_turret_front_ce]
+value = 1.35
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+note = "T-90A/T-90S avec Kontakt-5 : 1 250 à 1 450 mm contre les charges creuses, milieu retenu"
+
+[armour_hull_front_ke]
+value = 0.89
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+note = "valeur unique publiée pour l avant du T-90A"
+
+[armour_hull_front_ce]
+value = 1.35
+unit = "m"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+note = "valeur unique publiée pour l avant du T-90A"
+
+[era]
+value = "heavy"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Protection"
+note = "Kontakt-5 (tuiles 4S22) ; système Shtora-1 de brouillage et de fumigènes en série"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Fire control"
+note = "viseur de tireur jour 1G46 à télémètre laser"
+
+[thermal_generation]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Variants"
+note = "viseur passif ESSA à caméra thermique Catherine-FC de Thales, deuxième génération, sur les T-90A de 2006-2007"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "fas-t-72"
+ref = "Main Gun Stabilization"
+note = "stabilisateur de la famille 2E42 à deux plans (FAS, T-72S) ; 2E42-4 ou 2E58 pour le 2A46M-5 selon Wikipedia (2A46) ; plans non cités pour le T-90A"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 458.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 687.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 458.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 687.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a46m-5"
+source = "wikipedia-2a46"
+ref = "Variants"
+note = "Wikipedia (2A46) : 2A46M-5 pour le T-90A ; Wikipedia (T-90) : 2A46M-2 dans l encadré du T-90A, même famille"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Specifications"
+note = "42 coups (obus et missiles)"
+
+[[store]]
+key = "dbs:munition:9m119m"
+source = "wikipedia-t-90"
+ref = "Armament"
+note = "missile Refleks 9M119M tiré par le canon"
+
+[store.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:ground:t-72b3"
+why = "nombre de missiles du T-90A non publié par les pages lues ; même canon de la série 2A46M et même chargeur à carrousel de 22 coups que la série T-72B, qui emporte 6 missiles (Jane's)"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-90"
+note = "PKMT coaxiale de 7,62 mm"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Armament"
+note = "2 000 coups, bandes de 250 coups"
+
+[[weapon]]
+key = "dbs:weapon:kord"
+source = "wikipedia-t-90"
+note = "Kord de 12,7 mm de chef de char"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "P"
+source = "wikipedia-t-90"
+ref = "Armament"
+note = "300 coups"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/t-90a.webp"
+title = "T-90A MBT photo009.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:T-90A_MBT_photo009.jpg"
+
+[description]
+sources = ["wikipedia-t-90", "fas-t-72", "wikipedia-2a46"]
+updated = "2026-12-03"
+en = '''The T-90A is the Russian main battle tank derived from the T-72, built by Uralvagonzavod from 2004, with deliveries resuming in 2005 and Kontakt-5 reactive armour. Some T-90A remain in Russian service alongside 620 T-90M, and at least 46 had been lost in Ukraine by May 2026.
+
+The tank weighs 46.5 tonnes and measures 9.63 m long with the gun forward, 3.78 m wide and 2.22 m high. A 736 kW V-92S2 diesel gives 60 km/h on roads and a range of 550 km without extra drums. An autoloader keeps the crew at three. The 125 mm 2A46M gun holds 42 shells and missiles, including Refleks missiles. The turret and hull fronts resist about 890 mm against kinetic rounds and 1 350 mm against shaped charges. The gunner's day sight has a laser rangefinder, and the thermal sight is second generation. The Shtora-1 system jams guided missiles and lays smoke. Secondary weapons are a coaxial 7.62 mm PKMT and a 12.7 mm Kord for the commander.
+
+In STORM the T-90A is a modern Russian tank with strong frontal protection, and its main limitation is its protection, which is concentrated on the front: the side armour is estimated at under 100 mm.'''
+fr = '''Le T-90A est le char de combat russe dérivé du T-72, construit par Uralvagonzavod à partir de 2004, avec une reprise des livraisons en 2005 et le blindage réactif Kontakt-5. Quelques T-90A restent en service russe aux côtés de 620 T-90M, et au moins 46 avaient été perdus en Ukraine en mai 2026.
+
+Le char pèse 46,5 tonnes et mesure 9,63 m de long canon en avant, 3,78 m de large et 2,22 m de haut. Un diesel V-92S2 de 736 kW donne 60 km/h sur route et 550 km d'autonomie sans fûts supplémentaires. Un chargeur automatique limite l'équipage à trois hommes. Le canon de 125 mm 2A46M emporte 42 obus et missiles, dont des missiles Refleks. Les avants de tourelle et de caisse résistent à environ 890 mm contre les munitions cinétiques et 1 350 mm contre les charges creuses. Le viseur de jour du tireur comporte un télémètre laser, et le viseur thermique est de deuxième génération. Le système Shtora-1 brouille les missiles guidés et pose des fumigènes. Les armes secondaires sont une PKMT coaxiale de 7,62 mm et une Kord de 12,7 mm pour le chef de char.
+
+Dans STORM, le T-90A est un char russe moderne à forte protection frontale, et sa principale limite est sa protection, concentrée sur l'avant : le blindage latéral est estimé à moins de 100 mm.'''

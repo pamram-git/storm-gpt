@@ -1,0 +1,15 @@
+key = "ru-bmp-3-company"
+name = "Compagnie de fusiliers motorisés sur BMP-3"
+nations = ["RU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:bmp-3"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "P"
+source = "battleorder-rus-bmp-platoon"
+note = "3 sections de 3 BMP plus 2 véhicules au commandement de compagnie"

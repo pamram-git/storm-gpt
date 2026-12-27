@@ -1,0 +1,83 @@
+key = "9m83m"
+name = "9M83M (S-300V4)"
+official = "9М83М"
+kind = "surface-to-air-missile"
+nations = ["RU", "EG"]
+manufacturer = "Antey (Almaz-Antey)"
+
+[length]
+value = 7.9
+unit = "m"
+class = "P"
+source = "wikipedia-s-300v"
+note = "9M83 de l S-300V de base ; dimensions de la 9M83M non publiées séparément"
+
+[diameter]
+value = 0.915
+unit = "m"
+class = "P"
+source = "wikipedia-s-300v"
+note = "9M83 de base"
+
+[mass]
+value = 2290.0
+unit = "kg"
+class = "P"
+source = "wikipedia-s-300v"
+note = "9M83 de base"
+
+[warhead_mass]
+value = 150.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "charge explosive de 150 kg, fusée de proximité réglable (9M83M/ME)"
+
+[range_max]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-300vm"
+note = "jusqu à 200 km pour la famille 9M82M/9M83M de l S-300VM"
+
+[altitude_max]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-s-300vm"
+note = "enveloppe d engagement du système : 250 m à 30 km"
+
+[speed_max]
+value = 1700.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-300v"
+note = "9M83 de base"
+
+[target_speed_max]
+value = 4500.0
+unit = "m/s"
+class = "P"
+source = "missilery-s-300v"
+note = "vitesse maximale des cibles balistiques de l S-300VM"
+
+[guidance]
+value = "inertial, semi-active radar terminal"
+class = "P"
+source = "armyrecognition-s-300vm"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 52.6
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

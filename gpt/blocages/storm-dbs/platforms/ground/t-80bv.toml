@@ -1,0 +1,249 @@
+key = "t-80bv"
+name = "T-80BV"
+category = "main-battle-tank"
+nations = ["RU"]
+manufacturer = "Omsktransmash"
+official = "Т-80БВ"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Variants"
+note = "T-80B modernisé avec Kontakt-1 en 1985 ; IISS 2026 cité par Wikipedia : 250 T-80BV/U et 350 T-80BVM à l armée, 30 T-80BV/BVM à l infanterie de marine, des T-80BV à la Garde nationale ; les T-80BVM sont refaits à partir de T-80BV sortis de stockage"
+
+[mass_combat]
+value = 43700.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+note = "42,5 t pour le T-80B (Wikipedia)"
+
+[length]
+value = 9.65
+unit = "m"
+class = "P"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+note = "canon vers l avant ; 9,9 m pour le T-80B (Wikipedia)"
+
+[width]
+value = 3.4
+unit = "m"
+class = "P"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+
+[height]
+value = 2.21
+unit = "m"
+class = "P"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+note = "2,202 m dans Wikipedia"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+
+[power]
+value = 745700.0
+unit = "W"
+class = "P"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+note = "turbine à gaz GTD-1000TF de 1 000 ch ; 1 100 ch pour le GTD-1000 selon FAS et Wikipedia"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+note = "70 km/h ; 48 km/h en tout-terrain"
+
+[range_road]
+value = 335000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+note = "335 km, 400 km avec fûts de carburant"
+
+[armour_hull_front_ke]
+value = 0.445
+unit = "m"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Specifications"
+note = "T-80B : 440 à 450 mm contre les flèches ; aucune estimation publiée pour le T-80BV, le Kontakt-1 n est pas ajouté"
+
+[armour_hull_front_ce]
+value = 0.5375
+unit = "m"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Specifications"
+note = "T-80B : 500 à 575 mm contre les charges creuses, milieu retenu ; Kontakt-1 non ajouté (Army Recognition : jusqu à 400 mm d acier équivalent contre une charge creuse simple)"
+
+[armour_turret_front_ke]
+value = 0.5
+unit = "m"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Specifications"
+note = "T-80B : 500 mm contre les flèches"
+
+[armour_turret_front_ce]
+value = 0.65
+unit = "m"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Specifications"
+note = "T-80B : 650 mm contre les charges creuses"
+
+[era]
+value = "light"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Variants"
+note = "Kontakt-1 sur la tourelle et la caisse"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "fas-t-80"
+ref = "General"
+note = "le T-80 est le premier char soviétique de série à télémètre laser"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 460.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 690.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 460.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 690.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a46m-4"
+source = "wikipedia-2a46"
+ref = "Variants"
+note = "canon 2A46M-1 (T-80BV, stabilisateur 2E42M1) de 125 mm, même famille que le 2A46M-4 saisi, comme sur la fiche du T-64BV ; 28 obus au chargeur automatique"
+
+[weapon.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-t-80"
+ref = "Specifications"
+note = "36 obus et 4 missiles Kobra pour le T-80B ; Army Recognition : 28 au carrousel et 10 en rack (38) plus 4 missiles"
+
+[[store]]
+key = "dbs:munition:9m112"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+note = "missile Kobra (AT-8 Songster) tiré par le canon ; la Svir et le Refleks ne sont pas cités pour le T-80BV"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "armyrecognition-t-80bv"
+ref = "Specifications"
+note = "4 missiles (4 Kobra aussi pour le T-80B, Wikipedia)"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-80"
+note = "PKT coaxiale de 7,62 mm"
+
+[weapon.count]
+value = 1250
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-t-80"
+note = "NSVT antiaérienne de 12,7 mm"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/t-80bv.webp"
+title = "T-80BV - military vehicles static displays in Luzhniki 2010-03.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:T-80BV_-_military_vehicles_static_displays_in_Luzhniki_2010-03.jpg"
+
+[description]
+sources = ["wikipedia-t-80", "armyrecognition-t-80bv", "fas-t-80"]
+updated = "2026-12-03"
+en = '''The T-80BV is the T-80B main battle tank fitted with Kontakt-1 reactive armour, a modernisation dated to 1985 and built by Omsktransmash. The Russian army, marine infantry and National Guard all use it. Many T-80BVM modernised tanks are rebuilt from T-80BV taken out of storage. The T-80 was the first Soviet series tank with a laser rangefinder.
+
+The tank weighs 43.7 tonnes and measures 9.65 m long with the gun forward, 3.4 m wide and 2.21 m high. It is powered by a 1 000 hp GTD-1000TF gas turbine, which gives 70 km/h on roads and a road range of 335 km. Three crew serve it. The 125 mm gun is loaded automatically and the tank carries 40 shells and four Kobra guided missiles. The turret front resists about 500 mm against kinetic rounds and 650 mm against shaped charges; the hull front about 445 mm and 540 mm. Reactive armour covers the hull and turret but is not added to these values.
+
+In STORM the T-80BV is a fast armoured spearhead, and its main limitation is the thirsty gas turbine: its road range of 335 km is well short of the 500 km of the T-72B.'''
+fr = '''Le T-80BV est le char de combat T-80B équipé du blindage réactif Kontakt-1, une modernisation datée de 1985 et construite par Omsktransmash. L'armée de terre, l'infanterie de marine et la Garde nationale russes l'emploient. De nombreux chars modernisés T-80BVM sont refaits à partir de T-80BV sortis de stockage. Le T-80 a été le premier char soviétique de série à télémètre laser.
+
+Le char pèse 43,7 tonnes et mesure 9,65 m de long canon en avant, 3,4 m de large et 2,21 m de haut. Il est propulsé par une turbine à gaz GTD-1000TF de 1 000 ch, qui lui donne 70 km/h sur route et 335 km d'autonomie sur route. Trois hommes le servent. Le canon de 125 mm est chargé automatiquement et le char emporte 40 obus et quatre missiles guidés Kobra. L'avant de tourelle résiste à environ 500 mm contre les munitions cinétiques et 650 mm contre les charges creuses ; l'avant de caisse à environ 445 mm et 540 mm. Le blindage réactif couvre la caisse et la tourelle mais n'est pas ajouté à ces valeurs.
+
+Dans STORM, le T-80BV est un fer de lance blindé rapide, et sa principale limite est sa turbine à gaz gourmande : son autonomie sur route de 335 km est bien inférieure aux 500 km du T-72B.'''

@@ -1,0 +1,15 @@
+key = "it-pzh-2000-battalion"
+name = "Gruppo artiglieria PzH 2000"
+nations = ["IT"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:it-pzh-2000-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Trois batteries d'obusiers par groupe."

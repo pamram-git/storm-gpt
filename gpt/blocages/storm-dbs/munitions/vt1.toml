@@ -1,0 +1,80 @@
+key = "vt1"
+name = "VT1 (Crotale NG)"
+official = "VT1"
+kind = "surface-to-air-missile"
+nations = ["FR", "FI", "GR", "OM", "UA"]
+manufacturer = "Thales (LTV Missiles)"
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "wikipedia-crotale"
+note = "Crotale NG"
+
+[mass]
+value = 76.0
+unit = "kg"
+class = "P"
+source = "wikipedia-crotale"
+
+[length]
+value = 2.35
+unit = "m"
+class = "P"
+source = "wikipedia-crotale"
+
+[diameter]
+value = 0.165
+unit = "m"
+class = "P"
+source = "wikipedia-crotale"
+
+[warhead_mass]
+value = 13.0
+unit = "kg"
+class = "P"
+source = "wikipedia-crotale"
+note = "charge à fragmentation, fusée de proximité infrarouge"
+
+[range_max]
+value = 11000.0
+unit = "m"
+class = "P"
+source = "wikipedia-crotale"
+note = "15 km pour la version Mk3"
+
+[altitude_max]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-crotale"
+note = "9 000 m pour la version Mk3"
+
+[speed_max]
+value = 1250.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-crotale"
+note = "Mach 3,6 dans l infobox, Mach 3,5 dans le texte"
+
+[guidance]
+value = "command to line of sight (radar and infrared localisation)"
+class = "P"
+source = "wikipedia-crotale"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 4.56
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

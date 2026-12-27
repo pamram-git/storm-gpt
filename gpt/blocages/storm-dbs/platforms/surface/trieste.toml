@@ -1,0 +1,296 @@
+key = "trieste"
+name = "Porte-aéronefs d'assaut Trieste (LHD)"
+official = "Landing Helicopter Dock Trieste (L 9890)"
+category = "amphibious"
+nations = ["IT"]
+manufacturer = "Fincantieri"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "wikipedia-trieste-lhd"
+note = "admis au service le 7 décembre 2024 à Livourne ; remplace le Giuseppe Garibaldi ; porte-aéronefs de substitution quand le Cavour est indisponible"
+
+[length]
+value = 245.0
+unit = "m"
+class = "P"
+source = "fincantieri-lhd-trieste"
+note = "hors tout ; 213,4 m entre perpendiculaires"
+
+[beam]
+value = 36.0
+unit = "m"
+class = "P"
+source = "fincantieri-lhd-trieste"
+note = "largeur au pont d envol ; 47 m selon l encadré de Wikipedia"
+
+[draught]
+value = 7.2
+unit = "m"
+class = "P"
+source = "wikipedia-trieste-lhd"
+note = "valeur rangée sous « depth » dans l encadré, cohérente avec un tirant d eau (creux de 27,7 m selon Fincantieri)"
+
+[displacement_full]
+value = 38000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-trieste-lhd"
+note = "38 000 t à pleine charge"
+
+[power]
+value = 76000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-trieste-lhd"
+note = "CODOG : deux turbines Rolls-Royce MT30 de 38 MW ; deux diesels MAN 20V32/44CR de 12 MW ; deux moteurs électriques de 2,2 MW jusqu à 10 nœuds"
+
+[speed_max]
+value = 12.86
+unit = "m/s"
+class = "P"
+source = "fincantieri-lhd-trieste"
+note = "25 nœuds sur turbines ; 18 nœuds sur diesels"
+
+[range_cruise]
+value = 12964000.0
+unit = "m"
+class = "P"
+source = "fincantieri-lhd-trieste"
+note = "7 000 milles nautiques à 16 nœuds"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "fincantieri-lhd-trieste"
+note = "16 nœuds"
+
+[endurance]
+value = 2592000
+unit = "s"
+class = "P"
+source = "fincantieri-lhd-trieste"
+note = "30 jours"
+
+[crew]
+value = 460
+unit = "persons"
+class = "P"
+source = "wikipedia-trieste-lhd"
+note = "équipage ; 1 064 personnes avec le personnel transporté (Fincantieri)"
+
+[troops]
+value = 604
+unit = "persons"
+class = "P"
+source = "wikipedia-trieste-lhd"
+note = "composante de commandement et de débarquement (605 selon Wikipedia en italien) ; radier de 50 × 15 m pour quatre LCU de 70 t ou un LCAC ; garage de 55 × 18 m"
+
+[catapults]
+value = 0
+unit = "1"
+class = "P"
+source = "wikipedia-trieste-lhd"
+note = "pont continu de 230 × 36 m avec tremplin pour F-35B ; neuf places d hélicoptère"
+
+[launch_interval]
+value = 30.0
+unit = "s"
+class = "E"
+like = "dbs:surface:cavour"
+why = "cadence de décollage non publiée ; même mise en œuvre d avions à décollage court sur tremplin que le Cavour, dont l intervalle est repris"
+
+[aircraft_max]
+value = 30
+unit = "1"
+class = "P"
+source = "wikipedia-trieste-lhd"
+note = "30 à 34 aéronefs avions et hélicoptères ; hangar de 14 au plus (6 F-35B et 9 hélicoptères ou 4 F-35B et 10 hélicoptères selon Wikipedia en italien) ; groupe aérien type non publié, non saisi"
+
+[visual_range]
+value = 74600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 667000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 334000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1330000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 400000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 667000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 135.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 43.38
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-it-trieste"
+note = "trois 76/62 Super Rapido (Strales), munitions guidées : deux à l avant, une à l arrière"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-it-trieste"
+
+[weapon.arc]
+value = "bow"
+class = "P"
+source = "wikipedia-it-trieste"
+note = "trois pièces : deux à l avant, une à l arrière"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-it-trieste"
+note = "trois 76/62 Super Rapido (Strales), munitions guidées : deux à l avant, une à l arrière"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-it-trieste"
+
+[weapon.arc]
+value = "stern"
+class = "P"
+source = "wikipedia-it-trieste"
+note = "trois pièces : deux à l avant, une à l arrière"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "fincantieri-lhd-trieste"
+note = "trois tourelles téléopérées OTO Melara 25/80 avec canon KBA de 25 mm"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "fincantieri-lhd-trieste"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "fincantieri-lhd-trieste"
+note = "six armes de 12,7 mm indépendantes, modèle non publié"
+
+[weapon.mounts]
+value = 6
+unit = "1"
+class = "P"
+source = "fincantieri-lhd-trieste"
+
+[[sensor]]
+key = "dbs:sensor:kronos-power-shield"
+source = "wikipedia-trieste-lhd"
+note = "radar de veille lointaine en bande L"
+
+[[sensor]]
+key = "dbs:sensor:kronos-dual-band"
+source = "fincantieri-lhd-trieste"
+note = "radar bibande X et C ; radar d approche SPN-720, IRST et sonars d évitement et de détection de nageurs non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Trieste"
+pennant = "L9890"
+commissioned = 2024
+status = "active"
+source = "wikipedia-trieste-lhd"
+note = "quatre Sylver A50 (32 cellules) prévus pour Aster 15/30 ou CAMM-ER, non installés selon les sources consultées ; adaptation au F-35B financée en 2024"
+
+[description]
+sources = ["wikipedia-trieste-lhd", "fincantieri-lhd-trieste", "wikipedia-it-trieste"]
+updated = "2026-12-02"
+en = '''Trieste (L9890) is an Italian landing helicopter dock and the largest ship of the Italian Navy. Fincantieri was awarded the contract on 3 July 2015; the hull was built at Castellammare di Stabia and fitted out at Muggiano. Laid down on 20 February 2018 and launched on 25 May 2019, she was commissioned on 7 December 2024. She replaces the carrier Giuseppe Garibaldi and, thanks to a ski-jump for the F-35B, can stand in for the Cavour as a carrier when needed.
+
+The ship is 245 m long and displaces about 38 000 t at full load. The continuous flight deck measures 230 by 36 m and has nine helicopter spots. The CODOG plant combines two Rolls-Royce MT30 gas turbines of 38 MW with two MAN diesels and electric motors for slow speeds; she reaches 25 knots on turbines and covers 7 000 nautical miles at 16 knots, with 30 days of endurance. The crew of 460 is joined by a landing force of 604. A floodable well deck takes four landing craft or one air-cushion craft, and a NATO Role 2E hospital has 28 beds. The air group can reach about 30 aircraft, usually AW101 helicopters, or a mix with SH90, AW129 and F-35B; the hangar holds up to 14. Self-defence relies on three 76/62 Super Rapido guns, three 25 mm mounts and six 12.7 mm weapons, with a Kronos Power Shield L-band radar and a dual-band X and C radar.
+
+In STORM the Trieste is the amphibious flagship and reserve carrier of the Italian fleet, and its main limitation is its thin self-defence: the planned Sylver missile cells are not fitted, and the air group must be set in each scenario.'''
+fr = '''Le Trieste (L9890) est un porte-hélicoptères d'assaut amphibie italien et le plus grand navire de la Marina Militare. Fincantieri a reçu le contrat le 3 juillet 2015 ; la coque a été construite à Castellammare di Stabia et armée au Muggiano. Mis sur cale le 20 février 2018 et lancé le 25 mai 2019, il a été admis au service le 7 décembre 2024. Il remplace le porte-aéronefs Giuseppe Garibaldi et, grâce à un tremplin pour F-35B, peut suppléer le Cavour comme porte-aéronefs en cas de besoin.
+
+Le navire mesure 245 m de long et déplace environ 38 000 t à pleine charge. Le pont d'envol continu mesure 230 × 36 m et compte neuf places d'hélicoptère. L'appareil propulsif CODOG associe deux turbines Rolls-Royce MT30 de 38 MW à deux diesels MAN et à des moteurs électriques pour les basses vitesses ; il atteint 25 nœuds sur turbines et franchit 7 000 milles nautiques à 16 nœuds, pour 30 jours d'autonomie. Aux 460 hommes d'équipage s'ajoute une force de débarquement de 604 personnes. Un radier reçoit quatre engins de débarquement ou un aéroglisseur, et un hôpital de niveau Role 2E de l'OTAN compte 28 lits. Le groupe aérien peut atteindre une trentaine d'aéronefs, en général des AW101, ou un mélange avec des SH90, AW129 et F-35B ; le hangar en accueille 14 au plus. L'autodéfense repose sur trois canons de 76/62 Super Rapido, trois affûts de 25 mm et six armes de 12,7 mm, avec un radar Kronos Power Shield en bande L et un radar bibande X et C.
+
+Dans STORM, le Trieste est le navire amiral amphibie et le porte-aéronefs de réserve de la flotte italienne, et sa principale limite est sa faible autodéfense : les cellules Sylver prévues ne sont pas installées, et le groupe aérien doit être fixé dans chaque scénario.'''
+
+[image]
+file = "images/surface/trieste.webp"
+title = "Italian LHD Trieste.jpg"
+author = "Marina Militare"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Italian_LHD_Trieste.jpg"
+illustration = true
+note = "Trieste (L 9890) en navigation, 26/02/2025, source marina.difesa.it ; modèle de licence Commons {{Italy-CAD-OBD}} (données ouvertes de l'administration italienne), rendu CC BY 4.0 dans extmetadata. Pas de rechange convenable (autres photos : de nuit à quai, ou en armement sous échafaudages)."

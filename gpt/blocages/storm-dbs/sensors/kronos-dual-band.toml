@@ -1,0 +1,16 @@
+key = "kronos-dual-band"
+name = "Leonardo Kronos Dual Band"
+kind = "radar-naval-multifunction"
+manufacturer = "Leonardo"
+
+[band]
+value = "C"
+class = "P"
+source = "leonardo-kronos-dual-band"
+note = "radar multifonction en bandes X et C, quatre faces fixes à antenne active ; PPA Light : bande X seule, PPA Light+ : bande C seule (Wikipedia)"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "leonardo-kronos-dual-band"
+note = "quatre faces fixes, couverture 360° × 90° ; veille, poursuite, guidage de missiles, défense contre missiles balistiques de théâtre"

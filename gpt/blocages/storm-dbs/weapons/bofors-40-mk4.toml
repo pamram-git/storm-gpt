@@ -1,0 +1,80 @@
+key = "bofors-40-mk4"
+name = "Bofors 40 Mk4"
+kind = "gun"
+manufacturer = "BAE Systems Bofors"
+
+[caliber]
+value = 0.04
+unit = "m"
+class = "P"
+source = "bae-bofors-40-mk4"
+ref = "Technical data"
+note = "40 mm L/70"
+
+[mass]
+value = 2300.0
+unit = "kg"
+class = "P"
+source = "bae-bofors-40-mk4"
+ref = "Technical data"
+note = "sans munitions"
+
+[rate_of_fire]
+value = 5.0
+unit = "Hz"
+class = "P"
+source = "bae-bofors-40-mk4"
+ref = "Performance"
+note = "300 coups par minute"
+
+[muzzle_velocity]
+value = 1012.0
+unit = "m/s"
+class = "P"
+source = "bae-bofors-40-mk4"
+ref = "Performance"
+note = "munition 3P"
+
+[range_max]
+value = 12500.0
+unit = "m"
+class = "P"
+source = "bae-bofors-40-mk4"
+ref = "Performance"
+
+[ready_rounds]
+value = 100
+unit = "1"
+class = "P"
+source = "bae-bofors-40-mk4"
+ref = "Performance"
+
+[range_effective]
+value = 6250.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:bofors-57-mk3"
+why = "même constructeur (BAE Systems Bofors) et même munition 3P : rapport portée efficace sur portée maximale du 57 Mk3 (8,5 km sur 17 km, 0,5) appliqué aux 12,5 km du 40 Mk4 ; aucune portée efficace publiée"
+
+[magazine]
+value = 1100
+unit = "1"
+class = "E"
+like = "dbs:weapon:bofors-57-mk3"
+why = "même constructeur, même installation : 1 000 coups sous le pont comme le 57 Mk3, plus les 100 coups publiés de la tourelle"
+
+[shell_explosive_mass]
+value = 0.093
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,96 @@
+key = "grom"
+name = "Grom"
+official = "PZR Grom"
+kind = "surface-to-air-missile"
+nations = ["PL"]
+manufacturer = "Mesko (ex Bumar Amunicja)"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "wikipedia-pzr-grom"
+note = "premier lot GROM-1 en 1995"
+
+[mass]
+value = 10.5
+unit = "kg"
+class = "P"
+source = "armyrecognition-grom"
+note = "masse du missile ; 16,5 kg pour le lanceur chargé"
+
+[length]
+value = 1.57
+unit = "m"
+class = "P"
+source = "armyrecognition-grom"
+note = "1,686 m selon weaponsystems.net pour la première version"
+
+[diameter]
+value = 0.072
+unit = "m"
+class = "P"
+source = "wikipedia-pzr-grom"
+note = "calibre"
+
+[warhead_mass]
+value = 1.27
+unit = "kg"
+class = "P"
+source = "armyrecognition-grom"
+note = "charge explosive à fragmentation"
+
+[range_max]
+value = 5500.0
+unit = "m"
+class = "P"
+source = "armyrecognition-grom"
+
+[range_min]
+value = 400.0
+unit = "m"
+class = "P"
+source = "armyrecognition-grom"
+
+[altitude_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-grom"
+note = "3 500 à 4 000 m selon la version décrite par weaponsystems.net"
+
+[altitude_min]
+value = 10.0
+unit = "m"
+class = "P"
+source = "armyrecognition-grom"
+note = "40 m selon weaponsystems.net"
+
+[speed_max]
+value = 580.0
+unit = "m/s"
+class = "P"
+source = "armyrecognition-grom"
+note = "650 m/s dans Wikipedia"
+
+[guidance]
+value = "infrared homing"
+class = "P"
+source = "wikipedia-pzr-grom"
+note = "autodirecteur infrarouge refroidi à l azote liquide, dérivé de l Igla soviétique"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 0.446
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

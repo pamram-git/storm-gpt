@@ -1,0 +1,34 @@
+key = "warehouse"
+name = "Entrepôt, dépôt de munitions"
+category = "depot"
+nations = []
+manufacturer = "générique"
+template = "warehouse"
+
+[image]
+file = "images/facility/warehouse.webp"
+title = "Bo'ness, Scotland's Close, Warehouse - exterior wall.jpg"
+author = "Stinglehammer"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ABo%27ness%2C_Scotland%27s_Close%2C_Warehouse_-_exterior_wall.jpg"
+illustration = true
+note = "photo d'un exemple réel du type, à titre d'illustration"
+
+[description]
+sources = ["wikipedia-supply-depot"]
+updated = "2026-11-30"
+en = '''A warehouse or ammunition depot stores the supplies that armed forces consume: munitions, spare parts, equipment and provisions. On an air base it holds the bombs and missiles used to rearm aircraft; behind the front, depots feed artillery and ground units. Ammunition storage is usually divided among many separated buildings or earth-covered bunkers, so that an explosion in one does not spread to the others.
+
+Depots are priority targets because destroying them starves the forces they supply: aircraft without munitions cannot fly their missions, and guns without shells fall silent. Ammunition depots are particularly vulnerable, since a fire or a hit can set off a chain of secondary explosions that levels the site, as many strikes on depots in Ukraine and Russia have shown. For this reason forces disperse their stocks and keep them away from the front line.
+
+This entry is a generic warehouse or ammunition depot, not a particular site.
+
+In STORM destroying the depot of a base reduces the munitions available to rearm its aircraft and units.'''
+fr = '''Un entrepôt ou dépôt de munitions stocke les approvisionnements que consomment les armées : munitions, pièces de rechange, matériels et vivres. Sur une base aérienne, il contient les bombes et missiles qui servent à réarmer les avions ; en arrière du front, les dépôts alimentent l'artillerie et les unités terrestres. Le stockage des munitions est en général réparti entre de nombreux bâtiments séparés ou des abris recouverts de terre, afin qu'une explosion dans l'un ne se propage pas aux autres.
+
+Les dépôts sont des cibles prioritaires parce que les détruire affame les forces qu'ils soutiennent : des avions sans munitions ne peuvent remplir leurs missions, et des canons sans obus se taisent. Les dépôts de munitions sont particulièrement vulnérables, car un incendie ou un coup au but peut déclencher une chaîne d'explosions secondaires qui rase le site, comme de nombreuses frappes sur des dépôts en Ukraine et en Russie l'ont montré. C'est pourquoi les forces dispersent leurs stocks et les tiennent à distance de la ligne de front.
+
+Cette fiche est un entrepôt ou dépôt de munitions générique, et non un site particulier.
+
+Dans STORM, détruire le dépôt d'une base réduit les munitions disponibles pour réarmer ses avions et ses unités.'''

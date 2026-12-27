@@ -1,0 +1,83 @@
+key = "galileo"
+name = "Galileo"
+official = "Galileo"
+category = "navigation-constellation"
+nations = ["EU"]
+manufacturer = "OHB System, SSTL (charge utile)"
+operator = "EUSPA / ESA"
+
+[count]
+value = 28
+unit = "1"
+class = "P"
+source = "wikipedia-galileo-gnss"
+note = "satellites utilisables (25 FOC et 3 IOV), tableau d’octobre 2026"
+
+[planes]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-galileo-gnss"
+
+[perigee]
+value = 23222000.0
+unit = "m"
+class = "P"
+source = "wikipedia-galileo-gnss"
+
+[apogee]
+value = 23222000.0
+unit = "m"
+class = "P"
+source = "wikipedia-galileo-gnss"
+
+[inclination]
+value = 0.977384
+unit = "rad"
+class = "P"
+source = "wikipedia-galileo-gnss"
+note = "56°"
+
+[period]
+value = 50685.0
+unit = "s"
+class = "P"
+source = "wikipedia-galileo-gnss"
+note = "14 h 4 min 45 s"
+
+[mass]
+value = 675.0
+unit = "kg"
+class = "P"
+source = "wikipedia-galileo-gnss"
+note = "satellite FOC"
+
+[mission]
+value = "navigation"
+class = "P"
+source = "wikipedia-galileo-gnss"
+
+[tle]
+group = "galileo"
+
+[image]
+file = "images/space/galileo.webp"
+title = "GalileoSatModel.jpg"
+author = "Pouyana"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:GalileoSatModel.jpg"
+
+[description]
+sources = ["wikipedia-galileo-gnss"]
+updated = "2026-11-30"
+en = '''Galileo is the European global navigation satellite system, owned by the European Union, operated under the EU Agency for the Space Programme and developed with the European Space Agency. Initial services opened in 2016, and the constellation counts more than twenty operational satellites.
+
+The satellites, built mainly by OHB System with navigation payloads by SSTL, fly in medium Earth orbit at about 23,200 kilometres, in three orbital planes. Each carries very stable atomic clocks and broadcasts signals from which a receiver computes its position to within a metre or so. Unlike GPS and GLONASS, Galileo is under civilian control, but it offers a Public Regulated Service (PRS), encrypted and more resistant to jamming and spoofing, reserved for governments and armed forces of the member states. Most receivers combine Galileo with other systems, which improves accuracy and resilience.
+
+In STORM Galileo is a navigation constellation: precision-guided weapons and units that use it can be degraded by GNSS jamming.'''
+fr = '''Galileo est le système européen de navigation par satellites, propriété de l'Union européenne, exploité sous l'égide de l'Agence de l'UE pour le programme spatial et développé avec l'Agence spatiale européenne. Les services initiaux ont ouvert en 2016, et la constellation compte plus d'une vingtaine de satellites opérationnels.
+
+Les satellites, construits surtout par OHB System avec des charges utiles de navigation de SSTL, volent en orbite moyenne à environ 23 200 kilomètres, sur trois plans orbitaux. Chacun emporte des horloges atomiques très stables et diffuse des signaux à partir desquels un récepteur calcule sa position au mètre près environ. Contrairement au GPS et au GLONASS, Galileo est sous contrôle civil, mais il offre un service public réglementé (PRS), chiffré et plus résistant au brouillage et au leurrage, réservé aux gouvernements et aux armées des États membres. La plupart des récepteurs combinent Galileo avec d'autres systèmes, ce qui améliore précision et résilience.
+
+Dans STORM, Galileo est une constellation de navigation : les armes guidées et les unités qui l'utilisent peuvent être gênées par le brouillage GNSS.'''

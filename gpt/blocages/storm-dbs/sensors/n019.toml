@@ -1,0 +1,54 @@
+key = "n019"
+name = "N019 Rubin (Sapfir-29)"
+official = "Н019"
+kind = "radar-airborne-fire-control"
+manufacturer = "Phazotron NIIR"
+
+[band]
+value = "X"
+class = "P"
+source = "microwavejournal-soviet-radars"
+note = "longueur d onde d environ 3 cm"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "E"
+like = "dbs:sensor:n001"
+why = "cible de référence non publiée pour le N019 ; un chasseur, pris à 3 m2 comme la cible de référence publiée du N001 (même époque, même rôle)"
+
+[range_max]
+value = 85000.0
+unit = "m"
+class = "P"
+source = "microwavejournal-soviet-radars"
+note = "85 km en détection ; cible de référence non publiée (objectif de conception : 100 km contre un chasseur, non atteint selon Wikipedia)"
+
+[range_track]
+value = 55000.0
+unit = "m"
+class = "P"
+source = "microwavejournal-soviet-radars"
+note = "55 à 60 km en poursuite, valeur basse retenue"
+
+[targets_tracked]
+value = 1
+unit = "1"
+class = "P"
+source = "microwavejournal-soviet-radars"
+note = "une seule cible, pas de poursuite pendant le balayage"
+
+[targets_engaged]
+value = 1
+unit = "1"
+class = "P"
+source = "microwavejournal-soviet-radars"
+note = "une seule cible, missiles semi-actifs R-27R"
+
+[range_1m2]
+value = 64600.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

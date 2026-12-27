@@ -1,0 +1,15 @@
+key = "pt-leopard-2a6-company"
+name = "Esquadrão de carros de combate Leopard 2A6"
+nations = ["PT"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a6"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:de-leopard-2a6-company"
+why = "Effectif portugais non lu ; même char, organisation OTAN à 14 chars comme la compagnie allemande."

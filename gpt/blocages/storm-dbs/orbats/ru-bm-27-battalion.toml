@@ -1,0 +1,15 @@
+key = "ru-bm-27-battalion"
+name = "Дивизион РСЗО БМ-27 «Ураган»"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-bm-27-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-bm-30-battalion"
+why = "trois batteries par groupe : trois véhicules de commandant de batterie recensés par TWZ ; comme le groupe de Smerch"

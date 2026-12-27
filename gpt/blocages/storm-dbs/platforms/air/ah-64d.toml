@@ -1,0 +1,258 @@
+key = "ah-64d"
+name = "AH-64A/D Apache (Longbow)"
+category = "attack-helicopter"
+nations = ["GR"]
+manufacturer = "Boeing (McDonnell Douglas)"
+official = "AH-64A Apache et AH-64D Apache Longbow"
+rotor_layout = "single"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "wikipedia-ah-64"
+note = "Grèce : 20 AH-64A reçus en 1995, 12 AH-64D commandés en septembre 2003 ; en 2025, 19 AH-64A (modernisation Israël, premier appareil rendu en novembre 2025) et 9 AH-64D, dont la disponibilité est faible (armyrecognition-greece-ah-64d-2025) ; la fiche décrit la version D à radar Longbow, les cotes de cellule étant communes aux deux versions"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "pilote et copilote-tireur"
+
+[length]
+value = 15.06
+unit = "m"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "fuselage, 49 pieds 5 pouces ; 17,73 m rotors tournants"
+
+[height]
+value = 3.87
+unit = "m"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "12 pieds 8 pouces ; le mât du radar Longbow n'est pas compté"
+
+[rotor_diameter]
+value = 14.63
+unit = "m"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "rotor principal à quatre pales de 48 pieds"
+
+[mass_empty]
+value = 5165.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "11 387 livres"
+
+[mass_max]
+value = 10433.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "23 000 livres"
+
+[speed_max]
+value = 81.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "293 km/h (158 nœuds)"
+
+[speed_cruise]
+value = 73.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "265 km/h (143 nœuds)"
+
+[range_internal]
+value = 476000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "257 milles marins avec le mât du radar Longbow"
+
+[ceiling]
+value = 6100.0
+unit = "m"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "20 000 pieds"
+
+[climb_rate]
+value = 9.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "541 mètres par minute, atmosphère standard"
+
+[fuel_internal]
+value = 1141.7
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:ah-64e"
+why = "carburant interne de l'AH-64D non publié dans une source admise ; mêmes réservoirs de fuselage que l'AH-64E (fiche britannique 701)"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "flightglobal-countering-sams-iraq-2007"
+ref = "Apache"
+note = "suppresseurs d'échappement révisés (éjection vers le rotor) posés sur les Apache remis à niveau pour l'Irak (2007)"
+
+[rcs_front]
+value = 1.15
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 2.31
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 1.38
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 3.46
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 6700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 2581.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:t700-ge-701d"
+count = 2
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "deux T700-GE-701 de la famille AH-64 (701C puis 701D pour les AH-64D) ; moteur des appareils grecs non publié"
+
+[[sensor]]
+key = "dbs:sensor:an-apg-78"
+source = "armyrecognition-greece-ah-64d-2025"
+ref = "Longbow radar"
+note = "radar Longbow en ondes millimétriques au-dessus du mât du rotor, sur les AH-64D seulement"
+
+[[weapon]]
+key = "dbs:weapon:m230"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "canon à chaîne de 30 mm, 1 200 coups"
+
+[weapon.count]
+value = 1200
+unit = "1"
+class = "P"
+source = "fas-ah-64"
+ref = "Multi-Mission Configurations, Multi-role"
+
+[[store]]
+key = "dbs:munition:hydra-70-m151"
+nations = ["GR"]
+source = "armyrecognition-greece-ah-64d-2025"
+ref = "Weapons"
+note = "roquettes Hydra 70 ; les missiles Hellfire des AH-64D grecs sont des AGM-114L à guidage radar (même source), version sans fiche dans la base, donc non modélisée"
+
+[store.count]
+value = 38
+unit = "1"
+class = "P"
+source = "fas-ah-64"
+ref = "Multi-Mission Configurations, Multi-role"
+note = "19 roquettes par aile dans la configuration polyvalente ; les 8 Hellfire de cette configuration ne sont pas modélisés"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-ah-64", "armyrecognition-greece-ah-64d-2025"]
+updated = "2026-12-02"
+en = '''The AH-64 Apache is the two-seat, twin-engine attack helicopter built by Boeing, formerly McDonnell Douglas. The Hellenic Army Aviation received 20 AH-64A in 1995 and ordered 12 AH-64D Apache Longbow in September 2003. The AH-64D differs from the earlier model mainly by the millimetre-wave Longbow radar above the rotor mast.
+
+The airframe is 15.06 m long and 3.87 m high, with a four-bladed main rotor of 14.63 m. Empty mass is 5 165 kg and maximum mass 10 433 kg. Maximum speed is about 81 m/s, cruising speed 74 m/s, and the internal-fuel range 476 km with the Longbow mast. Two T700 turboshafts of the AH-64 family drive it. The crew is a pilot and a co-pilot gunner. Armament is a 30 mm M230 chain gun with 1 200 rounds, Hydra 70 rockets and radar-guided Hellfire missiles.
+
+In STORM the Apache is the Greek army's anti-armour helicopter, using the Longbow radar to find ground targets. Its main limit is availability: in 2025 only nine AH-64D were reported in service, and the Hellfire version they use has no entry in the database, so no missile load is modelled.'''
+fr = '''L'AH-64 Apache est l'hélicoptère d'attaque biplace et bimoteur construit par Boeing, ex-McDonnell Douglas. L'aviation de l'armée de terre grecque a reçu 20 AH-64A en 1995 et commandé 12 AH-64D Apache Longbow en septembre 2003. L'AH-64D se distingue du modèle précédent surtout par le radar Longbow en ondes millimétriques au-dessus du mât rotor.
+
+La cellule mesure 15,06 m de long et 3,87 m de haut, avec un rotor principal à quatre pales de 14,63 m. La masse à vide est de 5 165 kg et la masse maximale de 10 433 kg. La vitesse maximale est d'environ 81 m/s, la vitesse de croisière de 74 m/s, et la distance franchissable avec le carburant interne de 476 km avec le mât Longbow. Deux turbomoteurs T700 de la famille AH-64 l'entraînent. L'équipage comprend un pilote et un copilote-tireur. L'armement est un canon à chaîne M230 de 30 mm (1 200 coups), des roquettes Hydra 70 et des missiles Hellfire à guidage radar.
+
+Dans STORM, l'Apache est l'hélicoptère antichar de l'armée grecque, qui utilise le radar Longbow pour trouver les objectifs au sol. Sa principale limite est la disponibilité : en 2025, seuls neuf AH-64D étaient signalés en service, et la version de Hellfire qu'ils emploient n'a pas de fiche dans la base, aucune dotation de missiles n'est donc modélisée.'''
+
+[[loadout]]
+key = "escorte-roquettes"
+name = "Escorte : 76 roquettes Hydra 70"
+items = [{ store = "dbs:munition:hydra-70-m151", count = 76 }]
+source = "fas-ah-64"
+ref = "Multi-Mission Configurations"
+note = "charge maximale publiée de roquettes ; tête M151 non précisée par la source"
+
+[image]
+file = "images/air/ah-64d.webp"
+title = "Hellenic Army AH-64D Apache LongBow.jpg"
+author = "stg_gr1 from Abelonas, Greece"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0/"
+page = "https://commons.wikimedia.org/wiki/File:Hellenic_Army_AH-64D_Apache_LongBow.jpg"
+illustration = true
+note = "AH-64D de l'armée hellénique"

@@ -1,0 +1,167 @@
+key = "gepard"
+name = "Flakpanzer Gepard (1A2)"
+category = "short-range-air-defence"
+nations = ["RO"]
+manufacturer = "Oerlikon-Contraves (canons) ; Siemens (radars)"
+official = "Flugabwehrkanonenpanzer Gepard 1A2"
+
+[in_service]
+value = 1976
+unit = "year"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "premières livraisons à l armée allemande en décembre 1976 ; Roumanie : 36 Gepard en service et 7 en réserve de pièces détachées, cédés par l Allemagne au début des années 2000 (defence24), version 1A2 d après la légende d une photographie"
+
+[length]
+value = 7.68
+unit = "m"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+
+[width]
+value = 3.71
+unit = "m"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+
+[height]
+value = 3.29
+unit = "m"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "radar de veille replié"
+
+[mass_combat]
+value = 47500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "conducteur, tireur et chef de char"
+
+[chassis]
+value = "Leopard 1"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "caisse et chenilles du Leopard 1, suspension à barres de torsion"
+
+[power]
+value = 610000.0
+unit = "W"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "moteur multicombustible de 37,4 L, 830 PS (MB 838 CaM 500)"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "65 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "télémètre laser monté sur les véhicules au standard B2L, dont dérive le 1A2"
+
+[visual_range]
+value = 5700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 291.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 437.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 291.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 437.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:mpdr-12"
+source = "wikipedia-flakpanzer-gepard"
+note = "radar de veille sur la tourelle, replié en route"
+
+[[sensor]]
+key = "dbs:sensor:gepard-tracking-radar"
+source = "wikipedia-flakpanzer-gepard"
+note = "radar de poursuite en bande Ku"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kda"
+source = "wikipedia-flakpanzer-gepard"
+
+[weapon.count]
+value = 680
+unit = "1"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "320 obus antiaériens et 20 obus antichars par canon, soit 640 antiaériens et 40 antichars en tout"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-flakpanzer-gepard"]
+updated = "2026-12-02"
+en = '''The Flakpanzer Gepard is a West German self-propelled anti-aircraft gun developed in the 1960s and delivered to the German Army from December 1976. It is an all-weather system that protects mechanised forces on the move. In STORM, the 1A2 version is used by Romania, which received 36 Gepards from Germany in the early 2000s and keeps seven more for spare parts.
+
+The vehicle uses the hull, engine and torsion-bar suspension of the Leopard 1. It is 7.68 m long, 3.71 m wide and 3.29 m high with the search radar folded, and weighs 47.5 tonnes. An 830 PS multi-fuel engine of 610 kW gives 65 km/h and a range of 550 km. The crew is three. The armament is two 35 mm Oerlikon autocannons, each with 320 anti-air rounds and 20 anti-tank rounds, 680 in total, firing 550 rounds per minute per barrel; their effective range is about 5.5 km. A Doppler search radar on the turret detects targets at about 15 km, and a Ku-band tracking radar between the guns follows them at a similar range. A laser rangefinder is fitted on the later standard.
+
+In STORM the Gepard is a robust short-range air defence gun, effective against helicopters, low aircraft and drones. Its main limitation is the short reach of its guns and its dependence on special ammunition, which is hard to obtain.'''
+fr = '''Le Flakpanzer Gepard est un canon antiaérien automoteur ouest-allemand, mis au point dans les années 1960 et livré à l'armée allemande à partir de décembre 1976. C'est un système tout temps qui protège les forces mécanisées en mouvement. Dans STORM, la version 1A2 est employée par la Roumanie, qui a reçu 36 Gepard de l'Allemagne au début des années 2000 et en garde sept autres pour les pièces détachées.
+
+Le véhicule reprend la caisse, le moteur et la suspension à barres de torsion du Leopard 1. Il mesure 7,68 m de long, 3,71 m de large et 3,29 m de haut radar de veille replié, et pèse 47,5 tonnes. Un moteur multicombustible de 830 PS (610 kW) lui donne 65 km/h et 550 km d'autonomie. L'équipage est de trois hommes. L'armement se compose de deux canons automatiques Oerlikon de 35 mm, avec chacun 320 obus antiaériens et 20 obus antichars, soit 680 au total, tirant 550 coups par minute et par tube ; leur portée efficace est d'environ 5,5 km. Un radar de veille Doppler sur la tourelle détecte les cibles à environ 15 km, et un radar de poursuite en bande Ku entre les canons les suit à une portée voisine. Un télémètre laser équipe le standard plus récent.
+
+Dans STORM, le Gepard est un canon de défense aérienne à courte portée robuste, efficace contre les hélicoptères, les aéronefs bas et les drones. Sa principale limite est la courte allonge de ses canons et sa dépendance à une munition spéciale, difficile à obtenir.'''
+
+[image]
+file = "images/ground/gepard.webp"
+title = "Gepard 1a2 overview.jpg"
+author = "Hans-Hermann Bühling"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Gepard_1a2_overview.jpg"
+illustration = true
+note = "Gepard 1A2"

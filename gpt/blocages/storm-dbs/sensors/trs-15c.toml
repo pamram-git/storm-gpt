@@ -1,0 +1,11 @@
+key = "trs-15c"
+name = "PIT-RADWAR TRS-15C Odra"
+kind = "radar-ground-air-search"
+manufacturer = "PIT-RADWAR"
+
+[range_max]
+value = 240000.0
+unit = "m"
+class = "P"
+source = "defence24-pit-radary"
+note = "portée instrumentale de la famille TRS-15, plafond de 30 km, 255 pistes"

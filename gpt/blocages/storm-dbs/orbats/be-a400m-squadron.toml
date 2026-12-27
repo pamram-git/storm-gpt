@@ -1,0 +1,15 @@
+key = "be-a400m-squadron"
+name = "20e Escadrille de transport"
+nations = ["BE"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:a400m"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-belgian-forces"
+note = "Page lue : 20e escadrille, 8 A400M (un appareil partagé avec le Luxembourg)."

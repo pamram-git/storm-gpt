@@ -1,0 +1,10 @@
+key = "aksungur-eo"
+name = "Charge optronique de l'Aksungur"
+kind = "electro-optical"
+manufacturer = "Turkish Aerospace"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "tusas-aksungur"
+note = "charge EO/IR ; radar SAR/GMTI, renseignement électromagnétique et guerre électronique selon la configuration"

@@ -1,0 +1,104 @@
+key = "m242"
+name = "M242 Bushmaster 25 mm"
+kind = "gun"
+manufacturer = "Northrop Grumman (ATK)"
+
+[caliber]
+value = 0.025
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Armament"
+
+[rate_of_fire]
+value = 3.333
+unit = "Hz"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Armament"
+note = "coup par coup, 100 ou 200 coups par minute"
+
+[ready_rounds]
+value = 300
+unit = "1"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Armament"
+note = "deux caisses"
+
+[magazine]
+value = 900
+unit = "1"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Armament"
+note = "300 prêts au tir et 600 en réserve"
+
+[ap_rounds]
+value = 70
+unit = "1"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Armament"
+note = "70 perforants et 230 explosifs prêts au tir"
+
+[muzzle_velocity]
+value = 1390.0
+unit = "m/s"
+class = "P"
+source = "gdots-25mm-apfsds"
+note = "flèche 25 mm au tungstène"
+
+[range_max]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "gdots-canada-25x137"
+note = "portée efficace des munitions de 25 × 137 mm"
+
+[penetration_oblique]
+value = 0.031
+unit = "m"
+class = "P"
+source = "gdots-canada-25x137"
+ref = "C137 APFSDS-T"
+note = "31 mm à 60° à 2 000 m"
+
+[penetration_angle]
+value = 1.0472
+unit = "rad"
+class = "P"
+source = "gdots-canada-25x137"
+ref = "C137 APFSDS-T"
+note = "60°"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "gdots-canada-25x137"
+ref = "C137 APFSDS-T"
+
+[shell_explosive_mass]
+value = 0.0227
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[penetration_kinetic]
+value = 0.062
+unit = "m"
+class = "C"
+model = "obliquity-v1"
+inputs = ["penetration_oblique", "penetration_angle"]
+note = "31 mm / cos 60°"

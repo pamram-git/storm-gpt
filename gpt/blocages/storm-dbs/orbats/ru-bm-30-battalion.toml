@@ -1,0 +1,15 @@
+key = "ru-bm-30-battalion"
+name = "Дивизион РСЗО БМ-30 «Смерч»"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-bm-30-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "armyrecognition-bm-30-9a52-2"
+note = "trois batteries de quatre lanceurs, soit 12 par groupe ; confirmé par twz-russian-artillery-arsenal (brigade de quatre groupes de 12)"

@@ -1,0 +1,35 @@
+key = "f135-pw-100"
+name = "F135-PW-100"
+kind = "turbofan-afterburning"
+manufacturer = "Pratt & Whitney"
+
+[thrust_afterburner]
+value = 177929.0
+unit = "N"
+class = "P"
+source = "lm-f-35a-card"
+ref = "Thrust (Max)"
+note = "40 000 lb, poussée non installée"
+
+[thrust_dry]
+value = 111206.0
+unit = "N"
+class = "P"
+source = "lm-f-35a-card"
+ref = "Thrust (Mil)"
+note = "25 000 lb, poussée non installée"
+
+[sfc_dry]
+value = 2.519e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "defense-aerospace-f135"
+note = "0,889 lb/(lbf·h)"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"

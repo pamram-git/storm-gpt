@@ -1,0 +1,204 @@
+key = "tabc-79"
+name = "TABC-79 (ABC-79M)"
+category = "reconnaissance-vehicle"
+nations = ["RO"]
+official = "TABC-79 (ABC-79M)"
+
+[in_service]
+value = 1979
+unit = "year"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "430 construits jusqu'au milieu des années 1980 ; 402 dans la liste des équipements roumains (2026), à remplacer par le Cobra II d'Otokar ; surtout dans les unités de seconde ligne selon Tanks Encyclopedia ; le TAB-77 (195 en 2026) est une fiche à part non créée"
+
+[length]
+value = 5.64
+unit = "m"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "5,6 m selon Army Technology"
+
+[width]
+value = 2.8
+unit = "m"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+
+[height]
+value = 2.34
+unit = "m"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "2,3 m selon Army Technology"
+
+[mass_combat]
+value = 9270.0
+unit = "kg"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "9,27 t en ordre de combat ; 9 275 kg selon Army Recognition"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "pilote, chef, tireur"
+
+[troops]
+value = 4
+unit = "persons"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "quatre fantassins"
+
+[power]
+value = 98432.0
+unit = "W"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "diesel Saviem 797-05M1 de 132 ch ; 160 ch selon Army Technology"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "80 km/h ; 85 km/h selon Army Recognition, 95 km/h selon Army Technology"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+
+[steel_hull_front]
+value = 0.02
+unit = "m"
+class = "P"
+source = "army-technology-abc-79m"
+note = "coque entièrement soudée protégeant des armes légères jusqu'à 20 mm et des éclats ; 4 à 20 mm selon Tanks Encyclopedia ; maximum retenu pour l'avant"
+
+[steel_hull_side]
+value = 0.008
+unit = "m"
+class = "P"
+source = "armyrecognition-tab-79"
+note = "8 mm sur tout le véhicule selon Army Recognition"
+
+[visual_range]
+value = 4000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 157.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 236.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 157.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 236.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.02
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "20 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.02
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "20 mm d'acier"
+
+[armour_hull_side]
+value = 0.008
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "8 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "tanks-encyclopedia-tabc-79"
+note = "KPVT de 14,5 mm en tourelle monoplace ; l'arme de la base est la KPV (version de véhicule non saisie à part)"
+
+[weapon.count]
+value = 500
+unit = "1"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "500 cartouches"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "tanks-encyclopedia-tabc-79"
+note = "PKT coaxiale de 7,62 mm"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "tanks-encyclopedia-tabc-79"
+note = "2 000 cartouches"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["tanks-encyclopedia-tabc-79", "army-technology-abc-79m", "armyrecognition-tab-79"]
+updated = "2026-12-02"
+en = '''The TABC-79 (ABC-79M) is a Romanian armoured reconnaissance vehicle with a one-man turret, related to the TAB-77. It entered service in 1979 and 430 were built until the mid-1980s; 402 appear in the 2026 list of Romanian equipment, and the Otokar Cobra II is to replace it. According to Tanks Encyclopedia it serves mainly in second-line units.
+
+The vehicle is 5.64 m long, 2.8 m wide and 2.34 m high, and weighs 9.27 tonnes in combat order. A Saviem 797-05M1 diesel of 132 hp (98 kW) gives a road speed of 80 km/h and a range of 700 km. The crew is three, with room for four infantrymen. The all-welded steel hull protects against small arms up to 20 mm at the front and splinters, with 8 mm of steel on the sides. Armament is a 14.5 mm KPVT heavy machine gun in a one-man turret with 500 rounds and a coaxial 7.62 mm PKT with 2 000 rounds.
+
+In STORM the TABC-79 is a light armoured reconnaissance and escort vehicle. Its main limit is its thin armour, which gives no protection against autocannons or anti-tank weapons and keeps it out of direct combat.'''
+fr = '''Le TABC-79 (ABC-79M) est un véhicule blindé roumain de reconnaissance à tourelle monoplace, apparenté au TAB-77. Il est entré en service en 1979 et 430 exemplaires ont été construits jusqu'au milieu des années 1980 ; 402 figurent dans la liste des équipements roumains de 2026, et le Cobra II d'Otokar doit le remplacer. Selon Tanks Encyclopedia, il sert surtout dans des unités de seconde ligne.
+
+Le véhicule mesure 5,64 m de long, 2,8 m de large et 2,34 m de haut, et pèse 9,27 tonnes en ordre de combat. Un diesel Saviem 797-05M1 de 132 ch (98 kW) lui donne 80 km/h sur route et 700 km d'autonomie. L'équipage est de trois hommes, avec quatre fantassins transportés. La coque soudée en acier protège à l'avant des armes légères jusqu'à 20 mm et des éclats, avec 8 mm d'acier sur les flancs. L'armement comprend une mitrailleuse lourde KPVT de 14,5 mm en tourelle monoplace avec 500 cartouches et une PKT coaxiale de 7,62 mm avec 2 000 cartouches.
+
+Dans STORM, le TABC-79 est un véhicule blindé léger de reconnaissance et d'escorte. Sa principale limite est son blindage mince, sans protection contre les canons automatiques ni les armes antichars, qui l'écarte du combat direct.'''
+
+[image]
+file = "images/ground/tabc-79.webp"
+title = "Romanian APC TAB C-79 - 01.jpg"
+author = "DoloresRKT"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:Romanian_APC_TAB_C-79_-_01.jpg"
+illustration = true
+note = "TAB C-79 roumain (version à vérifier : ABC-79M)"

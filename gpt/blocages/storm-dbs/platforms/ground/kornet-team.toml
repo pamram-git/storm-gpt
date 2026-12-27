@@ -1,0 +1,56 @@
+key = "kornet-team"
+name = "Équipe Kornet-M"
+category = "infantry-team"
+nations = ["RU"]
+manufacturer = "KBP Tula"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-kornet"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-kornet"
+note = "équipe d infanterie de deux"
+
+[[store]]
+key = "dbs:munition:9m133m-2-kornet-em"
+source = "wikipedia-kornet"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-kornet"
+note = "un missile prêt au tir dans le lanceur ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/kornet-team.webp"
+title = "Zastava 2024 - Kornet - 01.jpg"
+author = "Srđan Popović"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AZastava_2024_-_Kornet_-_01.jpg"
+
+[description]
+sources = ["wikipedia-kornet"]
+updated = "2026-11-30"
+en = '''This entry is a Russian infantry anti-tank team armed with the 9M133 Kornet missile system, developed by the KBP bureau in Tula; the Kornet-EM version entered service in the early 2010s. Mounted on a tripod and operated by a crew of two, the Kornet is one of the most powerful infantry anti-tank weapons in the world, and is also mounted on vehicles.
+
+The missile follows a laser beam aimed by the gunner, a guidance method that is hard to jam, and can be fired by day or night with a thermal sight. The 9M133M-2 has a range of up to about 8 kilometres and a tandem warhead able to defeat reactive armour and pierce more than a metre of steel behind it; thermobaric versions exist against buildings and infantry. The Kornet has been used in many conflicts, from Lebanon to Syria and Ukraine.
+
+In STORM the Kornet team is a Russian long-range infantry anti-tank team, very dangerous to tanks within about 8 kilometres.'''
+fr = '''Cette fiche est une équipe antichar d'infanterie russe armée du système de missiles 9M133 Kornet, développé par le bureau KBP de Toula ; la version Kornet-EM est entrée en service au début des années 2010. Monté sur trépied et servi par deux hommes, le Kornet est l'une des armes antichars d'infanterie les plus puissantes au monde, et équipe aussi des véhicules.
+
+Le missile suit un faisceau laser pointé par le tireur, mode de guidage difficile à brouiller, et peut être tiré de jour comme de nuit avec une lunette thermique. Le 9M133M-2 a une portée allant jusqu'à environ 8 kilomètres et une charge tandem capable de vaincre le blindage réactif et de percer plus d'un mètre d'acier derrière lui ; des versions thermobariques existent contre les bâtiments et l'infanterie. Le Kornet a été employé dans de nombreux conflits, du Liban à la Syrie et à l'Ukraine.
+
+Dans STORM, l'équipe Kornet est une équipe antichar d'infanterie russe à longue portée, très dangereuse pour les chars jusqu'à environ 8 kilomètres.'''

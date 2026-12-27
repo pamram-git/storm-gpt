@@ -1,0 +1,4 @@
+key = "shl-101-tm"
+name = "SHL-101/TM (sonar de quille de chasse aux mines)"
+kind = "sonar-mine-hunting"
+manufacturer = "Centrum Techniki Morskiej (CTM)"

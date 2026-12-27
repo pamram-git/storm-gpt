@@ -1,0 +1,189 @@
+key = "forpost-r"
+name = "Forpost-R"
+category = "tactical-drone"
+nations = ["RU"]
+manufacturer = "UZGA"
+official = "Форпост-Р"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "interfax-forpost-r"
+note = "livraisons en série à partir de 2020"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "janes-forpost-r"
+note = "drone sans pilote"
+
+[length]
+value = 5.85
+unit = "m"
+class = "P"
+source = "www1-forpost-ru"
+note = "5,8 à 5,85 m (Forpost-RU)"
+
+[span]
+value = 8.55
+unit = "m"
+class = "P"
+source = "www1-forpost-ru"
+note = "8,5 à 8,55 m (Forpost-RU)"
+
+[mass_max]
+value = 500.0
+unit = "kg"
+class = "P"
+source = "janes-forpost-r"
+
+[payload_max]
+value = 120.0
+unit = "kg"
+class = "P"
+source = "janes-forpost-r"
+
+[fuel_volume]
+value = 0.142
+unit = "m3"
+class = "P"
+source = "www1-forpost"
+note = "142 litres (Forpost, même cellule)"
+
+[fuel_type]
+value = "gasoline"
+class = "P"
+source = "www1-forpost"
+note = "moteur à pistons à essence"
+
+[speed_max]
+value = 50.0
+unit = "m/s"
+class = "P"
+source = "caliber-forpost-r"
+note = "180 km/h, haut de la plage de croisière publiée (120 à 180 km/h)"
+
+[speed_cruise]
+value = 33.33
+unit = "m/s"
+class = "P"
+source = "caliber-forpost-r"
+note = "120 km/h, bas de la plage publiée"
+
+[endurance]
+value = 64800
+unit = "s"
+class = "P"
+source = "janes-forpost-r"
+note = "18 heures"
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "caliber-forpost-r"
+note = "jusqu à 6 000 m (Janes : près de 20 000 pieds)"
+
+[rcs_front]
+value = 0.497
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 1.99
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.745
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 2.48
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.0000472
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 3100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 102.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (essence, 0,72 kg/L)"
+
+[range_ferry]
+value = 2160000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 1.79
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:apd-85"
+source = "interfax-forpost-r"
+
+[[sensor]]
+key = "dbs:sensor:forpost-r-eo"
+source = "janes-forpost-r"
+
+[image]
+file = "images/air/forpost-r.webp"
+title = "Forpost UAV ARMY-2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File%3AForpost_UAV_ARMY-2022.jpg"
+
+[description]
+sources = ["janes-forpost-r", "interfax-forpost-r"]
+updated = "2026-11-30"
+en = '''The Forpost-R is a Russian medium-altitude reconnaissance and strike drone produced by the Ural Civil Aviation Plant (UZGA) in Yekaterinburg. Its origin is the Israeli IAI Searcher II: after the 2008 war in Georgia revealed the weakness of Russian drone reconnaissance, Russia bought Israeli drones and then a licence to assemble the Searcher locally, which entered service in the early 2010s under the name Forpost.
+
+The Forpost-R is the localised version developed afterwards, with a Russian engine, avionics and data link replacing the imported components, so that production no longer depends on foreign suppliers. Series deliveries began around 2020. The drone has a twin-boom layout with a pusher propeller, flies for long hours at medium altitude and carries a gyrostabilised optronic turret for day and night surveillance and target designation. Unlike its predecessor, it can also carry small guided munitions under its wings.
+
+It has been used in Syria and in the war in Ukraine. In STORM the Forpost-R provides Russian forces with persistent reconnaissance and light strike capability.'''
+fr = '''Le Forpost-R est un drone russe de reconnaissance et de frappe de moyenne altitude, produit par l'usine d'aviation civile de l'Oural (UZGA) à Iekaterinbourg. Il dérive de l'israélien IAI Searcher II : après la guerre de 2008 en Géorgie, qui a révélé la faiblesse de la reconnaissance russe par drones, la Russie achète des drones israéliens puis une licence d'assemblage local du Searcher, mis en service au début des années 2010 sous le nom de Forpost.
+
+Le Forpost-R est la version localisée développée ensuite : moteur, avionique et liaison de données russes remplacent les composants importés, pour que la production ne dépende plus de fournisseurs étrangers. Les livraisons en série commencent vers 2020. Le drone a une configuration bipoutre à hélice propulsive, vole de longues heures à moyenne altitude et porte une tourelle optronique gyrostabilisée pour la surveillance de jour comme de nuit et la désignation d'objectifs. Contrairement à son prédécesseur, il peut aussi emporter de petites munitions guidées sous ses ailes.
+
+Il a été employé en Syrie et pendant la guerre en Ukraine. Dans STORM, le Forpost-R donne aux forces russes une capacité de reconnaissance persistante et de frappe légère.'''

@@ -1,0 +1,273 @@
+key = "tigre-had"
+name = "Tigre HAD"
+category = "attack-helicopter"
+nations = ["FR", "ES"]
+manufacturer = "Airbus Helicopters"
+official = "EC665 Tigre HAD"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-tiger"
+note = "première livraison officielle à l armée de Terre le 18 mars 2005 ; flotte française portée au standard HAD (67 appareils)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+note = "pilote et officier systèmes d armes"
+
+[length]
+value = 13.85
+unit = "m"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+note = "fuselage, du nez à la queue"
+
+[height]
+value = 3.84
+unit = "m"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+note = "sans les capteurs de toit"
+
+[rotor_diameter]
+value = 13.0
+unit = "m"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+
+[mass_empty]
+value = 3060.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+
+[mass_normal]
+value = 5090.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+
+[mass_max]
+value = 6600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+note = "standard HAD"
+
+[fuel_internal]
+value = 1105.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+note = "1 689 kg avec réservoirs externes"
+
+[speed_max]
+value = 80.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+note = "290 km/h avec la tête de mât ; 315 km/h sans"
+
+[speed_cruise]
+value = 75.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+note = "271 km/h à la masse maximale, au niveau de la mer"
+
+[range_internal]
+value = 740000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+note = "armé, réservoirs standard ; 1 130 km en convoyage avec réservoirs externes"
+
+[ceiling]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-tiger"
+note = "viseur de toit Strix avec télémètre laser"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "globalsecurity-tiger-variants"
+ref = "Tiger HAD"
+note = "gaz d'échappement mélangés à de l'air froid puis dirigés vers le haut pour réduire la signature infrarouge"
+
+[rcs_front]
+value = 0.945
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 1.89
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 1.13
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 2.83
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 6600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1734.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[thermal_generation]
+value = 2.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 5 plateforme(s) entrée(s) en service dans les années 2000"
+
+[[engine]]
+key = "dbs:engine:mtr390-e"
+count = 2
+source = "wikipedia-tiger"
+ref = "Specifications"
+
+[[sensor]]
+key = "dbs:sensor:strix"
+source = "wikipedia-tiger"
+note = "viseur de toit Strix"
+
+[[weapon]]
+key = "dbs:weapon:giat-30m781"
+source = "wikipedia-tiger"
+note = "tourelle de menton de 30 mm, jusqu à 450 coups"
+
+[weapon.count]
+value = 450
+unit = "1"
+class = "P"
+source = "wikipedia-tiger"
+
+[[store]]
+key = "dbs:munition:agm-114r"
+source = "wikipedia-tiger"
+note = "Hellfire II du standard HAD ; deux lanceurs de quatre missiles"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-tiger"
+note = "2 × 4 missiles"
+
+[[store]]
+key = "dbs:munition:mistral"
+source = "wikipedia-mistral"
+note = "Mistral air-air tiré du Tigre ; roquettes de 68 mm non modélisées"
+
+[[loadout]]
+key = "antichar-fr"
+name = "Antichar : 8 Hellfire II"
+items = [{ store = "dbs:munition:agm-114r", count = 8 }]
+source = "airforce-technology-tiger"
+ref = "Tiger HAD"
+nations = ["FR"]
+note = "Tigre HAD français ; version AGM-114R non précisée"
+
+[[loadout]]
+key = "air-air"
+name = "Autoprotection : 4 Mistral"
+items = [{ store = "dbs:munition:mistral", count = 4 }]
+source = "airforce-technology-tiger"
+ref = "Tiger HAD"
+note = "version du Mistral non précisée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/tigre-had.webp"
+title = "French Army, 6010, Eurocopter EC 665 Tiger HAD (49580123847).jpg"
+author = "Anna Zvereva from Tallinn, Estonia"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:French_Army,_6010,_Eurocopter_EC_665_Tiger_HAD_(49580123847).jpg"
+
+[description]
+sources = ["wikipedia-tiger", "wikipedia-mistral"]
+updated = "2026-12-01"
+en = '''The Tigre HAD (Hélicoptère d'Appui Destruction, support and destruction helicopter) is the multirole attack version of the Eurocopter Tiger, a Franco-German helicopter developed from the late 1980s and now built by Airbus Helicopters. The Tiger has a tandem cockpit, a structure largely made of composite materials, armour and a reduced signature, and is powered by two MTR390 turboshafts. The HAD version, ordered by France and Spain, receives the more powerful MTR390-E engines, better protection and the ability to fire the Hellfire anti-tank missile.
+
+The Tigre HAD combines a 30 mm gun in a chin turret, rocket pods, Hellfire missiles for heavy targets and Mistral missiles for self-defence against helicopters and aircraft. Its Strix roof-mounted sight, with daylight and thermal channels and a laser rangefinder, lets the crew observe and fire while staying masked. The French Army's Tigers have been engaged in Afghanistan, Libya and the Sahel, where they proved their value in close support and armed escort.
+
+In STORM the Tigre HAD is an attack helicopter able to destroy armour at several kilometres, to support troops with its gun and to defend itself against air threats with its Mistral missiles.'''
+fr = '''Le Tigre HAD (hélicoptère d'appui destruction) est la version d'attaque polyvalente de l'Eurocopter Tigre, un hélicoptère franco-allemand développé à partir de la fin des années 1980 et aujourd'hui construit par Airbus Helicopters. Le Tigre possède un poste de pilotage en tandem, une structure en grande partie en matériaux composites, un blindage et une signature réduite ; il est propulsé par deux turbomoteurs MTR390. La version HAD, commandée par la France et l'Espagne, reçoit des moteurs MTR390-E plus puissants, une protection renforcée et la capacité de tirer le missile antichar Hellfire.
+
+Le Tigre HAD associe un canon de 30 mm en tourelle sous le nez, des paniers de roquettes, des missiles Hellfire pour les cibles lourdes et des missiles Mistral pour se défendre contre les hélicoptères et les avions. Son viseur de toit Strix, avec voies jour et thermique et télémètre laser, permet à l'équipage d'observer et de tirer en restant masqué. Les Tigre de l'armée de Terre sont engagés en Afghanistan, en Libye et au Sahel, où ils font leurs preuves en appui rapproché et en escorte armée.
+
+Dans STORM, le Tigre HAD est un hélicoptère d'attaque capable de détruire des blindés à plusieurs kilomètres, d'appuyer les troupes au canon et de se défendre contre la menace aérienne avec ses missiles Mistral.'''

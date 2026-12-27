@@ -1,0 +1,15 @@
+key = "se-visby-group"
+name = "Visbykorvetter"
+nations = ["SE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:visby"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-en-visby-class"
+note = "cinq corvettes construites (K31 à K35)"

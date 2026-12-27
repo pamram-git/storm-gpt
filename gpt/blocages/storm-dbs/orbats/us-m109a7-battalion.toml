@@ -1,0 +1,15 @@
+key = "us-m109a7-battalion"
+name = "M109A7 field artillery battalion (ABCT)"
+nations = ["US"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:us-m109a7-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-armored-brigade-combat-team"
+note = "le bataillon d'artillerie de l'ABCT aligne trois batteries M109A7"

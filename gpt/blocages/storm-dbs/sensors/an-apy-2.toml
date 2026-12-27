@@ -1,0 +1,25 @@
+key = "an-apy-2"
+name = "AN/APY-2"
+kind = "radar-airborne-early-warning"
+manufacturer = "Northrop Grumman (Westinghouse)"
+
+[band]
+value = "S"
+class = "P"
+source = "aviationweek-e-3"
+note = "Doppler pulsé à balayage mécanique"
+
+[antenna_diameter]
+value = 9.1
+unit = "m"
+class = "P"
+source = "usaf-e-3"
+ref = "Rotodome"
+note = "diamètre du radôme tournant"
+
+[range_max]
+value = 402300.0
+unit = "m"
+class = "P"
+source = "aviationweek-e-3"
+note = "plus de 217,2 milles nautiques ; cibles à basse altitude, davantage en altitude (acc-e-3-2025)"

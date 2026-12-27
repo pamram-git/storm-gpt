@@ -1,0 +1,270 @@
+key = "mistral-lhd"
+name = "Mistral (porte-hélicoptères amphibie)"
+official = "Porte-hélicoptères amphibie classe Mistral"
+category = "amphibious"
+nations = ["FR"]
+manufacturer = "DCNS, STX Europe"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "Mistral en 2006, Tonnerre en 2006-2007, Dixmude en 2012 ; trois navires dans la Marine nationale"
+
+[length]
+value = 199.0
+unit = "m"
+class = "P"
+source = "wikipedia-mistral-class"
+
+[beam]
+value = 32.0
+unit = "m"
+class = "P"
+source = "wikipedia-mistral-class"
+
+[draught]
+value = 6.3
+unit = "m"
+class = "P"
+source = "wikipedia-mistral-class"
+
+[displacement_full]
+value = 21500000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "16 500 t à vide, 21 500 t à pleine charge"
+
+[power]
+value = 14000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "propulsion électrique : deux pods azimutaux Mermaid de 7 MW ; trois diesels-alternateurs Wärtsilä de 6,2 MW"
+
+[speed_max]
+value = 9.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "18,8 nœuds"
+
+[range_cruise]
+value = 19800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "19 800 km à 15 nœuds ; 10 800 km à 18 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "15 nœuds"
+
+[crew]
+value = 160
+unit = "persons"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "20 officiers, 80 officiers mariniers, 60 quartiers-maîtres et matelots ; 450 soldats embarqués"
+
+[troops]
+value = 450
+unit = "persons"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "450 soldats, doublés pour un déploiement de courte durée"
+
+[transport_vehicles]
+value = 13
+unit = "1"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "13 chars Leclerc (une compagnie) ou 46 autres véhicules en plus ; quatre engins de débarquement dans le radier"
+
+[catapults]
+value = 0
+unit = "1"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "pont d envol continu à six spots, sans tremplin"
+
+[aircraft_max]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-mistral-class"
+note = "16 hélicoptères lourds ou 35 légers ; groupe aérien selon la mission, non saisi"
+
+[visual_range]
+value = 60600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 284000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 142000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 568000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 170000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 284000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 133.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 35.24
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:mistral"
+source = "wikipedia-mistral-class"
+note = "deux affûts doubles Simbad, missiles prêts au tir ; réserve non publiée"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-mistral-class"
+
+[[weapon]]
+key = "dbs:weapon:narwhal-20b"
+source = "wikipedia-mistral-class"
+note = "deux tourelleaux Narwhal 20B retenus fin 2011, premier montage sur le Dixmude en 2016 ; deux miniguns M134 non saisis"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-mistral-class"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-mistral-class"
+note = "quatre mitrailleuses de 12,7 mm"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-mistral-class"
+
+[[sensor]]
+key = "dbs:sensor:mrr3d-ng"
+source = "wikipedia-mistral-class"
+note = "radar de veille air-surface ; radar de navigation DRBN-38A et deux conduites de tir optroniques non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/surface/mistral-lhd.webp"
+title = "BPC Dixmude.jpg"
+author = "Simon Ghesquiere/Marine Nationale"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:BPC_Dixmude.jpg"
+
+[description]
+sources = ["wikipedia-mistral-class"]
+updated = "2026-12-01"
+en = '''The Mistral class are French amphibious helicopter carriers (porte-hélicoptères amphibies, PHA), built by DCNS and STX Europe at Brest and Saint-Nazaire. Mistral and Tonnerre entered service in 2006–2007 and Dixmude in 2012; two further ships, first built for Russia, were sold to Egypt. With a full-load displacement of 21,500 tonnes, they are the largest French warships after the aircraft carrier Charles de Gaulle.
+
+Their full-length flight deck has six landing spots and the hangar can hold up to 16 heavy helicopters, such as the NH90 Caïman, Tigre or Cougar. A floodable well deck launches landing craft, and the ships carry about 450 troops with their vehicles. All-electric propulsion drives two azimuth pods. Each ship also has a command centre able to host a joint or multinational staff, and a hospital. Self-defence is limited to Mistral missiles on Simbad mounts, 20 mm remotely operated Narwhal guns and machine guns.
+
+The ships have served in evacuations from Lebanon, the Libyan campaign of 2011, operations in Africa and humanitarian missions. In STORM the Mistral is an amphibious and air assault ship: it projects troops and helicopters ashore but depends on escorts for its protection.'''
+fr = '''Les navires de la classe Mistral sont des porte-hélicoptères amphibies (PHA) français, construits par DCNS et STX Europe à Brest et à Saint-Nazaire. Le Mistral et le Tonnerre entrent en service en 2006-2007 et le Dixmude en 2012 ; deux autres navires, d'abord construits pour la Russie, sont vendus à l'Égypte. Avec 21 500 tonnes à pleine charge, ce sont les plus grands bâtiments de guerre français après le porte-avions Charles de Gaulle.
+
+Leur pont d'envol continu compte six spots et le hangar peut accueillir jusqu'à 16 hélicoptères lourds, comme le NH90 Caïman, le Tigre ou le Cougar. Un radier inondable met à l'eau les engins de débarquement, et les navires embarquent environ 450 soldats avec leurs véhicules. La propulsion entièrement électrique entraîne deux pods orientables. Chaque navire dispose aussi d'un centre de commandement capable d'accueillir un état-major interarmées ou multinational, ainsi que d'un hôpital. L'autodéfense se limite à des missiles Mistral sur affûts Simbad, à des tourelleaux téléopérés Narwhal de 20 mm et à des mitrailleuses.
+
+Les navires servent lors d'évacuations au Liban, de la campagne de Libye de 2011, d'opérations en Afrique et de missions humanitaires. Dans STORM, le Mistral est un navire d'assaut amphibie et aéromobile : il projette troupes et hélicoptères à terre mais dépend de ses escorteurs pour sa protection.'''
+
+[[ship]]
+name = "Mistral"
+pennant = "L9013"
+commissioned = 2006
+status = "active"
+source = "wikipedia-mistral-class"
+
+[[ship]]
+name = "Tonnerre"
+pennant = "L9014"
+commissioned = 2006
+status = "active"
+source = "wikipedia-mistral-class"
+note = "la page donne aussi le 1er août 2007"
+
+[[ship]]
+name = "Dixmude"
+pennant = "L9015"
+commissioned = 2012
+status = "active"
+source = "wikipedia-mistral-class"

@@ -1,0 +1,229 @@
+key = "m-84"
+name = "M-84A4 Snajper"
+category = "main-battle-tank"
+nations = ["HR"]
+manufacturer = "Đuro Đaković (licence T-72, Yougoslavie) ; modernisation croate"
+official = "Glavni borbeni tenk M-84A4 Snajper"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-m-84"
+ref = "Operators"
+note = "Croatie : environ 40 M-84 achetés de 1996 à 2003, toute la flotte portée au standard A4 en 2008 ; 74 M-84A4 en service selon l'IISS 2024 (Wikipedia), une trentaine cédés à l'Ukraine en 2024-2025 ; Leopard 2A8 commandés en remplacement (livraisons prévues 2028-2030)"
+
+[length]
+value = 9.53
+unit = "m"
+class = "P"
+source = "wikipedia-m-84"
+ref = "Specifications"
+note = "canon vers l'avant ; caisse de 6,86 m ; valeurs de la famille M-84, non propres à la version A4"
+
+[width]
+value = 3.57
+unit = "m"
+class = "P"
+source = "wikipedia-m-84"
+ref = "Specifications"
+note = "valeur de la famille M-84"
+
+[height]
+value = 2.19
+unit = "m"
+class = "P"
+source = "wikipedia-m-84"
+ref = "Specifications"
+note = "valeur de la famille M-84"
+
+[mass_combat]
+value = 42000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-m-84"
+ref = "Technical data"
+note = "42 t ; 41,5 t selon Wikipedia ; valeur de la famille M-84"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-m-84"
+ref = "Specifications"
+note = "chef de char, tireur, conducteur ; chargeur automatique"
+
+[power]
+value = 750000.0
+unit = "W"
+class = "P"
+source = "wikipedia-m-84"
+ref = "Specifications"
+note = "V-46TK de 1 000 ch ; 780 kW selon le site aalan.hr ; un moteur de 1 100 ch d'origine allemande est évoqué pour le M-84A4 mais non confirmé"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "armyrecognition-m-84"
+ref = "Technical data"
+note = "65 km/h ; 68 km/h selon Wikipedia"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-m-84"
+ref = "Technical data"
+note = "700 km indiqués pour le M-84A4 ; Wikipedia donne 450 km sur carburant interne, 650 km avec réservoirs externes"
+
+[armour_turret_front_ke]
+value = 0.38
+unit = "m"
+class = "E"
+like = "dbs:ground:t-72m1"
+why = "blindage du M-84A4 non publié en équivalent acier ; le M-84 dérive du T-72M1 ; les modules additionnels de blindage réactif (non chiffrés dans les sources) ne sont pas comptés"
+
+[armour_turret_front_ce]
+value = 0.49
+unit = "m"
+class = "E"
+like = "dbs:ground:t-72m1"
+why = "même raisonnement que pour la tourelle contre projectile cinétique : protection du T-72M1 reprise, sans gain supposé du blindage réactif"
+
+[armour_hull_front_ke]
+value = 0.4
+unit = "m"
+class = "E"
+like = "dbs:ground:t-72m1"
+why = "caisse du M-84 de même conception que celle du T-72M1 ; blindage réactif additionnel non chiffré"
+
+[armour_hull_front_ce]
+value = 0.49
+unit = "m"
+class = "E"
+like = "dbs:ground:t-72m1"
+why = "même raisonnement que pour la caisse contre projectile cinétique"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-m-84"
+ref = "Fire control"
+note = "télémètre laser intégré au viseur jour-nuit ; le M-84A4 reçoit le viseur SCS-84, le calculateur balistique DBR-84 et la conduite de tir EFCS-3"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 448.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 672.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 448.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 672.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a46m"
+source = "wikipedia-m-84"
+note = "canon lisse de 125 mm 2A46 (famille) ; modélisé par la fiche 2A46M faute de fiche distincte pour le 2A46 d'origine ; munitions APFSDS-T, HE-FRAG et HEAT-FS"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "armyrecognition-m-84"
+ref = "Technical data"
+note = "42 coups au total, dont 22 dans le chargeur automatique"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-m-84"
+note = "mitrailleuse coaxiale M86 de 7,62 mm (copie yougoslave de la PKT)"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "aalan-main-battle-tanks"
+ref = "M-84"
+note = "dotation de la famille M-84 selon le site aalan.hr, non propre à la version A4"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-m-84"
+note = "mitrailleuse antiaérienne M87 de 12,7 mm (copie yougoslave de la NSVT)"
+
+[weapon.count]
+value = 360
+unit = "1"
+class = "P"
+source = "aalan-main-battle-tanks"
+ref = "M-84"
+note = "dotation de la famille M-84 selon le site aalan.hr, non propre à la version A4"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise (Wikipedia cite un ensemble Racal sans référence) : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-m-84", "armyrecognition-m-84", "aalan-main-battle-tanks"]
+updated = "2026-12-02"
+en = '''The M-84 is the Yugoslav main battle tank built under licence from the Soviet T-72 by Đuro Đaković, and the M-84A4 Snajper is the Croatian modernisation. Croatia bought about 40 M-84 from 1996 to 2003 and brought the whole fleet to the A4 standard in 2008. IISS 2024 figures quoted by Wikipedia give 74 in service, of which about thirty were handed to Ukraine in 2024-2025. Leopard 2A8 tanks are ordered as replacements, with deliveries planned for 2028-2030.
+
+The data are those of the M-84 family: 9.53 m long with the gun forward, 3.57 m wide, 2.19 m high and about 42 t. The crew is three, with an autoloader. A V-46TK diesel of 1 000 horsepower gives 65 km/h and a road range of 700 km for the A4. The gun is a 125 mm smoothbore with 42 rounds, 22 of them in the autoloader, with a 7.62 mm coaxial machine gun and a 12.7 mm anti-aircraft machine gun. The A4 has the SCS-84 sight with laser rangefinder, a DBR-84 ballistic computer and the EFCS-3 fire control.
+
+In STORM the M-84A4 is a medium-weight tank derived from the T-72 line. Its main limit is its armour, which is estimated from the T-72M1 because the reactive modules are not quantified in the sources.'''
+fr = '''Le M-84 est le char de combat yougoslave construit sous licence du T-72 soviétique par Đuro Đaković, et le M-84A4 Snajper en est la modernisation croate. La Croatie a acheté environ 40 M-84 de 1996 à 2003 et a porté toute la flotte au standard A4 en 2008. Les chiffres de l'IISS 2024 cités par Wikipedia en donnent 74 en service, dont une trentaine cédés à l'Ukraine en 2024-2025. Des Leopard 2A8 sont commandés en remplacement, avec des livraisons prévues en 2028-2030.
+
+Les données sont celles de la famille M-84 : 9,53 m de long canon vers l'avant, 3,57 m de large, 2,19 m de haut et environ 42 t. L'équipage est de trois hommes, avec un chargeur automatique. Un diesel V-46TK de 1 000 ch lui donne 65 km/h et un rayon de 700 km sur route pour l'A4. Le canon est un 125 mm à âme lisse avec 42 coups, dont 22 dans le chargeur automatique, avec une mitrailleuse coaxiale de 7,62 mm et une mitrailleuse antiaérienne de 12,7 mm. L'A4 reçoit le viseur SCS-84 à télémètre laser, un calculateur balistique DBR-84 et la conduite de tir EFCS-3.
+
+Dans STORM, le M-84A4 est un char de poids moyen dérivé de la lignée T-72. Sa principale limite est son blindage, estimé d'après le T-72M1 car les modules réactifs ne sont pas chiffrés dans les sources.'''
+
+[image]
+file = "images/ground/m-84.webp"
+title = "Croatian M-84 Karlovac 2009.jpg"
+author = "Ex13"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Croatian_M-84_Karlovac_2009.jpg"
+illustration = true
+note = "M-84 croate (version de base, pas A4 certifiée)"

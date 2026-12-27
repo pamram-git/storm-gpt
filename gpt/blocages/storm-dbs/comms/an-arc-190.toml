@@ -1,0 +1,24 @@
+key = "an-arc-190"
+name = "AN/ARC-190 (radio HF d aéronef)"
+kind = "hf-radio"
+nations = ["US"]
+manufacturer = "Collins (Rockwell Collins)"
+
+[frequency_min]
+value = 2000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-an-arc-190"
+
+[frequency_max]
+value = 30000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-an-arc-190"
+
+[power]
+value = 300.0
+unit = "W"
+class = "P"
+source = "wikipedia-an-arc-190"
+note = "plus de 300 W"

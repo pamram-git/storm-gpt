@@ -1,0 +1,15 @@
+key = "ru-bm-21-battalion"
+name = "Дивизион РСЗО БМ-21 «Град»"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:ground:bm-21"
+role = "launcher"
+
+[member.count]
+value = 18
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "dix-huit BM-21 sur camion forment le groupe de lance-roquettes de la brigade (Grau et Bartles, p. 236 ; wikipedia-bm-21 : groupe de dix-huit)"

@@ -1,0 +1,119 @@
+key = "50n6a"
+name = "50N6A (radar multifonction du S-350)"
+official = "50Н6А"
+category = "ground-radar"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "wikipedia-s-350"
+note = "mis en service avec le S-350 en février 2020 (wikipedia-s-350)"
+
+[chassis]
+value = "BAZ-69092-12"
+class = "P"
+source = "armyrecognition-50n6a"
+note = "camion 6×6 (la même source donne aussi un BAZ-6909 8×8)"
+
+[length]
+value = 10.92
+unit = "m"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-69092 (6x6), sans le radar ; 10 923 mm. Une autre page (BAZ-690921) donne 10 851 mm (БАЗ-69092)"
+
+[width]
+value = 2.75
+unit = "m"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-69092 (6x6), sans le radar ; 2 750 mm (БАЗ-69092)"
+
+[mass_combat]
+value = 28690.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-69092 (6x6), sans le radar ; masse totale autorisée du châssis. Trucksreview donne 29 390 kg (БАЗ-69092)"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-69092 (6x6), sans le radar ; 80 km/h sur route (БАЗ-69092)"
+
+[rcs_front]
+value = 589.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 884.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 589.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 884.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:50n6a"
+source = "armyrecognition-50n6a"
+ref = "Radar"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["armyrecognition-50n6a", "www1-s-350-2025", "wikipedia-s-350"]
+updated = "2026-12-17"
+en = '''The 50N6A is the multifunction radar of the Russian S-350 Vityaz air defence system. It is an X-band active electronically scanned array mounted on a rotating mast on an armoured BAZ truck, turning at 60 revolutions per minute and scanning electronically to either side, which gives all-round coverage for target detection, tracking, illumination and missile guidance.
+
+The radar can follow about 40 targets and engage eight at once, usually with two missiles each; one or two of them serve a battery, working with a 50K6A command post and the 50P6 launchers. Russian sources give it a viewing range of up to 250 kilometres. Like every radar of this kind it is a priority target for anti-radiation missiles and jamming.
+
+In STORM the 50N6A is the surveillance and fire-control radar of the S-350 battery, which guides its 9M96 missiles.'''
+fr = '''Le 50N6A est le radar multifonction du système russe de défense aérienne S-350 Vityaz. C'est une antenne à balayage électronique active en bande X, montée sur un mât tournant sur un camion BAZ blindé, qui tourne à 60 tours par minute et balaie électroniquement de chaque côté ; elle assure une couverture à 360° pour la détection, la poursuite, l'illumination des cibles et le guidage des missiles.
+
+Le radar suit environ 40 cibles et en engage huit à la fois, en général avec deux missiles chacune ; un ou deux servent une batterie, avec un poste de commandement 50K6A et les lanceurs 50P6. Les sources russes lui donnent une portée de veille allant jusqu'à 250 kilomètres. Comme tous les radars de ce type, c'est une cible prioritaire des missiles antiradars et du brouillage.
+
+Dans STORM, le 50N6A est le radar de veille et de conduite de tir de la batterie de S-350, qui guide ses missiles 9M96.'''
+
+[image]
+file = "images/ground/50n6a.webp"
+title = "S-350E Vityaz - MAKS2013part4-10.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:S-350E_Vityaz_-_MAKS2013part4-10.jpg"

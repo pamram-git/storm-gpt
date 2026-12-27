@@ -1,0 +1,221 @@
+key = "t-72amt"
+name = "T-72AMT"
+category = "main-battle-tank"
+nations = ["UA"]
+manufacturer = "Kyiv Armoured Plant"
+official = "Т-72АМТ"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "army-technology-t-72amt"
+note = "premier char remis à une unité ukrainienne en août 2017"
+
+[mass_combat]
+value = 41500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-72"
+note = "41,5 t du T-72A de départ ; masse du T-72AMT (blindage Nizh, moteur V-84-1) non publiée"
+
+[length]
+value = 9.5
+unit = "m"
+class = "P"
+source = "army-technology-t-72amt"
+
+[width]
+value = 3.5
+unit = "m"
+class = "P"
+source = "army-technology-t-72amt"
+
+[height]
+value = 2.2
+unit = "m"
+class = "P"
+source = "army-technology-t-72amt"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "army-technology-t-72amt"
+
+[power]
+value = 626388.0
+unit = "W"
+class = "P"
+source = "army-technology-t-72amt"
+note = "diesel de 840 ch"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "army-technology-t-72amt"
+note = "60 km/h sur route"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+note = "autonomie du T-72A (650 à 700 km avec fûts)"
+
+[armour_turret_front_ke]
+value = 0.41
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+note = "T-72A sans blindage réactif : 410 mm contre les obus-flèches (500 mm avec Kontakt-1)"
+
+[armour_turret_front_ce]
+value = 0.5
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+note = "T-72A sans blindage réactif : 500 mm contre les charges creuses"
+
+[armour_hull_front_ke]
+value = 0.36
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+note = "T-72A sans blindage réactif : 360 mm contre les obus-flèches"
+
+[armour_hull_front_ce]
+value = 0.49
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+note = "T-72A sans blindage réactif : 490 mm contre les charges creuses"
+
+[era]
+value = "heavy"
+class = "P"
+source = "army-technology-t-72amt"
+note = "blindage réactif Nizh (« Nozh ») de nouvelle génération, efficace aussi contre les obus-flèches, comme le Kontakt-5"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-t-72"
+note = "le T-72A remplace le télémètre à coïncidence par un télémètre laser"
+
+[steel_hull_side]
+value = 0.08
+unit = "m"
+class = "P"
+source = "cyclowiki-t-72"
+note = "flanc de caisse de 80 mm de la famille T-72"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 446.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 669.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 446.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 669.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.08
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "80 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:2a46m-4"
+source = "army-technology-t-72amt"
+note = "canon lisse 2A46 de 125 mm, même famille que le 2A46M-4 saisi"
+
+[[store]]
+key = "dbs:munition:kombat"
+source = "army-technology-t-72amt"
+note = "missile Kombat tiré par le canon, guidage laser semi-automatique"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-72"
+note = "PKT coaxiale de la famille T-72"
+
+[weapon.count]
+value = 1250
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-t-72"
+note = "NSVT de 12,7 mm de la famille T-72"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radios numériques Aselsan et Lybid K2 publiées sans caractéristiques : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/t-72amt.webp"
+title = "T-72AMT, Kyiv 2021, 01.jpg"
+author = "VoidWanderer"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:T-72AMT,_Kyiv_2021,_01.jpg"
+
+[description]
+sources = ["army-technology-t-72amt", "wikipedia-t-72"]
+updated = "2026-11-30"
+en = '''The T-72AMT is a Ukrainian modernisation of the Soviet T-72A and T-72B tanks, carried out by the Kyiv Armoured Plant from 2017 to put stored tanks back into service. Ukraine inherited many T-72s at the end of the Soviet Union, and this programme turned them into tanks closer to modern standards.
+
+The upgrade adds Ukrainian Nizh or Kontakt-type reactive armour, new day and night sights, satellite navigation and modern radios, and allows the 125 mm gun to fire the Ukrainian Kombat laser-guided anti-tank missile, which can engage targets at about five kilometres. Weighing about 45 tonnes, the T-72AMT keeps the hull, engine and autoloader of the original T-72, with a crew of three.
+
+In STORM the T-72AMT is an upgraded Ukrainian T-72, able to fire guided missiles through its gun.'''
+fr = '''Le T-72AMT est une modernisation ukrainienne des chars soviétiques T-72A et T-72B, menée par l'usine blindée de Kiev à partir de 2017 pour remettre en service des chars stockés. L'Ukraine a hérité de nombreux T-72 à la fin de l'Union soviétique, et ce programme en a fait des chars plus proches des standards modernes.
+
+La modernisation ajoute un blindage réactif ukrainien de type Nij ou Kontakt, de nouveaux viseurs de jour et de nuit, la navigation par satellite et des radios modernes, et permet au canon de 125 mm de tirer le missile antichar ukrainien Kombat à guidage laser, capable d'engager des cibles à environ cinq kilomètres. D'environ 45 tonnes, le T-72AMT garde la caisse, le moteur et le chargeur automatique du T-72 d'origine, avec un équipage de trois.
+
+Dans STORM, le T-72AMT est un T-72 ukrainien modernisé, capable de tirer des missiles guidés par son canon.'''

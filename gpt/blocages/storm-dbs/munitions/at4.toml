@@ -1,0 +1,88 @@
+key = "at4"
+name = "AT4 CS 84 mm (ABL, Pansarskott m/86)"
+kind = "anti-tank-missile"
+nations = ["SE", "FR", "US"]
+manufacturer = "Saab Bofors Dynamics"
+official = "AT4"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-at4"
+note = "en service depuis 1987 ; la version CS se tire depuis un local fermé"
+
+[mass]
+value = 8.0
+unit = "kg"
+class = "P"
+source = "wikipedia-at4"
+note = "arme complète AT4 CS, jetable ; 6,7 kg pour l'AT4"
+
+[diameter]
+value = 0.084
+unit = "m"
+class = "P"
+source = "wikipedia-at4"
+
+[warhead_type]
+value = "HEAT"
+class = "P"
+source = "wikipedia-at4"
+note = "charge creuse, 440 g d'octogène et de TNT (octol)"
+
+[penetration_shaped]
+value = 0.45
+unit = "m"
+class = "P"
+source = "wikipedia-at4"
+note = "jusqu'à 450 mm d'acier à blindage homogène (AT4) ; pas de valeur propre à l'AT4 CS"
+
+[range_max]
+value = 300.0
+unit = "m"
+class = "P"
+source = "wikipedia-at4"
+note = "portée efficace sur cible ponctuelle ; 500 m sur cible de zone"
+
+[speed_max]
+value = 220.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-at4"
+note = "vitesse initiale de l'AT4 CS ; 290 m/s pour l'AT4"
+
+[guidance]
+value = "unguided"
+class = "P"
+source = "wikipedia-at4"
+note = "arme non guidée, tirée à vue"
+
+[attack_profile]
+value = "direct"
+class = "P"
+source = "wikipedia-at4"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[warhead_mass]
+value = 2.03
+unit = "kg"
+class = "C"
+model = "warhead-fraction-v1"
+inputs = ["mass"]
+note = "25,3 % de la masse au lancement, moyenne des munitions de la même famille : 3m-14, 3m-54, 9m112, 9m119-svir, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, 9m22u, 9m27f, 9m55k, 9m723, accular-122, agm-119-penguin, agm-65e, agm-65f, agm-65g, agm-88-harm, atacms-m39, atmaca, brimstone-2, cirit, eryx, exocet-am39, exocet-mm40-b3, exocet-sm39, extra-306, fgm-148-javelin, fp-1, geran-2, geran-3, geran-5, harpoon-block-2, helsing-hx2, hot-3, jassm-er, kemankes-1, kh-101, kh-22, kh-29l, kh-31a, kh-31p, kh-35u, kh-47m2, kh-555, kh-59mk2, lancet-3, liutyi, m21-feniks-z, marte-mk2s, martlet, mdcn, nlaw, nsm, p-15-termit, p-700-granit, p-800-oniks, palianytsia, panzerfaust-3, predator-hawk, r-360-neptune, ram-ii, rbs-15-mk1, rbs-15-mk3, sea-venom, som-a, storm-shadow, teseo-mk2a, tomahawk-block-4, tow-2a, tr-122, trg-300, uj-26-bober, warmate"
+
+[explosive_mass]
+value = 0.769
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

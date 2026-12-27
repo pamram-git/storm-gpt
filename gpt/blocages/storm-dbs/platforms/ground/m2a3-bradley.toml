@@ -1,0 +1,252 @@
+key = "m2a3-bradley"
+name = "M2A3 Bradley"
+category = "infantry-fighting-vehicle"
+nations = ["US"]
+manufacturer = "BAE Systems"
+official = "M2A3 Bradley Fighting Vehicle"
+
+[in_service]
+value = 2000
+unit = "year"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Variants"
+
+[length]
+value = 6.55
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Specifications"
+
+[width]
+value = 3.6
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Specifications"
+
+[height]
+value = 3.3
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Variants"
+note = "M2A3, au tourelleau du chef"
+
+[mass_combat]
+value = 29940.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Variants"
+note = "M2A3"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-m2-bradley"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-m2-bradley"
+
+[power]
+value = 447000.0
+unit = "W"
+class = "P"
+source = "bae-bradley"
+note = "Cummins VTA-903T, 600 ch"
+
+[speed_max_road]
+value = 16.94
+unit = "m/s"
+class = "P"
+source = "bae-bradley"
+note = "61 km/h"
+
+[range_road]
+value = 402000.0
+unit = "m"
+class = "P"
+source = "bae-bradley"
+
+[aluminium_hull_front]
+value = 0.0254
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "caisse d aluminium de 25,4 mm"
+
+[aluminium_hull_side]
+value = 0.0254
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "caisse d aluminium de 25,4 mm"
+
+[steel_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "plaques d acier de 32 mm ajoutées sur les flancs depuis le M2A2"
+
+[steel_turret_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "plaques d acier de 32 mm ajoutées à l avant de tourelle depuis le M2A2"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Fire control"
+note = "télémètre laser à sécurité oculaire de l IBAS"
+
+[thermal_generation]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Fire control"
+note = "IBAS avec caméra infrarouge de deuxième génération"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-m2-bradley"
+ref = "Protection"
+note = "deux lance-grenades M257 de quatre tubes"
+
+[visual_range]
+value = 5700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 212.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 318.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 212.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 318.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.0087
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 25 mm d'aluminium × 0,344"
+
+[armour_hull_front_ce]
+value = 0.0087
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 25 mm d'aluminium × 0,344"
+
+[armour_turret_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "32 mm d'acier"
+
+[armour_turret_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "32 mm d'acier"
+
+[armour_hull_side]
+value = 0.0407
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side", "aluminium_hull_side"]
+note = "32 mm d'acier et 25 mm d'aluminium × 0,344"
+
+[[weapon]]
+key = "dbs:weapon:m242"
+source = "wikipedia-m2-bradley"
+ref = "Armament"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-m2-bradley"
+note = "M240C coaxiale (version de la FN MAG)"
+
+[weapon.count]
+value = 2200
+unit = "1"
+class = "P"
+source = "wikipedia-m2-bradley"
+
+[[comm]]
+key = "dbs:comm:sincgars-vehicular"
+source = "fm-11-32"
+note = "le SINCGARS remplace toutes les radios VHF de véhicule de la série AN/VRC-12"
+
+[image]
+file = "images/ground/m2a3-bradley.webp"
+title = "M2a3-bradley07.jpg"
+author = "Shane A. Cuomo, U.S. Air Force"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3AM2a3-bradley07.jpg"
+
+[description]
+sources = ["wikipedia-m2-bradley", "bae-bradley"]
+updated = "2026-11-30"
+en = '''The M2A3 is the digitised version of the American M2 Bradley infantry fighting vehicle, built by BAE Systems and in service since 2000. It equips the armoured brigade combat teams of the US Army, including those deployed in Poland and the Baltic states.
+
+The M2A3 adds second-generation thermal sights for the gunner and an independent commander's sight, which allows hunter-killer engagements, a digital battle-management system and improved armour. It keeps the 25 mm M242 Bushmaster chain gun and the twin TOW missile launcher. Weighing about 33 tonnes, it carries a crew of three and six infantrymen. Later versions such as the M2A4 add more engine power and electrical capacity.
+
+In STORM the M2A3 is the digitised American Bradley, with modern thermal sights, a 25 mm cannon and TOW missiles.'''
+fr = '''Le M2A3 est la version numérisée du véhicule de combat d'infanterie américain M2 Bradley, construite par BAE Systems et en service depuis 2000. Il équipe les brigades blindées de l'US Army, y compris celles déployées en Pologne et dans les pays baltes.
+
+Le M2A3 ajoute des viseurs thermiques de deuxième génération pour le tireur et un viseur indépendant pour le chef, qui permet le combat en chasseur-tueur, un système numérique de gestion du champ de bataille et un blindage amélioré. Il garde le canon-mitrailleur M242 Bushmaster de 25 mm et le lanceur double de missiles TOW. D'environ 33 tonnes, il transporte un équipage de trois et six fantassins. Les versions suivantes comme le M2A4 apportent plus de puissance moteur et de capacité électrique.
+
+Dans STORM, le M2A3 est le Bradley américain numérisé, avec des viseurs thermiques modernes, un canon de 25 mm et des missiles TOW.'''

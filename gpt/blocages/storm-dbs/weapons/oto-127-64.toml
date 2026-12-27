@@ -1,0 +1,61 @@
+key = "oto-127-64"
+name = "Otobreda 127/64 LW"
+kind = "gun"
+nations = ["IT", "DE"]
+manufacturer = "Leonardo (Otobreda)"
+
+[caliber]
+value = 0.127
+unit = "m"
+class = "P"
+source = "wikipedia-oto-127-64"
+
+[rate_of_fire]
+value = 0.533
+unit = "Hz"
+class = "P"
+source = "wikipedia-oto-127-64"
+note = "32 coups par minute"
+
+[mass]
+value = 33000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-oto-127-64"
+note = "affût vide"
+
+[muzzle_velocity]
+value = 808.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-oto-127-64"
+
+[range_max]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "wikipedia-oto-127-64"
+note = "portée efficace avec munitions classiques ; 70 à 120 km avec les obus guidés Vulcano"
+
+[ready_rounds]
+value = 56
+unit = "1"
+class = "P"
+source = "wikipedia-oto-127-64"
+note = "quatre tambours de 14 obus (un prêt et 13 en réserve)"
+
+[shell_explosive_mass]
+value = 2.98
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

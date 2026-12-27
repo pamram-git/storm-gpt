@@ -1,0 +1,11 @@
+key = "viviane"
+name = "Viviane (viseur thermique de la Gazelle)"
+official = "Viviane"
+kind = "electro-optical"
+manufacturer = "SFIM (Safran)"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-gazelle"
+note = "système d imagerie thermique"

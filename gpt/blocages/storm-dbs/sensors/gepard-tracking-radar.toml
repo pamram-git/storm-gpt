@@ -1,0 +1,16 @@
+key = "gepard-tracking-radar"
+name = "Radar de poursuite du Gepard (Siemens-Albis)"
+kind = "radar-ground-air-search"
+manufacturer = "Siemens-Albis"
+
+[band]
+value = "Ku"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+
+[range_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "wikipedia-flakpanzer-gepard"
+note = "portée de poursuite, antenne en rotation sur 180 degrés"

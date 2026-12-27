@@ -1,0 +1,15 @@
+key = "tr-e-7t-squadron"
+name = "131. Filo (E-7T Barış Kartalı)"
+nations = ["TR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:wedgetail-aew1"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "scramble-turkey-air-force-orbat"
+note = "Quatre E-7T, tous au 131 Filo de Konya, seul escadron d'alerte avancée ; flotte de 4 confirmée par la liste Wikipedia."

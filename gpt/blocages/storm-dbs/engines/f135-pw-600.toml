@@ -1,0 +1,36 @@
+key = "f135-pw-600"
+name = "F135-PW-600"
+kind = "turbofan-afterburning"
+manufacturer = "Pratt & Whitney"
+
+[thrust_afterburner]
+value = 177929.0
+unit = "N"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Propulsion"
+note = "40 000 lb, poussée non installée ; 40 500 lb en sustentation verticale avec la soufflante de sustentation"
+
+[thrust_dry]
+value = 111206.0
+unit = "N"
+class = "P"
+source = "lm-f-35-fast-facts-2020"
+ref = "Propulsion"
+note = "25 000 lb, poussée non installée"
+
+[sfc_dry]
+value = 0.0000225
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 12 turbofans à postcombustion"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"

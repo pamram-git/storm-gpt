@@ -1,0 +1,15 @@
+key = "pt-f-16am-mlu-squadron"
+name = "Esquadra 201/301 F-16"
+nations = ["PT"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-16am-mlu"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "E"
+like = "dbs:formation:ro-f-16am-mlu-squadron"
+why = "Parc portugais non publié dans les pages lues (deux escadrons à Monte Real) ; même appareil que l'escadrille roumaine."

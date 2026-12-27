@@ -1,0 +1,11 @@
+key = "skyguard"
+name = "Skyguard (conduite de tir)"
+kind = "radar-ground-air-search"
+manufacturer = "Oerlikon Contraves, Ericsson"
+
+[range_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-skyguard"
+note = "radar de veille Doppler à impulsions, 20 km au plus ; radar de poursuite monopulse et caméra de télévision coaxiale ; efficacité de la conduite de tir jusqu à 4 000 m de distance et 3 000 m d altitude (Wikipedia, Oerlikon GDF)"

@@ -1,0 +1,193 @@
+key = "leopard-1a5"
+name = "Leopard 1A5"
+category = "main-battle-tank"
+nations = ["UA", "GR", "TR"]
+manufacturer = "Krauss-Maffei"
+official = "Leopard 1A5"
+
+[in_service]
+value = 1986
+unit = "year"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "premier véhicule modifié livré en décembre 1986"
+
+[mass_combat]
+value = 42200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-leopard-1"
+
+[length]
+value = 9.54
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "canon vers l avant"
+
+[width]
+value = 3.37
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-1"
+
+[height]
+value = 2.7
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "hors tout (2,39 m au toit de tourelle)"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-leopard-1"
+
+[power]
+value = 610000.0
+unit = "W"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "MTU MB 838 CaM 500, 820 ch"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "65 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "450 km en tout-terrain"
+
+[steel_hull_front]
+value = 0.07
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "acier de 10 à 70 mm RHAe, valeur haute attribuée à l avant"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "EMES 18 : télémètre laser Nd:YAG"
+
+[thermal_generation]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "imageur thermique Carl Zeiss WBG-X (première génération)"
+
+[visual_range]
+value = 4600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 449.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 674.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 449.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 674.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.07
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "70 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.07
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "70 mm d'acier"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:l7a3"
+source = "wikipedia-leopard-1"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-leopard-1"
+note = "deux MG 3 (coaxiale et antiaérienne)"
+
+[weapon.count]
+value = 5500
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "5 500 coups, dont 1 250 pour la coaxiale"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/leopard-1a5.webp"
+title = "Leopard 1A5.jpg"
+author = "Rainer Lippert"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ALeopard_1A5.jpg"
+
+[description]
+sources = ["wikipedia-leopard-1"]
+updated = "2026-11-30"
+en = '''The Leopard 1 was the first West German main battle tank, built by Krauss-Maffei from 1965 and exported to many armies. The A5 version, introduced from 1986, added a modern fire-control system with a thermal sight to the older tanks, while keeping the 105 mm L7A3 rifled gun.
+
+Weighing about 42 tonnes, the Leopard 1 was designed according to the doctrine of its time, which favoured mobility and firepower over protection: it is fast but lightly armoured, and vulnerable to modern anti-tank weapons and to the guns of other tanks. After its retirement from Western armies, refurbished Leopard 1A5s were delivered to Ukraine from 2023, where they are used mainly for fire support.
+
+In STORM the Leopard 1A5 is a fast but lightly protected older tank, suited to fire support rather than to tank duels.'''
+fr = '''Le Leopard 1 a été le premier char de combat ouest-allemand, construit par Krauss-Maffei à partir de 1965 et exporté dans de nombreuses armées. La version A5, introduite à partir de 1986, a ajouté aux chars anciens une conduite de tir moderne avec caméra thermique, tout en gardant le canon rayé de 105 mm L7A3.
+
+D'environ 42 tonnes, le Leopard 1 a été conçu selon la doctrine de son époque, qui privilégiait la mobilité et la puissance de feu sur la protection : il est rapide mais peu blindé, et vulnérable aux armes antichars modernes et aux canons des autres chars. Après son retrait des armées occidentales, des Leopard 1A5 remis en état ont été livrés à l'Ukraine à partir de 2023, où ils servent surtout à l'appui feu.
+
+Dans STORM, le Leopard 1A5 est un char ancien rapide mais peu protégé, fait pour l'appui feu plutôt que pour le duel de chars.'''

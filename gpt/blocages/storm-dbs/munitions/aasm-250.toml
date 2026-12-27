@@ -1,0 +1,78 @@
+key = "aasm-250"
+name = "AASM Hammer 250 (SBU-38)"
+official = "AASM 250"
+kind = "guided-bomb"
+nations = ["FR", "UA"]
+manufacturer = "Safran Electronics & Defense"
+
+[in_service]
+value = 2007
+unit = "year"
+class = "P"
+source = "wikipedia-aasm"
+
+[mass]
+value = 340.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aasm"
+note = "version de 250 kg"
+
+[length]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-aasm"
+
+[diameter]
+value = 0.273
+unit = "m"
+class = "P"
+source = "wikipedia-mk82"
+note = "corps de bombe Mk 82, l un des corps de 250 kg admis"
+
+[warhead_mass]
+value = 241.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mk82"
+note = "corps de bombe Mk 82 complet"
+
+[explosive_mass]
+value = 89.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mk82"
+note = "tritonal du Mk 82"
+
+[range_max]
+value = 59000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aasm"
+note = "plus de 32 milles nautiques tiré de haute altitude, 8 milles à basse altitude (Sagem, 2011) ; plus de 70 km dans l infobox"
+
+[cep]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-aasm"
+note = "version SBU-38 à navigation inertielle et GPS ; 1 m pour la version infrarouge SBU-64"
+
+[guidance]
+value = "GPS/INS"
+class = "P"
+source = "wikipedia-aasm"
+
+[explosive_type]
+value = "Tritonal"
+class = "P"
+source = "wikipedia-mk82"
+
+[tnt_factor]
+value = 1.05
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["explosive_type"]
+note = "efficacité relative publiée de l'explosif (Tritonal)"

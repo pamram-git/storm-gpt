@@ -1,0 +1,76 @@
+key = "cta-40"
+name = "40CTC (canon de 40 mm CTA)"
+official = "40CTC"
+kind = "gun"
+nations = ["FR", "GB", "BE"]
+manufacturer = "CTA International (KNDS France, BAE Systems)"
+
+[caliber]
+value = 0.04
+unit = "m"
+class = "P"
+source = "wikipedia-40ct"
+note = "munition télescopée 40 × 255 mm"
+
+[mass]
+value = 340.0
+unit = "kg"
+class = "P"
+source = "wikipedia-40ct"
+
+[rate_of_fire]
+value = 3.333
+unit = "Hz"
+class = "P"
+source = "wikipedia-40ct"
+note = "200 coups par minute"
+
+[muzzle_velocity]
+value = 1500.0
+unit = "m/s"
+class = "P"
+source = "cta-international-ammunition"
+note = "flèche APFSDS-T, plus de 1 500 m/s"
+
+[range_max]
+value = 2500.0
+unit = "m"
+class = "P"
+source = "cta-international-ammunition"
+note = "portée efficace de la flèche, plus de 2 500 m ; 4 000 m contre les cibles aériennes"
+
+[penetration_kinetic]
+value = 0.14
+unit = "m"
+class = "P"
+source = "cta-international-ammunition"
+note = "140 mm d acier à blindage homogène à 1 500 m"
+
+[penetration_range]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "cta-international-ammunition"
+
+[ready_rounds]
+value = 60
+unit = "1"
+class = "P"
+source = "knds-40cta-turret"
+note = "60 coups prêts au tir dans l alimentation de la tourelle"
+
+[shell_explosive_mass]
+value = 0.093
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

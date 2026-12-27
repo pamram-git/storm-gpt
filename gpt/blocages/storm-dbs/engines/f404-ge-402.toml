@@ -1,0 +1,36 @@
+key = "f404-ge-402"
+name = "F404-GE-402"
+kind = "turbofan-afterburning"
+manufacturer = "General Electric"
+
+[thrust_afterburner]
+value = 78956.0
+unit = "N"
+class = "P"
+source = "midway-f-a-18"
+ref = "Powerplant"
+note = "17 750 lbf"
+
+[thrust_dry]
+value = 48930.0
+unit = "N"
+class = "P"
+source = "midway-f-a-18"
+ref = "Powerplant"
+note = "11 000 lbf"
+
+[sfc_dry]
+value = 2.3e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-f404"
+ref = "Specifications"
+note = "famille F404, poussée militaire"
+
+[sfc_afterburner]
+value = 4.9e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-f404"
+ref = "Specifications"
+note = "famille F404, pleine postcombustion"

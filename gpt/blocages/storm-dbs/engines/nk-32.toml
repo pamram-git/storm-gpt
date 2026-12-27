@@ -1,0 +1,39 @@
+key = "nk-32"
+name = "Kuznetsov NK-32"
+official = "НК-32"
+kind = "turbofan-afterburning"
+manufacturer = "Kuznetsov (Samara)"
+
+[thrust_dry]
+value = 137000.0
+unit = "N"
+class = "P"
+source = "wikipedia-nk-32"
+note = "14 000 kgf en croisière"
+
+[thrust_afterburner]
+value = 245000.0
+unit = "N"
+class = "P"
+source = "wikipedia-nk-32"
+note = "25 000 kgf"
+
+[sfc_dry]
+value = 2.054e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-nk-32"
+note = "0,72 à 0,73 kg/(kgf·h) en subsonique, 0,725 retenu"
+
+[sfc_afterburner]
+value = 4.815e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-nk-32"
+note = "1,70 kg/(kgf·h) en supersonique"
+
+[mass]
+value = 3400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-nk-32"

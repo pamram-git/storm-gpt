@@ -1,0 +1,44 @@
+key = "f100-pw-229"
+name = "Pratt & Whitney F100-PW-229"
+kind = "turbofan-afterburning"
+manufacturer = "Pratt & Whitney"
+
+[thrust_dry]
+value = 79200.0
+unit = "N"
+class = "P"
+source = "wikipedia-f100"
+ref = "Specifications (F100-PW-229)"
+note = "17 800 lbf (79,2 kN) en puissance intermédiaire (sans postcombustion)"
+
+[thrust_afterburner]
+value = 129700.0
+unit = "N"
+class = "P"
+source = "wikipedia-f100"
+ref = "Specifications (F100-PW-229)"
+note = "29 160 lbf (129,7 kN) avec postcombustion"
+
+[sfc_dry]
+value = 2.153e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-f100"
+ref = "Specifications (F100-PW-229)"
+note = "0,76 lb/(lbf·h), soit 77,5 kg/(kN·h), en puissance intermédiaire"
+
+[sfc_afterburner]
+value = 5.494e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-f100"
+ref = "Specifications (F100-PW-229)"
+note = "1,94 lb/(lbf·h), soit 197,8 kg/(kN·h), avec postcombustion"
+
+[mass]
+value = 1737.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f100"
+ref = "Specifications (F100-PW-229)"
+note = "3 829 lb, masse à sec"

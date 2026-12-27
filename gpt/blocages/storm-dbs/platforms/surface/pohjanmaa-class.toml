@@ -1,0 +1,230 @@
+key = "pohjanmaa-class"
+name = "Pohjanmaa (corvette multirôle, programme Squadron 2020)"
+official = "Pohjanmaa-luokka"
+category = "corvette"
+nations = ["FI"]
+manufacturer = "Rauma Marine Constructions"
+
+[in_service]
+value = 2027
+unit = "year"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+note = "mise en service du premier navire prévue en 2027 (échelonnée jusqu'en 2029) ; première unité lancée le 21 mai 2025, essais en mer en 2026 ; noms des unités non publiés"
+
+[length]
+value = 117.0
+unit = "m"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+
+[beam]
+value = 16.0
+unit = "m"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+
+[draught]
+value = 5.0
+unit = "m"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+
+[displacement_full]
+value = 4300000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+note = "environ 4 300 t"
+
+[power]
+value = 28000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+note = "CODLAG : une turbine à gaz GE LM2500 et quatre groupes MAN 12V175D-MEL de 1 920 kW"
+
+[speed_max]
+value = 13.38
+unit = "m/s"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+note = "26 nœuds, plus selon le texte"
+
+[range_cruise]
+value = 6482000
+unit = "m"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+note = "3 500 milles marins (6 500 km), vitesse non précisée"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "E"
+like = "dbs:surface:braunschweig-k130"
+why = "vitesse de la distance franchissable non publiée ; corvette européenne récente de même vitesse maximale (26 nœuds) : vitesse publiée de sa distance franchissable (15 nœuds) reprise"
+
+[crew]
+value = 70
+unit = "persons"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+note = "environ 70 personnes"
+
+[visual_range]
+value = 35600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 25400.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 12700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 50800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 15200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 25400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 20.72
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "wikipedia-pohjanmaa-class"
+ref = "Armament"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+note = "une cellule Mk 41 de huit cases, quatre ESSM Block 2 par case"
+
+[[store]]
+key = "dbs:munition:gabriel-v"
+source = "wikipedia-pohjanmaa-class"
+ref = "Armament"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+note = "deux lanceurs de quatre missiles Gabriel V (PTO 2020)"
+
+[[store]]
+key = "dbs:munition:tp-47"
+source = "wikipedia-pohjanmaa-class"
+ref = "Armament"
+note = "lance-torpilles Saab pour torpilles légères ; nombre non publié"
+
+[[weapon]]
+key = "dbs:weapon:bofors-57-mk3"
+source = "wikipedia-pohjanmaa-class"
+ref = "Armament"
+note = "canon Bofors de 57 mm L/70 Mk 3 ; deux postes Saab Trackfire non modélisés"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:sea-giraffe-4a"
+source = "wikipedia-pohjanmaa-class"
+ref = "Sensors"
+note = "quatre radars Sea Giraffe 4A FF à antenne active en bande S ; un Sea Giraffe 1X en bande X et deux directeurs Ceros 200 non modélisés"
+
+[[sensor]]
+key = "dbs:sensor:ss2030"
+source = "wikipedia-pohjanmaa-class"
+ref = "Sensors"
+note = "sonar de coque Kongsberg SS2030 ; sonar à immersion variable SD9500 non modélisé"
+
+[[sensor]]
+key = "dbs:sensor:sonac-dts"
+source = "wikipedia-pohjanmaa-class"
+ref = "Sensors"
+note = "sonar actif à immersion variable et antenne remorquée passive Patria Sonac DTS"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-pohjanmaa-class"]
+updated = "2026-12-02"
+en = '''The Pohjanmaa class is a group of four multirole corvettes built by Rauma Marine Constructions for the Finnish Navy under the Squadron 2020 programme. They are meant mainly for coastal and littoral operations in the Baltic Sea, and are to replace the older minelayers and the Rauma-class missile boats. The first ship was launched on 21 May 2025; the lead ship is planned to enter service in 2027 and all four by 2029. A stern deck and hangar take one medium helicopter and an unmanned aircraft, and rails at the stern can carry mines.
+
+The ships are 117 m long, 16 m wide, with a draught of 5 m and a displacement of about 4 300 tonnes. A combined diesel-electric and gas turbine plant of 28 MW, with one GE LM2500 turbine and four MAN diesel generators, gives more than 26 knots and a range of 3 500 nautical miles. The crew is about 70. Armament is a 57 mm Bofors gun, an eight-cell Mk 41 launcher for 32 ESSM Block 2 missiles, eight Gabriel V anti-ship missiles, light torpedo launchers and decoy launchers. Four Sea Giraffe 4A radars, a hull sonar and a Patria towed sonar complete the sensors.
+
+In STORM the Pohjanmaa class is a corvette for air defence, anti-ship strike and anti-submarine work in the Baltic, and its main limit is that its ships are not yet in service and their unit names are not published.'''
+fr = '''La classe Pohjanmaa est un groupe de quatre corvettes multirôles construites par Rauma Marine Constructions pour la marine finlandaise dans le cadre du programme Squadron 2020. Elles sont destinées surtout aux opérations côtières et littorales en mer Baltique, et doivent remplacer les anciens mouilleurs de mines et les vedettes lance-missiles de la classe Rauma. Le premier navire a été lancé le 21 mai 2025 ; la tête de série doit entrer en service en 2027 et les quatre unités en 2029. Une plateforme arrière et un hangar accueillent un hélicoptère moyen et un aéronef sans pilote, et des rails à l'arrière peuvent porter des mines.
+
+Les navires mesurent 117 m de long et 16 m de large, avec un tirant d'eau de 5 m et un déplacement d'environ 4 300 tonnes. Une propulsion combinée diesel-électrique et turbine à gaz de 28 MW, avec une turbine GE LM2500 et quatre groupes diesel MAN, donne plus de 26 nœuds et une autonomie de 3 500 milles marins. L'équipage est d'environ 70 personnes. L'armement comprend un canon Bofors de 57 mm, un lanceur Mk 41 de huit cases pour 32 missiles ESSM Block 2, huit missiles antinavires Gabriel V, des lance-torpilles légers et des lanceurs de leurres. Quatre radars Sea Giraffe 4A, un sonar de coque et un sonar remorqué Patria complètent les capteurs.
+
+Dans STORM, la classe Pohjanmaa est une corvette de défense aérienne, de frappe antinavire et de lutte anti-sous-marine en Baltique, et sa principale limite est que ses navires ne sont pas encore en service et que les noms des unités ne sont pas publiés.'''

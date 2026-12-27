@@ -1,0 +1,15 @@
+key = "ua-leopard-1a5-company"
+name = "Compagnie de chars Leopard 1A5"
+nations = ["UA"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-1a5"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "P"
+source = "dtic-soviet-tank-company"
+note = "organisation de compagnie de chars d origine soviétique (3 × 3 plus 1) ; effectif ukrainien non publié"

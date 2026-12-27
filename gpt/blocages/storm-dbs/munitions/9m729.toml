@@ -1,0 +1,90 @@
+key = "9m729"
+name = "9M729 (Iskander-K)"
+official = "9М729"
+nato = "SSC-8 Screwdriver"
+kind = "land-attack-cruise-missile"
+nations = ["RU"]
+manufacturer = "Novator"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "csis-9m729"
+note = "deux bataillons déployés en 2017 selon les responsables américains"
+
+[length]
+value = 7.0
+unit = "m"
+class = "P"
+source = "csis-9m729"
+note = "6 à 8 m publiés, milieu de la fourchette ; conteneur de 53 cm plus long que celui de la 9M728 (globalsecurity-ssc-8)"
+
+[diameter]
+value = 0.514
+unit = "m"
+class = "P"
+source = "csis-9m729"
+
+[mass]
+value = 1770.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:3m-14"
+why = "missile de croisière dérivé du Kalibr 3M-14 (masse de la 9M729 non publiée), booster compris"
+
+[warhead_mass]
+value = 450.0
+unit = "kg"
+class = "P"
+source = "csis-9m729"
+note = "charge utile de 450 kg ; 400 à 500 kg selon globalsecurity-ssc-8"
+
+[range_max]
+value = 2500000.0
+unit = "m"
+class = "P"
+source = "csis-9m729"
+note = "2 500 km, estimation américaine (NASIC 2017) reprise par csis-9m729 et par armyrecognition-9m729-2025 ; le chiffre russe de 480 km (globalsecurity-ssc-8, janvier 2019) est démenti par l emploi au combat : un missile tiré le 5 octobre 2025 a parcouru plus de 1 200 km avant de frapper près de Lviv (armyrecognition-9m729-2025)"
+
+[range_min]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-ssc-8"
+
+[speed_cruise]
+value = 240.0
+unit = "m/s"
+class = "E"
+like = "dbs:munition:3m-14"
+why = "sub-sonique comme le Kalibr dont elle est dérivée (vitesse de la 9M729 non publiée)"
+
+[terminal_altitude]
+value = 100.0
+unit = "m"
+class = "E"
+like = "dbs:munition:3m-14"
+why = "vol rasant comme le Kalibr 3M-14 (altitude de la 9M729 non publiée)"
+
+[guidance]
+value = "inertial, GLONASS/GPS satellite"
+class = "P"
+source = "globalsecurity-ssc-8"
+note = "navigation inertielle avec correction Doppler et GLONASS/GPS ; autodirecteur radar final présumé mais non confirmé, non saisi"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 170.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

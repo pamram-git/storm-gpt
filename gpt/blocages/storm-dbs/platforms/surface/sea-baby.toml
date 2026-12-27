@@ -1,0 +1,171 @@
+key = "sea-baby"
+name = "SEA BABY"
+category = "unmanned-surface-vessel"
+nations = ["UA"]
+manufacturer = "Service de sécurité d'Ukraine (SBU)"
+
+[length]
+value = 6.0
+unit = "m"
+class = "P"
+source = "hisutton-sea-baby"
+note = "première génération"
+
+[beam]
+value = 2.0
+unit = "m"
+class = "P"
+source = "hisutton-sea-baby"
+note = "première génération"
+
+[draught]
+value = 0.83
+unit = "m"
+class = "E"
+like = "dbs:surface:magura-v5"
+why = "tirant d'eau non publié (seul le franc-bord, 0,6 m, est donné) ; estimé à partir du Magura V5, drone de surface ukrainien de même emploi : même coefficient de remplissage, tirant d'eau = 0,4 m × (3 000 kg / 1 000 kg) / ((6 m × 2 m) / (5,5 m × 1,5 m)), à pleine charge"
+
+[displacement_full]
+value = 3000.0
+unit = "kg"
+class = "E"
+like = "dbs:surface:magura-v7"
+why = "déplacement non publié ; coque comparable à celle du Magura V7 (6 m contre 7,2 m, charge utile de 850 kg contre 650 kg), valeur arrondie en dessous"
+
+[speed_max]
+value = 25.21
+unit = "m/s"
+class = "P"
+source = "hisutton-sea-baby"
+note = "49 nœuds"
+
+[range_cruise]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "hisutton-sea-baby"
+note = "540 milles nautiques avec réservoirs supplémentaires ; nouvelle génération 2025 annoncée à plus de 1 500 km"
+
+[range_cruise_speed]
+value = 11.32
+unit = "m/s"
+class = "E"
+like = "dbs:surface:magura-v5"
+why = "vitesse de la distance franchissable non publiée ; drone de surface ukrainien de même taille et de même emploi : vitesse publiée de sa distance franchissable (22 nœuds) reprise"
+
+[crew]
+value = 0
+unit = "1"
+class = "P"
+source = "hisutton-sea-baby"
+note = "drone de surface sans équipage, téléopéré"
+
+[visual_range]
+value = 900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 0.468
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 0.234
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 0.936
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 0.281
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 0.468
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 98.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 0.55
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.091) de 1 plateforme(s) du même milieu"
+
+[[sensor]]
+key = "dbs:sensor:sea-baby-camera"
+source = "hisutton-sea-baby"
+note = "caméra de pilotage à distance ; type d'imageur non publié"
+
+[[comm]]
+key = "dbs:comm:starlink"
+note = "liaison satellite (Starlink) ; décision de P (25/11/2026) : sans limite de distance"
+
+[[store]]
+key = "dbs:munition:sea-baby-charge"
+source = "hisutton-sea-baby"
+note = "charge explosive (charge utile de 850 kg)"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "hisutton-sea-baby"
+
+[image]
+file = "images/surface/sea-baby.webp"
+title = "Ukrainian marine drones.jpg"
+author = "Пресцентр СБУ"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Ukrainian_marine_drones.jpg"
+
+[description]
+sources = ["hisutton-sea-baby", "wikipedia-sea-baby"]
+updated = "2026-12-04"
+en = '''The Sea Baby is an unmanned surface vessel developed by the Security Service of Ukraine (SBU), which states that no private company is involved. The first generation is about six metres long and two wide, powered by two engines of 200 horsepower driving waterjets, and reaches around 49 knots. With extra fuel tanks it can cover roughly a thousand kilometres, and it carries an explosive payload of several hundred kilograms.
+
+It became known through attacks on Russian targets in the Black Sea, including the Crimean Bridge in July 2023, and later against warships and oil tankers. Remotely piloted through cameras and satellite links, it can operate in groups and strike from far outside the reach of the defenders. Newer versions announced in 2025 carry a heavier charge and a longer range, and some are armed with rockets or machine guns.
+
+Compared with larger craft such as the MAGURA family, the Sea Baby is a simple, cheap and fast weapon, designed to be built in numbers and to saturate the defences of a port or a ship.
+
+In STORM the Sea Baby is a naval suicide drone with a large payload, a threat that has to be detected early and stopped by gunfire or interceptors.'''
+fr = '''Le Sea Baby est un drone de surface développé par le Service de sécurité d'Ukraine (SBU), qui affirme qu'aucune entreprise privée n'y participe. La première génération mesure environ six mètres de long pour deux de large, elle est propulsée par deux moteurs de 200 chevaux entraînant des hydrojets et atteint environ 49 nœuds. Avec des réservoirs supplémentaires, elle peut parcourir à peu près mille kilomètres et emporte une charge explosive de plusieurs centaines de kilogrammes.
+
+Il s'est fait connaître par des attaques contre des cibles russes en mer Noire, dont le pont de Crimée en juillet 2023, puis contre des navires de guerre et des pétroliers. Piloté à distance par des caméras et des liaisons satellite, il peut opérer en groupe et frapper de très loin, hors de portée des défenseurs. Des versions plus récentes annoncées en 2025 emportent une charge plus lourde et ont une portée plus longue, et certaines sont armées de roquettes ou de mitrailleuses.
+
+Comparé à des engins plus grands comme la famille MAGURA, le Sea Baby est une arme simple, peu coûteuse et rapide, conçue pour être produite en nombre et saturer les défenses d'un port ou d'un navire.
+
+Dans STORM, le Sea Baby est un drone naval kamikaze à forte charge utile, une menace qu'il faut détecter tôt et arrêter par le tir ou par des intercepteurs.'''

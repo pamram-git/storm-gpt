@@ -1,0 +1,27 @@
+key = "ua-t-64bv-battalion"
+name = "Танковий батальйон Т-64БВ"
+nations = ["UA"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ua-t-64bv-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "militaryland-ua-tank-battalion"
+note = "Trois compagnies de chars linéaires dans le bataillon de chars (page lue)."
+
+[[member]]
+key = "dbs:ground:t-64bv"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ua-t-64bv-company"
+why = "Le total de 31 chars moins 30 des compagnies laisse un char de commandement."
+note = "Char du chef de corps : 31 chars par brigade mécanisée (globalsecurity) moins 3 compagnies de 10."

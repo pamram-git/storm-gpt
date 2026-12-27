@@ -1,0 +1,164 @@
+key = "puls"
+name = "Elbit PULS (lanceur)"
+category = "rocket-artillery"
+nations = ["NL", "DK"]
+manufacturer = "Elbit Systems"
+official = "Precise and Universal Launching System (PULS)"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "wikipedia-puls"
+note = "en service dans l armée israélienne (Lahav) depuis 2020 ; Danemark : 8 lanceurs reçus en 2023 et livrés avant la fin du premier trimestre 2024 (contrat du 2 mars 2023) ; Pays-Bas : 20 commandés le 18 mai 2023, premier lanceur sur Tatra en février 2024, les autres sur châssis Scania Gryphus 8×8 en 2025-2026"
+
+[chassis]
+value = "Tatra T815 6×6 (Danemark) ; Scania Gryphus 8×8 à cabine blindée (Pays-Bas)"
+class = "P"
+source = "wikipedia-puls"
+
+[length]
+value = 10.5
+unit = "m"
+class = "E"
+like = "dbs:ground:k239-chunmoo"
+why = "version EuroPULS sur camion 8×8, proche des lanceurs néerlandais ; le Danemark utilise un 6×6 ; euroPULS (EuroPULS datasheet)"
+
+[width]
+value = 2.55
+unit = "m"
+class = "E"
+like = "dbs:ground:k239-chunmoo"
+why = "version EuroPULS sur camion 8×8, proche des lanceurs néerlandais ; le Danemark utilise un 6×6 ; euroPULS (EuroPULS datasheet)"
+
+[height]
+value = 3.4
+unit = "m"
+class = "E"
+like = "dbs:ground:k239-chunmoo"
+why = "version EuroPULS sur camion 8×8, proche des lanceurs néerlandais ; le Danemark utilise un 6×6 ; euroPULS (EuroPULS datasheet)"
+
+[mass_combat]
+value = 38000.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:k239-chunmoo"
+why = "version EuroPULS sur camion 8×8, proche des lanceurs néerlandais ; le Danemark utilise un 6×6 ; euroPULS ; « moins de 38 t » (EuroPULS datasheet)"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "E"
+like = "dbs:ground:k239-chunmoo"
+why = "version EuroPULS sur camion 8×8, proche des lanceurs néerlandais ; le Danemark utilise un 6×6 ; euroPULS (EuroPULS datasheet)"
+
+[visual_range]
+value = 5800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 544.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 816.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 544.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 816.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 14 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:accular-122"
+source = "elbit-rocket-artillery-catalog-2025"
+note = "chaque conteneur est dédié à un seul type de roquette ; 18 roquettes de 122 mm par conteneur, deux conteneurs par lanceur ; la roquette Accular de 160 mm (10 par conteneur, 40 km) n est pas saisie ; roquettes Accular de 35 km citées pour le Danemark (Janes)"
+
+[store.count]
+value = 36
+unit = "1"
+class = "P"
+source = "wikipedia-puls"
+note = "deux conteneurs de 18 roquettes"
+
+[[store]]
+key = "dbs:munition:extra-306"
+source = "elbit-rocket-artillery-catalog-2025"
+note = "EXTRA de 150 km commandées par le Danemark (Janes)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "elbit-rocket-artillery-catalog-2025"
+note = "deux conteneurs de 4 roquettes ; un lanceur n emporte qu une charge complète d un seul type si ses deux conteneurs sont identiques"
+
+[[store]]
+key = "dbs:munition:predator-hawk"
+source = "elbit-rocket-artillery-catalog-2025"
+note = "Predator Hawk de 300 km commandés par le Danemark (Janes)"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "elbit-rocket-artillery-catalog-2025"
+note = "deux conteneurs de 2 missiles"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-puls", "elbit-rocket-artillery-catalog-2025"]
+updated = "2026-12-02"
+en = '''The Precise and Universal Launching System (PULS) is a rocket and missile launcher made by Elbit Systems. It has served with the Israeli army since 2020. Denmark ordered eight launchers on 2 March 2023 and received them before the end of the first quarter of 2024, mounted on the Tatra T815 6x6; the Netherlands ordered 20 on 18 May 2023, on the Scania Gryphus 8x8 with an armoured cab.
+
+Each launcher carries two containers, and each container is dedicated to one type of munition: 18 rockets of 122 mm, or 4 EXTRA rockets (150 km range) or 2 Predator Hawk missiles (300 km), as ordered by Denmark. A launcher therefore fires a full load of one type only if its two containers are identical. The 160 mm Accular rocket is not modelled.
+
+In STORM the PULS is a long-range rocket artillery launcher able to strike targets far behind the front line. Its main limits are its small load of long-range munitions, which means it has to be resupplied, and the need to leave its firing position quickly because its launches can be located.'''
+fr = '''Le Precise and Universal Launching System (PULS) est un lanceur de roquettes et de missiles produit par Elbit Systems. Il sert dans l'armée israélienne depuis 2020. Le Danemark a commandé huit lanceurs le 2 mars 2023 et les a reçus avant la fin du premier trimestre 2024, montés sur Tatra T815 6x6 ; les Pays-Bas en ont commandé 20 le 18 mai 2023, sur Scania Gryphus 8x8 à cabine blindée.
+
+Chaque lanceur porte deux conteneurs, chacun dédié à un seul type de munition : 18 roquettes de 122 mm, ou 4 roquettes EXTRA (portée de 150 km) ou 2 missiles Predator Hawk (300 km), selon la commande du Danemark. Un lanceur ne tire donc une charge complète d'un seul type que si ses deux conteneurs sont identiques. La roquette Accular de 160 mm n'est pas modélisée.
+
+Dans STORM, le PULS est un lanceur d'artillerie à roquettes à longue portée, capable de frapper loin derrière la ligne de front. Ses principales limites sont sa faible dotation en munitions à longue portée, qui impose un ravitaillement, et la nécessité de quitter vite sa position de tir, car ses lancements peuvent être localisés.'''
+
+[image]
+file = "images/ground/puls.webp"
+title = "PULS Rocket Artillery Netherlands Scania.jpg"
+author = "Defensie Nederlands"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3APULS_Rocket_Artillery_Netherlands_Scania.jpg"

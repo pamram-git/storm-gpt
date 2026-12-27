@@ -1,0 +1,10 @@
+key = "sea-giraffe-4a"
+name = "Saab Sea Giraffe 4A FF"
+kind = "radar-naval-volume-search"
+manufacturer = "Saab"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-pohjanmaa-class"
+note = "radar à antenne active en bande S"

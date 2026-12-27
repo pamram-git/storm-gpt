@@ -1,0 +1,243 @@
+key = "ch-47f"
+name = "Boeing CH-47F Chinook"
+category = "utility-helicopter"
+nations = ["IT", "ES", "NL", "TR", "GR"]
+manufacturer = "Boeing (assemblage final de Leonardo pour l Italie)"
+official = "CH-47F Chinook (ICH-47F italien, HT-17 espagnol)"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "theaviationist-ich-47f-2014"
+note = "Italie : 16 ICH-47F commandés, les deux premiers livrés le 2 octobre 2014 au 1er régiment « Antares » (Viterbe) ; Espagne : 17 CH-47D refabriqués au standard F, le dernier livré le 8 avril 2025 (flightglobal-spain-ch-47f-2025 ; 13 refabriqués et 4 neufs selon wikipedia-ch-47)"
+
+[length]
+value = 15.6
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+note = "fuselage (30,14 m rotors tournants)"
+
+[rotor_diameter]
+value = 18.29
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+note = "deux rotors en tandem de 60 pieds"
+
+[height]
+value = 5.685
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+
+[mass_empty]
+value = 11148.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-47"
+
+[mass_max]
+value = 24494.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-47"
+note = "54 000 lb ; 23 t pour l ICH-47F selon AgustaWestland (theaviationist-ich-47f-2014)"
+
+[payload_max]
+value = 10886.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-47"
+note = "24 000 lb ; 33 à 55 soldats ou 24 civières"
+
+[fuel_volume]
+value = 4.088
+unit = "m3"
+class = "P"
+source = "wikipedia-ch-47"
+note = "1 080 gallons US"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-ch-47"
+
+[speed_max]
+value = 87.45
+unit = "m/s"
+class = "P"
+source = "wikipedia-ch-47"
+note = "170 nœuds"
+
+[speed_cruise]
+value = 80.77
+unit = "m/s"
+class = "P"
+source = "wikipedia-ch-47"
+note = "157 nœuds"
+
+[range_internal]
+value = 740000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+note = "400 milles nautiques"
+
+[range_ferry]
+value = 2252000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+note = "1 216 milles nautiques"
+
+[ceiling]
+value = 6100.0
+unit = "m"
+class = "P"
+source = "wikipedia-ch-47"
+
+[climb_rate]
+value = 7.73
+unit = "m/s"
+class = "P"
+source = "wikipedia-ch-47"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-ch-47"
+note = "pilote, copilote, mécanicien navigant ou chef de soute"
+
+[troops]
+value = 33
+unit = "persons"
+class = "P"
+source = "wikipedia-ch-47"
+note = "33 à 55 soldats selon la configuration ; valeur basse retenue"
+
+[transport_mass]
+value = 10886.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-47"
+note = "24 000 lb, identique à payload_max"
+
+[rcs_front]
+value = 2.64
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 5.27
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 3.16
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 7.91
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.00145
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 9800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 3270.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:t55-ga-714a"
+count = 2
+source = "theaviationist-ich-47f-2014"
+note = "deux Honeywell T55-GA-714A"
+
+[[sensor]]
+key = "dbs:sensor:helicopter-nvg"
+source = "flightglobal-spain-ch-47f-2025"
+note = "vol aux jumelles de vision nocturne (formation au simulateur des équipages espagnols)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-ch-47"
+note = "jusqu à trois mitrailleuses moyennes sur pivot (rampe et deux fenêtres), en général de 7,62 mm de type M240 ou FN MAG ; armement propre aux versions italienne et espagnole non publié"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées ; communications sécurisées et liaison de données sur l ICH-47F (theaviationist-ich-47f-2014)"
+
+[description]
+sources = ["wikipedia-ch-47", "theaviationist-ich-47f-2014", "flightglobal-spain-ch-47f-2025"]
+updated = "2026-12-02"
+en = '''The CH-47F is the current standard of Boeing's tandem-rotor Chinook heavy-lift helicopter, a family that first flew on 21 September 1961 and entered service in 1962. The F model, flown on 23 October 2006, adds a machined airframe that reduces vibration and repairs, a digital cockpit and a digital flight-control system. Italy's ICH-47F comes from a Boeing–AgustaWestland agreement: Boeing builds the fuselage, and AgustaWestland, now Leonardo, integrates the systems, adds secure communications, self-protection and a data link, and assembles the aircraft at Vergiate. The first two of 16 were handed over on 2 October 2014 to the Army Aviation's 1st Regiment "Antares" at Viterbo, replacing CH-47C models in service since 1973. Spain had its 17 CH-47D remanufactured to the F standard; the first returned to service in early 2022 and the last was delivered on 8 April 2025 at Colmenar Viejo, near Madrid.
+
+Two Honeywell T55-GA-714A turboshafts drive two 18.29 m rotors on a 15.6 m fuselage. Maximum take-off mass is about 24.5 tonnes (23 tonnes quoted for the ICH-47F), and the helicopter can lift about 10.9 tonnes inside or on its cargo hook, or carry 33 to 55 troops or 24 stretchers. It reaches 315 km/h, cruises at about 290 km/h, climbs to 6 100 m and has a range of 740 km. The crew is three, and up to three 7.62 mm machine guns can be pintle-mounted on the ramp and side windows. Spanish crews train for night-vision-goggle flying in a simulator.
+
+In STORM the CH-47F is the heavy transport helicopter of the Italian and Spanish armies for troops and heavy or underslung loads, and its main limitation is its vulnerability: it is large and slow, and the armament of the national versions is not published.'''
+fr = '''Le CH-47F est le standard actuel du Chinook de Boeing, hélicoptère lourd à rotors en tandem qui a volé le 21 septembre 1961 et est entré en service en 1962. La version F, qui a volé le 23 octobre 2006, apporte une cellule usinée qui réduit vibrations et réparations, un poste et des commandes de vol numériques. L'ICH-47F italien naît d'un accord entre Boeing et AgustaWestland : Boeing construit le fuselage, et AgustaWestland, aujourd'hui Leonardo, intègre les systèmes, ajoute communications sécurisées, autoprotection et liaison de données, et assemble l'appareil à Vergiate. Les deux premiers des 16 exemplaires ont été remis le 2 octobre 2014 au 1er régiment « Antares » de l'aviation de l'armée de Terre, à Viterbe, pour remplacer les CH-47C en service depuis 1973. L'Espagne a fait refabriquer ses 17 CH-47D au standard F ; le premier a repris du service début 2022 et le dernier a été livré le 8 avril 2025 à Colmenar Viejo, près de Madrid.
+
+Deux turbomoteurs Honeywell T55-GA-714A entraînent deux rotors de 18,29 m sur un fuselage de 15,6 m. La masse maximale au décollage est d'environ 24,5 tonnes (23 tonnes annoncées pour l'ICH-47F), et l'hélicoptère soulève environ 10,9 tonnes en soute ou au crochet, ou emporte de 33 à 55 soldats ou 24 civières. Il atteint 315 km/h, croise vers 290 km/h, monte à 6 100 m et a un rayon d'action de 740 km. L'équipage compte trois personnes, et jusqu'à trois mitrailleuses de 7,62 mm peuvent être montées sur pivot à la rampe et aux fenêtres latérales. Les équipages espagnols s'entraînent au vol sous jumelles de vision nocturne sur simulateur.
+
+Dans STORM, le CH-47F est l'hélicoptère de transport lourd des armées de Terre italienne et espagnole pour les troupes et les charges lourdes ou à l'élingue, et sa principale limite est sa vulnérabilité : il est grand et lent, et l'armement des versions nationales n'est pas publié.'''
+
+[image]
+file = "images/air/ch-47f.webp"
+title = "Italian Army exercise Lavaredo 2019 - 05.jpg"
+author = "Italian Army"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Army_exercise_Lavaredo_2019_-_05.jpg"
+illustration = true
+note = "CH-47F du 1er régiment d'aviation de l'Esercito « Antares », exercice Lavaredo 2019 (Dolomites)"

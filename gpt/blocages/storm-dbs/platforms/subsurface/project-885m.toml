@@ -1,0 +1,264 @@
+key = "project-885m"
+name = "Project 885M Yasen-M (Graney)"
+official = "Проект 885М «Ясень-М»"
+nato = "Graney"
+category = "ssgn"
+nations = ["RU"]
+manufacturer = "Sevmash (bureau d'études Malakhit)"
+derived_from = "Projet 885 Iassen (Severodvinsk)"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-yasen"
+note = "Kazan (885M) admis le 7 mai 2021 ; le Severodvinsk (projet 885) l avait été en 2014"
+
+[length]
+value = 130.0
+unit = "m"
+class = "P"
+source = "wikipedia-yasen"
+note = "139,2 m pour le projet 885 d origine"
+
+[beam]
+value = 13.0
+unit = "m"
+class = "P"
+source = "wikipedia-yasen"
+
+[draught]
+class = "I"
+
+[displacement_surfaced]
+value = 8600000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-yasen"
+note = "8 600 t"
+
+[displacement_submerged]
+value = 13800000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-yasen"
+note = "13 800 t"
+
+[speed_max_surfaced]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-yasen"
+note = "15 nœuds (16 nœuds dans le texte de wikipedia-kazan-k561)"
+
+[speed_max_submerged]
+value = 18.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-yasen"
+note = "35 nœuds, borne haute de 30 à 35 nœuds ; 31 nœuds dans wikipedia-kazan-k561 ; 20 à 28 nœuds en marche silencieuse"
+
+[depth_max]
+value = 600.0
+unit = "m"
+class = "P"
+source = "wikipedia-yasen"
+note = "immersion d essai jusqu à 600 m ; 658 m rapportés comme immersion maximale"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "wikipedia-yasen"
+note = "un réacteur à eau sous pression OK-650KPM de 200 MWt"
+
+[crew]
+value = 64
+unit = "persons"
+class = "P"
+source = "wikipedia-yasen"
+
+[power]
+value = 32065000.0
+unit = "W"
+class = "P"
+source = "wikipedia-yasen"
+note = "turbines de 43 000 ch (32,1 MW) sur le réacteur OK-650KPM de 200 MWt"
+
+[rcs_mean]
+value = 2700.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 5200 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 1350.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 5400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1620.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 2700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store_group]]
+key = "vls-3s14"
+name = "8 silos de lancement vertical 3S-14"
+members = ["dbs:munition:3m-14", "dbs:munition:3m-54", "dbs:munition:p-800-oniks", "dbs:munition:3m22-zircon"]
+default = "dbs:munition:3m-14"
+
+[store_group.capacity]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-yasen"
+note = "8 silos de 4 Zircon ou 4 Oniks, soit 32 missiles ; 5 Kalibr par silo donneraient 40 missiles ; Zircon pas confirmé en service sur le bâtiment (globalsecurity-885m)"
+
+[[store]]
+key = "dbs:munition:ugst-m"
+source = "wikipedia-yasen"
+ref = "8 tubes de 533 mm"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-yasen"
+note = "jusqu à 24 torpilles Futlyar (UGST-M) ; les tubes peuvent aussi tirer des missiles de croisière (wikipedia-kazan-k561), non saisis pour ne pas compter deux fois les missiles des silos"
+
+[[store]]
+key = "dbs:munition:3m-54"
+source = "wikipedia-yasen"
+group = "vls-3s14"
+
+[[store]]
+key = "dbs:munition:3m-14"
+source = "wikipedia-yasen"
+group = "vls-3s14"
+ref = "silos 3S-14 : Kalibr, Oniks ou Zircon"
+
+[[store]]
+key = "dbs:munition:p-800-oniks"
+source = "wikipedia-yasen"
+group = "vls-3s14"
+
+[[store]]
+key = "dbs:munition:3m22-zircon"
+source = "wikipedia-yasen"
+group = "vls-3s14"
+
+[[sensor]]
+key = "dbs:sensor:mgk-600-irtysh-amfora"
+source = "wikipedia-yasen"
+ref = "sonar sphérique d étrave MGK-600 Irtych-Amfora, antennes de flanc et antenne remorquée"
+note = "armyrecognition-yasen-m décrit un sonar d étrave conforme sur le 885M ; radar de veille MRK-50 Albatros et ESM non saisis"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-yasen", "wikipedia-kazan-k561", "globalsecurity-885m", "armyrecognition-yasen-m", "wikipedia-zircon", "wikipedia-futlyar"]
+updated = "2026-12-16"
+en = '''The Yasen-M (Project 885M) is the modernised version of the Russian nuclear-powered cruise missile submarine designed by the Malakhit bureau and built by Sevmash at Severodvinsk. The lead boat of the first design, Severodvinsk (Project 885), entered service in 2014 after a very long construction; the improved Kazan, accepted in May 2021, set the pattern for the following hulls, which are shorter, about 130 metres, with a crew of about 64.
+
+A single-reactor, double-hull boat displacing roughly 13,800 tonnes submerged, it is meant to be both a hunter of submarines and carrier groups and a land-attack platform. Its spherical or conformal bow sonar leaves no room for bow tubes: the eight 533 mm torpedo tubes sit amidships behind the sail, and can fire UGST-M Futlyar torpedoes or cruise missiles. Eight vertical launch silos behind the sail hold Kalibr cruise missiles, P-800 Oniks anti-ship missiles and, as the 3M22 Zircon hypersonic missile enters service, Zircons, for up to 32 missiles depending on the load.
+
+Published speeds range from 30 to 35 knots submerged, with a test depth of about 600 metres. Kazan and Arkhangelsk serve with the Northern Fleet, Novosibirsk, Krasnoyarsk and Perm with the Pacific Fleet; further hulls are fitting out or under construction. The Zircon, Kalibr and torpedo figures come from open sources of uneven quality.
+
+In STORM the Yasen-M is the most capable Russian multirole attack submarine, able to strike ships and land targets at long range from beneath the Barents Sea or the Atlantic.'''
+fr = '''Le Iassen-M (projet 885M) est la version modernisée du sous-marin nucléaire lanceur de missiles de croisière russe conçu par le bureau Malakhit et construit par Sevmash à Severodvinsk. Le chef de file de la première conception, le Severodvinsk (projet 885), est entré en service en 2014 après une construction très longue ; le Kazan amélioré, admis en mai 2021, a fixé le modèle des coques suivantes, plus courtes, environ 130 mètres, avec un équipage d'environ 64 personnes.
+
+Bâtiment à un seul réacteur et à double coque, d'environ 13 800 tonnes en plongée, il est conçu à la fois comme chasseur de sous-marins et de groupes aéronavals et comme plateforme de frappe terrestre. Son sonar d'étrave sphérique ou conforme ne laisse pas de place à des tubes avant : les huit tubes lance-torpilles de 533 mm sont placés au milieu du bâtiment, derrière le kiosque, et tirent des torpilles UGST-M Futlyar ou des missiles de croisière. Huit silos de lancement vertical derrière le kiosque contiennent des missiles de croisière Kalibr, des missiles antinavires P-800 Oniks et, à mesure que le missile hypersonique 3M22 Zircon entre en service, des Zircon, pour 32 missiles au plus selon la dotation.
+
+Les vitesses publiées vont de 30 à 35 nœuds en plongée, avec une immersion d'essai d'environ 600 mètres. Le Kazan et l'Arkhangelsk servent dans la flotte du Nord, le Novossibirsk, le Krasnoïarsk et le Perm dans la flotte du Pacifique ; d'autres coques sont à flot en armement ou en construction. Les chiffres du Zircon, du Kalibr et des torpilles viennent de sources ouvertes de qualité inégale.
+
+Dans STORM, le Iassen-M est le sous-marin d'attaque polyvalent russe le plus capable, apte à frapper navires et objectifs terrestres à grande distance depuis la mer de Barents ou l'Atlantique.'''
+
+[[ship]]
+name = "Severodvinsk"
+pennant = "K-560"
+commissioned = 2014
+status = "active"
+source = "wikipedia-yasen"
+note = "projet 885 d origine (139 m, 10 tubes), pas encore au standard 885M"
+
+[[ship]]
+name = "Kazan"
+pennant = "K-561"
+commissioned = 2021
+status = "active"
+source = "wikipedia-yasen"
+note = "flotte du Nord"
+
+[[ship]]
+name = "Novosibirsk"
+pennant = "K-573"
+commissioned = 2021
+status = "active"
+source = "wikipedia-yasen"
+note = "flotte du Pacifique"
+
+[[ship]]
+name = "Krasnoyarsk"
+pennant = "K-571"
+commissioned = 2023
+status = "active"
+source = "wikipedia-yasen"
+note = "flotte du Pacifique"
+
+[[ship]]
+name = "Arkhangelsk"
+pennant = "K-564"
+commissioned = 2024
+status = "active"
+source = "wikipedia-yasen"
+note = "flotte du Nord"
+
+[[ship]]
+name = "Perm"
+pennant = "K-572"
+commissioned = 2026
+status = "active"
+source = "wikipedia-yasen"
+note = "admission signalée le 27 novembre 2026 par la page, flotte du Pacifique ; état à confirmer"
+
+[image]
+file = "images/subsurface/project-885m.webp"
+title = "The nuclear submarine Kazan has arrived at a permanent base in the Northern Fleet. May 2021.png"
+author = "Ministry of Defense of Russia"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AThe_nuclear_submarine_Kazan_has_arrived_at_a_permanent_base_in_the_Northern_Fleet._May_2021.png"

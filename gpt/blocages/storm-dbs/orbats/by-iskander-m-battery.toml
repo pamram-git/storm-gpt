@@ -1,0 +1,15 @@
+key = "by-iskander-m-battery"
+name = "Батарэя ОТРК «Іскандар-М»"
+nations = ["BY"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:9p78-1"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-iskander-m-battery"
+why = "Iskander-M livrés par la Russie en 2022-2023 (465e brigade) ; organisation supposée identique à la russe"

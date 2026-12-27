@@ -1,0 +1,148 @@
+key = "9p78-1"
+name = "9P78-1 (lanceur de l Iskander-M)"
+category = "ballistic-missile"
+nations = ["RU", "BY"]
+manufacturer = "Titan-Barrikady"
+official = "9П78-1"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-iskander"
+
+[length]
+value = 12.7
+unit = "m"
+class = "P"
+source = "wikipedia-mzkt-7930"
+note = "châssis MZKT-7930 (MZKT-79306 selon wikipedia-iskander)"
+
+[width]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-mzkt-7930"
+
+[height]
+value = 3.29
+unit = "m"
+class = "P"
+source = "wikipedia-mzkt-7930"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-iskander"
+
+[power]
+value = 373000.0
+unit = "W"
+class = "P"
+source = "wikipedia-mzkt-7930"
+note = "YaMZ-846, 500 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-mzkt-7930"
+note = "70 km/h"
+
+[mass_combat]
+value = 43000.0
+unit = "kg"
+class = "P"
+source = "csis-ss-26"
+note = "lanceur chargé, 43 t"
+
+[visual_range]
+value = 5700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store_group]]
+key = "missiles"
+name = "Missiles de l'Iskander (deux)"
+members = ["dbs:munition:9m723", "dbs:munition:9m728"]
+default = "dbs:munition:9m723"
+
+[store_group.capacity]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-iskander"
+note = "deux missiles par lanceur : balistiques 9M723 (Iskander-M) ou de croisière 9M728 (Iskander-K, globalsecurity-ssc-8)"
+
+[[store]]
+key = "dbs:munition:9m723"
+source = "wikipedia-iskander"
+group = "missiles"
+
+[[store]]
+key = "dbs:munition:9m728"
+source = "globalsecurity-ssc-8"
+group = "missiles"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/9p78-1.webp"
+title = "9P78-1 TEL Iskander-M.JPG"
+author = "Boevaya mashina"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:9P78-1_TEL_Iskander-M.JPG"
+
+[description]
+sources = ["wikipedia-iskander", "wikipedia-mzkt-7930"]
+updated = "2026-11-30"
+en = '''The 9P78-1 is the transporter-erector-launcher of the Russian Iskander-M short-range ballistic missile system, built by Titan-Barrikady on the eight-wheeled MZKT-7930 chassis and in service since 2006. Each launcher carries two 9M723 missiles, and the brigade also has transloader, command and support vehicles.
+
+The 9M723 missile has a range of up to about 500 kilometres, the limit set by the former INF treaty, and flies a quasi-ballistic trajectory at hypersonic speed, manoeuvring during flight and releasing decoys to complicate interception. Its inertial and satellite guidance, completed by an optical terminal seeker on some versions, gives it an accuracy of a few metres. It carries a heavy conventional warhead, unitary or with submunitions, and is also nuclear-capable. Russia deploys Iskanders in Kaliningrad and has used them widely against Ukraine since 2022.
+
+In STORM the 9P78-1 launches Iskander-M ballistic missiles, fast, manoeuvring and accurate, hard to intercept for most air defences.'''
+fr = '''Le 9P78-1 est le transporteur-érecteur-lanceur du système russe de missiles balistiques à courte portée Iskander-M, construit par Titan-Barrikady sur le châssis à huit roues MZKT-7930 et en service depuis 2006. Chaque lanceur emporte deux missiles 9M723, et la brigade dispose aussi de véhicules de rechargement, de commandement et de soutien.
+
+Le missile 9M723 a une portée allant jusqu'à environ 500 kilomètres, la limite fixée par l'ancien traité FNI, et suit une trajectoire quasi balistique à vitesse hypersonique, en manœuvrant pendant le vol et en larguant des leurres pour compliquer l'interception. Son guidage inertiel et par satellite, complété sur certaines versions par un autodirecteur optique terminal, lui donne une précision de quelques mètres. Il emporte une lourde charge conventionnelle, unitaire ou à sous-munitions, et peut aussi être nucléaire. La Russie déploie des Iskander à Kaliningrad et les emploie largement contre l'Ukraine depuis 2022.
+
+Dans STORM, le 9P78-1 lance des missiles balistiques Iskander-M, rapides, manœuvrants et précis, difficiles à intercepter pour la plupart des défenses aériennes.'''

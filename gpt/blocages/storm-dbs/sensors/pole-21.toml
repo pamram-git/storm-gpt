@@ -1,0 +1,44 @@
+key = "pole-21"
+name = "Pole-21 (station de brouillage GNSS)"
+kind = "gnss-jammer"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "rntf-pole-21"
+note = "une station suffit à brouiller un récepteur GPS jusqu à 25 km (source russe relayée par la RNTF ; le renseignement ukrainien donne plus de 25 km, euromaidanpress-pole-21)"
+
+[range_air]
+value = 80000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-pole-21"
+note = "revendication russe (Izvestia, 2016) : 80 km avec un émetteur de 20 W ; retenue contre les récepteurs embarqués, la portée au sol étant de 25 km"
+
+[spoof_offset]
+value = 5000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:pole-21"
+why = "la capacité de transmettre de fausses coordonnées est publiée (rntf-pole-21), pas l ampleur du décalage : valeur ludique du milieu de la plage de 1 à 10 km validée par P le 28/11/2026 (P11.5)"
+
+[peak_power]
+value = 20.0
+unit = "W"
+class = "P"
+source = "satnews-pole-21"
+note = "« even a 20 watt transmitter » (revendication russe) : puissance d un module, pour l écoute électronique (P11.5.h)"
+
+[frequency_min]
+value = 1176.45e6
+unit = "Hz"
+class = "P"
+source = "satnews-pole-21"
+ref = "within the 1176.45 and 1575.42 MHz range"
+
+[frequency_max]
+value = 1575.42e6
+unit = "Hz"
+class = "P"
+source = "satnews-pole-21"

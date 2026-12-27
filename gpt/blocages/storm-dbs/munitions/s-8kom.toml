@@ -1,0 +1,80 @@
+key = "s-8kom"
+name = "S-8KOM 80 mm"
+official = "С-8КОМ"
+kind = "aircraft-rocket"
+nations = ["RU"]
+manufacturer = "Tekhmash"
+
+[mass]
+value = 11.3
+unit = "kg"
+class = "P"
+source = "wikipedia-s-8"
+ref = "Variants"
+note = "masse au lancement"
+
+[length]
+value = 1.57
+unit = "m"
+class = "P"
+source = "wikipedia-s-8"
+ref = "Variants"
+
+[diameter]
+value = 0.08
+unit = "m"
+class = "P"
+source = "wikipedia-s-8"
+ref = "Specifications"
+
+[warhead_mass]
+value = 3.6
+unit = "kg"
+class = "P"
+source = "wikipedia-s-8"
+ref = "Variants"
+note = "charge creuse et éclats"
+
+[explosive_mass]
+value = 1.1
+unit = "kg"
+class = "P"
+source = "wikipedia-s-8"
+ref = "Variants"
+note = "Hecphol-5 / A-IX-10"
+
+[penetration_shaped]
+value = 0.4
+unit = "m"
+class = "P"
+source = "wikipedia-s-8"
+ref = "Variants"
+note = "400 mm d acier à blindage homogène"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-8"
+ref = "Variants"
+note = "tir de 1,3 à 4 km"
+
+[range_min]
+value = 1300.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-8"
+ref = "Variants"
+
+[speed_max]
+value = 700.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-8"
+ref = "Variants"
+
+[guidance]
+value = "unguided"
+class = "P"
+source = "wikipedia-s-8"
+note = "roquette non guidée stabilisée par empennage"

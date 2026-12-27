@@ -1,0 +1,178 @@
+key = "boxer-uk"
+name = "Boxer (British Army, transport de troupes)"
+category = "armoured-personnel-carrier"
+nations = ["GB"]
+manufacturer = "Team Boxer UK (RBSL, KNDS UK)"
+official = "Mechanised Infantry Vehicle (Boxer)"
+derived_from = "dbs:ground:boxer-gtk"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "wikipedia-boxer"
+note = "capacité initiale en 2025 ; 623 commandés (523 en 2019, 100 en 2022), dont 146 transports d'infanterie ; 100e livré le 25 juin 2026 (Rheinmetall)"
+
+[length]
+value = 7.93
+unit = "m"
+class = "P"
+source = "wikipedia-boxer"
+note = "caisse (valeur commune de la famille)"
+
+[width]
+value = 2.99
+unit = "m"
+class = "P"
+source = "wikipedia-boxer"
+
+[height]
+value = 2.38
+unit = "m"
+class = "P"
+source = "wikipedia-boxer"
+note = "caisse"
+
+[mass_combat]
+value = 38500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-boxer"
+note = "A3 tactique, version livrée au Royaume-Uni"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "thinkdefence-boxer-variants"
+note = "pilote, chef et tireur"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "thinkdefence-boxer-variants"
+
+[power]
+value = 600000.0
+unit = "W"
+class = "P"
+source = "wikipedia-boxer"
+note = "MTU 8V199 TE20 de l'A3 (le Royaume-Uni est le premier client de l'A3)"
+
+[speed_max_road]
+value = 28.61
+unit = "m/s"
+class = "P"
+source = "wikipedia-boxer"
+note = "103 km/h"
+
+[range_road]
+value = 1050000.0
+unit = "m"
+class = "P"
+source = "wikipedia-boxer"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection de base tout autour au niveau 4 STANAG 4569 (Wikipedia, Boxer) ; niveau du module britannique non publié"
+
+[visual_range]
+value = 4100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 467.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 467.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "ukdj-boxer-weapon-station"
+note = "tourelleau téléopéré Protector RS4 (Kongsberg, Thales) prévu pour une mitrailleuse de 7,62 ou de 12,7 mm ; l'arme britannique n'est pas publiée : la 12,7 mm, arme standard du RS4, est retenue"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-boxer", "thinkdefence-boxer-variants", "ukdj-boxer-weapon-station"]
+updated = "2026-12-02"
+en = '''The Boxer is a modular eight-wheeled armoured vehicle built for the British Army by Team Boxer UK (RBSL and KNDS UK) as the Mechanised Infantry Vehicle. It reached initial capability in 2025. A total of 623 were ordered (523 in 2019 and 100 in 2022), including 146 infantry carriers, and the 100th was delivered on 25 June 2026. The United Kingdom was the first customer of the A3 version.
+
+The infantry carrier is 7.93 m long and 2.99 m wide, weighs about 38.5 tonnes in combat order, and a 600 kW MTU engine gives a road speed of about 103 km/h and a road range of 1 050 km. The crew is three, a driver, a commander and a gunner, and eight soldiers ride in the rear. The basic all-round protection is STANAG level 4, although the level of the British add-on armour is not published. A remote-controlled Protector RS4 turret is designed to take a 7.62 mm or 12.7 mm machine gun.
+
+In STORM the Boxer is a fast, well-protected infantry carrier, and its main limitation is that its light armament offers little support against armoured vehicles.'''
+fr = '''Le Boxer est un véhicule blindé modulaire à huit roues construit pour la British Army par Team Boxer UK (RBSL et KNDS UK) sous le nom de Mechanised Infantry Vehicle. Il a atteint la capacité initiale en 2025. Au total, 623 ont été commandés (523 en 2019 et 100 en 2022), dont 146 transports d'infanterie, et le 100e a été livré le 25 juin 2026. Le Royaume-Uni a été le premier client de la version A3.
+
+Le transport d'infanterie mesure 7,93 m de long et 2,99 m de large, pèse environ 38,5 tonnes en ordre de combat, et un moteur MTU de 600 kW lui donne une vitesse sur route d'environ 103 km/h et une autonomie sur route de 1 050 km. L'équipage est de trois personnes, un pilote, un chef et un tireur, et huit fantassins prennent place à l'arrière. La protection de base tout autour correspond au niveau 4 du STANAG, mais le niveau du blindage additionnel britannique n'est pas publié. Un tourelleau téléopéré Protector RS4 est prévu pour une mitrailleuse de 7,62 mm ou de 12,7 mm.
+
+Dans STORM, le Boxer est un transport d'infanterie rapide et bien protégé, et sa principale limite est que son armement léger lui donne peu de moyens contre les blindés.'''
+
+[image]
+file = "images/ground/boxer-uk.webp"
+title = "Boxer Mechanised Infantry Vehicle of the British Army (cropped).jpg"
+author = "UK Ministry of Defence (auteur non précisé)"
+license = "OGL v1.0"
+license_url = "http://www.nationalarchives.gov.uk/doc/open-government-licence/version/1/"
+page = "https://commons.wikimedia.org/wiki/File%3ABoxer_Mechanised_Infantry_Vehicle_of_the_British_Army_%28cropped%29.jpg"

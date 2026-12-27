@@ -1,0 +1,217 @@
+key = "ensdorf-class"
+name = "Ensdorf (dragueur de mines)"
+official = "Ensdorf-Klasse (Typ 352), Minenabwehrboot"
+category = "mine-warfare"
+nations = ["DE"]
+manufacturer = "Lürssen ; Abeking & Rasmussen"
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "wikipedia-ensdorf-class"
+note = "anciens Hohlstablenkboote Type 343 admis de 1989 à 1990, transformés en Type 352 pour les drones Seehund ; en 2025, seuls Pegnitz (M1090) et Siegburg (M1098) restent, comme bateaux de recrutement et de commandement"
+
+[length]
+value = 54.4
+unit = "m"
+class = "P"
+source = "wikipedia-ensdorf-class"
+
+[beam]
+value = 9.2
+unit = "m"
+class = "P"
+source = "wikipedia-ensdorf-class"
+
+[draught]
+value = 2.84
+unit = "m"
+class = "P"
+source = "wikipedia-ensdorf-class"
+
+[displacement_full]
+value = 650000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ensdorf-class"
+note = "650 t"
+
+[power]
+value = 4080000.0
+unit = "W"
+class = "P"
+source = "produktion-minenabwehr-marine"
+note = "deux diesels MTU 16V 538 TB91 ; Wikipedia donne 2 240 kW par moteur, soit 4 480 kW, valeur non retenue (même moteur que la classe Frankenthal, 2 040 kW)"
+
+[speed_max]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-ensdorf-class"
+note = "18 nœuds"
+
+[range_cruise]
+value = 5556000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:eridan"
+why = "distance franchissable non publiée dans une source admise ; chasseur de mines de même taille que le Tripartite (3 000 milles nautiques à 12 nœuds publiés) : distance publiée reprise"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:eridan"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée du Tripartite (12 nœuds) reprise"
+
+[crew]
+value = 45
+unit = "persons"
+class = "P"
+source = "wikipedia-ensdorf-class"
+note = "effectif ; 29 en temps normal selon un article de presse spécialisée, jusqu'à 45 comme bateau de commandement"
+
+[visual_range]
+value = 16600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1490.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 745.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 2980.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 894.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1490.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 119.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.63
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:mlg-27"
+source = "produktion-minenabwehr-marine"
+note = "un canon de 27 mm ; huit Stinger non modélisés ; drones de surface Seehund (jusqu'à quatre, 26,9 m, environ 99 t) non modélisés"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "produktion-minenabwehr-marine"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "produktion-minenabwehr-marine"
+note = "jusqu'à trois mitrailleuses de 12,7 mm"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "produktion-minenabwehr-marine"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Pegnitz"
+pennant = "M1090"
+commissioned = 1990
+status = "active"
+source = "wikipedia-ensdorf-class"
+note = "admis comme Type 343 le 8 mars 1990"
+
+[[ship]]
+name = "Siegburg"
+pennant = "M1098"
+commissioned = 1990
+status = "active"
+source = "wikipedia-ensdorf-class"
+note = "admis comme Type 343 le 26 juillet 1990"
+
+[description]
+sources = ["wikipedia-ensdorf-class", "produktion-minenabwehr-marine"]
+updated = "2026-12-02"
+en = '''The Ensdorf class (Type 352) are mine countermeasures boats of the German Navy. They were built by Lürssen and Abeking & Rasmussen as Type 343 Hameln-class fast minesweepers and commissioned in 1989 and 1990, then converted to control remotely operated Seehund sweeping drones, a system known as Troika Plus. The class has been run down as the navy reorganised its mine warfare forces: in 2025 only Pegnitz (M1090) and Siegburg (M1098) remain, used as recruitment and command boats.
+
+The boats share the hull of the Frankenthal class: 54.4 m long, 9.2 m wide, with a draught of 2.84 m and a full-load displacement of about 650 tonnes. Two MTU diesels of about 4.1 MW in total give a speed of 18 knots. The complement is up to 45 when the boat serves as a command ship, fewer in normal service. Up to four Seehund drones, each 26.9 m long and of about 99 tonnes, can be controlled; they are not represented. Armament is one 27 mm gun and up to three 12.7 mm machine guns, with Stinger missiles that are not represented.
+
+In STORM the Ensdorf class is a small coastal command and support vessel for mine warfare groups, and its main limitation is that, without its drones, it has no real mine clearance capability and only light self-defence.'''
+fr = '''Les bateaux de la classe Ensdorf (Type 352) sont des bâtiments de lutte contre les mines de la Marine allemande. Construits par Lürssen et Abeking & Rasmussen comme dragueurs rapides Type 343 de la classe Hameln, admis au service en 1989 et 1990, ils ont ensuite été transformés pour conduire des drones de dragage télécommandés Seehund, système appelé Troika Plus. La classe a été réduite lors de la réorganisation des forces de guerre des mines : en 2025, seuls le Pegnitz (M1090) et le Siegburg (M1098) restent, employés comme bateaux de recrutement et de commandement.
+
+Les bateaux partagent la coque de la classe Frankenthal : 54,4 m de long, 9,2 m de large, un tirant d'eau de 2,84 m et un déplacement en charge d'environ 650 tonnes. Deux diesels MTU d'environ 4,1 MW au total leur donnent 18 nœuds. L'effectif atteint 45 marins quand le bateau sert de bâtiment de commandement, moins en service courant. Jusqu'à quatre drones Seehund, longs chacun de 26,9 m pour environ 99 tonnes, peuvent être conduits ; ils ne sont pas représentés. L'armement comprend un canon de 27 mm et jusqu'à trois mitrailleuses de 12,7 mm, ainsi que des missiles Stinger non représentés.
+
+Dans STORM, la classe Ensdorf est un petit bâtiment côtier de commandement et de soutien des groupes de guerre des mines, et sa principale limite est que, sans ses drones, elle n'a pas de véritable capacité de déminage et seulement une autodéfense légère.'''
+
+[image]
+file = "images/surface/ensdorf-class.webp"
+title = "13-08-21-marinestützpunktkommando-kiel-103.jpg"
+author = "Ralf Roletschek"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:13-08-21-marinest%C3%BCtzpunktkommando-kiel-103.jpg"
+illustration = true
+note = "M1090 Pegnitz, bâtiment de la classe Ensdorf"

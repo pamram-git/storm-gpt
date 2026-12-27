@@ -1,0 +1,36 @@
+key = "f110-ge-129"
+name = "F110-GE-129 / F100-PW-229 class"
+kind = "turbofan-afterburning"
+manufacturer = "General Electric / Pratt & Whitney"
+
+[thrust_afterburner]
+value = 120102.0
+unit = "N"
+class = "P"
+source = "usaf-f-16"
+ref = "Thrust"
+note = "27 000 lb convertis en N"
+
+[thrust_dry]
+value = 76300.0
+unit = "N"
+class = "P"
+source = "wikipedia-ge-f110"
+ref = "Maximum thrust"
+note = "poussée intermédiaire (sans postcombustion), 17 155 lbf"
+
+[sfc_dry]
+value = 0.0000225
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 12 turbofans à postcombustion"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"

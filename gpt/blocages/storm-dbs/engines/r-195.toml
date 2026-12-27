@@ -1,0 +1,21 @@
+key = "r-195"
+name = "Soyuz / Tumansky R-195"
+official = "Р-195"
+kind = "turbojet"
+manufacturer = "Soyuz (Gavrilov)"
+
+[thrust_dry]
+value = 44180.0
+unit = "N"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "turboréacteur sans postcombustion, 44,18 kN"
+
+[sfc_dry]
+value = 0.0000244
+unit = "kg/(N.s)"
+class = "C"
+model = "turbojet-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 1 turboréacteur(s)"

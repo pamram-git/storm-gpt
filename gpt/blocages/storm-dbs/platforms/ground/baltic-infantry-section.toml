@@ -1,0 +1,49 @@
+key = "baltic-infantry-section"
+name = "Section d'infanterie (pays baltes)"
+category = "infantry-section"
+nations = ["LT", "LV", "EE"]
+
+[crew]
+value = 8
+unit = "persons"
+class = "E"
+like = "dbs:ground:boxer-uk"
+why = "effectif des sections baltes non publié dans une source admise : huit places du Boxer, dont le Vilkas lituanien est une version"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-mg3"
+note = "mitrailleuse MG 3 de la section ; dotation non publiée (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:carl-gustaf"
+source = "wikipedia-mg3"
+
+[store.count]
+value = 4
+unit = "1"
+class = "E"
+like = "dbs:ground:ru-motor-rifle-section"
+why = "un Carl-Gustaf dans la section ; obus portés non publiés, quatre par analogie avec les roquettes d'une section russe"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-boxer", "wikipedia-carl-gustaf", "wikipedia-mg3"]
+updated = "2026-12-17"
+en = '''This record represents the infantry section common to the Lithuanian, Latvian and Estonian armies, whose strengths and weapons are close. It has eight soldiers, the seats of the Boxer, which Lithuania operates as the Vilkas. Its crew-served weapons are the 7.62 mm MG 3 machine gun and the 84 mm Carl-Gustaf recoilless rifle, in service in all three countries.
+
+In STORM the Baltic section defends wooded, broken ground in depth, where the reusable Carl-Gustaf allows several anti-tank engagements.'''
+fr = '''Cette fiche représente la section d'infanterie commune aux armées lituanienne, lettone et estonienne, aux effectifs et à l'armement voisins. Elle compte huit soldats, le nombre de places du Boxer, que la Lituanie emploie sous le nom de Vilkas. Son armement collectif repose sur la mitrailleuse MG 3 de 7,62 mm et sur l'arme sans recul Carl-Gustaf de 84 mm, en service dans les trois pays.
+
+Dans STORM, la section balte défend en profondeur un terrain boisé et coupé, où le Carl-Gustaf réutilisable lui permet plusieurs engagements antichars.'''
+
+[image]
+file = "images/ground/baltic-infantry-section.webp"
+title = "Combined Resolve II 140517-A-AO034-009.jpg"
+author = "Spc. John Cress"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Combined_Resolve_II_140517-A-AO034-009.jpg"

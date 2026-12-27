@@ -1,0 +1,163 @@
+key = "eagle-iv"
+name = "Eagle IV"
+category = "armoured-personnel-carrier"
+nations = ["DE", "DK"]
+manufacturer = "General Dynamics European Land Systems - MOWAG"
+official = "Geschütztes Führungs- und Funktionsfahrzeug Eagle IV (GFF Klasse 2)"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-mowag-eagle"
+ref = "Operators, Germany"
+note = "première livraison urgente en juillet 2008 (Bundeswehr : acquisitions depuis 2008) ; 495 Eagle IV livrés (Wikipedia, esut)"
+
+[length]
+value = 5.4
+unit = "m"
+class = "P"
+source = "bundeswehr-eagle-iv"
+ref = "Technische Daten"
+
+[width]
+value = 2.3
+unit = "m"
+class = "P"
+source = "bundeswehr-eagle-iv"
+ref = "Technische Daten"
+
+[height]
+value = 2.9
+unit = "m"
+class = "P"
+source = "bundeswehr-eagle-iv"
+ref = "Technische Daten"
+note = "avec station FLW 100"
+
+[mass_combat]
+value = 9500.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-eagle-iv"
+ref = "Technische Daten"
+note = "poids au combat de 8,8 à 9,5 t ; valeur haute"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "bundeswehr-eagle-iv"
+ref = "Technische Daten"
+note = "quatre places"
+
+[power]
+value = 184000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-eagle-iv"
+ref = "Technische Daten"
+note = "Cummins six cylindres de 5,9 l, 250 ch"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "bundeswehr-eagle-iv"
+ref = "Technische Daten"
+note = "100 km/h ; Wikipedia donne 110 km/h"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-eagle-iv"
+ref = "Technische Daten"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "protection balistique de niveau 2 de la norme STANAG 4569, niveau 3 avec blindage additionnel (Wikipedia) : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même raisonnement que pour l avant"
+
+[visual_range]
+value = 5000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 144.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 216.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 144.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 216.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "bundeswehr-eagle-iv"
+note = "station FLW 100 avec MG 3 ou MG 5 de 7,62 mm sur certaines variantes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mowag-eagle", "bundeswehr-eagle-iv"]
+updated = "2026-12-02"
+en = '''The Eagle IV is a protected four-wheeled vehicle made by MOWAG in Switzerland, part of General Dynamics European Land Systems. Built on the Duro chassis, it was presented in 2003 and first entered service with Denmark in 2004. Germany selected it in 2008 for its class 2 protected command and support vehicle (GFF Klasse 2): an urgent first batch of 25 left in July 2008 for the ISAF mission in Afghanistan, and 495 were delivered in all, including protected ambulances. It is used by all branches of the Bundeswehr for command, patrol, liaison and security.
+
+The vehicle is 5.4 m long, 2.3 m wide and 2.9 m high with its weapon station, with a combat mass of 8.8 to 9.5 tonnes. A 5.9 litre Cummins six-cylinder diesel of 184 kW (250 hp) gives 100 km/h on road and a range of 700 km. It seats four with their equipment. Some versions carry the FLW 100 remote weapon station with a 7.62 mm MG3 or MG5. The armoured cabin meets level 2 of the STANAG 4569 standard, level 3 with add-on armour, and has mine protection under the floor. Small enough for two to fit in a C-130, it is the most widely sold version of the Eagle family.
+
+In STORM the Eagle IV is a fast protected vehicle for command teams, patrols and liaison, and its main limitation is its small capacity and light armour, which protects only against small arms and fragments.'''
+fr = '''L'Eagle IV est un véhicule protégé à quatre roues construit en Suisse par MOWAG, filiale de General Dynamics European Land Systems. Bâti sur le châssis Duro, il est présenté en 2003 et entre d'abord en service au Danemark en 2004. L'Allemagne le choisit en 2008 pour son véhicule protégé de commandement et d'appui de classe 2 (GFF Klasse 2) : un premier lot urgent de 25 part en juillet 2008 pour la mission ISAF en Afghanistan, et 495 sont livrés en tout, dont des ambulances protégées. Il sert dans toutes les composantes de la Bundeswehr pour le commandement, la patrouille, la liaison et la sécurité.
+
+Le véhicule mesure 5,4 m de long, 2,3 m de large et 2,9 m de haut avec sa station d'armes, pour une masse au combat de 8,8 à 9,5 tonnes. Un diesel Cummins à six cylindres de 5,9 litres et 184 kW (250 ch) lui donne 100 km/h sur route et une autonomie de 700 km. Il emporte quatre personnes avec leur équipement. Certaines versions portent la station téléopérée FLW 100 avec une mitrailleuse MG3 ou MG5 de 7,62 mm. La cabine blindée atteint le niveau 2 de la norme STANAG 4569, le niveau 3 avec blindage additionnel, et le plancher est protégé contre les mines. Assez compact pour que deux tiennent dans un C-130, c'est la version la plus vendue de la famille Eagle.
+
+Dans STORM, l'Eagle IV est un véhicule protégé rapide pour les équipes de commandement, les patrouilles et la liaison, et sa principale limite est sa faible capacité et son blindage léger, qui ne protège que contre les armes légères et les éclats.'''
+
+[image]
+file = "images/ground/eagle-iv.webp"
+title = "Mowag Eagle IV dirty.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Mowag_Eagle_IV_dirty.jpg"
+illustration = true
+note = "Eagle IV de la Bundeswehr (véhicule d'auto-école)"

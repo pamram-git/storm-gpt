@@ -1,0 +1,278 @@
+key = "queen-elizabeth"
+name = "Porte-avions Queen Elizabeth"
+official = "Queen Elizabeth-class aircraft carrier"
+category = "aircraft-carrier"
+nations = ["GB"]
+manufacturer = "Aircraft Carrier Alliance (BAE Systems, Babcock, Thales)"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+note = "HMS Queen Elizabeth le 7 décembre 2017, HMS Prince of Wales le 10 décembre 2019"
+
+[length]
+value = 284.0
+unit = "m"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+
+[beam]
+value = 39.0
+unit = "m"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+note = "à la flottaison ; 73 m hors tout"
+
+[draught]
+value = 11.0
+unit = "m"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+
+[displacement_full]
+value = 80600000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+note = "environ 80 600 t en charge, 65 000 t à la livraison"
+
+[power]
+value = 80000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+note = "propulsion électrique intégrée : quatre moteurs de 20 MW ; 118,4 MW installés (deux turbines MT30 de 36 MW et groupes diesel)"
+
+[speed_max]
+value = 12.86
+unit = "m/s"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+note = "plus de 25 nœuds, 32 nœuds aux essais"
+
+[range_cruise]
+value = 18520000.0
+unit = "m"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+note = "10 000 milles nautiques"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "E"
+like = "dbs:surface:fremm-aquitaine"
+why = "vitesse associée à la distance franchissable non publiée ; 15 nœuds, vitesse de croisière de référence des grands bâtiments européens de la base (FREMM)"
+
+[crew]
+value = 679
+unit = "persons"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+note = "jusqu à 1 600 couchettes avec le groupe aérien"
+
+[catapults]
+value = 0
+unit = "1"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+note = "pas de catapulte : tremplin de 12° pour les F-35B à décollage court"
+
+[launch_interval]
+value = 30.0
+unit = "s"
+class = "E"
+like = "dbs:surface:charles-de-gaulle"
+why = "cadence de décollage non publiée (seulement 110 sorties par jour au plus) ; prise égale à l intervalle publié des catapultes du Charles de Gaulle, le tremplin n imposant pas de cadence plus lente"
+
+[aircraft_max]
+value = 48
+unit = "1"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+note = "12 à 24 F-35B en temps de paix, 36 au combat, jusqu à 48 au maximum ; 14 Merlin HM2 prévus"
+
+[visual_range]
+value = 86400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 2060000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 1030000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 4120000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1240000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 2060000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 138.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 50.29
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[air_wing]]
+key = "dbs:aircraft:f-35b"
+source = "wikipedia-queen-elizabeth"
+note = "groupe type du temps de paix ; Merlin HM2 non saisis"
+
+[air_wing.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+
+[[weapon]]
+key = "dbs:weapon:phalanx"
+source = "wikipedia-queen-elizabeth"
+note = "trois Phalanx"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+
+[[sensor]]
+key = "dbs:sensor:s1850m"
+source = "wikipedia-queen-elizabeth"
+[sensor.place]
+value = "centre"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+ref = "Design and construction"
+note = "radar de veille aérienne à longue portée sur l'îlot avant, à peu près au milieu de la longueur (tranche centrale)"
+
+[[sensor]]
+key = "dbs:sensor:type-997"
+source = "wikipedia-queen-elizabeth"
+[sensor.place]
+value = "machinery"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+ref = "Design and construction"
+note = "radar de portée moyenne sur l'îlot arrière, au-dessus de la tranche des machines"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-queen-elizabeth"
+note = "6 Browning de 12,7 mm, qui remplacent les miniguns depuis 2023"
+
+[weapon.mounts]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-queen-elizabeth"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "des-mml-phase-2c"
+note = "mise à jour des messages Link 11 et Link 16 des frégates Type 23, destroyers Type 45 et porte-avions Queen Elizabeth"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/queen-elizabeth.webp"
+title = "HMS Queen Elizabeth (R08).jpg"
+author = "Nick Goodrum"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:HMS_Queen_Elizabeth_(R08).jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-queen-elizabeth"]
+updated = "2026-11-30"
+en = '''The Queen Elizabeth class consists of two British aircraft carriers, HMS Queen Elizabeth and HMS Prince of Wales, commissioned in 2017 and 2019. With a full-load displacement of about 65,000 tonnes, they are the largest warships ever built for the Royal Navy. They were assembled at Rosyth from blocks built in several British shipyards, and their two separate islands, one for navigation and one for flight control, are a distinctive feature.
+
+Instead of catapults, they have a ski-jump ramp and operate F-35B short take-off and vertical landing fighters, together with Merlin helicopters for anti-submarine warfare, transport and airborne early warning with the Crowsnest radar. Integrated electric propulsion, powered by gas turbines and diesel generators, drives the ships, and a high degree of automation keeps the crew relatively small for their size. Self-defence relies on Phalanx close-in weapon systems and smaller guns, with Type 45 destroyers and Type 23 frigates providing escort.
+
+HMS Queen Elizabeth led a carrier strike group to the Indo-Pacific in 2021, and Prince of Wales followed in 2025. In STORM the Queen Elizabeth is the British aircraft carrier, the centre of the United Kingdom's carrier strike group.'''
+fr = '''La classe Queen Elizabeth compte deux porte-avions britanniques, le HMS Queen Elizabeth et le HMS Prince of Wales, mis en service en 2017 et 2019. D'un déplacement à pleine charge d'environ 65 000 tonnes, ce sont les plus grands navires de guerre jamais construits pour la Royal Navy. Ils ont été assemblés à Rosyth à partir de blocs construits dans plusieurs chantiers britanniques, et leurs deux îlots distincts, l'un pour la navigation et l'autre pour la conduite des vols, sont une particularité marquante.
+
+Au lieu de catapultes, ils disposent d'un tremplin et mettent en œuvre des chasseurs F-35B à décollage court et atterrissage vertical, ainsi que des hélicoptères Merlin pour la lutte anti-sous-marine, le transport et le guet aérien avec le radar Crowsnest. Une propulsion électrique intégrée, alimentée par des turbines à gaz et des groupes diesel, entraîne les navires, et une forte automatisation garde un équipage relativement réduit pour leur taille. L'autodéfense repose sur des systèmes de défense rapprochée Phalanx et des canons légers, les destroyers Type 45 et les frégates Type 23 assurant l'escorte.
+
+Le HMS Queen Elizabeth a conduit un groupe aéronaval dans l'Indo-Pacifique en 2021, et le Prince of Wales l'a suivi en 2025. Dans STORM, le Queen Elizabeth est le porte-avions britannique, au centre du groupe aéronaval du Royaume-Uni.'''
+
+[[ship]]
+name = "Queen Elizabeth"
+pennant = "R08"
+commissioned = 2017
+status = "active"
+source = "wikipedia-queen-elizabeth"
+note = "état en 2026 non confirmé"
+
+[[ship]]
+name = "Prince of Wales"
+pennant = "R09"
+commissioned = 2019
+status = "active"
+source = "wikipedia-queen-elizabeth"
+note = "état en 2026 non confirmé"

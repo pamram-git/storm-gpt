@@ -1,0 +1,99 @@
+key = "hugin"
+name = "HUGIN 3000"
+category = "unmanned-underwater-vehicle"
+nations = ["NO"]
+manufacturer = "Kongsberg Discovery"
+official = "HUGIN 3000 (famille HUGIN)"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "kongsberg-hugin"
+note = "drone sous-marin sans équipage"
+
+[length]
+value = 5.4
+unit = "m"
+class = "P"
+source = "kongsberg-hugin-3000-datasheet"
+note = "environ 5,4 m pour le HUGIN 3000 ; HUGIN Superior : environ 6,6 m ; varie avec les sections de charge utile"
+
+[beam]
+value = 0.75
+unit = "m"
+class = "P"
+source = "kongsberg-hugin-3000-datasheet"
+note = "diamètre du HUGIN 3000 ; HUGIN Superior : 0,875 m"
+
+[displacement_submerged]
+value = 1200.0
+unit = "kg"
+class = "P"
+source = "kongsberg-hugin-3000-datasheet"
+note = "masse en air d'environ 1 200 kg pour le HUGIN 3000 ; HUGIN Superior : environ 2 200 kg"
+
+[speed_max_submerged]
+value = 3.09
+unit = "m/s"
+class = "P"
+source = "kongsberg-hugin-3000-datasheet"
+note = "plage publiée de 2 à 6 nœuds ; haut de la plage retenu"
+
+[depth_operational]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "kongsberg-hugin"
+note = "HUGIN 3000 ; les autres modèles de la famille vont à 4 500 et 6 000 m"
+
+[endurance]
+value = 115200
+unit = "s"
+class = "P"
+source = "kongsberg-hugin"
+note = "27 à 32 heures pour le HUGIN 3000 selon la vitesse et la charge de capteurs ; haut de la plage retenu ; HUGIN Superior : 62 h ; versions Endurance : jusqu'à 100 h"
+
+[range_submerged_speed]
+value = 1.543
+unit = "m/s"
+class = "P"
+source = "kongsberg-hugin-3000-datasheet"
+note = "3 nœuds, vitesse de l'endurance publiée (27 à 32 h tous capteurs en marche) ; vitesse d'exploitation habituelle de 3 à 4 nœuds"
+
+[battery_energy]
+value = 9.396e7
+unit = "J"
+class = "P"
+source = "kongsberg-hugin-3000-datasheet"
+note = "26,1 kWh, batteries lithium-polymère échangeables, fiche actuelle du HUGIN 3000 (endurance de 27 à 32 h à 3 nœuds) ; la version de 2002 portait une pile à combustible aluminium-peroxyde d'hydrogène de 50 kWh (50 h à 4 nœuds, FFI)"
+
+[image]
+file = "images/subsurface/hugin.webp"
+title = "The HUGIN 4500 AUV in the water.jpg"
+author = "ATSB, photo by Fugro"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:The_HUGIN_4500_AUV_in_the_water.jpg"
+
+[description]
+sources = ["kongsberg-hugin", "kongsberg-hugin-3000-datasheet"]
+updated = "2026-12-04"
+en = '''The HUGIN is a family of large autonomous underwater vehicles made by the Norwegian company Kongsberg. The HUGIN 3000 is about 5.4 metres long and 75 centimetres in diameter, with a mass in air of about 1,200 kg; the larger HUGIN Superior is about 6.6 metres long and 2,200 kg.
+
+The HUGIN 3000 works to 3,000 metres, moves at 2 to 6 knots and stays out 27 to 32 hours; other models of the family go to 4,500 and 6,000 metres, and Endurance versions reach up to 100 hours. Its sensors include synthetic aperture sonar, side-scan sonar, a multibeam echo sounder and cameras, depending on the configuration.
+
+It is used for seabed mapping, hydrography, inspection and mine countermeasures. In STORM it gives a navy a deep-water reconnaissance and survey vehicle.'''
+fr = '''Le HUGIN est une famille de grands véhicules sous-marins autonomes fabriqués par la société norvégienne Kongsberg. Le HUGIN 3000 mesure environ 5,4 mètres de long pour 75 centimètres de diamètre, avec une masse en air d'environ 1 200 kg ; le HUGIN Superior, plus grand, mesure environ 6,6 mètres de long et 2 200 kg.
+
+Le HUGIN 3000 travaille jusqu'à 3 000 mètres, se déplace à 2 à 6 nœuds et reste 27 à 32 heures en mission ; d'autres modèles de la famille vont à 4 500 et 6 000 mètres, et les versions Endurance atteignent jusqu'à 100 heures. Ses capteurs comprennent un sonar à ouverture synthétique, un sonar latéral, un sondeur multifaisceaux et des caméras, selon la configuration.
+
+Il sert à la cartographie du fond, à l'hydrographie, à l'inspection et à la lutte contre les mines. Dans STORM, il donne à une marine un véhicule de reconnaissance et de levé en eaux profondes.'''
+
+[target_strength]
+value = -10.2
+unit = "dB"
+class = "C"
+model = "uuv-target-strength-v1"
+inputs = ["length", "beam"]
+note = "écho par le travers d'un cylindre (a L²), rapporté aux 25 dB du sous-marin type (22 sous-marins habités, a L² moyen 35866 m³)"

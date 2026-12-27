@@ -1,0 +1,214 @@
+key = "triomphant"
+name = "Le Triomphant (SNLE)"
+official = "Sous-marin nucléaire lanceur d engins classe Le Triomphant"
+category = "ssbn"
+nations = ["FR"]
+manufacturer = "DCN"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-triomphant"
+note = "Le Triomphant 1997, Le Téméraire 1999, Le Vigilant 2004, Le Terrible 2010"
+
+[length]
+value = 138.0
+unit = "m"
+class = "P"
+source = "wikipedia-triomphant"
+
+[beam]
+value = 12.5
+unit = "m"
+class = "P"
+source = "wikipedia-triomphant"
+
+[draught]
+value = 10.6
+unit = "m"
+class = "P"
+source = "wikipedia-triomphant"
+
+[displacement_surfaced]
+value = 12640000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-triomphant"
+
+[displacement_submerged]
+value = 14335000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-triomphant"
+
+[speed_max_submerged]
+value = 12.86
+unit = "m/s"
+class = "P"
+source = "wikipedia-triomphant"
+note = "plus de 25 nœuds"
+
+[depth_operational]
+value = 400.0
+unit = "m"
+class = "P"
+source = "wikipedia-triomphant"
+note = "immersion d essai supérieure à 400 m"
+
+[power]
+value = 30500000.0
+unit = "W"
+class = "P"
+source = "wikipedia-triomphant"
+note = "réacteur K15 de 150 MW thermiques, turbo-réducteur de 30,5 MW"
+
+[crew]
+value = 111
+unit = "persons"
+class = "P"
+source = "wikipedia-triomphant"
+note = "15 officiers et 96 marins"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "wikipedia-triomphant"
+note = "réacteur à eau pressurisée K15"
+
+[rcs_mean]
+value = 503.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 1695 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 252.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1010.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 302.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 503.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store_group]]
+key = "tubes-533"
+name = "4 tubes de 533 mm"
+members = ["dbs:munition:f21", "dbs:munition:exocet-sm39"]
+default = "dbs:munition:f21"
+
+[store_group.capacity]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-triomphant"
+note = "quatre tubes de 533 mm ; dotation en armes non publiée ; 16 missiles balistiques M51 non modélisés (règle de P)"
+
+[[store]]
+key = "dbs:munition:f21"
+source = "wikipedia-f21"
+group = "tubes-533"
+note = "Wikipedia (Triomphant) cite encore la F17 ; la F21 équipe tous les sous-marins français depuis 2018 (Wikipedia, F21)"
+
+[[store]]
+key = "dbs:munition:exocet-sm39"
+source = "wikipedia-triomphant"
+group = "tubes-533"
+
+[[sensor]]
+key = "dbs:sensor:dmux-80"
+source = "wikipedia-triomphant"
+note = "sonar d étrave et de flanc ; radar de navigation non saisi"
+
+[[sensor]]
+key = "dbs:sensor:dsuv-61b"
+source = "wikipedia-triomphant"
+note = "antenne remorquée très basse fréquence"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-triomphant", "wikipedia-f21"]
+updated = "2026-12-01"
+en = '''The Triomphant class are the four French nuclear-powered ballistic missile submarines (SNLE), built by DCN and commissioned between 1997 and 2010: Le Triomphant, Le Téméraire, Le Vigilant and Le Terrible. They carry the oceanic component of French nuclear deterrence, with at least one boat permanently on patrol, hidden in the depths of the ocean.
+
+At 138 metres long and more than 14,000 tonnes submerged, they are the largest submarines ever built in France. A K15 pressurised-water reactor drives them at more than 25 knots, and great care was given to acoustic discretion. Their sixteen missile tubes carry M51 submarine-launched ballistic missiles with thermonuclear warheads. For their own defence they have four 533 mm tubes for heavyweight torpedoes and SM39 Exocet anti-ship missiles fired submerged, and a sonar suite that includes a very low frequency towed array. Their crew numbers about 110.
+
+A third generation of ballistic missile submarines is planned to replace them from the mid-2030s. In STORM the Triomphant is a very quiet and well-armed submarine for self-defence; its strategic missiles are not modelled, as nuclear warfare is outside the scope of the simulation.'''
+fr = '''La classe Le Triomphant regroupe les quatre sous-marins nucléaires lanceurs d'engins (SNLE) français, construits par la DCN et admis au service entre 1997 et 2010 : Le Triomphant, Le Téméraire, Le Vigilant et Le Terrible. Ils portent la composante océanique de la dissuasion nucléaire française, avec au moins un bâtiment en patrouille en permanence, caché dans les profondeurs de l'océan.
+
+Longs de 138 mètres et déplaçant plus de 14 000 tonnes en plongée, ce sont les plus grands sous-marins jamais construits en France. Un réacteur à eau pressurisée K15 les propulse à plus de 25 nœuds, et un soin particulier a été apporté à la discrétion acoustique. Leurs seize tubes emportent des missiles balistiques M51 à têtes thermonucléaires. Pour leur propre défense, ils disposent de quatre tubes de 533 mm pour torpilles lourdes et missiles antinavires Exocet SM39 tirés en plongée, et d'un ensemble sonar comprenant une antenne remorquée à très basse fréquence. Leur équipage compte environ 110 marins.
+
+Une troisième génération de sous-marins lanceurs d'engins doit les remplacer à partir du milieu des années 2030. Dans STORM, le Triomphant est un sous-marin très discret et bien armé pour son autodéfense ; ses missiles stratégiques ne sont pas modélisés, la guerre nucléaire sortant du champ de la simulation.'''
+
+[image]
+file = "images/subsurface/triomphant.webp"
+title = "S619.Le Terrible.wmt.jpg"
+author = "Wmeinhart"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:S619.Le_Terrible.wmt.jpg"
+
+[[ship]]
+name = "Le Triomphant"
+pennant = ""
+commissioned = 1997
+status = "active"
+source = "wikipedia-triomphant"
+
+[[ship]]
+name = "Le Téméraire"
+pennant = ""
+commissioned = 1999
+status = "active"
+source = "wikipedia-triomphant"
+
+[[ship]]
+name = "Le Vigilant"
+pennant = ""
+commissioned = 2004
+status = "active"
+source = "wikipedia-triomphant"
+
+[[ship]]
+name = "Le Terrible"
+pennant = "S619"
+commissioned = 2010
+status = "active"
+source = "wikipedia-triomphant"

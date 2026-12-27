@@ -1,0 +1,155 @@
+key = "vtmm-orso"
+name = "VTMM Orso"
+official = "Veicolo Tattico Medio Multiruolo (VTMM) « Orso » ; Iveco MPV (Medium Protected Vehicle)"
+category = "armoured-personnel-carrier"
+nations = ["IT"]
+manufacturer = "Iveco Defence Vehicles"
+
+# Le VTMM Orso de l'Esercito est un 4x4 (empattement de 4 m, difesaonline) ; la version 6x6 (25 t)
+# a été étudiée avec Krauss-Maffei Wegmann pour l'Allemagne (Army Recognition). Clé imposée conservée.
+# Entrée en service non publiée : commande de 12 ambulances le 20 décembre 2010 (livraisons prévues en 2011
+# et 2012), commande de 40 véhicules d'ouverture d'itinéraire annoncée en 2012 (Army Technology).
+# Protection : caisse en V, niveau 3 de la norme STANAG 4569 (balistique et mines, Army Recognition),
+# sans pénétration de référence publiée : blindage laissé inconnu (pas d'estimation dans ce dossier).
+
+[length]
+value = 6.5
+unit = "m"
+class = "P"
+source = "armyrecognition-mpv"
+note = "6,5 à 7,2 m selon la version (ambulance la plus longue, difesaonline)"
+
+[width]
+value = 2.53
+unit = "m"
+class = "P"
+source = "armyrecognition-mpv"
+
+[height]
+value = 2.85
+unit = "m"
+class = "P"
+source = "armyrecognition-mpv"
+
+[mass_combat]
+value = 15000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-mpv"
+note = "15 t ; 18 t pour la version d'ouverture d'itinéraire (Iveco, Army Technology) ; masse maximale 19 t (difesaonline)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "armyrecognition-mpv"
+
+[troops]
+value = 4
+unit = "persons"
+class = "P"
+source = "armyrecognition-mpv"
+note = "2 + 4 soldats ; 5 à 10 soldats transportés selon la version (difesaonline)"
+
+[power]
+value = 265000.0
+unit = "W"
+class = "P"
+source = "difesaonline-vtmm-orso"
+note = "diesel Iveco Cursor 8 de 7,8 l, 360 ch ; boîte automatisée ZF 12AS1930 TD"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "armyrecognition-mpv"
+note = "90 km/h (vitesse bridée, difesaonline)"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-mpv"
+note = "700 km"
+
+[visual_range]
+value = 4900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 209.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 314.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 209.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 314.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "difesa-vtmm-orso"
+note = "tourelleau téléopéré Hitrole avec mitrailleuse de 7,62 mm ou de 12,7 mm, ou lance-grenades Mk 19 de 40 mm ; 12,7 mm retenue (tourelleaux Hitfist de 12,7 mm des véhicules d'ouverture d'itinéraire, Army Technology)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["armyrecognition-mpv", "difesaonline-vtmm-orso", "army-technology-vtmm-2012"]
+updated = "2026-12-02"
+en = '''The VTMM Orso ("Bear") is the Italian Army's medium multirole tactical vehicle, the 4x4 version of the Iveco Defence Vehicles Medium Protected Vehicle (MPV). Developed in Europe under a 2008 agreement between Iveco and Krauss-Maffei Wegmann, which leads the 6x6 version, it was shown at Eurosatory 2010 and is built on a high-mobility chassis from the Trakker truck range. Italy ordered 12 ambulances in December 2010, then in 2012 planned to buy 40 vehicles for route-clearance teams, which work in groups of five to find and deal with buried explosive devices. Command post versions also exist.
+
+The vehicle is 6.5 m long, 2.53 m wide and 2.85 m high and has a combat mass of about 15 t, or 18 t for route clearance. The crew sits in a steel armoured cell built by KMW, protected against mines to STANAG 4569 level 3 by a raised hull, deflector plates and blast-absorbing seats, with run-flat tyres. An Iveco Cursor 8 diesel of 360 hp (265 kW) and a ZF automated gearbox drive all four wheels, giving 90 km/h on the road and a range of 700 km. It carries two crew and four soldiers in the base version. The roof can take a 7.62 mm or 12.7 mm machine gun or a 40 mm grenade launcher.
+
+In STORM the VTMM Orso is a mine-protected vehicle for moving small teams and clearing routes, and its main limitation is its light armament and protection designed mainly against mines and roadside bombs rather than heavier weapons.'''
+fr = '''Le VTMM Orso (« ours ») est le véhicule tactique moyen polyvalent de l'armée de terre italienne, version 4x4 du Medium Protected Vehicle (MPV) d'Iveco Defence Vehicles. Développé en Europe dans le cadre d'un accord conclu en 2008 entre Iveco et Krauss-Maffei Wegmann, maître d'œuvre de la version 6x6, il a été présenté à Eurosatory en 2010 et repose sur un châssis tout-terrain issu de la gamme de camions Trakker. L'Italie a commandé 12 ambulances en décembre 2010, puis a prévu en 2012 l'achat de 40 véhicules pour ses équipes d'ouverture d'itinéraire, qui travaillent par groupes de cinq pour détecter et traiter les engins explosifs enfouis. Il existe aussi des versions poste de commandement.
+
+Le véhicule mesure 6,5 m de long, 2,53 m de large et 2,85 m de haut et pèse environ 15 t au combat, 18 t en version d'ouverture d'itinéraire. L'équipage occupe une cellule blindée en acier fournie par KMW, protégée contre les mines au niveau 3 du STANAG 4569 par une caisse surélevée, des plaques déflectrices et des sièges amortis, avec des pneus à roulage à plat. Un diesel Iveco Cursor 8 de 360 ch (265 kW) et une boîte automatisée ZF entraînent les quatre roues, pour 90 km/h sur route et une autonomie de 700 km. Il emporte deux membres d'équipage et quatre soldats dans la version de base. Le toit peut recevoir une mitrailleuse de 7,62 mm ou de 12,7 mm ou un lance-grenades de 40 mm.
+
+Dans STORM, le VTMM Orso est un véhicule protégé contre les mines pour le transport de petites équipes et l'ouverture d'itinéraire, et sa principale limite est son armement léger et une protection conçue surtout contre les mines et les engins explosifs improvisés plutôt que contre des armes plus lourdes.'''
+
+[image]
+file = "images/ground/vtmm-orso.webp"
+title = "Italian Army - VTMM Orso command post vehicle of the Pinerolo Brigade.jpg"
+author = "Italian Army"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Army_-_VTMM_Orso_command_post_vehicle_of_the_Pinerolo_Brigade.jpg"
+illustration = true
+note = "VTMM Orso en version poste de commandement (brigade Pinerolo), trois quarts avant ; 1 024 px de large seulement"

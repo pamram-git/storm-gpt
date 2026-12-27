@@ -1,0 +1,45 @@
+key = "fn-minimi"
+name = "FN Minimi 5,56 mm (M249)"
+kind = "gun"
+nations = ["BE", "FR", "US", "GB", "IT", "SE"]
+manufacturer = "FN Herstal"
+official = "Minimi"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "wikipedia-fn-minimi"
+
+[caliber]
+value = 0.00556
+unit = "m"
+class = "P"
+source = "wikipedia-fn-minimi"
+note = "cartouche 5,56 × 45 mm OTAN ; une version 7,62 mm existe"
+
+[rate_of_fire]
+value = 19.17
+unit = "Hz"
+class = "P"
+source = "wikipedia-fn-minimi"
+note = "700 à 1 150 coups par minute, valeur haute"
+
+[muzzle_velocity]
+value = 925
+unit = "m/s"
+class = "P"
+source = "wikipedia-fn-minimi"
+
+[range_max]
+value = 1000
+unit = "m"
+class = "P"
+source = "wikipedia-fn-minimi"
+note = "portée efficace de 300 à 1 000 m selon le réglage de la hausse"
+
+[mass]
+value = 7.1
+unit = "kg"
+class = "P"
+source = "wikipedia-fn-minimi"

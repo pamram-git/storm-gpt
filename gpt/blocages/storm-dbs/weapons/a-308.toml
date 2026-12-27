@@ -1,0 +1,68 @@
+key = "a-308"
+name = "A-308 100 mm (canon de char TR-85M1)"
+official = "Tunul A-308 de 100 mm"
+kind = "gun"
+nations = ["RO"]
+manufacturer = "Arsenal Reșița"
+
+[caliber]
+value = 0.1
+unit = "m"
+class = "P"
+source = "wikipedia-tr-85"
+note = "canon rayé de 100 mm, adaptation du canon antichar M1977 produit par Arsenal Reșița"
+
+[magazine]
+value = 41
+unit = "1"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Specifications"
+note = "41 coups de 100 mm (50 coups au tableau de Tanks Encyclopedia)"
+
+[rate_of_fire]
+value = 0.1167
+unit = "Hz"
+class = "P"
+source = "wikipedia-tr-85"
+note = "4 à 7 coups par minute, valeur haute"
+
+[penetration_kinetic]
+value = 0.425
+unit = "m"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Ammunition"
+note = "flèche BM-421 Sg (APFSDS-T) : 425 mm d'acier homogène équivalent à 1 000 m, 444 mm à 500 m, 328 mm à 4 000 m"
+
+[penetration_range]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Ammunition"
+note = "distance de la pénétration de 425 mm"
+
+[range_max]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tr-85"
+ref = "Fire control"
+note = "obus explosif OF-421 jusqu'à 6 km avec le calculateur Ciclop-M ; flèche 5 km, perforant 4 km, charge creuse 3 km ; 4 000 m selon Army Technology"
+
+[shell_explosive_mass]
+value = 1.45
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

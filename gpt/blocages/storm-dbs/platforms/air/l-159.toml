@@ -1,0 +1,229 @@
+key = "l-159"
+name = "Aero L-159 ALCA"
+category = "trainer"
+nations = ["CZ"]
+manufacturer = "Aero Vodochody"
+official = "L-159A ALCA (L-159T1 et L-159T2 biplaces)"
+
+[in_service]
+value = 2000
+unit = "year"
+class = "P"
+source = "aero-l-159-25-years"
+note = "premiers appareils arrivés à Čáslav le 28 décembre 2000 (première livraison le 10 avril 2000 selon wikipedia-aero-l-159) ; 24 L-159 en service dans l'armée de l'Air tchèque, type le plus nombreux de son inventaire ; en 2016 : 16 L-159A monoplaces, 5 L-159T1 et 3 L-159T2 biplaces"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+note = "L-159A monoplace ; 2 pour les L-159T1 et T2 biplaces"
+
+[length]
+value = 12.72
+unit = "m"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+
+[span]
+value = 9.54
+unit = "m"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+note = "avec les réservoirs de bout d'aile"
+
+[height]
+value = 4.87
+unit = "m"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+
+[wing_area]
+value = 18.8
+unit = "m2"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+
+[mass_empty]
+value = 4350.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+
+[mass_max]
+value = 8000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+
+[payload_max]
+value = 2340.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+note = "charge externe maximale sur sept points d'emport"
+
+[fuel_volume]
+value = 2.0
+unit = "m3"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+note = "près de 2 000 litres dans huit réservoirs internes (valeur arrondie), plus quatre bidons externes de 500 et 350 litres"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+
+[speed_max]
+value = 260.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+note = "936 km/h (505 nœuds) ; vitesse à ne jamais dépasser 960 km/h"
+
+[range_ferry]
+value = 1570000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+note = "1 570 km (distance de convoyage supposée, avec bidons) ; rayon d'action de combat 565 km à basse altitude avec une nacelle canon, deux Mk 82, deux AIM-9 et deux bidons de 500 litres"
+
+[ceiling]
+value = 13200.0
+unit = "m"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+
+[climb_rate]
+value = 62.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+note = "12 200 pieds par minute"
+
+[rcs_front]
+value = 1.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 8.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.55
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 10.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00102
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 1600.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f124-ga-100"
+count = 1
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+note = "un turbosoufflante Honeywell/ITEC F124-GA-100 sans postcombustion, 28,2 kN"
+
+[[store]]
+key = "dbs:munition:aim-9m"
+source = "wikipedia-aero-l-159"
+ref = "Specifications"
+note = "missiles AIM-9 Sidewinder cités dans la configuration de combat (version exacte non publiée, AIM-9M retenu) ; points extérieurs de voilure réservés aux missiles air-air ; emploi effectif par l'armée de l'Air tchèque non établi par la source, nombre non publié"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-aero-l-159", "aero-l-159-25-years"]
+updated = "2026-12-02"
+en = '''The L-159 ALCA is a light subsonic combat aircraft and advanced trainer built by Aero Vodochody. The Czech Air Force operates it: the first aircraft reached Čáslav on 28 December 2000, and 24 L-159 are in service, the most numerous type in its inventory. In 2016 the fleet comprised 16 single-seat L-159A, five two-seat L-159T1 and three two-seat L-159T2.
+
+The aircraft is 12.72 m long with a span of 9.54 m including wingtip tanks, 4.87 m high, and has a wing area of 18.8 m2. Empty weight is 4 350 kg and maximum weight 8 000 kg. A single Honeywell/ITEC F124-GA-100 turbofan without afterburner, rated at 28.2 kN, gives a maximum speed of 936 km/h, a ceiling of 13 200 m and a climb rate of 62 m/s. Internal fuel is nearly 2 000 litres, and seven hardpoints carry up to 2 340 kg of external load, including a gun pod, Mk 82 bombs and AIM-9 missiles. The combat radius is 565 km at low level in a typical configuration.
+
+In STORM the L-159 is a cheap light strike and air-policing aircraft. Its main limit is the absence of afterburner and its modest speed and climb, which leave it weak against modern fighters.'''
+fr = '''Le L-159 ALCA est un avion de combat léger subsonique et d'entraînement avancé construit par Aero Vodochody. L'armée de l'Air tchèque l'emploie : les premiers appareils sont arrivés à Čáslav le 28 décembre 2000, et 24 L-159 sont en service, type le plus nombreux de son inventaire. En 2016, la flotte comptait 16 L-159A monoplaces, cinq L-159T1 et trois L-159T2 biplaces.
+
+L'avion mesure 12,72 m de long pour 9,54 m d'envergure avec les réservoirs de bout d'aile, 4,87 m de haut, et sa surface alaire est de 18,8 m2. La masse à vide est de 4 350 kg et la masse maximale de 8 000 kg. Un seul turbosoufflante Honeywell/ITEC F124-GA-100 sans postcombustion, de 28,2 kN, lui donne une vitesse maximale de 936 km/h, un plafond de 13 200 m et une vitesse ascensionnelle de 62 m/s. Le carburant interne est de près de 2 000 litres, et sept points d'emport portent jusqu'à 2 340 kg de charge externe, dont une nacelle canon, des bombes Mk 82 et des missiles AIM-9. Le rayon d'action de combat est de 565 km à basse altitude dans une configuration type.
+
+Dans STORM, le L-159 est un avion léger d'attaque et de police du ciel peu coûteux. Sa principale limite est l'absence de postcombustion et sa vitesse et sa montée modestes, qui le rendent faible face aux chasseurs modernes.'''
+
+[image]
+file = "images/air/l-159.webp"
+title = "Aero L-159 ALCA 5D3 3173 (36129650701).jpg"
+author = "Ronnie Macdonald from Chelmsford and Largs, United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3AAero_L-159_ALCA_5D3_3173_%2836129650701%29.jpg"

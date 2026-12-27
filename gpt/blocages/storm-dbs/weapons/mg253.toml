@@ -1,0 +1,62 @@
+key = "mg253"
+name = "IMI MG253 120 mm"
+kind = "gun"
+manufacturer = "Israel Military Industries"
+
+[caliber]
+value = 0.12
+unit = "m"
+class = "P"
+source = "wikipedia-imi-120"
+
+[barrel_length]
+value = 5.28
+unit = "m"
+class = "P"
+source = "wikipedia-imi-120"
+note = "canon lisse L/44"
+
+[muzzle_velocity]
+value = 1680.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-120x570"
+ref = "APFSDS"
+note = "flèche M338 d Elbit pour les canons israéliens : 1 680 m/s avec un tube L/44"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "même tube L/44 et mêmes munitions"
+
+[penetration_kinetic]
+value = 0.56
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "mêmes flèches OTAN de 120 mm ; pénétration du Rh-120 L/44 avec la DM43"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "distance de la pénétration reprise"
+
+[shell_explosive_mass]
+value = 2.51
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

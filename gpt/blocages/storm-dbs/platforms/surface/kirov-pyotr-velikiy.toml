@@ -1,0 +1,327 @@
+key = "kirov-pyotr-velikiy"
+name = "Kirov class (Project 1144.2 Orlan), Pyotr Velikiy"
+category = "cruiser"
+nations = ["RU"]
+manufacturer = "Baltic Shipyard, Leningrad"
+official = "Проект 1144.2 «Орлан»"
+nato = "Kirov"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-pyotr-velikiy"
+ref = "Infobox"
+note = "admis au service le 9 avril 1998 selon wikipedia-kirov-class, le 18 avril 1998 selon wikipedia-pyotr-velikiy ; ex-Youri Andropov, mis sur cale en 1986, lancé le 29 avril 1989"
+
+[length]
+value = 252.0
+unit = "m"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+
+[beam]
+value = 28.5
+unit = "m"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+
+[draught]
+value = 9.1
+unit = "m"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+
+[displacement_full]
+value = 28000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "28 000 t à pleine charge (24 300 t standard) ; wikipedia-pyotr-velikiy donne 26 000 t à pleine charge pour ce bâtiment"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "deux réacteurs KN-3 et deux chaudières classiques d appoint (CONAS) ; autonomie illimitée à 20 nœuds sur propulsion nucléaire, 1 000 milles à 30 nœuds en propulsion combinée"
+
+[power]
+value = 100000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "deux turbines à vapeur GT3A-688, 140 000 ch (100 MW) à l infobox ; 120 000 ch (89 MW) dans le texte de la page"
+
+[speed_max]
+value = 16.46
+unit = "m/s"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "32 nœuds"
+
+[crew]
+value = 710
+unit = "persons"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "710 officiers et marins ; trois hélicoptères Ka-27 au plus, non modélisés ici"
+
+[visual_range]
+value = 76700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 422000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 211000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 844000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 253000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 422000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 134.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 44.62
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:p-700-granit"
+source = "wikipedia-pyotr-velikiy"
+ref = "Armament"
+note = "missiles antinavires P-700 Granit (SS-N-19), un missile par lanceur ; tir réel d un Granit le 24 août 2022"
+
+[store.count]
+value = 20
+unit = "1"
+class = "P"
+source = "wikipedia-pyotr-velikiy"
+ref = "Armament"
+note = "vingt lanceurs inclinés sous le pont"
+
+[[store]]
+key = "dbs:munition:5v55r"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+note = "S-300F Fort (SA-N-6) : missiles 5V55RM de la famille du 5V55R ; 48 missiles S-300F et 48 S-300FM selon wikipedia-kirov-class"
+
+[store.count]
+value = 48
+unit = "1"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+note = "tambours de huit missiles ; wikipedia-pyotr-velikiy donne 96 missiles pour 12 lanceurs de Fort-M"
+
+[[store]]
+key = "dbs:munition:48n6e"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+note = "S-300FM Fort-M (SA-N-20) : missiles de la famille 48N6, rattachés à la fiche du 48N6E du S-300PMU1 qui en est le missile de série ; la fiche ne distingue pas la version navale"
+
+[store.count]
+value = 48
+unit = "1"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+note = "48 missiles S-300FM"
+
+[[store]]
+key = "dbs:munition:9m330"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+note = "Kinzhal (SA-N-9) : missiles 9M330/9M331 en lanceurs verticaux de huit"
+
+[store.count]
+value = 128
+unit = "1"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+note = "seize lanceurs de huit missiles selon wikipedia-pyotr-velikiy ; wikipedia-kirov-class cite 64 missiles (8 × 8) installés avec de la place pour 128"
+
+[[store]]
+key = "dbs:munition:9m311"
+source = "wikipedia-pyotr-velikiy"
+ref = "Armament"
+note = "six systèmes Kortik (Kashtan à l exportation) : missiles 9M311 de la même famille"
+
+[store.count]
+value = 192
+unit = "1"
+class = "P"
+source = "wikipedia-pyotr-velikiy"
+ref = "Armament"
+note = "jusqu à 192 missiles en soute, 32 par système"
+
+[[store_group]]
+key = "tubes-533"
+name = "2 × 5 tubes lance-torpilles de 533 mm"
+members = ["dbs:munition:set-65", "dbs:munition:53-65k"]
+default = "dbs:munition:set-65"
+
+[store_group.capacity]
+value = 10
+unit = "1"
+class = "P"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+note = "dix tubes de 533 mm (torpilles Type 53 ou missiles RPK-6, non modélisés) ; répartition donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:set-65"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+group = "tubes-533"
+
+[[store]]
+key = "dbs:munition:53-65k"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+group = "tubes-533"
+
+[[weapon]]
+key = "dbs:weapon:ak-130"
+source = "wikipedia-kirov-class"
+ref = "Armament"
+note = "un affût bitube AK-130 de 130 mm, 840 obus en soute selon wikipedia-pyotr-velikiy"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "wikipedia-pyotr-velikiy"
+ref = "Armament"
+note = "canons des six systèmes Kortik : deux GSh-6-30K (AO-18KD) de 30 mm par système, même canon que l AK-630M ; les RBU-1000 et RBU-1200 de 305 et 213 mm ne sont pas saisis"
+
+[[sensor]]
+key = "dbs:sensor:mr-800-voskhod"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "veille aérienne tridimensionnelle MR-800 Voskhod (Top Pair) sur le mât avant"
+
+[[sensor]]
+key = "dbs:sensor:mr-750"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "veille aérienne tridimensionnelle MR-710 Fregat (Top Plate) sur le grand mât, rattachée à la fiche du MR-750 Fregat-MA de la même famille"
+
+[[sensor]]
+key = "dbs:sensor:horse-jaw"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "sonar de coque basse fréquence Horse Jaw"
+
+[[sensor]]
+key = "dbs:sensor:horse-tail"
+source = "wikipedia-kirov-class"
+ref = "Specifications"
+note = "sonar à immersion variable Horse Tail"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Pyotr Velikiy"
+pennant = ""
+commissioned = 1998
+status = "reserve"
+source = "navalnews-pyotr-velikiy-2026"
+note = "inactif depuis l automne 2022 (wikipedia-pyotr-velikiy) ; le 30 octobre 2026, une commission a jugé la remise en état et la modernisation irréalisables (meduza-pyotr-velikiy-2026, navalnews-pyotr-velikiy-2026) ; aucun ordre de retrait publié ; à quai à Severodvinsk selon wikipedia-pyotr-velikiy, à Severomorsk selon navalnews-pyotr-velikiy-2026"
+
+[description]
+sources = ["wikipedia-kirov-class", "wikipedia-pyotr-velikiy", "wikipedia-p-700-granit", "navalnews-pyotr-velikiy-2026"]
+updated = "2026-12-27"
+en = '''The Kirov class (Project 1144.2 Orlan) is a class of Soviet nuclear-powered missile cruisers, often called battlecruisers, built at the Baltic Shipyard in Leningrad. Pyotr Velikiy (ex-Yuri Andropov) was commissioned in April 1998 and long served as the flagship of the Northern Fleet. It has been inactive since autumn 2022, and in October 2026 a commission judged its repair and modernisation unfeasible; no withdrawal order has been published, so STORM lists it in reserve. This record describes its last fit.
+
+The ship is 252 m long, 28.5 m in beam and 9.1 m in draught, and displaces 24 300 tonnes standard and 28 000 tonnes at full load. Two KN-3 reactors and two backup boilers drive two steam turbines for about 100 MW and 32 knots, with practically unlimited range at 20 knots on nuclear power. The crew is 710.
+
+The main armament is twenty P-700 Granit anti-ship missiles, 48 S-300F and 48 S-300FM air defence missiles, 128 Kinzhal short-range missiles and six Kortik gun and missile systems with 192 missiles. A twin 130 mm AK-130 gun and ten 533 mm torpedo tubes complete the fit; the RBU rocket launchers and the three Ka-27 helicopters are not modelled. Sensors are the Voskhod and Fregat 3D radars and the Horse Jaw and Horse Tail sonars. Sources disagree on the Kinzhal count (64 or 128).
+
+In STORM this ship is a heavy strike and fleet air defence cruiser, and its main limit is its age and the vulnerability of its large missile load.'''
+fr = '''La classe Kirov (projet 1144.2 Orlan) est une classe de croiseurs lance-missiles soviétiques à propulsion nucléaire, souvent appelés croiseurs de bataille, construits au chantier de la Baltique à Léningrad. Le Pierre le Grand (Piotr Veliki, ex-Youri Andropov) a été admis au service en avril 1998 et a longtemps été le navire amiral de la flotte du Nord. Il est inactif depuis l'automne 2022, et en octobre 2026 une commission a jugé sa remise en état et sa modernisation irréalisables ; aucun ordre de retrait n'a été publié, et STORM le classe en réserve. Cette fiche décrit son dernier armement.
+
+Le navire mesure 252 m de long, 28,5 m de large et 9,1 m de tirant d'eau, et déplace 24 300 tonnes standard et 28 000 tonnes à pleine charge. Deux réacteurs KN-3 et deux chaudières d'appoint entraînent deux turbines à vapeur pour environ 100 MW et 32 nœuds, avec une autonomie pratiquement illimitée à 20 nœuds en propulsion nucléaire. L'équipage est de 710 personnes.
+
+L'armement principal comprend vingt missiles antinavires P-700 Granit, 48 missiles de défense aérienne S-300F et 48 S-300FM, 128 missiles Kinzhal à courte portée et six systèmes Kortik de canons et missiles, avec 192 missiles. Un affût bitube AK-130 de 130 mm et dix tubes lance-torpilles de 533 mm complètent l'ensemble ; les lance-roquettes RBU et les trois hélicoptères Ka-27 ne sont pas modélisés. Les capteurs sont les radars tridimensionnels Voskhod et Fregat et les sonars Horse Jaw et Horse Tail. Les sources divergent sur le nombre de Kinzhal (64 ou 128).
+
+Dans STORM, ce navire est un croiseur lourd de frappe et de défense aérienne de la flotte, et sa principale limite est son âge et la vulnérabilité de sa grande dotation de missiles.'''
+
+[image]
+file = "images/surface/kirov-pyotr-velikiy.webp"
+title = "Russian battlecruiser Pyotr Velikiy-7.jpg"
+author = "Own work"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Russian_battlecruiser_Pyotr_Velikiy-7.jpg"

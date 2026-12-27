@@ -1,0 +1,16 @@
+key = "us-m2a2-ods-company"
+name = "Mechanized infantry company M2A2 ODS Bradley"
+nations = ["US"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:m2a2-ods"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:us-m2a3-bradley-company"
+why = "Même organisation de compagnie mécanisée de l'ATP 3-90.1, seule la version du Bradley change."
+note = "analogie avec la compagnie M2A3 de 14 véhicules"

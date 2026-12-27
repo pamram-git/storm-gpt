@@ -1,0 +1,15 @@
+key = "nl-leopard-2a6-company"
+name = "Tankcompagnie Leopard 2"
+nations = ["NL"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a6"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:de-leopard-2a6-company"
+why = "Effectif néerlandais non publié ; chars issus du parc allemand, organisation à 14 chars identique à la compagnie allemande."

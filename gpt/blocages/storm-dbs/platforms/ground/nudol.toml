@@ -1,0 +1,65 @@
+key = "nudol"
+name = "Nudol 14Ts033 (lanceur antisatellite)"
+category = "counter-space"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+official = "14Ц033 «Нудоль»"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "carnegie-nudol-2021"
+note = "premier tir réel contre un satellite le 15/11/2021 ; système encore présenté comme en développement"
+
+[crew]
+value = 3
+unit = "persons"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "équipage non publié ; lanceur russe de missile sur châssis lourd MZKT comparable"
+
+[deploy_time]
+value = 1800.0
+unit = "s"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "délai de mise en œuvre non publié ; lanceur russe de missile sur châssis lourd comparable"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "châssis lourd MZKT, vitesse non publiée pour le Nudol ; même famille de porteurs que le 9P78-1"
+
+[[sensor]]
+key = "dbs:sensor:nudol-14a042"
+source = "swf-russian-da-asat-2023"
+note = "un missile 14A042 par lanceur ; essais depuis Plesetsk, mobilité routière"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/nudol.webp"
+title = "Silhouette neutre STORM (aucune photo libre trouvée)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["carnegie-nudol-2021", "swf-russian-da-asat-2023"]
+updated = "2026-11-30"
+en = '''Nudol (14Ts033), also known as A-235 PL-19, is a Russian direct-ascent anti-satellite and missile defence system developed by Almaz-Antey. Its interceptor missile is fired from a mobile launcher on a wheeled chassis and destroys its target by direct impact or with a warhead.
+
+On 15 November 2021, Russia used a Nudol missile to destroy its own defunct satellite Kosmos-1408 at an altitude of about 480 kilometres, creating more than 1,500 pieces of trackable debris that threatened the International Space Station and other satellites. The test, widely condemned, demonstrated that Russia can destroy satellites in low orbit, such as reconnaissance and communications satellites. The system is also part of the missile defence of Moscow.
+
+In STORM Nudol is a Russian anti-satellite missile that can destroy a satellite in low orbit when it passes within reach, at the cost of creating debris.'''
+fr = '''Le Noudol (14Ts033), aussi appelé A-235 PL-19, est un système russe d'arme antisatellite à ascension directe et de défense antimissile développé par Almaz-Anteï. Son missile intercepteur est tiré depuis un lanceur mobile sur châssis à roues et détruit sa cible par impact direct ou avec une charge.
+
+Le 15 novembre 2021, la Russie a utilisé un missile Noudol pour détruire son propre satellite hors service Kosmos-1408 à environ 480 kilomètres d'altitude, créant plus de 1 500 débris suivis qui ont menacé la Station spatiale internationale et d'autres satellites. Cet essai, largement condamné, a démontré que la Russie peut détruire des satellites en orbite basse, comme les satellites de reconnaissance et de télécommunications. Le système fait aussi partie de la défense antimissile de Moscou.
+
+Dans STORM, le Noudol est un missile antisatellite russe capable de détruire un satellite en orbite basse lorsqu'il passe à sa portée, au prix de débris.'''

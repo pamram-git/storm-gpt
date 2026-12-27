@@ -1,0 +1,15 @@
+key = "gr-elli-group"
+name = "Φρεγάτες κλάσης Έλλη"
+nations = ["GR"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:elli-class"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-hn-ships"
+note = "Page lue : 8 bâtiments en service (liste des navires actifs), Elli, Limnos, Adrias, Aigaion, Navarinon, Kountouriotis, Kanaris, Nikiforos Fokas."

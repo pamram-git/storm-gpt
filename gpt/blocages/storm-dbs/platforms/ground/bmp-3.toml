@@ -1,0 +1,292 @@
+key = "bmp-3"
+name = "BMP-3"
+category = "infantry-fighting-vehicle"
+nations = ["RU"]
+manufacturer = "Kurganmashzavod"
+official = "BMP-3"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "In service"
+
+[length]
+value = 7.14
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Specifications"
+
+[width]
+value = 3.2
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Specifications"
+
+[height]
+value = 2.4
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Specifications"
+
+[mass_combat]
+value = 18700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Mass"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Crew"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Crew"
+note = "plus 2 sièges supplémentaires"
+
+[power]
+value = 372850.0
+unit = "W"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Engine"
+note = "diesel UTD-29M de 500 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "army-technology-bmp-3"
+note = "70 km/h ; 72 km/h selon wikipedia-bmp-3"
+
+[speed_max_water]
+value = 2.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Maximum speed"
+note = "10 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Operational range"
+
+[steel_hull_front]
+value = 0.022
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Specifications"
+note = "avant de caisse : 22 mm d acier"
+
+[aluminium_hull_front]
+value = 0.06
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Specifications"
+note = "avant de caisse : 60 mm d aluminium"
+
+[steel_turret_front]
+value = 0.016
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Specifications"
+note = "avant de tourelle : 16 mm d acier (vide de 70 mm)"
+
+[aluminium_turret_front]
+value = 0.05
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Specifications"
+note = "avant de tourelle : 50 mm d aluminium"
+
+[aluminium_hull_side]
+value = 0.043
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Specifications"
+note = "flancs et arrière : 43 mm d aluminium"
+
+[aluminium_top]
+value = 0.015
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Specifications"
+note = "toit : 15 mm d aluminium"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Fire control"
+note = "télémètre laser 1D16-3, puis viseur Sodema"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Fire control"
+note = "viseur Sodema stabilisé dans deux plans"
+
+[visual_range]
+value = 4100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 252.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 378.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 252.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 378.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.0426
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "22 mm d'acier et 60 mm d'aluminium × 0,344"
+
+[armour_hull_front_ce]
+value = 0.0426
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "22 mm d'acier et 60 mm d'aluminium × 0,344"
+
+[armour_turret_front_ke]
+value = 0.0332
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front", "aluminium_turret_front"]
+note = "16 mm d'acier et 50 mm d'aluminium × 0,344"
+
+[armour_turret_front_ce]
+value = 0.0332
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front", "aluminium_turret_front"]
+note = "16 mm d'acier et 50 mm d'aluminium × 0,344"
+
+[armour_hull_side]
+value = 0.0148
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side", "aluminium_hull_side"]
+note = "0 mm d'acier et 43 mm d'aluminium × 0,344"
+
+[armour_top]
+value = 0.0052
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_top", "aluminium_top"]
+note = "0 mm d'acier et 15 mm d'aluminium × 0,344"
+
+[thermal_generation]
+value = 1.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 2 plateforme(s) entrée(s) en service dans les années 1980"
+
+[[weapon]]
+key = "dbs:weapon:2a70"
+source = "army-technology-bmp-3"
+
+[[weapon]]
+key = "dbs:weapon:2a72"
+source = "army-technology-bmp-3"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-bmp-3"
+note = "trois PKT (une coaxiale, deux de caisse)"
+
+[weapon.count]
+value = 6000
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-3"
+note = "2 000 coups par mitrailleuse"
+
+[[comm]]
+key = "dbs:comm:r-168-25u-2"
+source = "mirea-svyaz-tactical-2-3"
+note = "radio de véhicule du complexe R-168, qui arme les réseaux du bataillon motorisé, du bataillon de chars et du groupe d artillerie"
+
+[image]
+file = "images/ground/bmp-3.webp"
+title = "TB2015ExhibitionP2-42.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:TB2015ExhibitionP2-42.jpg"
+
+[description]
+sources = ["wikipedia-bmp-3", "army-technology-bmp-3"]
+updated = "2026-11-30"
+en = '''The BMP-3 is the Russian infantry fighting vehicle developed at the end of the Soviet era and in production at Kurganmashzavod since 1987. It is distinguished by a heavy armament concentrated in its turret: a 100 mm 2A70 low-pressure gun, which fires high-explosive shells and the 9M117 Bastion laser-guided anti-tank missile, a coaxial 30 mm 2A72 automatic cannon and machine guns.
+
+Weighing about 19 tonnes, the BMP-3 is amphibious and carries seven infantrymen, who exit through the rear past the engine, which is mounted at the back of the hull. Its armour is better than that of the BMP-2 but remains light, and its large ammunition load makes it vulnerable once penetrated. Widely used by Russia in Ukraine, it has also been exported to the Middle East.
+
+In STORM the BMP-3 is a heavily armed Russian infantry fighting vehicle, combining a 100 mm gun-launcher and a 30 mm cannon.'''
+fr = '''Le BMP-3 est le véhicule de combat d'infanterie russe développé à la fin de l'époque soviétique et produit par Kourganmachzavod depuis 1987. Il se distingue par un armement lourd concentré dans sa tourelle : un canon 2A70 de 100 mm à basse pression, qui tire des obus explosifs et le missile antichar 9M117 Bastion à guidage laser, un canon automatique coaxial 2A72 de 30 mm et des mitrailleuses.
+
+D'environ 19 tonnes, le BMP-3 est amphibie et transporte sept fantassins, qui sortent par l'arrière en passant au-dessus du moteur, placé à l'arrière de la caisse. Son blindage est meilleur que celui du BMP-2 mais reste léger, et sa grosse dotation en munitions le rend vulnérable une fois perforé. Très employé par la Russie en Ukraine, il a aussi été exporté au Moyen-Orient.
+
+Dans STORM, le BMP-3 est un véhicule de combat d'infanterie russe lourdement armé, associant un canon-lanceur de 100 mm et un canon de 30 mm.'''

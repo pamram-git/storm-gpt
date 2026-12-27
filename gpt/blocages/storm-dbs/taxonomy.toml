@@ -1,0 +1,552 @@
+# Taxonomie STORM (lot P10.1), proposition du 21/11/2026 à valider par P ; ajouts pour Ormuz, Taïwan et l'Ukraine.
+# Classement par rôle : la technologie (réaction ou hélice, liaison par fibre, AIP…) est portée par les attributs du matériel.
+# Propre à STORM : codes, hiérarchie et libellés ne reprennent aucune base importée.
+# Chaque entrée : code (clé courte), parent, libellés français et anglais.
+# Le symbole APP-6 de chaque catégorie sera ajouté avec la compilation (P10.1).
+
+[[category]]
+code = "air"
+fr = "Aéronefs"
+en = "Aircraft"
+
+[[category]]
+code = "fighter"
+parent = "air"
+fr = "Chasseur"
+en = "Fighter"
+
+[[category]]
+code = "attack"
+parent = "air"
+fr = "Avion d'attaque"
+en = "Attack aircraft"
+
+[[category]]
+code = "bomber"
+parent = "air"
+fr = "Bombardier"
+en = "Bomber"
+
+[[category]]
+code = "aew"
+parent = "air"
+fr = "Guet aérien et commandement (AEW&C)"
+en = "Airborne early warning and control"
+
+[[category]]
+code = "maritime-patrol"
+parent = "air"
+fr = "Patrouille maritime"
+en = "Maritime patrol aircraft"
+
+[[category]]
+code = "electronic-warfare"
+parent = "air"
+fr = "Guerre électronique"
+en = "Electronic warfare aircraft"
+
+[[category]]
+code = "reconnaissance"
+parent = "air"
+fr = "Reconnaissance"
+en = "Reconnaissance aircraft"
+
+[[category]]
+code = "tanker"
+parent = "air"
+fr = "Ravitailleur"
+en = "Tanker"
+
+[[category]]
+code = "transport"
+parent = "air"
+fr = "Transport"
+en = "Transport aircraft"
+
+[[category]]
+code = "trainer"
+parent = "air"
+fr = "Entraînement et attaque légère"
+en = "Trainer and light attack"
+
+[[category]]
+code = "attack-helicopter"
+parent = "air"
+fr = "Hélicoptère de combat"
+en = "Attack helicopter"
+
+[[category]]
+code = "utility-helicopter"
+parent = "air"
+fr = "Hélicoptère de manœuvre"
+en = "Utility helicopter"
+
+[[category]]
+code = "naval-helicopter"
+parent = "air"
+fr = "Hélicoptère embarqué (lutte ASM, surface)"
+en = "Naval helicopter"
+
+[[category]]
+code = "male-drone"
+parent = "air"
+fr = "Drone MALE / HALE"
+en = "MALE / HALE drone"
+
+[[category]]
+code = "tactical-drone"
+parent = "air"
+fr = "Drone tactique"
+en = "Tactical drone"
+
+[[category]]
+code = "loitering-munition"
+parent = "air"
+fr = "Munition rôdeuse"
+en = "Loitering munition"
+
+[[category]]
+code = "one-way-attack-drone"
+parent = "air"
+fr = "Drone d'attaque à longue portée (hélice ou réaction)"
+en = "One-way attack drone (propeller or jet)"
+
+[[category]]
+code = "fpv-drone"
+parent = "air"
+fr = "Drone FPV (radio ou fibre optique)"
+en = "FPV drone (radio or fibre-optic)"
+
+[[category]]
+code = "interceptor-drone"
+parent = "air"
+fr = "Drone intercepteur"
+en = "Interceptor drone"
+
+[[category]]
+code = "decoy-drone"
+parent = "air"
+fr = "Drone leurre (charge facultative)"
+en = "Decoy drone (optional warhead)"
+
+[[category]]
+code = "multirotor-bomber"
+parent = "air"
+fr = "Bombardier multirotor"
+en = "Multirotor bomber"
+
+[[category]]
+code = "multirotor-interceptor-drone"
+parent = "air"
+fr = "Drone intercepteur multirotor"
+en = "Multirotor interceptor drone"
+
+[[category]]
+code = "surface"
+fr = "Navires de surface"
+en = "Surface ships"
+
+[[category]]
+code = "aircraft-carrier"
+parent = "surface"
+fr = "Porte-avions"
+en = "Aircraft carrier"
+
+[[category]]
+code = "amphibious"
+parent = "surface"
+fr = "Bâtiment amphibie"
+en = "Amphibious ship"
+
+[[category]]
+code = "cruiser"
+parent = "surface"
+fr = "Croiseur"
+en = "Cruiser"
+
+[[category]]
+code = "destroyer"
+parent = "surface"
+fr = "Destroyer"
+en = "Destroyer"
+
+[[category]]
+code = "frigate"
+parent = "surface"
+fr = "Frégate"
+en = "Frigate"
+
+[[category]]
+code = "corvette"
+parent = "surface"
+fr = "Corvette"
+en = "Corvette"
+
+[[category]]
+code = "fast-attack-craft"
+parent = "surface"
+fr = "Vedette lance-missiles"
+en = "Fast attack craft"
+
+[[category]]
+code = "fast-inshore-craft"
+parent = "surface"
+fr = "Embarcation rapide armée"
+en = "Fast inshore attack craft"
+
+[[category]]
+code = "unmanned-surface-vessel"
+parent = "surface"
+fr = "Drone de surface"
+en = "Unmanned surface vessel"
+
+[[category]]
+code = "patrol-vessel"
+parent = "surface"
+fr = "Patrouilleur"
+en = "Patrol vessel"
+
+[[category]]
+code = "mine-warfare"
+parent = "surface"
+fr = "Guerre des mines"
+en = "Mine warfare vessel"
+
+[[category]]
+code = "landing-craft"
+parent = "surface"
+fr = "Engin de débarquement"
+en = "Landing craft"
+
+[[category]]
+code = "auxiliary"
+parent = "surface"
+fr = "Bâtiment de soutien"
+en = "Auxiliary ship"
+
+[[category]]
+code = "coast-guard"
+parent = "surface"
+fr = "Garde-côtes, milice maritime"
+en = "Coast guard, maritime militia"
+
+[[category]]
+code = "merchant"
+parent = "surface"
+fr = "Navire civil (pétrolier, roulier, ferry)"
+en = "Merchant ship (tanker, ro-ro, ferry)"
+
+[[category]]
+code = "subsurface"
+fr = "Sous-marins"
+en = "Submarines"
+
+[[category]]
+code = "ssbn"
+parent = "subsurface"
+fr = "Sous-marin nucléaire lanceur d'engins"
+en = "Ballistic missile submarine"
+
+[[category]]
+code = "ssgn"
+parent = "subsurface"
+fr = "Sous-marin nucléaire lance-missiles de croisière"
+en = "Cruise missile submarine"
+
+[[category]]
+code = "ssn"
+parent = "subsurface"
+fr = "Sous-marin nucléaire d'attaque"
+en = "Attack submarine (nuclear)"
+
+[[category]]
+code = "ssk"
+parent = "subsurface"
+fr = "Sous-marin à propulsion classique (avec ou sans AIP)"
+en = "Conventional submarine (with or without AIP)"
+
+[[category]]
+code = "midget-submarine"
+parent = "subsurface"
+fr = "Mini-sous-marin"
+en = "Midget submarine"
+
+[[category]]
+code = "unmanned-underwater-vehicle"
+parent = "subsurface"
+fr = "Drone sous-marin"
+en = "Unmanned underwater vehicle"
+
+[[category]]
+code = "ground"
+fr = "Véhicules et systèmes terrestres"
+en = "Ground vehicles and systems"
+
+[[category]]
+code = "main-battle-tank"
+parent = "ground"
+fr = "Char de combat"
+en = "Main battle tank"
+
+[[category]]
+code = "infantry-fighting-vehicle"
+parent = "ground"
+fr = "Véhicule de combat d'infanterie"
+en = "Infantry fighting vehicle"
+
+[[category]]
+code = "armoured-personnel-carrier"
+parent = "ground"
+fr = "Véhicule de transport de troupes"
+en = "Armoured personnel carrier"
+
+[[category]]
+code = "reconnaissance-vehicle"
+parent = "ground"
+fr = "Véhicule de reconnaissance"
+en = "Reconnaissance vehicle"
+
+[[category]]
+code = "tank-destroyer"
+parent = "ground"
+fr = "Chasseur de chars, missiles antichars"
+en = "Tank destroyer, anti-tank missile vehicle"
+
+[[category]]
+code = "self-propelled-artillery"
+parent = "ground"
+fr = "Artillerie automotrice"
+en = "Self-propelled artillery"
+
+[[category]]
+code = "towed-artillery"
+parent = "ground"
+fr = "Artillerie tractée"
+en = "Towed artillery"
+
+[[category]]
+code = "rocket-artillery"
+parent = "ground"
+fr = "Lance-roquettes multiple"
+en = "Rocket artillery"
+
+[[category]]
+code = "mortar"
+parent = "ground"
+fr = "Mortier"
+en = "Mortar"
+
+[[category]]
+code = "short-range-air-defence"
+parent = "ground"
+fr = "Défense sol-air courte portée et canons"
+en = "Short-range air defence and guns"
+
+[[category]]
+code = "medium-range-air-defence"
+parent = "ground"
+fr = "Défense sol-air moyenne portée"
+en = "Medium-range air defence"
+
+[[category]]
+code = "long-range-air-defence"
+parent = "ground"
+fr = "Défense sol-air longue portée"
+en = "Long-range air defence"
+
+[[category]]
+code = "ballistic-missile"
+parent = "ground"
+fr = "Missile balistique et de croisière sol-sol"
+en = "Ground-launched ballistic and cruise missile"
+
+[[category]]
+code = "drone-launcher"
+parent = "ground"
+fr = "Lanceur de munitions rôdeuses et de drones d'attaque"
+en = "Loitering munition and attack drone launcher"
+
+[[category]]
+code = "coastal-defence"
+parent = "ground"
+fr = "Défense côtière"
+en = "Coastal defence"
+
+[[category]]
+code = "ground-radar"
+parent = "ground"
+fr = "Radar terrestre"
+en = "Ground radar"
+
+[[category]]
+code = "ground-electronic-warfare"
+parent = "ground"
+fr = "Guerre électronique terrestre"
+en = "Ground electronic warfare"
+
+[[category]]
+code = "counter-space"
+parent = "ground"
+fr = "Contre-espace (antisatellite, laser)"
+en = "Counter-space (anti-satellite, laser)"
+
+[[category]]
+code = "command-vehicle"
+parent = "ground"
+fr = "Poste de commandement mobile"
+en = "Command vehicle"
+
+[[category]]
+code = "engineer-vehicle"
+parent = "ground"
+fr = "Génie"
+en = "Engineer vehicle"
+
+[[category]]
+code = "logistics-vehicle"
+parent = "ground"
+fr = "Logistique et transport"
+en = "Logistics vehicle"
+
+[[category]]
+code = "infantry-team"
+parent = "ground"
+fr = "Groupe d'infanterie (antichar, sol-air portable)"
+en = "Infantry team (anti-tank, MANPADS)"
+
+[[category]]
+code = "infantry-section"
+parent = "ground"
+fr = "Section d'infanterie (soldats débarqués d'un véhicule)"
+en = "Infantry section (dismounts of one vehicle)"
+
+[[category]]
+code = "facility"
+fr = "Installations"
+en = "Facilities"
+
+[[category]]
+code = "air-base"
+parent = "facility"
+fr = "Base aérienne"
+en = "Air base"
+
+[[category]]
+code = "civil-airport"
+parent = "facility"
+fr = "Aéroport civil"
+en = "Civil airport"
+
+[[category]]
+code = "naval-base"
+parent = "facility"
+fr = "Base navale"
+en = "Naval base"
+
+[[category]]
+code = "port"
+parent = "facility"
+fr = "Port civil"
+en = "Commercial port"
+
+[[category]]
+code = "command-post"
+parent = "facility"
+fr = "Poste de commandement fixe"
+en = "Fixed command post"
+
+[[category]]
+code = "radar-site"
+parent = "facility"
+fr = "Site radar"
+en = "Radar site"
+
+[[category]]
+code = "depot"
+parent = "facility"
+fr = "Dépôt"
+en = "Depot"
+
+[[category]]
+code = "fortification"
+parent = "facility"
+fr = "Fortification, position retranchée"
+en = "Fortification, entrenched position"
+
+[[category]]
+code = "offshore-platform"
+parent = "facility"
+fr = "Plateforme en mer"
+en = "Offshore platform"
+
+[[category]]
+code = "industrial-site"
+parent = "facility"
+fr = "Site industriel"
+en = "Industrial site"
+
+[[category]]
+code = "satellite-ground-station"
+parent = "facility"
+fr = "Station sol de satellites"
+en = "Satellite ground station"
+
+[[category]]
+code = "garrison"
+parent = "facility"
+fr = "Base terrestre, caserne"
+en = "Garrison, army base"
+
+[[category]]
+code = "critical-infrastructure"
+parent = "facility"
+fr = "Infrastructure critique (énergie, raffinerie, pont)"
+en = "Critical infrastructure (power, refinery, bridge)"
+
+# Espace (lot P11.1, décisions de P du 27/11/2026) : hors de la règle des 97 % P + C.
+[[category]]
+code = "space"
+fr = "Espace"
+en = "Space"
+
+[[category]]
+code = "imint-optical-satellite"
+parent = "space"
+fr = "Satellite de renseignement optique"
+en = "Optical reconnaissance satellite"
+
+[[category]]
+code = "imint-radar-satellite"
+parent = "space"
+fr = "Satellite de renseignement radar"
+en = "Radar reconnaissance satellite"
+
+[[category]]
+code = "sigint-satellite"
+parent = "space"
+fr = "Satellite d'écoute électronique"
+en = "Signals intelligence satellite"
+
+[[category]]
+code = "ocean-surveillance-satellite"
+parent = "space"
+fr = "Satellite de surveillance océanique"
+en = "Ocean surveillance satellite"
+
+[[category]]
+code = "early-warning-satellite"
+parent = "space"
+fr = "Satellite d'alerte avancée"
+en = "Missile early warning satellite"
+
+[[category]]
+code = "navigation-constellation"
+parent = "space"
+fr = "Constellation de navigation"
+en = "Navigation constellation"
+
+[[category]]
+code = "milsatcom-satellite"
+parent = "space"
+fr = "Satellite de télécommunications militaires"
+en = "Military communications satellite"

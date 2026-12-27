@@ -1,0 +1,10 @@
+key = "lw08"
+name = "Thales LW08"
+kind = "radar-naval-volume-search"
+manufacturer = "Thales Nederland (Signaal)"
+
+[band]
+value = "D"
+class = "P"
+source = "helis-lw-08"
+note = "radar de veille aérienne de bande D"

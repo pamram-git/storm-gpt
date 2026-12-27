@@ -1,0 +1,179 @@
+key = "acv-15"
+name = "ACV-15 AIFV"
+category = "infantry-fighting-vehicle"
+nations = ["TR"]
+manufacturer = "FNSS"
+official = "ACV-15"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-acv-15"
+note = "2 249 en service en Turquie"
+
+[length]
+value = 5.26
+unit = "m"
+class = "P"
+source = "wikipedia-acv-15"
+
+[width]
+value = 2.83
+unit = "m"
+class = "P"
+source = "wikipedia-acv-15"
+
+[height]
+value = 2.88
+unit = "m"
+class = "P"
+source = "wikipedia-acv-15"
+
+[mass_combat]
+value = 14000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-acv-15"
+note = "14 t (encadré de la version ACV-300)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-acv-15"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-acv-15"
+
+[power]
+value = 223700.0
+unit = "W"
+class = "P"
+source = "wikipedia-acv-15"
+note = "Detroit Diesel 6V-53T, 300 ch"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-acv-15"
+note = "65 km/h"
+
+[range_road]
+value = 490000.0
+unit = "m"
+class = "P"
+source = "wikipedia-acv-15"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection jusqu au 14,5 mm perforant (Wikipedia ACV-15) : B-32, 32 mm à 500 m"
+
+[visual_range]
+value = 5000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 137.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 206.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 137.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 206.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-acv-15"
+note = "canon Oerlikon de 25 mm de la tourelle FMC EWS"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-acv-15"
+note = "mitrailleuse coaxiale de 7,62 mm de la tourelle à canon de 25 mm, modèle et dotation non publiés (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/acv-15.webp"
+title = "Free Syrian Army ACV-15 near al-Bab.jpg"
+author = "Qasioun News Agency"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Free_Syrian_Army_ACV-15_near_al-Bab.jpg"
+
+[description]
+sources = ["wikipedia-acv-15"]
+updated = "2026-11-30"
+en = '''The ACV-15 is a Turkish armoured infantry fighting vehicle built by FNSS from the early 1990s, derived from the American AIFV, itself a development of the M113. More than 1,500 were produced for the Turkish Army, and the vehicle was also exported, notably to Malaysia and the United Arab Emirates.
+
+Weighing about 13 tonnes, it carries a crew of three and seven infantrymen, and is armed in its main version with a one-man turret fitted with a 25 mm Oerlikon KBA cannon and a 7.62 mm machine gun. Its aluminium hull with spaced steel armour protects against small-arms fire and shell fragments, but not against heavier cannon or anti-tank weapons. It is amphibious and reliable, and served in Turkish operations in northern Syria.
+
+In STORM the ACV-15 is a light Turkish infantry fighting vehicle with a 25 mm cannon, mobile but lightly protected.'''
+fr = '''L'ACV-15 est un véhicule blindé de combat d'infanterie turc construit par FNSS à partir du début des années 1990, dérivé de l'AIFV américain, lui-même issu du M113. Plus de 1 500 exemplaires ont été produits pour l'armée de terre turque, et le véhicule a aussi été exporté, notamment en Malaisie et aux Émirats arabes unis.
+
+D'environ 13 tonnes, il emporte un équipage de trois et sept fantassins, et est armé dans sa version principale d'une tourelle monoplace avec un canon Oerlikon KBA de 25 mm et une mitrailleuse de 7,62 mm. Sa caisse en aluminium avec blindage acier espacé protège contre les armes légères et les éclats, mais pas contre les canons plus lourds ni les armes antichars. Amphibie et fiable, il a servi lors des opérations turques dans le nord de la Syrie.
+
+Dans STORM, l'ACV-15 est un véhicule de combat d'infanterie turc léger armé d'un canon de 25 mm, mobile mais peu protégé.'''

@@ -1,0 +1,26 @@
+key = "ru-mt-lb-battalion"
+name = "Мотострелковый батальон на МТ-ЛБ"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-mt-lb-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "battleorder-rus-bmp-platoon"
+note = "un bataillon motorisé compte trois compagnies de fusiliers motorisés de 11 véhicules"
+
+[[member]]
+key = "dbs:ground:mt-lb"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-bmp-2-company"
+why = "véhicule du commandant de bataillon non publié ; un véhicule supposé, par analogie avec le bataillon sur BMP-2 déjà décrit ; mortiers et peloton antichar omis"

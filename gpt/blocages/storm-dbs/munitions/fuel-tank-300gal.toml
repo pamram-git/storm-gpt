@@ -1,0 +1,28 @@
+key = "fuel-tank-300gal"
+name = "Réservoir largable de 300 gallons (F-16, ventral)"
+kind = "drop-tank"
+nations = ["US", "PL", "NL", "BE", "DK", "NO", "PT", "GR", "TR", "RO", "UA"]
+
+[fuel_volume]
+value = 1.135
+unit = "m3"
+class = "P"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "un réservoir de 300 gallons (1 135 l) sous le fuselage"
+
+[fuel_capacity]
+value = 908.0
+unit = "kg"
+class = "C"
+model = "drop-tank-fuel-v1"
+inputs = ["fuel_volume"]
+note = "1135 l × 0,80 kg/l (carburéacteur)"
+
+[mass]
+value = 109.0
+unit = "kg"
+class = "C"
+model = "drop-tank-mass-v1"
+inputs = ["fuel_capacity"]
+note = "12 % du carburant contenu (rapport du réservoir de 370 gallons du F-16)"

@@ -1,0 +1,71 @@
+key = "9m55k"
+name = "9M55K 300 mm cluster rocket"
+official = "9М55К"
+kind = "artillery-rocket"
+nations = ["RU"]
+manufacturer = "NPO Splav"
+
+[mass]
+value = 800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-30"
+
+[length]
+value = 7.6
+unit = "m"
+class = "P"
+source = "wikipedia-bm-30"
+
+[diameter]
+value = 0.3
+unit = "m"
+class = "P"
+source = "wikipedia-bm-30"
+
+[warhead_mass]
+value = 243.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-30"
+note = "tête à sous-munitions : 72 sous-munitions antipersonnel de 1,75 kg (Wikipedia) ; 73 bombelettes 9N235 ou 9N210 selon Janes"
+
+[warhead_type]
+value = "cluster, anti-personnel submunitions"
+class = "P"
+source = "wikipedia-bm-30"
+
+[range_max]
+value = 70000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-30"
+
+[range_min]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-30"
+
+[cep]
+value = 150.0
+unit = "m"
+class = "P"
+source = "janes-tornado-s-guided-rockets-2022"
+note = "écart circulaire probable d'environ 150 m pour le 9M55K, roquette non guidée"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 92.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

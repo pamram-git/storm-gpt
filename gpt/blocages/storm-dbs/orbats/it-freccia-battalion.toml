@@ -1,0 +1,37 @@
+key = "it-freccia-battalion"
+name = "Battaglione bersaglieri Freccia"
+nations = ["IT"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:it-freccia-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Trois compagnies de fusiliers par régiment d'infanterie moyenne."
+
+[[member]]
+key = "dbs:ground:freccia"
+role = "support"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Compagnie d'appui : deux Freccia Combat (mortiers et antichars non listés dans la base)."
+
+[[member]]
+key = "dbs:ground:iveco-lmv"
+role = "support"
+
+[member.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Compagnie d'appui : douze VTLM Lince de reconnaissance."

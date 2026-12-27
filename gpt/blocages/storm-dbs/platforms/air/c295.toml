@@ -1,0 +1,250 @@
+key = "c295"
+name = "Airbus C295 (T.21)"
+official = "C295M (T.21)"
+category = "transport"
+nations = ["ES", "PL", "FI", "CZ", "PT"]
+manufacturer = "CASA (Airbus Defence and Space)"
+derived_from = "dbs:aircraft:cn-235"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "wikipedia-c-295"
+note = "client de lancement : premières livraisons à l Ejército del Aire en novembre 2001 (première remise en décembre 2000 selon Wikipedia en espagnol) ; 13 C295M (T.21) à l Ala 35 de Getafe ; 16 C295W de patrouille et de surveillance maritime commandés en 2023, 18 C295 supplémentaires approuvés en 2025 (non saisis ici)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-es-c-295"
+note = "deux pilotes ; Army Recognition donne 3 (avec le mécanicien navigant) ; 70 soldats ou 48 parachutistes"
+
+[troops]
+value = 70
+unit = "persons"
+class = "P"
+source = "wikipedia-es-c-295"
+note = "70 soldats ou 48 parachutistes"
+
+[transport_mass]
+value = 9700.0
+unit = "kg"
+class = "P"
+source = "fas-c-295"
+note = "C295M, identique à payload_max ; 9 250 kg ou 9 000 kg selon la source et la configuration"
+
+[length]
+value = 24.45
+unit = "m"
+class = "P"
+source = "fas-c-295"
+note = "24,50 m chez Airbus et Wikipedia"
+
+[span]
+value = 25.81
+unit = "m"
+class = "P"
+source = "fas-c-295"
+note = "C295M sans winglets, version des T.21 ; 27,59 m pour le C295W à winglets (Airbus, 2025)"
+
+[height]
+value = 8.66
+unit = "m"
+class = "P"
+source = "wikipedia-c-295"
+ref = "Specifications"
+
+[wing_area]
+value = 59.0
+unit = "m2"
+class = "P"
+source = "wikipedia-es-c-295"
+
+[mass_max]
+value = 23200.0
+unit = "kg"
+class = "P"
+source = "airbus-c295-brochure-2025"
+note = "masse maximale au décollage et à l atterrissage, identique chez FAS et Wikipedia"
+
+[payload_max]
+value = 9700.0
+unit = "kg"
+class = "P"
+source = "fas-c-295"
+note = "C295M ; 9 250 kg selon Wikipedia en espagnol, 9 000 kg selon la brochure Airbus du C295W (selon configuration)"
+
+[range_max_payload]
+value = 1333000.0
+unit = "m"
+class = "P"
+source = "fas-c-295"
+note = "720 milles nautiques à pleine charge"
+
+[fuel_volume]
+value = 7.65
+unit = "m3"
+class = "P"
+source = "fas-c-295"
+note = "7 650 L au maximum ; 7 500 L de carburant utilisable selon Airbus et Wikipedia"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "fas-c-295"
+note = "turbopropulseurs PW127G"
+
+[speed_max]
+value = 160.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-es-c-295"
+note = "576 km/h, vitesse maximale opérationnelle (Vno)"
+
+[speed_cruise]
+value = 133.3
+unit = "m/s"
+class = "P"
+source = "airbus-c295-brochure-2025"
+note = "480 km/h (260 nœuds), croisière maximale"
+
+[range_ferry]
+value = 5278000.0
+unit = "m"
+class = "P"
+source = "fas-c-295"
+note = "2 850 milles nautiques (C295M) ; 5 750 km pour le C295W à winglets (Airbus)"
+
+[ceiling]
+value = 7620.0
+unit = "m"
+class = "P"
+source = "airbus-c295-brochure-2025"
+note = "25 000 pieds"
+
+[rcs_front]
+value = 15.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 47.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 19.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 63.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00116
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 14900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[fuel_internal]
+value = 6120.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[endurance]
+value = 39600.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:pw127g"
+count = 2
+source = "wikipedia-c-295"
+note = "deux PW127G, hélices Hamilton Sundstrand HS-568F-5 à six pales"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-c-295", "wikipedia-es-c-295", "fas-c-295", "airbus-c295-brochure-2025", "elindependiente-aviocar-2025"]
+updated = "2026-12-02"
+en = '''The C295 is a twin-turboprop tactical transport that CASA, now part of Airbus Defence and Space, derived from the smaller CN-235. Six frames were added to the fuselage, lengthening the cabin by 3 m, and the wing and landing gear were reinforced, giving about half as much payload again. The programme began in November 1996 and the first flight took place on 28 November 1997. The Spanish Air Force was the launch customer, with nine aircraft ordered in April 1999 and deliveries from 2001; it now operates 13 C295M, designated T.21, with Ala 35 at Getafe. Spain ordered 16 maritime patrol and surveillance versions in 2023 and approved 18 more in 2025 to replace the C-212. By the end of November 2025, 329 had been ordered and 238 were in service, Egypt, Poland and India being among the largest users.
+
+Two PW127G turboprops drive six-bladed propellers. Maximum take-off mass is 23 200 kg, and the aircraft carries up to 9 700 kg over 1 333 km, or flies 5 278 km in ferry configuration. It cruises at about 480 km/h with a ceiling of 7 620 m. The 12.69 m cabin takes about 70 soldiers, 48 paratroopers, 24 stretchers or five pallets, and a rear ramp allows airdrops. The reinforced undercarriage suits semi-prepared and soft strips, and the aircraft can turn round on a runway only 12 m wide. Two pilots form the flight crew.
+
+In STORM the C295 is the medium tactical transport of the Spanish Air Force, carrying troops, paratroopers and freight to short or rough airfields, and its main limitation is that it is unarmed and slow, so it depends on escort against fighters and air defences. Its figures are those of the C295M without winglets flown by the T.21 fleet.'''
+fr = '''Le C295 est un avion de transport tactique biturbopropulseur que CASA, aujourd'hui intégrée à Airbus Defence and Space, a dérivé du CN-235, plus petit. Six cadres ont été ajoutés au fuselage, ce qui allonge la cabine de 3 m, et l'aile comme le train ont été renforcés, d'où une charge utile accrue d'environ moitié. Le programme a été lancé en novembre 1996 et le premier vol a eu lieu le 28 novembre 1997. L'Ejército del Aire a été le client de lancement, avec neuf avions commandés en avril 1999 et des livraisons à partir de 2001 ; il exploite aujourd'hui 13 C295M, désignés T.21, à l'Ala 35 de Getafe. L'Espagne a commandé 16 versions de patrouille et de surveillance maritimes en 2023 et en a approuvé 18 de plus en 2025 pour remplacer le C-212. Fin novembre 2025, 329 exemplaires étaient commandés et 238 en service, l'Égypte, la Pologne et l'Inde comptant parmi les principaux utilisateurs.
+
+Deux turbopropulseurs PW127G entraînent des hélices à six pales. La masse maximale au décollage est de 23 200 kg, et l'avion emporte jusqu'à 9 700 kg sur 1 333 km, ou parcourt 5 278 km en convoyage. Il croise à environ 480 km/h et son plafond est de 7 620 m. La cabine de 12,69 m reçoit environ 70 soldats, 48 parachutistes, 24 civières ou cinq palettes, et une rampe arrière permet les largages. Le train renforcé convient aux pistes semi-préparées et aux terrains meubles, et l'avion peut faire demi-tour sur une piste de 12 m de large. L'équipage de conduite compte deux pilotes.
+
+Dans STORM, le C295 est le transport tactique moyen de l'Ejército del Aire, qui achemine troupes, parachutistes et fret vers des terrains courts ou sommaires, et sa principale limite est d'être lent et dépourvu d'armement, donc tributaire d'une escorte face aux chasseurs et à la défense aérienne. Ses valeurs sont celles du C295M sans winglets des T.21.'''
+
+[image]
+file = "images/air/c295.webp"
+title = "CASA C-295M ‘T.21-04 35-42’ (45982950312).jpg"
+author = "Alan Wilson from Stilton, Peterborough, Cambs, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:CASA_C-295M_%E2%80%98T.21-04_35-42%E2%80%99_%2845982950312%29.jpg"

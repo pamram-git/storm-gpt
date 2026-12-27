@@ -1,0 +1,28 @@
+key = "hf-average"
+name = "Radio HF moyenne (radio non publiée)"
+kind = "hf-radio"
+template = "average"
+
+[frequency_min]
+value = 2000000.0
+unit = "Hz"
+class = "C"
+model = "radio-average-v1"
+inputs = []
+note = "médiane des radios publiées an-arc-190, leonardo-rt-400"
+
+[frequency_max]
+value = 30000000.0
+unit = "Hz"
+class = "C"
+model = "radio-average-v1"
+inputs = []
+note = "médiane des radios publiées an-arc-190, leonardo-rt-400"
+
+[power]
+value = 346.0
+unit = "W"
+class = "C"
+model = "radio-average-v1"
+inputs = []
+note = "moyenne géométrique des puissances publiées de an-arc-190, leonardo-rt-400"

@@ -1,0 +1,10 @@
+key = "scaneagle-eo"
+name = "Tourelle optronique du ScanEagle"
+kind = "electro-optical"
+manufacturer = "Insitu"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "armada-scaneagle"
+note = "caméras électro-optique et/ou infrarouge selon la charge emportée"

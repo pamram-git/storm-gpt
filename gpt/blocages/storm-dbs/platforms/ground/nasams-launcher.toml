@@ -1,0 +1,72 @@
+key = "nasams-launcher"
+name = "NASAMS (lanceur AMRAAM)"
+category = "medium-range-air-defence"
+nations = ["NO", "FI", "LT", "US", "ES", "NL", "UA", "DK", "HU"]
+manufacturer = "Kongsberg / Raytheon"
+official = "NASAMS Canister Launcher"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-nasams"
+note = "NASAMS 2 opérationnel en 2006 ; NASAMS 3 en 2019"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-nasams"
+
+[chassis]
+value = "Scania 113H 6×6 (Norvège)"
+class = "P"
+source = "armyrecognition-nasams"
+note = "camions Sisu en Finlande, IVECO en Espagne ; le lanceur est posé au sol pour le tir"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "E"
+like = "dbs:ground:pantsir-s1"
+why = "camion tactique porteur d un système sol-air, comme le KAMAZ-6560 du Pantsir (90 km/h publiés) ; vitesse du porteur non publiée dans une source admise"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "wikipedia-nasams"
+ref = "Launcher"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-nasams"
+ref = "Launcher"
+note = "six AMRAAM par lanceur ; portée au sol plus courte qu en tir aérien (15 à 40 km selon les sources)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/nasams-launcher.webp"
+title = "NASAMS launcher Mk2 in Ductch service 2.jpg"
+author = "Defencie Nederlands"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ANASAMS_launcher_Mk2_in_Ductch_service_2.jpg"
+
+[description]
+sources = ["wikipedia-nasams", "armyrecognition-nasams"]
+updated = "2026-11-30"
+en = '''NASAMS (National Advanced Surface-to-Air Missile System) is a Norwegian-American medium-range air defence system developed by Kongsberg and Raytheon, in service since the 1990s and widely exported, notably to Finland, Spain, the Netherlands, Lithuania, Hungary and the United States, which uses it to protect Washington. Ukraine has received it since 2022.
+
+Its originality is to fire the AIM-120 AMRAAM air-to-air missile from ground launchers, each carrying six missiles, guided by AN/MPQ-64 Sentinel radars and a networked fire-distribution centre. The AIM-120C can engage aircraft, helicopters, cruise missiles and drones at about 25 to 40 kilometres, with active radar homing in the terminal phase. The network architecture lets launchers be spread out and hidden, away from the radars.
+
+In STORM the NASAMS launcher fires AMRAAM missiles guided by a network of Sentinel radars, effective against aircraft and cruise missiles.'''
+fr = '''Le NASAMS (National Advanced Surface-to-Air Missile System) est un système de défense aérienne norvégo-américain de moyenne portée développé par Kongsberg et Raytheon, en service depuis les années 1990 et largement exporté, notamment en Finlande, en Espagne, aux Pays-Bas, en Lituanie, en Hongrie et aux États-Unis, qui l'emploient pour protéger Washington. L'Ukraine le reçoit depuis 2022.
+
+Son originalité est de tirer le missile air-air AIM-120 AMRAAM depuis des lanceurs terrestres, chacun emportant six missiles, guidés par des radars AN/MPQ-64 Sentinel et un centre de distribution des feux en réseau. L'AIM-120C engage avions, hélicoptères, missiles de croisière et drones à environ 25 à 40 kilomètres, avec un autoguidage radar actif en phase finale. L'architecture en réseau permet de disperser et de cacher les lanceurs loin des radars.
+
+Dans STORM, le lanceur NASAMS tire des missiles AMRAAM guidés par un réseau de radars Sentinel, efficaces contre les avions et les missiles de croisière.'''

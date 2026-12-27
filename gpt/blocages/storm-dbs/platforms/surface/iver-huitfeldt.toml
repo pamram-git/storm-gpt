@@ -1,0 +1,283 @@
+key = "iver-huitfeldt"
+name = "Iver Huitfeldt class"
+official = "Iver Huitfeldt-klassen"
+category = "frigate"
+nations = ["DK"]
+manufacturer = "Odense Staalskibsværft"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "In commission"
+
+[length]
+value = 138.7
+unit = "m"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "General characteristics"
+
+[beam]
+value = 19.75
+unit = "m"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "General characteristics"
+
+[draught]
+value = 5.3
+unit = "m"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "General characteristics"
+
+[displacement_full]
+value = 6645000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "Displacement (full load)"
+note = "6 645 t convertis en kg"
+
+[speed_max]
+value = 14.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+note = "28 nœuds"
+
+[power]
+value = 32800000.0
+unit = "W"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "Propulsion"
+note = "4 diesels MTU 8000 20V M70 de 8,2 MW (CODAD)"
+
+[range_cruise]
+value = 16668000.0
+unit = "m"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "Range"
+note = "9 000 milles à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "Range"
+
+[crew]
+value = 165
+unit = "persons"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "Complement"
+note = "sources divergentes sur l équipage (101 à 165)"
+
+[visual_range]
+value = 42200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 48800.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 24400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 97600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 29300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 48800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 24.56
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:sm-2-block-3a"
+source = "seaforces-iver-huitfeldt"
+ref = "Mk41 VLS"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "Armament"
+note = "Mk 41 de 32 cellules, jusqu'à 32 SM-2 IIIA"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "seaforces-iver-huitfeldt"
+ref = "Mk56 VLS"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "Armament"
+note = "deux modules Mk 56 de 12 ESSM"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "seaforces-iver-huitfeldt"
+ref = "Mk141"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-iver-huitfeldt"
+ref = "Armament"
+note = "deux modules de 8 Harpoon Block II"
+
+[[sensor]]
+key = "dbs:sensor:apar"
+source = "thales-naval-radars"
+ref = "frégates de défense aérienne danoises"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "armyrecognition-danish-76-sr"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:aso-94"
+source = "wikipedia-iver-huitfeldt"
+ref = "Infobox"
+
+[[sensor]]
+key = "dbs:sensor:es-3701"
+source = "wikipedia-iver-huitfeldt"
+ref = "Infobox"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "frégates danoises"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/iver-huitfeldt.webp"
+title = "F361 Iver Huitfeldt.jpg"
+author = "Mtlarsen"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File%3AF361_Iver_Huitfeldt.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-iver-huitfeldt", "wikipedia-apar", "wikipedia-smart-l"]
+updated = "2026-11-30"
+en = '''The Iver Huitfeldt class consists of three Danish air defence frigates, Iver Huitfeldt, Peter Willemoes and Niels Juel, commissioned in 2011 and 2012. Built at Odense on the hull of the Absalon-class support ships, they were designed and delivered at a notably low cost by reusing proven designs and equipment, and use the Danish StanFlex modular system for part of their weapons.
+
+With a displacement of about 6,600 tonnes, they carry the same main sensors as the Dutch and German air defence frigates, the APAR multifunction radar and the SMART-L long-range surveillance radar, combined with a 32-cell Mk 41 vertical launcher for SM-2 missiles and a Mk 56 launcher for ESSM short-range missiles. Their armament also includes Harpoon anti-ship missiles, 76 mm guns, a 35 mm close-in gun, torpedo tubes and a hangar for an MH-60R helicopter.
+
+In 2024 the Iver Huitfeldt intercepted Houthi drones in the Red Sea, but the deployment revealed technical problems with its radar and munitions that led Denmark to review the class. The design also served as the basis for the British Type 31 frigates. In STORM the Iver Huitfeldt is the Danish area air defence frigate.'''
+fr = '''La classe Iver Huitfeldt compte trois frégates danoises de défense aérienne, Iver Huitfeldt, Peter Willemoes et Niels Juel, mises en service en 2011 et 2012. Construites à Odense sur la coque des navires de soutien de la classe Absalon, elles ont été conçues et livrées à un coût remarquablement bas en réutilisant des modèles et équipements éprouvés, et emploient le système modulaire danois StanFlex pour une partie de leur armement.
+
+D'un déplacement d'environ 6 600 tonnes, elles portent les mêmes capteurs principaux que les frégates de défense aérienne néerlandaises et allemandes, le radar multifonction APAR et le radar de veille à longue portée SMART-L, associés à un lanceur vertical Mk 41 de 32 cellules pour missiles SM-2 et à un lanceur Mk 56 pour missiles à courte portée ESSM. Leur armement comprend aussi des missiles antinavires Harpoon, des canons de 76 mm, un canon de défense rapprochée de 35 mm, des tubes lance-torpilles et un hangar pour un hélicoptère MH-60R.
+
+En 2024, l'Iver Huitfeldt intercepte des drones houthis en mer Rouge, mais le déploiement révèle des problèmes techniques de radar et de munitions qui conduisent le Danemark à réexaminer la classe. Le modèle a aussi servi de base aux frégates britanniques Type 31. Dans STORM, l'Iver Huitfeldt est la frégate danoise de défense aérienne de zone.'''
+
+[[ship]]
+name = "Iver Huitfeldt"
+pennant = "F361"
+commissioned = 2011
+status = "active"
+source = "wikipedia-iver-huitfeldt"
+note = "tableau de la page : 2011 ; le texte indique 2012"
+
+[[ship]]
+name = "Peter Willemoes"
+pennant = "F362"
+commissioned = 2011
+status = "active"
+source = "wikipedia-iver-huitfeldt"
+note = "tableau de la page : 2011 ; le texte indique 2012"
+
+[[ship]]
+name = "Niels Juel"
+pennant = "F363"
+commissioned = 2011
+status = "active"
+source = "wikipedia-iver-huitfeldt"
+note = "tableau de la page : 2011 ; le texte indique 2012"

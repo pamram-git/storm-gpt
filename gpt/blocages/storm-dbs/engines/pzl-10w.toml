@@ -1,0 +1,11 @@
+key = "pzl-10w"
+name = "PZL-10W"
+kind = "turboshaft"
+manufacturer = "WSK PZL-Rzeszów (Pratt & Whitney Rzeszów)"
+
+[power_max]
+value = 662000.0
+unit = "W"
+class = "P"
+source = "army-technology-w-3pl-guszec"
+note = "puissance au décollage, 574 kW en régime continu maximal (turbomoteurs du W-3PL, régulation numérique FADEC) ; Wikipedia et le ministère tchèque de la Défense donnent 671 kW (900 ch) pour les turbomoteurs du W-3A"

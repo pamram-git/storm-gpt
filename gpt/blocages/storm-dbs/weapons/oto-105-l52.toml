@@ -1,0 +1,71 @@
+key = "oto-105-l52"
+name = "OTO Melara 105 mm L/52"
+kind = "gun"
+manufacturer = "OTO Melara"
+
+[caliber]
+value = 0.105
+unit = "m"
+class = "P"
+source = "wikipedia-centauro"
+ref = "Armament"
+
+[barrel_length]
+value = 5.46
+unit = "m"
+class = "P"
+source = "wikipedia-centauro"
+ref = "Armament"
+note = "52 calibres de 105 mm"
+
+[ready_rounds]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-centauro"
+ref = "Armament"
+note = "14 coups en tourelle, 26 dans la caisse"
+
+[muzzle_velocity]
+value = 1500.0
+unit = "m/s"
+class = "E"
+like = "dbs:weapon:l7a3"
+why = "tire les munitions OTAN de 105 mm du L7 et du M68 (Army Recognition) ; vitesse publiée du L7A3, tube plus long non compté"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:l7a3"
+why = "mêmes munitions OTAN de 105 mm que le L7A3 ; portée maximale publiée du L7 reprise"
+
+[penetration_kinetic]
+value = 0.419
+unit = "m"
+class = "E"
+like = "dbs:weapon:l7a3"
+why = "mêmes flèches de 105 mm que le L7A3"
+
+[penetration_range]
+value = 100.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:l7a3"
+why = "distance de la pénétration reprise"
+
+[shell_explosive_mass]
+value = 1.68
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

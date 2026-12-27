@@ -1,0 +1,26 @@
+key = "us-patriot-battery"
+name = "Patriot Fire Unit"
+nations = ["US", "DE", "NL", "PL"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:an-mpq-65"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "fm-3-01-85-patriot"
+note = "une station radar par batterie"
+
+[[member]]
+key = "dbs:ground:patriot-m903"
+role = "launcher"
+
+[member.count]
+value = 8
+unit = "1"
+class = "P"
+source = "fm-3-01-85-patriot"
+note = "huit stations de lancement par batterie"

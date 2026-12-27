@@ -1,0 +1,15 @@
+key = "ro-c-130h-squadron"
+name = "Escadrila de transport C-130H"
+nations = ["RO"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:c-130h"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-air-force"
+note = "901e escadrille d'Otopeni : 9 C-130 dont 5 C-130H ; les 4 C-130B ne sont pas dans la base."

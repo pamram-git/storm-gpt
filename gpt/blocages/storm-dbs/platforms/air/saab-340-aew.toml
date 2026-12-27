@@ -1,0 +1,229 @@
+key = "saab-340-aew"
+name = "Saab 340 AEW&C (Erieye)"
+category = "aew"
+nations = ["PL"]
+manufacturer = "Saab"
+official = "Saab 340 AEW&C"
+derived_from = "Saab 340"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+note = "deux appareils d'occasion achetés en juillet 2023 par la Pologne, livrés en mars et juin 2024 (theaviationist-poland-saab-340-2024) ; en service en Suède (S 100B/D) avant eux"
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+ref = "Specifications"
+note = "deux pilotes et opérateurs de mission ; TWZ décrit trois opérateurs de mission (twz-asc-890-ukraine), soit cinq personnes en tout, et le FAS donne deux à cinq"
+
+[length]
+value = 20.57
+unit = "m"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+ref = "Specifications"
+note = "le Saab 340B de transport mesure 19,73 m (wikipedia-saab-340)"
+
+[span]
+value = 21.44
+unit = "m"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+ref = "Specifications"
+
+[height]
+value = 6.97
+unit = "m"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+ref = "Specifications"
+
+[wing_area]
+value = 41.81
+unit = "m2"
+class = "P"
+source = "wikipedia-saab-340"
+ref = "Specifications (340B)"
+note = "voilure du Saab 340B, cellule de base de la version AEW&C"
+
+[mass_empty]
+value = 10300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+ref = "Specifications"
+
+[mass_max]
+value = 13155.0
+unit = "kg"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+ref = "Specifications"
+note = "29 000 livres"
+
+[fuel_internal]
+value = 2580.0
+unit = "kg"
+class = "P"
+source = "wikipedia-saab-340"
+ref = "Specifications (340B)"
+note = "capacité de carburant du Saab 340B, cellule de base (5 690 livres)"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-saab-340"
+note = "turbopropulseurs CT7-9B"
+
+[speed_max]
+value = 147.2
+unit = "m/s"
+class = "P"
+source = "fas-saab-340-aew"
+note = "530 km/h ; croisière maximale de 524 km/h pour le 340B (wikipedia-saab-340)"
+
+[range_ferry]
+value = 1300000.0
+unit = "m"
+class = "P"
+source = "fas-saab-340-aew"
+note = "portée maximale avec charge utile complète, 1 300 km"
+
+[endurance]
+value = 18000.0
+unit = "s"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+ref = "Specifications"
+note = "plus de cinq heures ; le FAS donne cinq à sept heures"
+
+[ceiling]
+value = 7620.0
+unit = "m"
+class = "P"
+source = "wikipedia-saab-340-aewc"
+ref = "Specifications"
+note = "25 000 pieds ; altitude de patrouille de 6 000 à 7 000 m (fas-saab-340-aew)"
+
+[rcs_front]
+value = 7.67
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 23.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 9.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 30.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00198
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 12000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.72
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:ct7-9b"
+count = 2
+source = "wikipedia-saab-340-aewc"
+ref = "Specifications"
+
+[[sensor]]
+key = "dbs:sensor:ps-890-erieye"
+source = "wikipedia-saab-340-aewc"
+ref = "PS-890 Erieye"
+note = "radar fixe à antenne active sur le dos du fuselage, couverture latérale de 120° de chaque côté d'après cette page et de 150° d'après wikipedia-erieye"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-saab-340-aewc", "wikipedia-saab-340", "fas-saab-340-aew", "theaviationist-poland-saab-340-2024"]
+updated = "2026-12-02"
+en = '''The Saab 340 AEW&C is an airborne early warning aircraft that places the Erieye radar on top of the Saab 340 regional airliner. It has served in Sweden as the S 100B and S 100D. Poland bought two second-hand aircraft in July 2023 and took delivery of them in March and June 2024, and Poland is its user in STORM.
+
+The aircraft is 20.57 m long, 21.44 m across the wings and 6.97 m high. Empty mass is 10,300 kg and maximum mass 13,155 kg, with about 2,580 kg of internal fuel. Two CT7-9B turboprops give a maximum speed of 530 km/h and a ceiling of 7,620 m. Range with a full payload is 1,300 km, and endurance is more than five hours; the Federation of American Scientists gives five to seven. The crew is two pilots and the mission operators. The radar is a fixed active array in a fairing on the fuselage, which covers a sector on each side of the aircraft, with 120 degrees given by one source and 150 degrees by another.
+
+In STORM the Saab 340 AEW&C extends the radar horizon of the Polish air defence at low altitude. Its main limit is the fixed antenna, which sees only to the sides and not ahead or behind, and the short range and endurance of a small turboprop.'''
+fr = '''Le Saab 340 AEW&C est un avion de guet aérien qui place le radar Erieye sur le dos de l'avion de ligne régional Saab 340. Il a servi en Suède sous les désignations S 100B et S 100D. La Pologne a acheté deux appareils d'occasion en juillet 2023 et les a reçus en mars et juin 2024 ; elle en est l'utilisateur dans STORM.
+
+L'appareil mesure 20,57 m de long, 21,44 m d'envergure et 6,97 m de haut. La masse à vide est de 10 300 kg et la masse maximale de 13 155 kg, avec environ 2 580 kg de carburant interne. Deux turbopropulseurs CT7-9B lui donnent une vitesse maximale de 530 km/h et un plafond de 7 620 m. La portée avec charge utile complète est de 1 300 km, et l'autonomie de plus de cinq heures ; la Federation of American Scientists indique de cinq à sept heures. L'équipage comprend deux pilotes et les opérateurs de mission. Le radar est une antenne active fixe dans un carénage sur le fuselage, qui couvre un secteur de chaque côté de l'avion, de 120 degrés selon une source et de 150 degrés selon une autre.
+
+Dans STORM, le Saab 340 AEW&C prolonge l'horizon radar de la défense aérienne polonaise à basse altitude. Sa principale limite est l'antenne fixe, qui ne voit que sur les côtés et pas devant ni derrière, ainsi que la portée et l'autonomie réduites d'un petit turbopropulseur.'''
+
+[image]
+file = "images/air/saab-340-aew.webp"
+title = "100003 Saab S100D Erieye F17M AF Sweden P1010614 (50852842102).jpg"
+author = "Jim van de Burgt"
+license = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0"
+page = "https://commons.wikimedia.org/wiki/File:100003_Saab_S100D_Erieye_F17M_AF_Sweden_P1010614_(50852842102).jpg"
+illustration = true
+note = "Saab 340 AEW&C Erieye suédois (S 100D), même cellule que le polonais"

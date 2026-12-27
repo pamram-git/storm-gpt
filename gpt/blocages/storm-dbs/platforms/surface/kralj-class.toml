@@ -1,0 +1,246 @@
+key = "kralj-class"
+name = "Vedette lance-missiles Kralj (RTOP-11)"
+category = "fast-attack-craft"
+nations = ["HR"]
+manufacturer = "Brodogradilište Kraljevica"
+official = "Raketna topovnjača klase Kralj (RTOP-11 et RTOP-12)"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-kralj-class-missile-boat"
+note = "Kralj Petar Krešimir IV (RTOP-11) admis le 7 juin 1992, coque yougoslave achevée par la Croatie ; Kralj Dmitar Zvonimir (RTOP-12) admis en 2001 ; RTOP-11 encore engagé aux manœuvres Barakuda 25 en mars 2025 (ministère croate de la Défense), état du RTOP-12 en 2026 non confirmé par une source récente"
+
+[length]
+value = 53.6
+unit = "m"
+class = "P"
+source = "wikipedia-kralj-petar-kresimir-iv"
+note = "RTOP-11 ; 54,3 m pour le RTOP-12, coque plus longue ; 54,15 m pour la classe selon l'article de classe"
+
+[beam]
+value = 8.54
+unit = "m"
+class = "P"
+source = "navypedia-kralj-class"
+note = "8,6 m selon l'article sur le RTOP-11"
+
+[draught]
+value = 2.7
+unit = "m"
+class = "P"
+source = "wikipedia-kralj-petar-kresimir-iv"
+note = "valeurs en conflit : 2,0 m (Navypedia), 2,8 m (RTOP-12), 2,94 m et 3,56 m (article de classe)"
+
+[displacement_full]
+value = 385000.0
+unit = "kg"
+class = "P"
+source = "navypedia-kralj-class"
+note = "385 t en charge ; 382 t (article sur le RTOP-11), 390 t (article de classe)"
+
+[power]
+value = 11300000.0
+unit = "W"
+class = "P"
+source = "wikipedia-kralj-petar-kresimir-iv"
+note = "trois diesels M-504B-2 de 15 200 ch ; 12 500 ch (9,3 MW) dans le texte du même article"
+
+[speed_max]
+value = 18.52
+unit = "m/s"
+class = "P"
+source = "wikipedia-kralj-class-missile-boat"
+note = "36 nœuds ; 32,8 nœuds en continu"
+
+[range_cruise]
+value = 3148400.0
+unit = "m"
+class = "P"
+source = "wikipedia-kralj-class-missile-boat"
+note = "1 700 milles marins à 18 nœuds ; 20 nœuds pour le RTOP-11 selon Navypedia"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-kralj-class-missile-boat"
+note = "18 nœuds"
+
+[endurance]
+value = 864000.0
+unit = "s"
+class = "P"
+source = "wikipedia-kralj-petar-kresimir-iv"
+note = "10 jours"
+
+[crew]
+value = 33
+unit = "persons"
+class = "P"
+source = "navypedia-kralj-class"
+note = "32 selon l'article de classe ; 5 officiers et 27 hommes d'équipage selon un autre article"
+
+[visual_range]
+value = 16300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 680.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 340.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1360.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 408.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 680.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 117.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.49
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:rbs-15-mk1"
+source = "navypedia-kralj-class"
+note = "RBS-15 de la marine croate (version Mk I) ; les lanceurs arrière ont été retirés selon Wikipedia ; 4 à 8 missiles selon les sources, 4 retenus"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "navypedia-kralj-class"
+note = "4 missiles selon Navypedia ; 4 à 8 selon Wikipedia"
+
+[[weapon]]
+key = "dbs:weapon:bofors-57-mk1"
+source = "navypedia-kralj-class"
+note = "un canon Bofors de 57/70 SAK 57 Mk 1"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "navypedia-kralj-class"
+note = "un affût de 30 mm AK-630 (6 tubes, 30/54) ; place sur la coque non publiée dans les sources consultées"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "navypedia-kralj-class"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "navypedia-kralj-class"
+note = "deux mitrailleuses de 12,7 mm ; modèle non publié"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "navypedia-kralj-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[ship]]
+name = "Kralj Petar Krešimir IV"
+pennant = "RTOP-11"
+commissioned = 1992
+status = "active"
+source = "wikipedia-kralj-class-missile-boat"
+note = "ex-Sergej Mašera (coque yougoslave) ; manœuvres Barakuda 25 en mars 2025 (ministère croate de la Défense)"
+
+[[ship]]
+name = "Kralj Dmitar Zvonimir"
+pennant = "RTOP-12"
+commissioned = 2001
+status = "active"
+source = "wikipedia-croatian-navy"
+note = "admis en 2001 (juin 2002 selon l'article de classe) ; carénage en 2015 ; état en 2026 non confirmé par une source récente"
+
+[description]
+sources = ["wikipedia-kralj-class-missile-boat", "wikipedia-kralj-petar-kresimir-iv", "navypedia-kralj-class", "wikipedia-croatian-navy"]
+updated = "2026-12-02"
+en = '''The Kralj class is a pair of fast missile boats of the Croatian Navy, built at Brodogradilište Kraljevica. Kralj Petar Krešimir IV (RTOP-11) was commissioned on 7 June 1992, on a Yugoslav hull completed by Croatia, and Kralj Dmitar Zvonimir (RTOP-12) in 2001. The RTOP-11 took part in the Barakuda 25 exercise in March 2025; the state of the RTOP-12 in 2026 is not confirmed by a recent source.
+
+The RTOP-11 is 53.6 m long, 8.54 m wide, with a draught of 2.7 m, and displaces 385 t fully loaded. Three diesels give 36 knots, and the range is 1 700 nautical miles at 18 knots. Endurance is ten days and the crew about 33. Armament comprises four RBS-15 Mk I anti-ship missiles, a Bofors 57 mm gun, a 30 mm AK-630 six-barrel mount and two 12.7 mm machine guns.
+
+In STORM the Kralj class is a coastal missile boat for sea denial in the Adriatic. Its main limit is its age and small size, with no air-defence missile entered, which makes it vulnerable to aircraft and helicopters.'''
+fr = '''La classe Kralj est une paire de vedettes lance-missiles rapides de la marine croate, construites à Brodogradilište Kraljevica. Le Kralj Petar Krešimir IV (RTOP-11) a été admis le 7 juin 1992, sur une coque yougoslave achevée par la Croatie, et le Kralj Dmitar Zvonimir (RTOP-12) en 2001. Le RTOP-11 a participé aux manœuvres Barakuda 25 en mars 2025 ; l'état du RTOP-12 en 2026 n'est pas confirmé par une source récente.
+
+Le RTOP-11 mesure 53,6 m de long, 8,54 m de large, pour 2,7 m de tirant d'eau, et déplace 385 t en charge. Trois diesels lui donnent 36 nœuds, et l'autonomie est de 1 700 milles marins à 18 nœuds. L'endurance est de dix jours et l'équipage d'environ 33 personnes. L'armement comprend quatre missiles antinavires RBS-15 Mk I, un canon Bofors de 57 mm, un affût de 30 mm AK-630 à six tubes et deux mitrailleuses de 12,7 mm.
+
+Dans STORM, la classe Kralj est une vedette lance-missiles côtière pour le déni de la mer en Adriatique. Sa principale limite est son âge et sa petite taille, sans missile de défense aérienne saisi, ce qui la rend vulnérable aux avions et aux hélicoptères.'''
+
+[image]
+file = "images/surface/kralj-class.webp"
+title = "RTOP-11 Petar Kresimir IV.jpg"
+author = "Saxum"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:RTOP-11_Petar_Kresimir_IV.jpg"
+illustration = true
+note = "RTOP-11 Kralj Petar Krešimir IV"

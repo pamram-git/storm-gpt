@@ -1,0 +1,208 @@
+key = "ariete"
+name = "C1 Ariete"
+category = "main-battle-tank"
+nations = ["IT"]
+manufacturer = "Consorzio Iveco Oto Melara"
+official = "C1 Ariete"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "wikipedia-ariete"
+note = "200 chars produits de 1995 à 2002"
+
+[length]
+value = 9.52
+unit = "m"
+class = "P"
+source = "wikipedia-ariete"
+note = "canon vers l avant"
+
+[width]
+value = 3.61
+unit = "m"
+class = "P"
+source = "wikipedia-ariete"
+
+[height]
+value = 2.45
+unit = "m"
+class = "P"
+source = "wikipedia-ariete"
+note = "au toit de tourelle"
+
+[mass_combat]
+value = 54000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ariete"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-ariete"
+
+[power]
+value = 950000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ariete"
+note = "Fiat-Iveco MTCA V12, 950 kW dans l encadré (937 kW dans le texte)"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-ariete"
+note = "65 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ariete"
+note = "600 km"
+
+[armour_turret_front_ke]
+value = 0.64
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "blindage acier et composite non publié ; char occidental de la même période et de la même masse (54 t contre 55 t), jugé moins protégé que ses concurrents : protection estimée du Leopard 2A4, la plus faible des chars de 120 mm de la base"
+
+[armour_hull_front_ke]
+value = 0.6
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "même raisonnement que pour la tourelle"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-ariete"
+ref = "Fire control"
+note = "télémètre laser du viseur stabilisé du tireur (TURMS OG14L3)"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-ariete"
+ref = "Fire control"
+note = "canon stabilisé en site et en gisement"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-ariete"
+ref = "Protection"
+note = "deux lance-grenades GALIX de 80 mm à quatre tubes"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 448.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 672.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 448.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 672.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[thermal_generation]
+value = 1.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 2 plateforme(s) entrée(s) en service dans les années 1990"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:oto-120-l44"
+source = "wikipedia-ariete"
+ref = "Armament"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-ariete"
+note = "15 prêts et 27 en caisse"
+
+[[weapon]]
+key = "dbs:weapon:mg42-59"
+source = "wikipedia-ariete"
+note = "deux MG 42/59 (coaxiale et antiaérienne)"
+
+[weapon.count]
+value = 2500
+unit = "1"
+class = "P"
+source = "wikipedia-ariete"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/ariete.webp"
+title = "C1 Ariete (6529371).jpg"
+author = "U.S. Army JMRC by Spc. Uriel Ramirez"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:C1_Ariete_(6529371).jpg"
+
+[description]
+sources = ["wikipedia-ariete"]
+updated = "2026-11-30"
+en = '''The C1 Ariete is the main battle tank of the Italian Army, developed by the Iveco–Oto Melara consortium and delivered from 1995; about 200 were built. Weighing about 54 tonnes, it is armed with a 120 mm smoothbore gun of 44 calibres and machine guns, and has a digital fire-control system with a thermal sight for the gunner and a panoramic sight for the commander.
+
+Designed at the end of the Cold War, the Ariete is somewhat less protected and less powerful than the Leopard 2 or the Abrams. Italy has launched a modernisation programme for part of the fleet, with a more powerful engine, improved protection and new sights, while preparing a future tank with Germany's industry.
+
+In STORM the Ariete is a capable Italian tank of the 1990s, well armed but more lightly protected than the latest Western tanks.'''
+fr = '''Le C1 Ariete est le char de combat de l'armée de Terre italienne, développé par le consortium Iveco–Oto Melara et livré à partir de 1995 ; environ 200 exemplaires ont été construits. D'environ 54 tonnes, il est armé d'un canon lisse de 120 mm de 44 calibres et de mitrailleuses, et dispose d'une conduite de tir numérique avec une caméra thermique pour le tireur et un viseur panoramique pour le chef.
+
+Conçu à la fin de la guerre froide, l'Ariete est un peu moins protégé et moins puissant que le Leopard 2 ou l'Abrams. L'Italie a lancé la modernisation d'une partie du parc, avec un moteur plus puissant, une protection renforcée et de nouveaux viseurs, tout en préparant un futur char avec l'industrie allemande.
+
+Dans STORM, l'Ariete est un char italien performant des années 1990, bien armé mais moins protégé que les chars occidentaux les plus récents.'''

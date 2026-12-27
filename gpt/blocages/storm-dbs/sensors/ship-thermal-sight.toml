@@ -1,0 +1,17 @@
+key = "ship-thermal-sight"
+name = "Viseur thermique de mitrailleuse (navire)"
+kind = "electro-optical"
+manufacturer = "Laboratoriya PPSh"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "tass-thermal-bsf-2024"
+note = "viseurs thermiques pour PKM, Kord et armes légères, développés avec la flotte de la mer Noire contre les drones de surface de nuit"
+
+[range_max]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "tass-thermal-bsf-2024"
+note = "« plus de 1 km » : valeur basse ; jusqu'à 1 km selon d'autres comptes rendus"

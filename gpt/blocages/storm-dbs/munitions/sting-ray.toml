@@ -1,0 +1,76 @@
+key = "sting-ray"
+name = "Sting Ray lightweight torpedo"
+kind = "lightweight-torpedo"
+nations = ["GB", "RO", "NO", "TH"]
+manufacturer = "BAE Systems Underwater Systems"
+
+[in_service]
+value = 1982
+unit = "year"
+class = "P"
+source = "wikipedia-sting-ray"
+
+[mass]
+value = 267.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sting-ray"
+
+[length]
+value = 2.6
+unit = "m"
+class = "P"
+source = "wikipedia-sting-ray"
+
+[diameter]
+value = 0.33
+unit = "m"
+class = "P"
+source = "wikipedia-sting-ray"
+
+[warhead_mass]
+value = 45.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sting-ray"
+note = "Torpex"
+
+[explosive_mass]
+value = 45.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sting-ray"
+note = "charge de Torpex"
+
+[guidance]
+value = "active and passive acoustic (sonar) homing"
+class = "P"
+source = "wikipedia-sting-ray"
+
+[range_max]
+value = 11000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sting-ray"
+note = "8 à 11 km"
+
+[speed_max]
+value = 23.15
+unit = "m/s"
+class = "P"
+source = "wikipedia-sting-ray"
+note = "45 nœuds"
+
+[depth_max]
+value = 800.0
+unit = "m"
+class = "P"
+source = "wikipedia-sting-ray"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"

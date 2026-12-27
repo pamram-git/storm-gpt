@@ -1,0 +1,34 @@
+key = "industrial-building"
+name = "Bâtiment industriel"
+category = "industrial-site"
+nations = []
+manufacturer = "générique"
+template = "industrial-building"
+
+[image]
+file = "images/facility/industrial-building.webp"
+title = "HK Chai Wan MTR Station view Factory Estate 03 facade Kut Shing Street Sept-2012 Man Foong Industrial Building.JPG"
+author = "Stellaomcdonsoam"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File%3AHK_Chai_Wan_MTR_Station_view_Factory_Estate_03_facade_Kut_Shing_Street_Sept-2012_Man_Foong_Industrial_Building.JPG"
+illustration = true
+note = "photo d'un exemple réel du type, à titre d'illustration"
+
+[description]
+sources = ["wikipedia-factory"]
+updated = "2026-11-30"
+en = '''An industrial building is a factory, workshop or plant: in war, the arms factories, refineries, power stations and repair yards that sustain a war effort. Most are large buildings with steel frames, light walls and wide roofs, sheltering machine tools, assembly lines and stocks of materials.
+
+Industrial sites are a classic target of strategic strikes, from the bombing campaigns of the Second World War to the long-range drone and missile strikes on refineries, ammunition plants and power stations in the war between Russia and Ukraine. They are large and easy to find but hard to destroy entirely: a few hits can halt production for weeks by damaging key machines or setting fires, but the structure often survives and production can restart after repairs or be dispersed elsewhere.
+
+This entry is a generic industrial building, not a particular site.
+
+In STORM an industrial building is a large, lightly protected structure; strikes can put it out of action, and it is repaired after a fixed delay.'''
+fr = '''Un bâtiment industriel est une usine, un atelier ou une installation de production : en guerre, les usines d'armement, raffineries, centrales électriques et ateliers de réparation qui soutiennent l'effort de guerre. La plupart sont de grands bâtiments à ossature métallique, aux murs légers et aux larges toitures, abritant machines-outils, chaînes de montage et stocks de matières.
+
+Les sites industriels sont une cible classique des frappes stratégiques, des bombardements de la Seconde Guerre mondiale aux frappes de drones et de missiles à longue portée sur des raffineries, des usines de munitions et des centrales pendant la guerre entre la Russie et l'Ukraine. Ils sont grands et faciles à trouver mais difficiles à détruire entièrement : quelques coups peuvent arrêter la production pendant des semaines en endommageant des machines clés ou en provoquant des incendies, mais la structure survit souvent et la production peut reprendre après réparation ou être dispersée ailleurs.
+
+Cette fiche est un bâtiment industriel générique, et non un site particulier.
+
+Dans STORM, un bâtiment industriel est une grande structure peu protégée ; des frappes peuvent le mettre hors service, et il est réparé après un délai fixe.'''

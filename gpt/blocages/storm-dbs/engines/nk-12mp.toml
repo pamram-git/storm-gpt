@@ -1,0 +1,19 @@
+key = "nk-12mp"
+name = "Kuznetsov NK-12MP"
+official = "НК-12МП"
+kind = "turboprop"
+manufacturer = "Kuznetsov (Samara)"
+
+[power_max]
+value = 11033000.0
+unit = "W"
+class = "P"
+source = "wikipedia-nk-12"
+note = "14 795 ch (11 033 kW)"
+
+[mass]
+value = 2900.0
+unit = "kg"
+class = "P"
+source = "wikipedia-nk-12"
+note = "masse à sec de la famille NK-12"

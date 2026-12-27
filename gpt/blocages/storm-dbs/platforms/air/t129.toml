@@ -1,0 +1,298 @@
+key = "t129"
+name = "T129 ATAK"
+category = "attack-helicopter"
+nations = ["TR"]
+manufacturer = "Turkish Aerospace (TUSAŞ) - AgustaWestland"
+official = "T129 ATAK"
+rotor_layout = "single"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-t129"
+note = "livraisons de série à l armée de terre turque à partir du 22 avril 2014"
+
+[length]
+value = 14.54
+unit = "m"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+
+[height]
+value = 3.4
+unit = "m"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 11.9
+unit = "m"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+
+[mass_empty]
+value = 2350.0
+unit = "kg"
+class = "P"
+source = "helis-t129"
+note = "2 900 kg dans d autres fiches"
+
+[mass_max]
+value = 5056.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+note = "5 065 kg selon TUSAŞ"
+
+[speed_max]
+value = 78.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+note = "281 km/h (vitesse maximale de croisière)"
+
+[range_internal]
+value = 537000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+
+[range_ferry]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+note = "avec réservoirs supplémentaires"
+
+[endurance]
+value = 10800.0
+unit = "s"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+note = "3 heures"
+
+[ceiling]
+value = 4572.0
+unit = "m"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+note = "15 000 pieds"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-t129"
+ref = "Specifications"
+
+[ir_suppressor]
+value = "fitted"
+class = "E"
+like = "dbs:aircraft:a129d-mangusta"
+why = "réducteur infrarouge non publié dans une source admise ; même famille de cellule que l'AW129D Mangusta (A129 de Leonardo, dont le T129 est dérivé), dont les échappements portent des réducteurs infrarouges publiés"
+
+[rcs_front]
+value = 1.01
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 2.02
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 1.21
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 3.03
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[fuel_per_distance]
+value = 0.00078
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 5800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1326.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[fuel_internal]
+value = 780.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:cts800-4a"
+count = 2
+source = "wikipedia-t129"
+
+[[sensor]]
+key = "dbs:sensor:aselflir-300t"
+source = "wikipedia-t129"
+ref = "Sensors"
+note = "système de visée de casque Hunter non modélisé"
+
+[[weapon]]
+key = "dbs:weapon:m197"
+source = "wikipedia-t129"
+ref = "Armament"
+note = "canon rotatif de 20 mm en tourelle de nez"
+
+[weapon.count]
+value = 500
+unit = "1"
+class = "P"
+source = "wikipedia-t129"
+
+[[store]]
+key = "dbs:munition:umtas"
+source = "tusas-t129"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "tusas-t129"
+note = "8 UMTAS (4 × 2)"
+
+[[store]]
+key = "dbs:munition:cirit"
+source = "tusas-t129"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "tusas-t129"
+note = "16 Cirit (4 × 4)"
+
+[[store]]
+key = "dbs:munition:fim-92-stinger"
+source = "tusas-t129"
+note = "Stinger air-air (ATAS)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "tusas-t129"
+
+[[store]]
+key = "dbs:munition:hydra-70-m151"
+source = "tusas-t129"
+note = "roquettes non guidées de 70 mm (2,75 pouces) : la Hydra 70 est la roquette de ce calibre dans la base"
+
+[store.count]
+value = 76
+unit = "1"
+class = "P"
+source = "tusas-t129"
+note = "jusqu à 76 roquettes (48 selon la brochure TUSAŞ)"
+
+[[loadout]]
+key = "anti-armor"
+name = "Antichar"
+items = [{ store = "dbs:munition:umtas", count = 8 }, { store = "dbs:munition:cirit", count = 8 }]
+source = "tusas-t129"
+note = "deux pylônes de 2 UMTAS et deux de 4 Cirit, 500 obus de 20 mm"
+
+[[loadout]]
+key = "light-attack"
+name = "Appui léger"
+items = [{ store = "dbs:munition:cirit", count = 16 }]
+source = "tusas-t129"
+note = "16 Cirit sur les quatre pylônes, 500 obus de 20 mm"
+
+[[loadout]]
+key = "escort"
+name = "Escorte"
+items = [{ store = "dbs:munition:cirit", count = 8 }, { store = "dbs:munition:fim-92-stinger", count = 4 }]
+source = "tusas-t129"
+note = "Cirit et Stinger air-air, 500 obus de 20 mm"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/air/t129.webp"
+title = "EGLF - TAI T-129 Atak - P2 (28723994207).jpg"
+author = "Steve Lynes"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:EGLF_-_TAI_T-129_Atak_-_P2_(28723994207).jpg"
+
+[description]
+sources = ["wikipedia-t129"]
+updated = "2026-11-30"
+en = '''The TAI T129 ATAK is a Turkish two-seat attack and reconnaissance helicopter developed by Turkish Aerospace with AgustaWestland on the basis of the Italian A129 Mangusta. Turkey wanted a light attack helicopter adapted to hot and high conditions and to counter-insurgency operations in its mountainous south-east, while building up its national defence industry. The T129 first flew in 2009 and entered service with the Turkish Army in 2014.
+
+Its crew sits in tandem in an armoured cockpit. More powerful LHTEC CTS800 turboshafts, a new transmission and Turkish avionics, mission computer and targeting system distinguish it from the Mangusta. It is armed with a 20 mm three-barrel cannon in a nose turret and carries on its stub wings UMTAS and L-UMTAS anti-tank missiles, Cirit laser-guided 70 mm rockets, unguided rockets and Stinger air-to-air missiles.
+
+The T129 has been used intensively in operations in south-eastern Turkey, Syria and Iraq, and has been exported to the Philippines and Nigeria. In STORM it is the attack helicopter of the Turkish forces, light and well armed for anti-armour and close support missions.'''
+fr = '''Le TAI T129 ATAK est un hélicoptère turc biplace d'attaque et de reconnaissance développé par Turkish Aerospace avec AgustaWestland sur la base de l'italien A129 Mangusta. La Turquie voulait un hélicoptère d'attaque léger adapté aux conditions chaudes et d'altitude et aux opérations de contre-insurrection dans son sud-est montagneux, tout en développant son industrie de défense nationale. Le T129 vole pour la première fois en 2009 et entre en service dans l'armée de terre turque en 2014.
+
+Son équipage est installé en tandem dans un poste blindé. Des turbomoteurs LHTEC CTS800 plus puissants, une nouvelle transmission et une avionique, un calculateur de mission et un système de visée turcs le distinguent du Mangusta. Il est armé d'un canon tritube de 20 mm en tourelle sous le nez et emporte sur ses moignons d'aile des missiles antichars UMTAS et L-UMTAS, des roquettes de 70 mm Cirit guidées laser, des roquettes non guidées et des missiles air-air Stinger.
+
+Le T129 a été employé intensivement dans les opérations du sud-est de la Turquie, en Syrie et en Irak, et exporté aux Philippines et au Nigeria. Dans STORM, c'est l'hélicoptère d'attaque des forces turques, léger et bien armé pour la lutte antichar et l'appui rapproché.'''

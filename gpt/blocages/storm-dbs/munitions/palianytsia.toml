@@ -1,0 +1,90 @@
+key = "palianytsia"
+name = "Palianytsia"
+official = "Паляниця (UAV-290)"
+kind = "loitering-munition"
+nations = ["UA"]
+manufacturer = "Luch Design Bureau"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "wikipedia-palianytsia"
+note = "présenté en 2024 ; production en série annoncée le 4 décembre 2024 ; aucun emploi au combat confirmé"
+
+[mass]
+value = 350
+unit = "kg"
+class = "P"
+source = "militarnyi-palianytsia-uav-290"
+note = "350 kg selon la fiche constructeur de 2026 ; 320 kg en 2025"
+
+[length]
+value = 3.5
+unit = "m"
+class = "P"
+source = "nv-palianytsia-specs"
+
+[span]
+value = 1.7
+unit = "m"
+class = "P"
+source = "nv-palianytsia-specs"
+
+[warhead_mass]
+value = 100
+unit = "kg"
+class = "P"
+source = "militarnyi-palianytsia-uav-290"
+
+[warhead_type]
+value = "high-explosive"
+class = "P"
+source = "militarnyi-palianytsia-uav-290"
+
+[range_max]
+value = 650000
+unit = "m"
+class = "P"
+source = "nv-palianytsia-specs"
+note = "portée maximale annoncée ; 600 à 700 km dans d autres communications"
+
+[speed_cruise]
+value = 222.22
+unit = "m/s"
+class = "P"
+source = "militarnyi-palianytsia-uav-290"
+note = "800 km/h selon le constructeur"
+
+[speed_max]
+value = 250.0
+unit = "m/s"
+class = "P"
+source = "nv-palianytsia-specs"
+note = "vitesse maximale selon NV"
+
+[propulsion]
+value = "turbojet, solid-propellant launch booster"
+class = "P"
+source = "militarnyi-palianytsia-uav-290"
+
+[guidance]
+value = "inertial with GPS correction"
+class = "P"
+source = "militarnyi-palianytsia-uav-290"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 37.9
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

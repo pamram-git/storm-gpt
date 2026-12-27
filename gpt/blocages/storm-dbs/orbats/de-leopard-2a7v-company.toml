@@ -1,0 +1,15 @@
+key = "de-leopard-2a7v-company"
+name = "Panzerkompanie Leopard 2A7V"
+nations = ["DE"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a7v"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-de-panzerbataillon"
+note = "trois zugs de 4 chars plus 2 chars de la Kompanieführungsgruppe, soit 14 Leopard 2 par Panzerkompanie"

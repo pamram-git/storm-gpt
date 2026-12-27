@@ -1,0 +1,15 @@
+key = "ru-mig-29smt-squadron"
+name = "Эскадрилья МиГ-29СМТ"
+nations = ["RU"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:mig-29smt"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-su-34-squadron"
+why = "escadrille de chasse russe du même ordre que celles de Su-30SM et Su-35S ; effectif propre non publié"

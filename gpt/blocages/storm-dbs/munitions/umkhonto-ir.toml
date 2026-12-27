@@ -1,0 +1,80 @@
+key = "umkhonto-ir"
+name = "Umkhonto-IR (ItO 2004)"
+kind = "surface-to-air-missile"
+nations = ["ZA", "FI"]
+manufacturer = "Denel Dynamics"
+
+[mass]
+value = 130.0
+unit = "kg"
+class = "P"
+source = "wikipedia-umkhonto"
+ref = "Specifications"
+
+[length]
+value = 3.32
+unit = "m"
+class = "P"
+source = "wikipedia-umkhonto"
+ref = "Specifications"
+
+[diameter]
+value = 0.18
+unit = "m"
+class = "P"
+source = "wikipedia-umkhonto"
+ref = "Specifications"
+
+[warhead_mass]
+value = 23.0
+unit = "kg"
+class = "P"
+source = "wikipedia-umkhonto"
+ref = "Specifications"
+note = "fusée de proximité"
+
+[range_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "wikipedia-umkhonto"
+ref = "Performance (Block II)"
+note = "Block II employé par la Finlande ; 20 km selon certaines sources"
+
+[altitude_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "wikipedia-umkhonto"
+ref = "Performance (Block II)"
+
+[speed_max]
+value = 680.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-umkhonto"
+ref = "Specifications"
+note = "Mach 2, environ 2 450 km/h"
+
+[guidance]
+value = "infrared, command update"
+class = "P"
+source = "wikipedia-umkhonto"
+ref = "Specifications"
+note = "autodirecteur infrarouge bicolore, mise à jour par liaison de données"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 8.07
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

@@ -1,0 +1,27 @@
+key = "tor-m1-radar"
+name = "Tor-M1 (station de détection et station de guidage)"
+kind = "radar-ground-air-search"
+manufacturer = "IEMZ Kupol"
+
+[range_max]
+value = 27000.0
+unit = "m"
+class = "P"
+source = "army-gr-aa-guns"
+note = "portée de balayage de 27 km et d accrochage de 24 km ; Wikipedia : 25 km pour le radar d acquisition (bande F) et 20 km pour le radar de guidage"
+
+[tracks_max]
+value = 48
+unit = "1"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (Tor-M1)"
+note = "jusqu à 48 cibles détectées"
+
+[illumination_channels]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (Tor-M1)"
+note = "deux cibles engagées simultanément, quatre missiles guidés au plus"

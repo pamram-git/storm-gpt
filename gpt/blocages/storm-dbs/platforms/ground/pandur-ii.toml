@@ -1,0 +1,179 @@
+key = "pandur-ii"
+name = "Pandur II 8x8"
+official = "Pandur II 8x8 (APC) ; KBVP (Tchéquie) ; Pandur II portugais (licence Steyr)"
+category = "armoured-personnel-carrier"
+nations = ["PT"]
+manufacturer = "Steyr Spezialfahrzeug (General Dynamics European Land Systems) ; Tatra et Excalibur Army (Tchéquie)"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+note = "production de série de 2001 à nos jours ; Portugal : contrat de 260 véhicules en 2005, 188 en service dans 9 variantes (version de référence : transport de troupes à mitrailleuse M2 de 12,7 mm sur affût pivotant, 105 véhicules, plus 7 à station Protector M151) ; Tchéquie : 127 véhicules en 2009-2013, dont 72 véhicules de combat d'infanterie KBVP à tourelle de 30 mm, non retenus"
+
+[length]
+value = 7.35
+unit = "m"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+
+[width]
+value = 2.67
+unit = "m"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+
+[height]
+value = 2.08
+unit = "m"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+note = "hauteur de caisse, sans tourelle"
+
+[mass_combat]
+value = 22000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+note = "22 t avec blindage additionnel, tourelle non comprise ; 17,3 t avec protection minimale ; limite de flottaison 20,1 t"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+
+[troops]
+value = 11
+unit = "persons"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+note = "onze passagers dans le transport de troupes ; six avec une tourelle, douze sans selon le texte de la page"
+
+[power]
+value = 335000.0
+unit = "W"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+note = "Cummins ISLe 450 HPCR de 8,9 L, 449 ch"
+
+[speed_max_road]
+value = 29.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+note = "105 km/h"
+
+[speed_max_water]
+value = 3.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+note = "11 km/h au plus"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Infobox"
+note = "environ 700 km"
+
+[visual_range]
+value = 3600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 267.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 401.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 267.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 401.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-pandur-ii"
+note = "mitrailleuse M2 de 12,7 mm sur affût pivotant (105 des 113 transports de troupes portugais ; 7 autres à station Protector M151) ; versions de combat d'infanterie à tourelle de 30 mm (Portugal : 30 véhicules SP30 ; Tchéquie : 72 KBVP à tourelle Samson RCWS-30 avec Mk 44 de 30 mm, mitrailleuse de 7,62 mm et missile Spike) non retenues ; dotation non publiée"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-pandur-ii"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-pandur-ii"]
+updated = "2026-12-02"
+en = '''The Pandur II is an eight-wheel-drive armoured vehicle made by Steyr Spezialfahrzeug, part of General Dynamics European Land Systems, and produced in series since 2001. Portugal signed a contract for 260 vehicles in 2005 and has 188 in service in nine variants; the reference one is the troop carrier with a 12.7 mm M2 machine gun on a pivot mount, 105 vehicles, plus seven with a Protector M151 station. The Czech Republic built 127 vehicles in 2009-2013, including 72 KBVP infantry fighting vehicles with a 30 mm turret, which are not modelled here.
+
+The vehicle is 7.35 m long, 2.67 m wide and 2.08 m high at hull level. Combat weight is 22 t with add-on armour, turret excluded, against 17.3 t with minimum protection. The crew is three, with eleven passengers in the troop carrier. A Cummins ISLe 450 HPCR diesel of 8.9 litres and 449 horsepower gives 105 km/h on the road, about 700 km of range and up to 11 km/h afloat.
+
+In STORM the Pandur II is a wheeled armoured carrier that can swim, used by Portuguese infantry. Its main limit is its light armament, a single machine gun in the reference version, which makes it a transport rather than a fighting vehicle.'''
+fr = '''Le Pandur II est un véhicule blindé à huit roues motrices fabriqué par Steyr Spezialfahrzeug, filiale de General Dynamics European Land Systems, produit en série depuis 2001. Le Portugal a signé un contrat de 260 véhicules en 2005 et en compte 188 en service en neuf variantes ; la version de référence est le transport de troupes à mitrailleuse M2 de 12,7 mm sur affût pivotant, 105 véhicules, plus sept à station Protector M151. La Tchéquie a construit 127 véhicules en 2009-2013, dont 72 véhicules de combat d'infanterie KBVP à tourelle de 30 mm, non modélisés ici.
+
+Le véhicule mesure 7,35 m de long, 2,67 m de large et 2,08 m de haut au niveau de la caisse. La masse en combat est de 22 t avec blindage additionnel, tourelle non comprise, contre 17,3 t avec protection minimale. L'équipage est de trois hommes, avec onze passagers dans le transport de troupes. Un diesel Cummins ISLe 450 HPCR de 8,9 litres et 449 ch lui donne 105 km/h sur route, environ 700 km d'autonomie et jusqu'à 11 km/h à la nage.
+
+Dans STORM, le Pandur II est un transport blindé à roues et amphibie, employé par l'infanterie portugaise. Sa principale limite est son armement léger, une seule mitrailleuse dans la version de référence, qui en fait un transport plutôt qu'un véhicule de combat.'''
+
+[image]
+file = "images/ground/pandur-ii.webp"
+title = "Oliveira, São Paio e São Sebastião - Pandur II 8x8 REC - 2025-10-22 01-01-16 001 (cropped).JPG"
+author = "Luis Alberto Ribeiro Oliveira"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Oliveira,_S%C3%A3o_Paio_e_S%C3%A3o_Sebasti%C3%A3o_-_Pandur_II_8x8_REC_-_2025-10-22_01-01-16_001_(cropped).JPG"
+illustration = true
+note = "Pandur II REC portugais"

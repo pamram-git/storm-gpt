@@ -1,0 +1,10 @@
+key = "furia-eo"
+name = "Charge optronique du Furia"
+kind = "electro-optical"
+manufacturer = "Athlon Avia"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "athlon-avia-furia"
+note = "modules optoélectroniques de jour et de nuit, caméra à zoom optique 10×"

@@ -1,0 +1,59 @@
+key = "mo-120-rt-team"
+name = "Mortier de 120 mm RT (pièce)"
+category = "mortar"
+nations = ["FR", "IT"]
+manufacturer = "Thomson-Brandt (TDA)"
+official = "Mortier de 120 mm rayé tracté"
+
+[in_service]
+value = 1973
+unit = "year"
+class = "P"
+source = "wikipedia-mo-120-rt"
+note = "RT F1 ; 128 en service en France en 2016, passés de l infanterie aux régiments d artillerie ; tracté par le VTM 120"
+
+[mass_combat]
+value = 582.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mo-120-rt-f1"
+note = "masse de la pièce seule, sans véhicule tracteur"
+
+[crew]
+value = 4.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 2 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mo-120-rt"
+source = "wikipedia-mo-120-rt"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/mo-120-rt-team.webp"
+title = "Mortar 120mm F1.jpg"
+author = "Georgie1235"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Mortar_120mm_F1.jpg"
+
+[description]
+sources = ["wikipedia-mo-120-rt"]
+updated = "2026-12-01"
+en = '''The 120 mm rifled towed mortar (MO-120-RT-61, known in the French Army as the RT F1) is a heavy mortar developed by Thomson-Brandt in the 1960s and exported to many countries, including Turkey, Norway and Japan. Unlike most mortars, its barrel is rifled, which improves accuracy and range: its standard shell reaches 8.2 kilometres and its rocket-assisted projectile about 13 kilometres.
+
+The mortar is towed on its own wheels by a light vehicle, in France the VTM 120 tracked carrier, and is quickly brought into action by its crew. It fires about six rounds per minute in sustained fire. Originally used by French infantry regiments, the mortars were all transferred to artillery regiments, where about 130 complement the 155 mm guns with responsive, high-angle fire.
+
+In STORM the 120 mm RT mortar is an indirect-fire weapon for close support: powerful and responsive at short range, but slow to move and without protection.'''
+fr = '''Le mortier de 120 mm rayé tracté (MO-120-RT-61, appelé RT F1 dans l'armée de Terre) est un mortier lourd développé par Thomson-Brandt dans les années 1960 et exporté dans de nombreux pays, dont la Turquie, la Norvège et le Japon. Contrairement à la plupart des mortiers, son tube est rayé, ce qui améliore la précision et la portée : son obus standard atteint 8,2 kilomètres et son projectile à propulsion additionnelle environ 13 kilomètres.
+
+Le mortier est tracté sur ses propres roues par un véhicule léger, en France le tracteur chenillé VTM 120, et rapidement mis en batterie par ses servants. Il tire environ six coups par minute en tir soutenu. D'abord employés par les régiments d'infanterie français, les mortiers sont tous passés aux régiments d'artillerie, où environ 130 complètent les canons de 155 mm par des tirs courbes et réactifs.
+
+Dans STORM, le mortier de 120 mm RT est une arme de tir indirect d'appui rapproché : puissante et réactive à courte distance, mais lente à déplacer et sans protection.'''

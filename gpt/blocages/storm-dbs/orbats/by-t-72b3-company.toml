@@ -1,0 +1,15 @@
+key = "by-t-72b3-company"
+name = "Танкавая рота Т-72Б3"
+nations = ["BY"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:t-72b3"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-t-72b3-company"
+why = "doctrine et matériel d'origine russes, organisation biélorusse calquée sur celle de la Russie ; effectif non publié"

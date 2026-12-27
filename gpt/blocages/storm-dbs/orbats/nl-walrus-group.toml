@@ -1,0 +1,15 @@
+key = "nl-walrus-group"
+name = "Onderzeedienst (Walrus)"
+nations = ["NL"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:subsurface:walrus"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-netherlands-navy"
+note = "Page lue : 3 sous-marins Walrus en service."

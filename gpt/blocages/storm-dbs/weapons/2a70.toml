@@ -1,0 +1,77 @@
+key = "2a70"
+name = "2A70 100 mm (canon-lanceur)"
+kind = "gun"
+manufacturer = "KBP Instrument Design Bureau"
+
+[caliber]
+value = 0.1
+unit = "m"
+class = "P"
+source = "wikipedia-2a70"
+
+[rate_of_fire]
+value = 0.167
+unit = "Hz"
+class = "P"
+source = "army-technology-bmp-3"
+note = "10 coups par minute"
+
+[muzzle_velocity]
+value = 250.0
+unit = "m/s"
+class = "P"
+source = "army-technology-bmp-3"
+note = "obus explosif à fragmentation"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "army-technology-bmp-3"
+note = "obus explosif à fragmentation ; missile guidé 100 à 4 000 m"
+
+[ready_rounds]
+value = 22
+unit = "1"
+class = "P"
+source = "army-technology-bmp-3"
+note = "chargeur automatique"
+
+[magazine]
+value = 40
+unit = "1"
+class = "P"
+source = "army-technology-bmp-3"
+note = "obus, plus 8 missiles"
+
+[penetration_shaped]
+value = 0.55
+unit = "m"
+class = "P"
+source = "wikipedia-9m117"
+ref = "Specifications"
+note = "missile 9M117 tiré par le canon, 550 mm derrière blindage réactif"
+
+[atgm_rounds]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Armament"
+note = "8 missiles 9M117 sur 40 coups"
+
+[shell_explosive_mass]
+value = 1.45
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,15 @@
+key = "nl-cv9035nl-battalion"
+name = "Pantserinfanteriebataljon CV9035NL (44/45)"
+nations = ["NL"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:nl-cv9035nl-company"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-rnl-army"
+note = "Les bataillons 44 et 45 alignent les compagnies A, B, C et D équipées de CV9035NL (staff/soutien omis)."

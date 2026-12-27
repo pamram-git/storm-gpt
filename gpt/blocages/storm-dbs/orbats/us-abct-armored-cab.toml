@@ -1,0 +1,38 @@
+key = "us-abct-armored-cab"
+name = "Armored combined arms battalion (ABCT)"
+nations = ["US"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:us-m1a2-sepv3-company"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-armored-brigade-combat-team"
+note = "le CAB blindé compte deux compagnies de chars et une compagnie mécanisée"
+
+[[member]]
+key = "dbs:formation:us-m2a3-bradley-company"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-armored-brigade-combat-team"
+note = "une compagnie d'infanterie mécanisée dans le CAB blindé"
+
+[[member]]
+key = "dbs:ground:m1a2-sepv3"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:us-m1a2-sepv3-company"
+why = "Un char pour le chef de corps ; cohérent avec 87 Abrams dans l'ABCT (2x29 + 15 + 14 de la cavalerie)."
+note = "char du chef de corps, déduit du total de 87 Abrams de l'ABCT"

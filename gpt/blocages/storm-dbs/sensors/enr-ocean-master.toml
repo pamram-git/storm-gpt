@@ -1,0 +1,11 @@
+key = "enr-ocean-master"
+name = "Thales ENR (Ocean Master modifié)"
+kind = "radar-airborne-maritime"
+manufacturer = "Thales"
+
+[range_max]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "radar européen de marine (ENR) dérivé de l Ocean Master, 200 km sur 360° ; la même page donne ailleurs 200 milles nautiques (370 km), chiffre écarté"

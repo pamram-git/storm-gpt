@@ -1,0 +1,12 @@
+key = "tpe331-10gd"
+name = "Honeywell TPE331-10GD"
+kind = "turboprop"
+manufacturer = "Honeywell"
+
+[power_max]
+value = 671100.0
+unit = "W"
+class = "P"
+source = "usaf-mq-9"
+ref = "General Characteristics"
+note = "900 ch sur l arbre au maximum (950 ch selon Wikipedia)"

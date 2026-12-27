@@ -1,0 +1,195 @@
+key = "rhon-class"
+name = "Rhön (pétrolier ravitailleur)"
+official = "Rhön-Klasse (Typ 704), Betriebsstofftransporter"
+category = "auxiliary"
+nations = ["DE"]
+manufacturer = "Kröger, Rendsburg"
+
+[in_service]
+value = 1977
+unit = "year"
+class = "P"
+source = "bundeswehr-rhoen-class"
+note = "Spessart admis le 5 septembre 1977 et Rhön le 23 septembre 1977 ; deux navires, à équipage civil, à remplacer par de nouveaux pétroliers"
+
+[length]
+value = 130.2
+unit = "m"
+class = "P"
+source = "bundeswehr-rhoen-class"
+note = "hors tout"
+
+[beam]
+value = 19.3
+unit = "m"
+class = "P"
+source = "bundeswehr-rhoen-class"
+
+[draught]
+value = 8.2
+unit = "m"
+class = "P"
+source = "bundeswehr-rhoen-class"
+note = "Wikipedia : 8,7 m"
+
+[displacement_full]
+value = 14200000.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-rhoen-class"
+note = "14 200 t (Wikipedia : 14 396 t)"
+
+[power]
+value = 5900000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-rhoen-class"
+note = "un diesel MaK, un arbre"
+
+[speed_max]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "bundeswehr-rhoen-class"
+note = "16 nœuds"
+
+[range_cruise]
+value = 6019000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rhoen-class"
+note = "3 250 milles nautiques à 12 nœuds"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-rhoen-class"
+note = "12 nœuds"
+
+[crew]
+value = 42
+unit = "persons"
+class = "P"
+source = "bundeswehr-rhoen-class"
+note = "équipage civil permanent ; 14 personnes supplémentaires (sécurité militaire)"
+
+[visual_range]
+value = 39600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 152000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 76000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 304000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 91200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 152000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 131.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 23.05
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées ; pas d'armement fixe, deux Stinger portables de protection non modélisés ; environ 10 400 m3 de combustible"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Spessart"
+pennant = "A1442"
+commissioned = 1977
+status = "active"
+source = "bundeswehr-rhoen-class"
+
+[[ship]]
+name = "Rhön"
+pennant = "A1443"
+commissioned = 1977
+status = "active"
+source = "bundeswehr-rhoen-class"
+note = "ex-Okene ; les deux navires immobilisés pour entretien lourd en juillet 2018 selon Wikipedia"
+
+[description]
+sources = ["bundeswehr-rhoen-class", "wikipedia-rhoen-class"]
+updated = "2026-12-02"
+en = '''The Rhön class (Type 704) are fleet oilers of the German Navy. The two ships were built by Kröger at Rendsburg as civilian tankers for a Libyan customer and acquired by the navy in 1976 while still under construction; it commissioned Spessart on 5 September 1977 and Rhön on 23 September 1977. They carry fuel to the fleet at sea and in port. Both are manned by civilian crews, and new tankers are on order to replace them.
+
+The ships are 130.2 m long and 19.3 m wide, with a draught of 8.2 m according to the Bundeswehr and a full-load displacement of about 14 200 tonnes. A single MaK diesel of 5.9 MW driving one shaft gives 16 knots, and the range is 3 250 nautical miles at 12 knots. The permanent civilian crew is 42, joined by 14 military personnel for security. The tanks hold about 10 400 m3 of fuel. There is no fixed armament: two portable Stinger missiles are carried for protection and are not represented. Both ships underwent heavy maintenance from 2018.
+
+In STORM the Rhön class is the slow fleet tanker that supports German naval forces, and its main limitation is its age, its modest speed and its total dependence on escorts, as it cannot defend itself.'''
+fr = '''Les navires de la classe Rhön (Type 704) sont les pétroliers ravitailleurs de la Marine allemande. Les deux navires ont été construits par Kröger à Rendsburg comme navires civils pour un client libyen et acquis par la marine en 1976, encore en construction ; elle a admis le Spessart au service le 5 septembre 1977 et le Rhön le 23 septembre 1977. Ils livrent du carburant à la flotte en mer et au port. Tous deux sont armés par des équipages civils, et de nouveaux pétroliers sont commandés pour les remplacer.
+
+Les navires mesurent 130,2 m de long et 19,3 m de large, pour un tirant d'eau de 8,2 m selon la Bundeswehr et un déplacement en charge d'environ 14 200 tonnes. Un seul diesel MaK de 5,9 MW sur une ligne d'arbre leur donne 16 nœuds, et la distance franchissable est de 3 250 milles nautiques à 12 nœuds. L'équipage civil permanent compte 42 personnes, rejointes par 14 militaires chargés de la sécurité. Les soutes contiennent environ 10 400 m3 de combustible. Il n'y a pas d'armement fixe : deux missiles Stinger portables sont emportés pour la protection et ne sont pas représentés. Les deux navires ont subi un entretien lourd à partir de 2018.
+
+Dans STORM, la classe Rhön est le pétrolier lent qui soutient les forces navales allemandes, et sa principale limite est son âge, sa vitesse modeste et sa dépendance totale envers les escorteurs, faute de moyens de défense propres.'''
+
+[image]
+file = "images/surface/rhon-class.webp"
+title = "Rhön (A-1443) during BALTOPS 93.jpg"
+author = "Cmdr. Nathan Jones, USN"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Rh%C3%B6n_%28A-1443%29_during_BALTOPS_93.jpg"
+illustration = true
+note = "A1443 Rhön en mer pendant BALTOPS 93 (photo US Navy)"

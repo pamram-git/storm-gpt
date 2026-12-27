@@ -1,0 +1,15 @@
+key = "de-pzh-2000-battalion"
+name = "Panzerartilleriebataillon Panzerhaubitze 2000"
+nations = ["DE"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:de-pzh-2000-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "armyrecognition-bundeswehr-artillery-2024"
+note = "trois batteries actives par bataillon de brigade ; 9 PzH par batterie annoncés pour la future structure, 8 retenus ici"

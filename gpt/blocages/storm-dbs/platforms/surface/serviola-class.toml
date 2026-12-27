@@ -1,0 +1,253 @@
+key = "serviola-class"
+name = "Patrouilleur hauturier classe Serviola"
+official = "Patrulleros clase Serviola"
+category = "patrol-vessel"
+nations = ["ES"]
+manufacturer = "Empresa Nacional Bazán (Ferrol)"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "wikipedia-serviola-class"
+note = "quatre patrouilleurs admis de 1991 à 1992 (Serviola livré le 2 octobre 1992 selon la Armada), base de Ferrol ; version modernisée de la classe Halcón de Bazán"
+
+[length]
+value = 68.65
+unit = "m"
+class = "P"
+source = "armada-centinela-p72"
+note = "70 m selon la fiche du Serviola (Armada), 68 m selon Wikipedia"
+
+[beam]
+value = 10.35
+unit = "m"
+class = "P"
+source = "armada-centinela-p72"
+note = "10,33 m selon Wikipedia, 10 m selon la fiche du Serviola"
+
+[draught]
+value = 3.36
+unit = "m"
+class = "P"
+source = "wikipedia-es-clase-serviola"
+
+[displacement_full]
+value = 1200000.0
+unit = "kg"
+class = "P"
+source = "armada-serviola-p71"
+note = "1 200 t ; 1 106 t selon Wikipedia en espagnol"
+
+[power]
+value = 5516000.0
+unit = "W"
+class = "P"
+source = "armada-serviola-p71"
+note = "environ 7 500 ch : deux diesels Bazán-MTU 16V956, deux hélices à pas variable ; la fiche du Centinela (Armada) indique environ 4 000 ch"
+
+[speed_max]
+value = 10.03
+unit = "m/s"
+class = "P"
+source = "armada-centinela-p72"
+note = "19,5 nœuds ; 20 nœuds selon Wikipedia"
+
+[range_cruise]
+value = 14816000.0
+unit = "m"
+class = "P"
+source = "armada-serviola-p71"
+note = "8 000 milles nautiques, vitesse non précisée ; plus de 30 jours à la mer"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "E"
+like = "dbs:surface:meteoro-bam"
+why = "vitesse de la distance franchissable non publiée ; patrouilleur hauturier espagnol à diesels qui lui succède, de vitesse maximale voisine (22 nœuds contre 19,5) : vitesse publiée de sa distance franchissable (15 nœuds) reprise"
+
+[crew]
+value = 47
+unit = "persons"
+class = "P"
+source = "armada-serviola-p71"
+note = "46 sur le Centinela, 48 selon Wikipedia en espagnol"
+
+[helicopters]
+value = "pont d'envol pour un hélicoptère moyen, sans hangar"
+class = "P"
+source = "armada-serviola-p71"
+
+[visual_range]
+value = 20900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 3740.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 1870.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 7480.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 2240.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 3740.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 121.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 12.16
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "wikipedia-es-clase-serviola"
+note = "tourelleau téléopéré Escribano Sentinel 30 armé d un Mk 44 Bushmaster II de 30 mm, quatre achetés en janvier 2021 pour remplacer les canons de 76,2 mm/50 Mk 22 ; installé sur le Centinela en octobre 2021 (Defensa.com) ; les fiches de la Armada citent encore le canon de 3 pouces/50"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-es-clase-serviola"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-es-clase-serviola"
+note = "deux tourelleaux téléopérés Escribano Guardian 2.0 de 12,7 mm remplaçant les mitrailleuses Browning M2"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-es-clase-serviola"
+
+[[weapon]]
+key = "dbs:weapon:mg42-59"
+source = "armada-serviola-p71"
+note = "une mitrailleuse MG-42 (7,62 mm), MG 42/59 de la base retenue ; radars Consilium Selesmar RTM 30 SIM et RTM 25 XIM non saisis"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "armada-serviola-p71"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "communications par satellite SECOMSAT et INMARSAT publiées par la Armada, terminal non décrit : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Serviola"
+pennant = "P71"
+commissioned = 1991
+status = "active"
+source = "wikipedia-serviola-class"
+note = "livré le 2 octobre 1992 selon la Armada"
+
+[[ship]]
+name = "Centinela"
+pennant = "P72"
+commissioned = 1991
+status = "active"
+source = "wikipedia-serviola-class"
+
+[[ship]]
+name = "Vigía"
+pennant = "P73"
+commissioned = 1992
+status = "active"
+source = "wikipedia-serviola-class"
+
+[[ship]]
+name = "Atalaya"
+pennant = "P74"
+commissioned = 1992
+status = "active"
+source = "wikipedia-serviola-class"
+
+[description]
+sources = ["armada-serviola-p71", "armada-centinela-p72", "wikipedia-es-clase-serviola", "wikipedia-serviola-class"]
+updated = "2026-12-02"
+en = '''The Serviola class is a group of four offshore patrol vessels of the Spanish Navy, a modernised version of Bazán's Halcón design. They were built by Bazán, now Navantia, at Ferrol, where they are based. Serviola, Centinela, Vigía and Atalaya entered service between 1991 and 1992. Designed to stay at sea for long periods in rough water, they watch Spanish waters and the exclusive economic zone, inspect fishing in the North Atlantic and support other agencies against drug smuggling and illegal migration. They took part in the 1995 Turbot War, in traffic control after the Prestige sinking in 2003 and in Operation Noble Centinela off the Canary Islands in 2006-2007.
+
+The ships are about 69 m long and 10.35 m wide, draw 3.36 m and displace 1 200 tonnes. Two MTU diesels of about 7 500 hp in total drive two variable-pitch propellers, for 19.5 knots and a range of 8 000 nautical miles, with more than 30 days at sea. The crew is 47. A flight deck takes a medium helicopter, without a hangar, and two rigid inflatable boats carry boarding teams. The original 76.2 mm gun is being replaced by an Escribano Sentinel 30 turret with a 30 mm Mk 44 cannon, four of which were bought in 2021, and Guardian 2.0 remote turrets take the place of the 12.7 mm Browning machine guns.
+
+In STORM the Serviola class is a patrol vessel for sea control and constabulary tasks, and its main limitation is its 30 mm cannon as heaviest weapon, with no missiles, no hangar and radars not modelled.'''
+fr = '''La classe Serviola regroupe quatre patrouilleurs hauturiers de la marine espagnole, version modernisée du modèle Halcón de Bazán. Ils ont été construits par Bazán, aujourd'hui Navantia, à Ferrol, où ils sont basés. Le Serviola, le Centinela, le Vigía et l'Atalaya sont entrés en service entre 1991 et 1992. Conçus pour rester longtemps à la mer par gros temps, ils surveillent les eaux espagnoles et la zone économique exclusive, contrôlent la pêche dans l'Atlantique Nord et appuient d'autres administrations contre le narcotrafic et l'immigration illégale. Ils ont participé à la « guerre du flétan » de 1995, au contrôle du trafic après le naufrage du Prestige en 2003 et à l'opération Noble Centinela aux Canaries en 2006-2007.
+
+Les navires mesurent environ 69 m de long pour 10,35 m de large et 3,36 m de tirant d'eau, et déplacent 1 200 tonnes. Deux diesels MTU d'environ 7 500 ch au total entraînent deux hélices à pas variable, pour 19,5 nœuds et une distance franchissable de 8 000 milles marins, avec plus de 30 jours à la mer. L'équipage compte 47 personnes. Un pont d'envol reçoit un hélicoptère moyen, sans hangar, et deux embarcations semi-rigides portent les équipes de visite. Le canon d'origine de 76,2 mm est remplacé par un tourelleau Escribano Sentinel 30 armé d'un canon Mk 44 de 30 mm, acheté à quatre exemplaires en 2021, et des tourelleaux téléopérés Guardian 2.0 prennent la place des mitrailleuses Browning de 12,7 mm.
+
+Dans STORM, la classe Serviola est un patrouilleur de contrôle de l'espace maritime et de police en mer, et sa principale limite est un canon de 30 mm comme arme la plus lourde, sans missile ni hangar, ses radars n'étant pas modélisés.'''
+
+[image]
+file = "images/surface/serviola-class.webp"
+title = "Atalaya (P-74). Día de las Fuerzas Armadas. Gijón. 24-05-2024. (53744292548).jpg"
+author = "David Álvarez López from Gijón, España"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Atalaya_%28P-74%29._D%C3%ADa_de_las_Fuerzas_Armadas._Gij%C3%B3n._24-05-2024._%2853744292548%29.jpg"
+illustration = true
+note = "P74 Atalaya, classe Serviola, en mer à Gijón (2024), profil"

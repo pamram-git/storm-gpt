@@ -1,0 +1,269 @@
+key = "a26-blekinge"
+name = "A26 Blekinge"
+category = "ssk"
+nations = ["SE", "PL"]
+manufacturer = "Saab Kockums"
+official = "Blekinge-klass"
+
+[in_service]
+value = 2031
+unit = "year"
+class = "P"
+source = "wikipedia-blekinge"
+note = "livraison prévue : Blekinge en 2031, Skåne en 2033 ; Pologne 2031 à 2038"
+
+[length]
+value = 66.1
+unit = "m"
+class = "P"
+source = "wikipedia-blekinge"
+
+[beam]
+value = 6.75
+unit = "m"
+class = "P"
+source = "wikipedia-blekinge"
+
+[draught]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-blekinge"
+
+[displacement_surfaced]
+value = 1925000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-blekinge"
+
+[displacement_submerged]
+value = 2100000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-blekinge"
+
+[speed_max_submerged]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "seaforces-a26"
+ref = "Specifications"
+note = "20 nœuds maximum"
+
+[speed_max_surfaced]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "naval-technology-a26"
+note = "vitesse maximale continue au schnorchel, 12 nœuds"
+
+[range_submerged]
+value = 4800384
+unit = "m"
+class = "P"
+source = "wikipedia-blekinge"
+note = "18 jours en plongée sur AIP (Wikipedia, référence demandée) à la vitesse AIP de 6 nœuds (Naval Technology) : borne haute"
+
+[range_submerged_speed]
+value = 3.09
+unit = "m/s"
+class = "P"
+source = "naval-technology-a26"
+note = "plus de 6 nœuds sur AIP"
+
+[endurance]
+value = 3888000.0
+unit = "s"
+class = "P"
+source = "naval-technology-a26"
+note = "45 jours de mission"
+
+[aip_type]
+value = "stirling"
+class = "P"
+source = "wikipedia-blekinge"
+note = "moteurs Stirling, comme la classe Gotland"
+
+[aip_power]
+value = 300000.0
+unit = "W"
+class = "E"
+like = "dbs:subsurface:gotland"
+why = "puissance non publiée ; quatre moteurs Stirling Kockums V4-275R (Wikipedia, classe Blekinge) contre deux sur la classe Gotland, dont chaque moteur entraîne une génératrice de 75 kW : 4 × 75 kW, en supposant la même puissance unitaire pour la version Mk V"
+
+[aip_endurance]
+value = 1555200.0
+unit = "s"
+class = "P"
+source = "wikipedia-blekinge"
+note = "18 jours en plongée sur AIP (référence demandée dans la source)"
+
+[aip_speed]
+value = 3.09
+unit = "m/s"
+class = "P"
+source = "naval-technology-a26"
+note = "plus de 6 nœuds sur AIP : borne basse"
+
+[range_battery]
+value = 740800.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "sous-marin anaérobie : la distance sur batterie seule n'est pas publiée (la distance en plongée publiée est celle de la propulsion anaérobie) ; Type 209, sous-marin diesel-électrique allemand de déplacement voisin à batterie au plomb, dont la distance sur batterie est publiée"
+
+[range_battery_speed]
+value = 2.06
+unit = "m/s"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "vitesse de la distance sur batterie du Type 209 (4 nœuds)"
+
+[crew]
+value = 26
+unit = "persons"
+class = "P"
+source = "wikipedia-blekinge"
+note = "17 à 26, 35 avec des forces spéciales"
+
+[rcs_mean]
+value = 16.7
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 175 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 8.35
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 33.4
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 10.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 16.7
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[aip_energy]
+value = 124000000000.0
+unit = "J"
+class = "C"
+model = "aip-reserve-v1"
+inputs = ["power", "speed_max_submerged", "aip_speed", "aip_endurance"]
+note = "puissance de propulsion à la vitesse sous AIP par la loi du cube (80 kW) × endurance sous AIP (18,0 jours) ; réserve du modèle, pas l'énergie de l'oxygène et du combustible emportés"
+
+[power]
+value = 2940000.0
+unit = "W"
+class = "C"
+model = "admiralty-power-v1"
+inputs = ["displacement_submerged", "speed_max_submerged"]
+note = "coefficient de l'Amirauté, moyenne géométrique des sous-marins astute, galerna-class, project-636-3, project-877, project-885m, project-955, project-955a, project-971, rubis, s-80-plus, sauro-class, suffren, triomphant, type-209, type-212a, type-214, ula-class, vanguard-class, walrus"
+
+[range_snorkel]
+value = 13200000.0
+unit = "m"
+class = "C"
+model = "snorkel-range-v1"
+inputs = ["displacement_submerged"]
+note = "distance par tonne de déplacement en plongée, moyenne géométrique des sous-marins galerna-class, project-636-3, project-877, s-80-plus, type-209, type-212a, type-214, ula-class, walrus"
+
+[range_snorkel_speed]
+value = 4.37
+unit = "m/s"
+class = "C"
+model = "snorkel-range-v1"
+inputs = []
+note = "moyenne des vitesses au schnorchel publiées de galerna-class, project-636-3, type-209, type-212a, ula-class, walrus"
+
+[[store]]
+key = "dbs:munition:tp-62"
+source = "wikipedia-blekinge"
+ref = "Armament"
+note = "Torped 62 ou Torped 63"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-blekinge"
+ref = "Armament"
+note = "quatre tubes de 533 mm chargés ; rechargements non publiés"
+
+[[store]]
+key = "dbs:munition:tp-47"
+source = "wikipedia-blekinge"
+ref = "Armament"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-blekinge"
+ref = "Armament"
+note = "deux tubes de 400 mm chargés ; rechargements non publiés"
+
+[[sensor]]
+key = "dbs:sensor:a26-sonar-suite"
+source = "wikipedia-blekinge"
+ref = "Sensors"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/a26-blekinge.webp"
+title = "Silhouette neutre STORM (aucune photo libre : sous-marin pas encore en service)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["wikipedia-blekinge", "naval-technology-a26", "seaforces-a26"]
+updated = "2026-11-30"
+en = '''The A26, or Blekinge class, is the next generation of Swedish submarines, designed and built by Saab Kockums to replace the older boats of the Swedish Navy. Two boats, Blekinge and Skåne, have been ordered; the programme has suffered delays and cost increases, and deliveries are now expected around the turn of the 2030s.
+
+About 66 metres long and displacing some 2,000 tonnes, the A26 keeps the Swedish formula proven on the Gotland class: diesel-electric propulsion completed by Stirling engines, an air-independent system that lets the boat stay submerged for weeks at low speed. The design puts great emphasis on stealth in the shallow, cluttered waters of the Baltic: low acoustic and magnetic signatures, shock-resistant structure and a flexible bow section, the "multi-mission portal", through which divers, special forces or underwater drones can leave and return to the boat.
+
+Armament consists of heavy Tp 62 torpedoes and lighter Tp 47 torpedoes for self-defence, and the boat can lay mines. With a small crew of about 26, the A26 is meant for long, quiet patrols, surveillance and intelligence gathering as much as for attack.
+
+In STORM the A26 is a very quiet Swedish submarine able to wait for long periods submerged in the Baltic.'''
+fr = '''L'A26, ou classe Blekinge, est la nouvelle génération de sous-marins suédois, conçue et construite par Saab Kockums pour remplacer les bâtiments les plus anciens de la marine suédoise. Deux unités, Blekinge et Skåne, ont été commandées ; le programme a connu retards et hausses de coût, et les livraisons sont désormais attendues vers le tournant des années 2030.
+
+Longue d'environ 66 mètres pour quelque 2 000 tonnes, l'A26 reprend la formule suédoise éprouvée sur la classe Gotland : une propulsion diesel-électrique complétée par des moteurs Stirling, système anaérobie qui permet de rester en plongée des semaines à petite vitesse. Le dessin insiste sur la discrétion dans les eaux peu profondes et encombrées de la Baltique : faibles signatures acoustique et magnétique, structure résistante aux chocs et une section avant modulable, le « portail multimission », par laquelle plongeurs, forces spéciales ou drones sous-marins peuvent quitter le bord et y revenir.
+
+L'armement comprend des torpilles lourdes Tp 62 et des torpilles légères Tp 47 pour l'autodéfense, et le sous-marin peut poser des mines. Avec un équipage réduit d'environ 26 personnes, l'A26 est conçu pour de longues patrouilles silencieuses, la surveillance et le renseignement autant que pour l'attaque.
+
+Dans STORM, l'A26 est un sous-marin suédois très silencieux, capable d'attendre longtemps en plongée dans la Baltique.'''

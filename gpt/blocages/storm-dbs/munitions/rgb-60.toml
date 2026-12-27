@@ -1,0 +1,80 @@
+key = "rgb-60"
+name = "RGB-60 (grenade anti-sous-marine du RBU-6000 Smerch-2)"
+kind = "anti-submarine-rocket"
+nations = ["RU", "IN", "PL", "RO"]
+manufacturer = "Bureau d'études GNPP Splav (lanceur RBU-6000)"
+
+[in_service]
+value = 1961
+unit = "year"
+class = "P"
+source = "wikipedia-rbu-6000"
+ref = "RBU-6000"
+note = "adoption du RBU-6000 et de sa grenade"
+
+[mass]
+value = 113.5
+unit = "kg"
+class = "P"
+source = "wikipedia-rbu-6000"
+ref = "Rocket specifications"
+
+[diameter]
+value = 0.212
+unit = "m"
+class = "P"
+source = "wikipedia-rbu-6000"
+ref = "Rocket specifications"
+
+[warhead_mass]
+value = 23.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rbu-6000"
+ref = "Rocket specifications"
+note = "charge explosive de 23 kg"
+
+[explosive_mass]
+value = 23.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rbu-6000"
+ref = "Rocket specifications"
+note = "la charge est l'explosif"
+
+[guidance]
+value = "unguided"
+class = "P"
+source = "wikipedia-rbu-6000"
+note = "grenade non guidée, fusée de contact ou de proximité"
+
+[range_max]
+value = 5500.0
+unit = "m"
+class = "P"
+source = "wikipedia-rbu-6000"
+ref = "Rocket specifications"
+note = "trajectoire balistique 2 : 1 500 à 5 500 m"
+
+[range_min]
+value = 350.0
+unit = "m"
+class = "P"
+source = "wikipedia-rbu-6000"
+ref = "Rocket specifications"
+note = "trajectoire balistique 1 : 350 à 1 700 m"
+
+[depth_max]
+value = 500.0
+unit = "m"
+class = "P"
+source = "wikipedia-rbu-6000"
+ref = "Rocket specifications"
+note = "profondeur de la cible 10 à 500 m"
+
+[sink_rate]
+value = 11.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-rbu-6000"
+ref = "Rocket specifications"

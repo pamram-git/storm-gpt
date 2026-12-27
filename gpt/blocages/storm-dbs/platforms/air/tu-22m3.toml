@@ -1,0 +1,246 @@
+key = "tu-22m3"
+name = "Tu-22M3 (Backfire-C)"
+category = "bomber"
+nations = ["RU"]
+manufacturer = "Tupolev"
+official = "Ту-22М3"
+nato = "Backfire-C"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-tu-22m"
+note = "exploité dès 1983, admis officiellement au service en 1989"
+
+[length]
+value = 42.46
+unit = "m"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Specifications (Tu-22M3)"
+
+[span]
+value = 34.28
+unit = "m"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Specifications (Tu-22M3)"
+note = "flèche de 20° ; 23,3 m à 65°"
+
+[height]
+value = 11.05
+unit = "m"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Specifications (Tu-22M3)"
+
+[wing_area]
+value = 183.6
+unit = "m2"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Specifications (Tu-22M3)"
+
+[mass_empty]
+value = 58000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Specifications (Tu-22M3)"
+
+[mass_max]
+value = 126000.0
+unit = "kg"
+class = "P"
+source = "bigenc-tu-22m3"
+ref = "Основные лётно-технические характеристики"
+
+[fuel_internal]
+value = 53550.0
+unit = "kg"
+class = "P"
+source = "bigenc-tu-22m3"
+ref = "Основные лётно-технические характеристики"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "bigenc-tu-22m3"
+ref = "Основные лётно-технические характеристики"
+
+[speed_max_altitude]
+value = 554.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Specifications (Tu-22M3)"
+note = "1 997 km/h à 9 140 m"
+
+[ceiling]
+value = 13300.0
+unit = "m"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Specifications (Tu-22M3)"
+
+[range_ferry]
+value = 7000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Specifications (Tu-22M3)"
+
+[payload_max]
+value = 24000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Specifications"
+note = "pylônes et soute, capacité de 24 000 kg"
+
+[rcs_front]
+value = 86.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille bombardier (facteur de forme 1,5)"
+
+[rcs_side]
+value = 344.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille bombardier)"
+
+[rcs_rear]
+value = 129.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille bombardier)"
+
+[rcs_top]
+value = 430.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille bombardier)"
+
+[fuel_per_distance]
+value = 0.00765
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 19000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:nk-25"
+count = 2
+source = "bigenc-tu-22m3"
+ref = "Силовая установка"
+
+[[store]]
+key = "dbs:munition:kh-22"
+source = "wikipedia-tu-22m"
+ref = "Armament"
+
+[store.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Armament"
+note = "jusqu à trois Kh-22 ou Kh-32"
+
+[[loadout]]
+key = "anti-ship"
+name = "Antinavire"
+items = [{ store = "dbs:munition:kh-22", count = 3 }]
+source = "wikipedia-tu-22m"
+ref = "Armament"
+note = "jusqu'à trois Kh-22 en soute et sous voilure"
+
+[[store]]
+key = "dbs:munition:kh-32"
+source = "wikipedia-tu-22m"
+ref = "Armament"
+note = "le Tu-22M3M emporte trois Kh-32 ; la fiche du Tu-22M3 couvre aussi cette version modernisée (pas de fiche distincte, la cellule et les valeurs publiées étant les mêmes)"
+
+[store.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-tu-22m"
+ref = "Armament"
+note = "trois Kh-32 (Tu-22M3M) ; jusqu à trois Kh-22 ou Kh-32"
+
+[[loadout]]
+key = "kh-32-strike"
+name = "Frappe Kh-32"
+items = [{ store = "dbs:munition:kh-32", count = 3 }]
+source = "wikipedia-tu-22m"
+ref = "Armament"
+note = "trois Kh-32 emportés par le Tu-22M3M"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/tu-22m3.webp"
+title = "Kazan Tu-22M3 2024-07-17 2191.jpg"
+author = "Mike1979 Russia"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Kazan_Tu-22M3_2024-07-17_2191.jpg"
+
+[description]
+sources = ["wikipedia-tu-22m", "wikipedia-nk-25", "wikipedia-kh-22"]
+updated = "2026-11-30"
+en = '''The Tupolev Tu-22M is a Soviet long-range supersonic bomber with variable-sweep wings, designed for strikes against land targets and, above all, against NATO carrier groups. The first version flew in 1969; the definitive Tu-22M3, introduced in the early 1980s, received more powerful Kuznetsov NK-25 turbofans, new wedge-shaped air intakes, a reinforced structure and improved avionics. Its four crew members sit in a large forward cockpit.
+
+Its main weapon is the Kh-22 heavy supersonic missile, designed to hit ships or ground targets from several hundred kilometres away, carried semi-recessed under the fuselage or under the wings. It can also drop large loads of conventional bombs from an internal bay and external racks. A tail turret with a twin-barrel cannon completes its defences. The Tu-22M3 has served in Afghanistan, Chechnya, Georgia and Syria.
+
+Since 2022 Russia has used it to fire Kh-22 missiles at Ukrainian cities and to drop heavy bombs, and a modernised Tu-22M3M version is being introduced. In STORM the Tu-22M3 is the Russian long-range bomber, able to threaten naval groups and land targets with supersonic missiles.'''
+fr = '''Le Tupolev Tu-22M est un bombardier soviétique supersonique à long rayon d'action et à géométrie variable, conçu pour frapper des objectifs terrestres et surtout les groupes aéronavals de l'OTAN. La première version vole en 1969 ; le Tu-22M3 définitif, apparu au début des années 1980, reçoit des turboréacteurs Kouznetsov NK-25 plus puissants, de nouvelles entrées d'air en coin, une structure renforcée et une avionique améliorée. Ses quatre membres d'équipage sont installés dans un grand poste avant.
+
+Son arme principale est le missile supersonique lourd Kh-22, conçu pour atteindre navires ou objectifs terrestres à plusieurs centaines de kilomètres, emporté en semi-encastré sous le fuselage ou sous les ailes. Il peut aussi larguer d'importantes charges de bombes classiques depuis une soute interne et des supports externes. Une tourelle arrière à canon bitube complète ses défenses. Le Tu-22M3 a servi en Afghanistan, en Tchétchénie, en Géorgie et en Syrie.
+
+Depuis 2022, la Russie l'emploie pour tirer des missiles Kh-22 sur des villes ukrainiennes et larguer des bombes lourdes, et une version modernisée, le Tu-22M3M, est en cours d'introduction. Dans STORM, le Tu-22M3 est le bombardier russe à long rayon d'action, capable de menacer groupes navals et objectifs terrestres avec des missiles supersoniques.'''

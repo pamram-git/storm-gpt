@@ -1,0 +1,266 @@
+key = "p-8a"
+name = "P-8A Poseidon"
+category = "maritime-patrol"
+nations = ["US", "GB", "NO", "AU", "DE"]
+manufacturer = "Boeing"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-p-8"
+note = "capacité opérationnelle initiale en novembre 2013"
+
+[length]
+value = 39.47
+unit = "m"
+class = "P"
+source = "navair-p-8a"
+ref = "Specifications"
+
+[span]
+value = 37.64
+unit = "m"
+class = "P"
+source = "navair-p-8a"
+ref = "Specifications"
+
+[height]
+value = 12.83
+unit = "m"
+class = "P"
+source = "navair-p-8a"
+ref = "Specifications"
+
+[mass_empty]
+value = 62730.0
+unit = "kg"
+class = "P"
+source = "wikipedia-p-8"
+ref = "General characteristics"
+
+[mass_max]
+value = 85820.0
+unit = "kg"
+class = "P"
+source = "navair-p-8a"
+ref = "Specifications"
+
+[fuel_internal]
+value = 34000.0
+unit = "kg"
+class = "P"
+source = "raaf-p-8a"
+ref = "Specifications"
+note = "près de 34 t en interne, réservoirs auxiliaires compris"
+
+[wing_area]
+value = 124.6
+unit = "m2"
+class = "P"
+source = "wikipedia-737ng"
+ref = "General characteristics"
+note = "aile du 737 NG (le P-8A reprend la voilure du -900 selon NAVAIR) ; extrémités inclinées non comptées"
+
+[speed_max_altitude]
+value = 251.9
+unit = "m/s"
+class = "P"
+source = "raaf-p-8a"
+ref = "Specifications"
+note = "907 km/h, 490 nœuds"
+
+[speed_cruise]
+value = 226.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-p-8"
+ref = "Performance"
+note = "440 nœuds"
+
+[range_internal_altitude]
+value = 7500000.0
+unit = "m"
+class = "P"
+source = "raaf-p-8a"
+ref = "Specifications"
+note = "7 500 km ; 8 300 km en convoyage selon Wikipedia"
+
+[ceiling]
+value = 12496.0
+unit = "m"
+class = "P"
+source = "raaf-p-8a"
+ref = "Specifications"
+note = "41 000 pieds"
+
+[crew]
+value = 9
+unit = "persons"
+class = "P"
+source = "navair-p-8a"
+ref = "Specifications"
+note = "2 pilotes et 7 opérateurs"
+
+[payload_max]
+value = 9000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-p-8"
+ref = "Specifications"
+note = "capacité de 19 800 lb (9 000 kg), 11 points d'emport"
+
+[rcs_front]
+value = 53.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 159.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 63.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 212.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00453
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 22100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:cfm56-7b27"
+count = 2
+source = "navair-p-8a"
+ref = "Specifications"
+note = "CFM56-7BE, 27 300 lbf"
+
+[[store]]
+key = "dbs:munition:mk-54"
+source = "raaf-p-8a"
+ref = "Armament"
+
+[store.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-p-8"
+ref = "Armament"
+note = "cinq points d emport dans la soute ; six points externes en plus"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "raaf-p-8a"
+ref = "Armament"
+note = "AGM-84 Harpoon ; nombre donné par le scénario"
+
+[[sensor]]
+key = "dbs:sensor:an-apy-10"
+source = "wikipedia-p-8"
+
+[[loadout]]
+key = "asm"
+name = "Lutte anti-sous-marine : 5 Mk 54"
+items = [{ store = "dbs:munition:mk-54", count = 5 }]
+source = "raaf-p-8a-book"
+ref = "Armament"
+note = "charge maximale publiée, en soute"
+
+[[loadout]]
+key = "antinavire"
+name = "Antinavire : 4 Harpoon"
+items = [{ store = "dbs:munition:harpoon-block-2", count = 4 }]
+source = "raaf-p-8a-book"
+ref = "Armament"
+note = "la source cite l'AGM-84D Block 1C ; clé Harpoon la plus proche"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/p-8a.webp"
+title = "Royal Air Force Boeing Poseidon MRA1 P-8A ZP803 Royal International Air Tattoo 2025 01.jpg"
+author = "Julian Herzog (Website)"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Royal_Air_Force_Boeing_Poseidon_MRA1_P-8A_ZP803_Royal_International_Air_Tattoo_2025_01.jpg"
+
+[description]
+sources = ["wikipedia-p-8", "wikipedia-737ng"]
+updated = "2026-11-30"
+en = '''The Boeing P-8A Poseidon is a maritime patrol and anti-submarine aircraft derived from the Boeing 737-800 airliner, with the reinforced wing of the 737-900. Developed to replace the Lockheed P-3 Orion, it first flew in 2009 and entered US Navy service in 2013. Its two CFM56 turbofans let it reach its patrol area much faster than a turboprop, and it is designed to hunt submarines from medium altitude rather than at very low level, relying on its sensors and on sonobuoys dropped from altitude.
+
+Its mission system combines a multi-mode search radar, an electro-optical and infrared turret, electronic support measures, an acoustic processing system for the large stock of sonobuoys it carries, and data links. A weapons bay and wing pylons carry Mk 54 torpedoes and Harpoon anti-ship missiles. It can be refuelled in flight, further extending its long patrols.
+
+The P-8 serves with the United States, Australia, the United Kingdom, Norway, India, New Zealand and South Korea, and Germany and Canada are introducing it. In STORM the P-8A is the main Western long-range submarine hunter and maritime surveillance aircraft.'''
+fr = '''Le Boeing P-8A Poseidon est un avion de patrouille maritime et de lutte anti-sous-marine dérivé de l'avion de ligne Boeing 737-800, avec l'aile renforcée du 737-900. Développé pour remplacer le Lockheed P-3 Orion, il vole pour la première fois en 2009 et entre en service dans l'US Navy en 2013. Ses deux turboréacteurs CFM56 lui permettent de rejoindre sa zone de patrouille bien plus vite qu'un turbopropulseur, et il est conçu pour chasser les sous-marins depuis la moyenne altitude plutôt qu'au ras de l'eau, en s'appuyant sur ses capteurs et sur des bouées acoustiques larguées de haut.
+
+Son système de mission associe radar de recherche multimode, tourelle électro-optique et infrarouge, écoute électronique, traitement acoustique pour l'importante dotation de bouées qu'il emporte, et liaisons de données. Une soute et des points d'emport sous les ailes reçoivent torpilles Mk 54 et missiles antinavires Harpoon. Il peut être ravitaillé en vol, ce qui prolonge encore ses longues patrouilles.
+
+Le P-8 sert aux États-Unis, en Australie, au Royaume-Uni, en Norvège, en Inde, en Nouvelle-Zélande et en Corée du Sud, et l'Allemagne et le Canada l'introduisent. Dans STORM, le P-8A est le principal chasseur de sous-marins et avion de surveillance maritime à long rayon d'action du camp occidental.'''

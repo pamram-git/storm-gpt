@@ -1,0 +1,15 @@
+key = "ru-bmd-2-company"
+name = "Рота БМД-2"
+nations = ["RU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:bmd-2"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-bmd-4m-company"
+why = "même organisation de compagnie aéroportée que sur BMD-4M ; effectif BMD-2 non publié"

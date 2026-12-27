@@ -1,0 +1,15 @@
+key = "de-f125-group"
+name = "Fregatten Baden-Württemberg-Klasse"
+nations = ["DE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:baden-wuerttemberg-f125"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-f125-class"
+note = "quatre frégates de la classe"

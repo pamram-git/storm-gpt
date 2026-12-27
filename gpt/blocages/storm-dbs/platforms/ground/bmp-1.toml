@@ -1,0 +1,229 @@
+key = "bmp-1"
+name = "BMP-1"
+category = "infantry-fighting-vehicle"
+nations = ["UA", "RU", "GR", "PL", "FI", "SK", "AL", "BG"]
+manufacturer = "Kurganmashzavod"
+official = "БМП-1 (объект 765Сп3)"
+
+[in_service]
+value = 1966
+unit = "year"
+class = "P"
+source = "wikipedia-bmp-1"
+
+[mass_combat]
+value = 13200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bmp-1"
+
+[length]
+value = 6.735
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-1"
+
+[width]
+value = 2.94
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-1"
+
+[height]
+value = 2.068
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-1"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-bmp-1"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-bmp-1"
+
+[power]
+value = 223700.0
+unit = "W"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "diesel UTD-20 de 300 ch"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "65 km/h"
+
+[speed_max_water]
+value = 2.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "8 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-1"
+
+[steel_turret_front]
+value = 0.023
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "23 mm à 42°"
+
+[steel_hull_front]
+value = 0.019
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "bas du glacis 19 mm à 57° (haut : 7 mm à 80°)"
+
+[steel_hull_side]
+value = 0.016
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "16 mm en haut, 18 mm en bas"
+
+[visual_range]
+value = 3600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 224.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 336.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 224.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 336.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.019
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "19 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.019
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "19 mm d'acier"
+
+[armour_turret_front_ke]
+value = 0.023
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "23 mm d'acier"
+
+[armour_turret_front_ce]
+value = 0.023
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "23 mm d'acier"
+
+[armour_hull_side]
+value = 0.016
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "16 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:2a28"
+source = "wikipedia-bmp-1"
+
+[[store]]
+key = "dbs:munition:9m14m"
+source = "wikipedia-bmp-1"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-1"
+note = "quatre missiles Malyutka en dotation normale"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-bmp-1"
+note = "PKT coaxiale"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/bmp-1.webp"
+title = "БМП-1 с учебного полигона Алматинского Института Сухопутных Войск.JPG"
+author = "Kalabaha1969"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:%D0%91%D0%9C%D0%9F-1_%D1%81_%D1%83%D1%87%D0%B5%D0%B1%D0%BD%D0%BE%D0%B3%D0%BE_%D0%BF%D0%BE%D0%BB%D0%B8%D0%B3%D0%BE%D0%BD%D0%B0_%D0%90%D0%BB%D0%BC%D0%B0%D1%82%D0%B8%D0%BD%D1%81%D0%BA%D0%BE%D0%B3%D0%BE_%D0%98%D0%BD%D1%81%D1%82%D0%B8%D1%82%D1%83%D1%82%D0%B0_%D0%A1%D1%83%D1%85%D0%BE%D0%BF%D1%83%D1%82%D0%BD%D1%8B%D1%85_%D0%92%D0%BE%D0%B9%D1%81%D0%BA.JPG"
+
+[description]
+sources = ["wikipedia-bmp-1"]
+updated = "2026-11-30"
+en = '''The BMP-1 is the Soviet vehicle that introduced the infantry fighting vehicle concept in 1966: an amphibious tracked armoured vehicle that carries eight infantrymen and can fight alongside tanks, with firing ports for the troops. Built in tens of thousands, it was exported worldwide and remains in service with Russia, Ukraine and many other armies.
+
+Weighing about 13 tonnes, it is armed with a 73 mm 2A28 Grom low-pressure gun firing rocket-assisted rounds, a 9M14 Malyutka wire-guided anti-tank missile and a machine gun. Its armour only resists small-arms fire and fragments, its fuel tanks in the rear doors are dangerous, and the gun is inaccurate at range. Widely used by both sides in Ukraine, the BMP-1 is often modernised with new weapons.
+
+In STORM the BMP-1 is an old Soviet infantry fighting vehicle, lightly protected and armed with a short-range gun and an old anti-tank missile.'''
+fr = '''Le BMP-1 est le véhicule soviétique qui a introduit en 1966 le concept de véhicule de combat d'infanterie : un blindé chenillé amphibie qui transporte huit fantassins et peut combattre aux côtés des chars, avec des meurtrières pour la troupe. Construit à des dizaines de milliers d'exemplaires, il a été exporté dans le monde entier et reste en service en Russie, en Ukraine et dans bien d'autres armées.
+
+D'environ 13 tonnes, il est armé d'un canon 2A28 Grom de 73 mm à basse pression tirant des obus propulsés, d'un missile antichar filoguidé 9M14 Malioutka et d'une mitrailleuse. Son blindage ne résiste qu'aux armes légères et aux éclats, ses réservoirs logés dans les portes arrière sont dangereux, et le canon est imprécis à distance. Très employé par les deux camps en Ukraine, le BMP-1 est souvent modernisé avec de nouvelles armes.
+
+Dans STORM, le BMP-1 est un véhicule de combat d'infanterie soviétique ancien, peu protégé et armé d'un canon à courte portée et d'un vieux missile antichar.'''

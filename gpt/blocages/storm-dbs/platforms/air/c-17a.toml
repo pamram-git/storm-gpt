@@ -1,0 +1,262 @@
+key = "c-17a"
+name = "Boeing C-17A Globemaster III"
+category = "transport"
+nations = ["US", "GB", "HU", "NO", "SE", "FI"]
+manufacturer = "Boeing"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "wikipedia-c-17"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+note = "2 pilotes et 1 chef de soute"
+
+[troops]
+value = 102
+unit = "persons"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+note = "102 parachutistes avec leur équipement (capacité de largage ; pas de nombre de sièges publié)"
+
+[transport_mass]
+value = 77519.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+note = "170 900 lb, identique à payload_max"
+
+[length]
+value = 53.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+
+[span]
+value = 51.755
+unit = "m"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+
+[height]
+value = 16.79
+unit = "m"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+
+[wing_area]
+value = 350.0
+unit = "m2"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+
+[mass_empty]
+value = 128140.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+
+[mass_max]
+value = 265352.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+
+[fuel_volume]
+value = 134.56
+unit = "m3"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+note = "35 546 gallons US"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-c-17"
+note = "turbofans"
+
+[payload_max]
+value = 77519.0
+unit = "kg"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+
+[speed_max_altitude]
+value = 233.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+note = "Mach 0,79, haut de la plage de croisière publiée (Mach 0,74 à 0,79)"
+
+[speed_cruise]
+value = 230.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+note = "450 nœuds"
+
+[range_ferry]
+value = 11540000.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+
+[range_max_payload]
+value = 4480000.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+note = "avec 157 000 lb"
+
+[ceiling]
+value = 13716.0
+unit = "m"
+class = "P"
+source = "wikipedia-c-17"
+ref = "Specifications"
+note = "45 000 ft"
+
+[rcs_front]
+value = 73.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 219.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 87.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 292.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00936
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 28900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[fuel_internal]
+value = 108000.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[endurance]
+value = 50000.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f117-pw-100"
+count = 4
+source = "wikipedia-c-17"
+ref = "Specifications"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:an-arc-190"
+source = "wikipedia-an-arc-190"
+note = "radio HF des C-130 et C-17"
+
+[image]
+file = "images/air/c-17a.webp"
+title = "C-17 test sortie.jpg"
+author = "U.S. Air Force"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:C-17_test_sortie.jpg"
+
+[description]
+sources = ["wikipedia-c-17"]
+updated = "2026-11-30"
+en = '''The Boeing C-17A Globemaster III is a large four-engine jet transport combining strategic range with the ability to land on short and austere runways. Designed by McDonnell Douglas, which Boeing absorbed in 1997, it first flew in 1991 and entered US Air Force service in 1995. Production ended in 2015 after about 280 aircraft.
+
+Its four Pratt & Whitney F117 turbofans, supercritical wing, winglets and blown flaps let it fly loads across oceans and deliver them directly close to the front, including outsize cargo such as a main battle tank, helicopters or several armoured vehicles. A rear ramp, an airdrop system and a crew of only three (two pilots and a loadmaster) complete the design. The type served in every US operation since the late 1990s and in humanitarian airlifts.
+
+Besides the United States, the C-17 serves with the United Kingdom, Australia, Canada, India, Qatar, the United Arab Emirates and Kuwait, and with the NATO Heavy Airlift Wing based at Pápa in Hungary. In STORM it is a strategic transport able to carry large loads of munitions between air bases.'''
+fr = '''Le Boeing C-17A Globemaster III est un grand transport quadriréacteur qui associe une allonge stratégique à la capacité de se poser sur des pistes courtes et sommaires. Conçu par McDonnell Douglas, absorbé par Boeing en 1997, il vole pour la première fois en 1991 et entre en service dans l'US Air Force en 1995. La production s'arrête en 2015 après environ 280 appareils.
+
+Ses quatre turboréacteurs Pratt & Whitney F117, son aile supercritique, ses winglets et ses volets soufflés lui permettent de traverser les océans et de livrer directement près du front, y compris des charges hors gabarit comme un char de bataille, des hélicoptères ou plusieurs véhicules blindés. Une rampe arrière, un système de largage et un équipage de trois seulement (deux pilotes et un soutier) complètent l'ensemble. Il a servi dans toutes les opérations américaines depuis la fin des années 1990 et dans de grands ponts aériens humanitaires.
+
+Outre les États-Unis, le C-17 sert au Royaume-Uni, en Australie, au Canada, en Inde, au Qatar, aux Émirats arabes unis et au Koweït, ainsi que dans l'escadre de transport lourd de l'OTAN basée à Pápa, en Hongrie. Dans STORM, c'est un transport stratégique capable d'acheminer de grandes quantités de munitions entre bases aériennes.'''

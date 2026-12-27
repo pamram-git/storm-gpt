@@ -1,0 +1,15 @@
+key = "ru-buk-m3-battalion"
+name = "Дивизион ЗРК «Бук-М3»"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-buk-m3-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-buk-m1-2-battalion"
+why = "trois batteries par groupe, comme le Buk-M1-2 ; poste de commandement et radar de veille du Buk-M3 absents de la base"

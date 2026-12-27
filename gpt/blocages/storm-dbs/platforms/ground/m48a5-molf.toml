@@ -1,0 +1,224 @@
+key = "m48a5-molf"
+name = "M48A5 MOLF"
+official = "M48A5 MOLF (Patton modernisé grec)"
+category = "main-battle-tank"
+nations = ["GR"]
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "army-gr-main-battle-tanks"
+note = "mis en service dans l armée grecque en 1990, après la mise à jour de la conduite de tir de plusieurs M48A5 ; la conversion M48A5 américaine date de 1975-1979 (Wikipedia)"
+
+[length]
+value = 9.3
+unit = "m"
+class = "P"
+source = "wikipedia-m48-patton"
+note = "canon vers l avant (366,4 pouces) ; valeur du M48A5 général"
+
+[width]
+value = 3.65
+unit = "m"
+class = "P"
+source = "wikipedia-m48-patton"
+note = "valeur générale du M48"
+
+[height]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-m48-patton"
+note = "au périscope de coupole (120,5 pouces)"
+
+[mass_combat]
+value = 48990.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m48-patton"
+note = "108 000 livres en ordre de combat ; valeur du M48A5 général"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "army-gr-main-battle-tanks"
+note = "chef de char, tireur, chargeur et pilote (Wikipedia)"
+
+[power]
+value = 560000.0
+unit = "W"
+class = "P"
+source = "wikipedia-m48-patton"
+note = "AVDS-1790 V12 biturbo, 750 ch (560 kW) ; valeur du M48A5 général"
+
+[speed_max_road]
+value = 13.33
+unit = "m/s"
+class = "P"
+source = "army-gr-main-battle-tanks"
+note = "48 km/h"
+
+[range_road]
+value = 499000.0
+unit = "m"
+class = "P"
+source = "army-gr-main-battle-tanks"
+note = "499 km"
+
+[steel_hull_front]
+value = 0.22
+unit = "m"
+class = "P"
+source = "wikipedia-m48-patton"
+note = "glacis supérieur de 110 mm incliné à 60 degrés, soit 220 mm sur la ligne de visée ; valeur générale du M48"
+
+[steel_turret_front]
+value = 0.178
+unit = "m"
+class = "P"
+source = "wikipedia-m48-patton"
+note = "avant de tourelle de 178 mm à 0 degré ; valeur générale du M48"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "conduite de tir EMES 18 à télémètre laser (Wikipedia, page Leopard 1) ; Wikipedia, page M48, indique que le M48A5 MOLF grec en est équipé"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.22
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "220 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.22
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "220 mm d'acier"
+
+[armour_turret_front_ke]
+value = 0.178
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "178 mm d'acier"
+
+[armour_turret_front_ce]
+value = 0.178
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "178 mm d'acier"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:l7a3"
+source = "wikipedia-m48-patton"
+note = "canon M68 de 105 mm, variante américaine du L7 (Wikipedia : conception L7 modifiée, même calibre) ; caractéristiques propres du M68 et munitions grecques non publiées : arme L7A3 de la base retenue en attendant"
+
+[weapon.count]
+value = 54
+unit = "1"
+class = "P"
+source = "wikipedia-m48-patton"
+note = "54 coups de 105 mm selon le tableau des variantes (M48A5)"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "army-gr-main-battle-tanks"
+note = "une mitrailleuse de 12,7 mm (0,50 pouce) de coupole ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "army-gr-main-battle-tanks"
+note = "deux mitrailleuses de 7,62 mm (M219 coaxiale selon Wikipedia) ; dotation non publiée"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "army-gr-main-battle-tanks"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["army-gr-main-battle-tanks", "wikipedia-m48-patton", "wikipedia-leopard-1"]
+updated = "2026-12-02"
+en = '''The M48A5 MOLF is the Greek Army's modernised version of the American M48 Patton main battle tank. The M48A5 conversion dates from 1975-1979, and the Greek tanks entered service in 1990 after the fire control of several vehicles was updated. Greece is the only operator represented here.
+
+The tank is about 9.3 m long with the gun forward, 3.65 m wide and 3.1 m high to the commander's periscope, and weighs about 49 tonnes in combat order. A 560 kW AVDS-1790 twin-turbo V12 diesel gives a road speed of 48 km/h and a road range of 499 km. The crew of four is commander, gunner, loader and driver. The hull front is a 110 mm glacis sloped at 60 degrees, equal to 220 mm along the line of sight, and the turret front is 178 mm thick. The main gun is a 105 mm M68, with 54 rounds carried, backed by a 12.7 mm turret machine gun and two 7.62 mm machine guns. The Greek version has a laser rangefinder fire control.
+
+In STORM the MOLF is a medium-weight tank for Greek ground formations, with armour entered as the published steel thicknesses. Its main limit is the gun data: the M68 and the Greek ammunition are not published, so the 105 mm L7A3 of the database stands in for them until better sources appear.'''
+fr = '''Le M48A5 MOLF est la version modernisée du char de bataille américain M48 Patton employée par l'armée de terre grecque. La conversion M48A5 date de 1975-1979, et les chars grecs sont entrés en service en 1990, après la mise à jour de la conduite de tir de plusieurs véhicules. La Grèce est le seul utilisateur représenté ici.
+
+Le char mesure environ 9,3 m de long canon vers l'avant, 3,65 m de large et 3,1 m de haut au périscope du chef de char, pour environ 49 tonnes en ordre de combat. Un diesel AVDS-1790 V12 biturbo de 560 kW lui donne 48 km/h sur route et 499 km d'autonomie sur route. L'équipage de quatre hommes comprend chef de char, tireur, chargeur et pilote. Le glacis de caisse de 110 mm est incliné à 60 degrés, soit 220 mm sur la ligne de visée, et l'avant de tourelle fait 178 mm. L'armement principal est un canon M68 de 105 mm, avec 54 coups emportés, complété par une mitrailleuse de 12,7 mm de coupole et deux mitrailleuses de 7,62 mm. La version grecque a une conduite de tir à télémètre laser.
+
+Dans STORM, le MOLF est un char de poids moyen pour les formations terrestres grecques, avec un blindage saisi d'après les épaisseurs d'acier publiées. Sa limite principale tient aux données du canon : le M68 et les munitions grecques ne sont pas publiés, et le L7A3 de 105 mm de la base les remplace en attendant de meilleures sources.'''
+
+[image]
+file = "images/ground/m48a5-molf.webp"
+title = "Norwegian Army M48A5 2.jpg"
+author = "Flyvende Banan"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Norwegian_Army_M48A5_2.jpg"
+illustration = true
+note = "M48A5 norvégien en service (modèle M48A5, pas la version MOLF grecque)"

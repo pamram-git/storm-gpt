@@ -1,0 +1,202 @@
+key = "project-955a"
+name = "Project 955A Borei-A (Knyaz Vladimir)"
+official = "Проект 955А «Борей-А»"
+nato = "Borei"
+category = "ssbn"
+nations = ["RU"]
+manufacturer = "Sevmash (bureau d'études Rubin)"
+derived_from = "Projet 955 Borei"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "wikipedia-borei-class"
+note = "Knyaz Vladimir admis le 12 juin 2020, puis Knyaz Oleg 2021, Generalissimus Suvorov 2022, Imperator Aleksandr III 2023, Knyaz Pozharskiy 2025"
+
+[length]
+value = 170.0
+unit = "m"
+class = "P"
+source = "wikipedia-borei-class"
+
+[beam]
+value = 13.5
+unit = "m"
+class = "P"
+source = "wikipedia-borei-class"
+
+[draught]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-borei-class"
+
+[displacement_surfaced]
+value = 14720000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-borei-class"
+note = "14 720 t"
+
+[displacement_submerged]
+value = 24000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-borei-class"
+note = "24 000 t"
+
+[speed_max_surfaced]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-borei-class"
+note = "15 nœuds"
+
+[speed_max_submerged]
+value = 14.92
+unit = "m/s"
+class = "P"
+source = "wikipedia-borei-class"
+note = "29 nœuds"
+
+[depth_operational]
+value = 400.0
+unit = "m"
+class = "P"
+source = "wikipedia-borei-class"
+note = "immersion d essai de 400 m"
+
+[power]
+value = 37285000.0
+unit = "W"
+class = "P"
+source = "wikipedia-borei-class"
+note = "turbine à vapeur de 50 000 ch (SHP) sur un réacteur OK-650V ; une pompe-hélice"
+
+[crew]
+value = 107
+unit = "persons"
+class = "P"
+source = "wikipedia-borei-class"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "wikipedia-borei-class"
+note = "un réacteur nucléaire OK-650V"
+
+[rcs_mean]
+value = 6440.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 9280 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 3220.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 12900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 3860.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 6440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[ship]]
+name = "Knyaz Vladimir"
+pennant = "K-549"
+commissioned = 2020
+status = "active"
+source = "wikipedia-borei-class"
+note = "flotte du Nord"
+
+[[ship]]
+name = "Knyaz Oleg"
+pennant = "K-552"
+commissioned = 2021
+status = "active"
+source = "wikipedia-borei-class"
+note = "flotte du Pacifique"
+
+[[ship]]
+name = "Generalissimus Suvorov"
+pennant = "K-553"
+commissioned = 2022
+status = "active"
+source = "wikipedia-borei-class"
+note = "flotte du Pacifique"
+
+[[ship]]
+name = "Imperator Aleksandr III"
+pennant = "K-554"
+commissioned = 2023
+status = "active"
+source = "wikipedia-borei-class"
+note = "flotte du Pacifique"
+
+[[ship]]
+name = "Knyaz Pozharskiy"
+pennant = "K-555"
+commissioned = 2025
+status = "active"
+source = "wikipedia-borei-class"
+note = "flotte du Nord"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-borei-class"]
+updated = "2026-12-17"
+en = '''The Project 955A, or Borei-A, is the improved version of the Borei class, built by Sevmash at Severodvinsk. The lead boat, Knyaz Vladimir, entered service on 12 June 2020 with the Northern Fleet, followed by Knyaz Oleg (2021), Generalissimus Suvorov (2022), Imperator Aleksandr III (2023) and Knyaz Pozharskiy (2025). Two more are under construction.
+
+The hull is of the same size as the original Borei: about 170 metres, 24,000 tonnes submerged, a crew of about 107, a single OK-650V reactor and a pump-jet, with a published speed of about 29 knots submerged and a test depth of 400 metres. The encyclopaedic source gives six 533 mm torpedo tubes for this variant, against eight for the original boats. Sources give 16 RSM-56 Bulava missiles; the number of warheads per missile varies from six to ten depending on the passage.
+
+In STORM the Borei-A is the most modern Russian strategic submarine. Its ballistic missiles are not modelled, as nuclear warfare is outside the scope of the simulation, and the boat has no modelled weapons: it is a high-value target to protect or to hunt.'''
+fr = '''Le projet 955A, ou Borei-A, est la version améliorée de la classe Borei, construite par Sevmash à Severodvinsk. Le chef de file, le Kniaz Vladimir, est entré en service le 12 juin 2020 dans la flotte du Nord, suivi du Kniaz Oleg (2021), du Generalissimus Souvorov (2022), de l'Imperator Alexandre III (2023) et du Kniaz Pojarski (2025). Deux autres sont en construction.
+
+La coque a les mêmes dimensions que le Borei d'origine : environ 170 mètres, 24 000 tonnes en plongée, environ 107 hommes d'équipage, un seul réacteur OK-650V et une pompe-hélice, pour une vitesse publiée d'environ 29 nœuds en plongée et une immersion d'essai de 400 mètres. La source encyclopédique donne six tubes lance-torpilles de 533 mm pour cette variante, contre huit pour les bâtiments d'origine. Les sources donnent 16 missiles RSM-56 Boulava ; le nombre de têtes par missile varie de six à dix selon les passages.
+
+Dans STORM, le Borei-A est le sous-marin stratégique russe le plus moderne. Ses missiles balistiques ne sont pas modélisés, la guerre nucléaire étant hors du champ de la simulation, et le bâtiment n'a aucune arme modélisée : c'est une cible de grande valeur à protéger ou à traquer.'''
+
+[image]
+file = "images/subsurface/project-955a.webp"
+title = "K-549 Knyaz Vladimir at sea trials (2019).jpg"
+author = "HoteitH"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:K-549_Knyaz_Vladimir_at_sea_trials_(2019).jpg"

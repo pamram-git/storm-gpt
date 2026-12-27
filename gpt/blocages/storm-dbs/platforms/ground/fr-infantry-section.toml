@@ -1,0 +1,52 @@
+key = "fr-infantry-section"
+name = "Groupe de combat d'infanterie (France)"
+category = "infantry-section"
+nations = ["FR"]
+
+[crew]
+value = 9
+unit = "persons"
+class = "P"
+source = "wikipedia-vbci"
+note = "neuf fantassins, les places arrière du VBCI"
+
+[[weapon]]
+key = "dbs:weapon:fn-minimi"
+source = "wikipedia-section-military-unit"
+note = "Minimi de l'équipe « 600 mètres » du groupe de combat ; dotation non publiée (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:at4"
+source = "wikipedia-section-military-unit"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-section-military-unit"
+note = "un AT4 (ABL) dans l'équipe « 300 mètres »"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-section-military-unit", "wikipedia-vbci"]
+updated = "2026-12-17"
+en = '''The groupe de combat is the French equivalent of the NATO infantry section. It splits into a '300 metre' team, armed with HK416 rifles and an AT4 (ABL) anti-tank weapon, and a '600 metre' team with the Minimi light machine gun, an HK416 and a grenade launcher. Its strength follows here the nine seats of the VBCI that carries it.
+
+In STORM the French section dismounts from its VBCI or Griffon to hold ground; its single, disposable anti-tank weapon limits what it can do against armour.'''
+fr = '''Le groupe de combat est l'équivalent français de la section d'infanterie de l'OTAN. Il se partage en une équipe « 300 mètres », armée de fusils HK416 et d'une arme antichar AT4 (ABL), et une équipe « 600 mètres » avec la mitrailleuse légère Minimi, un HK416 et un lance-grenades. Son effectif suit ici les neuf places du VBCI qui le transporte.
+
+Dans STORM, le groupe de combat français débarque de son VBCI ou de son Griffon pour tenir le terrain ; son arme antichar unique et jetable limite son action contre les blindés.'''
+
+[image]
+file = "images/ground/fr-infantry-section.webp"
+title = "CJEF joint training Exercise Wessex Storm 2020 MOD 45167425.jpg"
+author = "Corporal Rob Kane"
+license = "OGL v1.0"
+license_url = "http://NationalArchives.gov.uk/doc/open-government-licence/version/1/"
+page = "https://commons.wikimedia.org/wiki/File:CJEF_joint_training_Exercise_Wessex_Storm_2020_MOD_45167425.jpg"
+illustration = true
+note = "légionnaires du 2e REP en tir réel sur Salisbury Plain (exercice Wessex Storm 2020)"

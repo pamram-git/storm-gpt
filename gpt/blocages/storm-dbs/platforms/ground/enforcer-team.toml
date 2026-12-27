@@ -1,0 +1,59 @@
+key = "enforcer-team"
+name = "Équipe Enforcer"
+category = "infantry-team"
+nations = ["DE"]
+manufacturer = "MBDA Deutschland"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "wikipedia-mbda-enforcer"
+note = "entrée en service prévue fin 2024, d abord aux forces spéciales du KSK ; commande de 850 missiles le 20 décembre 2019"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "army-technology-enforcer"
+note = "arme conçue pour un seul soldat"
+
+[[store]]
+key = "dbs:munition:enforcer"
+source = "wikipedia-mbda-enforcer"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-mbda-enforcer"
+note = "un missile prêt au tir dans son tube ; le système complet (viseur et deux munitions) pèse moins de 20 kg, dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mbda-enforcer", "army-technology-enforcer"]
+updated = "2026-12-02"
+en = '''The Enforcer is a lightweight guided missile for a single soldier, developed by MBDA Deutschland as a precision weapon for infantry and special forces. The Bundeswehr ordered 850 missiles on 20 December 2019, series production was approved at the end of 2023, and entry into service was planned for late 2024, first with the KSK special forces command. It fills the gap between unguided rocket launchers and heavier anti-tank missiles.
+
+The missile weighs under 7 kg and is under 1 m long, with a 90 mm calibre; it is carried in a square carbon-fibre tube developed by MBDA Italy, and a complete set with the sight and two rounds weighs less than 20 kg. Its seeker uses either an infrared or a television camera, chosen before firing; the operator locks on before launch and the missile then flies on its own, so the shooter can take cover at once. The multi-effect warhead uses an explosively formed penetrator, and its fuze can be set for impact, delayed impact or air burst. The effective range is about 2 km and the minimum range 100 m.
+
+In STORM the Enforcer team is a precise fire-and-forget weapon against light vehicles, positions and personnel at medium range, and its main limitations are a reach of about 2 km and the absence of any published armour penetration figure.'''
+fr = '''L'Enforcer est un missile guidé léger servi par un seul soldat, mis au point par MBDA Deutschland comme arme de précision pour l'infanterie et les forces spéciales. La Bundeswehr a commandé 850 missiles le 20 décembre 2019, la production en série a été approuvée fin 2023, et l'entrée en service était prévue fin 2024, d'abord au commandement des forces spéciales, le KSK. Il comble l'écart entre les lance-roquettes non guidés et les missiles antichars plus lourds.
+
+Le missile pèse moins de 7 kg et mesure moins de 1 m, pour un calibre de 90 mm ; il est logé dans un tube carré en fibre de carbone développé par MBDA Italie, et un ensemble complet avec le viseur et deux munitions pèse moins de 20 kg. Son autodirecteur emploie une caméra infrarouge ou une caméra de télévision, choisie avant le tir ; le tireur accroche la cible avant le départ, puis le missile vole seul, ce qui permet au tireur de se mettre aussitôt à couvert. La charge multi-effet est à pénétrateur auto-forgé, et sa fusée peut être réglée sur l'impact, l'impact retardé ou l'éclatement en l'air. La portée efficace est d'environ 2 km et la portée minimale de 100 m.
+
+Dans STORM, l'équipe Enforcer est une arme de précision « tire et oublie » contre les véhicules légers, les positions et le personnel à moyenne distance, et ses principales limites sont une portée d'environ 2 km et l'absence de toute valeur de pénétration publiée.'''
+
+[image]
+file = "images/ground/enforcer-team.webp"
+title = "MBDA Enforcer.jpg"
+author = "Admiralis-generalis-Aladeen"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:MBDA_Enforcer.jpg"
+illustration = true
+note = "Lance-missile Enforcer exposé sur un salon (sans servant)"

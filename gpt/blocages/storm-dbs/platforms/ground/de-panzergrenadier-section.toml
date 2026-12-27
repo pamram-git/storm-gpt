@@ -1,0 +1,51 @@
+key = "de-panzergrenadier-section"
+name = "Groupe de Panzergrenadiere (Allemagne)"
+category = "infantry-section"
+nations = ["DE"]
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "wikipedia-puma"
+note = "six soldats débarqués, les places arrière du Puma"
+
+[[weapon]]
+key = "dbs:weapon:mg4"
+source = "wikipedia-mg4"
+note = "MG 4 retenue faute de fiche pour la MG 5 de 7,62 mm qui la remplace ; dotation non publiée (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:panzerfaust-3"
+source = "wikipedia-mg4"
+
+[store.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "Panzerfaust 3 de la section ; projectiles portés non publiés, deux comme le tireur de l'équipe Panzerfaust 3"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mg4", "wikipedia-puma"]
+updated = "2026-12-17"
+en = '''The Panzergrenadier section is the combat element of German mechanised infantry. Its size follows the six rear seats of the Puma, the fighting vehicle that carries it and supports it with its 30 mm cannon. Once dismounted the section combines rifles, a light machine gun and the Panzerfaust 3 anti-tank weapon. The Bundeswehr is replacing the 5.56 mm MG 4 with the 7.62 mm MG 5; STORM uses the MG 4 here, as the base holds no record for the MG 5.
+
+In STORM the section dismounts from its Puma to hold a village, a wood line or an obstacle, and engages armour inside 600 m.'''
+fr = '''Le groupe de Panzergrenadiere est l'élément de combat de l'infanterie mécanisée allemande. Sa taille est calée sur les six places arrière du Puma, le véhicule de combat qui le transporte et l'appuie de son canon de 30 mm. Le groupe débarqué combine fusils, mitrailleuse légère et arme antichar Panzerfaust 3. La Bundeswehr remplace la MG 4 de 5,56 mm par la MG 5 de 7,62 mm ; STORM utilise ici la MG 4, faute de fiche pour la MG 5.
+
+Dans STORM, la section débarque de son Puma pour tenir un village, une lisière ou une coupure, et engage les blindés à moins de 600 m.'''
+
+[image]
+file = "images/ground/de-panzergrenadier-section.webp"
+title = "2855585 Positioning the Bundeswehr Puma on a Live-Fire Range in Bergen Sept. 2016.jpg"
+author = "U.S. Army Reserve photo by Capt. Xeriqua Garfinkel"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:2855585_Positioning_the_Bundeswehr_Puma_on_a_Live-Fire_Range_in_Bergen_Sept._2016.jpg"
+illustration = true
+note = "Puma du bataillon de Panzergrenadiere 33 sur le champ de tir de Bergen (2016), véhicule qui transporte le groupe"

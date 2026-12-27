@@ -1,0 +1,34 @@
+key = "mo-1-01-04m"
+name = "MO.1.01.04M 220 mm thermobaric rocket"
+official = "МО.1.01.04М"
+kind = "artillery-rocket"
+nations = ["RU"]
+manufacturer = "NPO Splav"
+
+[diameter]
+value = 0.22
+unit = "m"
+class = "P"
+source = "wikipedia-tos-1"
+note = "calibre de 220 mm des tubes du TOS-1A"
+
+[warhead_type]
+value = "thermobaric"
+class = "P"
+source = "wikipedia-tos-1"
+note = "la masse de la tête et celle du mélange ne sont pas publiées dans les sources admises"
+
+[range_max]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tos-1"
+note = "6 000 m pour le MO.1.01.04M ; l'article indique une roquette de 2020 portant à 10 km et relevant la portée minimale de 400 à 1 600 m"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

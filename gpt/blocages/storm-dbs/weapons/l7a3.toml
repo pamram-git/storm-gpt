@@ -1,0 +1,61 @@
+key = "l7a3"
+name = "L7A3 105 mm"
+kind = "gun"
+manufacturer = "Royal Ordnance (licence Rheinmetall)"
+
+[caliber]
+value = 0.105
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "canon rayé L/52"
+
+[ready_rounds]
+value = 13
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "13 obus en tourelle, 42 en caisse"
+
+[muzzle_velocity]
+value = 1500.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "flèche DM33"
+
+[penetration_kinetic]
+value = 0.419
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-1"
+note = "flèche DM33, environ 419 mm"
+
+[penetration_range]
+value = 100.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-1"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-royal-ordnance-l7"
+note = "portée maximale de tir 4 000 m (encadré) ; portée efficace 1 800 m en APDS et 4 000 m en HESH"
+
+[shell_explosive_mass]
+value = 1.68
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

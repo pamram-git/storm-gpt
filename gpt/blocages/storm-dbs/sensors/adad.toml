@@ -1,0 +1,11 @@
+key = "adad"
+name = "ADAD (Air Defence Alerting Device)"
+kind = "irst"
+manufacturer = "Thales"
+
+[range_max]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-stormer-hvm"
+note = "détecteur infrarouge 8 à 14 µm : 18 km contre un avion d attaque au sol, 8 km contre un hélicoptère"

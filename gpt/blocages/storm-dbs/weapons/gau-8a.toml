@@ -1,0 +1,99 @@
+key = "gau-8a"
+name = "GAU-8/A Avenger 30 mm"
+kind = "gun"
+nations = ["US"]
+manufacturer = "General Dynamics"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-gau-8"
+note = "30 × 173 mm, canon rotatif à sept tubes"
+
+[rate_of_fire]
+value = 65.0
+unit = "Hz"
+class = "P"
+source = "fourmilab-gau-8"
+note = "3 900 coups par minute, cadence fixe (aussi wikipedia-gau-8)"
+
+[muzzle_velocity]
+value = 1013.0
+unit = "m/s"
+class = "P"
+source = "fourmilab-gau-8"
+note = "obus perforant incendiaire PGU-14 ; 1 010 m/s selon wikipedia-gau-8"
+
+[mass]
+value = 281.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gau-8"
+note = "arme seule, sans munitions (619,5 livres) ; environ 1 800 kg avec le chargeur plein (fourmilab-gau-8)"
+
+[range_effective]
+value = 1220.0
+unit = "m"
+class = "P"
+source = "wikipedia-gau-8"
+note = "portée efficace de 4 000 pieds"
+
+[range_max]
+value = 3660.0
+unit = "m"
+class = "P"
+source = "wikipedia-gau-8"
+note = "portée maximale de plus de 12 000 pieds"
+
+[shell_mass]
+value = 0.395
+unit = "kg"
+class = "P"
+source = "wikipedia-gau-8"
+note = "projectile perforant incendiaire PGU-14/B (noyau en uranium appauvri) ; 378 g pour l'explosif incendiaire PGU-13/B ; mélange antichar usuel de 5 PGU-14/B pour 1 PGU-13/B (aussi fourmilab-gau-8)"
+
+[penetration_oblique]
+value = 0.055
+unit = "m"
+class = "P"
+source = "wikipedia-gau-8"
+note = "PGU-14/B : 55 mm d'acier à blindage (BHN 300) à 1 220 m sous 30° ; 76 mm à 300 m, 59 mm à 1 000 m"
+
+[penetration_angle]
+value = 0.5236
+unit = "rad"
+class = "P"
+source = "wikipedia-gau-8"
+note = "30°"
+
+[penetration_range]
+value = 1220.0
+unit = "m"
+class = "P"
+source = "wikipedia-gau-8"
+note = "portée efficace, à laquelle la perforation est donnée"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[penetration_kinetic]
+value = 0.0635
+unit = "m"
+class = "C"
+model = "obliquity-v1"
+inputs = ["penetration_oblique", "penetration_angle"]
+note = "55 mm / cos 30°"

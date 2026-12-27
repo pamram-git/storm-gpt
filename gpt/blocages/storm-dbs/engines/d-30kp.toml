@@ -1,0 +1,20 @@
+key = "d-30kp"
+name = "D-30KP"
+kind = "turbofan"
+manufacturer = "UEC-Perm Motors (Soloviev)"
+
+[thrust_dry]
+value = 117680.0
+unit = "N"
+class = "P"
+source = "perm-motors-d-30kp"
+ref = "Takeoff mode"
+note = "12 000 kgf au décollage"
+
+[sfc_dry]
+value = 2.026e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-d-30"
+ref = "tableau des variantes"
+note = "0,715 kg/(kgf·h) en croisière, variante D-30KP-2"

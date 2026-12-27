@@ -1,0 +1,231 @@
+key = "cn-235"
+name = "CASA CN-235"
+category = "transport"
+nations = ["FR", "ES", "TR", "ID", "IE"]
+manufacturer = "CASA (Airbus)"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "wikipedia-cn-235"
+note = "mise en service ; 27 appareils dans l armée de l Air et de l Espace"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-cn-235"
+
+[troops]
+value = 51
+unit = "persons"
+class = "P"
+source = "wikipedia-cn-235"
+ref = "Specifications"
+note = "51 passagers, 35 parachutistes ou 18 civières"
+
+[transport_mass]
+value = 6000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cn-235"
+ref = "Specifications"
+note = "identique à payload_max"
+
+[length]
+value = 21.4
+unit = "m"
+class = "P"
+source = "wikipedia-cn-235"
+
+[span]
+value = 25.81
+unit = "m"
+class = "P"
+source = "wikipedia-cn-235"
+
+[height]
+value = 8.18
+unit = "m"
+class = "P"
+source = "wikipedia-cn-235"
+
+[wing_area]
+value = 59.1
+unit = "m2"
+class = "P"
+source = "wikipedia-cn-235"
+
+[mass_empty]
+value = 9800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cn-235"
+
+[mass_max]
+value = 16100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cn-235"
+
+[fuel_internal]
+value = 4150.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cn-235"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-cn-235"
+
+[payload_max]
+value = 6000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cn-235"
+
+[speed_max]
+value = 125.0
+unit = "m/s"
+class = "P"
+source = "techno-science-cn-235"
+note = "450 km/h"
+
+[speed_cruise]
+value = 125.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-cn-235"
+note = "450 km/h à 4 575 m"
+
+[range_ferry]
+value = 5055000.0
+unit = "m"
+class = "P"
+source = "airforce-technology-cn-235-300"
+note = "distance franchissable du CN-235-300 ; 4 355 km chez Wikipedia"
+
+[ceiling]
+value = 9100.0
+unit = "m"
+class = "P"
+source = "wikipedia-cn-235"
+
+[endurance]
+value = 40440.0
+unit = "s"
+class = "E"
+like = "dbs:aircraft:c-130h"
+why = "endurance non publiée ; distance publiée (5 055 km) parcourue à la croisière publiée (450 km/h), relation qui redonne l endurance du C-130H, turbopropulseur de transport tactique (distance de convoyage à la croisière)"
+
+[rcs_front]
+value = 9.05
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 27.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 10.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 36.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.000821
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 14100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.63
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:ct7-9c3"
+count = 2
+source = "wikipedia-cn-235"
+note = "deux General Electric CT7-9C3"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/cn-235.webp"
+title = "French Air Force CASA CN-235 in Sydney.jpg"
+author = "Simon_sees from Australia"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:French_Air_Force_CASA_CN-235_in_Sydney.jpg"
+
+[description]
+sources = ["wikipedia-cn-235", "airforce-technology-cn-235-300"]
+updated = "2026-12-01"
+en = '''The CASA CN-235 is a light tactical transport aircraft with two turboprops, developed in the 1980s by the Spanish manufacturer CASA, now part of Airbus, and the Indonesian IPTN. It entered service in 1988 and more than 350 have been built for some thirty countries. The French Air and Space Force operates 27, received from the 1990s and completed by eight CN-235-300 ordered in 2010.
+
+With a rear ramp, a high wing and robust landing gear, the CN-235 operates from short and unprepared runways. It carries about 6 tonnes of freight, 35 paratroopers, 51 passengers or 18 stretchers, and cruises at about 450 km/h over several thousand kilometres. Two General Electric CT7 engines of 1,750 hp power it. In France it serves for tactical transport, parachuting, training and liaison, especially overseas, where its frugality and its ability to land almost anywhere are valuable. Maritime patrol versions armed with torpedoes or missiles exist in other countries.
+
+In STORM the CN-235 is a light tactical transport aircraft that brings troops and supplies close to the front, but it is slow and unprotected.'''
+fr = '''Le CASA CN-235 est un avion de transport tactique léger biturbopropulseur, développé dans les années 1980 par le constructeur espagnol CASA, aujourd'hui intégré à Airbus, et l'indonésien IPTN. Il entre en service en 1988 et plus de 350 exemplaires sont construits pour une trentaine de pays. L'armée de l'Air et de l'Espace en met en œuvre 27, reçus à partir des années 1990 et complétés par huit CN-235-300 commandés en 2010.
+
+Doté d'une rampe arrière, d'une aile haute et d'un train robuste, le CN-235 opère depuis des pistes courtes et sommaires. Il emporte environ 6 tonnes de fret, 35 parachutistes, 51 passagers ou 18 civières, et croise à environ 450 km/h sur plusieurs milliers de kilomètres. Deux moteurs General Electric CT7 de 1 750 ch le propulsent. En France, il sert au transport tactique, au parachutage, à l'entraînement et à la liaison, notamment outre-mer, où sa sobriété et sa capacité à se poser presque partout sont précieuses. Des versions de patrouille maritime armées de torpilles ou de missiles existent dans d'autres pays.
+
+Dans STORM, le CN-235 est un avion de transport tactique léger qui amène troupes et ravitaillement près du front, mais il est lent et sans protection.'''

@@ -1,0 +1,58 @@
+key = "starstreak-team"
+name = "Équipe Starstreak (LML)"
+category = "infantry-team"
+nations = ["GB"]
+manufacturer = "Thales Air Defence"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-starstreak"
+
+[crew]
+value = 1.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 11 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:starstreak"
+source = "army-mod-uk-starstreak"
+note = "lanceur léger multiple (LML) sur trépied"
+
+[store.count]
+value = 3
+unit = "1"
+class = "P"
+source = "army-mod-uk-starstreak"
+note = "trois missiles prêts au tir sur le lanceur ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/starstreak-team.webp"
+title = "Starstreak launcher on Dartmoor.jpg"
+author = "Nilfanion"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Starstreak_launcher_on_Dartmoor.jpg"
+
+[description]
+sources = ["wikipedia-starstreak", "army-mod-uk-starstreak"]
+updated = "2026-12-01"
+en = '''This entry is a British Army air defence team armed with the Starstreak high-velocity missile on its lightweight multiple launcher (LML), a tripod mount that holds three missiles ready to fire. Built by Thales Air Defence, the Starstreak was accepted into service in 1997 and has been exported to South Africa, Thailand, Indonesia, Malaysia and other countries; Ukraine has used it against Russian aircraft since 2022.
+
+The 14-kilogram missile is accelerated to more than Mach 3 and then releases three tungsten-alloy darts, each with a small explosive charge, which the operator guides on a laser beam to the target. It reaches 7 kilometres in range and altitude, and its very short flight time leaves the target little time to react.
+
+In STORM the Starstreak team is a short-range infantry air defence unit, very fast and hard to decoy, effective against helicopters and low-flying aircraft.'''
+fr = '''Cette entrée est une équipe de défense sol-air de la British Army armée du missile à très grande vitesse Starstreak sur son lanceur léger multiple (LML), un affût sur trépied qui porte trois missiles prêts au tir. Construit par Thales Air Defence, le Starstreak est admis au service en 1997 et exporté en Afrique du Sud, en Thaïlande, en Indonésie, en Malaisie et dans d'autres pays ; l'Ukraine l'emploie contre l'aviation russe depuis 2022.
+
+Le missile de 14 kilogrammes est accéléré à plus de Mach 3 puis libère trois dards en alliage de tungstène, portant chacun une petite charge explosive, que l'opérateur guide sur un faisceau laser jusqu'à la cible. Il porte à 7 kilomètres en distance comme en altitude, et sa durée de vol très courte laisse peu de temps à la cible pour réagir.
+
+Dans STORM, l'équipe Starstreak est une unité de défense sol-air d'infanterie à courte portée, très rapide et difficile à leurrer, efficace contre les hélicoptères et les avions volant bas.'''

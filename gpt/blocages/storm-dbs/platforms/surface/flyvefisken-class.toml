@@ -1,0 +1,248 @@
+key = "flyvefisken-class"
+name = "Flyvefisken / Žemaitis (patrouilleur StanFlex 300)"
+official = "Žemaitis (ex-Flyvefisken-klassen)"
+category = "patrol-vessel"
+nations = ["LT"]
+manufacturer = "Danyard Aalborg"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-flyvefisken-class"
+note = "Flyvefisken (P550) admis au Danemark le 19 décembre 1989 ; en service en Lituanie depuis 2008 (Žemaitis), 2009 (Dzūkas), 2010 (Aukštaitis) et 2016-2017 (Sėlis)"
+
+[length]
+value = 54.0
+unit = "m"
+class = "P"
+source = "navypedia-zemaitis"
+note = "hors tout ; 50,0 m entre perpendiculaires"
+
+[beam]
+value = 9.0
+unit = "m"
+class = "P"
+source = "navypedia-zemaitis"
+
+[draught]
+value = 2.5
+unit = "m"
+class = "P"
+source = "navypedia-zemaitis"
+
+[displacement_full]
+value = 450000.0
+unit = "kg"
+class = "P"
+source = "navypedia-zemaitis"
+note = "450 t à pleine charge ; 320 t à vide"
+
+[power]
+value = 4226000.0
+unit = "W"
+class = "P"
+source = "wikipedia-flyvefisken-class"
+note = "deux diesels MTU 16V 396 TB94 ; la turbine à gaz LM500 des navires danois (4 066 kW) n'est pas retenue pour les navires lituaniens"
+
+[speed_max]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "navypedia-zemaitis"
+note = "18 nœuds en version lituanienne (30 nœuds avec la turbine à gaz en service danois ; 20 nœuds sur diesels selon Wikipedia)"
+
+[range_cruise]
+value = 4444800
+unit = "m"
+class = "P"
+source = "navypedia-zemaitis"
+note = "2 400 milles marins à 18 nœuds (3 860 selon Wikipedia pour la version danoise)"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "navypedia-zemaitis"
+note = "18 nœuds"
+
+[crew]
+value = 29
+unit = "persons"
+class = "P"
+source = "navypedia-zemaitis"
+note = "19 à 29 selon la mission"
+
+[visual_range]
+value = 16400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 860.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 430.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1720.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 516.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 860.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 117.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.56
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+source = "navypedia-zemaitis"
+ref = "Armament"
+note = "canon OTO Melara 76/62 dans l'emplacement StanFlex d'étrave"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "navypedia-zemaitis"
+ref = "Armament"
+note = "deux mitrailleuses de 12,7 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "navypedia-zemaitis"
+
+[[sensor]]
+key = "dbs:sensor:scanter-mil-009"
+source = "navypedia-zemaitis"
+ref = "Sensors"
+note = "radar de surveillance Terma Scanter Mil 009"
+
+[[sensor]]
+key = "dbs:sensor:cts-36"
+source = "navypedia-zemaitis"
+ref = "Sensors"
+note = "sonar CTS-36"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Žemaitis"
+pennant = "P11"
+commissioned = 2008
+status = "active"
+source = "wikipedia-lithuanian-naval-force"
+note = "ex-Flyvefisken (P550)"
+
+[[ship]]
+name = "Dzūkas"
+pennant = "P12"
+commissioned = 2009
+status = "active"
+source = "wikipedia-lithuanian-naval-force"
+note = "ex-Hajen (P551)"
+
+[[ship]]
+name = "Aukštaitis"
+pennant = "P14"
+commissioned = 2010
+status = "active"
+source = "wikipedia-lithuanian-naval-force"
+note = "ex-Lommen (P559)"
+
+[[ship]]
+name = "Sėlis"
+pennant = "P15"
+commissioned = 2017
+status = "active"
+source = "shephard-lithuania-selis-2017"
+note = "ex-Havkatten (P552) ; transfert en novembre 2016, mise en service officielle le 11 janvier 2017"
+
+[description]
+sources = ["wikipedia-flyvefisken-class", "navypedia-zemaitis", "wikipedia-lithuanian-naval-force", "shephard-lithuania-selis-2017"]
+updated = "2026-12-02"
+en = '''The Flyvefisken class is a Danish StanFlex 300 patrol vessel design built by Danyard Aalborg. Flyvefisken (P550) entered Danish service on 19 December 1989. Lithuania took over four of the ships, now serving as Zemaitis (2008), Dzukas (2009), Aukstaitis (2010) and Selis, the last transferred in November 2016 and commissioned on 11 January 2017.
+
+In Lithuanian form each ship is 54.0 m long overall, 9.0 m in beam and 2.5 m in draught, displacing 450 tonnes fully loaded. Two MTU 16V 396 TB94 diesels deliver 4,226 kW for 18 knots; the gas turbine fitted to the Danish ships is not retained. Range is 2,400 nautical miles at 18 knots, and the crew is 19 to 29 depending on the mission. The bow StanFlex slot holds an OTO Melara 76/62 gun, backed by two 12.7 mm machine guns. A Terma Scanter Mil 009 surveillance radar and a CTS-36 sonar complete the fit.
+
+In STORM the class is a light patrol and escort ship able to cover coastal waters and carry out simple surface surveillance. Its main limit is its small size and modest speed, which leave it with little air defence and a short engagement range against modern threats.'''
+fr = '''La classe Flyvefisken est un patrouilleur danois de type StanFlex 300, construit par Danyard Aalborg. Le Flyvefisken (P550) a été admis au service danois le 19 décembre 1989. La Lituanie a repris quatre de ces navires, qui servent aujourd'hui sous les noms de Žemaitis (2008), Dzūkas (2009), Aukštaitis (2010) et Sėlis, ce dernier transféré en novembre 2016 et mis en service le 11 janvier 2017.
+
+Dans sa forme lituanienne, chaque navire mesure 54,0 m hors tout, 9,0 m de large et 2,5 m de tirant d'eau, pour un déplacement de 450 tonnes à pleine charge. Deux diesels MTU 16V 396 TB94 délivrent 4 226 kW pour 18 nœuds ; la turbine à gaz des navires danois n'est pas conservée. Le rayon d'action est de 2 400 milles marins à 18 nœuds, et l'équipage de 19 à 29 personnes selon la mission. L'emplacement StanFlex d'étrave reçoit un canon OTO Melara 76/62, complété par deux mitrailleuses de 12,7 mm. Un radar de surveillance Terma Scanter Mil 009 et un sonar CTS-36 complètent l'équipement.
+
+Dans STORM, la classe est un navire léger de patrouille et d'escorte apte à couvrir les eaux côtières et à assurer une surveillance simple en surface. Sa principale limite est sa petite taille et sa vitesse modeste : elle dispose de peu de défense aérienne et d'une courte portée d'engagement face aux menaces modernes.'''
+
+[image]
+file = "images/surface/flyvefisken-class.webp"
+title = "Zemaitis 6448.JPG"
+author = "Łukasz Golowanow"
+license = "Attribution"
+page = "https://commons.wikimedia.org/wiki/File:Zemaitis_6448.JPG"
+illustration = true
+note = "Choix automatique sur titre et description Commons, non vérifié visuellement : Zemaitis 6448.JPG"

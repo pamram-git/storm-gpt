@@ -1,0 +1,244 @@
+key = "bmp-2"
+name = "BMP-2"
+category = "infantry-fighting-vehicle"
+nations = ["RU", "FI", "CZ", "SK", "MK"]
+manufacturer = "Kurganmashzavod"
+official = "БМП-2"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "wikipedia-bmp-2"
+
+[length]
+value = 6.735
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Specifications"
+
+[width]
+value = 3.15
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Specifications"
+
+[height]
+value = 2.45
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Specifications"
+
+[mass_combat]
+value = 14300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-bmp-2"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-bmp-2"
+
+[power]
+value = 225000.0
+unit = "W"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Specifications"
+note = "UTD-20/3, 300 ch"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Specifications"
+note = "65 km/h"
+
+[speed_max_water]
+value = 1.94
+unit = "m/s"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Specifications"
+note = "7 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Specifications"
+
+[steel_turret_front]
+value = 0.033
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Protection"
+note = "épaisseur maximale publiée (33 mm), attribuée à l avant de tourelle"
+
+[steel_hull_front]
+value = 0.033
+unit = "m"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Protection"
+note = "épaisseur maximale publiée ; acier, écran d aluminium sur le glacis (За рулём)"
+
+[rangefinder]
+value = "optical"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Sights"
+note = "viseur BPK-1-42, sans télémètre laser"
+
+[thermal_generation]
+value = 0
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Sights"
+note = "pas de caméra thermique sur le BMP-2 de base"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+note = "canon stabilisé, précis jusque vers 35 km/h"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 224.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 336.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 224.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 336.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.033
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "33 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.033
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "33 mm d'acier"
+
+[armour_turret_front_ke]
+value = 0.033
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "33 mm d'acier"
+
+[armour_turret_front_ce]
+value = 0.033
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "33 mm d'acier"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a42"
+source = "wikipedia-bmp-2"
+ref = "Armament"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-bmp-2"
+note = "PKT coaxiale"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-2"
+
+[[comm]]
+key = "dbs:comm:r-168-25u-2"
+source = "mirea-svyaz-tactical-2-3"
+note = "radio de véhicule du complexe R-168, qui arme les réseaux du bataillon motorisé, du bataillon de chars et du groupe d artillerie"
+
+[image]
+file = "images/ground/bmp-2.webp"
+title = "BMP-2 military parade rehearsal.jpg"
+author = "Фальшивомонетчик (original picture) SuperTank17 (crop)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:BMP-2_military_parade_rehearsal.jpg"
+
+[description]
+sources = ["wikipedia-bmp-2"]
+updated = "2026-11-30"
+en = '''The BMP-2 is the Soviet infantry fighting vehicle that succeeded the BMP-1 from 1980, built by Kurganmashzavod and exported to many countries. It remains one of the most numerous armoured vehicles of the Russian and Ukrainian armies.
+
+Weighing about 14 tonnes, it keeps the amphibious tracked hull of the BMP-1 but receives a two-man turret armed with the 30 mm 2A42 automatic cannon, effective against light vehicles, infantry, helicopters and low aircraft, a 9M113 Konkurs or 9M111 Fagot anti-tank missile launcher and a machine gun. It carries seven infantrymen. Its light armour protects only against small arms and fragments, and it is vulnerable to all anti-tank weapons and to heavy machine guns at short range.
+
+In STORM the BMP-2 is the standard older infantry fighting vehicle of the Russian and Ukrainian armies, with a fast-firing 30 mm cannon.'''
+fr = '''Le BMP-2 est le véhicule de combat d'infanterie soviétique qui a succédé au BMP-1 à partir de 1980, construit par Kourganmachzavod et exporté dans de nombreux pays. Il reste l'un des blindés les plus nombreux des armées russe et ukrainienne.
+
+D'environ 14 tonnes, il garde la caisse chenillée amphibie du BMP-1 mais reçoit une tourelle biplace armée du canon automatique 2A42 de 30 mm, efficace contre les véhicules légers, l'infanterie, les hélicoptères et les avions à basse altitude, d'un lanceur de missiles antichars 9M113 Konkours ou 9M111 Fagot et d'une mitrailleuse. Il transporte sept fantassins. Son blindage léger ne protège que des armes légères et des éclats, et il est vulnérable à toutes les armes antichars et aux mitrailleuses lourdes à courte distance.
+
+Dans STORM, le BMP-2 est le véhicule de combat d'infanterie ancien standard des armées russe et ukrainienne, doté d'un canon de 30 mm à cadence rapide.'''

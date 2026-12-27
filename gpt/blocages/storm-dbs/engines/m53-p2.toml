@@ -1,0 +1,44 @@
+key = "m53-p2"
+name = "SNECMA M53-P2"
+official = "M53-P2"
+kind = "turbofan-afterburning"
+manufacturer = "SNECMA (Safran)"
+
+[thrust_dry]
+value = 64700.0
+unit = "N"
+class = "P"
+source = "wikipedia-snecma-m53"
+ref = "Specifications (M53-P2)"
+note = "64,7 kN à sec"
+
+[thrust_afterburner]
+value = 95100.0
+unit = "N"
+class = "P"
+source = "wikipedia-snecma-m53"
+ref = "Specifications (M53-P2)"
+note = "95,1 kN avec postcombustion"
+
+[sfc_dry]
+value = 2.5e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-snecma-m53"
+ref = "Specifications (M53-P2)"
+note = "0,90 kg/(daN·h) en régime militaire"
+
+[sfc_afterburner]
+value = 5.833e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-snecma-m53"
+ref = "Specifications (M53-P2)"
+note = "2,10 kg/(daN·h) avec postcombustion"
+
+[mass]
+value = 1515.0
+unit = "kg"
+class = "P"
+source = "wikipedia-snecma-m53"
+ref = "Specifications (M53-P2)"

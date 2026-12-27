@@ -1,0 +1,16 @@
+key = "ru-btr-82a-company"
+name = "Compagnie de fusiliers motorisés sur BTR-82A"
+nations = ["RU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:btr-82a"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "P"
+source = "battleorder-rus-btr-co"
+ref = "Organization"
+note = "11 BTR-80 ou BTR-82A : 3 sections de 3 plus 2 au commandement (organisation postérieure aux réformes de 2008-2009)"

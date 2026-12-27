@@ -1,0 +1,37 @@
+key = "fr-amphibious-group"
+name = "Groupe amphibie"
+nations = ["FR"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:mistral-lhd"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-mistral-class"
+note = "Mistral et Tonnerre, déployés ensemble lors de l'exercice de 2021."
+
+[[member]]
+key = "dbs:surface:horizon-forbin"
+role = "support"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-mistral-class"
+note = "Frégate Forbin, une des deux escortes de l'exercice de 2021."
+
+[[member]]
+key = "dbs:surface:fremm-aquitaine"
+role = "support"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-mistral-class"
+note = "Frégate Provence, seconde escorte de l'exercice de 2021."

@@ -1,0 +1,24 @@
+key = "gm200-mmc"
+name = "Thales Ground Master 200 MM/C"
+kind = "radar-ground-air-search"
+manufacturer = "Thales"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-ground-master-200-multi-mission"
+note = "radar 4D à antenne active en bande S, mission multiple (veille aérienne, localisation d armes, surface)"
+
+[range_max]
+value = 250000.0
+unit = "m"
+class = "P"
+source = "shephard-gm200-mmc-netherlands-2024"
+note = "portée instrumentée de la voie veille aérienne ; 100 km pour la voie de localisation d armes ; une autre source donne 400 km"
+
+[weapon_locating_range]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "shephard-gm200-mmc-netherlands-2024"
+note = "voie de localisation d armes"

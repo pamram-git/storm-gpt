@@ -1,0 +1,12 @@
+key = "rotax-912-is"
+name = "Rotax 912 iS (ou Baykar TM100)"
+kind = "piston"
+manufacturer = "BRP-Rotax"
+
+[power_max]
+value = 75000.0
+unit = "W"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "100 ch, injection ; Baykar TM100 ou Rotax 912 iS"

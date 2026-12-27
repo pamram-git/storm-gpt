@@ -1,0 +1,11 @@
+key = "flash"
+name = "FLASH (sonar trempé)"
+kind = "sonar-dipping"
+manufacturer = "Thales"
+
+[immersion_max]
+value = 500.0
+unit = "m"
+class = "P"
+source = "colsbleus-caiman-marine"
+note = "« > 500 m », sonar basse fréquence léger à immersion, actif ou passif"

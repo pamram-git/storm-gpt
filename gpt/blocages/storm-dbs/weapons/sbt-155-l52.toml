@@ -1,0 +1,57 @@
+key = "sbt-155-l52"
+name = "Santa Bárbara 155 mm L52 (SIAC)"
+kind = "howitzer"
+nations = ["ES"]
+manufacturer = "General Dynamics Santa Bárbara Sistemas"
+
+[caliber]
+value = 0.155
+unit = "m"
+class = "P"
+source = "ejercito-siac"
+note = "chambre de 23 litres"
+
+[barrel_length]
+value = 8.12
+unit = "m"
+class = "P"
+source = "wikipedia-sbt-155-52"
+note = "52 calibres ; 8,12 m est donné comme longueur par l Ejército de Tierra"
+
+[range_max]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "ejercito-siac"
+note = "jusqu à 40 km avec munition spéciale (obus additionné d un propulseur selon Wikipedia) ; 18 km avec la munition ordinaire selon l Ejército de Tierra, 30 km selon Wikipedia"
+
+[rate_of_fire]
+value = 0.1333
+unit = "Hz"
+class = "P"
+source = "ejercito-siac"
+note = "8 coups par minute au maximum (10 selon Wikipedia)"
+
+[shell_explosive_mass]
+value = 5.41
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 256.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

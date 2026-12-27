@@ -1,0 +1,304 @@
+key = "vasco-da-gama-class"
+name = "Frégate Vasco da Gama (MEKO 200 PN)"
+official = "Vasco da Gama-class frigate (MEKO 200 PN)"
+category = "frigate"
+nations = ["PT"]
+manufacturer = "Blohm + Voss (Hambourg) ; Howaldtswerke-Deutsche Werft (Kiel)"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+ref = "Ships"
+note = "Vasco da Gama admis le 18 janvier 1991, Álvares Cabral le 24 mai 1991, Corte-Real le 1er février 1992 ; modernisation des trois frégates à l'arsenal d'Alfeite de 2023 à 2027 (programme de 125 millions d'euros)"
+
+[length]
+value = 115.9
+unit = "m"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+ref = "Infobox"
+
+[beam]
+value = 14.8
+unit = "m"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+ref = "Infobox"
+
+[draught]
+value = 6.2
+unit = "m"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+ref = "Infobox"
+
+[displacement_full]
+value = 3200000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+ref = "Infobox"
+note = "3 200 t en charge (2 920 t standard)"
+
+[power]
+value = 39980000.0
+unit = "W"
+class = "P"
+source = "navypedia-vasco-da-gama"
+note = "CODOG : deux turbines à gaz LM2500-30, 53 610 ch (puissance à la vitesse maximale) ; deux diesels MTU de 8 840 ch au total non comptés ; Wikipedia et Seaforces écrivent 38 MW par turbine, valeur qui correspond plutôt au total"
+
+[speed_max]
+value = 16.46
+unit = "m/s"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+ref = "Infobox"
+note = "32 nœuds aux turbines à gaz (CODOG) ; 20 nœuds aux diesels seuls"
+
+[range_cruise]
+value = 7408000.0
+unit = "m"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+ref = "Infobox"
+note = "4 000 milles marins à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+ref = "Infobox"
+note = "18 nœuds"
+
+[crew]
+value = 180
+unit = "persons"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+ref = "Infobox"
+note = "19 officiers, 40 sous-officiers, 102 matelots, 13 aviateurs et 6 hommes d'une équipe d'abordage"
+
+[helicopters]
+value = "2 Super Lynx Mk 95"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "plate-forme et hangar pour deux hélicoptères Super Lynx Mk 95"
+
+[visual_range]
+value = 35300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 16300.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 8150.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 32600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 9780.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 16300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 125.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 20.52
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:creusot-100-mle-68"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "un canon de 100 mm Mod 68 CADAM"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:phalanx"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "un Phalanx de 20 mm"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+
+[[store]]
+key = "dbs:munition:rim-7-sea-sparrow"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "un lanceur Mk 21 de huit Sea Sparrow RIM-7 ; remplacement prévu par l'ESSM Block 2 à la modernisation, non réalisé à la date de la page"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "deux lanceurs quadruples Mk 141, jusqu'à huit RGM-84 Harpoon ; version de missile non précisée (Block II retenu, seul Harpoon de la base)"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "deux tubes triples de 324 mm pour torpilles Mk 46 ; rechargements non publiés"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-vasco-da-gama-class-frigate"
+
+[[sensor]]
+key = "dbs:sensor:da-08"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "radar de veille aérienne Thales DA08 (bande D)"
+
+[[sensor]]
+key = "dbs:sensor:mw08"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "radar de veille air et surface Thales MW08 (bande F)"
+
+[[sensor]]
+key = "dbs:sensor:stir-1-8"
+source = "wikipedia-vasco-da-gama-class-frigate"
+count = 2
+note = "deux radars de conduite de tir STIR 180 (STIR 1.8)"
+
+[[sensor]]
+key = "dbs:sensor:an-sqs-510"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "sonar de coque SQS-510"
+
+[[sensor]]
+key = "dbs:sensor:apecs-ii"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "détecteur d'émissions radar APECS II/700 ; lanceur SRBOC de leurres non saisi"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Vasco da Gama"
+pennant = "F330"
+commissioned = 1991
+status = "refit"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "en modernisation à l'arsenal d'Alfeite, retour non publié (programme jusqu'en 2027)"
+
+[[ship]]
+name = "Álvares Cabral"
+pennant = "F331"
+commissioned = 1991
+status = "active"
+source = "wikipedia-vasco-da-gama-class-frigate"
+note = "nouveau système de commandement Edisoft en 2023"
+
+[[ship]]
+name = "Corte-Real"
+pennant = "F332"
+commissioned = 1992
+status = "active"
+source = "wikipedia-vasco-da-gama-class-frigate"
+
+[description]
+sources = ["wikipedia-vasco-da-gama-class-frigate"]
+updated = "2026-12-02"
+en = '''The Vasco da Gama class is a group of three MEKO 200 PN frigates built for the Portuguese Navy by Blohm + Voss at Hamburg and Howaldtswerke-Deutsche Werft at Kiel. Vasco da Gama was commissioned on 18 January 1991, Álvares Cabral on 24 May 1991 and Corte-Real on 1 February 1992. A modernisation of the three ships at the Alfeite arsenal runs from 2023 to 2027, in a programme worth 125 million euros.
+
+Each ship is 115.9 m long, 14.8 m wide with a draught of 6.2 m, and displaces 3 200 t fully loaded. Combined diesel or gas turbines give 32 knots, or 20 knots on diesels alone, and the range is 4 000 nautical miles at 18 knots. The crew is 180. Two Super Lynx Mk 95 helicopters can be carried. Armament comprises a 100 mm gun, a Phalanx 20 mm, eight Sea Sparrow missiles, up to eight Harpoon missiles and two triple torpedo tubes with Mk 46 torpedoes. Sensors include Thales DA08 and MW08 radars, two STIR 180 fire-control radars and an SQS-510 hull sonar.
+
+In STORM the Vasco da Gama class is the main Portuguese surface combatant. Its main limit is its short-range air defence, as the Sea Sparrow replacement planned in the modernisation is not yet entered.'''
+fr = '''La classe Vasco da Gama est un groupe de trois frégates MEKO 200 PN construites pour la marine portugaise par Blohm + Voss à Hambourg et Howaldtswerke-Deutsche Werft à Kiel. Le Vasco da Gama a été admis le 18 janvier 1991, l'Álvares Cabral le 24 mai 1991 et le Corte-Real le 1er février 1992. Une modernisation des trois navires à l'arsenal d'Alfeite se déroule de 2023 à 2027, dans un programme de 125 millions d'euros.
+
+Chaque navire mesure 115,9 m de long, 14,8 m de large pour 6,2 m de tirant d'eau, et déplace 3 200 t en charge. Une propulsion combinée diesel ou turbines à gaz donne 32 nœuds, ou 20 nœuds aux diesels seuls, et l'autonomie est de 4 000 milles marins à 18 nœuds. L'équipage est de 180 personnes. Deux hélicoptères Super Lynx Mk 95 peuvent être embarqués. L'armement comprend un canon de 100 mm, un Phalanx de 20 mm, huit missiles Sea Sparrow, jusqu'à huit missiles Harpoon et deux tubes triples lançant des torpilles Mk 46. Les capteurs comprennent les radars Thales DA08 et MW08, deux radars de conduite de tir STIR 180 et un sonar de coque SQS-510.
+
+Dans STORM, la classe Vasco da Gama est le principal bâtiment de combat de surface portugais. Sa principale limite est sa défense aérienne à courte portée, car le remplacement du Sea Sparrow prévu à la modernisation n'est pas encore saisi.'''
+
+[image]
+file = "images/surface/vasco-da-gama-class.webp"
+title = "NRP Vasco da Gama (F330) in Tallinn.JPG"
+author = "Ivo Kruusamägi"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:NRP_Vasco_da_Gama_(F330)_in_Tallinn.JPG"
+illustration = true
+note = "NRP Vasco da Gama F330"

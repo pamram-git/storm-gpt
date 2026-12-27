@@ -1,0 +1,72 @@
+key = "5v55r"
+name = "5V55R (S-300PS)"
+official = "5В55Р"
+kind = "surface-to-air-missile"
+nations = ["UA", "RU", "GR"]
+manufacturer = "Fakel"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-s-300"
+note = "S-300PS en service en 1985 selon la Russie"
+
+[mass]
+value = 1665.0
+unit = "kg"
+class = "P"
+source = "wikipedia-s-300"
+
+[warhead_mass]
+value = 130.0
+unit = "kg"
+class = "P"
+source = "wikipedia-s-300"
+
+[guidance]
+value = "semi-active radar (track-via-missile)"
+class = "P"
+source = "wikipedia-s-300"
+note = "guidage par le missile, phase finale semi-active"
+
+[range_max]
+value = 75000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-300"
+
+[speed_max]
+value = 2000.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-300"
+
+[target_speed_max]
+value = 1200.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-300"
+
+[launch_interval]
+value = 5.0
+unit = "s"
+class = "P"
+source = "armyrecognition-s-300pmu"
+note = "un missile toutes les 3 à 5 s, borne haute retenue"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 45.6
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

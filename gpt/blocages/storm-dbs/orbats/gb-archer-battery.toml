@@ -1,0 +1,16 @@
+key = "gb-archer-battery"
+name = "Archer gun battery"
+nations = ["GB"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:archer"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:us-m109a7-battery"
+why = "Batterie de six pièces automotrices de 155 mm comme dans l'artillerie de brigade blindée américaine ; pas d'effectif britannique publié retrouvé."
+note = "analogie avec la batterie M109A7 de 6 pièces"

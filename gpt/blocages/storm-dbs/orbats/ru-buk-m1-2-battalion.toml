@@ -1,0 +1,26 @@
+key = "ru-buk-m1-2-battalion"
+name = "Дивизион ЗРК «Бук-М1-2»"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-buk-m1-2-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-buk"
+note = "trois batteries ; six TELAR et trois TEL par divizion"
+
+[[member]]
+key = "dbs:ground:9s18m1"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-buk"
+note = "un radar de veille 9S18M1-1 par divizion"

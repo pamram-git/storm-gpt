@@ -1,0 +1,290 @@
+key = "jason-class"
+name = "Bâtiment de débarquement Jason (Chios)"
+official = "Jason-class tank landing ship (classe Chios, LST)"
+category = "amphibious"
+nations = ["GR"]
+manufacturer = "Elefsis Shipyards"
+
+[in_service]
+value = 1994
+unit = "year"
+class = "P"
+source = "navypedia-chios"
+note = "Samos admise le 20 mai 1994 ; cinq bâtiments admis de 1994 à 2000 (un sixième annulé)"
+
+[length]
+value = 116.0
+unit = "m"
+class = "P"
+source = "wikipedia-jason-class"
+note = "115,9 m hors tout selon Navypedia"
+
+[beam]
+value = 15.3
+unit = "m"
+class = "P"
+source = "wikipedia-jason-class"
+
+[draught]
+value = 3.4
+unit = "m"
+class = "P"
+source = "wikipedia-jason-class"
+note = "3,68 m selon Navypedia"
+
+[displacement_full]
+value = 4470000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-jason-class"
+note = "4 470 t en charge ; 4 440 t selon Navypedia (2 770 t standard)"
+
+[power]
+value = 6760000.0
+unit = "W"
+class = "P"
+source = "wikipedia-jason-class"
+note = "deux diesels Wärtsilä Nohab 16V25, 9 200 ch(m) en continu ; 10 000 ch selon Navypedia"
+
+[speed_max]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-jason-class"
+note = "16 nœuds"
+
+[range_cruise]
+value = 8704400.0
+unit = "m"
+class = "P"
+source = "wikipedia-jason-class"
+note = "4 700 milles nautiques à 16 nœuds"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-jason-class"
+note = "16 nœuds"
+
+[crew]
+value = 120
+unit = "persons"
+class = "P"
+source = "wikipedia-jason-class"
+note = "108 selon Navypedia"
+
+[transport_vehicles]
+value = 22
+unit = "1"
+class = "P"
+source = "wikipedia-jason-class"
+note = "22 chars de combat, plus quatre engins LCVP"
+
+[troops]
+value = 350
+unit = "persons"
+class = "P"
+source = "wikipedia-jason-class"
+note = "350 normalement, jusqu à 1 200 fantassins sur courte distance ; charge : 22 chars de combat, quatre engins LCVP"
+
+[helicopters]
+value = "plate-forme pour 1 hélicoptère moyen (AB 212 selon Navypedia)"
+class = "P"
+source = "wikipedia-jason-class"
+
+[visual_range]
+value = 35300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 26900.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 13500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 53800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 16100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 26900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 20.54
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+source = "wikipedia-jason-class"
+note = "un canon OTO Melara de 76/62 Compact"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:bofors-40-mk4"
+source = "wikipedia-jason-class"
+note = "deux Bofors 40/70 sur affûts Type 564"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-jason-class"
+
+[[weapon]]
+key = "dbs:weapon:rh-202"
+source = "navypedia-chios"
+note = "deux Rheinmetall Rh 202 de 20 mm (deux affûts doubles selon Wikipedia)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "navypedia-chios"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "navypedia-chios"
+note = "deux mitrailleuses de 12,7 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "navypedia-chios"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Chios"
+pennant = "L173"
+commissioned = 1996
+status = "active"
+source = "wikipedia-jason-class"
+note = "admise le 30 mai 1996"
+
+[[ship]]
+name = "Samos"
+pennant = "L174"
+commissioned = 1994
+status = "active"
+source = "wikipedia-jason-class"
+note = "admise le 20 mai 1994"
+
+[[ship]]
+name = "Ikaria"
+pennant = "L175"
+commissioned = 1999
+status = "active"
+source = "wikipedia-jason-class"
+note = "admise le 6 octobre 1999"
+
+[[ship]]
+name = "Lesvos"
+pennant = "L176"
+commissioned = 1999
+status = "active"
+source = "wikipedia-jason-class"
+note = "admise le 22 février 1999 ; écrite Lesbos par Navypedia"
+
+[[ship]]
+name = "Rodos"
+pennant = "L177"
+commissioned = 2000
+status = "active"
+source = "wikipedia-jason-class"
+note = "admise le 30 mai 2000 ; Rhodos dans la liste des navires actifs"
+
+[description]
+sources = ["wikipedia-jason-class", "navypedia-chios", "wikipedia-hellenic-navy-active-ships"]
+updated = "2026-12-02"
+en = '''The Jason class, also called the Chios class, is a group of five tank landing ships (LST) built by Elefsis Shipyards for the Hellenic Navy. Samos was commissioned on 20 May 1994 and the five ships entered service between 1994 and 2000; a sixth was cancelled. Greece is the only operator.
+
+Each ship is 116 m long, 15.3 m wide and 3.4 m in draught, and displaces 4,470 tonnes fully loaded. Two Wärtsilä Nohab 16V25 diesels give a speed of 16 knots and a range of 4,700 nautical miles at that speed. The crew is about 120. A ship normally carries 350 troops, and up to 1,200 infantry over a short distance, with 22 battle tanks and four LCVP landing craft. There is a platform for one medium helicopter. Defensive armament is one 76 mm OTO Melara gun, two Bofors 40/70 guns, two 20 mm Rheinmetall Rh 202 guns and two 12.7 mm machine guns.
+
+In STORM the Jason class moves troops and vehicles ashore in amphibious operations in the Aegean. Its main limit is its low speed and light armament, so it needs an escort and air cover in any contested area.'''
+fr = '''La classe Jason, aussi appelée classe Chios, est un groupe de cinq bâtiments de débarquement de chars (LST) construits par Elefsis Shipyards pour la marine hellénique. Samos a été admise le 20 mai 1994 et les cinq navires sont entrés en service entre 1994 et 2000 ; un sixième a été annulé. La Grèce est le seul utilisateur.
+
+Chaque navire mesure 116 m de long, 15,3 m de large et 3,4 m de tirant d'eau, pour 4 470 tonnes en charge. Deux diesels Wärtsilä Nohab 16V25 donnent 16 nœuds et une autonomie de 4 700 milles nautiques à cette vitesse. L'équipage est d'environ 120 hommes. Un bâtiment emporte normalement 350 hommes de troupe, et jusqu'à 1 200 fantassins sur courte distance, avec 22 chars de combat et quatre engins de débarquement LCVP. Il dispose d'une plate-forme pour un hélicoptère moyen. L'armement de défense comprend un canon OTO Melara de 76 mm, deux Bofors 40/70, deux canons Rheinmetall Rh 202 de 20 mm et deux mitrailleuses de 12,7 mm.
+
+Dans STORM, la classe Jason met à terre troupes et véhicules dans les opérations amphibies en mer Égée. Sa limite principale est sa faible vitesse et son armement léger : elle exige une escorte et une couverture aérienne dans toute zone disputée.'''
+
+[image]
+file = "images/surface/jason-class.webp"
+title = "20080702-Faliron L-173 HS Chios.jpg"
+author = "K. Krallis, SV1XV"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:20080702-Faliron_L-173_HS_Chios.jpg"
+illustration = true
+note = "Chios (L173), marine grecque"

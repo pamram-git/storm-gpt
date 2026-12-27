@@ -1,0 +1,96 @@
+key = "r-360-neptune"
+name = "R-360 Neptune"
+official = "Р-360 «Нептун»"
+kind = "anti-ship-missile"
+nations = ["UA"]
+manufacturer = "Luch Design Bureau"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-neptune"
+note = "premier bataillon d instruction en mars 2021"
+
+[mass]
+value = 870.0
+unit = "kg"
+class = "P"
+source = "wikipedia-neptune"
+note = "avec l accélérateur"
+
+[length]
+value = 5.05
+unit = "m"
+class = "P"
+source = "wikipedia-neptune"
+
+[diameter]
+value = 0.38
+unit = "m"
+class = "P"
+source = "wikipedia-neptune"
+
+[warhead_mass]
+value = 150.0
+unit = "kg"
+class = "P"
+source = "wikipedia-neptune"
+
+[guidance]
+value = "inertial with active radar terminal homing"
+class = "P"
+source = "luch-neptune"
+note = "autodirecteur radar actif (Radionix)"
+
+[range_max]
+value = 280000.0
+unit = "m"
+class = "P"
+source = "wikipedia-neptune"
+note = "plus de 280 km pour la version antinavire (jusqu à 300 km chez le constructeur)"
+
+[range_min]
+value = 7000.0
+unit = "m"
+class = "P"
+source = "mezha-neptune"
+note = "portée de 7 à 280 km"
+
+[speed_cruise]
+value = 250.0
+unit = "m/s"
+class = "P"
+source = "mezha-neptune"
+note = "900 km/h, subsonique"
+
+[terminal_altitude]
+value = 5.0
+unit = "m"
+class = "P"
+source = "luch-neptune"
+note = "3 à 10 m au-dessus des crêtes en phase finale, milieu de la fourchette arrondi"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 45200.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 380 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[explosive_mass]
+value = 56.8
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

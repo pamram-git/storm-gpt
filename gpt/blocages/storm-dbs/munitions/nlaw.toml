@@ -1,0 +1,94 @@
+key = "nlaw"
+name = "NLAW"
+kind = "anti-tank-missile"
+nations = ["GB", "FI", "SE", "CH", "LU", "ID", "MY", "UA"]
+manufacturer = "Saab Bofors Dynamics, Thales Air Defence"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "wikipedia-nlaw"
+
+[mass]
+value = 12.5
+unit = "kg"
+class = "P"
+source = "wikipedia-nlaw"
+note = "système complet, tube de lancement compris"
+
+[length]
+value = 1.02
+unit = "m"
+class = "P"
+source = "wikipedia-nlaw"
+
+[diameter]
+value = 0.15
+unit = "m"
+class = "P"
+source = "wikipedia-nlaw"
+
+[warhead_mass]
+value = 1.8
+unit = "kg"
+class = "P"
+source = "wikipedia-nlaw"
+
+[warhead_type]
+value = "HEAT"
+class = "P"
+source = "wikipedia-nlaw"
+
+[penetration_shaped]
+value = 0.5
+unit = "m"
+class = "P"
+source = "wikipedia-nlaw"
+note = "plus de 500 mm d acier"
+
+[range_max]
+value = 800.0
+unit = "m"
+class = "P"
+source = "wikipedia-nlaw"
+note = "portée efficace de 20 à 800 m (600 m contre une cible mobile) ; 1 000 m au plus"
+
+[range_min]
+value = 20.0
+unit = "m"
+class = "P"
+source = "wikipedia-nlaw"
+
+[speed_max]
+value = 200.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-nlaw"
+note = "40 m/s au départ (lancement à faible signature), 200 m/s au plus"
+
+[guidance]
+value = "predicted line of sight"
+class = "P"
+source = "wikipedia-nlaw"
+
+[attack_profile]
+value = "overfly top attack or direct attack"
+class = "P"
+source = "wikipedia-nlaw"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 0.682
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

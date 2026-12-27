@@ -1,0 +1,15 @@
+key = "no-skjold-group"
+name = "Skjold-klassen (MTB-skvadron)"
+nations = ["NO"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:skjold-class"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-en-skjold-class"
+note = "six corvettes : Skjold, Storm, Skudd, Steil, Glimt, Gnist"

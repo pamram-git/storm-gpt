@@ -1,0 +1,296 @@
+key = "hunt-class"
+name = "Hunt (mine countermeasures vessel)"
+official = "Hunt-class mine countermeasures vessel"
+category = "mine-warfare"
+nations = ["GB", "LT", "GR"]
+manufacturer = "Vosper Thornycroft, Yarrow"
+
+[in_service]
+value = 1979
+unit = "year"
+class = "P"
+source = "wikipedia-hunt-class"
+note = "Brecon en 1979, dernier navire (Atherstone) en 1986 ; cinq en service en 2026 (Ledbury, Cattistock, Brocklesby, Middleton, Hurworth)"
+
+[length]
+value = 60.0
+unit = "m"
+class = "P"
+source = "wikipedia-hunt-class"
+
+[beam]
+value = 9.8
+unit = "m"
+class = "P"
+source = "wikipedia-hunt-class"
+note = "10,5 m selon Naval Technology"
+
+[draught]
+value = 2.2
+unit = "m"
+class = "P"
+source = "wikipedia-hunt-class"
+
+[displacement_full]
+value = 750000.0
+unit = "kg"
+class = "P"
+source = "naval-technology-hunt"
+note = "750 t à pleine charge ; coque en plastique renforcé de verre"
+
+[power]
+value = 1500000.0
+unit = "W"
+class = "P"
+source = "wikipedia-hunt-class"
+note = "deux diesels Caterpillar C32 de 2 000 ch au total après remotorisation"
+
+[speed_max]
+value = 8.75
+unit = "m/s"
+class = "P"
+source = "wikipedia-hunt-class"
+note = "17 nœuds ; 15 nœuds selon Naval Technology (moteurs d origine)"
+
+[range_cruise]
+value = 2778000.0
+unit = "m"
+class = "P"
+source = "naval-technology-hunt"
+note = "1 500 milles nautiques, vitesse non précisée"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:eridan"
+why = "vitesse de la distance franchissable non publiée ; chasseur de mines de même taille, comme le Tripartite (12 nœuds publiés) : vitesse publiée reprise"
+
+[crew]
+value = 45
+unit = "persons"
+class = "P"
+source = "wikipedia-hunt-class"
+note = "6 officiers et 39 officiers mariniers et matelots"
+
+[visual_range]
+value = 18300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1850.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 925.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 3700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1110.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1850.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 119.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 10.62
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[sensor]]
+key = "dbs:sensor:sonar-2193"
+source = "wikipedia-hunt-class"
+
+[[weapon]]
+key = "dbs:weapon:ds30b"
+source = "wikipedia-hunt-class"
+note = "canon de 30 mm DS30B Mk1"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-hunt-class"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-hunt-class"
+note = "mitrailleuses de 12,7 mm remplaçant les miniguns depuis 2023"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-hunt-class"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-hunt-class"
+note = "mitrailleuses polyvalentes L7 de 7,62 mm"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-hunt-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/surface/hunt-class.webp"
+title = "HMS Brocklesby (M33).jpg"
+author = "Tim Sheerman-Chase"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:HMS_Brocklesby_(M33).jpg"
+
+[description]
+sources = ["wikipedia-hunt-class", "naval-technology-hunt"]
+updated = "2026-12-01"
+en = '''The Hunt class are British mine countermeasures vessels, able both to hunt mines with sonar and to sweep them. Thirteen were built from 1979; their 750-tonne glass-reinforced plastic hulls, then the largest warships built of this material, give a very low magnetic signature. Several were sold to Greece and Lithuania, and in 2026 five remain active in the Royal Navy, gradually replaced by autonomous mine-hunting systems.
+
+Sixty metres long, a Hunt-class ship carries a crew of about 45. Re-engined with Caterpillar diesels, it reaches 17 knots. Its Type 2193 hull-mounted sonar, working between 100 and 300 kHz, detects an object the size of a football at up to 1,000 metres; mines are then identified and destroyed by remote-controlled vehicles or divers. Its armament is a 30 mm DS30B gun, heavy machine guns and general-purpose machine guns.
+
+In STORM the Hunt class is a mine countermeasures ship: it clears minefields for the fleet, but must be protected from aircraft and surface ships.'''
+fr = '''Les navires de la classe Hunt sont des chasseurs-dragueurs de mines britanniques, capables à la fois de chasser les mines au sonar et de les draguer. Treize sont construits à partir de 1979 ; leurs coques de 750 tonnes en plastique renforcé de verre, alors les plus grands navires de guerre construits dans ce matériau, leur donnent une signature magnétique très faible. Plusieurs sont vendus à la Grèce et à la Lituanie, et en 2026 cinq restent en service dans la Royal Navy, remplacés peu à peu par des systèmes autonomes de chasse aux mines.
+
+Long de 60 mètres, un navire de la classe Hunt emporte un équipage d'environ 45 personnes. Remotorisé avec des diesels Caterpillar, il atteint 17 nœuds. Son sonar de coque Type 2193, travaillant entre 100 et 300 kHz, détecte un objet de la taille d'un ballon de football jusqu'à 1 000 mètres ; les mines sont ensuite identifiées et détruites par des robots téléguidés ou des plongeurs. Son armement comprend un canon DS30B de 30 mm, des mitrailleuses lourdes et des mitrailleuses polyvalentes.
+
+Dans STORM, la classe Hunt est un bâtiment de lutte contre les mines : il ouvre les champs de mines à la flotte, mais doit être protégé des avions et des navires de surface.'''
+
+[[ship]]
+name = "Ledbury"
+pennant = "M30"
+commissioned = 1981
+status = "active"
+source = "wikipedia-hunt-class"
+
+[[ship]]
+name = "Cattistock"
+pennant = "M31"
+commissioned = 1982
+status = "active"
+source = "wikipedia-hunt-class"
+
+[[ship]]
+name = "Brocklesby"
+pennant = "M33"
+commissioned = 1983
+status = "active"
+source = "wikipedia-hunt-class"
+
+[[ship]]
+name = "Middleton"
+pennant = "M34"
+commissioned = 1984
+status = "active"
+source = "wikipedia-hunt-class"
+note = "en préparation de refonte en mai 2026"
+
+[[ship]]
+name = "Chiddingfold"
+pennant = "M37"
+commissioned = 1984
+status = "reserve"
+source = "wikipedia-hunt-class"
+note = "en réserve, sert de réserve de pièces"
+
+[[ship]]
+name = "Hurworth"
+pennant = "M39"
+commissioned = 1985
+status = "active"
+source = "wikipedia-hunt-class"
+
+[[ship]]
+name = "Skalvis"
+pennant = "M53"
+commissioned = 2011
+status = "active"
+source = "wikipedia-lithuanian-naval-force"
+note = "Lituanie, ex-Cottesmore"
+
+[[ship]]
+name = "Kuršis"
+pennant = "M54"
+commissioned = 2011
+status = "active"
+source = "wikipedia-lithuanian-naval-force"
+note = "Lituanie, ex-Dulverton"
+
+[[ship]]
+name = "Sūduvis"
+pennant = "M55"
+commissioned = 2020
+status = "refit"
+source = "wikipedia-lithuanian-naval-force"
+note = "Lituanie, ex-Quorn, en modernisation"
+
+[[ship]]
+name = "Evropi"
+pennant = "M62"
+commissioned = 2000
+status = "active"
+source = "hellenicnavy-evropi"
+note = "Europa ; ex-HMS Bicester (M36, 1986), livré à la marine hellénique le 31 juillet 2000 ; Kallisto (M63, ex-Berkeley), coupé en deux en octobre 2020, non listé"

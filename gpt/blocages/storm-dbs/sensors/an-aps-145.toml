@@ -1,0 +1,31 @@
+key = "an-aps-145"
+name = "AN/APS-145"
+kind = "radar-airborne-early-warning"
+manufacturer = "Lockheed Martin (General Electric)"
+
+[band]
+value = "UHF"
+class = "P"
+source = "stimson-airborne-radar"
+note = "UHF (0,3 à 1 GHz) pour réduire l écho de mer ; réseau linéaire d antennes Yagi"
+
+[antenna_diameter]
+value = 7.32
+unit = "m"
+class = "P"
+source = "aewa-e-2c"
+note = "radôme tournant de 24 pieds"
+
+[range_max]
+value = 648200.0
+unit = "m"
+class = "P"
+source = "stimson-airborne-radar"
+note = "portée maximale de détection de 350 milles nautiques, au-delà de l horizon"
+
+[tracks_max]
+value = 2000
+unit = "1"
+class = "P"
+source = "stimson-airborne-radar"
+note = "jusqu à 2 000 cibles suivies simultanément"

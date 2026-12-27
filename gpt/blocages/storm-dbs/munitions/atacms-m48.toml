@@ -1,0 +1,94 @@
+key = "atacms-m48"
+name = "ATACMS Block IA Quick Reaction Unitary (M48)"
+kind = "ballistic-missile"
+nations = ["US", "UA"]
+manufacturer = "Lockheed Martin"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "missilethreat-atacms"
+note = "43 charges unitaires commandées en 2000, livrées et essayées l année suivante"
+
+[mass]
+value = 1318.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:atacms-m39"
+why = "masse non publiée ; prise égale à la masse estimée du M39A1 chez Wikipedia (1 318 kg) : même cellule et même moteur à portée de 300 km, la charge unitaire de 214 kg remplaçant les 174 kg de sous-munitions"
+
+[length]
+value = 3.975
+unit = "m"
+class = "P"
+source = "wikipedia-atacms"
+note = "famille ATACMS"
+
+[diameter]
+value = 0.61
+unit = "m"
+class = "P"
+source = "wikipedia-atacms"
+
+[warhead_mass]
+value = 214.0
+unit = "kg"
+class = "P"
+source = "wikipedia-atacms"
+note = "charge unitaire de 500 livres de la Harpoon (WDU-18/B ou WAU-23/B)"
+
+[warhead_type]
+value = "blast fragmentation"
+class = "P"
+source = "dote-atacms-2017"
+
+[guidance]
+value = "inertial with GPS"
+class = "P"
+source = "ndia-pfrms-2016"
+ref = "PFRMS Munitions Overview"
+
+[range_max]
+value = 300000.0
+unit = "m"
+class = "P"
+source = "ndia-pfrms-2016"
+ref = "PFRMS Munitions Overview"
+
+[range_min]
+value = 70000.0
+unit = "m"
+class = "P"
+source = "ndia-pfrms-2016"
+ref = "PFRMS Munitions Overview"
+
+[speed_max]
+value = 1000.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-atacms"
+note = "Mach 3 environ"
+
+[cep]
+value = 10.0
+unit = "m"
+class = "P"
+source = "defensepost-atacms-2025"
+note = "9 à 10 m ou moins pour les versions unitaires guidées par GPS"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 81.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

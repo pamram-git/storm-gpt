@@ -1,0 +1,72 @@
+key = "mam-c"
+name = "MAM-C"
+official = "MAM-C"
+kind = "guided-bomb"
+nations = ["TR", "UA"]
+manufacturer = "Roketsan"
+
+[mass]
+value = 6.5
+unit = "kg"
+class = "P"
+source = "roketsan-mam-c"
+ref = "Technical Specifications"
+
+[length]
+value = 0.97
+unit = "m"
+class = "P"
+source = "roketsan-mam-c"
+ref = "Technical Specifications"
+note = "970 mm (0,9 m dans le catalogue 2024)"
+
+[diameter]
+value = 0.07
+unit = "m"
+class = "P"
+source = "roketsan-mam-c"
+ref = "Technical Specifications"
+
+[range_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "roketsan-mam-c"
+ref = "Technical Specifications"
+
+[warhead_mass]
+value = 4.2
+unit = "kg"
+class = "E"
+like = "dbs:munition:hydra-70-m151"
+why = "masse de charge non publiée ; charge de 70 mm prise égale à celle de la roquette Hydra 70 M151 du même calibre (le MAM-C dérive de la roquette guidée Cirit de 70 mm)"
+
+[warhead_type]
+value = "blast fragmentation"
+class = "P"
+source = "roketsan-mam-c"
+ref = "Technical Specifications"
+note = "charge multi-usage ou explosive à fragmentation"
+
+[guidance]
+value = "laser seeker"
+class = "P"
+source = "roketsan-mam-c"
+ref = "Technical Specifications"
+note = "autodirecteur laser semi-actif et centrale inertielle"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "bombe : charge comptée comme du TNT faute de type d'explosif publié"
+
+[explosive_mass]
+value = 1.89
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "45,1 % de la charge, moyenne des charges publiées de la même famille : aasm-250, fab-500-umpk, gbu-12, gbu-31, gbu-38, gbu-39, kab-500l, kab-500s-e"

@@ -1,0 +1,15 @@
+key = "ru-su-33-squadron"
+name = "Эскадрилья Су-33"
+nations = ["RU"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:su-33"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-su-34-squadron"
+why = "le régiment embarqué compte deux escadrilles de Su-33 (effectif non publié) ; escadrille de chasse de 12 par analogie"

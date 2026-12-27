@@ -1,0 +1,26 @@
+key = "pl-m1a1-fep-battalion"
+name = "Batalion czołgów M1A1 FEP"
+nations = ["PL"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:pl-m1a1-fep-company"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "rp-bataliony"
+note = "quatre compagnies de combat de 14 chars (standard actuel de 58 chars)"
+
+[[member]]
+key = "dbs:ground:m1a1-fep"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "rp-bataliony"
+note = "58 chars au total moins 4 x 14 : 2 chars du chef de corps et de son adjoint"

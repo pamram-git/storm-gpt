@@ -1,0 +1,11 @@
+key = "aps-153"
+name = "Telephonics AN/APS-153(V)"
+kind = "radar-airborne-maritime"
+manufacturer = "Telephonics"
+
+[range_max]
+value = 92600.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:seaspray-7400e"
+why = "portée non publiée par Telephonics (veille de surface à longue portée, détection de périscopes) ; radar de veille maritime d hélicoptère de même génération et de même rôle que le Seaspray 7400E du Wildcat"

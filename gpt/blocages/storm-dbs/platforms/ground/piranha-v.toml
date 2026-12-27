@@ -1,0 +1,199 @@
+key = "piranha-v"
+name = "Piranha V"
+category = "armoured-personnel-carrier"
+nations = ["DK", "RO"]
+manufacturer = "General Dynamics European Land Systems - MOWAG"
+official = "Piranha V 8x8"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Operators"
+note = "premiers véhicules danois livrés en Suisse en mai 2017 (production en série remise à partir de 2018-2019, 309 au total, achevée en 2023) ; Roumanie : 227 commandés, 36 reçus depuis octobre 2020, 216 livrés en janvier 2026"
+
+[length]
+value = 8.0
+unit = "m"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Specifications"
+note = "7,5 m selon Army Technology"
+
+[width]
+value = 2.99
+unit = "m"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Specifications"
+note = "2,8 m selon Army Technology"
+
+[height]
+value = 2.34
+unit = "m"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Specifications"
+note = "2,25 m selon Army Technology"
+
+[mass_combat]
+value = 30000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Specifications"
+note = "28 t ou 33 t en ordre de combat selon Army Technology"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Specifications"
+note = "2 sans tourelle, 3 pour les versions à tourelle ou tourelleau"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Specifications"
+note = "8 passagers au plus"
+
+[power]
+value = 437000.0
+unit = "W"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Specifications"
+note = "MTU 6V199 TE21 de 437 kW ; Scania DC13 de 480 kW en variante"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Specifications"
+note = "100 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mowag-piranha-v"
+ref = "Specifications"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection de base tout autour contre le 14,5 mm perforant, niveau 4 de la STANAG 4569 (Wikipédia, Piranha V) : B-32, 32 mm à 500 m ; avant de 20 à 23 mm perforant, plus avec blindage additionnel (non retenu)"
+
+[threat_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "même protection sur tout le périmètre"
+
+[visual_range]
+value = 4000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-mowag-piranha-v"
+note = "tourelleau téléopéré de 12,7 mm des versions de transport de troupes danoises ; version roumaine de combat d'infanterie à tourelle Elbit UT30 MK2 de 30 mm (100 véhicules) non retenue ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mowag-piranha-v", "wikipedia-14-5x114"]
+updated = "2026-12-02"
+en = '''The Piranha V is an eight-wheeled armoured vehicle made by General Dynamics European Land Systems - MOWAG, the fifth generation of the Piranha family. The first Danish vehicles were delivered in May 2017 and the 309 Danish vehicles were completed in 2023. Romania has ordered 227, with 216 delivered by January 2026.
+
+The vehicle is 8.0 m long, 2.99 m wide and 2.34 m high and weighs about 30 tonnes in combat order, with figures from 28 to 33 tonnes quoted. A 437 kW MTU diesel (a Scania of 480 kW is an alternative) gives a road speed of 100 km/h and a range of 550 km. The crew is two or three and up to eight infantry are carried. Basic all-round protection stops 14.5 mm armour-piercing rounds, STANAG 4569 level 4. The Danish troop carriers have a remote 12.7 mm turret; the Romanian infantry fighting version has a 30 mm Elbit UT30 MK2 turret and is not modelled.
+
+In STORM the Piranha V is a fast wheeled infantry carrier for Danish and Romanian mechanised units. Its main limit is its armament, which is only a machine gun, so it supports the infantry rather than fighting enemy vehicles.'''
+fr = '''Le Piranha V est un véhicule blindé à huit roues produit par General Dynamics European Land Systems - MOWAG, cinquième génération de la famille Piranha. Les premiers véhicules danois ont été livrés en mai 2017 et les 309 véhicules danois ont été achevés en 2023. La Roumanie en a commandé 227, dont 216 livrés en janvier 2026.
+
+Le véhicule mesure 8,0 m de long, 2,99 m de large et 2,34 m de haut et pèse environ 30 tonnes en ordre de combat, des valeurs de 28 à 33 tonnes étant citées. Un diesel MTU de 437 kW (un Scania de 480 kW en variante) lui donne 100 km/h sur route et 550 km d'autonomie. L'équipage compte deux ou trois hommes et jusqu'à huit fantassins sont transportés. La protection de base sur tout le pourtour arrête les munitions perforantes de 14,5 mm, niveau 4 de la STANAG 4569. Les transports de troupes danois ont un tourelleau télé-opéré de 12,7 mm ; la version roumaine de combat d'infanterie, à tourelle Elbit UT30 MK2 de 30 mm, n'est pas modélisée.
+
+Dans STORM, le Piranha V est un transport d'infanterie rapide à roues pour les unités mécanisées danoises et roumaines. Sa principale limite est son armement, une simple mitrailleuse : il appuie l'infanterie plutôt que de combattre les véhicules ennemis.'''
+
+[image]
+file = "images/ground/piranha-v.webp"
+title = "Mowag Piranha V Danish.jpg"
+author = "Forsvarsministeriets Materiel- og Indkøbsstyrelse"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Mowag_Piranha_V_Danish.jpg"
+illustration = true
+note = "Piranha V danois"

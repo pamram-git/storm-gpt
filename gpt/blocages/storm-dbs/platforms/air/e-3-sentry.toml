@@ -1,0 +1,244 @@
+key = "e-3-sentry"
+name = "E-3 Sentry (AWACS)"
+category = "aew"
+nations = ["US", "FR", "SA"]
+manufacturer = "Boeing"
+official = "E-3 Sentry"
+
+[in_service]
+value = 1978
+unit = "year"
+class = "P"
+source = "usaf-e-3"
+ref = "Initial operating capability"
+note = "avril 1978"
+
+[length]
+value = 46.6
+unit = "m"
+class = "P"
+source = "usaf-e-3"
+
+[height]
+value = 13.0
+unit = "m"
+class = "P"
+source = "usaf-e-3"
+
+[span]
+value = 44.4
+unit = "m"
+class = "P"
+source = "usaf-e-3"
+
+[rotodome_diameter]
+value = 9.1
+unit = "m"
+class = "P"
+source = "usaf-e-3"
+ref = "Rotodome"
+
+[mass_zero_fuel]
+value = 92986.0
+unit = "kg"
+class = "P"
+source = "usaf-e-3"
+ref = "Weight"
+note = "environ, sans carburant"
+
+[mass_max]
+value = 147418.0
+unit = "kg"
+class = "P"
+source = "usaf-e-3"
+ref = "Maximum takeoff weight"
+
+[fuel_internal_volume]
+value = 79.494
+unit = "m3"
+class = "P"
+source = "usaf-e-3"
+ref = "Fuel capacity"
+note = "79 494 litres"
+
+[speed_cruise]
+value = 160.9
+unit = "m/s"
+class = "P"
+source = "usaf-e-3"
+ref = "Speed"
+note = "croisière optimale 360 mph (Mach 0,48)"
+
+[range_internal_altitude]
+value = 9250000.0
+unit = "m"
+class = "P"
+source = "usaf-e-3"
+ref = "Range"
+note = "plus de 5 000 milles nautiques"
+
+[endurance]
+value = 28800.0
+unit = "s"
+class = "P"
+source = "usaf-e-3"
+ref = "Features"
+note = "environ 8 heures sans ravitaillement"
+
+[ceiling]
+value = 8788.0
+unit = "m"
+class = "P"
+source = "usaf-e-3"
+ref = "Ceiling"
+note = "au-dessus de 29 000 ft"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "usaf-e-3"
+ref = "Crew"
+note = "équipage de conduite ; plus 13 à 19 opérateurs de mission"
+
+[wing_area]
+value = 283.0
+unit = "m2"
+class = "P"
+source = "wikipedia-e-3"
+ref = "Specifications"
+
+[mass_empty]
+value = 83915.0
+unit = "kg"
+class = "P"
+source = "wikipedia-e-3"
+ref = "Specifications"
+
+[speed_max]
+value = 237.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-e-3"
+ref = "Specifications"
+note = "461 nœuds"
+
+[fuel_internal]
+value = 70371.0
+unit = "kg"
+class = "P"
+source = "nato-awacs-fleet"
+ref = "Fuel capacity"
+note = "E-3A de l OTAN : 89 610 litres, 70 371 kg"
+
+[rcs_front]
+value = 63.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 190.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 76.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 254.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00761
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 22300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:tf33-pw-100a"
+count = 4
+
+[[sensor]]
+key = "dbs:sensor:an-apy-2"
+source = "aviationweek-e-3"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[sensor]]
+key = "dbs:sensor:e-3-esm"
+source = "wikipedia-e-3"
+ref = "Block 30/35 Modification Program"
+
+[image]
+file = "images/air/e-3-sentry.webp"
+title = "Boeing E-3 Sentry - AWAC - Volkel - NL.jpg"
+author = "Frans Berkelaar"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Boeing_E-3_Sentry_-_AWAC_-_Volkel_-_NL.jpg"
+
+[description]
+sources = ["wikipedia-e-3"]
+updated = "2026-12-02"
+en = '''The Boeing E-3 Sentry is the airborne warning and control system (AWACS) aircraft built on the Boeing 707 airliner, with its radar under a large rotating dome carried on two struts above the rear fuselage. It first flew in its definitive form in the mid-1970s and entered US Air Force service in 1977–1978; production ended in the early 1990s after 68 aircraft.
+
+The E-3 watches a wide area of airspace, detecting low-flying aircraft over land and sea, identifies them, and directs friendly fighters and strike packages through its battle management crew. It has taken part in almost every Western air campaign since the 1980s, from the Gulf War to the Balkans and operations over Eastern Europe.
+
+Besides the United States, the E-3 has been operated by NATO, whose multinational fleet is based at Geilenkirchen in Germany, by France and Saudi Arabia, and until 2021 by the United Kingdom. Ageing fleets are being retired in favour of the E-7 Wedgetail. In STORM the E-3 is the high-flying radar picket of the allied air campaign, a key relay of the data link network.'''
+fr = '''Le Boeing E-3 Sentry est l'avion de détection et de contrôle aéroporté (AWACS) construit sur l'avion de ligne Boeing 707, son radar logé sous un grand radôme tournant porté par deux mâts au-dessus de l'arrière du fuselage. Il vole dans sa forme définitive au milieu des années 1970 et entre en service dans l'US Air Force en 1977-1978 ; la production s'arrête au début des années 1990 après 68 appareils.
+
+L'E-3 surveille une vaste zone d'espace aérien, détecte les aéronefs volant bas au-dessus de la terre comme de la mer, les identifie, et guide les chasseurs et les dispositifs de frappe amis grâce à son équipage de conduite des opérations. Il a participé à presque toutes les campagnes aériennes occidentales depuis les années 1980, de la guerre du Golfe aux Balkans et aux opérations au-dessus de l'Europe de l'Est.
+
+Outre les États-Unis, l'E-3 est mis en œuvre par l'OTAN, dont la flotte multinationale est basée à Geilenkirchen en Allemagne, par la France et l'Arabie saoudite, et jusqu'en 2021 par le Royaume-Uni. Les flottes vieillissantes sont retirées au profit de l'E-7 Wedgetail. Dans STORM, l'E-3 est la sentinelle radar de la campagne aérienne alliée et un relais majeur du réseau de liaison de données.'''

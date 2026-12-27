@@ -1,0 +1,211 @@
+key = "mli-84m"
+name = "MLI-84M Jderul"
+category = "infantry-fighting-vehicle"
+nations = ["RO"]
+manufacturer = "Ratmil Regie Autonomă ; modernisation en coopération roumano-israélienne"
+official = "MLI-84M Jderul"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "MLI-84M1 Jderul"
+note = "MLI-84 de base en service en 1985 (178 construits) ; premiers MLI-84M modernisés à la 282e brigade mécanisée en 2005 ; environ 142 MLI-84 dont 101 modernisés (Wikipedia, non daté) ; le Lynx doit les remplacer ; la fiche décrit le MLI-84M1 (moteur C9, tourelle OWS-25R)"
+
+[length]
+value = 7.335
+unit = "m"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "Specifications"
+note = "7,32 m selon Army Recognition"
+
+[width]
+value = 3.3
+unit = "m"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "Specifications"
+
+[height]
+value = 2.942
+unit = "m"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "Specifications"
+
+[mass_combat]
+value = 17600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "Specifications"
+note = "chef, pilote, tireur ; 2 selon Army Recognition"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "Specifications"
+note = "9 fantassins selon Army Recognition"
+
+[power]
+value = 295000.0
+unit = "W"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "Upgrade details"
+note = "moteur Caterpillar C9 de 396 ch (295 kW) dans le texte, 400 ch dans le tableau"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "Specifications"
+note = "65 km/h ; 90 km/h selon Army Recognition"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mli-84"
+ref = "Specifications"
+note = "550 à 600 km ; 700 km selon Army Recognition"
+
+[threat_hull_front]
+value = 0.02
+unit = "m"
+class = "P"
+source = "wikipedia-12-7x108"
+ref = "Cartridge types"
+note = "protection contre le feu de mitrailleuse lourde de 12,7 mm (Wikipedia MLI-84) ; perforant B-32 : 20 mm d'acier homogène à 500 m"
+
+[visual_range]
+value = 5100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 266.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 399.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 266.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 399.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.02
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.02
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-mli-84"
+note = "canon Oerlikon KBA de 25 mm sous tourelleau OWS-25R ; dotation non publiée"
+
+[[store]]
+key = "dbs:munition:9m14m"
+source = "armyrecognition-mli-84m"
+note = "deux lanceurs 9S415 : Maljutka-2T de série (variante yougoslave du 9M14), quatre Spike en option non modélisés"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "armyrecognition-mli-84m"
+note = "deux missiles prêts au tir sur les lanceurs ; dotation de réserve non publiée"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "armyrecognition-mli-84m"
+note = "mitrailleuse coaxiale de 7,62 mm ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:dshk"
+source = "wikipedia-mli-84"
+note = "DShK de 12,7 mm sur affût pivotant à la trappe arrière gauche du toit ; dotation non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mli-84", "armyrecognition-mli-84m", "wikipedia-12-7x108"]
+updated = "2026-12-02"
+en = '''The MLI-84M Jderul is the Romanian modernisation of the MLI-84 infantry fighting vehicle, built by Ratmil, with Romanian-Israeli cooperation on the upgrade. The base MLI-84 entered service in 1985 (178 built); the first modernised MLI-84M reached the 282nd Mechanised Brigade in 2005. About 142 MLI-84 serve, 101 of them modernised, and the Lynx is to replace them. This sheet describes the MLI-84M1 with a Caterpillar C9 engine and OWS-25R turret.
+
+The vehicle is 7.34 m long, 3.3 m wide and 2.94 m high, weighs 17.6 tonnes and has a crew of three plus eight infantrymen. The 295 kW (396 hp) C9 gives a road speed of 65 km/h and a range of 550 km or more. The hull front resists heavy 12.7 mm machine-gun fire. Armament is a 25 mm Oerlikon KBA cannon in the OWS-25R turret, a coaxial 7.62 mm machine gun, a 12.7 mm DShK on a pivot mount at the rear roof hatch and two ready 9S415 launchers for the Maljutka-2T anti-tank missile.
+
+In STORM the MLI-84M is the standard tracked carrier of Romanian mechanised infantry. Its main limit is protection: its armour stops only heavy machine-gun fire, so it is exposed to autocannons and anti-tank weapons.'''
+fr = '''Le MLI-84M Jderul est la modernisation roumaine du véhicule de combat d'infanterie MLI-84, construit par Ratmil, avec une coopération roumano-israélienne pour la modernisation. Le MLI-84 de base est entré en service en 1985 (178 construits) ; les premiers MLI-84M modernisés ont rejoint la 282e brigade mécanisée en 2005. Environ 142 MLI-84 servent, dont 101 modernisés, et le Lynx doit les remplacer. Cette fiche décrit le MLI-84M1, à moteur Caterpillar C9 et tourelle OWS-25R.
+
+Le véhicule mesure 7,34 m de long, 3,3 m de large et 2,94 m de haut, pèse 17,6 tonnes et compte trois hommes d'équipage plus huit fantassins. Le C9 de 295 kW (396 ch) donne 65 km/h sur route et au moins 550 km d'autonomie. L'avant de la caisse résiste au tir de mitrailleuse lourde de 12,7 mm. L'armement comprend un canon Oerlikon KBA de 25 mm sous tourelleau OWS-25R, une mitrailleuse coaxiale de 7,62 mm, une DShK de 12,7 mm sur affût pivotant à la trappe arrière du toit et deux lanceurs 9S415 prêts au tir pour le missile antichar Maljutka-2T.
+
+Dans STORM, le MLI-84M est le porteur chenillé standard de l'infanterie mécanisée roumaine. Sa principale limite est la protection : son blindage n'arrête que la mitrailleuse lourde, ce qui l'expose aux canons automatiques et aux armes antichars.'''
+
+[image]
+file = "images/ground/mli-84m.webp"
+title = "MLI-84M Jderul Poligonul Mălina.jpg"
+author = "MAPN"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:MLI-84M_Jderul_Poligonul_M%C4%83lina.jpg"
+illustration = true
+note = "MLI-84M Jderul, Roumanie"

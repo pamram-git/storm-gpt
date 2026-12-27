@@ -1,0 +1,54 @@
+key = "giraffe-1x"
+name = "Giraffe 1X (radar 3D léger)"
+category = "ground-radar"
+nations = ["EE", "LV"]
+manufacturer = "Saab"
+official = "Giraffe 1X"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "saab-giraffe-1x-latvia-2022"
+note = "livraisons à la Lettonie annoncées à partir de 2022 par Saab ; contrat américain de dix radars pour l Estonie, la Lettonie et la Lituanie à livrer d ici fin février 2027"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:giraffe-1x"
+source = "saab-giraffe-1x"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["saab-giraffe-1x", "saab-giraffe-1x-latvia-2022", "saab-giraffe-1x-75km-2018", "wikipedia-giraffe-radar"]
+updated = "2026-12-02"
+en = '''The Giraffe 1X is a compact three-dimensional radar made by Saab for very short-range air defence, on land or at sea. It uses an active electronically scanned antenna in X band, can be mounted on a small vehicle, a ship or a fixed mast, and has a sense-and-warn function, with an option for weapon location. In STORM it is used by Estonia and Latvia. Saab announced the first deliveries to Latvia in 2022, and a United States contract covers ten radars for Estonia, Latvia and Lithuania, to be delivered by the end of February 2027.
+
+Saab announces a detection range of 75 km for the portable land version, which weighs under 150 kg in total. The low mass allows it to be moved by a small team and set up quickly, and the radar is designed to watch for low-flying threats in the sense-and-warn role. The crew modelled here is a statistical estimate.
+
+In STORM the Giraffe 1X gives short-range air defence units their own sensor, which can be moved with the unit and placed near the units to protect. Its main limitation is its range, which is shorter than that of medium-range radars, so it must be placed well forward to see low-flying threats within its radar horizon.'''
+fr = '''Le Giraffe 1X est un radar tridimensionnel compact fabriqué par Saab pour la défense aérienne à très courte portée, à terre ou en mer. Il utilise une antenne à balayage électronique actif en bande X, peut être monté sur un petit véhicule, un navire ou un mât fixe, et remplit une fonction de détection et d'alerte, avec une option de localisation d'armes. Dans STORM, il est employé par l'Estonie et la Lettonie. Saab a annoncé les premières livraisons à la Lettonie en 2022, et un contrat américain porte sur dix radars pour l'Estonie, la Lettonie et la Lituanie, à livrer d'ici fin février 2027.
+
+Saab annonce une portée de détection de 75 km pour la version terrestre portable, qui pèse moins de 150 kg au total. Cette faible masse permet à une petite équipe de le déplacer et de l'installer vite, et le radar est conçu pour surveiller les menaces volant bas en mission de détection et d'alerte. L'équipage retenu ici est une estimation statistique.
+
+Dans STORM, le Giraffe 1X donne aux unités de défense aérienne à courte portée un capteur propre, qui se déplace avec l'unité et se place près des unités à protéger. Sa principale limite est sa portée, plus courte que celle des radars de moyenne portée : il doit être placé très en avant pour voir les menaces volant bas dans son horizon radar.'''
+
+[image]
+file = "images/ground/giraffe-1x.webp"
+title = "Iris-T, ILA 2018, Schoenefeld (1X7A6890) (cropped).jpg"
+author = "Matti Blume"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AIris-T%2C_ILA_2018%2C_Schoenefeld_%281X7A6890%29_%28cropped%29.jpg"
+illustration = true
+note = "Giraffe 1X sur le Bv 410 suédois de l'IRIS-T SLS (ILA 2018) : radar du type exact, porteur différent de ceux de l'Estonie et de la Lettonie"

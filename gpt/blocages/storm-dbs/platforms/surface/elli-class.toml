@@ -1,0 +1,360 @@
+key = "elli-class"
+name = "Frégate Elli (type Standard / Kortenaer grec)"
+official = "Elli-class frigate (Kortenaer-class, Standard type)"
+category = "frigate"
+nations = ["GR"]
+manufacturer = "Koninklijke Maatschappij De Schelde et Wilton-Fijenoord"
+
+[in_service]
+value = 1982
+unit = "year"
+class = "P"
+source = "wikipedia-elli-class-frigate"
+note = "Elli admise en 1982, Limnos le 18 septembre 1982 ; huit autres coques achetées d occasion aux Pays-Bas de 1993 à 2004 ; Themistoklis (F465) retirée du service le 20 mars 2026 et Bouboulina (F463) en 2013, non listées"
+
+[length]
+value = 130.5
+unit = "m"
+class = "P"
+source = "navypedia-elli"
+note = "hors tout (121,8 m entre perpendiculaires) ; 130 m selon Wikipedia"
+
+[beam]
+value = 14.6
+unit = "m"
+class = "P"
+source = "navypedia-elli"
+note = "14,5 m selon la page Elli de Wikipedia"
+
+[draught]
+value = 6.2
+unit = "m"
+class = "P"
+source = "navypedia-elli"
+note = "6,2 m sur les hélices, 4,4 m pour la coque"
+
+[displacement_full]
+value = 3800000.0
+unit = "kg"
+class = "P"
+source = "navypedia-elli"
+note = "3 800 t en charge (3 000 t standard) ; 3 500 t standard et 3 800 t maximum selon Wikipedia"
+
+[power]
+value = 38400000.0
+unit = "W"
+class = "P"
+source = "wikipedia-elli-class-frigate"
+note = "COGOG : deux Rolls-Royce Olympus TM3B de 19,2 MW chacune en pointe (2 × 25 700 ch) ; deux Tyne RM1C de 3,7 MW chacune en croisière"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "wikipedia-elli-class-frigate"
+note = "30 nœuds (20 nœuds en croisière)"
+
+[range_cruise]
+value = 8704400.0
+unit = "m"
+class = "P"
+source = "wikipedia-elli-class-frigate"
+note = "4 700 milles nautiques à 16 nœuds, avec une seule turbine Tyne ; même valeur chez Navypedia"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-elli-class-frigate"
+note = "16 nœuds"
+
+[crew]
+value = 200
+unit = "persons"
+class = "P"
+source = "navypedia-elli"
+note = "185 à 220 selon Wikipedia, selon le navire"
+
+[helicopters]
+value = "1 S-70B-6 Aegean Hawk ou 2 AB 212 ASW"
+class = "P"
+source = "wikipedia-elli-class-frigate"
+note = "hangar de Elli et Limnos allongé de 2,2 m pour deux AB 212 ; les AB 212 ont été remplacés en partie par des S-70B-6 (Navypedia)"
+
+[visual_range]
+value = 39700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 21100.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 10600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 42200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 12700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 21100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 23.11
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-elli-class-frigate"
+note = "deux lanceurs quadruples ; version du missile non précisée"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-elli-class-frigate"
+
+[[store]]
+key = "dbs:munition:rim-7-sea-sparrow"
+source = "navypedia-elli"
+note = "lanceur octuple Mk 29 (NATO Sea Sparrow) ; 24 missiles avec rechargements selon Navypedia et la page Kortenaer de Wikipedia"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "navypedia-elli"
+note = "huit en lanceur, seize en rechargement"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "navypedia-elli"
+note = "tubes Mk 32 de 324 mm : quatre tubes et 16 torpilles Mk 46 selon Navypedia, deux tubes triples selon Wikipedia (Elli) et deux tubes doubles (Kortenaer)"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "navypedia-elli"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+source = "wikipedia-elli-class-frigate"
+note = "un canon OTO Melara 76/62 Compact sur les huit ex-néerlandaises ; deux sur Elli et Limnos (non retenus : canon principal unique saisi)"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:phalanx"
+source = "wikipedia-elli-class-frigate"
+note = "un Phalanx Mk 15 sur les ex-néerlandaises (deux sur Elli et Limnos ; un Phalanx supplémentaire ajouté sur certaines après 2010 selon Navypedia)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-elli-class-frigate"
+
+[[weapon]]
+key = "dbs:weapon:rh-202"
+source = "navypedia-elli"
+note = "deux canons Rheinmetall Rh 202 de 20 mm ajoutés à la fin des années 1990 (nombre de tourelleaux non précisé)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "navypedia-elli"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "navypedia-elli"
+note = "deux mitrailleuses de 12,7 mm (désignées 12,7/90, type Browning M2)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "navypedia-elli"
+
+[[sensor]]
+key = "dbs:sensor:lw08"
+source = "wikipedia-elli-class-frigate"
+note = "radar de veille aérienne LW08 remis à niveau"
+
+[[sensor]]
+key = "dbs:sensor:wm-25"
+source = "wikipedia-elli-class-frigate"
+note = "radar de conduite de tir WM25 remis à niveau"
+
+[[sensor]]
+key = "dbs:sensor:stir-1-8"
+source = "navypedia-elli"
+note = "radar de conduite de tir et d illumination STIR 1.8"
+
+[[sensor]]
+key = "dbs:sensor:phs-36"
+source = "navypedia-elli"
+note = "Navypedia : sonar SQS-509 (PHS-36) sur Themistoklis et Nikiforos Fokas, SQS-505 sur les autres, non saisi ; PHS-36 retenu comme sonar de coque générique de la classe"
+
+[[sensor]]
+key = "dbs:sensor:cs-3701"
+source = "wikipedia-elli-class-frigate"
+note = "ESM EDO CS-3701 de la modernisation de mi-vie 2004-2009 ; Scout Mk II et Mirador non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Elli"
+pennant = "F450"
+commissioned = 1982
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "construite pour la Grèce selon Wikipedia (Navypedia : ex-Pieter Florisz) ; admission en 1981 selon Navypedia"
+
+[[ship]]
+name = "Limnos"
+pennant = "F451"
+commissioned = 1982
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "admise le 18 septembre 1982"
+
+[[ship]]
+name = "Adrias"
+pennant = "F459"
+commissioned = 1995
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "admise le 30 juin 1995 selon Wikipedia, le 1er avril 1994 selon Navypedia"
+
+[[ship]]
+name = "Aigaion"
+pennant = "F460"
+commissioned = 1993
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "admise le 14 mai 1993"
+
+[[ship]]
+name = "Navarinon"
+pennant = "F461"
+commissioned = 1995
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "admise le 1er mars 1995 selon Wikipedia, le 1er février 1995 selon Navypedia"
+
+[[ship]]
+name = "Kountouriotis"
+pennant = "F462"
+commissioned = 1997
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "admise le 15 décembre 1997 selon Wikipedia, le 13 décembre selon Navypedia"
+
+[[ship]]
+name = "Kanaris"
+pennant = "F464"
+commissioned = 2002
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "ex-Jan van Brakel, admise le 29 novembre 2002 ; échouée en novembre 2017, remise en service en juillet 2018"
+
+[[ship]]
+name = "Nikiforos Fokas"
+pennant = "F466"
+commissioned = 2003
+status = "active"
+source = "wikipedia-hellenic-navy-active-ships"
+note = "admise en 2003 selon Wikipedia, le 19 novembre 2004 selon Navypedia"
+
+[description]
+sources = ["wikipedia-elli-class-frigate", "navypedia-elli", "wikipedia-hellenic-navy-active-ships"]
+updated = "2026-12-02"
+en = '''The Elli class is the Hellenic Navy's version of the Dutch Kortenaer-class frigate, in the Standard type. Elli and Limnos entered service in 1982, and eight more hulls were bought second-hand from the Netherlands between 1993 and 2004. Bouboulina was withdrawn in 2013 and Themistoklis on 20 March 2026, so the eight ships still active are listed here.
+
+A ship is about 130.5 m long overall, 14.6 m wide and 6.2 m in draught at the propellers, displacing 3,800 tonnes fully loaded. Propulsion is COGOG: two Rolls-Royce Olympus gas turbines of 19.2 MW each for sprint speed and two Tyne turbines for cruising, giving 30 knots and a range of 4,700 nautical miles at 16 knots. The crew is about 200 and the hangar takes one S-70B-6 or two AB 212 ASW helicopters. Armament comprises eight Harpoon missiles, an eight-cell NATO Sea Sparrow launcher with 24 missiles, Mk 46 torpedoes, a 76 mm OTO Melara gun, a Phalanx and light guns.
+
+In STORM the Elli class is a general-purpose escort for anti-surface, air defence and anti-submarine tasks. Its main limit is its age: the sensors and weapons are modernised, but the hull dates from the early 1980s.'''
+fr = '''La classe Elli est la version de la marine hellénique de la frégate néerlandaise de classe Kortenaer, du type Standard. Elli et Limnos ont été admises en 1982, et huit coques supplémentaires ont été achetées d'occasion aux Pays-Bas entre 1993 et 2004. Bouboulina a été retirée en 2013 et Themistoklis le 20 mars 2026 : seuls les huit navires encore actifs sont listés ici.
+
+Un navire mesure environ 130,5 m hors tout, 14,6 m de large et 6,2 m de tirant d'eau sur les hélices, pour 3 800 tonnes en charge. La propulsion est COGOG : deux turbines à gaz Rolls-Royce Olympus de 19,2 MW chacune pour la vitesse de pointe et deux turbines Tyne pour la croisière, ce qui donne 30 nœuds et une autonomie de 4 700 milles nautiques à 16 nœuds. L'équipage est d'environ 200 hommes et le hangar accueille un S-70B-6 ou deux hélicoptères AB 212 ASW. L'armement comprend huit missiles Harpoon, un lanceur octuple NATO Sea Sparrow avec 24 missiles, des torpilles Mk 46, un canon OTO Melara de 76 mm, un Phalanx et des armes légères.
+
+Dans STORM, la classe Elli est une escorteur polyvalent pour la lutte anti-surface, la défense aérienne et la lutte anti-sous-marine. Sa limite principale est son âge : capteurs et armes sont modernisés, mais la coque date du début des années 1980.'''
+
+[image]
+file = "images/surface/elli-class.webp"
+title = "HS Adrias (F 459) left view.jpg"
+author = "Mass Communication Specialist 2nd Class Damon Grosvenor"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:HS_Adrias_%28F_459%29_left_view.jpg"
+illustration = true
+note = "Frégate Adrias (F459), classe Elli, marine grecque, de profil"

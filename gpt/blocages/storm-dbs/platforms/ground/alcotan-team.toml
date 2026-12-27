@@ -1,0 +1,65 @@
+key = "alcotan-team"
+name = "Équipe Alcotán-100"
+category = "infantry-team"
+nations = ["ES"]
+manufacturer = "Instalaza"
+official = "Lanzagranadas LG 100 Alcotán"
+
+[in_service]
+value = 2002
+unit = "year"
+class = "P"
+source = "wikipedia-alcotan-100"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-alcotan-100"
+note = "arme d épaule servie par un seul tireur"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "instalaza-alcotan"
+note = "conduite de tir VOSEL (M2) : intensificateur de lumière (caméra thermique sur la VOSEL (M2)-IR), télémètre laser à sécurité oculaire (2 000 m), calcul automatique du point d impact futur"
+
+[[store]]
+key = "dbs:munition:alcotan-100-at"
+source = "ejercito-alcotan"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "ejercito-alcotan"
+note = "une munition jetable montée sur la conduite de tir réutilisable ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-alcotan-100", "instalaza-alcotan", "ejercito-alcotan"]
+updated = "2026-12-02"
+en = '''The Alcotán-100 is a Spanish 100 mm shoulder-fired anti-tank weapon made by Instalaza. Production began in 1998, and the weapon has been in service with the Spanish armed forces since 2002; Bangladesh is among its export customers. The system pairs a disposable launch tube, which holds the munition, with a reusable VOSEL fire-control unit clipped onto it, and it can be fired from enclosed spaces, which suits urban combat. According to the Spanish Army it can defeat targets ranging from tanks with reactive armour to bunkers, buildings and improvised fortifications.
+
+The VOSEL (M2) unit has an image intensifier (a thermal camera on the VOSEL (M2)-IR version), a magnification of 2.9 and an eye-safe laser rangefinder working out to 2 000 m; its ballistic computer shows the future impact point on moving targets and recognises the munition type. Four munitions exist: the AT anti-tank round, whose tandem warhead penetrates 700 mm of steel behind reactive armour, the BIV dual-purpose round, the ABK anti-bunker round and the MP multi-purpose round with an airburst mode. Effective range is 600 m against point targets, from a minimum of 30 m, and over 1 000 m against area targets. The AT round weighs 10.5 kg in transport configuration.
+
+In STORM the Alcotán team is a single infantryman with the anti-tank round, and its main limitation is its short reach of 600 m and the single munition modelled, the AT round; the number of rounds carried by the team is not published.'''
+fr = '''L'Alcotán-100 est une arme antichar d'épaule espagnole de 100 mm fabriquée par Instalaza. La production a commencé en 1998, et l'arme est en service dans les forces armées espagnoles depuis 2002 ; le Bangladesh figure parmi ses clients étrangers. Le système associe un tube de lancement jetable, qui contient la munition, à une conduite de tir VOSEL réutilisable qui s'y fixe, et il peut être tiré depuis un espace clos, ce qui convient au combat en zone urbaine. Selon l'Ejército de Tierra, il peut neutraliser des objectifs allant du char à blindage réactif aux bunkers, aux bâtiments et aux fortifications de circonstance.
+
+La conduite de tir VOSEL (M2) comprend un intensificateur de lumière (une caméra thermique sur la version VOSEL (M2)-IR), un grossissement de 2,9 et un télémètre laser à sécurité oculaire portant à 2 000 m ; son calculateur balistique affiche le point d'impact futur sur une cible mobile et reconnaît le type de munition. Quatre munitions existent : l'AT antichar, dont la charge en tandem perce 700 mm d'acier derrière un blindage réactif, la BIV à double effet, l'ABK antibunker et la MP polyvalente, avec un mode à explosion aérienne. La portée efficace est de 600 m contre un objectif ponctuel, à partir de 30 m, et de plus de 1 000 m contre un objectif de zone. La munition AT pèse 10,5 kg en configuration de transport.
+
+Dans STORM, l'équipe Alcotán est un fantassin seul armé de la munition antichar, et sa principale limite est sa courte portée de 600 m et la seule munition modélisée, l'AT ; le nombre de munitions emportées par l'équipe n'est pas publié.'''
+
+[image]
+file = "images/ground/alcotan-team.webp"
+title = "Alcotán 100.JPG"
+author = "Marcomogollon"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Alcot%C3%A1n_100.JPG"
+illustration = true
+note = "Lance-roquettes Alcotán-100 exposé seul (sans équipe)"

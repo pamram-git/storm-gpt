@@ -1,0 +1,15 @@
+key = "fr-leclerc-squadron"
+name = "Escadron de chars Leclerc"
+nations = ["FR"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leclerc"
+role = "line"
+
+[member.count]
+value = 15
+unit = "1"
+class = "P"
+source = "wikipedia-fr-char-leclerc"
+note = "Escadron blindé à quatre pelotons, soit 15 chars (page lue le 03/12/2026)."

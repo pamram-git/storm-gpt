@@ -1,0 +1,221 @@
+key = "sirio-class"
+name = "Sirio (patrouilleur hauturier)"
+official = "Pattugliatori d'altura classe Sirio (NUMC)"
+category = "patrol-vessel"
+nations = ["IT"]
+manufacturer = "Fincantieri (Muggiano)"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-sirio-class"
+note = "Sirio admis le 30 mai 2003, Orione le 1er août 2003 ; coque des Comandanti, armement réduit, équipement de lutte contre la pollution"
+
+[length]
+value = 88.6
+unit = "m"
+class = "P"
+source = "fincantieri-sirio-class"
+note = "hors tout ; 80 m entre perpendiculaires"
+
+[beam]
+value = 12.2
+unit = "m"
+class = "P"
+source = "fincantieri-sirio-class"
+
+[draught]
+value = 3.43
+unit = "m"
+class = "P"
+source = "fincantieri-sirio-class"
+note = "tirant d'eau en charge ; 3,84 m selon Wikipedia"
+
+[displacement_full]
+value = 1580000.0
+unit = "kg"
+class = "P"
+source = "fincantieri-sirio-class"
+note = "1 580 t en charge ; 1 548,6 t selon Wikipedia"
+
+[power]
+value = 8640000.0
+unit = "W"
+class = "P"
+source = "fincantieri-sirio-class"
+note = "deux diesels Wärtsilä W12V26XN de 4 320 kW, deux hélices à pas variable"
+
+[speed_max]
+value = 11.32
+unit = "m/s"
+class = "P"
+source = "fincantieri-sirio-class"
+note = "22 nœuds au moins en continu (23 nœuds dans le texte de Wikipedia)"
+
+[range_cruise]
+value = 6112000.0
+unit = "m"
+class = "P"
+source = "fincantieri-sirio-class"
+note = "environ 3 300 milles nautiques à 17 nœuds"
+
+[range_cruise_speed]
+value = 8.75
+unit = "m/s"
+class = "P"
+source = "fincantieri-sirio-class"
+note = "17 nœuds"
+
+[crew]
+value = 70
+unit = "persons"
+class = "P"
+source = "fincantieri-sirio-class"
+note = "72 selon Wikipedia"
+
+[helicopters]
+value = "1 AB-212 ou NH90 (pont d'envol, sans hangar)"
+class = "P"
+source = "fincantieri-sirio-class"
+
+[visual_range]
+value = 27000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 5660.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 2830.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 11300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 3400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 5660.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 122.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 15.69
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-sirio-class"
+note = "deux affûts OTO Melara 25/80 à canon Oerlikon KBA de 25 mm ; emplacement prévu pour un 76/62 Super Rapido à l'avant, non installé ; radar RAN-30X/I (SPS-791) et veille infrarouge Janus-N non modélisés"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-sirio-class"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-sirio-class"
+note = "terminal M-DLP des liaisons 11, 16 et 22 depuis 2012"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Sirio"
+pennant = "P409"
+commissioned = 2003
+status = "active"
+source = "wikipedia-sirio-class"
+
+[[ship]]
+name = "Orione"
+pennant = "P410"
+commissioned = 2003
+status = "active"
+source = "wikipedia-sirio-class"
+
+[description]
+sources = ["wikipedia-sirio-class", "fincantieri-sirio-class"]
+updated = "2026-12-02"
+en = '''The Sirio class are two offshore patrol vessels built by Fincantieri at Riva Trigoso and Muggiano and funded by the Italian transport ministry under a 1998 law. Also called the NUPA series, their design draws largely on the NUMC ships of the Comandanti class. Sirio entered service on 30 May 2003 and Orione on 1 August 2003; both are based at Augusta. Their tasks include surveillance of the economic zone, pollution control, search and rescue, coastal patrol and immigration control.
+
+The ships are 88.6 m long and displace 1 580 t at full load. Two Wärtsilä diesels of 4 320 kW each drive two variable-pitch propellers, giving at least 22 knots and about 3 300 nautical miles at 17 knots. The crew is 70. For oil spills they carry skimmers, tanks for 330 m³ of recovered oil, chemical dispersants and a laboratory. The flight deck takes an AB-212 or NH90 helicopter, but there is no hangar. Armament is two 25 mm guns; the bow is prepared for a 76 mm gun that has not been fitted. A Link 11/16/22 data-link terminal was added in 2012.
+
+In STORM the Sirio class is a patrol and environmental-protection ship for Italian waters, and its main limitation is its light armament, two 25 mm guns only, and the lack of a hangar for sustained helicopter operations.'''
+fr = '''Les Sirio sont deux patrouilleurs hauturiers construits par Fincantieri à Riva Trigoso et au Muggiano et financés par le ministère italien des Transports au titre d'une loi de 1998. Appelés aussi série NUPA, ils reprennent pour l'essentiel le plan des navires NUMC de la classe Comandanti. Le Sirio est entré en service le 30 mai 2003 et l'Orione le 1er août 2003 ; tous deux sont basés à Augusta. Leurs missions comprennent la surveillance de la zone économique, la lutte contre la pollution, le sauvetage en mer, la patrouille côtière et le contrôle de l'immigration.
+
+Les navires mesurent 88,6 m et déplacent 1 580 t en charge. Deux diesels Wärtsilä de 4 320 kW chacun entraînent deux hélices à pas variable, pour au moins 22 nœuds et environ 3 300 milles nautiques à 17 nœuds. L'équipage compte 70 personnes. Contre les marées noires, ils emportent des récupérateurs, des cuves de 330 m³ pour les hydrocarbures récupérés, des dispersants chimiques et un laboratoire. Le pont d'envol reçoit un hélicoptère AB-212 ou NH90, mais il n'y a pas de hangar. L'armement comprend deux canons de 25 mm ; l'avant est prévu pour un canon de 76 mm qui n'a pas été installé. Un terminal de liaisons de données 11, 16 et 22 a été ajouté en 2012.
+
+Dans STORM, la classe Sirio est un patrouilleur de surveillance et de protection de l'environnement pour les eaux italiennes, et sa principale limite est son armement léger, deux canons de 25 mm seulement, et l'absence de hangar pour un emploi durable de l'hélicoptère.'''
+
+[image]
+file = "images/surface/sirio-class.webp"
+title = "Nave Orione (cropped).jpg"
+author = "Carlo Mirante"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Nave_Orione_(cropped).jpg"
+illustration = true
+note = "Orione (P 410), classe Sirio, de profil ; l'étrave d'un petit bâtiment dépasse au bord droit"

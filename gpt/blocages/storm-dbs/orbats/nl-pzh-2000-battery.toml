@@ -1,0 +1,15 @@
+key = "nl-pzh-2000-battery"
+name = "Pantserhouwitserbatterij PzH 2000NL"
+nations = ["NL"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:pzh-2000"
+role = "line"
+
+[member.count]
+value = 9
+unit = "1"
+class = "P"
+source = "wikipedia-en-fire-support-command"
+note = "A et B Battery du 41e bataillon d'artillerie : 9 PzH 2000 chacune."

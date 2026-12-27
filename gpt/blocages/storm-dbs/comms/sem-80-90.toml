@@ -1,0 +1,43 @@
+key = "sem-80-90"
+name = "SEM 80/90"
+official = "Sende-Empfänger SEM 80 / SEM 90"
+kind = "combat-net-radio"
+nations = ["DE"]
+manufacturer = "Standard Elektrik Lorenz (Thales Deutschland)"
+
+[frequency_min]
+value = 30000000.0
+unit = "Hz"
+class = "P"
+source = "greenradio-sem-90"
+ref = "Frequency range"
+note = "30,000 à 79,975 MHz"
+
+[frequency_max]
+value = 79975000.0
+unit = "Hz"
+class = "P"
+source = "greenradio-sem-90"
+ref = "Frequency range"
+
+[power]
+value = 40.0
+unit = "W"
+class = "P"
+source = "greenradio-sem-90"
+ref = "HF output"
+note = "SEM 90 avec l amplificateur LV 90 ; 4 W sans (SEM 80)"
+
+[range_max]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "greenradio-sem-90"
+ref = "Range"
+note = "9 à 30 km selon l antenne et la puissance"
+
+[modulation]
+value = "analogique (FM), voix"
+class = "P"
+source = "wikipedia-bundeswehr-comms"
+note = "radio analogique ; pas de saut de fréquence (balayage de canaux préréglés)"

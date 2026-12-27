@@ -1,0 +1,15 @@
+key = "by-su-30sm-squadron"
+name = "Эскадрилья Су-30СМ"
+nations = ["BY"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:su-30sm"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-belarus-air-force"
+note = "16 Su-30 (8 SM et 8 SM2) à la 61e base aérienne de chasse de Baranovitchi"

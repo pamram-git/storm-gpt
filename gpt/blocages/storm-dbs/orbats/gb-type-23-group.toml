@@ -1,0 +1,15 @@
+key = "gb-type-23-group"
+name = "Type 23 frigate flotilla"
+nations = ["GB"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:type-23-duke"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-rn-ships"
+note = "Page lue : cinq Type 23 (Somerset, Sutherland, Kent, Portland, St Albans), Devonport."

@@ -1,0 +1,104 @@
+key = "96l6"
+name = "96L6E (radar de veille tous azimuts du S-400)"
+category = "ground-radar"
+nations = ["RU"]
+official = "96Л6Е"
+
+[chassis]
+value = "MZKT-7930"
+class = "P"
+source = "missilery-96l6e"
+ref = "96L6E"
+note = "version à un module (poste TM966E) sur châssis 8x8 MZKT-7930 ; une version à deux modules (poste d antenne 966AA00E et poste d équipements 966FF00E, jusqu à 100 m l un de l autre) et un mât 40V6M tracté par un MAZ-537G existent aussi"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "missilery-96l6e"
+ref = "96L6E"
+note = "jusqu à 3 personnes pour le calcul de combat, plus jusqu à 4 postes d opérateur déportés"
+
+[length]
+value = 12.7
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "châssis nu MZKT-7930, sans le poste radar ; 12,7 m (MZKT-7930)"
+
+[width]
+value = 3.0
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "châssis nu MZKT-7930, sans le poste radar ; 3 m (MZKT-7930)"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "châssis nu MZKT-7930, sans le poste radar ; 70 km/h (MZKT-7930)"
+
+[rcs_front]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:96l6"
+source = "missilery-96l6e"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/96l6.webp"
+title = "S-400 Triumf with 96L6.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:S-400_Triumf_with_96L6.jpg"
+
+[description]
+sources = ["missilery-96l6e", "wikipedia-s-400"]
+updated = "2026-12-03"
+en = '''The 96L6E is the all-round surveillance radar of the Russian S-400 air defence system. It detects air targets over a published range of 5 to 300 km and follows up to 100 tracks; the export version 96L6E2 is limited to 20. It works in C band and cues the fire units of the system.
+
+The single-module version places the radar post, called TM966E, on an 8x8 MZKT-7930 chassis. A two-module version also exists, with an antenna post and an equipment post which can stand up to 100 m apart, along with a 40V6M mast towed by a MAZ-537G. A combat crew of up to three operates the radar, and up to four remote operator stations can be added. The deployment time and the dimensions of the vehicle are not entered here.
+
+In STORM the 96L6E is a long-range air search radar that gives early warning and tracks for the S-400 fire units, and its main limitation is that, as a ground radar tied to a deployed position, it is a high-value target that radiates and can be located.'''
+fr = '''Le 96L6E est le radar de veille tous azimuts du système de défense aérienne russe S-400. Il détecte les cibles aériennes sur une plage publiée de 5 à 300 km et suit jusqu'à 100 pistes ; la version d'exportation 96L6E2 est limitée à 20. Il travaille en bande C et désigne les cibles aux unités de tir du système.
+
+La version à un module place le poste radar, appelé TM966E, sur un châssis 8x8 MZKT-7930. Il existe aussi une version à deux modules, avec un poste d'antenne et un poste d'équipements pouvant être distants de 100 m, ainsi qu'un mât 40V6M tracté par un MAZ-537G. Un équipage de combat de trois hommes au plus sert le radar, et jusqu'à quatre postes d'opérateur déportés peuvent s'y ajouter. Le temps de déploiement et les dimensions du véhicule ne sont pas saisis ici.
+
+Dans STORM, le 96L6E est un radar de veille aérienne à longue portée qui assure l'alerte et la poursuite pour les unités de tir du S-400, et sa principale limite est que, radar au sol lié à une position déployée, c'est une cible de grande valeur qui rayonne et peut être localisée.'''

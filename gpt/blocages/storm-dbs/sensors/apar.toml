@@ -1,0 +1,25 @@
+key = "apar"
+name = "APAR"
+kind = "radar-naval-multifunction"
+manufacturer = "Thales Nederland"
+
+[band]
+value = "X"
+class = "P"
+source = "thales-naval-radars"
+note = "premier radar naval à antenne active (AESA)"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "P"
+source = "wikipedia-apar"
+note = "portée instrumentée de poursuite des cibles aériennes, 150 km ; même valeur pour le Block 2 (edr-apar-block-2-2018)"
+
+[illumination_channels]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-apar"
+ref = "Capabilities"
+note = "32 missiles semi-actifs guidés à la fois, dont 16 en phase terminale (illumination ICWI)"

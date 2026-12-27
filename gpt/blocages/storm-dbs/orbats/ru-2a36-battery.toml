@@ -1,0 +1,15 @@
+key = "ru-2a36-battery"
+name = "Батарея пушек 2А36 «Гиацинт-Б»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:2a36"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-2s19m2-battery"
+why = "batterie de six pièces de 152 mm comme celle du 2S19M2 ; effectif propre à la pièce non publié"

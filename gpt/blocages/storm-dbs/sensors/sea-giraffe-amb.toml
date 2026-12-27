@@ -1,0 +1,24 @@
+key = "sea-giraffe-amb"
+name = "Sea Giraffe AMB"
+kind = "radar-naval-volume-search"
+manufacturer = "Saab"
+
+[band]
+value = "C"
+class = "P"
+source = "saab-sea-giraffe-amb-th"
+note = "bande G OTAN"
+
+[revisit_time]
+value = 1.0
+unit = "s"
+class = "P"
+source = "saab-sea-giraffe-amb-th"
+note = "surveillance sur 360 degrés, revisite d une seconde"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "saab-giraffe-family-2022"
+note = "version Mod C"

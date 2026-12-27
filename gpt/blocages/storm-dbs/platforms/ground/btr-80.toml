@@ -1,0 +1,230 @@
+key = "btr-80"
+name = "BTR-80"
+category = "armoured-personnel-carrier"
+nations = ["HU", "MK", "RU"]
+manufacturer = "Usine de construction mécanique d'Arzamas"
+official = "БТР-80"
+
+[in_service]
+value = 1986
+unit = "year"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Infobox"
+note = "adopté en 1985 selon le texte ; Hongrie : 260 en service en 2024 (555 reçus de Russie de 1996 à 1999, 66 vendus à la Serbie en 2024) ; Macédoine du Nord : 12 en 2024"
+
+[length]
+value = 7.7
+unit = "m"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+
+[width]
+value = 2.9
+unit = "m"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+
+[height]
+value = 2.41
+unit = "m"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+
+[mass_combat]
+value = 13600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+note = "masse donnée sans précision de chargement"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+
+[power]
+value = 190000.0
+unit = "W"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+note = "KamAZ-7403, 260 ch"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+note = "80 km/h ; 80 à 90 km/h selon la source"
+
+[speed_max_water]
+value = 2.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+note = "10 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Specifications"
+
+[steel_hull_front]
+value = 0.01
+unit = "m"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Protection"
+note = "caisse de 10 mm (9 mm dans le texte de la source)"
+
+[steel_hull_side]
+value = 0.01
+unit = "m"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Protection"
+note = "caisse de 10 mm"
+
+[steel_turret_front]
+value = 0.007
+unit = "m"
+class = "P"
+source = "wikipedia-btr-80"
+ref = "Protection"
+note = "tourelle de 7 mm (9 mm dans le texte de la source)"
+
+[visual_range]
+value = 4100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 293.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 293.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.01
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "10 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.01
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "10 mm d'acier"
+
+[armour_turret_front_ke]
+value = 0.007
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "7 mm d'acier"
+
+[armour_turret_front_ce]
+value = 0.007
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front"]
+note = "7 mm d'acier"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "10 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "wikipedia-btr-80"
+note = "KPVT de 14,5 mm, version de véhicule de la KPV (même cartouche 14,5 × 114 mm ; la fiche de l'arme porte un nom d'affût naval) ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-btr-80"
+note = "PKT coaxiale de 7,62 mm ; dotation non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-btr-80"]
+updated = "2026-12-02"
+en = '''The BTR-80 is a Soviet 8×8 amphibious armoured personnel carrier built at the Arzamas plant and adopted in 1985, replacing the BTR-60 and BTR-70. About 5 000 have been built. In STORM it is used by Hungary, which had 260 in service in 2024 after receiving 555 from Russia between 1996 and 1999, and by North Macedonia, with 12.
+
+Compared with the BTR-70, it has a single 260 hp turbocharged diesel in place of two petrol engines. The vehicle is 7.7 m long, 2.9 m wide and 2.41 m high and weighs 13.6 tonnes. It carries a crew of three and seven infantrymen, who can leave through split side doors even while moving. Road speed is about 80 km/h with a range of 600 km, and it swims at about 10 km/h using a hydrojet. The hull is 10 mm of steel and the turret 7 mm, protecting only against small-arms ball ammunition and splinters. The turret holds a 14.5 mm KPVT machine gun with a coaxial 7.62 mm PKT, both able to elevate to 60 degrees.
+
+In STORM the BTR-80 is a fast, amphibious battlefield taxi with light fire support. Its main limitation is its thin armour, which a heavy machine gun or an autocannon can defeat, and its weak manual, unstabilised weapon.'''
+fr = '''Le BTR-80 est un véhicule de transport de troupes blindé amphibie soviétique 8×8, construit à l'usine d'Arzamas et adopté en 1985, en remplacement des BTR-60 et BTR-70. Environ 5 000 exemplaires ont été construits. Dans STORM, il est employé par la Hongrie, qui en comptait 260 en service en 2024 après en avoir reçu 555 de Russie entre 1996 et 1999, et par la Macédoine du Nord, avec 12.
+
+Par rapport au BTR-70, il reçoit un seul diesel turbocompressé de 260 ch au lieu de deux moteurs à essence. Le véhicule mesure 7,7 m de long, 2,9 m de large et 2,41 m de haut et pèse 13,6 tonnes. Il transporte trois hommes d'équipage et sept fantassins, qui peuvent sortir par des portes latérales en deux parties, même en marche. La vitesse sur route est d'environ 80 km/h pour 600 km d'autonomie, et il nage à environ 10 km/h grâce à un hydrojet. La caisse est en acier de 10 mm et la tourelle de 7 mm, ce qui ne protège que contre les balles d'armes légères et les éclats. La tourelle porte une mitrailleuse KPVT de 14,5 mm avec une PKT coaxiale de 7,62 mm, toutes deux pointables jusqu'à 60 degrés.
+
+Dans STORM, le BTR-80 est un taxi de champ de bataille rapide et amphibie, doté d'un appui-feu léger. Sa principale limite est son blindage mince, que vient à bout une mitrailleuse lourde ou un canon automatique, et son armement faible, à pointage manuel et non stabilisé.'''
+
+[image]
+file = "images/ground/btr-80.webp"
+title = "Btr-80 in Serbia.jpg"
+author = "SPC Glenn W. Suggs"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Btr-80_in_Serbia.jpg"
+illustration = true
+note = "BTR-80 en Serbie"

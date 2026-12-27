@@ -1,0 +1,19 @@
+key = "arbalet"
+name = "FH01 Arbalet"
+official = "Арбалет"
+kind = "radar-airborne-ground-surveillance"
+manufacturer = "Phazotron-NIIR"
+
+[band]
+value = "Ka"
+class = "P"
+source = "twz-ka-52m"
+note = "bande Ka (longueur d onde de 8 mm), antenne mécanique de 0,8 m"
+
+[range_max]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "ruwiki-arbalet"
+ref = "Дальность обнаружения наземных целей"
+note = "cible de type char : 12 km ; pont : 25 km"

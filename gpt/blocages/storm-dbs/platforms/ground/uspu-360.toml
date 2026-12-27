@@ -1,0 +1,139 @@
+key = "uspu-360"
+name = "RK-360MTs Neptune (lanceur USPU-360)"
+category = "coastal-defence"
+nations = ["UA"]
+manufacturer = "Luch Design Bureau"
+official = "УСПУ-360"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-neptune"
+
+[chassis]
+value = "Tatra T815-7"
+class = "P"
+source = "wikipedia-neptune"
+note = "châssis tchèque après le prototype KrAZ-7634"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "luch-neptune"
+note = "60 km/h sur route"
+
+[length]
+value = 9.47
+unit = "m"
+class = "E"
+like = "dbs:ground:atmos-2000"
+why = "valeur d'un châssis Tatra T815 proche ; le prototype était sur KrAZ-7634 ; châssis Tatra, sans le bloc de lancement (Tatra 815-7)"
+
+[width]
+value = 2.55
+unit = "m"
+class = "E"
+like = "dbs:ground:atmos-2000"
+why = "valeur d'un châssis Tatra T815 proche ; le prototype était sur KrAZ-7634 ; châssis Tatra, sans le bloc de lancement (Tatra 815-7)"
+
+[height]
+value = 2.73
+unit = "m"
+class = "E"
+like = "dbs:ground:atmos-2000"
+why = "valeur d'un châssis Tatra T815 proche ; le prototype était sur KrAZ-7634 ; châssis Tatra, sans le bloc de lancement (Tatra 815-7)"
+
+[mass_combat]
+value = 38000.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:atmos-2000"
+why = "valeur d'un châssis Tatra T815 proche ; le prototype était sur KrAZ-7634 ; masse totale autorisée d'un châssis Tatra 8×8 proche (Tatra T815-790R99 8x8 chassis)"
+
+[visual_range]
+value = 4700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 443.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 665.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 443.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 665.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 1 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:r-360-neptune"
+source = "luch-neptune"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "luch-neptune"
+note = "quatre missiles par lanceur"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/uspu-360.webp"
+title = "Neptun missile complex Launcher, Kyiv 2019, 08.jpg"
+author = "VoidWanderer"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ANeptun_missile_complex_Launcher%2C_Kyiv_2019%2C_08.jpg"
+
+[description]
+sources = ["wikipedia-neptune", "luch-neptune"]
+updated = "2026-11-30"
+en = '''The RK-360MTs Neptune is a Ukrainian coastal defence missile system developed by the Luch design bureau in Kyiv and in service since 2021. Its USPU-360 launchers, on trucks, each carry four R-360 Neptune anti-ship missiles, and a battery includes command, transport-loading and radar vehicles.
+
+The R-360, derived from the Soviet Kh-35 but extensively redesigned, is a subsonic sea-skimming missile with an active radar seeker and a range of about 280 kilometres, extended in later versions. On 13 April 2022, two Neptunes sank the Russian cruiser Moskva, flagship of the Black Sea Fleet, one of the most significant naval events of the war. Ukraine has since developed longer-range land-attack versions, used against targets in Crimea and Russia.
+
+In STORM the USPU-360 launches Neptune sea-skimming anti-ship missiles, the weapon that sank the cruiser Moskva.'''
+fr = '''Le RK-360MTs Neptune est un système ukrainien de défense côtière par missiles développé par le bureau d'études Louch à Kiev et en service depuis 2021. Ses lanceurs USPU-360, sur camions, emportent chacun quatre missiles antinavires R-360 Neptune, et une batterie comprend des véhicules de commandement, de transport-chargement et de radar.
+
+Le R-360, dérivé du Kh-35 soviétique mais profondément repensé, est un missile subsonique qui rase la mer, avec un autodirecteur radar actif et une portée d'environ 280 kilomètres, accrue dans les versions suivantes. Le 13 avril 2022, deux Neptune ont coulé le croiseur russe Moskva, navire amiral de la flotte de la mer Noire, l'un des événements navals majeurs de la guerre. L'Ukraine a depuis développé des versions d'attaque terrestre à plus longue portée, employées contre des cibles en Crimée et en Russie.
+
+Dans STORM, l'USPU-360 lance des missiles antinavires Neptune au ras des vagues, l'arme qui a coulé le croiseur Moskva.'''

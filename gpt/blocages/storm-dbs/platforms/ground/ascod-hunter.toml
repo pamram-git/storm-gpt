@@ -1,0 +1,165 @@
+key = "ascod-hunter"
+name = "ASCOD Hunter (Lettonie)"
+category = "infantry-fighting-vehicle"
+nations = ["LV"]
+manufacturer = "GDELS – Santa Bárbara Sistemas"
+official = "ASCOD 2 Hunter"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "defensepost-hunter-2026"
+note = "premier véhicule livré en octobre 2026 ; 84 commandés, livraisons jusqu en 2029"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "mod-lv-ascod"
+
+[troops]
+value = 6
+unit = "persons"
+class = "P"
+source = "mod-lv-ascod"
+
+[power]
+value = 809000.0
+unit = "W"
+class = "P"
+source = "defensepost-hunter-2026"
+note = "1 100 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "defensepost-hunter-2026"
+note = "70 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "defensepost-hunter-2026"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "esd-ascod-latvia-2025"
+note = "deux groupes de quatre lance-pots fumigènes sur la tourelle essayée en Lettonie"
+
+[length]
+value = 6.98
+unit = "m"
+class = "P"
+source = "armyrecognition-ascod-apc"
+note = "famille ASCOD ; valeur de la famille ASCOD, non publiée pour le Hunter letton"
+
+[width]
+value = 3.15
+unit = "m"
+class = "P"
+source = "armyrecognition-ascod-apc"
+note = "famille ASCOD ; valeur de la famille ASCOD, non publiée pour le Hunter letton"
+
+[height]
+value = 2.09
+unit = "m"
+class = "P"
+source = "armyrecognition-ascod-apc"
+note = "famille ASCOD, hauteur sans doute hors tourelle ; valeur de la famille ASCOD, non publiée pour le Hunter letton"
+
+[mass_combat]
+value = 42000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-ascod-apc"
+note = "famille ASCOD ; masse maximale, la même page donne aussi 45 t ; valeur de la famille ASCOD, non publiée pour le Hunter letton"
+
+[visual_range]
+value = 3600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 241.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 362.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 241.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 362.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "esd-ascod-latvia-2025"
+note = "tourelle téléopérée Elbit UT30 Mk2, Mk44 Bushmaster II de 30 mm"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "elbit-ut30mk2"
+note = "mitrailleuse coaxiale de 7,62 mm de la tourelle UT30 Mk2, modèle non nommé ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/ascod-hunter.webp"
+title = "Daiga Mieriņa apmeklē NATO daudznacionālās brigādes mācību paraugdemonstrējumus 2024.gada 14.novembris - 17.jpg"
+author = "Saeima"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Daiga_Mieri%C5%86a_apmekl%C4%93_NATO_daudznacion%C4%81l%C4%81s_brig%C4%81des_m%C4%81c%C4%ABbu_paraugdemonstr%C4%93jumus_2024.gada_14.novembris_-_17.jpg"
+
+[description]
+sources = ["esd-ascod-latvia-2025", "mod-lv-ascod", "defensepost-hunter-2026"]
+updated = "2026-11-30"
+en = '''The ASCOD Hunter is the version of the ASCOD tracked infantry fighting vehicle ordered by Latvia from General Dynamics European Land Systems and Santa Bárbara Sistemas, with first deliveries expected in 2026. It gives the Latvian armed forces their first tracked armoured fighting vehicles, as Baltic states reinforce their defence against Russia.
+
+The ASCOD family, in service in Spain as the Pizarro and in Austria as the Ulan, is a medium-weight tracked vehicle with modular armour. The Latvian version is fitted with an unmanned turret armed with a 30 mm Mk44 cannon and a coaxial machine gun, and can carry anti-tank missiles. It carries a crew of three and a squad of infantry.
+
+In STORM the ASCOD Hunter is a modern Latvian infantry fighting vehicle with an unmanned 30 mm turret.'''
+fr = '''L'ASCOD Hunter est la version du véhicule de combat d'infanterie chenillé ASCOD commandée par la Lettonie à General Dynamics European Land Systems et Santa Bárbara Sistemas, avec des premières livraisons attendues en 2026. Il donne aux forces armées lettones leurs premiers véhicules blindés de combat chenillés, alors que les États baltes renforcent leur défense face à la Russie.
+
+La famille ASCOD, en service en Espagne sous le nom de Pizarro et en Autriche sous celui d'Ulan, est un véhicule chenillé de poids moyen à blindage modulaire. La version lettone reçoit une tourelle téléopérée armée d'un canon Mk44 de 30 mm et d'une mitrailleuse coaxiale, et peut emporter des missiles antichars. Il transporte un équipage de trois et un groupe de fantassins.
+
+Dans STORM, l'ASCOD Hunter est un véhicule de combat d'infanterie letton moderne à tourelle téléopérée de 30 mm.'''

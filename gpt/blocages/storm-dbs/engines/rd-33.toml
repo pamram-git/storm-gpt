@@ -1,0 +1,44 @@
+key = "rd-33"
+name = "Klimov RD-33"
+official = "РД-33"
+kind = "turbofan-afterburning"
+manufacturer = "Klimov"
+
+[thrust_dry]
+value = 50000.0
+unit = "N"
+class = "P"
+source = "wikipedia-rd-33"
+ref = "Specifications"
+note = "50,0 kN à sec, RD-33 de base"
+
+[thrust_afterburner]
+value = 81300.0
+unit = "N"
+class = "P"
+source = "wikipedia-rd-33"
+ref = "Specifications"
+note = "81,3 kN avec postcombustion"
+
+[sfc_dry]
+value = 2.083e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-rd-33"
+ref = "Specifications"
+note = "75 kg/(kN·h)"
+
+[sfc_afterburner]
+value = 5.225e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-rd-33"
+ref = "Specifications"
+note = "188,1 kg/(kN·h)"
+
+[mass]
+value = 1055.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rd-33"
+ref = "Specifications"

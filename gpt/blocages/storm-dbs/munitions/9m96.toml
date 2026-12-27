@@ -1,0 +1,74 @@
+key = "9m96"
+name = "9M96 (Redut)"
+official = "9М96"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "Almaz-Antey (Fakel)"
+
+[mass]
+value = 333.0
+unit = "kg"
+class = "P"
+source = "deagel-9m96"
+ref = "Weight"
+
+[length]
+value = 4.8
+unit = "m"
+class = "P"
+source = "deagel-9m96"
+ref = "Length"
+
+[diameter]
+value = 0.24
+unit = "m"
+class = "P"
+source = "deagel-9m96"
+ref = "Diameter"
+
+[warhead_mass]
+value = 24.0
+unit = "kg"
+class = "P"
+source = "deagel-9m96"
+ref = "Warhead"
+note = "charge à éclats dirigés, fusée radioélectrique"
+
+[range_max]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "deagel-9m96"
+ref = "Max Range"
+note = "version 9M96 ; 120 km pour la 9M96E2"
+
+[range_min]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "deagel-9m96"
+ref = "Min Range"
+
+[speed_max]
+value = 763.9
+unit = "m/s"
+class = "P"
+source = "www1-9m96d-2024"
+ref = "скорость"
+note = "jusqu à 2 750 km/h (9M96D)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 8.42
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

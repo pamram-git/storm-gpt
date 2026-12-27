@@ -1,0 +1,34 @@
+key = "cfm56-7b27"
+name = "CFM56-7B27"
+kind = "turbofan"
+manufacturer = "CFM International"
+
+[thrust_dry]
+value = 121436
+unit = "N"
+class = "P"
+source = "wikipedia-cfm56"
+ref = "CFM56-7B"
+note = "27 300 lbf ; même poussée dans la fiche NAVAIR du P-8A"
+
+[sfc_dry]
+value = 1.05e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-cfm56"
+ref = "CFM56-7B"
+note = "consommation au décollage de la série -7B, 10,1 à 10,9 g/(kN.s) ; pas de valeur en croisière publiée"
+
+[mass]
+value = 2370.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cfm56"
+ref = "CFM56-7B"
+
+[bypass_ratio]
+value = 5.1
+unit = "1"
+class = "P"
+source = "wikipedia-cfm56"
+ref = "CFM56-7B"

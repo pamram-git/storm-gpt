@@ -1,0 +1,249 @@
+key = "t-72b"
+name = "T-72B (obr. 1985/1989, Kontakt-1)"
+category = "main-battle-tank"
+nations = ["RU"]
+manufacturer = "Uralvagonzavod"
+official = "Т-72Б"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Main models"
+note = "T-72B en 1985 (nouveau canon, stabilisateur, viseurs, missile Svir) ; Wikipedia : le char le plus nombreux de l armée russe est le T-72B3, puis les anciens T-72B modèles 1985 et 1989 ; plus de 10 000 T-72 russes dont environ 2 000 en service et 8 000 en réserve, surtout des T-72B ; fiche T-72B non modernisé, avec le blindage réactif Kontakt-1 de la ligne 1985 du tableau de protection (le tableau donne Kontakt-5 pour la production de 1988)"
+
+[mass_combat]
+value = 44500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications"
+note = "44,5 t pour le T-72B ; 44,5 t aussi dans FAS (T-72S)"
+
+[length]
+value = 9.73
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications"
+note = "canon vers l avant ; 6,67 à 6,86 m pour la caisse"
+
+[width]
+value = 3.59
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications"
+note = "3,40 à 3,59 m selon la configuration"
+
+[height]
+value = 2.23
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications"
+note = "chef de char, tireur, pilote ; chargeur automatique"
+
+[power]
+value = 630000.0
+unit = "W"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications"
+note = "diesel V-84-1 de 840 ch (630 kW)"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications"
+note = "60 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Specifications"
+note = "650 à 700 km avec fûts de carburant"
+
+[armour_turret_front_ke]
+value = 0.53
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Armour"
+note = "T-72B avec Kontakt-1 (1985) : 520 à 540 mm contre flèche, milieu retenu ; avec Kontakt-5, 770 à 800 mm"
+
+[armour_turret_front_ce]
+value = 0.925
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Armour"
+note = "T-72B avec Kontakt-1 (1985) : 900 à 950 mm contre charge creuse, milieu retenu"
+
+[armour_hull_front_ke]
+value = 0.505
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Armour"
+note = "T-72B avec Kontakt-1 (1985) : 480 à 530 mm contre flèche, milieu retenu"
+
+[armour_hull_front_ce]
+value = 0.9
+unit = "m"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Armour"
+note = "T-72B avec Kontakt-1 (1985) : 900 mm contre charge creuse"
+
+[era]
+value = "light"
+class = "P"
+source = "wikipedia-t-72"
+ref = "Armour"
+note = "Kontakt-1 (ligne 1985 du tableau de protection) ; Kontakt ou Kontakt-5 selon FAS"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "fas-t-72"
+ref = "Fire control"
+note = "télémètre laser TPD-K1(M), présent sur les T-72 depuis 1974 d après Wikipedia"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "fas-t-72"
+ref = "Main Gun Stabilization"
+note = "stabilisateur 2E42-2 dans deux plans (tableau T-72S de FAS) ; 2E42 hydro-électrique du 2A46M selon Wikipedia (2A46)"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 468.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 702.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 468.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 702.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:2a46m"
+source = "wikipedia-2a46"
+ref = "Variants"
+note = "canon 2A46M de la fiche (T-72B, stabilisateur 2E42, missile Svir 3UBK14)"
+
+[[store]]
+key = "dbs:munition:9m119-svir"
+source = "wikipedia-2a46"
+ref = "Variants"
+note = "missile Svir (9K120) tiré par le canon 2A46M ; le Refleks n apparaît qu avec le T-72B3"
+
+[store.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:ground:t-72b3"
+why = "nombre de missiles du T-72B non publié par les pages lues ; même canon de la série 2A46M et même chargeur à carrousel que le T-72B3, qui emporte 6 missiles (Jane's, 45 coups dont 6 sur la série T-72B)"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-72"
+note = "PKT coaxiale de 7,62 mm ; dotation non publiée dans les pages lues"
+
+[weapon.count]
+value = 1250
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-t-72"
+note = "NSVT de 12,7 mm du chef de char"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "E"
+like = "dbs:ground:t-64bv"
+why = "dotation non publiée pour ce char ; même tourelle soviétique à PKT coaxiale et NSVT de chef de char que le T-64B (Wikipedia : 1 250 et 300 coups)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/t-72b.webp"
+title = "T-72B mod. 1989 01.jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:T-72B_mod._1989_01.jpg"
+
+[description]
+sources = ["wikipedia-t-72", "fas-t-72", "wikipedia-2a46"]
+updated = "2026-12-03"
+en = '''The T-72B is the 1985 model of the Soviet T-72 main battle tank, built by Uralvagonzavod, with a new gun, stabiliser, sights and the Svir guided missile. The Russian army has more than 10 000 T-72 of all kinds, about 2 000 in service and 8 000 in reserve, mostly T-72B. The most numerous tank in service is the upgraded T-72B3. This entry is the unmodernised T-72B with Kontakt-1 reactive armour.
+
+The tank weighs 44.5 tonnes and measures 9.73 m long with the gun forward, 3.59 m wide and 2.23 m high. A 630 kW V-84-1 diesel gives 60 km/h on roads and a range of 500 km. An autoloader replaces the loader, so three crew serve it. The 125 mm 2A46M gun fires shells and Svir missiles. The turret front resists about 530 mm against kinetic rounds and 925 mm against shaped charges; the hull front about 505 mm and 900 mm. A laser rangefinder is fitted and the 2E42 stabiliser works in two planes. A coaxial PKT and a commander's 12.7 mm NSVT complete the armament.
+
+In STORM the T-72B is the backbone armour of Russian reserve and second-line units, and its main limitation is its protection, which relies on light Kontakt-1 reactive armour, well below that of later T-72 and T-90 variants.'''
+fr = '''Le T-72B est le modèle 1985 du char de combat soviétique T-72, construit par Uralvagonzavod, avec un nouveau canon, un nouveau stabilisateur, de nouveaux viseurs et le missile guidé Svir. L'armée russe compte plus de 10 000 T-72 de tous types, dont environ 2 000 en service et 8 000 en réserve, surtout des T-72B. Le char le plus nombreux en service est le T-72B3 modernisé. Cette fiche décrit le T-72B non modernisé, avec le blindage réactif Kontakt-1.
+
+Le char pèse 44,5 tonnes et mesure 9,73 m de long canon en avant, 3,59 m de large et 2,23 m de haut. Un diesel V-84-1 de 630 kW donne 60 km/h sur route et 500 km d'autonomie. Un chargeur automatique remplace le chargeur : trois hommes suffisent à l'équipage. Le canon de 125 mm 2A46M tire des obus et des missiles Svir. L'avant de tourelle résiste à environ 530 mm contre les munitions cinétiques et 925 mm contre les charges creuses ; l'avant de caisse à environ 505 mm et 900 mm. Un télémètre laser est installé et le stabilisateur 2E42 agit dans deux plans. Une PKT coaxiale et une NSVT de 12,7 mm du chef de char complètent l'armement.
+
+Dans STORM, le T-72B est le char de base des unités russes de réserve et de seconde ligne, et sa principale limite est sa protection, qui repose sur un blindage réactif léger Kontakt-1, bien inférieure à celle des variantes plus récentes de T-72 et de T-90.'''

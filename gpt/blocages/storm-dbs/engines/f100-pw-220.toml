@@ -1,0 +1,43 @@
+key = "f100-pw-220"
+name = "Pratt & Whitney F100-PW-220"
+kind = "turbofan-afterburning"
+manufacturer = "Pratt & Whitney"
+
+[thrust_dry]
+value = 64900.0
+unit = "N"
+class = "P"
+source = "wikipedia-f100"
+ref = "Specifications (F100-PW-220)"
+note = "14 590 lbf en puissance militaire (pleine poussée à sec)"
+
+[thrust_afterburner]
+value = 105700.0
+unit = "N"
+class = "P"
+source = "wikipedia-f100"
+ref = "Specifications (F100-PW-220)"
+note = "23 770 lbf avec postcombustion"
+
+[sfc_dry]
+value = 2.068e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-f100"
+ref = "Specifications (F100-PW-220)"
+note = "0,73 lb/(lbf·h) en puissance militaire"
+
+[mass]
+value = 1467.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f100"
+ref = "Specifications (F100-PW-220)"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"

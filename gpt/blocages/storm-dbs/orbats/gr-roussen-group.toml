@@ -1,0 +1,15 @@
+key = "gr-roussen-group"
+name = "Πυραυλάκατοι κλάσης Ρούσσεν"
+nations = ["GR"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:roussen-class"
+role = "line"
+
+[member.count]
+value = 7
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-hn-ships"
+note = "Page lue : 7 bâtiments en service (liste des navires actifs), sept bâtiments en service."

@@ -1,0 +1,319 @@
+key = "karakurt"
+name = "Karakurt class (Project 22800)"
+category = "corvette"
+nations = ["RU"]
+manufacturer = "Pella Shipyard / Zaliv (design Almaz)"
+official = "Projet 22800 Karakourt"
+nato = "Karakurt"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-karakurt"
+ref = "In service"
+
+[length]
+value = 67.0
+unit = "m"
+class = "P"
+source = "roe-22800e"
+ref = "Main dimensions"
+
+[beam]
+value = 11.0
+unit = "m"
+class = "P"
+source = "roe-22800e"
+ref = "Main dimensions"
+
+[draught]
+value = 3.3
+unit = "m"
+class = "P"
+source = "bairdmaritime-burya"
+ref = "Draught"
+
+[displacement_full]
+value = 870000.0
+unit = "kg"
+class = "P"
+source = "roe-22800e"
+ref = "Full displacement"
+note = "870 t ; 800 t selon bairdmaritime-burya"
+
+[power]
+value = 17896800.0
+unit = "W"
+class = "P"
+source = "kchf-amur"
+note = "trois diesels M-507D-1 de 8 000 ch"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "roe-22800e"
+ref = "Maximum speed"
+note = "30 nœuds"
+
+[range_cruise]
+value = 4630000.0
+unit = "m"
+class = "P"
+source = "roe-22800e"
+ref = "Range"
+note = "2 500 milles"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "kchf-amur"
+note = "vitesse économique 12 nœuds"
+
+[endurance]
+value = 1036800
+unit = "s"
+class = "P"
+source = "roe-22800e"
+ref = "Endurance"
+note = "12 jours"
+
+[crew]
+value = 50
+unit = "persons"
+class = "P"
+source = "bairdmaritime-burya"
+ref = "Crew"
+
+[visual_range]
+value = 20400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 2310.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 1160.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 4620.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1390.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 2310.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 120.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 11.86
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store_group]]
+key = "uksk"
+name = "2 × 4 cellules UKSK"
+members = ["dbs:munition:3m-54", "dbs:munition:3m-14"]
+default = "dbs:munition:3m-54"
+
+[store_group.capacity]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-karakurt"
+ref = "Armament"
+note = "Kalibr ou Oniks ; répartition non publiée, donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:3m-54"
+group = "uksk"
+source = "bairdmaritime-burya"
+ref = "Armaments"
+
+[[store]]
+key = "dbs:munition:3m-14"
+group = "uksk"
+source = "bairdmaritime-burya"
+ref = "Armaments"
+
+[[sensor]]
+key = "dbs:sensor:pozitiv-me12"
+source = "roe-22800-catalog"
+ref = "version d exportation"
+
+[[sensor]]
+key = "dbs:sensor:mineral-me"
+source = "roe-22800-catalog"
+ref = "version d exportation"
+
+[[weapon]]
+key = "dbs:weapon:ak-176ma"
+source = "wikipedia-ak-176"
+ref = "AK-176MA destiné aux corvettes Karakurt"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[store]]
+key = "dbs:munition:57e6"
+source = "janes-pantsir-m-odintsovo"
+note = "Pantsir-M à partir de l Odintsovo (troisième navire)"
+
+[store.count]
+value = 40
+unit = "1"
+class = "P"
+source = "www1-pantsir-me-2026"
+note = "8 missiles sur le lanceur et 32 en soute (Pantsir-ME)"
+
+[[weapon]]
+key = "dbs:weapon:kord"
+source = "wikipedia-karakurt"
+note = "2 Kord de 12,7 × 108 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-karakurt"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/karakurt.webp"
+title = "Аскольд и Циклон.jpg"
+author = "Пресс-служба Президента России"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3A%D0%90%D1%81%D0%BA%D0%BE%D0%BB%D1%8C%D0%B4_%D0%B8_%D0%A6%D0%B8%D0%BA%D0%BB%D0%BE%D0%BD.jpg"
+
+[description]
+sources = ["wikipedia-karakurt", "wikipedia-ak-176"]
+updated = "2026-11-30"
+en = '''The Karakurt class, or Project 22800, are small Russian missile ships built since the late 2010s by the Pella shipyard near Saint Petersburg and other yards, the first of which entered service in 2018. They were designed to succeed the Soviet-era missile boats and to complement the Buyan-M class with better seaworthiness, allowing operation in open seas such as the Baltic and the Black Sea, rather than only coastal and inland waters.
+
+With a displacement of under 1,000 tonnes, they carry a powerful armament for their size: an eight-cell vertical launcher for Kalibr land-attack cruise missiles or Oniks supersonic anti-ship missiles, a 76 mm AK-176MA gun and, on most ships, a Pantsir-M combined gun and missile air defence system, which gives them better protection against aircraft and missiles than earlier small combatants. Their production was slowed by the loss of foreign diesel engines after Western sanctions.
+
+Since 2022 Karakurt-class ships have been used to launch missile strikes against Ukraine, and some have been damaged or destroyed in Ukrainian strikes on Crimean ports. In STORM the Karakurt is a small but heavily armed Russian missile ship.'''
+fr = '''La classe Karakourt, ou projet 22800, regroupe de petits navires lance-missiles russes construits depuis la fin des années 2010 par le chantier Pella près de Saint-Pétersbourg et d'autres chantiers, le premier entrant en service en 2018. Ils sont conçus pour succéder aux vedettes lance-missiles soviétiques et compléter la classe Buyan-M avec une meilleure tenue à la mer, qui permet d'opérer en haute mer comme en Baltique ou en mer Noire, et pas seulement dans les eaux côtières et intérieures.
+
+D'un déplacement inférieur à 1 000 tonnes, ils portent un armement puissant pour leur taille : un lanceur vertical de huit cellules pour missiles de croisière Kalibr contre la terre ou missiles antinavires supersoniques Oniks, un canon de 76 mm AK-176MA et, sur la plupart des navires, un système de défense aérienne mixte canons et missiles Pantsir-M, qui les protège mieux contre avions et missiles que les petits combattants précédents. Leur production a été ralentie par la perte des moteurs diesel étrangers après les sanctions occidentales.
+
+Depuis 2022, des navires de la classe Karakourt sont employés pour des frappes de missiles contre l'Ukraine, et certains ont été endommagés ou détruits lors de frappes ukrainiennes sur les ports de Crimée. Dans STORM, le Karakourt est un petit navire lance-missiles russe lourdement armé.'''
+
+[[ship]]
+name = "Mytishchi"
+pennant = ""
+commissioned = 2018
+status = "active"
+source = "wikipedia-karakurt"
+note = "ex-Ouragan ; flotte de la Baltique"
+
+[[ship]]
+name = "Sovetsk"
+pennant = ""
+commissioned = 2019
+status = "active"
+source = "wikipedia-karakurt"
+note = "ex-Taïfoun ; flotte de la Baltique"
+
+[[ship]]
+name = "Odintsovo"
+pennant = ""
+commissioned = 2020
+status = "active"
+source = "wikipedia-karakurt"
+note = "ex-Chkval ; flotte de la Baltique"
+
+[[ship]]
+name = "Amur"
+pennant = ""
+commissioned = 2024
+status = "active"
+source = "wikipedia-karakurt"
+note = "ex-Passat ; flotte de la Baltique"
+
+[[ship]]
+name = "Tucha"
+pennant = ""
+commissioned = 2024
+status = "active"
+source = "wikipedia-karakurt"
+note = "en Caspienne"
+
+[[ship]]
+name = "Taifun"
+pennant = ""
+commissioned = 2025
+status = "active"
+source = "wikipedia-karakurt"
+note = "en Caspienne"
+
+[[ship]]
+name = "Burya"
+pennant = ""
+commissioned = 2026
+status = "active"
+source = "wikipedia-karakurt"
+note = "flotte de la Baltique"

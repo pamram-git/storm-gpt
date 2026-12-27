@@ -1,0 +1,10 @@
+key = "1s91"
+name = "1S91 (Kub, Straight Flush)"
+kind = "radar-ground-air-search"
+
+[range_max]
+value = 75000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "radar de 25 kW en bande G/H, acquisition à 75 km (50 km contre un avion de type F-4), illumination et guidage à partir de 28 km ; véhicule distinct du lanceur 2P25 (GM-568, quatre servants)"

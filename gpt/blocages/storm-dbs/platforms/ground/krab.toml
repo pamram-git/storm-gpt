@@ -1,0 +1,168 @@
+key = "krab"
+name = "AHS Krab"
+category = "self-propelled-artillery"
+nations = ["PL", "UA"]
+manufacturer = "Huta Stalowa Wola"
+official = "Armatohaubica samobieżna Krab"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "wikipedia-krab"
+note = "60 exemplaires en service en Pologne en décembre 2025"
+
+[chassis]
+value = "K9 (châssis coréen)"
+class = "P"
+source = "wikipedia-krab"
+note = "moteur MTU MT881Ka-500 du K9"
+
+[length]
+value = 12.1
+unit = "m"
+class = "P"
+source = "wikipedia-krab"
+
+[width]
+value = 3.63
+unit = "m"
+class = "P"
+source = "wikipedia-krab"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-krab"
+note = "au toit de tourelle"
+
+[mass_combat]
+value = 48000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-krab"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-krab"
+
+[power]
+value = 750000.0
+unit = "W"
+class = "P"
+source = "wikipedia-krab"
+note = "MTU MT881Ka-500, 1 000 ch"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-krab"
+note = "60 km/h"
+
+[range_road]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-krab"
+
+[steel_hull_side]
+value = 0.016
+unit = "m"
+class = "P"
+source = "wikipedia-krab"
+note = "« Max 16 mm steel armour »"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 723.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1080.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 723.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1080.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.016
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "16 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:krab-155-l52"
+source = "wikipedia-krab"
+
+[weapon.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-krab"
+note = "29 dans la tourelle, 11 dans la caisse"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "wikipedia-krab"
+note = "WKM-B de 12,7 × 99 mm (.50 BMG), caractéristiques non publiées dans les sources consultées ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:rrc-9310ap"
+source = "altair-radmor-2010"
+note = "radios PR4G F@stnet des véhicules polonais (constructeur Radmor) ; radio du Krab non publiée"
+
+[image]
+file = "images/ground/krab.webp"
+title = "Polish Army AHS Krab at Radom-2023.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Polish_Army_AHS_Krab_at_Radom-2023.jpg"
+
+[description]
+sources = ["wikipedia-krab"]
+updated = "2026-11-30"
+en = '''The AHS Krab is a Polish tracked self-propelled howitzer built by Huta Stalowa Wola, combining a 155 mm 52-calibre turret derived from the British AS-90, a Polish fire-control system and, since 2016, a chassis derived from the South Korean K9. It equips the Polish artillery, and Poland supplied dozens of Krabs to Ukraine from 2022.
+
+Weighing about 48 tonnes, the Krab fires standard shells to about 30 kilometres and extended-range shells to about 40 kilometres, with an automated loading system and the Topaz digital fire-control system. Its crew of five is protected in an armoured turret. In Ukraine, the Krab has been praised for its accuracy and rate of fire, and Poland continues to order it in large numbers.
+
+In STORM the Krab is a Polish tracked 155 mm howitzer, accurate and long-ranged.'''
+fr = '''L'AHS Krab est un obusier automoteur chenillé polonais construit par Huta Stalowa Wola, qui associe une tourelle de 155 mm de 52 calibres dérivée de l'AS-90 britannique, une conduite de tir polonaise et, depuis 2016, un châssis dérivé du K9 sud-coréen. Il équipe l'artillerie polonaise, et la Pologne a fourni des dizaines de Krab à l'Ukraine à partir de 2022.
+
+D'environ 48 tonnes, le Krab tire des obus standard à environ 30 kilomètres et des obus à portée accrue à environ 40 kilomètres, avec un chargement automatisé et le système de conduite de tir numérique Topaz. Ses cinq servants sont protégés dans une tourelle blindée. En Ukraine, le Krab a été salué pour sa précision et sa cadence de tir, et la Pologne continue de le commander en grand nombre.
+
+Dans STORM, le Krab est un obusier polonais chenillé de 155 mm, précis et à longue portée.'''

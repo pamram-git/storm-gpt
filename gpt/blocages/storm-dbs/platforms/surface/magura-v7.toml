@@ -1,0 +1,178 @@
+key = "magura-v7"
+name = "MAGURA V7"
+category = "unmanned-surface-vessel"
+nations = ["UA"]
+manufacturer = "Uforce"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "ukrinform-magura-v7-2025"
+note = "présenté par le HUR le 15 mai 2025 ; date d'entrée en service non confirmée"
+
+[length]
+value = 7.2
+unit = "m"
+class = "P"
+source = "ukrinform-magura-v7-2025"
+
+[beam]
+value = 2.1
+unit = "m"
+class = "P"
+source = "ukrinform-magura-v7-2025"
+
+[draught]
+value = 0.74
+unit = "m"
+class = "E"
+like = "dbs:surface:magura-v5"
+why = "tirant d'eau non publié ; estimé à partir du Magura V5, drone de surface du même constructeur : même coefficient de remplissage, tirant d'eau = 0,4 m × (3 400 kg / 1 000 kg) / ((7,2 m × 2,1 m) / (5,5 m × 1,5 m)), à pleine charge"
+
+[displacement_full]
+value = 3400.0
+unit = "kg"
+class = "P"
+source = "ukrinform-magura-v7-2025"
+note = "masse à pleine charge ; 1 300 kg à vide"
+
+[speed_max]
+value = 20.06
+unit = "m/s"
+class = "P"
+source = "ukrinform-magura-v7-2025"
+note = "au moins 39 nœuds en charge ; croisière 23 nœuds"
+
+[range_cruise]
+value = 1481600.0
+unit = "m"
+class = "P"
+source = "ukrinform-magura-v7-2025"
+note = "800 milles nautiques ; autonomie d'au moins 48 h, jusqu'à 7 jours avec groupe électrogène"
+
+[range_cruise_speed]
+value = 11.83
+unit = "m/s"
+class = "P"
+source = "ukrinform-magura-v7-2025"
+note = "23 nœuds, vitesse de croisière publiée ; la source ne dit pas explicitement que la distance est à cette vitesse"
+
+[crew]
+value = 0
+unit = "1"
+class = "P"
+source = "ukrinform-magura-v7-2025"
+note = "drone de surface sans équipage, téléopéré"
+
+[visual_range]
+value = 1100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 0.565
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 0.282
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1.13
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 0.339
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 0.565
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 98.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 0.65
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.091) de 1 plateforme(s) du même milieu"
+
+[[sensor]]
+key = "dbs:sensor:magura-v7-camera"
+source = "ukrinform-magura-v7-2025"
+note = "caméra de pilotage à distance ; type d'imageur non publié"
+
+[[comm]]
+key = "dbs:comm:starlink"
+note = "liaison satellite (Starlink) ; décision de P (25/11/2026) : sans limite de distance"
+
+[[store]]
+key = "dbs:munition:magura-v7-charge"
+source = "ukrinform-magura-v7-2025"
+note = "charge explosive (charge utile de 650 kg)"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "ukrinform-magura-v7-2025"
+
+[description]
+sources = ["ukrinform-magura-v7-2025", "militarnyi-magura-v7-2025"]
+updated = "2026-12-04"
+en = '''The MAGURA V7 is a Ukrainian unmanned surface vessel presented by the Defence Intelligence of Ukraine (HUR) in Kyiv in May 2025. It succeeds the MAGURA V5 that sank several Russian warships in the Black Sea in 2024, and is larger: about seven metres long, a full-load mass of around three and a half tonnes, a diesel engine of about 270 horsepower and a payload of several hundred kilograms according to the specialised press.
+
+Its designers announce a top speed of at least 39 knots when loaded and a range of about 800 nautical miles, with an endurance of two days that can reach a week when an auxiliary generator recharges the batteries. Like its predecessor it is piloted remotely through cameras and satellite communications, with no one on board, and can carry an explosive charge or other payloads such as missiles or sensors.
+
+Such craft changed naval warfare in the Black Sea: cheap, fast and hard to detect, they forced the Russian fleet to withdraw from its bases in Crimea and showed that a country without a navy can contest sea control.
+
+In STORM the MAGURA V7 is a long-range naval suicide drone that ships and ports must detect and stop before it reaches them.'''
+fr = '''Le MAGURA V7 est un drone de surface ukrainien présenté à Kiev en mai 2025 par le renseignement militaire ukrainien (HUR). Il succède au MAGURA V5 qui a coulé plusieurs navires de guerre russes en mer Noire en 2024, et il est plus grand : environ sept mètres de long, une masse à pleine charge d'environ trois tonnes et demie, un moteur diesel d'environ 270 chevaux et une charge utile de plusieurs centaines de kilogrammes selon la presse spécialisée.
+
+Ses concepteurs annoncent une vitesse maximale d'au moins 39 nœuds en charge et une portée d'environ 800 milles nautiques, avec une autonomie de deux jours qui peut atteindre une semaine lorsqu'un groupe électrogène recharge les batteries. Comme son prédécesseur, il est piloté à distance par des caméras et des communications par satellite, sans personne à bord, et peut emporter une charge explosive ou d'autres charges utiles comme des missiles ou des capteurs.
+
+Ces engins ont changé la guerre navale en mer Noire : peu coûteux, rapides et difficiles à détecter, ils ont forcé la flotte russe à quitter ses bases de Crimée et montré qu'un pays sans marine peut disputer le contrôle de la mer.
+
+Dans STORM, le MAGURA V7 est un drone naval kamikaze à longue portée que les navires et les ports doivent détecter et arrêter avant qu'il ne les atteigne.'''
+
+[image]
+file = "images/surface/magura-v7.webp"
+title = "Magura W6 Drohnenboot EG-Museum-inMutter-Heimat-Statue-Kiew (Батьківщина-Мати) 20260705 1cr.jpg"
+author = "photo User:Zenwort"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Magura_W6_Drohnenboot_EG-Museum-inMutter-Heimat-Statue-Kiew_(%D0%91%D0%B0%D1%82%D1%8C%D0%BA%D1%96%D0%B2%D1%89%D0%B8%D0%BD%D0%B0-%D0%9C%D0%B0%D1%82%D0%B8)_20260705_1cr.jpg"
+illustration = true
+note = "MAGURA V6 armé de missiles exposé à Kiev (juillet 2026) : version précédente du même drone, aucune photo libre du V7"

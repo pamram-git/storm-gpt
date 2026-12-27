@@ -1,0 +1,155 @@
+key = "korkut"
+name = "Korkut (véhicule d'armes 35 mm)"
+official = "KORKUT (SSA, ACV-30)"
+category = "short-range-air-defence"
+nations = ["TR"]
+manufacturer = "ASELSAN et FNSS"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "armytechnology-korkut"
+note = "première livraison prévue à l'armée de terre en mai 2018 (production en série lancée en mars 2017) ; livraison de la première unité à l'école de défense aérienne en mars 2019 ; Wikipedia : en service depuis 2016"
+
+[chassis]
+value = "FNSS ACV-30 chenillé amphibie"
+class = "P"
+source = "wikipedia-korkut"
+
+[length]
+value = 7.0
+unit = "m"
+class = "P"
+source = "wikipedia-korkut"
+note = "7,07 m selon Army Recognition"
+
+[width]
+value = 3.9
+unit = "m"
+class = "P"
+source = "wikipedia-korkut"
+
+[height]
+value = 2.2
+unit = "m"
+class = "P"
+source = "wikipedia-korkut"
+
+[mass_combat]
+value = 29500.0
+unit = "kg"
+class = "P"
+source = "globalsecurity-korkut"
+note = "29,5 t en ordre de combat"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armytechnology-korkut"
+note = "conducteur, tireur et chef de véhicule"
+
+[power]
+value = 447400.0
+unit = "W"
+class = "P"
+source = "armytechnology-korkut"
+note = "diesel de 600 ch"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "armytechnology-korkut"
+note = "65 km/h ; 6 km/h à la nage (deux hydrojets)"
+
+[speed_max_water]
+value = 1.67
+unit = "m/s"
+class = "P"
+source = "armytechnology-korkut"
+note = "6 km/h à la nage (deux hydrojets)"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-korkut"
+note = "500 km"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 242.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 363.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 242.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 363.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:korkut-fire-control-radar"
+source = "globalsecurity-korkut"
+note = "radar 3D de conduite de tir en bande Ku du véhicule d'armes ; le radar de veille MAR (bande X, 70 km) équipe le véhicule de commandement, non saisi"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-gdf"
+source = "globalsecurity-korkut"
+note = "deux canons de 35 mm (Oerlikon KDC-02 / GDF-003 fabriqués par MKEK) en tourelle télécommandée, 1 100 coups par minute selon les sources ; rattaché au GDF de la base"
+
+[weapon.count]
+value = 400
+unit = "1"
+class = "P"
+source = "globalsecurity-korkut"
+note = "400 coups par véhicule d'armes : 200 en tourelle et 200 dans la caisse ; munition à éclatement commandé ATOM"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["globalsecurity-korkut", "armytechnology-korkut", "wikipedia-korkut"]
+updated = "2026-12-02"
+en = '''The Korkut is a self-propelled anti-aircraft gun system developed by ASELSAN and FNSS for the Turkish Land Forces. Series production began in March 2017, the first delivery to the army was planned for May 2018, and the first unit reached the air defence school in March 2019.
+
+The weapon vehicle is built on the FNSS ACV-30 amphibious tracked chassis, about 7.0 m long, 3.9 m wide and 2.2 m high, with a combat mass of 29.5 tonnes. A 600 hp diesel gives 65 km/h on roads, with a range of 500 km, and the vehicle swims at 6 km/h with two water jets. The crew is three. The remotely operated turret carries two 35 mm cannon, with 400 rounds in all, 200 in the turret and 200 in the hull, fired with programmable air-burst ammunition. A three-dimensional Ku-band fire control radar is carried on the vehicle.
+
+In STORM the Korkut is a short-range air defence gun vehicle that escorts armoured columns against aircraft and helicopters. Its main limit is the short reach of its cannon, and the surveillance radar that would warn it sits on a separate command vehicle, which is not modelled.'''
+fr = '''Le Korkut est un système antiaérien automoteur à canons développé par ASELSAN et FNSS pour les forces terrestres turques. La production en série a commencé en mars 2017, la première livraison à l'armée était prévue en mai 2018 et la première unité est arrivée à l'école de défense aérienne en mars 2019.
+
+Le véhicule d'armes repose sur le châssis chenillé amphibie FNSS ACV-30, long d'environ 7,0 m, large de 3,9 m et haut de 2,2 m, pour une masse en ordre de combat de 29,5 tonnes. Un diesel de 600 ch donne 65 km/h sur route, avec une autonomie de 500 km, et le véhicule nage à 6 km/h grâce à deux hydrojets. L'équipage est de trois hommes. La tourelle télécommandée porte deux canons de 35 mm, avec 400 coups en tout, 200 en tourelle et 200 dans la caisse, tirés avec une munition à éclatement programmable. Un radar 3D de conduite de tir en bande Ku est porté par le véhicule.
+
+Dans STORM, le Korkut est un véhicule antiaérien à canons de courte portée qui escorte les colonnes blindées contre les avions et hélicoptères. Sa principale limite est la faible allonge de ses canons, et le radar de veille qui l'alerterait se trouve sur un véhicule de commandement distinct, non modélisé.'''

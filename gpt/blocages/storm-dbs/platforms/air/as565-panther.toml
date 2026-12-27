@@ -1,0 +1,189 @@
+key = "as565-panther"
+name = "Eurocopter AS565 Panther"
+category = "naval-helicopter"
+nations = ["FR", "BG"]
+manufacturer = "Eurocopter (Airbus Helicopters)"
+rotor_layout = "single"
+
+[in_service]
+value = 1993
+unit = "year"
+class = "P"
+source = "wikipedia-as565"
+note = "15 Panther livrés à l aéronautique navale de 1993 à 1998 ; standard 2 à partir de 2011 ; embarqués sur frégates"
+
+[length]
+value = 13.68
+unit = "m"
+class = "P"
+source = "wikipedia-as565"
+
+[height]
+value = 3.97
+unit = "m"
+class = "P"
+source = "wikipedia-as565"
+
+[rotor_diameter]
+value = 11.94
+unit = "m"
+class = "P"
+source = "wikipedia-as565"
+
+[mass_empty]
+value = 2380.0
+unit = "kg"
+class = "P"
+source = "wikipedia-as565"
+
+[mass_max]
+value = 4300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-as565"
+
+[speed_max]
+value = 85.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-as565"
+note = "306 km/h"
+
+[range_internal]
+value = 827000.0
+unit = "m"
+class = "P"
+source = "wikipedia-as565"
+
+[endurance]
+value = 14760.0
+unit = "s"
+class = "P"
+source = "wikipedia-as565"
+note = "4,1 heures"
+
+[ceiling]
+value = 5865.0
+unit = "m"
+class = "P"
+source = "wikipedia-as565"
+
+[climb_rate]
+value = 8.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-as565"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-as565"
+note = "un ou deux pilotes"
+
+[rcs_front]
+value = 1.86
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 3.72
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.23
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 5.58
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 6800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 670.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:arriel-2c"
+count = 2
+source = "wikipedia-as565"
+
+[[weapon]]
+key = "dbs:weapon:aa-52"
+nations = ["FR"]
+source = "aeronavale-helicopteres-embarques"
+note = "mitrailleuse AANF1 de 7,62 mm (ou 12,7 mm) en sabord latéral sur les Panther de la Marine nationale"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "aeronavale-helicopteres-embarques"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/as565-panther.webp"
+title = "Marina-Panther-Unitasgold (cropped).jpg"
+author = "Mass Communication Specialist Seaman Patrick Grieco"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Marina-Panther-Unitasgold_(cropped).jpg"
+
+[description]
+sources = ["wikipedia-as565"]
+updated = "2026-11-30"
+en = '''The AS565 Panther is the military version of the Dauphin twin-engine helicopter. Aérospatiale decided in the early 1980s to develop a purpose-built military variant; the prototype, first designated AS365M, flew on 28 February 1984 and production began in 1986. The Panther was built for army roles (assault, fire support, medical evacuation) and naval roles (anti-ship, anti-submarine, search and rescue) and was exported to Brazil, Israel, Indonesia, Mexico and other countries.
+
+In the French Navy, the Panther equips Flottille 36F at Hyères and is embarked on frigates for surveillance, anti-surface warfare, special operations support and search and rescue, with a radar under the nose. Its crews have taken part in counter-piracy operations, and in 2024 a Panther embarked on a French FREMM frigate shot down a drone in the Red Sea during Operation Aspides. The fleet received a mid-life update, the first 'Standard 2' Panther being delivered back to the navy in 2011.
+
+In STORM, the Panther is the light shipborne helicopter of French frigates, extending their surface picture beyond the horizon.'''
+fr = '''L'AS565 Panther est la version militaire de l'hélicoptère biturbine Dauphin. Aérospatiale décide au début des années 1980 de développer une variante militaire dédiée ; le prototype, d'abord désigné AS365M, vole le 28 février 1984 et la production commence en 1986. La Panther est conçue pour des missions terrestres (assaut, appui feu, évacuation sanitaire) et navales (lutte antinavire, anti-sous-marine, sauvetage), et exportée notamment au Brésil, en Israël, en Indonésie et au Mexique.
+
+Dans la Marine nationale, la Panther équipe la flottille 36F à Hyères et embarque sur les frégates pour la surveillance, la lutte antisurface, l'appui des opérations spéciales et le sauvetage, avec un radar sous le nez. Ses équipages participent aux opérations contre la piraterie et, en 2024, une Panther embarquée sur une FREMM française abat un drone en mer Rouge pendant l'opération Aspides. La flotte reçoit une rénovation à mi-vie, la première Panther « Standard 2 » étant rendue à la Marine en 2011.
+
+Dans STORM, la Panther est l'hélicoptère léger embarqué des frégates françaises, qui étend leur image de surface au-delà de l'horizon.'''

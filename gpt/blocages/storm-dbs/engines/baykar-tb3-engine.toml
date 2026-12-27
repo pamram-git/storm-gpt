@@ -1,0 +1,11 @@
+key = "baykar-tb3-engine"
+name = "Turbodiesel du Bayraktar TB3 (170 ch)"
+kind = "piston"
+manufacturer = "Baykar"
+
+[power_max]
+value = 127000.0
+unit = "W"
+class = "P"
+source = "baykar-tb3"
+note = "170 ch, environ 127 kW ; une brochure Baykar de 2026 indique 195 ch, la page produit 170 ch : valeur de la page produit retenue"

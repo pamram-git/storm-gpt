@@ -1,0 +1,67 @@
+key = "36d6"
+name = "36D6 Tin Shield (radar de veille du S-300PS)"
+category = "ground-radar"
+nations = ["UA", "RU"]
+manufacturer = "Iskra (Zaporijjia)"
+official = "36Д6"
+nato = "Tin Shield"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-s-300"
+note = "radars d acquisition de la batterie S-300PS (1985)"
+
+[chassis]
+value = "remorque tractée"
+class = "P"
+source = "missilery-s-300ps"
+note = "radar de veille 3D sur remorque"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "E"
+like = "dbs:ground:5n63s"
+why = "vitesse du tracteur non publiée ; prise égale à celle des véhicules MAZ-543 de la même batterie (60 km/h sur route)"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:36d6"
+source = "missilery-s-300ps"
+note = "moyen autonome de détection et de désignation de la batterie S-300PS"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/36d6.webp"
+title = "ST-68U radar.jpg"
+author = "KGyST"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:ST-68U_radar.jpg"
+
+[description]
+sources = ["wikipedia-s-300", "missilery-s-300ps"]
+updated = "2026-11-30"
+en = '''The 36D6, known to NATO as Tin Shield, is a Soviet three-dimensional surveillance radar used with the S-300PS surface-to-air missile system, built by the Iskra plant in Zaporizhzhia. It provides the battalion with an air picture out to about 150 to 180 kilometres, detecting aircraft and cruise missiles and passing their tracks to the command post, which assigns them to the fire-control radars.
+
+Operating in the S band, the 36D6 combines good resistance to jamming with the ability to detect low-flying targets when its antenna is raised on a mast. It can be transported on a trailer and set up in about an hour. Because it radiates continuously, it can be located by enemy electronic intelligence and is a natural target for anti-radiation missiles.
+
+In STORM the 36D6 is the surveillance radar of the S-300PS battalion: it detects targets at long range and cues the fire-control radar.'''
+fr = '''Le 36D6, connu à l'OTAN sous le nom de Tin Shield, est un radar de veille tridimensionnel soviétique employé avec le système de missiles sol-air S-300PS, construit par l'usine Iskra de Zaporijjia. Il fournit au bataillon une situation aérienne jusqu'à environ 150 à 180 kilomètres, détecte avions et missiles de croisière et transmet leurs pistes au poste de commandement, qui les attribue aux radars de conduite de tir.
+
+Fonctionnant en bande S, le 36D6 allie une bonne résistance au brouillage à la capacité de détecter les cibles volant bas quand son antenne est élevée sur un mât. Il se transporte sur remorque et se met en œuvre en une heure environ. Comme il émet en permanence, il peut être localisé par le renseignement électronique ennemi et constitue une cible naturelle pour les missiles antiradars.
+
+Dans STORM, le 36D6 est le radar de veille du bataillon de S-300PS : il détecte les cibles à grande distance et oriente le radar de conduite de tir.'''

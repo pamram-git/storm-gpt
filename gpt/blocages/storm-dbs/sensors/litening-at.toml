@@ -1,0 +1,38 @@
+key = "litening-at"
+name = "Litening AT (AN/AAQ-28(V)4)"
+kind = "targeting-pod"
+manufacturer = "Rafael / Northrop Grumman"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "af-litening"
+note = "FLIR moyen infrarouge haute résolution de troisième génération, caméra CCD"
+
+[tv_pixels]
+value = 1024
+unit = "1"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "même famille de nacelles, caméra CCD de résolution non publiée pour la version AT"
+
+[tv_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "même famille de nacelles, champ étroit non publié pour la version AT"
+
+[flir_pixels]
+value = 640
+unit = "1"
+class = "P"
+source = "wikipedia-litening"
+note = "FLIR 640 × 512 depuis la version ER, dont dérive l AT"
+
+[flir_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "même famille de nacelles, champ étroit non publié pour la version AT"

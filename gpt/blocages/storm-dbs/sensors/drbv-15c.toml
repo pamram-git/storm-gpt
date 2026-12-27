@@ -1,0 +1,17 @@
+key = "drbv-15c"
+name = "Thales DRBV 15C (Sea Tiger Mk2)"
+kind = "radar-naval-volume-search"
+manufacturer = "Thales (Thomson-CSF)"
+
+[band]
+value = "S"
+class = "P"
+source = "naval-technology-la-fayette"
+note = "bandes E et F de l OTAN"
+
+[range_max]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "naval-technology-la-fayette"
+note = "plus de 100 km"

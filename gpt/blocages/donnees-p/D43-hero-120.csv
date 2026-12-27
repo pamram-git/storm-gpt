@@ -1,0 +1,12 @@
+champ,cle,valeur,unite,source,remarque
+Pays et année d'entrée en service ou de premier emploi (un pays par ligne si possible),in_service,"Israël — famille HERO développée par UVision; adoption par utilisateurs export, dates nationales variables",texte,https://uvisionusa.com/wp-content/uploads/2025/10/HERO-120-brochure-1.pdf,ex. Russie 2026 | Les sources publiques ne permettent pas de fixer une date unique d'entrée en service mondiale.
+Nombre en service ou produit en 2026 par pays,in_service_count,Non publié,texte,https://uvisionusa.com/wp-content/uploads/2025/10/HERO-120-brochure-1.pdf,
+Constructeur,manufacturer,UVision Air Ltd.,texte,https://uvisionusa.com/wp-content/uploads/2025/10/HERO-120-brochure-1.pdf,
+Désignation d'origine (alphabet d'origine),official,HERO 120,texte,https://uvisionusa.com/wp-content/uploads/2025/10/HERO-120-brochure-1.pdf,
+Masse maximale au décollage,mass_max,22,kg,https://uvisionusa.com/wp-content/uploads/2025/10/HERO-120-brochure-1.pdf,"48,5 lb convertis en environ 22 kg selon la brochure UVision USA 2025; Rheinmetall publie une autre configuration de 12 kg. Variantes/données contradictoires à vérifier."
+Endurance,endurance,1.25,h,https://uvisionusa.com/wp-content/uploads/2025/10/HERO-120-brochure-1.pdf,Jusqu'à 75 minutes selon la brochure UVision USA 2025; Rheinmetall indique 60 minutes pour une fiche HERO 120.
+Lancement et récupération,launch,"Lancement pneumatique; intégration possible sur véhicule, navire, hélicoptère ou par équipe débarquée",texte,https://uvisionuav.com/loitering-munitions/hero-120/,"ex. catapulte, piste, lancé à la main"
+"Capteurs (caméra jour, thermique, radar)",sensors,Autodirecteur EO/IR stabilisé; traitement d'image; suivi de cible assisté par IA en option,texte,https://uvisionuav.com/loitering-munitions/hero-120/,
+Masse de la charge,warhead_mass,2.5,kg,https://uvisionusa.com/wp-content/uploads/2025/10/HERO-120-brochure-1.pdf,"5,5 lb convertis en environ 2,5 kg selon brochure UVision USA 2025; Rheinmetall publie 4,5 kg pour une configuration. Données divergentes."
+Type de charge,warhead_type,"Charge à effet anti-blindage; fiche Rheinmetall mentionne 4,5 kg pour sa configuration HERO 120",texte,https://www.rheinmetall.com/en/products/weapons-and-ammunition/loitering-munition/loitering-munitions-hero,"La brochure UVision USA 2025 indique 5,5 lb; écart de masse entre sources."
+Guidage et navigation,guidance,Contrôle humain dans la boucle; suivi vidéo EO/IR; possibilité d'interrompre ou de réacquérir une cible,texte,https://uvisionuav.com/loitering-munitions/hero-120/,

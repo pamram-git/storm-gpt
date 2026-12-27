@@ -1,0 +1,15 @@
+key = "ru-2s7m-battery"
+name = "Батарея САУ 2С7М «Малка»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:2s7m"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "tradoc-red-diamond-2s7-pion"
+note = "quatre tubes par batterie dans l'organisation soviétique ; structure actuelle de 8 à 12 tubes par groupe jugée incertaine par la source"

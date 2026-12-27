@@ -1,0 +1,62 @@
+key = "mke-76-62"
+name = "MKE 76/62 (canon naval national)"
+official = "MKE 76 mm/62 calibre"
+kind = "gun"
+nations = ["TR"]
+manufacturer = "MKE"
+
+[caliber]
+value = 0.076
+unit = "m"
+class = "P"
+source = "wikipedia-mke-76-62"
+
+[rate_of_fire]
+value = 1.333
+unit = "Hz"
+class = "P"
+source = "wikipedia-mke-76-62"
+note = "jusqu'à 80 coups par minute"
+
+[range_max]
+value = 16000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mke-76-62"
+note = "munition standard ; 20 km avec la munition à portée étendue"
+
+[ready_rounds]
+value = 80
+unit = "1"
+class = "P"
+source = "wikipedia-mke-76-62"
+
+[mass]
+value = 7500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mke-76-62"
+note = "à vide, sans munitions"
+
+[muzzle_velocity]
+value = 915.0
+unit = "m/s"
+class = "E"
+like = "dbs:weapon:oto-76-sr"
+why = "vitesse initiale non publiée ; canon de même calibre et de même longueur de tube (76/62) que l'OTO 76/62, dont la vitesse publiée est reprise"
+
+[shell_explosive_mass]
+value = 0.638
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

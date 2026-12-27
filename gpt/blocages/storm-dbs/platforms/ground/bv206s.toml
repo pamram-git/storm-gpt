@@ -1,0 +1,172 @@
+key = "bv206s"
+name = "Bv 206S"
+category = "armoured-personnel-carrier"
+nations = ["DE", "IT", "SE", "LV"]
+manufacturer = "BAE Systems Hägglunds (Rheinmetall Landsysteme pour l'entretien allemand)"
+official = "Bv 206S (Bandvagn 206 protégé), geschütztes Gelände-Transportfahrzeug"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "wikipedia-de-bandvagn-206"
+note = "livraisons italiennes de 189 véhicules (VCBB, Veicolo Cingolato Blindato Bimodulare) de 2004 à 2007 ; livraisons allemandes de 81 véhicules de transport et de commandement de 2006 à 2009 pour les chasseurs de montagne"
+
+[length]
+value = 6.9
+unit = "m"
+class = "P"
+source = "army-technology-bv206s"
+note = "deux caisses articulées"
+
+[width]
+value = 2.0
+unit = "m"
+class = "P"
+source = "army-technology-bv206s"
+
+[height]
+value = 2.1
+unit = "m"
+class = "P"
+source = "army-technology-bv206s"
+note = "2,0 m pour la caisse avant, 2,1 m pour la caisse arrière"
+
+[mass_combat]
+value = 7300.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-bv206s"
+note = "masse au combat publiée par l'armée ; 7,0 t de masse totale selon Army Technology"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "army-technology-bv206s"
+note = "pilote"
+
+[troops]
+value = 11
+unit = "persons"
+class = "P"
+source = "army-technology-bv206s"
+note = "12 soldats équipés au total avec le pilote (3 à l'avant en plus du pilote, 8 à l'arrière) ; l'armée allemande donne 10 soldats au plus"
+
+[power]
+value = 130000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-bv206s"
+note = "diesel Steyr M16 à six cylindres, 177 ch"
+
+[speed_max_road]
+value = 14.44
+unit = "m/s"
+class = "P"
+source = "bundeswehr-bv206s"
+note = "52 km/h sur route ; environ 4,7 km/h à la nage"
+
+[speed_max_water]
+value = 1.31
+unit = "m/s"
+class = "P"
+source = "bundeswehr-bv206s"
+note = "environ 4,7 km/h à la nage"
+
+[range_road]
+value = 330000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-bv206s"
+note = "300 km sur route selon Army Technology"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié en acier équivalent ; véhicule dit « leicht gepanzert », vitres et coque protégées contre les balles de 7,62 mm et les éclats d'artillerie : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[visual_range]
+value = 3600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 235.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 353.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 235.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 353.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "bundeswehr-bv206s"
+nations = ["DE"]
+note = "une mitrailleuse de 7,62 mm MG3 ou MG5 sur affût annulaire (Allemagne) ; aucun armement publié pour le BV206 S7 italien (difesa-bv206-s7)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-de-bandvagn-206", "army-technology-bv206s", "bundeswehr-bv206s"]
+updated = "2026-12-02"
+en = '''The Bv 206S is the protected version of the Swedish Bandvagn 206, an articulated all-terrain tracked carrier built by Hägglunds (now BAE Systems Hägglunds). Its two units are linked by a steering joint, which lets it cross snow, marsh and mountain ground where wheeled vehicles fail. Italy received 189 vehicles, known there as VCBB, from 2004 to 2007, and Germany took 81 transport and command vehicles from 2006 to 2009 for its mountain infantry; Rheinmetall Landsysteme handles German maintenance.
+
+The vehicle is 6.9 m long, 2.0 m wide and about 2.1 m high, with a combat mass of about 7.3 tonnes. A six-cylinder Steyr M16 diesel of 130 kW (177 hp) gives 52 km/h on roads and a road range of about 330 km, and the vehicle can swim at about 4.7 km/h. Besides the driver it carries 11 equipped soldiers, three in the front unit and eight in the rear one; the German Army gives ten soldiers at most. The steel bodies and windows are protected against 7.62 mm bullets and artillery fragments, and one 7.62 mm MG3 or MG5 machine gun is mounted on a ring.
+
+In STORM the Bv 206S is the light protected carrier of mountain and arctic troops, able to move where few other vehicles can, and its main limitation is its thin armour and single machine gun, which do not allow it to fight on its own.'''
+fr = '''Le Bv 206S est la version protégée du Bandvagn 206 suédois, un véhicule chenillé articulé tout-terrain construit par Hägglunds (aujourd'hui BAE Systems Hägglunds). Ses deux caisses sont reliées par une articulation de direction, ce qui lui permet de franchir neige, marais et terrain montagneux là où les véhicules à roues échouent. L'Italie en a reçu 189, appelés VCBB, de 2004 à 2007, et l'Allemagne 81 véhicules de transport et de commandement de 2006 à 2009 pour ses chasseurs de montagne ; Rheinmetall Landsysteme assure l'entretien allemand.
+
+Le véhicule mesure 6,9 m de long, 2,0 m de large et environ 2,1 m de haut, pour une masse au combat d'environ 7,3 tonnes. Un diesel Steyr M16 à six cylindres de 130 kW (177 ch) lui donne 52 km/h sur route et environ 330 km d'autonomie, et il peut nager à environ 4,7 km/h. Outre le pilote, il transporte 11 soldats équipés, trois dans la caisse avant et huit dans la caisse arrière ; l'armée allemande indique dix soldats au plus. Les caisses en acier et les vitres sont protégées contre les balles de 7,62 mm et les éclats d'artillerie, et une mitrailleuse MG3 ou MG5 de 7,62 mm est montée sur affût annulaire.
+
+Dans STORM, le Bv 206S est le transport protégé léger des troupes de montagne et de grand froid, capable de passer où peu d'autres véhicules passent, et sa principale limite est son blindage mince et sa seule mitrailleuse, qui ne lui permettent pas de combattre seul.'''
+
+[image]
+file = "images/ground/bv206s.webp"
+title = "Bv206S (8141522999).jpg"
+author = "Tobias Nordhausen from Sondershausen, Deutschland"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Bv206S_(8141522999).jpg"
+illustration = true
+note = "Bv206S de la Bundeswehr"

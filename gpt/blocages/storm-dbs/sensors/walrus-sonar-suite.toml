@@ -1,0 +1,10 @@
+key = "walrus-sonar-suite"
+name = "Sonars des Walrus"
+kind = "sonar-submarine"
+manufacturer = "Thomson Sintra - GEC Avionics"
+
+[arrays]
+value = "sonar d étrave TSM 2272 Eledone Octopus, antenne remorquée Type 2026, sonar passif de télémétrie et d interception DUUX 5"
+class = "P"
+source = "wikipedia-walrus"
+ref = "Sensors"

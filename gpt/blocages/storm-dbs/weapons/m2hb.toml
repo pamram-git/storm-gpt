@@ -1,0 +1,45 @@
+key = "m2hb"
+name = "Browning M2HB 12,7 mm"
+kind = "gun"
+nations = ["US", "DE", "GB", "FR", "PL", "NL", "TR", "GR"]
+manufacturer = "General Dynamics, FN Herstal et autres"
+
+[caliber]
+value = 0.0127
+unit = "m"
+class = "P"
+source = "wikipedia-m2"
+
+[rate_of_fire]
+value = 8.75
+unit = "Hz"
+class = "P"
+source = "wikipedia-m2"
+note = "450 à 600 coups par minute (M2HB), valeur médiane ; 1 100 pour la M3M"
+
+[mass]
+value = 38.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m2"
+
+[muzzle_velocity]
+value = 890.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-m2"
+note = "balle M33"
+
+[range_max]
+value = 1800.0
+unit = "m"
+class = "P"
+source = "wikipedia-m2"
+note = "portée efficace ; 7 400 m au maximum"
+
+[ready_rounds]
+value = 50
+unit = "1"
+class = "E"
+like = "dbs:weapon:kord"
+why = "longueur de bande non publiée pour la M2HB ; bande de 50 coups de la Kord, de même calibre (12,7 mm) et de même emploi"

@@ -1,0 +1,1102 @@
+# English names of storm-dbs objects (lot ML1.4). Reference names stay in the data files.
+
+["dbs:formation:de-leopard-2a6-company"]
+name = "Leopard 2A6 tank company (Panzerkompanie)"
+
+["dbs:formation:de-pzh-2000-battery"]
+name = "Panzerhaubitze 2000 artillery battery"
+
+["dbs:formation:fr-samp-t-battery"]
+name = "SAMP/T Mamba battery"
+
+["dbs:formation:pl-borsuk-company"]
+name = "Borsuk infantry fighting vehicle company"
+
+["dbs:formation:pl-krab-battery"]
+name = "Krab howitzer battery (DMO Regina)"
+
+["dbs:formation:pl-leopard-2pl-company"]
+name = "Leopard 2PL tank company"
+
+["dbs:formation:pl-rosomak-company"]
+name = "KTO Rosomak company"
+
+["dbs:formation:pl-wisla-battery"]
+name = "Patriot battery (Wisła)"
+
+["dbs:formation:ru-2s19m2-battery"]
+name = "2S19M2 Msta-S self-propelled howitzer battery"
+
+["dbs:formation:ru-bmp-2-company"]
+name = "Motor rifle company on BMP-2"
+
+["dbs:formation:ru-bmp-3-company"]
+name = "Motor rifle company on BMP-3"
+
+["dbs:formation:ru-btr-82a-company"]
+name = "Motor rifle company on BTR-82A"
+
+["dbs:formation:ru-iskander-m-battery"]
+name = "Iskander-M missile battery"
+
+["dbs:formation:ru-s-400-battalion"]
+name = "S-400 surface-to-air missile battalion"
+
+["dbs:formation:ru-t-72b3-company"]
+name = "T-72B3 tank company"
+
+["dbs:formation:ru-t-80bvm-company"]
+name = "T-80BVM tank company"
+
+["dbs:formation:ru-t-90m-company"]
+name = "T-90M tank company"
+
+["dbs:formation:ua-bmp-1-company"]
+name = "Mechanised company on BMP-1"
+
+["dbs:formation:ua-btr-4e-company"]
+name = "Mechanised company on BTR-4E"
+
+["dbs:formation:ua-leopard-1a5-company"]
+name = "Leopard 1A5 tank company"
+
+["dbs:formation:ua-t-64bv-company"]
+name = "T-64BV tank company"
+
+["dbs:formation:us-himars-battery"]
+name = "HIMARS firing battery"
+
+["dbs:formation:us-m1a2-sepv3-company"]
+name = "M1A2 SEPv3 tank company"
+
+["dbs:formation:us-patriot-battery"]
+name = "Patriot fire unit"
+
+["dbs:formation:xx-air-base"]
+name = "Air base (template)"
+
+["dbs:formation:xx-army-base"]
+name = "Army base (template)"
+
+["dbs:formation:xx-industrial-site"]
+name = "Industrial site (template)"
+
+["dbs:formation:pl-leopard-2a5-company"]
+name = "Leopard 2A5 tank company"
+
+["dbs:formation:pl-leopard-2a4-company"]
+name = "Leopard 2A4 tank company"
+
+["dbs:formation:pl-m1a1-fep-company"]
+name = "M1A1 FEP Abrams tank company"
+
+["dbs:formation:pl-pt-91-company"]
+name = "PT-91 Twardy tank company"
+
+["dbs:formation:pl-k2-company"]
+name = "K2 Black Panther tank company"
+
+["dbs:formation:pl-leopard-2pl-battalion"]
+name = "Leopard 2PL tank battalion"
+
+["dbs:formation:pl-leopard-2a5-battalion"]
+name = "Leopard 2A5 tank battalion"
+
+["dbs:formation:pl-m1a1-fep-battalion"]
+name = "M1A1 FEP tank battalion"
+
+["dbs:formation:pl-rak-fire-module"]
+name = "Rak mortar company fire module"
+
+["dbs:formation:pl-rosomak-battalion"]
+name = "Rosomak mechanized battalion"
+
+["dbs:formation:pl-borsuk-battalion"]
+name = "Borsuk mechanized battalion"
+
+["dbs:formation:pl-k9-battery"]
+name = "K9 Thunder battery"
+
+["dbs:formation:pl-krab-battalion"]
+name = "Krab self-propelled artillery battalion"
+
+["dbs:formation:pl-k9-battalion"]
+name = "K9 self-propelled artillery battalion"
+
+["dbs:formation:pl-homar-k-battalion"]
+name = "Homar-K rocket artillery battalion"
+
+["dbs:formation:pl-narew-battery"]
+name = "Narew (Little Narew) fire unit"
+
+["dbs:formation:lt-himars-battery"]
+name = "HIMARS battery (Lithuania)"
+
+["dbs:formation:lv-himars-battery"]
+name = "HIMARS battery (Latvia)"
+
+["dbs:formation:ee-himars-battery"]
+name = "HIMARS battery (Estonia)"
+
+["dbs:formation:lt-vilkas-company"]
+name = "Vilkas mechanised company"
+
+["dbs:formation:lt-m113-company"]
+name = "M113 mechanised company"
+
+["dbs:formation:lt-pzh-2000-battery"]
+name = "PzH 2000 battery (Lithuania)"
+
+["dbs:formation:lt-caesar-ng-battery"]
+name = "Caesar NG battery (Lithuania)"
+
+["dbs:formation:lv-ascod-hunter-company"]
+name = "ASCOD Hunter mechanised company"
+
+["dbs:formation:ee-cv9035nl-company"]
+name = "CV9035 mechanised company"
+
+["dbs:formation:ee-k9-battery"]
+name = "K9 battery (Estonia)"
+
+["dbs:formation:ee-caesar-battery"]
+name = "Caesar battery (Estonia)"
+
+["dbs:formation:se-strv-122-company"]
+name = "Stridsvagn 122 tank company"
+
+["dbs:formation:fi-leopard-2a6-company"]
+name = "Leopard 2A6 tank company"
+
+["dbs:formation:no-leopard-2a4-company"]
+name = "Leopard 2A4NO tank company"
+
+["dbs:formation:dk-leopard-2a7-squadron"]
+name = "Leopard 2A7DK tank squadron"
+
+["dbs:formation:dk-leopard-2a7-battalion"]
+name = "Leopard 2A7DK armoured battalion"
+
+["dbs:formation:dk-atmos-2000-battery"]
+name = "ATMOS 2000 fire support battery"
+
+["dbs:formation:fi-nasams-fire-unit"]
+name = "NASAMS fire unit"
+
+["dbs:formation:dk-nasams-fire-unit"]
+name = "NASAMS fire unit (Denmark)"
+
+["dbs:formation:no-nasams-fire-unit"]
+name = "NASAMS fire unit (Norway)"
+
+["dbs:formation:gb-sky-sabre-fire-unit"]
+name = "Sky Sabre fire group"
+
+["dbs:formation:de-leopard-2a7v-company"]
+name = "Leopard 2A7V tank company"
+
+["dbs:formation:de-leopard-2a7v-battalion"]
+name = "Leopard 2A7V tank battalion"
+
+["dbs:formation:de-leopard-2a6-battalion"]
+name = "Leopard 2A6 tank battalion"
+
+["dbs:formation:de-puma-company"]
+name = "Puma infantry fighting vehicle company"
+
+["dbs:formation:de-puma-battalion"]
+name = "Puma mechanised infantry battalion"
+
+["dbs:formation:de-marder-1a5-company"]
+name = "Marder 1A5 infantry fighting vehicle company"
+
+["dbs:formation:de-marder-1a5-battalion"]
+name = "Marder 1A5 mechanised infantry battalion"
+
+["dbs:formation:de-iris-t-slm-battery"]
+name = "IRIS-T SLM fire unit"
+
+["dbs:formation:de-pzh-2000-battalion"]
+name = "PzH 2000 armoured artillery battalion"
+
+["dbs:formation:gb-challenger-2-squadron"]
+name = "Challenger 2 sabre squadron"
+
+["dbs:formation:gb-challenger-2-regiment"]
+name = "Challenger 2 armoured regiment"
+
+["dbs:formation:gb-challenger-3-squadron"]
+name = "Challenger 3 sabre squadron"
+
+["dbs:formation:gb-challenger-3-regiment"]
+name = "Challenger 3 armoured regiment"
+
+["dbs:formation:gb-warrior-company"]
+name = "Warrior armoured infantry company"
+
+["dbs:formation:gb-archer-battery"]
+name = "Archer gun battery"
+
+["dbs:formation:us-m2a3-bradley-company"]
+name = "M2A3 Bradley mechanized infantry company"
+
+["dbs:formation:us-m2a2-ods-company"]
+name = "M2A2 ODS Bradley mechanized infantry company"
+
+["dbs:formation:us-abct-armored-cab"]
+name = "Armored combined arms battalion (ABCT)"
+
+["dbs:formation:us-abct-mech-cab"]
+name = "Mechanized infantry combined arms battalion (ABCT)"
+
+["dbs:formation:us-m109a7-battery"]
+name = "M109A7 Paladin battery"
+
+["dbs:formation:us-m109a7-battalion"]
+name = "M109A7 field artillery battalion (ABCT)"
+
+["dbs:formation:us-stryker-m1126-company"]
+name = "Stryker M1126 infantry company"
+
+["dbs:formation:us-stryker-m1126-battalion"]
+name = "Stryker infantry battalion (SBCT)"
+
+["dbs:formation:ru-t-72b3-battalion"]
+name = "T-72B3 tank battalion"
+
+["dbs:formation:ru-t-80bvm-battalion"]
+name = "T-80BVM tank battalion"
+
+["dbs:formation:ru-t-90m-battalion"]
+name = "T-90M tank battalion"
+
+["dbs:formation:ru-bmp-2-battalion"]
+name = "BMP-2 motor rifle battalion"
+
+["dbs:formation:ru-bmp-3-battalion"]
+name = "BMP-3 motor rifle battalion"
+
+["dbs:formation:ru-btr-82a-battalion"]
+name = "BTR-82A motor rifle battalion"
+
+["dbs:formation:ru-2s19m2-battalion"]
+name = "2S19M2 self-propelled howitzer battalion"
+
+["dbs:formation:ru-tor-m2-battery"]
+name = "Tor-M2 battery"
+
+["dbs:formation:ru-tor-m2-battalion"]
+name = "Tor-M2 battalion"
+
+["dbs:formation:ru-pantsir-s1-battery"]
+name = "Pantsir-S1 battery"
+
+["dbs:formation:ru-buk-m1-2-battery"]
+name = "Buk-M1-2 battery"
+
+["dbs:formation:ru-buk-m1-2-battalion"]
+name = "Buk-M1-2 battalion"
+
+["dbs:formation:ru-s-300ps-battalion"]
+name = "S-300PS battalion"
+
+["dbs:formation:by-t-72b3-company"]
+name = "T-72B3 tank company"
+
+["dbs:formation:by-t-72b3-battalion"]
+name = "T-72B3 tank battalion"
+
+["dbs:formation:by-buk-m1-2-battalion"]
+name = "Buk-M1-2 battalion"
+
+["dbs:formation:by-iskander-m-battery"]
+name = "Iskander-M battery"
+
+["dbs:formation:by-buk-m1-2-battery"]
+name = "Buk-M1-2 air defence battery"
+
+["dbs:formation:pl-f-16c-block-52-squadron"]
+name = "F-16 tactical squadron"
+
+["dbs:formation:pl-fa-50gf-squadron"]
+name = "FA-50GF squadron"
+
+["dbs:formation:pl-fa-50pl-squadron"]
+name = "FA-50PL squadron"
+
+["dbs:formation:pl-f-35a-squadron"]
+name = "F-35A squadron"
+
+["dbs:formation:pl-mig-29-squadron"]
+name = "MiG-29 squadron"
+
+["dbs:formation:fi-f-a-18c-squadron"]
+name = "F/A-18 Hornet fighter squadron"
+
+["dbs:formation:fi-hawk-mk66-squadron"]
+name = "Hawk training squadron"
+
+["dbs:formation:se-jas-39c-squadron"]
+name = "JAS 39C/D Gripen squadron"
+
+["dbs:formation:se-jas-39e-squadron"]
+name = "JAS 39E Gripen squadron"
+
+["dbs:formation:se-c-130h-squadron"]
+name = "Tp 84 transport squadron (71st)"
+
+["dbs:formation:se-s-102b-korpen-squadron"]
+name = "74th special air squadron SIGINT flight"
+
+["dbs:formation:no-f-35a-squadron"]
+name = "331/332 Squadron F-35A"
+
+["dbs:formation:no-p-8a-squadron"]
+name = "333 Squadron P-8A"
+
+["dbs:formation:no-c-130j-squadron"]
+name = "335 Squadron C-130J"
+
+["dbs:formation:no-bell-412-squadron"]
+name = "339 Squadron Bell 412"
+
+["dbs:formation:dk-f-35a-squadron"]
+name = "Squadron 727/730 F-35A"
+
+["dbs:formation:dk-c-130j-squadron"]
+name = "Squadron 721 C-130J"
+
+["dbs:formation:dk-mh-60r-squadron"]
+name = "Squadron 723 MH-60R"
+
+["dbs:formation:dk-as555-fennec-squadron"]
+name = "Squadron 724 Fennec"
+
+["dbs:formation:us-f-16c-block-52-squadron"]
+name = "F-16C fighter squadron"
+
+["dbs:formation:us-f-35a-squadron"]
+name = "F-35A fighter squadron"
+
+["dbs:formation:gb-eurofighter-typhoon-squadron"]
+name = "Typhoon squadron"
+
+["dbs:formation:gb-f-35b-squadron"]
+name = "F-35B squadron"
+
+["dbs:formation:gb-p-8a-squadron"]
+name = "P-8A squadron"
+
+["dbs:formation:gb-wedgetail-aew1-squadron"]
+name = "Wedgetail squadron"
+
+["dbs:formation:gb-rc-135w-squadron"]
+name = "Airseeker squadron"
+
+["dbs:formation:de-eurofighter-typhoon-squadron"]
+name = "Typhoon squadron"
+
+["dbs:formation:de-f-35a-squadron"]
+name = "F-35A squadron"
+
+["dbs:formation:de-p-8a-squadron"]
+name = "P-8A squadron"
+
+["dbs:formation:ru-su-34-squadron"]
+name = "Su-34 squadron"
+
+["dbs:formation:ru-su-35s-squadron"]
+name = "Su-35S squadron"
+
+["dbs:formation:ru-su-30sm-squadron"]
+name = "Su-30SM squadron"
+
+["dbs:formation:ru-su-27sm-squadron"]
+name = "Su-27SM squadron"
+
+["dbs:formation:ru-mig-31bm-squadron"]
+name = "MiG-31BM squadron"
+
+["dbs:formation:ru-su-24m-squadron"]
+name = "Su-24M squadron"
+
+["dbs:formation:ru-su-25sm3-squadron"]
+name = "Su-25SM3 squadron"
+
+["dbs:formation:ru-tu-22m3-squadron"]
+name = "Tu-22M3 squadron"
+
+["dbs:formation:ru-ka-52-squadron"]
+name = "Ka-52 squadron"
+
+["dbs:formation:ru-mi-28n-squadron"]
+name = "Mi-28N squadron"
+
+["dbs:formation:by-su-30sm-squadron"]
+name = "Su-30SM squadron"
+
+["dbs:formation:pl-orkan-group"]
+name = "Orkan-class corvette division"
+
+["dbs:formation:pl-oliver-hazard-perry-group"]
+name = "Oliver Hazard Perry frigate division"
+
+["dbs:formation:pl-kormoran-ii-group"]
+name = "13th Minesweeper Division (Kormoran II)"
+
+["dbs:formation:pl-lublin-group"]
+name = "2nd Landing Ships Division (Lublin)"
+
+["dbs:formation:lt-flyvefisken-group"]
+name = "Patrol Ships Squadron (Flyvefisken class)"
+
+["dbs:formation:lt-hunt-group"]
+name = "Mine Countermeasures Squadron (Hunt class)"
+
+["dbs:formation:lv-eridan-group"]
+name = "Minesweeper Squadron (Tripartite class)"
+
+["dbs:formation:ee-sandown-group"]
+name = "Mineships Division (Sandown class)"
+
+["dbs:formation:fi-hamina-group"]
+name = "Hamina-class missile boat squadron"
+
+["dbs:formation:fi-katanpaa-group"]
+name = "Katanpää-class MCM vessel squadron"
+
+["dbs:formation:fi-hameenmaa-group"]
+name = "Hämeenmaa-class minelayer group"
+
+["dbs:formation:se-visby-group"]
+name = "Visby-class corvette division"
+
+["dbs:formation:se-gotland-group"]
+name = "Gotland-class submarine division"
+
+["dbs:formation:no-skjold-group"]
+name = "Skjold-class corvette squadron"
+
+["dbs:formation:no-ula-group"]
+name = "Ula-class submarine group"
+
+["dbs:formation:no-fridtjof-nansen-group"]
+name = "Fridtjof Nansen-class frigate group"
+
+["dbs:formation:dk-iver-huitfeldt-group"]
+name = "Iver Huitfeldt-class frigate group"
+
+["dbs:formation:dk-absalon-group"]
+name = "Absalon-class support ship group"
+
+["dbs:formation:dk-thetis-group"]
+name = "Thetis-class patrol ship group"
+
+["dbs:formation:dk-knud-rasmussen-group"]
+name = "Knud Rasmussen-class patrol vessel group"
+
+["dbs:formation:de-k130-group"]
+name = "1st Corvette Squadron (K130)"
+
+["dbs:formation:de-frankenthal-group"]
+name = "3rd Mine Countermeasures Squadron (Frankenthal)"
+
+["dbs:formation:de-ensdorf-group"]
+name = "Ensdorf-class minesweeper group"
+
+["dbs:formation:de-type-212a-group"]
+name = "1st Submarine Squadron (Type 212A)"
+
+["dbs:formation:de-f125-group"]
+name = "F125 frigate group"
+
+["dbs:formation:de-f124-group"]
+name = "F124 frigate group"
+
+["dbs:formation:ru-steregushchiy-group"]
+name = "Project 20380 corvette division"
+
+["dbs:formation:ru-buyan-m-group"]
+name = "Buyan-M missile corvette division"
+
+["dbs:formation:ru-karakurt-group"]
+name = "Karakurt missile corvette division"
+
+["dbs:formation:ru-neustrashimy-group"]
+name = "Project 11540 frigate division"
+
+["dbs:formation:ru-alexandrit-group"]
+name = "Project 12700 minesweeper group"
+
+["dbs:formation:ru-ropucha-group"]
+name = "Project 775 landing ship division"
+
+["dbs:formation:ro-tr-85m1-company"]
+name = "TR-85M1 tank company"
+
+["dbs:formation:ro-tr-85m1-battalion"]
+name = "TR-85M1 tank battalion"
+
+["dbs:formation:ro-m1a2-sepv3-company"]
+name = "M1A2 SEPv3 tank company"
+
+["dbs:formation:ro-piranha-v-company"]
+name = "Piranha V infantry company"
+
+["dbs:formation:ro-mli-84m-company"]
+name = "MLI-84M infantry fighting vehicle company"
+
+["dbs:formation:ro-himars-battalion"]
+name = "HIMARS battalion"
+
+["dbs:formation:ro-himars-battery"]
+name = "HIMARS battery"
+
+["dbs:formation:ro-patriot-battery"]
+name = "Patriot battery"
+
+["dbs:formation:bg-t-72m1-company"]
+name = "T-72M1 tank company"
+
+["dbs:formation:bg-bmp-1-company"]
+name = "BMP-1 company"
+
+["dbs:formation:bg-stryker-m1126-company"]
+name = "Stryker M1126 company"
+
+["dbs:formation:bg-stryker-m1126-battalion"]
+name = "Stryker M1126 battalion"
+
+["dbs:formation:bg-2s1-battalion"]
+name = "2S1 self-propelled artillery battalion"
+
+["dbs:formation:bg-bm-21-battalion"]
+name = "BM-21 rocket artillery battalion"
+
+["dbs:formation:bg-iris-t-slm-battery"]
+name = "IRIS-T SLM battery"
+
+["dbs:formation:bg-mig-29-squadron"]
+name = "MiG-29 fighter squadron"
+
+["dbs:formation:bg-f-16-block-70-squadron"]
+name = "F-16 Block 70 fighter squadron"
+
+["dbs:formation:bg-mi-24-squadron"]
+name = "Mi-24 attack helicopter squadron"
+
+["dbs:formation:bg-as532-cougar-squadron"]
+name = "Cougar transport helicopter squadron"
+
+["dbs:formation:bg-c-27j-squadron"]
+name = "C-27J transport squadron"
+
+["dbs:formation:ro-socat-squadron"]
+name = "IAR 330 SOCAT combat helicopter squadron"
+
+["dbs:formation:ro-c-27j-squadron"]
+name = "C-27J transport squadron"
+
+["dbs:formation:ro-c-130h-squadron"]
+name = "C-130H transport squadron"
+
+["dbs:formation:ro-f-16am-mlu-squadron"]
+name = "F-16 MLU fighter squadron"
+
+["dbs:formation:ro-frigate-group"]
+name = "56th Frigate Flotilla"
+
+["dbs:formation:ro-tarantul-group"]
+name = "150th Missile Fast Patrol Boat Division"
+
+["dbs:formation:ro-mcm-group"]
+name = "146th MCM Division"
+
+["dbs:formation:bg-wielingen-group"]
+name = "4th Patrol Ships Division (Wielingen)"
+
+["dbs:formation:bg-pauk-group"]
+name = "1st Patrol Ships Division (Pauk)"
+
+["dbs:formation:bg-eridan-group"]
+name = "MCM division (Tripartite minehunters)"
+
+["dbs:formation:tr-e-7t-squadron"]
+name = "E-7T Peace Eagle AEW&C squadron"
+
+["dbs:formation:tr-kc-135r-squadron"]
+name = "KC-135R tanker squadron"
+
+["dbs:formation:tr-s-400-battery"]
+name = "S-400 battery"
+
+["dbs:formation:tr-s-400-battalion"]
+name = "S-400 battalion"
+
+["dbs:formation:gr-hydra-group"]
+name = "Hydra-class frigates (MEKO 200HN)"
+
+["dbs:formation:gr-elli-group"]
+name = "Elli-class frigates (Kortenaer)"
+
+["dbs:formation:gr-roussen-group"]
+name = "Roussen-class missile boats"
+
+["dbs:formation:gr-machitis-group"]
+name = "Machitis-class gunboats"
+
+["dbs:formation:gr-jason-group"]
+name = "Jason-class tank landing ships"
+
+["dbs:formation:gr-type-214-group"]
+name = "Type 214 submarines (Papanikolis)"
+
+["dbs:formation:gr-type-209-group"]
+name = "Type 209 submarines"
+
+["dbs:formation:gr-rafale-squadron"]
+name = "332 Squadron 'Falcon' Rafale"
+
+["dbs:formation:gr-leopard-2a6-company"]
+name = "Leopard 2A6HEL tank company"
+
+["dbs:formation:gr-leopard-2a6-battalion"]
+name = "Leopard 2A6HEL tank battalion"
+
+["dbs:formation:ua-t-64bv-battalion"]
+name = "T-64BV tank battalion"
+
+["dbs:formation:ua-bmp-1-battalion"]
+name = "BMP-1 mechanized battalion"
+
+["dbs:formation:ua-btr-4e-battalion"]
+name = "BTR-4E mechanized battalion"
+
+["dbs:formation:fr-leclerc-squadron"]
+name = "Leclerc tank squadron"
+
+["dbs:formation:fr-vbci-company"]
+name = "VBCI infantry company"
+
+["dbs:formation:fr-caesar-battery"]
+name = "Caesar battery"
+
+["dbs:formation:fr-rafale-c-squadron"]
+name = "Rafale fighter squadron"
+
+["dbs:formation:fr-rafale-m-squadron"]
+name = "Rafale M naval squadron"
+
+["dbs:formation:fr-e-2c-hawkeye-squadron"]
+name = "E-2C Hawkeye squadron"
+
+["dbs:formation:fr-e-3-sentry-squadron"]
+name = "E-3F AWACS squadron"
+
+["dbs:formation:fr-mirage-2000d-squadron"]
+name = "Mirage 2000D squadron"
+
+["dbs:formation:fr-cdg-carrier-group"]
+name = "Charles de Gaulle carrier strike group"
+
+["dbs:formation:fr-amphibious-group"]
+name = "Amphibious group"
+
+["dbs:formation:it-ariete-company"]
+name = "Ariete tank company"
+
+["dbs:formation:it-ariete-battalion"]
+name = "Ariete tank battalion"
+
+["dbs:formation:it-centauro-heavy-squadron"]
+name = "Centauro heavy armoured squadron"
+
+["dbs:formation:it-centauro-recon-squadron"]
+name = "Centauro reconnaissance squadron"
+
+["dbs:formation:it-freccia-company"]
+name = "Freccia rifle company"
+
+["dbs:formation:it-freccia-battalion"]
+name = "Freccia infantry battalion"
+
+["dbs:formation:it-dardo-company"]
+name = "Dardo rifle company"
+
+["dbs:formation:it-pzh-2000-battery"]
+name = "PzH 2000 battery"
+
+["dbs:formation:it-pzh-2000-battalion"]
+name = "PzH 2000 artillery group"
+
+["dbs:formation:it-eurofighter-typhoon-squadron"]
+name = "Eurofighter Typhoon squadron"
+
+["dbs:formation:it-cavour-carrier-group"]
+name = "Cavour carrier strike group"
+
+["dbs:formation:es-leopard-2e-company"]
+name = "Leopard 2E tank company"
+
+["dbs:formation:es-pizarro-company"]
+name = "Pizarro mechanised company"
+
+["dbs:formation:es-m109a5e-battery"]
+name = "M109A5E battery"
+
+["dbs:formation:es-f-a-18c-squadron"]
+name = "F/A-18 Hornet squadron"
+
+["dbs:formation:es-eurofighter-typhoon-squadron"]
+name = "Eurofighter Typhoon squadron"
+
+["dbs:formation:es-juan-carlos-i-group"]
+name = "Juan Carlos I amphibious group (Dedalo 25)"
+
+["dbs:formation:es-castilla-group"]
+name = "Castilla amphibious task group (2026)"
+
+["dbs:formation:nl-pzh-2000-battery"]
+name = "PzH 2000NL howitzer battery"
+
+["dbs:formation:nl-pzh-2000-battalion"]
+name = "PzH 2000NL artillery battalion"
+
+["dbs:formation:nl-cv9035nl-company"]
+name = "CV9035NL armoured infantry company"
+
+["dbs:formation:nl-cv9035nl-battalion"]
+name = "CV9035NL armoured infantry battalion"
+
+["dbs:formation:nl-leopard-2a6-company"]
+name = "Leopard 2A6 tank company"
+
+["dbs:formation:nl-patriot-battery"]
+name = "Patriot fire unit"
+
+["dbs:formation:nl-f-35a-squadron"]
+name = "322 Squadron F-35A"
+
+["dbs:formation:nl-ah-64e-squadron"]
+name = "301 Squadron AH-64E"
+
+["dbs:formation:nl-ch-47f-squadron"]
+name = "298 Squadron CH-47F"
+
+["dbs:formation:nl-as532-cougar-squadron"]
+name = "300 Squadron AS 532U2 Cougar"
+
+["dbs:formation:nl-c-130h-squadron"]
+name = "336 Squadron C-130H"
+
+["dbs:formation:nl-mq-9a-squadron"]
+name = "306 Squadron MQ-9 Reaper"
+
+["dbs:formation:nl-a330-mrtt-squadron"]
+name = "334 Squadron A330 MRTT"
+
+["dbs:formation:nl-walrus-group"]
+name = "Walrus submarine group"
+
+["dbs:formation:nl-de-zeven-provincien-group"]
+name = "De Zeven Provinciën frigate group"
+
+["dbs:formation:nl-karel-doorman-group"]
+name = "Karel Doorman frigate group"
+
+["dbs:formation:nl-holland-group"]
+name = "Holland-class OPV group"
+
+["dbs:formation:nl-rotterdam-group"]
+name = "Rotterdam-class amphibious group"
+
+["dbs:formation:nl-eridan-group"]
+name = "Alkmaar-class minehunter group"
+
+["dbs:formation:be-caesar-ng-battery"]
+name = "Caesar NG howitzer battery"
+
+["dbs:formation:be-f-16am-mlu-squadron"]
+name = "F-16AM squadron"
+
+["dbs:formation:be-a400m-squadron"]
+name = "20th Squadron A400M"
+
+["dbs:formation:be-karel-doorman-group"]
+name = "Belgian Karel Doorman frigate group"
+
+["dbs:formation:be-eridan-group"]
+name = "Belgian Tripartite minehunter group"
+
+["dbs:formation:be-castor-group"]
+name = "Castor patrol vessel group"
+
+["dbs:formation:pt-vasco-da-gama-group"]
+name = "Vasco da Gama frigate group"
+
+["dbs:formation:pt-karel-doorman-group"]
+name = "Bartolomeu Dias frigate group"
+
+["dbs:formation:pt-viana-do-castelo-group"]
+name = "Viana do Castelo OPV group"
+
+["dbs:formation:pt-type-214-group"]
+name = "Tridente submarine group"
+
+["dbs:formation:pt-leopard-2a6-company"]
+name = "Leopard 2A6 tank squadron"
+
+["dbs:formation:pt-leopard-2a6-group"]
+name = "Leopard 2A6 tank group"
+
+["dbs:formation:pt-f-16am-mlu-squadron"]
+name = "F-16AM squadron"
+
+["dbs:formation:gb-carrier-strike-group"]
+name = "UK Carrier Strike Group"
+
+["dbs:formation:gb-type-45-group"]
+name = "Type 45 destroyer flotilla"
+
+["dbs:formation:gb-type-23-group"]
+name = "Type 23 frigate flotilla"
+
+["dbs:formation:gb-mcm-group"]
+name = "Mine countermeasures squadron"
+
+["dbs:formation:gb-amphibious-group"]
+name = "Littoral Response Group"
+
+["dbs:formation:cz-jas-39c-squadron"]
+name = "211th Tactical Squadron (Gripen)"
+
+["dbs:formation:cz-mi-17-squadron"]
+name = "222nd Helicopter Squadron (Mi-171Sh)"
+
+["dbs:formation:sk-f-16-block-70-squadron"]
+name = "1st Tactical Squadron (F-16)"
+
+["dbs:formation:hu-jas-39c-squadron"]
+name = "Tactical Fighter Squadron (Gripen)"
+
+["dbs:formation:hr-rafale-c-squadron"]
+name = "191st Fighter Aircraft Squadron (Rafale)"
+
+["dbs:formation:hr-bayraktar-tb2-squadron"]
+name = "125th Squadron (Bayraktar TB2)"
+
+["dbs:formation:hr-uh-60m-squadron"]
+name = "194th Multirole Helicopter Squadron (UH-60M)"
+
+["dbs:formation:sk-zuzana-2-battery"]
+name = "Zuzana 2 howitzer battery"
+
+["dbs:formation:sk-t-72m1-company"]
+name = "T-72M1 tank company"
+
+["dbs:formation:sk-cv90-mkiv-company"]
+name = "CV90 mechanised company"
+
+["dbs:formation:cz-cv90-mkiv-company"]
+name = "CV90 mechanised company"
+
+["dbs:formation:cz-leopard-2a4-company"]
+name = "Leopard 2A4 tank company"
+
+["dbs:formation:cz-caesar-8x8-battery"]
+name = "Caesar 8x8 battery"
+
+["dbs:formation:hu-leopard-2a7hu-company"]
+name = "Leopard 2A7HU tank company"
+
+["dbs:formation:hu-pzh-2000-battery"]
+name = "PzH 2000 battery"
+
+["dbs:formation:hu-iris-t-slm-battery"]
+name = "IRIS-T SLM battery"
+
+["dbs:formation:hu-nasams-battery"]
+name = "NASAMS battery"
+
+["dbs:formation:hr-m2a2-ods-company"]
+name = "M2A2 ODS mechanised company"
+
+["dbs:formation:hr-pzh-2000-battery"]
+name = "PzH 2000 battery"
+
+["dbs:formation:hr-himars-battery"]
+name = "HIMARS battery"
+
+["dbs:formation:hr-missile-boat-group"]
+name = "Missile boat division"
+
+["dbs:formation:ru-t-72b-company"]
+name = "T-72B tank company"
+
+["dbs:formation:ru-t-72b-battalion"]
+name = "T-72B tank battalion"
+
+["dbs:formation:ru-t-80bv-company"]
+name = "T-80BV tank company"
+
+["dbs:formation:ru-t-80bv-battalion"]
+name = "T-80BV tank battalion"
+
+["dbs:formation:ru-t-90a-company"]
+name = "T-90A tank company"
+
+["dbs:formation:ru-t-90a-battalion"]
+name = "T-90A tank battalion"
+
+["dbs:formation:ru-t-62m-company"]
+name = "T-62M tank company"
+
+["dbs:formation:ru-t-62m-battalion"]
+name = "T-62M tank battalion"
+
+["dbs:formation:ru-bmp-1-company"]
+name = "BMP-1 motor rifle company"
+
+["dbs:formation:ru-bmp-1-battalion"]
+name = "BMP-1 motor rifle battalion"
+
+["dbs:formation:ru-mt-lb-company"]
+name = "MT-LB motor rifle company"
+
+["dbs:formation:ru-mt-lb-battalion"]
+name = "MT-LB motor rifle battalion"
+
+["dbs:formation:ru-btr-80-company"]
+name = "BTR-80 motor rifle company"
+
+["dbs:formation:ru-btr-80-battalion"]
+name = "BTR-80 motor rifle battalion"
+
+["dbs:formation:ru-bmd-4m-company"]
+name = "BMD-4M airborne company"
+
+["dbs:formation:ru-bmd-4m-battalion"]
+name = "BMD-4M airborne battalion"
+
+["dbs:formation:ru-bmd-2-company"]
+name = "BMD-2 airborne company"
+
+["dbs:formation:ru-bmd-2-battalion"]
+name = "BMD-2 airborne battalion"
+
+["dbs:formation:ru-2s3m-battery"]
+name = "2S3M Akatsiya battery"
+
+["dbs:formation:ru-2s3m-battalion"]
+name = "2S3M Akatsiya battalion"
+
+["dbs:formation:ru-2s1-battery"]
+name = "2S1 Gvozdika battery"
+
+["dbs:formation:ru-2s1-battalion"]
+name = "2S1 Gvozdika battalion"
+
+["dbs:formation:ru-2s5-battery"]
+name = "2S5 Giatsint-S battery"
+
+["dbs:formation:ru-2s7m-battery"]
+name = "2S7M Malka battery"
+
+["dbs:formation:ru-2a65-battery"]
+name = "2A65 Msta-B battery"
+
+["dbs:formation:ru-2a65-battalion"]
+name = "2A65 Msta-B battalion"
+
+["dbs:formation:ru-2a36-battery"]
+name = "2A36 Giatsint-B battery"
+
+["dbs:formation:ru-2a36-battalion"]
+name = "2A36 Giatsint-B battalion"
+
+["dbs:formation:ru-d-30-battery"]
+name = "D-30 battery"
+
+["dbs:formation:ru-d-30-battalion"]
+name = "D-30 battalion"
+
+["dbs:formation:ru-bm-21-battalion"]
+name = "BM-21 Grad battalion"
+
+["dbs:formation:ru-bm-21-battery"]
+name = "BM-21 Grad battery"
+
+["dbs:formation:ru-bm-30-battery"]
+name = "BM-30 Smerch battery"
+
+["dbs:formation:ru-bm-30-battalion"]
+name = "BM-30 Smerch battalion"
+
+["dbs:formation:ru-bm-27-battery"]
+name = "BM-27 Uragan battery"
+
+["dbs:formation:ru-bm-27-battalion"]
+name = "BM-27 Uragan battalion"
+
+["dbs:formation:ru-tos-1a-battery"]
+name = "TOS-1A Solntsepyok battery"
+
+["dbs:formation:ru-tos-1a-battalion"]
+name = "TOS-1A Solntsepyok battalion"
+
+["dbs:formation:ru-buk-m3-battery"]
+name = "Buk-M3 battery"
+
+["dbs:formation:ru-buk-m3-battalion"]
+name = "Buk-M3 battalion"
+
+["dbs:formation:ru-tunguska-m1-battery"]
+name = "Tunguska-M1 battery"
+
+["dbs:formation:ru-osa-battery"]
+name = "Osa-AKM battery"
+
+["dbs:formation:ru-strela-10-battery"]
+name = "Strela-10 battery"
+
+["dbs:formation:ru-su-57-squadron"]
+name = "Su-57 squadron"
+
+["dbs:formation:ru-mig-29smt-squadron"]
+name = "MiG-29SMT squadron"
+
+["dbs:formation:ru-su-33-squadron"]
+name = "Su-33 squadron"
+
+["dbs:formation:ru-mig-29k-squadron"]
+name = "MiG-29K/KUB squadron"
+
+["dbs:formation:ru-il-76md-squadron"]
+name = "Il-76MD squadron"
+
+["dbs:formation:ru-tu-142mk-squadron"]
+name = "Tu-142MK/MZ squadron"
+
+["dbs:formation:ru-il-38n-squadron"]
+name = "Il-38N squadron"
+
+["dbs:formation:ru-il-78m-squadron"]
+name = "Il-78M squadron"
+
+["dbs:formation:ru-mi-17-squadron"]
+name = "Mi-8/Mi-17 squadron"
+
+["dbs:formation:ru-mi-35m-squadron"]
+name = "Mi-35M squadron"
+
+["dbs:formation:ru-mi-26t-squadron"]
+name = "Mi-26T squadron"
+
+["dbs:formation:ru-ka-27pl-squadron"]
+name = "Ka-27PL squadron"
+
+["dbs:formation:ru-ka-29-squadron"]
+name = "Ka-29 squadron"
+
+["dbs:formation:ru-ka-31-squadron"]
+name = "Ka-31 squadron"

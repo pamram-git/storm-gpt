@@ -1,0 +1,72 @@
+key = "oto-120-l44"
+name = "OTO Breda 120 mm L/44"
+kind = "gun"
+manufacturer = "OTO Melara"
+
+[caliber]
+value = 0.12
+unit = "m"
+class = "P"
+source = "wikipedia-ariete"
+ref = "Armament"
+
+[barrel_length]
+value = 5.28
+unit = "m"
+class = "P"
+source = "wikipedia-ariete"
+ref = "Armament"
+note = "44 calibres de 120 mm"
+
+[ready_rounds]
+value = 15
+unit = "1"
+class = "P"
+source = "wikipedia-ariete"
+ref = "Armament"
+note = "15 coups prêts à gauche de la culasse, 27 en caisse"
+
+[muzzle_velocity]
+value = 1705.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-120x570"
+ref = "APFSDS"
+note = "flèche M322, dite CL-3143 en Italie : 1 705 m/s avec un tube L/44"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "mêmes munitions, même longueur de tube : portée efficace du Rh-120 L/44"
+
+[penetration_kinetic]
+value = 0.56
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "mêmes flèches OTAN de 120 mm ; pénétration du Rh-120 L/44 avec la DM43"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:rh-120-l44"
+why = "distance de la pénétration reprise"
+
+[shell_explosive_mass]
+value = 2.51
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

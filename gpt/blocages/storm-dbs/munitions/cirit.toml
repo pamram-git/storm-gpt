@@ -1,0 +1,95 @@
+key = "cirit"
+name = "Cirit (roquette guidée laser de 70 mm)"
+kind = "air-to-surface-missile"
+nations = ["TR"]
+manufacturer = "Roketsan"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-cirit"
+note = "livrée aux forces armées turques en 2012"
+
+[mass]
+value = 15.0
+unit = "kg"
+class = "P"
+source = "roketsan-cirit"
+note = "sans conteneur"
+
+[length]
+value = 1.9
+unit = "m"
+class = "P"
+source = "roketsan-cirit"
+
+[diameter]
+value = 0.07
+unit = "m"
+class = "P"
+source = "roketsan-cirit"
+note = "2,75 pouces"
+
+[range_min]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "wikipedia-cirit"
+
+[range_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "roketsan-cirit"
+note = "8 km depuis un hélicoptère (10 km depuis un avion)"
+
+[speed_max]
+value = 739.0
+unit = "m/s"
+class = "E"
+like = "dbs:munition:hydra-70-m151"
+why = "vitesse non publiée ; roquette de 70 mm à moteur à poudre de même calibre que la Hydra 70, plus lourde (15 kg contre 10,4 kg) et plus longue"
+
+[guidance]
+value = "laser homing"
+class = "P"
+source = "roketsan-cirit"
+note = "centrale inertielle MEMS à mi-course, autodirecteur laser semi-actif"
+
+[warhead_type]
+value = "multipurpose"
+class = "P"
+source = "roketsan-cirit"
+note = "charge polyvalente (perforante, antipersonnel, incendiaire) ; variantes explosive et thermobarique"
+
+[warhead_mass]
+value = 3.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cirit"
+note = "3 kg d explosif insensible"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[penetration_shaped]
+value = 0.401
+unit = "m"
+class = "C"
+model = "shaped-charge-calibre-v1"
+inputs = ["diameter"]
+note = "5,73 diamètres, moyenne géométrique de 9m112, 9m117m1, 9m119-svir, 9m119m, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, akeron-mp, alcotan-100-at, at4, baryer, carl-gustaf, eryx, fgm-148-javelin, hot-3, kombat, nlaw, panzerfaust-3, rpg-7, s-8kom, spike-er, spike-lr, tow-2a, 2a28, 2a46m-4, 2a46m-5, 2a70"
+
+[explosive_mass]
+value = 1.14
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

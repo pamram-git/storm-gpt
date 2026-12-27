@@ -1,0 +1,232 @@
+key = "knud-rasmussen-class"
+name = "Knud Rasmussen (patrouilleur arctique)"
+official = "Knud Rasmussen-klassen"
+category = "patrol-vessel"
+nations = ["DK"]
+manufacturer = "Karstensens Skibsværft"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+note = "Knud Rasmussen (P570) admis le 18 février 2008, Lauge Koch en 2017 ; trois en service en 2026"
+
+[length]
+value = 71.8
+unit = "m"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+note = "longueur hors tout ; 61,0 m à la flottaison"
+
+[beam]
+value = 14.6
+unit = "m"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+
+[draught]
+value = 4.9
+unit = "m"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+
+[displacement_full]
+value = 2050000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+note = "1 720 t en charge standard, 2 050 t à pleine charge ; coque renforcée pour la glace (0,7 m)"
+
+[power]
+value = 5440000.0
+unit = "W"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+note = "deux diesels MAN B&W Alpha 8L27/38 de 2 720 kW"
+
+[speed_max]
+value = 8.75
+unit = "m/s"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+note = "17 nœuds"
+
+[range_cruise]
+value = 5556000
+unit = "m"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+note = "3 000 milles marins, vitesse non précisée"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "E"
+like = "dbs:surface:thetis-class"
+why = "vitesse de la distance franchissable non publiée ; patrouilleur arctique danois de la même marine, à diesels : vitesse publiée de sa distance franchissable (15 nœuds), inférieure à la vitesse maximale du Knud Rasmussen (17 nœuds), reprise"
+
+[crew]
+value = 18
+unit = "persons"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+note = "18 marins plus équipage aérien ; capacité d'accueil de 43"
+
+[visual_range]
+value = 21800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 8360.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 4180.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 16700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 5020.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 8360.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 123.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 12.71
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "naval-technology-knud-rasmussen"
+ref = "Armament"
+note = "canon OTO Melara 76 mm Super Rapid dans l'emplacement StanFlex d'étrave"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-knud-rasmussen-class"
+ref = "Armament"
+note = "deux mitrailleuses lourdes M/01 LvSa de 12,7 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-knud-rasmussen-class"
+
+[[sensor]]
+key = "dbs:sensor:scanter-4100"
+source = "wikipedia-knud-rasmussen-class"
+ref = "Sensors"
+note = "radar de surveillance air et surface Terma Scanter 4100 ; directeurs de tir Saab Ceros 200 non modélisés"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Knud Rasmussen"
+pennant = "P570"
+commissioned = 2008
+status = "active"
+source = "wikipedia-knud-rasmussen-class"
+
+[[ship]]
+name = "Ejnar Mikkelsen"
+pennant = "P571"
+commissioned = 2009
+status = "active"
+source = "wikipedia-knud-rasmussen-class"
+
+[[ship]]
+name = "Lauge Koch"
+pennant = "P572"
+commissioned = 2017
+status = "active"
+source = "wikipedia-knud-rasmussen-class"
+
+[description]
+sources = ["wikipedia-knud-rasmussen-class", "naval-technology-knud-rasmussen"]
+updated = "2026-12-02"
+en = '''The Knud Rasmussen class is a series of Arctic patrol vessels built by Karstensens Skibsvaerft for the Royal Danish Navy. Knud Rasmussen (P570) was commissioned on 18 February 2008 and Ejnar Mikkelsen followed in 2009. Lauge Koch joined in 2017, and three ships are in service.
+
+Each ship is 71.8 m long overall, 14.6 m in beam and 4.9 m in draught, displacing 2,050 tonnes at full load. The hull is strengthened for ice to a thickness of 0.7 m. Two MAN B&W Alpha 8L27/38 diesels of 2,720 kW each give 17 knots and a range of 3,000 nautical miles. The crew is 18 sailors plus an air crew, with room for 43 people in all. The bow StanFlex slot holds an OTO Melara 76 mm Super Rapid gun, supported by two 12.7 mm M/01 LvSa machine guns. A Terma Scanter 4100 radar covers air and surface; Saab Ceros 200 fire directors are not modelled.
+
+In STORM the class is an ice-capable patrol ship for Arctic service, used for surveillance and presence. Its main limit is that it has no anti-ship or air defence missiles, so it can only fend off light surface threats and is easily outranged by warships.'''
+fr = '''La classe Knud Rasmussen est une série de patrouilleurs arctiques construits par Karstensens Skibsværft pour la marine royale danoise. Le Knud Rasmussen (P570) a été mis en service le 18 février 2008 et l'Ejnar Mikkelsen a suivi en 2009. Le Lauge Koch les a rejoints en 2017, et trois navires sont en service.
+
+Chaque navire mesure 71,8 m hors tout, 14,6 m de large et 4,9 m de tirant d'eau, pour un déplacement de 2 050 tonnes à pleine charge. La coque est renforcée pour la glace sur 0,7 m. Deux diesels MAN B&W Alpha 8L27/38 de 2 720 kW chacun donnent 17 nœuds et un rayon d'action de 3 000 milles marins. L'équipage compte 18 marins plus un équipage aérien, avec une capacité d'accueil de 43 personnes au total. L'emplacement StanFlex d'étrave reçoit un canon OTO Melara 76 mm Super Rapid, appuyé par deux mitrailleuses de 12,7 mm M/01 LvSa. Un radar Terma Scanter 4100 couvre l'air et la surface ; les directeurs de tir Saab Ceros 200 ne sont pas modélisés.
+
+Dans STORM, la classe est un patrouilleur apte à la glace pour le service arctique, employé à la surveillance et à la présence. Sa principale limite est l'absence de missiles antinavires ou de défense aérienne : il ne peut repousser que des menaces légères de surface et est aisément surclassé en portée par les bâtiments de combat.'''
+
+[image]
+file = "images/surface/knud-rasmussen-class.webp"
+title = "P570 Knud Rasmussen outside Akureyri Harbour in Iceland.jpg"
+author = "Adaahh"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:P570_Knud_Rasmussen_outside_Akureyri_Harbour_in_Iceland.jpg"
+illustration = true
+note = "Choix automatique sur titre et description Commons, non vérifié visuellement : P570 Knud Rasmussen outside Akureyri Harbour in Iceland.jpg"

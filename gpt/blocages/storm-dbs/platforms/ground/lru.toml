@@ -1,0 +1,144 @@
+key = "lru"
+name = "LRU (lance-roquettes unitaire)"
+category = "rocket-artillery"
+nations = ["FR"]
+manufacturer = "Lockheed Martin ; modernisation KMW, Airbus, Sagem"
+official = "Lance-roquettes unitaire"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "theatrum-belli-lru"
+note = "qualifié par la DGA le 16 mai 2014 ; 13 lanceurs livrés au 1er régiment d artillerie fin 2014"
+
+[length]
+value = 6.97
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+
+[width]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+
+[height]
+value = 2.59
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+note = "lanceur replié"
+
+[mass_combat]
+value = 24040.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m270"
+note = "en ordre de combat avec 12 roquettes"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-m270"
+
+[power]
+value = 373000.0
+unit = "W"
+class = "P"
+source = "defense-gouv-lru"
+note = "groupe motopropulseur de 500 ch"
+
+[speed_max_road]
+value = 17.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-m270"
+note = "64,4 km/h"
+
+[range_road]
+value = 483000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 240.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 360.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 240.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 360.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:m31-gmlrs"
+source = "wikipedia-m270"
+note = "roquettes guidées M31 de 227 mm, de 15 à plus de 70 km"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-m270"
+note = "deux conteneurs de six roquettes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-m270", "defense-gouv-lru", "theatrum-belli-lru"]
+updated = "2026-12-01"
+en = '''The LRU (lance-roquettes unitaire) is the French version of the American M270 tracked multiple rocket launcher, built on a chassis derived from the Bradley. France had acquired the M270 in the early 1990s under the name LRM. Thirteen launchers were modernised in a European programme with Germany and Italy, with a new fire control system, to fire the M31 guided rocket with a unitary warhead; the DGA qualified the system in May 2014 and the launchers were delivered to the 1st Artillery Regiment that year.
+
+The LRU carries twelve 227 mm M31 rockets in two pods. Guided by GPS and inertial navigation, each rocket carries a high-explosive warhead of about 90 kg and strikes with metric precision from 15 to more than 70 kilometres, in all weather. The tracked vehicle, with a crew of three, weighs about 24 tonnes and is driven by a 500 hp engine. Several launchers were transferred to Ukraine from 2022. With its small, ageing fleet, France plans its replacement by a sovereign long-range strike system around 2030.
+
+In STORM the LRU is a precision long-range artillery system: it destroys high-value targets at up to 70 kilometres, but has few launchers and few rockets.'''
+fr = '''Le LRU (lance-roquettes unitaire) est la version française du lance-roquettes multiple chenillé américain M270, sur un châssis dérivé du Bradley. La France avait acquis le M270 au début des années 1990 sous le nom de LRM. Treize lanceurs sont modernisés dans un programme européen avec l'Allemagne et l'Italie, avec une nouvelle conduite de tir, pour tirer la roquette guidée M31 à charge unitaire ; la DGA qualifie le système en mai 2014 et les lanceurs sont livrés au 1er régiment d'artillerie la même année.
+
+Le LRU emporte douze roquettes M31 de 227 mm en deux conteneurs. Guidée par GPS et navigation inertielle, chaque roquette porte une charge explosive d'environ 90 kg et frappe avec une précision métrique de 15 à plus de 70 kilomètres, par tous les temps. Le véhicule chenillé, avec un équipage de trois, pèse environ 24 tonnes et est propulsé par un moteur de 500 ch. Plusieurs lanceurs sont cédés à l'Ukraine à partir de 2022. Avec un parc réduit et vieillissant, la France prévoit son remplacement par un système souverain de frappe longue portée vers 2030.
+
+Dans STORM, le LRU est un système d'artillerie de précision à longue portée : il détruit des objectifs de grande valeur jusqu'à 70 kilomètres, mais dispose de peu de lanceurs et de peu de roquettes.'''
+
+[image]
+file = "images/ground/lru.webp"
+title = "M270 LRU sur porte-chars (14 juillet 2021) (1).jpg"
+author = "Kevin.B"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:M270_LRU_sur_porte-chars_(14_juillet_2021)_(1).jpg"

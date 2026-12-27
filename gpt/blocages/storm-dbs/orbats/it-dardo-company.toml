@@ -1,0 +1,15 @@
+key = "it-dardo-company"
+name = "Compagnia fucilieri Dardo"
+nations = ["IT"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:dardo"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "14 Dardo VCI plus 2 Dardo Spike LR par compagnie de fusiliers (page lue)."

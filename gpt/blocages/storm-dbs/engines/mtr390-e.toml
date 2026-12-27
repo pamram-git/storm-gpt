@@ -1,0 +1,12 @@
+key = "mtr390-e"
+name = "MTR390-E"
+kind = "turboshaft"
+manufacturer = "MTU, Safran, Rolls-Royce (MTRI)"
+
+[power_max]
+value = 1092000.0
+unit = "W"
+class = "P"
+source = "wikipedia-tiger"
+ref = "Specifications"
+note = "1 092 kW (1 464 ch) ; 1 322 kW en régime d urgence"

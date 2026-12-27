@@ -1,0 +1,15 @@
+key = "es-f-a-18c-squadron"
+name = "Escuadrón F/A-18 Hornet"
+nations = ["ES"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-a-18c"
+role = "line"
+
+[member.count]
+value = 18
+unit = "1"
+class = "P"
+source = "wikipedia-en-spanish-air-space-force-2026"
+note = "L'Ala 15 compte deux escadrons de 18 F/A-18 chacun (page lue)."

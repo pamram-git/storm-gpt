@@ -1,0 +1,294 @@
+key = "charles-de-gaulle"
+name = "Charles de Gaulle (R91)"
+official = "Porte-avions Charles de Gaulle"
+category = "aircraft-carrier"
+nations = ["FR"]
+manufacturer = "DCN (Naval Group)"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+note = "admis au service le 18 mai 2001 ; arrêt technique de 18 mois prévu à partir de 2027"
+
+[length]
+value = 261.5
+unit = "m"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+
+[beam]
+value = 31.5
+unit = "m"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+note = "à la flottaison ; 64,36 m hors tout"
+
+[draught]
+value = 9.43
+unit = "m"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+
+[displacement_full]
+value = 42500000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+note = "deux réacteurs K15 de 150 MW thermiques, turbines à vapeur"
+
+[power]
+value = 61000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+note = "61 MW (82 000 ch) sur deux lignes d arbres"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+note = "27 nœuds"
+
+[crew]
+value = 1950
+unit = "persons"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+note = "1 350 marins et 600 pour le groupe aérien"
+
+[catapults]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fr-charles-de-gaulle"
+note = "deux catapultes à vapeur C 13-3 de 75 m ; l appontage et le catapultage ne peuvent avoir lieu en même temps (les catapultes empiètent sur la piste oblique)"
+
+[launch_interval]
+value = 30.0
+unit = "s"
+class = "P"
+source = "wikipedia-fr-charles-de-gaulle"
+note = "un avion catapulté toutes les 30 secondes ; une vague d une vingtaine d avions en 15 minutes"
+
+[aircraft_max]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+note = "jusqu à 40 aéronefs en temps de guerre ; 35 en exercice en 2019"
+
+[visual_range]
+value = 79600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 789000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 395000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1580000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 473000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 789000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 135.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 46.3
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[air_wing]]
+key = "dbs:aircraft:rafale-m"
+source = "wikipedia-fr-charles-de-gaulle"
+note = "30 Rafale M F3-R (jusqu à 36) des flottilles 11F, 12F et 17F"
+
+[air_wing.count]
+value = 30
+unit = "1"
+class = "P"
+source = "wikipedia-fr-charles-de-gaulle"
+
+[[air_wing]]
+key = "dbs:aircraft:e-2c-hawkeye"
+source = "wikipedia-fr-charles-de-gaulle"
+note = "flottille 4F"
+
+[air_wing.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fr-charles-de-gaulle"
+
+[[air_wing]]
+key = "dbs:aircraft:nh90-caiman-marine"
+source = "wikipedia-fr-charles-de-gaulle"
+note = "flottilles 31F et 33F"
+
+[air_wing.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fr-charles-de-gaulle"
+
+[[store]]
+key = "dbs:munition:aster-15"
+source = "wikipedia-charles-de-gaulle"
+note = "quatre lanceurs Sylver A43 de 8 cellules"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+note = "32 cellules ; nombre de missiles embarqués non publié"
+
+[[sensor]]
+key = "dbs:sensor:smart-s-mk2"
+source = "wikipedia-charles-de-gaulle"
+note = "SMART-S Mk2 à la place du DRBJ 11B"
+
+[[sensor]]
+key = "dbs:sensor:arabel"
+source = "wikipedia-charles-de-gaulle"
+note = "radar d acquisition des Aster"
+
+[[air_wing]]
+key = "dbs:aircraft:as365-dauphin"
+source = "wikipedia-fr-charles-de-gaulle"
+note = "Dauphin Pedro de la flottille 35F (sauvetage pendant les opérations aériennes)"
+
+[air_wing.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-fr-charles-de-gaulle"
+
+[[air_wing]]
+key = "dbs:aircraft:as565-panther"
+source = "wikipedia-fr-charles-de-gaulle"
+note = "Panther de renseignement et de surveillance"
+
+[air_wing.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-fr-charles-de-gaulle"
+
+[[weapon]]
+key = "dbs:weapon:narwhal-20b"
+source = "wikipedia-charles-de-gaulle"
+note = "trois Narwhal depuis 2019"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-charles-de-gaulle"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "France : porte-avions Charles de Gaulle"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/charles-de-gaulle.webp"
+title = "French aircraft carrier Charles de Gaulle (R91) underway on 24 April 2019 (190424-M-BP588-1005).jpg"
+author = "U.S. Marine Corps photo by Maj. Joshua Smith"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:French_aircraft_carrier_Charles_de_Gaulle_(R91)_underway_on_24_April_2019_(190424-M-BP588-1005).jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-charles-de-gaulle", "wikipedia-fr-charles-de-gaulle"]
+updated = "2026-11-30"
+en = '''The Charles de Gaulle (R91) is the flagship of the French Navy and the only nuclear-powered aircraft carrier in service outside the United States. Laid down in 1989 and commissioned in 2001, it displaces about 42,000 tonnes at full load. Two K15 pressurised water reactors give it practically unlimited range at sea, limited only by food, aviation fuel and ammunition, and two steam catapults launch conventional fixed-wing aircraft.
+
+Its air wing combines Rafale M fighters, E-2C Hawkeye airborne early warning aircraft and helicopters for rescue and anti-submarine warfare, around thirty aircraft in total. The carrier group it leads, with its escort of air defence and anti-submarine frigates, a nuclear attack submarine and a replenishment ship, is one of the main tools of French power projection. Its own self-defence relies on Aster 15 missiles and short-range weapons.
+
+The Charles de Gaulle has deployed for operations in Afghanistan, Libya, Iraq and Syria and in the eastern Mediterranean, and underwent a major mid-life refit in 2017–2018. A new nuclear carrier is planned to replace it in the late 2030s. In STORM it is the heart of the French carrier strike group.'''
+fr = '''Le Charles de Gaulle (R91) est le navire amiral de la Marine nationale et le seul porte-avions à propulsion nucléaire en service en dehors des États-Unis. Mis sur cale en 1989 et entré en service en 2001, il déplace environ 42 000 tonnes à pleine charge. Deux réacteurs à eau pressurisée K15 lui donnent une autonomie pratiquement illimitée à la mer, limitée seulement par les vivres, le carburant aviation et les munitions, et deux catapultes à vapeur lancent des avions conventionnels.
+
+Son groupe aérien associe chasseurs Rafale M, avions de guet aérien E-2C Hawkeye et hélicoptères de sauvetage et de lutte anti-sous-marine, soit une trentaine d'appareils. Le groupe aéronaval qu'il conduit, avec son escorte de frégates de défense aérienne et anti-sous-marines, un sous-marin nucléaire d'attaque et un pétrolier ravitailleur, est l'un des principaux outils de projection de puissance de la France. Sa propre autodéfense repose sur des missiles Aster 15 et des armes à courte portée.
+
+Le Charles de Gaulle a été déployé pour des opérations en Afghanistan, en Libye, en Irak et en Syrie et en Méditerranée orientale, et a subi un arrêt technique majeur à mi-vie en 2017-2018. Un nouveau porte-avions nucléaire doit le remplacer à la fin des années 2030. Dans STORM, c'est le cœur du groupe aéronaval français.'''
+
+[[ship]]
+name = "Charles de Gaulle"
+pennant = "R91"
+commissioned = 2001
+status = "active"
+source = "wikipedia-charles-de-gaulle"

@@ -1,0 +1,147 @@
+key = "rm-70"
+name = "RM-70 (lance-roquettes de 122 mm)"
+category = "rocket-artillery"
+nations = ["PL", "GR", "SK", "FI"]
+manufacturer = "Tchécoslovaquie (châssis Tatra T813)"
+
+[in_service]
+value = 1972
+unit = "year"
+class = "P"
+source = "wikipedia-rm-70"
+note = "capacité opérationnelle initiale dans l armée tchécoslovaque en 1972 ; Pologne : 29 (2023), Grèce : 108 (2023), Slovaquie : 4 RM-70 et 26 RM-70/85 Modular (2023), Finlande : 34 (2023, désignation 122 RAKH 89, 35 de la version M1 selon la liste de l armée finlandaise) ; les RM-70 Vampire et RM-70/85 Modular, sur châssis Tatra 815-7, ne sont pas saisis"
+
+[chassis]
+value = "Tatra T813 Kolos 8×8"
+class = "P"
+source = "wikipedia-rm-70"
+
+[length]
+value = 8.75
+unit = "m"
+class = "P"
+source = "wikipedia-rm-70"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-rm-70"
+
+[height]
+value = 2.7
+unit = "m"
+class = "P"
+source = "wikipedia-rm-70"
+
+[mass_combat]
+value = 33700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rm-70"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "acr-mo-rm-70"
+note = "quatre selon le ministère tchèque de la Défense ; six selon Wikipedia"
+
+[power]
+value = 184000.0
+unit = "W"
+class = "P"
+source = "wikipedia-rm-70"
+note = "moteur multicarburant V12 T-903-3, 250 ch"
+
+[speed_max_road]
+value = 23.61
+unit = "m/s"
+class = "P"
+source = "wikipedia-rm-70"
+note = "85 km/h ; 80 km/h selon le ministère tchèque de la Défense"
+
+[range_road]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rm-70"
+
+[visual_range]
+value = 4600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 378.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 567.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 378.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 567.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:9m22u"
+source = "armyrecognition-rm-70-vampire"
+note = "roquette de 122 mm de la famille Grad, compatible avec le même lanceur de 40 tubes que le BM-21 ; les roquettes tchécoslovaques (JROF de 20,75 km, JROF-K de 11 km, Trnovnik de 17,5 km, Krizhna-R de 19,45 km) et la roquette de 40 km des RM-70/85M ne sont pas saisies"
+
+[store.count]
+value = 80
+unit = "1"
+class = "P"
+source = "acr-mo-rm-70"
+note = "80 roquettes emportées : 40 dans les tubes et 40 en réserve pour le rechargement automatique"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-rm-70", "acr-mo-rm-70", "armyrecognition-rm-70-vampire"]
+updated = "2026-12-02"
+en = '''The RM-70 is a Czechoslovak 122 mm multiple rocket launcher on a Tatra T813 Kolos 8x8 truck, which reached initial operational capability in the Czechoslovak army in 1972. It carries the 40-tube launcher of the BM-21 Grad. Poland holds 29 (2023), Greece 108, Slovakia 4 RM-70 and 26 RM-70/85 Modular, and Finland 34 under the designation 122 RAKH 89.
+
+The vehicle is 8.75 m long, 2.5 m wide and 2.7 m high and weighs 33.7 tonnes. A 184 kW multi-fuel V12 gives a road speed of about 85 km/h and a range of 400 km. The crew is four according to the Czech Ministry of Defence. It carries 80 rockets: 40 in the tubes and 40 in reserve for automatic reloading. The rockets are of the Grad family, with a range of about 20 km.
+
+In STORM the RM-70 is a rocket artillery launcher able to place a heavy salvo on an area target within seconds. Its main limits are the modest range and low accuracy of unguided rockets, and the need to leave its position quickly after firing because the launch is easy to detect.'''
+fr = '''Le RM-70 est un lance-roquettes multiple tchécoslovaque de 122 mm monté sur un camion Tatra T813 Kolos 8x8, qui a atteint la capacité opérationnelle initiale dans l'armée tchécoslovaque en 1972. Il emploie le lanceur de 40 tubes du BM-21 Grad. La Pologne en détient 29 (2023), la Grèce 108, la Slovaquie 4 RM-70 et 26 RM-70/85 Modular, et la Finlande 34 sous la désignation 122 RAKH 89.
+
+Le véhicule mesure 8,75 m de long, 2,5 m de large et 2,7 m de haut et pèse 33,7 tonnes. Un V12 polycarburant de 184 kW lui donne environ 85 km/h sur route et 400 km d'autonomie. L'équipage est de quatre hommes selon le ministère tchèque de la Défense. Il emporte 80 roquettes : 40 dans les tubes et 40 en réserve pour le rechargement automatique. Les roquettes sont de la famille Grad, avec une portée d'environ 20 km.
+
+Dans STORM, le RM-70 est un lanceur d'artillerie à roquettes capable de placer en quelques secondes une salve lourde sur un objectif de surface. Ses principales limites sont la portée modeste et la faible précision des roquettes non guidées, et la nécessité de quitter vite sa position après le tir, car le départ est facile à détecter.'''
+
+[image]
+file = "images/ground/rm-70.webp"
+title = "RM-70 122mm Multiple Rocket Launcher, Gunfire museum Brasschaat.jpg"
+author = "Alf van Beem"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File%3ARM-70_122mm_Multiple_Rocket_Launcher%2C_Gunfire_museum_Brasschaat.jpg"

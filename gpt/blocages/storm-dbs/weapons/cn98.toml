@@ -1,0 +1,49 @@
+key = "cn98"
+name = "CN98 155 mm L52 (K9)"
+kind = "howitzer"
+nations = ["KR", "PL", "FI", "EE", "NO"]
+manufacturer = "Hyundai WIA"
+
+[caliber]
+value = 0.155
+unit = "m"
+class = "P"
+source = "wikipedia-k9"
+
+[range_max]
+value = 41000.0
+unit = "m"
+class = "P"
+source = "wikipedia-k9"
+note = "obus K307 à culot évidé ; 18 km avec l ancien M107, 54 km avec le K315 (K9A1)"
+
+[rate_of_fire]
+value = 0.1
+unit = "Hz"
+class = "P"
+source = "wikipedia-k9"
+note = "6 à 8 coups par minute pendant trois minutes, 2 à 3 en tir soutenu"
+
+[shell_explosive_mass]
+value = 5.41
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 262.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

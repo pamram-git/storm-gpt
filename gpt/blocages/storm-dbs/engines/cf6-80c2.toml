@@ -1,0 +1,34 @@
+key = "cf6-80c2"
+name = "General Electric CF6-80C2"
+kind = "turbofan"
+manufacturer = "General Electric"
+
+[thrust_dry]
+value = 237370.0
+unit = "N"
+class = "P"
+source = "aeronautica-kc-767a"
+note = "237,37 kN par moteur sur le KC-767A (Aeronautica Militare) ; 268 kN (60 200 lbf) selon wikipedia-kc-767, 232 à 276 kN pour la série CF6-80C2 selon wikipedia-cf6"
+
+[sfc_dry]
+value = 9.7e-06
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-cf6"
+ref = "Specifications (CF6-80C)"
+note = "consommation au décollage de la série CF6-80C2, 8,7 à 9,7 g/(kN.s) selon la version ; borne haute retenue, pas de valeur en croisière publiée"
+
+[mass]
+value = 4300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cf6"
+ref = "Specifications (CF6-80C)"
+note = "4 300 à 4 470 kg selon la version, accessoires compris"
+
+[bypass_ratio]
+value = 5.15
+unit = "1"
+class = "P"
+source = "wikipedia-cf6"
+note = "valeur du CF6-80C2-A1 ; 5 à 5,31 pour la série"

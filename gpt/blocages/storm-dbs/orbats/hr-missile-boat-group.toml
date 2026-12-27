@@ -1,0 +1,26 @@
+key = "hr-missile-boat-group"
+name = "Divizija raketnih topovnjača"
+nations = ["HR"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:kralj-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-croatian-navy"
+note = "la page nomme Kralj Petar Krešimir IV et Kralj Dmitar Zvonimir dans la division des opérations de surface"
+
+[[member]]
+key = "dbs:surface:koncar-class"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-en-croatian-navy"
+note = "la page nomme Šibenik (Končar) dans la même division ; les Helsinki ne sont pas dans la liste"

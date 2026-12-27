@@ -1,0 +1,232 @@
+key = "k2"
+name = "K2 Black Panther (K2GF)"
+category = "main-battle-tank"
+nations = ["KR", "PL"]
+manufacturer = "Hyundai Rotem"
+official = "K2 흑표"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-k2"
+note = "premières unités en juin 2014 ; K2GF livrés à la Pologne depuis 2022"
+
+[length]
+value = 10.8
+unit = "m"
+class = "P"
+source = "wikipedia-k2"
+ref = "Specifications"
+
+[width]
+value = 3.6
+unit = "m"
+class = "P"
+source = "wikipedia-k2"
+ref = "Specifications"
+
+[height]
+value = 2.4
+unit = "m"
+class = "P"
+source = "wikipedia-k2"
+ref = "Specifications"
+note = "hauteur maximale ; 2,0 m suspension baissée"
+
+[mass_combat]
+value = 56000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-k2"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-k2"
+
+[power]
+value = 1100000.0
+unit = "W"
+class = "P"
+source = "wikipedia-k2"
+ref = "Specifications"
+note = "1 500 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-k2"
+ref = "Specifications"
+note = "70 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "wikipedia-k2"
+ref = "Specifications"
+
+[armour_turret_front_ke]
+value = 0.93
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "char occidental de même génération à canon L/55 ; protection contre les flèches non publiée"
+
+[armour_turret_front_ce]
+value = 0.9
+unit = "m"
+class = "P"
+source = "wikipedia-k2"
+ref = "Protection"
+note = "environ 900 mm contre les charges creuses"
+
+[era]
+value = "light"
+class = "P"
+source = "wikipedia-k2"
+ref = "Protection"
+note = "blindage réactif sur le haut de caisse et les flancs"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-k2"
+ref = "Fire control"
+note = "télémètre laser Raman VAS-1K"
+
+[stabiliser_axes]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-k2"
+ref = "Fire control"
+note = "stabilisation sur trois axes"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-k2"
+ref = "Protection"
+note = "douze lance-grenades K415, six de chaque côté"
+
+[thermal_generation]
+value = 3
+unit = "1"
+class = "P"
+source = "defenceblog-k1e2"
+note = "le K1E2 reçoit un viseur du tireur comparable à celui du K2, avec caméra de troisième génération"
+
+[visual_range]
+value = 4100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 576.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 864.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 576.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 864.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:cn08"
+source = "wikipedia-k2"
+ref = "Armament"
+
+[weapon.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-k2"
+ref = "Armament"
+note = "16 au chargeur, 24 dans la caisse"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-k2"
+note = "K6, mitrailleuse lourde coréenne de 12,7 × 99 mm dérivée de la M2"
+
+[weapon.count]
+value = 3200
+unit = "1"
+class = "P"
+source = "wikipedia-k2"
+
+[[weapon]]
+key = "dbs:weapon:m60"
+source = "wikipedia-k2"
+note = "coaxiale M60E2-1"
+
+[weapon.count]
+value = 12000
+unit = "1"
+class = "P"
+source = "wikipedia-k2"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/k2.webp"
+title = "Polish army K2 Black Panther MBT 2.webp"
+author = "Photo by Staff Sgt. Matthew Foster"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3APolish_army_K2_Black_Panther_MBT_2.webp"
+
+[description]
+sources = ["wikipedia-k2", "defenceblog-k1e2"]
+updated = "2026-11-30"
+en = '''The K2 Black Panther is a South Korean main battle tank developed by Hyundai Rotem and in service with the Republic of Korea Army since 2014. In 2022 Poland ordered 180 K2GF tanks, delivered from the end of that year, and plans a locally built version, the K2PL, which makes it one of the main tanks of NATO's eastern flank.
+
+Weighing about 55 tonnes, the K2 has a 120 mm smoothbore gun of 55 calibres with an autoloader, allowing a crew of three, an advanced fire-control system with a radar warning receiver and laser warning, and a hydropneumatic suspension that can tilt the hull to aim over crests or lower the tank. Its protection combines modular composite armour and reactive armour.
+
+In STORM the K2 is a modern, well-armed tank of the Polish army, fast and with a powerful gun.'''
+fr = '''Le K2 Black Panther est un char de combat sud-coréen développé par Hyundai Rotem et en service dans l'armée de la république de Corée depuis 2014. En 2022, la Pologne a commandé 180 chars K2GF, livrés à partir de la fin de la même année, et prévoit une version construite sur place, le K2PL, ce qui en fait l'un des principaux chars du flanc est de l'OTAN.
+
+D'environ 55 tonnes, le K2 a un canon lisse de 120 mm de 55 calibres avec chargeur automatique, ce qui permet un équipage de trois, une conduite de tir avancée avec alerte radar et laser, et une suspension hydropneumatique capable d'incliner la caisse pour tirer par-dessus une crête ou d'abaisser le char. Sa protection associe blindage composite modulaire et blindage réactif.
+
+Dans STORM, le K2 est un char moderne et bien armé de l'armée polonaise, rapide et doté d'un canon puissant.'''

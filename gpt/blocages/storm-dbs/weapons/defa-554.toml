@@ -1,0 +1,47 @@
+key = "defa-554"
+name = "DEFA 554 30 mm"
+kind = "gun"
+nations = ["FR"]
+manufacturer = "GIAT Industries"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-defa"
+
+[rate_of_fire]
+value = 30.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-defa"
+note = "1 800 coups par minute en cadence haute ; 1 100 ou 1 200 en cadence basse"
+
+[mass]
+value = 85.0
+unit = "kg"
+class = "P"
+source = "wikipedia-defa"
+
+[muzzle_velocity]
+value = 790.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-defa"
+note = "765 à 815 m/s pour la famille DEFA 550, valeur médiane"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

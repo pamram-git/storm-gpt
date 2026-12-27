@@ -1,0 +1,15 @@
+key = "pt-karel-doorman-group"
+name = "Fragatas classe Bartolomeu Dias"
+nations = ["PT"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:karel-doorman-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-bartolomeu-dias-class"
+note = "Page lue : F333 Bartolomeu Dias et F334 Dom Francisco de Almeida."

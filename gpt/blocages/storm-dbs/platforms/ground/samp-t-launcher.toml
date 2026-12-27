@@ -1,0 +1,56 @@
+key = "samp-t-launcher"
+name = "SAMP/T Mamba (lanceur)"
+category = "long-range-air-defence"
+nations = ["FR", "IT"]
+manufacturer = "Eurosam (MBDA, Thales)"
+official = "Système sol-air moyenne portée terrestre (SAMP/T) Mamba"
+
+[chassis]
+value = "Renault Kerax 8×4"
+class = "P"
+source = "armyrecognition-samp-t"
+note = "Astra 8×8 en Italie"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "E"
+like = "dbs:ground:pantsir-s1"
+why = "camion tactique porteur d un système sol-air, comme le KAMAZ-6560 du Pantsir (90 km/h publiés) ; vitesse du Kerax porteur non publiée dans une source admise"
+
+[[store]]
+key = "dbs:munition:aster-30"
+source = "defense-gouv-samp-t"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "defense-gouv-samp-t"
+note = "8 Aster 30 Block 1 prêts au tir par lanceur ; salve complète en moins de 10 s"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/samp-t-launcher.webp"
+title = "SAMP-T launcher Italian Army Ali Al Salem Airbase, Kuwait (2).webp"
+author = "Tech. Sgt. Isaac Garden"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:SAMP-T_launcher_Italian_Army_Ali_Al_Salem_Airbase,_Kuwait_(2).webp"
+
+[description]
+sources = ["defense-gouv-samp-t", "armyrecognition-samp-t"]
+updated = "2026-11-30"
+en = '''The SAMP/T (Sol-Air Moyenne Portée Terrestre), also called Mamba in France, is the Franco-Italian long-range surface-to-air missile system developed by Eurosam, a joint venture of MBDA and Thales, and in service since the late 2000s. A section combines an Arabel multifunction radar, an engagement module and several truck-mounted launchers, each carrying eight vertically launched Aster 30 missiles.
+
+The Aster 30 missile, with active radar homing and fine side-thrust control at the end of its flight, can engage aircraft at about 100 kilometres and cruise and tactical ballistic missiles at shorter range, in all directions thanks to vertical launch. France and Italy supplied a SAMP/T system to Ukraine in 2023, where it has intercepted Russian missiles. A new generation, SAMP/T NG, with a new radar and the Aster 30 B1NT missile, is being introduced.
+
+In STORM the SAMP/T launcher fires Aster 30 missiles in all directions, against aircraft, cruise missiles and short-range ballistic missiles.'''
+fr = '''Le SAMP/T (sol-air moyenne portée terrestre), appelé aussi Mamba en France, est le système franco-italien de missiles sol-air à longue portée développé par Eurosam, coentreprise de MBDA et Thales, et en service depuis la fin des années 2000. Une section réunit un radar multifonction Arabel, un module d'engagement et plusieurs lanceurs sur camion, chacun emportant huit missiles Aster 30 à lancement vertical.
+
+Le missile Aster 30, à autoguidage radar actif et pilotage en force latérale en fin de vol, engage les avions à environ 100 kilomètres et les missiles de croisière et balistiques tactiques à plus courte portée, dans toutes les directions grâce au lancement vertical. La France et l'Italie ont fourni un système SAMP/T à l'Ukraine en 2023, où il a intercepté des missiles russes. Une nouvelle génération, le SAMP/T NG, avec un nouveau radar et le missile Aster 30 B1NT, est en cours d'introduction.
+
+Dans STORM, le lanceur SAMP/T tire des missiles Aster 30 dans toutes les directions, contre avions, missiles de croisière et missiles balistiques de courte portée.'''

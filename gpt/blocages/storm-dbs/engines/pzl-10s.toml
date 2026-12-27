@@ -1,0 +1,12 @@
+key = "pzl-10s"
+name = "PZL-10S"
+kind = "turboprop"
+manufacturer = "WSK PZL-Rzeszów (Pratt & Whitney Rzeszów)"
+
+[power_max]
+value = 705000.0
+unit = "W"
+class = "P"
+source = "pzl-mielec-m28b-bryza"
+ref = "Technical data"
+note = "960 ch au décollage (tableau récapitulatif du constructeur, valeur des TWD-10B et PZL-10S) ; la même page donne 809 kW pour le PT6A-65B des versions civiles"

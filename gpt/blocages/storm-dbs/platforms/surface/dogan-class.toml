@@ -1,0 +1,275 @@
+key = "dogan-class"
+name = "Vedette lance-missiles Doğan et Rüzgar"
+official = "Doğan sınıfı füze botu"
+category = "fast-attack-craft"
+nations = ["TR"]
+manufacturer = "Lürssen Werft (conception) et chantier naval de Gölcük"
+
+[in_service]
+value = 1977
+unit = "year"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "TCG Doğan admise au service le 23 décembre 1977 ; la sous-classe Rüzgar (quatre bâtiments, 1986 à 1988) reprend la coque, les machines et l'armement ; données de la fiche : Doğan"
+
+[length]
+value = 58.1
+unit = "m"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "Rüzgar : 57,84 m"
+
+[beam]
+value = 7.62
+unit = "m"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+
+[draught]
+value = 2.74
+unit = "m"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "Rüzgar : 2,68 m"
+
+[displacement_full]
+value = 443000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "436 tonnes longues (443 t) ; Rüzgar : 417 t ; Naval Analyses : 440 t et 410 t"
+
+[power]
+value = 8948000.0
+unit = "W"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "quatre diesels MTU, 12 000 ch, quatre arbres"
+
+[speed_max]
+value = 19.55
+unit = "m/s"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "38 nœuds ; Rüzgar : 41 nœuds (Wikipedia, page Rüzgar)"
+
+[range_cruise]
+value = 1944600.0
+unit = "m"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "1 050 milles marins à 30 nœuds"
+
+[range_cruise_speed]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "30 nœuds"
+
+[crew]
+value = 40
+unit = "persons"
+class = "P"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "Rüzgar : 45 ; Dev Rim Yaylalı : 39 dont 4 officiers"
+
+[visual_range]
+value = 17700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 840.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 420.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1680.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 504.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 840.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 117.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 10.29
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+source = "navalanalyses-dogan-ruzgar-yildiz-2014"
+note = "canon OTO Melara Compact de 76 mm à l'avant (Wikipedia : OTO Melara de 76 mm)"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-gdf"
+source = "navalanalyses-dogan-ruzgar-yildiz-2014"
+note = "affût double GDM-A de deux canons Oerlikon KDC de 35 mm sur la plage arrière, 550 coups par minute et par tube ; rattaché au GDF de la base (même munition de 35 × 228 mm)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "navalanalyses-dogan-ruzgar-yildiz-2014"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "navalanalyses-dogan-ruzgar-yildiz-2014"
+note = "deux mitrailleuses M2 de 12,7 mm de part et d'autre du mât (Wikipedia : deux mitrailleuses de 7,62 mm) ; deux postes Stinger non saisis"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "navalanalyses-dogan-ruzgar-yildiz-2014"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "navalanalyses-dogan-ruzgar-yildiz-2014"
+note = "deux lanceurs quadruples Mk 141 ; la même source ajoute que les bâtiments n'ont jamais été vus avec plus de six conteneurs ; Wikipedia : deux missiles ; version exacte du Harpoon non publiée dans les sources consultées"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "navalanalyses-dogan-ruzgar-yildiz-2014"
+note = "capacité maximale publiée (deux lanceurs de quatre) ; dotation réelle probable de six au plus selon la même source"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Doğan"
+pennant = "P340"
+commissioned = 1977
+status = "active"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "Doğan ; construite en Allemagne ; encore à la liste des bâtiments actifs de la marine turque"
+
+[[ship]]
+name = "Tayfun"
+pennant = "P342"
+commissioned = 1980
+status = "active"
+source = "wikipedia-dogan-class-fast-attack-craft"
+note = "Doğan ; admise le 10 juillet 1980 selon la page de la classe, 1979 selon la liste des bâtiments actifs (lancée en juillet 1979)"
+
+[[ship]]
+name = "Rüzgar"
+pennant = "P344"
+commissioned = 1986
+status = "active"
+source = "wikipedia-ruzgar-class-fast-attack-craft"
+note = "tête de la sous-classe Rüzgar, plus légère et plus rapide ; admise le 14 février 1986"
+
+[[ship]]
+name = "Poyraz"
+pennant = "P345"
+commissioned = 1987
+status = "active"
+source = "wikipedia-ruzgar-class-fast-attack-craft"
+note = "Rüzgar ; admise le 27 juin 1987"
+
+[[ship]]
+name = "Gurbet"
+pennant = "P346"
+commissioned = 1987
+status = "active"
+source = "wikipedia-ruzgar-class-fast-attack-craft"
+note = "Rüzgar ; admise le 25 octobre 1987"
+
+[[ship]]
+name = "Fırtına"
+pennant = "P347"
+commissioned = 1988
+status = "active"
+source = "wikipedia-ruzgar-class-fast-attack-craft"
+note = "Rüzgar ; admise le 22 juin 1988"
+
+[description]
+sources = ["wikipedia-dogan-class-fast-attack-craft", "wikipedia-ruzgar-class-fast-attack-craft", "navalanalyses-dogan-ruzgar-yildiz-2014"]
+updated = "2026-12-02"
+en = '''The Dogan class is a group of fast missile boats of the Turkish Navy, designed by the German yard Lurssen and built at Golcuk. TCG Dogan entered service on 23 December 1977. The Ruzgar sub-class, four boats commissioned between 1986 and 1988, keeps the same hull, machinery and armament. The data here are those of the Dogan, and the Ruzgar differ slightly in length, displacement and speed.
+
+The boat is 58.1 m long with a 7.62 m beam and a 2.74 m draught, and displaces about 443 t fully loaded. Four MTU diesels of 12 000 hp drive four shafts for a top speed of 38 knots, and the range is 1 050 nautical miles at 30 knots. The crew is about 40. The main gun is a 76 mm OTO Melara Compact forward, backed by a twin 35 mm Oerlikon mount aft and two 12.7 mm machine guns. Two quadruple launchers carry up to eight Harpoon anti-ship missiles, although the same source says the boats were never seen with more than six canisters.
+
+In STORM the Dogan is a coastal missile boat that sinks larger ships with a salvo of Harpoons from a short distance, relying on speed. Its main limit is its light hull and weak air defence, which leave it vulnerable to aircraft and helicopters.'''
+fr = '''La classe Dogan est un groupe de vedettes lance-missiles rapides de la marine turque, conçues par le chantier allemand Lurssen et construites à Golcuk. Le TCG Dogan a été admis au service le 23 décembre 1977. La sous-classe Ruzgar, quatre bâtiments admis de 1986 à 1988, reprend la même coque, les mêmes machines et le même armement. Les données retenues sont celles du Dogan, et les Ruzgar diffèrent légèrement par la longueur, le déplacement et la vitesse.
+
+Le bâtiment mesure 58,1 m de long pour 7,62 m de large et 2,74 m de tirant d'eau, et déplace environ 443 t en charge. Quatre diesels MTU de 12 000 ch entraînent quatre arbres pour une vitesse maximale de 38 nœuds, et le rayon d'action est de 1 050 milles marins à 30 nœuds. L'équipage est d'environ 40 hommes. Le canon principal est un OTO Melara Compact de 76 mm à l'avant, secondé par un affût double Oerlikon de 35 mm à l'arrière et deux mitrailleuses de 12,7 mm. Deux lanceurs quadruples emportent jusqu'à huit missiles antinavires Harpoon, bien que la même source précise que les bâtiments n'ont jamais été vus avec plus de six conteneurs.
+
+Dans STORM, le Dogan est une vedette lance-missiles côtière qui coule des navires plus grands par une salve de Harpoon tirée de près, en comptant sur sa vitesse. Sa principale limite est sa coque légère et sa faible défense aérienne, qui le laissent vulnérable aux avions et aux hélicoptères.'''
+
+[image]
+file = "images/surface/dogan-class.webp"
+title = "Rüzgâr (P-344).jpg"
+author = "Jorge Guerra Moreno"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:R%C3%BCzg%C3%A2r_%28P-344%29.jpg"
+illustration = true
+note = "TCG Ruzgar (P-344), classe Dogan"

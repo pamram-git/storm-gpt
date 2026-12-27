@@ -1,0 +1,15 @@
+key = "fr-e-2c-hawkeye-squadron"
+name = "Flottille E-2C Hawkeye"
+nations = ["FR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:e-2c-hawkeye"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-charles-de-gaulle-r91"
+note = "Une escadrille d'E-2C de trois appareils dans le groupe aérien embarqué."

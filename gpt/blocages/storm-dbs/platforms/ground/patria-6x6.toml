@@ -1,0 +1,174 @@
+key = "patria-6x6"
+name = "Patria 6x6 (CAVS, XA-300)"
+category = "armoured-personnel-carrier"
+nations = ["FI", "LV", "SE", "DK"]
+manufacturer = "Patria"
+official = "Patria 6x6 (Common Armoured Vehicle System) ; XA-300 (Finlande) ; Pansarterrängbil 300 (Suède)"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-patria-6x6"
+ref = "Infobox"
+note = "premiers véhicules de série livrés à la Lettonie en octobre 2021 ; Finlande (165 prévus), Suède (435 prévus, 34 livrés), Danemark (130, premier reçu le 1er décembre 2025) ; Allemagne (349 fermes, premiers en février 2026) et Norvège (20 véhicules de commandement) non retenues dans la fiche"
+
+[length]
+value = 7.5
+unit = "m"
+class = "P"
+source = "wikipedia-patria-6x6"
+ref = "Specifications"
+
+[width]
+value = 2.9
+unit = "m"
+class = "P"
+source = "wikipedia-patria-6x6"
+ref = "Specifications"
+
+[height]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-patria-6x6"
+ref = "Specifications"
+note = "hauteur de base, plus avec tourelleau et antennes"
+
+[mass_combat]
+value = 21000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-patria-6x6"
+ref = "Design"
+note = "configurations opérationnelles de 20 à 21 t ; masse à vide 15,5 t, maximale 22 t (ressorts) ou 24 t (suspension hydropneumatique)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "armyrecognition-patria-6x6"
+ref = "Specifications"
+note = "pilote et chef de véhicule ; tireur facultatif (2 à 3 selon Wikipédia)"
+
+[troops]
+value = 10
+unit = "persons"
+class = "P"
+source = "armyrecognition-patria-6x6"
+ref = "Specifications"
+note = "jusqu'à 10 passagers (8 à 10 selon Wikipédia)"
+
+[power]
+value = 325000.0
+unit = "W"
+class = "P"
+source = "armyrecognition-patria-6x6"
+ref = "Propulsion and Performance"
+note = "Scania de 325 kW (442 ch) actuel ; 294 kW pour la version de 2018 (Wikipédia)"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "armyrecognition-patria-6x6"
+ref = "Specifications"
+note = "plus de 100 km/h"
+
+[speed_max_water]
+value = 2.22
+unit = "m/s"
+class = "P"
+source = "armyrecognition-patria-6x6"
+ref = "Specifications"
+note = "8 km/h, version amphibie"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-patria-6x6"
+ref = "Specifications"
+note = "plus de 700 km"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 278.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 417.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 278.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 417.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "armyrecognition-patria-6x6"
+note = "Kongsberg Protector RS4 avec M2 de 12,7 mm (Finlande, Suède, Allemagne, Norvège) ; anneau SIMA M18 avec M2 au Danemark ; la Suède monte aussi une KSP 58 de 7,62 mm ou une KSP 88 de 12,7 mm (poste d'arme 02) ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-patria-6x6", "armyrecognition-patria-6x6"]
+updated = "2026-12-02"
+en = '''The Patria 6x6 is a wheeled armoured vehicle of the Common Armoured Vehicle System (CAVS) programme, built by Patria and known as the XA-300 in Finland and the Pansarterrängbil 300 in Sweden. The first series vehicles went to Latvia in October 2021. Finland plans 165, Sweden 435 (34 delivered) and Denmark has ordered 130, the first received on 1 December 2025; Germany and Norway have also ordered it.
+
+The vehicle is 7.5 m long, 2.9 m wide and 2.5 m high in its base form. Operational versions weigh 20 to 21 tonnes, with a maximum of 22 to 24 tonnes. A 325 kW Scania engine gives a road speed above 100 km/h and a range of over 700 km; the amphibious version swims at 8 km/h. The driver and commander carry up to 10 infantry. A remote weapon station carries a 12.7 mm M2 machine gun in most customer versions.
+
+In STORM the Patria 6x6 is the modern wheeled infantry carrier of Nordic and Baltic units. Its protection follows STANAG 4569 levels K2 and M2a/b, with optional upgrades to K4 and M4a/b, and with only a machine gun it cannot fight armoured vehicles, which is its main limit.'''
+fr = '''Le Patria 6x6 est un véhicule blindé à roues du programme CAVS (Common Armoured Vehicle System), construit par Patria et connu sous le nom XA-300 en Finlande et Pansarterrängbil 300 en Suède. Les premiers véhicules de série ont été livrés à la Lettonie en octobre 2021. La Finlande en prévoit 165, la Suède 435 (34 livrés) et le Danemark en a commandé 130, le premier reçu le 1er décembre 2025 ; l'Allemagne et la Norvège l'ont aussi commandé.
+
+Le véhicule mesure 7,5 m de long, 2,9 m de large et 2,5 m de haut dans sa forme de base. Les versions opérationnelles pèsent de 20 à 21 tonnes, avec un maximum de 22 à 24 tonnes. Un moteur Scania de 325 kW lui donne plus de 100 km/h sur route et plus de 700 km d'autonomie ; la version amphibie nage à 8 km/h. Le pilote et le chef de véhicule transportent jusqu'à 10 fantassins. Un poste d'arme télé-opéré porte une mitrailleuse M2 de 12,7 mm dans la plupart des versions des clients.
+
+Dans STORM, le Patria 6x6 est le transport d'infanterie moderne à roues des unités nordiques et baltes. Sa protection suit les niveaux K2 et M2a/b de la STANAG 4569, avec des évolutions facultatives en K4 et M4a/b ; avec une simple mitrailleuse, il ne peut pas combattre des blindés, ce qui est sa principale limite.'''
+
+[image]
+file = "images/ground/patria-6x6.webp"
+title = "Patria 6x6 APC.jpg"
+author = "TnTkr"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Patria_6x6_APC.jpg"
+illustration = true
+note = "Patria 6x6"

@@ -1,0 +1,17 @@
+key = "an-tps-77"
+name = "Lockheed Martin AN/TPS-77"
+kind = "radar-ground-air-search"
+manufacturer = "Lockheed Martin"
+
+[band]
+value = "L"
+class = "P"
+source = "lockheed-tps-77-spec-sheet"
+note = "bande D/L, 1 215 à 1 400 MHz ; radar 3D transportable"
+
+[range_max]
+value = 470000.0
+unit = "m"
+class = "P"
+source = "lockheed-tps-77-spec-sheet"
+note = "couverture de 10 à 470 km (5 à 250 milles nautiques) ; plafond de 30,5 km"

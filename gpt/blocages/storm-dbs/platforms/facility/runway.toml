@@ -1,0 +1,34 @@
+key = "runway"
+name = "Piste de 2 500 m"
+category = "air-base"
+nations = []
+manufacturer = "générique"
+template = "runway"
+
+[image]
+file = "images/facility/runway.webp"
+title = "Palm Springs International Airport photo Don Ramey Logan.jpg"
+author = "Don Ramey Logan"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Palm_Springs_International_Airport_photo_Don_Ramey_Logan.jpg"
+illustration = true
+note = "photo d'un exemple réel du type, à titre d'illustration"
+
+[description]
+sources = ["wikipedia-runway", "skybrary-aerodrome-reference-code", "tspwg-airfield-damage-repair-2020"]
+updated = "2026-11-30"
+en = '''A runway is the paved strip from which aircraft take off and on which they land. This generic military runway is 2,500 metres long and 45 metres wide, the width that ICAO standards require for large aircraft, enough for fighters, tankers and heavy transport aircraft in most conditions.
+
+Runways are the heart of an air base and a priority target: without a usable runway, aircraft are trapped on the ground. They are, however, hard to destroy for good. A few craters can close a runway, special anti-runway munitions are designed to break up the concrete slab, and unexploded submunitions can delay repairs. But military engineers train to repair craters quickly, with fill and rapid-setting concrete or prefabricated mats, and to open a minimum strip, long and wide enough for operations, in a matter of hours. Taxiways and roads can sometimes serve as substitute runways.
+
+This entry is a generic runway, not a particular site.
+
+In STORM a few craters are enough to close a runway and stop flights from the base, until engineers repair them after a fixed delay.'''
+fr = '''Une piste est la bande revêtue d'où les aéronefs décollent et sur laquelle ils atterrissent. Cette piste militaire générique mesure 2 500 mètres de long et 45 mètres de large, la largeur que les normes de l'OACI demandent pour les gros avions, suffisante pour les chasseurs, les ravitailleurs et les gros transporteurs dans la plupart des conditions.
+
+La piste est le cœur d'une base aérienne et une cible prioritaire : sans piste utilisable, les avions sont bloqués au sol. Elle est pourtant difficile à détruire durablement. Quelques cratères suffisent à la fermer, des munitions antipiste spéciales sont conçues pour briser la dalle de béton, et des sous-munitions non explosées peuvent retarder les réparations. Mais le génie de l'air s'entraîne à reboucher vite les cratères, avec du remblai et du béton à prise rapide ou des plaques préfabriquées, et à ouvrir en quelques heures une bande minimale, assez longue et large pour reprendre les opérations. Voies de circulation et routes peuvent parfois servir de pistes de secours.
+
+Cette fiche est une piste générique, et non un site particulier.
+
+Dans STORM, quelques cratères suffisent à fermer une piste et à arrêter les vols de la base, jusqu'à leur réparation par le génie après un délai fixe.'''

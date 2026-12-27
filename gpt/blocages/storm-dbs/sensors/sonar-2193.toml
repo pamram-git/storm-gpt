@@ -1,0 +1,11 @@
+key = "sonar-2193"
+name = "Sonar 2193"
+kind = "sonar-mine-hunting"
+manufacturer = "Thales"
+
+[range_max]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "naval-technology-hunt"
+note = "sonar de coque à large bande de 100 à 300 kHz ; détecte un objet de la taille d un ballon de football jusqu à 1 000 m"

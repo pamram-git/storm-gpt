@@ -1,0 +1,66 @@
+key = "apg-81"
+name = "AN/APG-81"
+kind = "radar-airborne-fire-control"
+manufacturer = "Northrop Grumman"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "wikipedia-apg-81"
+note = "antenne active à balayage électronique"
+
+[radiating_elements]
+value = 1676
+unit = "1"
+class = "P"
+source = "jsf-aesa"
+note = "modules émission-réception GaAs"
+
+[gmti]
+value = "yes"
+class = "P"
+source = "wikipedia-apg-81"
+note = "indication et poursuite de multiples cibles mobiles au sol"
+
+[sar]
+value = "yes"
+class = "P"
+source = "wikipedia-apg-81"
+note = "cartographie haute résolution par radar à synthèse d ouverture"
+
+[nctr]
+value = "yes"
+class = "P"
+source = "wikipedia-apg-81"
+ref = "Capabilities of the AN/APG-81 include ... combat identification"
+note = "identification de combat ; demi-angle de 30° autour du nez du modèle nctr-v1 (french-2010-ucl-thesis), seuil de portée du moteur (hypothèse)"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "P"
+source = "wikipedia-apg-81"
+ref = "Range: > 150 km"
+note = "portée minimale annoncée (plus de 150 km), sans cible de référence"
+
+[range_ref_rcs]
+value = 1.0
+unit = "m2"
+class = "E"
+like = "dbs:sensor:furke-2"
+why = "cible de référence non publiée ; 1 m2, plus petite cible de référence publiée de la base (Furke-2). Avec 3 m2 (cible des radars russes et du RBE2 AA), l APG-81 et ses 1 676 modules porteraient moins loin contre 1 m2 (114 km) que le Zhuk-AE FGA-35 (1 016 modules, 152 km), à l inverse de la loi d ouverture R ~ N^(3/4) du modèle radar-aperture-v1 ; la puissance par module n est pas publiée (classifiée selon aviationweek-gan-fighter-radars). La valeur publiée étant un minimum, la portée contre 1 m2 qui en découle reste prudente"
+
+[range_1m2]
+value = 150000.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"
+
+[band]
+value = "X"
+class = "C"
+model = "radar-family-v1"
+inputs = ["kind"]
+note = "bande publiée la plus fréquente (18 sur 18) des radars de conduite de tir aéroportés"

@@ -1,0 +1,11 @@
+key = "dle-60"
+name = "DLE-60"
+kind = "piston"
+manufacturer = "Mile Haoxiang Technology (DLE)"
+
+[power_max]
+value = 5220.0
+unit = "W"
+class = "P"
+source = "model-aviation-dle-60"
+note = "bicylindre deux temps à essence de 61 cm³, 7 ch à 8 500 tr/min ; moteur relevé sur les Gerbera abattus (isis-gerbera-parts, gur-war-sanctions-dle60)"

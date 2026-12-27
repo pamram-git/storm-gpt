@@ -1,0 +1,49 @@
+key = "krab-155-l52"
+name = "Obusier 155 mm L52 (Krab)"
+kind = "howitzer"
+nations = ["PL", "UA"]
+manufacturer = "Huta Stalowa Wola"
+
+[caliber]
+value = 0.155
+unit = "m"
+class = "P"
+source = "wikipedia-krab"
+
+[range_max]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "wikipedia-krab"
+note = "obus à culot évidé ; 40 km avec l Excalibur"
+
+[rate_of_fire]
+value = 0.1
+unit = "Hz"
+class = "P"
+source = "wikipedia-krab"
+note = "18 coups en 3 minutes en tir rapide ; 2 coups par minute en tir soutenu"
+
+[shell_explosive_mass]
+value = 5.41
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 192.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

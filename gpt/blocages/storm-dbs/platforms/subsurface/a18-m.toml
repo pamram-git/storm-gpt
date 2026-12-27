@@ -1,0 +1,91 @@
+key = "a18-m"
+name = "A18-M (Exail)"
+category = "unmanned-underwater-vehicle"
+nations = ["FR"]
+manufacturer = "Exail"
+official = "A18-M"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "exail-a18-m"
+note = "drone sous-marin sans équipage"
+
+[length]
+value = 3.8
+unit = "m"
+class = "P"
+source = "panca-bakti-a18-m-pdf"
+note = "longueur minimale publiée, variable selon la configuration ; la page de gamme d'Exail donne 4,5 m"
+
+[beam]
+value = 0.465
+unit = "m"
+class = "P"
+source = "panca-bakti-a18-m-pdf"
+note = "diamètre de coque"
+
+[displacement_submerged]
+value = 370.0
+unit = "kg"
+class = "P"
+source = "panca-bakti-a18-m-pdf"
+note = "masse à partir de 370 kg ; la page de gamme d'Exail donne 442 kg"
+
+[speed_max_submerged]
+value = 3.09
+unit = "m/s"
+class = "P"
+source = "panca-bakti-a18-m-pdf"
+note = "vitesse maximale ; vitesse nominale de 3 à 5 nœuds"
+
+[depth_operational]
+value = 300.0
+unit = "m"
+class = "P"
+source = "exail-a18-m"
+note = "profondeur opérationnelle maximale"
+
+[endurance]
+value = 86400
+unit = "s"
+class = "P"
+source = "exail-a18-m"
+note = "jusqu'à 24 heures à 3 nœuds"
+
+[range_submerged_speed]
+value = 1.543
+unit = "m/s"
+class = "P"
+source = "exail-a18-m"
+note = "3 nœuds, vitesse de l'endurance publiée (jusqu'à 24 h)"
+
+[battery_energy]
+value = 3.816e7
+unit = "J"
+class = "P"
+source = "panca-bakti-a18-m-pdf"
+note = "section d'énergie de 10,6 kWh (fiche technique, chiffre repris par Naval Technology) ; nature des accumulateurs non publiée"
+
+[description]
+sources = ["exail-a18-m", "exail-auv-defense-range", "panca-bakti-a18-m-pdf", "thales-slamf-a18-m-2024"]
+updated = "2026-12-04"
+en = '''The A18-M is a mid-size autonomous underwater vehicle for mine countermeasures made by the French company Exail, formerly ECA Group. Datasheets give a length of at least 3.8 metres, a hull diameter of 46.5 centimetres and a mass from 370 kg; Exail's range page lists 4.5 metres and 442 kg.
+
+It works down to 300 metres, travels at up to 6 knots (3 to 5 knots nominally) and stays out for up to 24 hours at 3 knots, covering areas of 20 to 40 square kilometres. Its interferometric synthetic aperture sonar detects, classifies and locates mines and maps the seabed, which keeps crews and ships out of the minefield.
+
+In November 2024 France ordered eight, with an option for eight more, in an extended version carrying a Thales sonar, for its SLAMF mine warfare programme. In STORM it gives a navy an autonomous mine-hunting vehicle.'''
+fr = '''L'A18-M est un véhicule sous-marin autonome de taille moyenne pour la lutte contre les mines, fabriqué par la société française Exail, ex-ECA Group. Les fiches techniques donnent une longueur d'au moins 3,8 mètres, un diamètre de coque de 46,5 centimètres et une masse à partir de 370 kg ; la page de gamme d'Exail indique 4,5 mètres et 442 kg.
+
+Il travaille jusqu'à 300 mètres, atteint 6 nœuds (3 à 5 nœuds en nominal) et tient jusqu'à 24 heures à 3 nœuds, en couvrant des zones de 20 à 40 kilomètres carrés. Son sonar interférométrique à ouverture synthétique détecte, classifie et localise les mines et cartographie le fond, ce qui évite d'exposer équipages et navires dans le champ de mines.
+
+En novembre 2024, la France en a commandé huit, avec une option pour huit autres, dans une version étendue portant un sonar de Thales, pour son programme de guerre des mines SLAMF. Dans STORM, il donne à une marine un véhicule autonome de chasse aux mines.'''
+
+[target_strength]
+value = -15.3
+unit = "dB"
+class = "C"
+model = "uuv-target-strength-v1"
+inputs = ["length", "beam"]
+note = "écho par le travers d'un cylindre (a L²), rapporté aux 25 dB du sous-marin type (22 sous-marins habités, a L² moyen 35866 m³)"

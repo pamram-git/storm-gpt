@@ -1,0 +1,221 @@
+key = "anka"
+name = "TAI Anka-S"
+category = "male-drone"
+nations = ["TR"]
+manufacturer = "Turkish Aerospace (TAI/TUSAŞ)"
+official = "ANKA-S"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-anka"
+ref = "Variants"
+note = "Anka-S, version de série pilotable par satellite : premières livraisons début 2017 ; Anka-A de base présenté en 2010 ; 36 appareils à l armée de l air turque, 8 à la marine et 6 à la gendarmerie selon l article"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+
+[length]
+value = 8.6
+unit = "m"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+
+[span]
+value = 17.5
+unit = "m"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+
+[mass_max]
+value = 1700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+note = "masse maximale au décollage"
+
+[payload_max]
+value = 350.0
+unit = "kg"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+
+[fuel_internal]
+value = 525.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:bayraktar-tb2"
+why = "carburant non publié ; même part de la masse maximale au décollage que le TB2 (216 kg d essence sur 700 kg, 31 %), drone MALE à moteur à pistons de même formule ; ordre de grandeur cohérent avec 30 h d endurance à régime de croisière"
+
+[speed_max]
+value = 60.28
+unit = "m/s"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+note = "environ 217 km/h"
+
+[speed_cruise]
+value = 56.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+note = "environ 204 km/h"
+
+[endurance]
+value = 108000
+unit = "s"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+note = "jusqu à 30 h ; liaison de 250 km en vue directe, plus de 2 500 km par satellite (portée de liaison, non utilisée comme distance franchissable)"
+
+[ceiling]
+value = 9144.0
+unit = "m"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+note = "30 000 ft"
+
+[rcs_front]
+value = 1.05
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 4.18
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 1.57
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 5.23
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.0000858
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 6120000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 2.63
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:tei-pd170"
+source = "wikipedia-anka"
+ref = "Specifications"
+note = "un TEI-PD170 de 170 ch, hélice tripale"
+
+[[sensor]]
+key = "dbs:sensor:cats"
+source = "wikipedia-anka"
+ref = "Sensors"
+note = "caméra de jour et tourelle thermique ; nacelle radar à synthèse d ouverture Aselsan Fulmar 200-A (SAR, GMTI, ISAR) non saisie : aucune portée publiée"
+
+[[store]]
+key = "dbs:munition:mam-l"
+source = "wikipedia-anka"
+ref = "Armament"
+note = "deux points d emport, jusqu à quatre munitions au total ; MAM-L tirée depuis l Anka-S lors d essais ; Cirit, L-UMTAS et Bozok aussi cités par la source mais non saisis"
+
+[[store]]
+key = "dbs:munition:mam-c"
+source = "wikipedia-anka"
+ref = "Armament"
+
+[[loadout]]
+key = "mam-l"
+name = "Frappe : 4 MAM-L"
+items = [{ store = "dbs:munition:mam-l", count = 4 }]
+source = "dailysabah-anka-s"
+ref = "Anka-S"
+note = "charge publiée"
+
+[[loadout]]
+key = "mam-c"
+name = "Frappe légère : 4 MAM-C"
+items = [{ store = "dbs:munition:mam-c", count = 4 }]
+source = "wikipedia-anka"
+ref = "Specifications"
+note = "maximum de 4 munitions, MAM-C parmi les options"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-anka"]
+updated = "2026-12-02"
+en = '''The Anka-S is the series-production version of the Anka medium-altitude, long-endurance drone made by Turkish Aerospace (TAI). The first Anka prototype flew in December 2010 and the Anka-S, which can be flown by satellite, was introduced in 2017 with deliveries starting early that year. The Turkish Air Force is the main user, joined by the Turkish Naval Forces and the Gendarmerie General Command.
+
+The aircraft is 8.6 m long with a 17.5 m wingspan and a maximum take-off mass of 1 700 kg, of which up to 350 kg can be payload. It cruises at about 204 km/h, tops out near 217 km/h, climbs to 9 144 m and can stay aloft for up to 30 hours. Line-of-sight control reaches 250 km, and the satellite link extends beyond 2 500 km. It carries a day camera and a thermal turret, and two hardpoints take up to four guided munitions, among them the MAM-L and MAM-C. The fuel load is an estimate, since no figure is published.
+
+In STORM the Anka-S is a persistent surveillance and light strike drone that lets a commander watch an area for hours at modest cost. Its main limit is its low speed and small munitions: it is slow and easy to detect, so it survives only where enemy air defence is weak or absent.'''
+fr = '''L'Anka-S est la version de série du drone MALE (moyenne altitude, longue endurance) Anka, construit par Turkish Aerospace (TAI). Le premier prototype Anka a volé en décembre 2010 et l'Anka-S, pilotable par satellite, a été présenté en 2017, avec des livraisons dès le début de cette année-là. L'armée de l'air turque en est le principal utilisateur, rejointe par la marine turque et le commandement de la gendarmerie.
+
+L'appareil mesure 8,6 m de long pour 17,5 m d'envergure et une masse maximale au décollage de 1 700 kg, dont jusqu'à 350 kg de charge utile. Il croise à environ 204 km/h, atteint près de 217 km/h, monte à 9 144 m et peut rester en l'air jusqu'à 30 heures. Le pilotage en vue directe porte à 250 km, et la liaison satellite dépasse 2 500 km. Il emporte une caméra de jour et une tourelle thermique, et deux points d'emport reçoivent jusqu'à quatre munitions guidées, dont les MAM-L et MAM-C. La masse de carburant est une estimation, faute de valeur publiée.
+
+Dans STORM, l'Anka-S est un drone de surveillance persistante et de frappe légère, qui permet à un chef de surveiller une zone pendant des heures à faible coût. Sa principale limite tient à sa lenteur et à ses petites munitions : lent et facile à détecter, il ne survit que là où la défense aérienne adverse est faible ou absente.'''
+
+[image]
+file = "images/air/anka.webp"
+title = "TAI-ANKA-UAV-FAR14-3659.JPG"
+author = "MilborneOne"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:TAI-ANKA-UAV-FAR14-3659.JPG"
+illustration = true
+note = "Anka au salon de Farnborough 2014, panorama large"

@@ -1,0 +1,64 @@
+key = "9m27f"
+name = "9M27F 220 mm rocket"
+official = "9М27Ф"
+kind = "artillery-rocket"
+nations = ["RU"]
+manufacturer = "NPO Splav"
+
+[mass]
+value = 280.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-27"
+note = "280,4 kg dans le texte de l'article pour les roquettes de la famille"
+
+[length]
+value = 4.832
+unit = "m"
+class = "P"
+source = "wikipedia-bm-27"
+
+[diameter]
+value = 0.22
+unit = "m"
+class = "P"
+source = "wikipedia-bm-27"
+
+[warhead_mass]
+value = 100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-27"
+note = "tête unitaire explosive à fragmentation"
+
+[explosive_mass]
+value = 51.7
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-27"
+
+[warhead_type]
+value = "high explosive fragmentation"
+class = "P"
+source = "wikipedia-bm-27"
+
+[range_max]
+value = 35000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-27"
+note = "35 km selon Wikipedia, FAS et Army Recognition (tableaux) ; jusqu'à 40 km dans le texte de FAS et d'Army Recognition"
+
+[range_min]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-27"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

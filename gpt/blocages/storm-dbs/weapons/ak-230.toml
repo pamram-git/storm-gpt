@@ -1,0 +1,75 @@
+key = "ak-230"
+name = "AK-230 30 mm (affût double)"
+official = "АК-230"
+kind = "gun"
+nations = ["RO"]
+
+[in_service]
+value = 1969
+unit = "year"
+class = "P"
+source = "wikipedia-ak-230"
+note = "adopté en 1969, en service jusqu'aux années 1990 selon la page"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-ak-230"
+note = "affût double de 30 × 165 mm"
+
+[barrel_length]
+value = 1.897
+unit = "m"
+class = "P"
+source = "wikipedia-ak-230"
+
+[rate_of_fire]
+value = 33.33
+unit = "Hz"
+class = "P"
+source = "wikipedia-ak-230"
+note = "2 000 coups par minute pour l'affût (1 000 par tube)"
+
+[muzzle_velocity]
+value = 1050.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-ak-230"
+
+[range_max]
+value = 6500.0
+unit = "m"
+class = "P"
+source = "wikipedia-ak-230"
+note = "6,5 km contre la surface, 4 km contre les aéronefs, 2 km contre les missiles"
+
+[mass]
+value = 1974.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ak-230"
+note = "affût complet ; 1 857 à 1 905 kg dans un autre tableau de la page"
+
+[ready_rounds]
+value = 1000
+unit = "1"
+class = "P"
+source = "wikipedia-ak-230"
+note = "500 coups par tube, bandes indépendantes"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,157 @@
+key = "ejder-yalcin"
+name = "Nurol Ejder Yalçın (4×4)"
+official = "Ejder Yalçın"
+category = "armoured-personnel-carrier"
+nations = ["TR", "HU"]
+manufacturer = "Nurol Makina"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-nurol-ejder"
+note = "production en série à partir de 2014 ; 360 véhicules livrés aux forces de sécurité turques en octobre 2019 (Daily Sabah)"
+
+[length]
+value = 5.42
+unit = "m"
+class = "P"
+source = "armyrecognition-ejder-yalcin"
+note = "5,4 m selon Wikipedia"
+
+[width]
+value = 2.48
+unit = "m"
+class = "P"
+source = "armyrecognition-ejder-yalcin"
+note = "2,5 m selon Wikipedia"
+
+[height]
+value = 2.3
+unit = "m"
+class = "P"
+source = "armyrecognition-ejder-yalcin"
+note = "hauteur de caisse"
+
+[mass_combat]
+value = 14000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-nurol-ejder"
+note = "14 t ; de 12 à 14 t selon le blindage (Army Recognition), charge utile maximale de 4 t"
+
+[crew]
+value = 11
+unit = "persons"
+class = "P"
+source = "wikipedia-nurol-ejder"
+note = "deux membres d'équipage et neuf passagers selon Wikipedia ; Army Recognition : jusqu'à onze occupants (douze avec le conducteur et le chef)"
+
+[power]
+value = 279600.0
+unit = "W"
+class = "P"
+source = "wikipedia-nurol-ejder"
+note = "diesel Cummins de 375 ch selon Wikipedia ; Army Recognition indique 300 ch à 3 100 tr/min"
+
+[speed_max_road]
+value = 33.33
+unit = "m/s"
+class = "P"
+source = "wikipedia-nurol-ejder"
+note = "120 km/h ; 110 km/h dans le texte d'Army Recognition"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-nurol-ejder"
+note = "700 km ; 600 km d'autonomie maximale en croisière dans le texte d'Army Recognition"
+
+[visual_range]
+value = 4000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 145.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 218.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 145.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 218.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "armyrecognition-ejder-yalcin"
+note = "poste de tir télécommandé ASELSAN SARP de 7,62 mm ou 12,7 mm (ou lance-grenades de 40 mm) en équipement standard ; protection balistique et protection contre les mines STANAG 4569 niveau 4a/3b (blindage chiffré non publié)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "armyrecognition-ejder-yalcin"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-nurol-ejder", "armyrecognition-ejder-yalcin"]
+updated = "2026-12-02"
+en = '''The Ejder Yalçın is a 4x4 armoured personnel carrier made by the Turkish firm Nurol Makina. Series production began in 2014, and 360 vehicles were delivered to Turkish security forces in October 2019.
+
+The vehicle is 5.42 m long, 2.48 m wide and 2.3 m high at hull level. Combat mass is about 14 tonnes, between 12 and 14 tonnes depending on the armour fitted, with a payload of up to 4 tonnes. A Cummins diesel gives a road speed of about 120 km/h (110 km/h in one source) and a range of 700 km. It carries two crew and nine passengers, eleven occupants in all. Ballistic and mine protection corresponds to STANAG 4569 levels 4a and 3b, though no armour thickness is published. The standard weapon is an ASELSAN SARP remote weapon station of 7.62 mm or 12.7 mm calibre, or a 40 mm grenade launcher.
+
+In STORM the Ejder Yalçın is a fast wheeled carrier for the Turkish security forces and for mobile infantry. Its main limit is its light armour, which defeats small arms and mines but not heavier weapons.'''
+fr = '''L'Ejder Yalçın est un véhicule blindé de transport de troupes 4×4 de l'entreprise turque Nurol Makina. La production en série a commencé en 2014, et 360 véhicules ont été livrés aux forces de sécurité turques en octobre 2019.
+
+Le véhicule mesure 5,42 m de long, 2,48 m de large et 2,3 m de haut au niveau de la caisse. La masse en ordre de combat est d'environ 14 tonnes, de 12 à 14 tonnes selon le blindage monté, avec une charge utile pouvant atteindre 4 tonnes. Un diesel Cummins donne une vitesse sur route d'environ 120 km/h (110 km/h selon une source) et une autonomie de 700 km. Il emporte deux membres d'équipage et neuf passagers, soit onze occupants. La protection balistique et antimines correspond aux niveaux 4a et 3b de la STANAG 4569, sans épaisseur de blindage publiée. L'arme standard est un poste de tir télécommandé ASELSAN SARP de 7,62 mm ou 12,7 mm, ou un lance-grenades de 40 mm.
+
+Dans STORM, l'Ejder Yalçın est un transport à roues rapide pour les forces de sécurité turques et l'infanterie mobile. Sa principale limite est son blindage léger, qui résiste aux armes légères et aux mines mais pas aux armes plus lourdes.'''
+
+[image]
+file = "images/ground/ejder-yalcin.webp"
+title = "Zırhlı birlikler geçit töreni 5.jpg"
+author = "KediÇobanı"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:Z%C4%B1rhl%C4%B1_birlikler_ge%C3%A7it_t%C3%B6reni_5.jpg"
+illustration = true
+note = "Défilé de blindés turcs, à vérifier que c'est bien l'Ejder Yalçın"

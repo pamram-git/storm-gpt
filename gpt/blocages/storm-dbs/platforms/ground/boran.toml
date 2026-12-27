@@ -1,0 +1,57 @@
+key = "boran"
+name = "MKE Boran 105 mm (pièce)"
+category = "towed-artillery"
+nations = ["TR", "MK"]
+manufacturer = "MKE ; conduite de tir Aselsan"
+official = "Boran 105 mm Hafif Obüs"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-boran"
+note = "entrée dans l inventaire turc en 2021 ; Macédoine du Nord : 18 commandés (janvier 2023), en service en 2025 ; Albanie : 6 commandés en juillet 2026, livraison non datée dans les sources ; Bangladesh non retenu"
+
+[mass_combat]
+value = 1745.0
+unit = "kg"
+class = "P"
+source = "wikipedia-boran"
+note = "conduite de tir comprise ; 1 775 kg selon EDR, environ 1 700 kg selon Army Recognition"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-boran"
+
+[[weapon]]
+key = "dbs:weapon:boran-105-l30"
+source = "wikipedia-boran"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/boran.webp"
+title = "Bangladesh Army Receives Turkish-Made MKE Boran 105mm Howitzers.jpg"
+author = "Defence research forum"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Bangladesh_Army_Receives_Turkish-Made_MKE_Boran_105mm_Howitzers.jpg"
+
+[description]
+sources = ["wikipedia-boran"]
+updated = "2026-12-02"
+en = '''The Boran is a light 105 mm towed howitzer made by the Turkish state company MKE, with an Aselsan fire control system. It is based on the design of the British L118 light gun, entered Turkish inventory in 2021 and has been exported to North Macedonia, which ordered 18 in January 2023 and has had them in service since 2025. In STORM it also covers the six pieces ordered by Albania in July 2026, with no delivery date published.
+
+The piece has a 105 mm barrel of 30 calibres and fires conventional high-explosive shells to 17 km at up to six rounds per minute. Elevation runs from -3° to +70°. With its fire control system, which includes an inertial navigation unit, a muzzle-velocity radar and a laser rangefinder, it weighs about 1 745 kg. The crew is five. Its low mass allows it to be towed by light vehicles or lifted under a medium helicopter such as the UH-60 or the Mi-17.
+
+In STORM the Boran gives light and airmobile units a handy artillery piece that deploys quickly with its own position and aiming system. Its main limitation is its short range and small shell compared with 155 mm guns, so it needs a forward position to cover a front and has no protection against counter-battery fire.'''
+fr = '''Le Boran est un obusier tracté léger de 105 mm fabriqué par l'entreprise d'État turque MKE, avec une conduite de tir d'Aselsan. Il s'inspire de la conception du canon léger britannique L118, est entré dans l'inventaire turc en 2021 et a été exporté en Macédoine du Nord, qui en a commandé 18 en janvier 2023 et les a en service depuis 2025. Dans STORM, la fiche couvre aussi les six pièces commandées par l'Albanie en juillet 2026, sans date de livraison publiée.
+
+La pièce possède un tube de 105 mm de 30 calibres et tire des obus explosifs classiques jusqu'à 17 km, à raison de six coups par minute au plus. Le site va de -3° à +70°. Avec sa conduite de tir, qui comprend une centrale inertielle, un radar de vitesse initiale et un télémètre laser, elle pèse environ 1 745 kg. Le personnel compte cinq servants. Sa faible masse permet de la tracter avec des véhicules légers ou de l'élinguer sous un hélicoptère moyen comme l'UH-60 ou le Mi-17.
+
+Dans STORM, le Boran donne aux unités légères et aéromobiles une pièce d'artillerie maniable, vite en batterie grâce à son système de positionnement et de pointage. Sa principale limite est sa portée courte et son obus léger par rapport aux 155 mm : il faut la placer près de la ligne de contact pour couvrir un front, et elle n'a aucune protection contre la contrebatterie.'''

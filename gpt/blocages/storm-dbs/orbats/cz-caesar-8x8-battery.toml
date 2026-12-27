@@ -1,0 +1,15 @@
+key = "cz-caesar-8x8-battery"
+name = "Dělostřelecká baterie Caesar"
+nations = ["CZ"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:caesar-8x8"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:ee-caesar-battery"
+why = "même obusier Caesar en batterie de six dans un pays otanien comparable"

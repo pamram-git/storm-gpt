@@ -1,0 +1,148 @@
+key = "s-300pmu1-tel"
+name = "S-300PMU1 (lanceur 5P85SE)"
+official = "5П85СЕ (ЗРС С-300ПМУ1)"
+category = "long-range-air-defence"
+nations = ["GR"]
+manufacturer = "NPO Almaz"
+nato = "SA-20A Gargoyle"
+
+[in_service]
+value = 1993
+unit = "year"
+class = "P"
+source = "wikipedia-s-300"
+ref = "Variants"
+note = "S-300PMU-1 introduit en 1993, premier S-300 terrestre à tirer le 48N6 ; système grec de la Crète, exploité par l armée de l air, ex-chypriote (crise des missiles de Chypre) ; retrait et transfert à l Arménie annoncés par la presse en 2024-2025, 12 lanceurs encore comptés en 2026"
+
+[chassis]
+value = "MAZ-7910"
+class = "P"
+source = "armyrecognition-5p85se"
+note = "variante 8×8 du MAZ-7910, dérivée de la famille MAZ-543 ; le 5P85TE est la version remorquée"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "kolesa-maz-543"
+note = "famille MAZ-543 à pleine charge : 60 km/h sur route"
+
+[length]
+value = 13.11
+unit = "m"
+class = "E"
+like = "dbs:ground:s-300ps-tel"
+why = "dimensions du 5P85SE non publiées : même véhicule 8×8 MAZ-7910 que le lanceur 5P85S du S-300PS, dont la longueur est publiée"
+
+[width]
+value = 3.15
+unit = "m"
+class = "E"
+like = "dbs:ground:s-300ps-tel"
+why = "même raisonnement que pour la longueur"
+
+[height]
+value = 3.8
+unit = "m"
+class = "E"
+like = "dbs:ground:s-300ps-tel"
+why = "même raisonnement que pour la longueur"
+
+[mass_combat]
+value = 42150.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:s-300ps-tel"
+why = "masse du 5P85SE non publiée : même véhicule et mêmes quatre conteneurs que le 5P85S"
+
+[visual_range]
+value = 6500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 849.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1270.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 849.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1270.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store_group]]
+key = "missiles"
+name = "Quatre conteneurs de missiles"
+members = ["dbs:munition:48n6e", "dbs:munition:5v55r"]
+default = "dbs:munition:48n6e"
+
+[store_group.capacity]
+value = 4
+unit = "1"
+class = "P"
+source = "armyrecognition-5p85se"
+note = "quatre missiles 48N6, 48N6E ou 5V55R par lanceur"
+
+[[store]]
+key = "dbs:munition:48n6e"
+source = "armyrecognition-5p85se"
+group = "missiles"
+
+[[store]]
+key = "dbs:munition:5v55r"
+source = "armyrecognition-5p85se"
+group = "missiles"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-s-300", "armyrecognition-5p85se", "kolesa-maz-543"]
+updated = "2026-12-02"
+en = '''The 5P85SE is the self-propelled launcher of the S-300PMU1 long-range air defence system (NATO name SA-20A Gargoyle), made by NPO Almaz. The PMU1 was introduced in 1993 as the first land-based S-300 able to fire the 48N6 missile. In this database the user is Greece, whose system on Crete is run by the air force and came originally from Cyprus. The press has reported its withdrawal and transfer to Armenia in 2024-2025, and twelve launchers were still counted in 2026.
+
+The launcher is an 8x8 variant of the MAZ-7910, a vehicle derived from the MAZ-543 family, which reaches 60 km/h on roads. It carries four missile containers, each holding a 48N6, a 48N6E or a 5V55R. The dimensions of the 5P85SE are not published, so length, width, height and mass (about 42 tonnes) are estimates by analogy with the 5P85S launcher of the S-300PS, which uses the same vehicle and the same four containers.
+
+In STORM the launcher is the missile carrier of a long-range air defence battery, and it depends on the radars and command post of the system for targeting. Its main limit is the estimated size and mass, which feed the visual and radar signature calculations.'''
+fr = '''Le 5P85SE est le lanceur automoteur du système de défense aérienne à longue portée S-300PMU1 (code OTAN SA-20A Gargoyle), construit par NPO Almaz. Le PMU1 a été introduit en 1993 comme premier S-300 terrestre capable de tirer le missile 48N6. Dans cette base, l'utilisateur est la Grèce, dont le système de Crète est exploité par l'armée de l'air et provient à l'origine de Chypre. La presse a fait état de son retrait et de son transfert à l'Arménie en 2024-2025, et douze lanceurs étaient encore comptés en 2026.
+
+Le lanceur est une variante 8×8 du MAZ-7910, véhicule dérivé de la famille MAZ-543, qui atteint 60 km/h sur route. Il emporte quatre conteneurs de missiles, chacun contenant un 48N6, un 48N6E ou un 5V55R. Les dimensions du 5P85SE ne sont pas publiées : longueur, largeur, hauteur et masse (environ 42 tonnes) sont des estimations par analogie avec le lanceur 5P85S du S-300PS, qui utilise le même véhicule et les mêmes quatre conteneurs.
+
+Dans STORM, le lanceur est le porteur de missiles d'une batterie de défense aérienne à longue portée, et il dépend des radars et du poste de commandement du système pour la désignation. Sa limite principale est la taille et la masse estimées, qui alimentent les calculs de signature visuelle et radar.'''
+
+[image]
+file = "images/ground/s-300pmu1-tel.webp"
+title = "5P85SE TEL at MAKS-2007.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:5P85SE_TEL_at_MAKS-2007.jpg"
+illustration = true
+note = "Lanceur 5P85SE (MAKS 2007, Russie), pas grec"

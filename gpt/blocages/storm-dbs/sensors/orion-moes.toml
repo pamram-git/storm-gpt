@@ -1,0 +1,7 @@
+key = "orion-moes"
+name = "Optronique gyrostabilisée MOES de l'Orion"
+kind = "electro-optical"
+manufacturer = "inconnu"
+
+[thermal]
+class = "I"

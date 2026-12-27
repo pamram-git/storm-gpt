@@ -1,0 +1,19 @@
+key = "nebo-m"
+name = "Nebo-M RLM-M (radar métrique 3D)"
+official = "РЛМ-М (55Ж6М)"
+kind = "radar-ground-air-search"
+
+[band]
+value = "VHF"
+class = "P"
+source = "wikipedia-nebo-m"
+ref = "RLM-M"
+note = "radar d acquisition 3D en ondes métriques (VHF et UHF selon la source), polarisation verticale"
+
+[range_max]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-nebo-m"
+ref = "RLM-M"
+note = "portée de 600 km ; suit des objets jusqu à Mach 6,4 ; 3 800 km annoncés pour le système complet dans sa version nationale la plus récente, 600 à 1 800 km à l exportation"

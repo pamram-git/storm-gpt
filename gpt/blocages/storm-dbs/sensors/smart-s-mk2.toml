@@ -1,0 +1,24 @@
+key = "smart-s-mk2"
+name = "Thales SMART-S Mk2"
+kind = "radar-naval-volume-search"
+manufacturer = "Thales Nederland"
+
+[band]
+value = "E/F"
+class = "P"
+source = "wikipedia-smart-s-mk2"
+note = "bande S (E/F OTAN)"
+
+[range_max]
+value = 250000.0
+unit = "m"
+class = "P"
+source = "wikipedia-smart-s-mk2"
+note = "mode longue portée à 13,5 tours par minute ; 150 km en mode moyenne portée"
+
+[rotation_rate]
+value = 1.414
+unit = "rad/s"
+class = "P"
+source = "wikipedia-smart-s-mk2"
+note = "13,5 tours par minute"

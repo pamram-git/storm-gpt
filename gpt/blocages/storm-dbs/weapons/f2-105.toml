@@ -1,0 +1,63 @@
+key = "f2-105"
+name = "Canon de 105 mm F2 (AMX-10 RC)"
+official = "105 F2 BK MECA"
+kind = "gun"
+nations = ["FR"]
+manufacturer = "GIAT Industries"
+
+[caliber]
+value = 0.105
+unit = "m"
+class = "P"
+source = "wikipedia-amx-10-rc"
+note = "canon rayé à moyenne pression, munitions 105 × 527R propres à ce canon"
+
+[muzzle_velocity]
+value = 1400.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-amx-10-rc"
+note = "flèche OFL 105 F3 ; 1 120 m/s pour l obus à charge creuse, 800 m/s pour l explosif"
+
+[penetration_kinetic]
+value = 0.3
+unit = "m"
+class = "P"
+source = "wikipedia-amx-10-rc"
+note = "cible lourde simple OTAN percée à 1 200 m : 150 mm sous 60° d incidence, soit 300 mm traversés"
+
+[penetration_range]
+value = 1200.0
+unit = "m"
+class = "P"
+source = "wikipedia-amx-10-rc"
+
+[range_max]
+value = 2200.0
+unit = "m"
+class = "P"
+source = "wikipedia-amx-10-rc"
+note = "cible lourde triple OTAN percée à 2 200 m ; portée maximale non publiée"
+
+[magazine]
+value = 38
+unit = "1"
+class = "P"
+source = "defense-gouv-amx-10-rcr"
+note = "12 obus en tourelle, 26 en caisse"
+
+[shell_explosive_mass]
+value = 1.68
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,37 @@
+key = "pl-rosomak-battalion"
+name = "Batalion zmechanizowany KTO Rosomak"
+nations = ["PL"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:pl-rosomak-company"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "rp-bataliony"
+note = "quatre compagnies de combat de 14 KTO (standard de 58 véhicules)"
+
+[[member]]
+key = "dbs:ground:rosomak"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "rp-bataliony"
+note = "58 véhicules au total moins 4 x 14 : 2 KTO de commandement du bataillon"
+
+[[member]]
+key = "dbs:formation:pl-rak-fire-module"
+role = "support"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "gov-pl-rak-modul-ogniowy"
+note = "la compagnie d'appui du bataillon met en oeuvre le module de tir Rak"

@@ -1,0 +1,51 @@
+key = "se-mechanised-section"
+name = "Groupe d'infanterie mécanisée (Suède)"
+category = "infantry-section"
+nations = ["SE"]
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "wikipedia-cv90"
+note = "six soldats débarqués, les places du CV9040C ; le règlement décrit huit fonctions dans le groupe"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-squad"
+note = "Ksp 58, version suédoise de la FN MAG ; deux mitrailleurs dans le règlement ; dotation non publiée (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:at4"
+source = "wikipedia-squad"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-squad"
+note = "deux soldats armés d'une arme antichar, en général l'AT4 (Pansarskott m/86)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-cv90", "wikipedia-squad"]
+updated = "2026-12-17"
+en = '''The Swedish mechanised infantry section is carried by the CV90, whose CV9040C version has six rear seats: STORM uses six dismounts. Swedish regulations divide the section between a leader, a deputy, two machine gunners, two anti-tank gunners, a marksman and a combat medic. The machine gun is the Ksp 58, the Swedish version of the FN MAG, and the anti-tank weapon the AT4 (Pansarskott m/86).
+
+In STORM the Swedish section fights in close cooperation with its CV90, whose 40 mm gun supports it.'''
+fr = '''Le groupe d'infanterie mécanisée suédois est transporté par le CV90, dont la version CV9040C offre six places à l'arrière : STORM retient six soldats débarqués. Le règlement suédois répartit le groupe entre un chef, un adjoint, deux mitrailleurs, deux tireurs d'arme antichar, un tireur d'élite et un infirmier. La mitrailleuse est la Ksp 58, version suédoise de la FN MAG, et l'arme antichar l'AT4 (Pansarskott m/86).
+
+Dans STORM, le groupe suédois combat en liaison étroite avec son CV90, dont le canon de 40 mm l'appuie.'''
+
+[image]
+file = "images/ground/se-mechanised-section.webp"
+title = "Swedish pvt and CV90-40C in California.jpg"
+author = "STAFF SGT SAMUEL ROGERS"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Swedish_pvt_and_CV90-40C_in_California.jpg"
+illustration = true
+note = "soldat suédois devant un CV9040C lors d'un entraînement en Californie"

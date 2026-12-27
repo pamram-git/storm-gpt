@@ -1,0 +1,15 @@
+key = "nl-f-35a-squadron"
+name = "322 Squadron F-35A"
+nations = ["NL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-35a"
+role = "line"
+
+[member.count]
+value = 15
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-rnl-air-force"
+note = "Page lue : « 322 Squadron, with 15x F-35A Lightning II »."

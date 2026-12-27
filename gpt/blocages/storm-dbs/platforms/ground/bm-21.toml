@@ -1,0 +1,150 @@
+key = "bm-21"
+name = "BM-21 Grad (Ural-375D)"
+category = "rocket-artillery"
+nations = ["BG", "MK", "RU"]
+official = "9К51 «Град»"
+
+[in_service]
+value = 1963
+unit = "year"
+class = "P"
+source = "wikipedia-bm-21"
+note = "1964 selon la FAS ; Bulgarie : 24 en service et plus de 200 en réserve, Macédoine du Nord : 6 (2024) ; le WR-40 Langusta polonais est une fiche à part"
+
+[chassis]
+value = "Ural-375D 6×6"
+class = "P"
+source = "wikipedia-bm-21"
+
+[length]
+value = 7.35
+unit = "m"
+class = "P"
+source = "wikipedia-bm-21"
+
+[width]
+value = 2.4
+unit = "m"
+class = "P"
+source = "wikipedia-bm-21"
+
+[height]
+value = 3.09
+unit = "m"
+class = "P"
+source = "wikipedia-bm-21"
+
+[mass_combat]
+value = 13710.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-21"
+note = "masse du système 9K51 complet"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-bm-21"
+
+[power]
+value = 130000.0
+unit = "W"
+class = "P"
+source = "wikipedia-bm-21"
+note = "moteur ZiL-375 à essence, 180 ch"
+
+[speed_max_road]
+value = 20.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-bm-21"
+note = "75 km/h"
+
+[range_road]
+value = 405000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-21"
+note = "autonomie opérationnelle de l encadré ; jusqu à 750 km dans le texte"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 267.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 401.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 267.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 401.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:9m22u"
+source = "wikipedia-bm-21"
+note = "roquette explosive à fragmentation de 122 mm ; les autres roquettes (9M28F, 9M521, 9M522, 9M22S) ne sont pas saisies"
+
+[store.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-bm-21"
+note = "40 tubes ; salve complète en 20 s au mieux ; pas de rechargement automatique embarqué"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-bm-21"]
+updated = "2026-12-02"
+en = '''The BM-21 Grad is a Soviet 122 mm multiple rocket launcher designed by NPO Splav and in service since 1963, when it replaced the 140 mm BM-14. This entry is the original model on the Ural-375D 6×6 truck, used in STORM by Bulgaria (24 in service and many more in reserve) and North Macedonia (6 in 2024). It has been used in very many conflicts since its first combat use in 1969.
+
+The launcher carries 40 tubes for 122 mm rockets and is operated by three crew members. It can be ready to fire about three minutes after stopping, and a full salvo of 40 rockets can leave in about 20 seconds. Standard high-explosive fragmentation rockets reach about 20 km; newer types go further. The vehicle is 7.35 m long, weighs 13.7 tonnes, and a 130 kW petrol engine gives it 75 km/h on roads. It has no automatic reloading: the tubes are refilled by hand from separate vehicles. Only the 9M22U fragmentation rocket is modelled here.
+
+In STORM the BM-21 is a cheap area-saturation weapon that can deliver a large amount of high explosive in seconds against concentrations of troops or vehicles. Its main limitation is the dispersion of its unguided rockets and the long reload time, which forces it to move at once after firing to avoid counter-battery fire.'''
+fr = '''Le BM-21 Grad est un lance-roquettes multiple soviétique de 122 mm, conçu par le NPO Splav et en service depuis 1963, date à laquelle il a remplacé le BM-14 de 140 mm. La fiche décrit le modèle d'origine sur camion Ural-375D 6×6, employé dans STORM par la Bulgarie (24 en service et beaucoup d'autres en réserve) et la Macédoine du Nord (6 en 2024). Il a servi dans de très nombreux conflits depuis son premier emploi au combat en 1969.
+
+Le lanceur porte 40 tubes pour roquettes de 122 mm et est servi par trois hommes. Il peut être prêt à tirer environ trois minutes après l'arrêt, et une salve complète de 40 roquettes part en une vingtaine de secondes. Les roquettes explosives à fragmentation standard portent à environ 20 km ; les types plus récents vont plus loin. Le véhicule mesure 7,35 m de long, pèse 13,7 tonnes, et un moteur à essence de 130 kW lui donne 75 km/h sur route. Il n'a pas de rechargement automatique : les tubes sont regarnis à la main depuis des véhicules distincts. Seule la roquette à fragmentation 9M22U est modélisée ici.
+
+Dans STORM, le BM-21 est une arme de saturation de zone peu coûteuse, capable de délivrer en quelques secondes une grande quantité d'explosif sur des concentrations de troupes ou de véhicules. Sa principale limite est la dispersion de ses roquettes non guidées et la longueur du rechargement, qui l'oblige à changer aussitôt de position après le tir pour éviter la contrebatterie.'''
+
+[image]
+file = "images/ground/bm-21.webp"
+title = "BM-21 Grad (2).jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:BM-21_Grad_%282%29.jpg"
+illustration = true
+note = "BM-21 Grad sur Ural-375D"

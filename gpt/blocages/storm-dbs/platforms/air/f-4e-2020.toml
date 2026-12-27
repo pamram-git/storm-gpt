@@ -1,0 +1,260 @@
+key = "f-4e-2020"
+name = "F-4E 2020 Terminator Phantom II"
+category = "fighter"
+nations = ["TR"]
+manufacturer = "McDonnell Douglas (modernisation IAI)"
+official = "F-4E-2020 Terminator"
+derived_from = "McDonnell Douglas F-4E Phantom II"
+
+[in_service]
+value = 1999
+unit = "year"
+class = "P"
+source = "wikipedia-turkish-air-force"
+note = "54 F-4E modernisés par Israel Aerospace Industries (26 en Israël, 28 en Turquie), livrés de 1999 à 2003 ; maintien en service annoncé jusqu'en 2030 (19fortyfive-f-4e-2020-terminator-2026)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+
+[length]
+value = 19.2
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "63 pieds, cellule F-4E"
+
+[span]
+value = 11.7
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+
+[height]
+value = 5.0
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+
+[wing_area]
+value = 49.2
+unit = "m2"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+
+[mass_empty]
+value = 13757.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "30 328 livres, cellule d'origine ; la masse du Terminator n'est pas publiée"
+
+[mass_max]
+value = 28030.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "61 795 livres"
+
+[fuel_internal]
+value = 5879.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "12 961 livres (7 550 L) en interne ; 9 833 kg avec trois réservoirs externes"
+
+[payload_max]
+value = 8480.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "18 650 livres d'emports sur neuf points d'emport"
+
+[speed_max_altitude]
+value = 658.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "2 370 km/h (Mach 2,23) à 12 000 m"
+
+[ceiling]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "60 000 pieds"
+
+[climb_rate]
+value = 210.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "41 300 pieds par minute"
+
+[range_internal]
+value = 680000.0
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "rayon d'action de combat, 370 milles marins"
+
+[range_ferry]
+value = 2699000.0
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "1 457 milles marins"
+
+[rcs_front]
+value = 5.77
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 28.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 8.65
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 34.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00218
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:j79-ge-17a"
+count = 2
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications (F-4E)"
+
+[[sensor]]
+key = "dbs:sensor:el-m-2032"
+source = "19fortyfive-f-4e-2020-terminator-2026"
+ref = "Terminator 2020"
+note = "radar multimode Elta EL/M-2032, issu du programme Lavi ; appareil modernisé aussi avec viseur tête haute ELOP 976, commandes HOTAS, nacelle de guerre électronique EL/L-8222 et suite AN/ALQ-178 (même source)"
+
+[[weapon]]
+key = "dbs:weapon:m61a1"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "canon M61A1 de 20 mm sous le nez, 640 coups, à partir du F-4E"
+
+[[store]]
+key = "dbs:munition:gbu-12"
+nations = ["TR"]
+source = "19fortyfive-f-4e-2020-terminator-2026"
+ref = "Terminator 2020"
+note = "bombes guidées laser GBU-10 et GBU-12 ; les AGM-142 Popeye et AGM-65A/B Maverick cités par la même source ne sont pas modélisés faute de fiche"
+
+[[store]]
+key = "dbs:munition:fuel-tank-600gal-f-4"
+source = "usaf-163atkw-f-4e"
+ref = "Performance"
+note = "un réservoir ventral de 600 gallons ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-370gal"
+source = "usaf-163atkw-f-4e"
+ref = "Performance"
+note = "deux réservoirs de 370 gallons sous les ailes ; emport choisi par le scénario"
+
+[[loadout]]
+key = "bidons"
+name = "Convoyage : 1 réservoir de 600 gal, 2 de 370 gal"
+items = [{ store = "dbs:munition:fuel-tank-600gal-f-4", count = 1 }, { store = "dbs:munition:fuel-tank-370gal", count = 2 }]
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications, fuel capacity"
+note = "réservoirs donnés pour le F-4 en général, pas pour cette version. Aucune configuration armée propre à la version trouvée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "nouvelles radios UHF/VHF publiées (19fortyfive-f-4e-2020-terminator-2026), modèle non publié : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-f-4-phantom-ii", "wikipedia-turkish-air-force", "19fortyfive-f-4e-2020-terminator-2026"]
+updated = "2026-12-02"
+en = '''The F-4E 2020 Terminator is the F-4E Phantom II, a two-seat twin-engine fighter-bomber made by McDonnell Douglas, as modernised by Israel Aerospace Industries for the Turkish Air Force. Fifty-four aircraft were upgraded, 26 in Israel and 28 in Turkey, and delivered from 1999 to 2003. The type is announced to stay in service until 2030.
+
+The airframe is unchanged: 19.2 m long, 11.7 m in span and 5.0 m high, with a maximum mass of 28 030 kg, a ceiling of 18 000 m, a top speed of about Mach 2.2 at altitude and two J79 turbojets. The upgrade adds the Elta EL/M-2032 multimode radar, a head-up display, hands-on-throttle-and-stick controls and electronic warfare equipment. The gun is a 20 mm M61A1 with 640 rounds, and the aircraft carries GBU-10 and GBU-12 laser-guided bombs.
+
+In STORM the Terminator is an ageing but still useful strike fighter for the Turkish force. Its main limit is its original, dated airframe: the empty mass is the original value because the upgraded figure is not published, and the air-to-ground missiles named in the sources are not modelled.'''
+fr = '''Le F-4E 2020 Terminator est le F-4E Phantom II, chasseur-bombardier biplace et bimoteur de McDonnell Douglas, tel que modernisé par Israel Aerospace Industries pour l'armée de l'air turque. Cinquante-quatre appareils ont été modernisés, 26 en Israël et 28 en Turquie, et livrés de 1999 à 2003. Le type doit rester en service jusqu'en 2030.
+
+La cellule est inchangée : 19,2 m de long, 11,7 m d'envergure et 5,0 m de haut, avec une masse maximale de 28 030 kg, un plafond de 18 000 m, une vitesse de pointe d'environ Mach 2,2 en altitude et deux turboréacteurs J79. La modernisation apporte le radar multimode Elta EL/M-2032, un collimateur tête haute, des commandes HOTAS et des équipements de guerre électronique. Le canon est un M61A1 de 20 mm avec 640 coups, et l'avion emporte des bombes guidées laser GBU-10 et GBU-12.
+
+Dans STORM, le Terminator est un chasseur d'attaque vieillissant mais encore utile pour la force turque. Sa principale limite est sa cellule d'origine, de conception ancienne : la masse à vide est la valeur d'origine, faute de chiffre publié pour l'appareil modernisé, et les missiles air-sol cités par les sources ne sont pas modélisés.'''
+
+[image]
+file = "images/air/f-4e-2020.webp"
+title = "McDonnell Douglas F-4E-2020 Phantom II - Turkish Air Force - 77-0288 (48332857931).jpg"
+author = "Steve Lynes from Sandshurst, United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0/"
+page = "https://commons.wikimedia.org/wiki/File:McDonnell_Douglas_F-4E-2020_Phantom_II_-_Turkish_Air_Force_-_77-0288_(48332857931).jpg"
+illustration = true
+note = "F-4E-2020 turc 77-0288"

@@ -1,0 +1,26 @@
+key = "ru-s-400-battalion"
+name = "Дивизион ЗРС С-400"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:ground:92n6e"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "armyrecognition-s-400"
+note = "radar de conduite de tir de la batterie"
+
+[[member]]
+key = "dbs:ground:s-400-tel"
+role = "launcher"
+
+[member.count]
+value = 8
+unit = "1"
+class = "P"
+source = "armyrecognition-s-400"
+note = "au moins huit lanceurs par bataillon"

@@ -1,0 +1,241 @@
+key = "h145m"
+name = "Airbus H145M"
+category = "utility-helicopter"
+nations = ["HU", "BE", "LU"]
+manufacturer = "Airbus Helicopters"
+official = "H145M (ex-EC645 T2)"
+rotor_layout = "single"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "wikipedia-h145"
+ref = "Operators"
+note = "Luxembourg : premier appareil en janvier 2020 ; Hongrie : 20 commandés en 2018 et livrés fin 2021 (un perdu) ; Belgique : première livraison le 24 juin 2026, 20 appareils commandés"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "un ou deux pilotes ; jusqu à dix passagers"
+
+[troops]
+value = 10
+unit = "persons"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "jusqu à dix passagers"
+
+[length]
+value = 13.54
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+
+[height]
+value = 3.45
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "EC145 C-2"
+
+[rotor_diameter]
+value = 10.8
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+
+[mass_empty]
+value = 1895.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+
+[mass_max]
+value = 3800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+
+[fuel_internal]
+value = 723.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+
+[speed_max]
+value = 74.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "vitesse à ne jamais dépasser, 268 km/h (EC145 C-2)"
+
+[speed_cruise]
+value = 66.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "241 km/h, vitesse recommandée"
+
+[range_internal]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "réservoirs standard, niveau de la mer"
+
+[range_ferry]
+value = 855000.0
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "EC145 C-2"
+
+[endurance]
+value = 12900.0
+unit = "s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "3 h 35"
+
+[ceiling]
+value = 6096.0
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+
+[climb_rate]
+value = 8.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "EC145 C-2"
+
+[rcs_front]
+value = 1.84
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 3.67
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 5.51
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.000846
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 5900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:arriel-2e"
+count = 2
+source = "airbus-h145m-belgium-2026"
+note = "deux Arriel 2E à régulation numérique"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-h145"
+ref = "H145M"
+note = "mitrailleuse de 7,62 mm FN MAG ou M134 sur affût rétractable : équipement de base du H145M publié, sans précision par pays"
+
+[[weapon]]
+key = "dbs:weapon:m621"
+nations = ["HU"]
+source = "wikipedia-h145"
+ref = "Operators, H145M"
+note = "nacelles de canon de 20 mm du système HForce ; premiers tirs réels hongrois en septembre 2021"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-h145", "airbus-h145m-belgium-2026"]
+updated = "2026-12-02"
+en = '''The H145M, formerly the EC645 T2, is the military version of the Airbus Helicopters H145 light twin-engine utility helicopter. In STORM it is used by Luxembourg (first aircraft in January 2020), Hungary (20 ordered in 2018 and delivered by the end of 2021, one since lost) and Belgium, which received its first on 24 June 2026 out of 20 ordered.
+
+The aircraft is 13.54 m long and 3.45 m high, with a rotor diameter of 10.8 m. Empty mass is 1,895 kg, maximum mass 3,800 kg and internal fuel 723 kg. Two digitally controlled Arriel 2E turboshafts give a maximum speed of 268 km/h, a cruising speed of 241 km/h, a range of 650 km with standard tanks at sea level and a ceiling of 6,096 m. One or two pilots fly it, and it carries up to ten passengers. The standard fit is a 7.62 mm FN MAG or M134 machine gun on a retractable mount, and Hungary has fired 20 mm gun pods from the HForce system.
+
+In STORM the H145M is a light transport, liaison and escort helicopter. Its main limit is its small size: with a maximum mass under four tonnes, it carries little and has short range compared with medium helicopters, and the weapon fit by country is not published.'''
+fr = '''Le H145M, ex-EC645 T2, est la version militaire de l'hélicoptère utilitaire léger biturbine H145 d'Airbus Helicopters. Dans STORM, il est employé par le Luxembourg (premier appareil en janvier 2020), la Hongrie (20 commandés en 2018 et livrés fin 2021, dont un perdu depuis) et la Belgique, qui a reçu le premier le 24 juin 2026 sur 20 commandés.
+
+L'appareil mesure 13,54 m de long et 3,45 m de haut, avec un rotor de 10,8 m de diamètre. La masse à vide est de 1 895 kg, la masse maximale de 3 800 kg et le carburant interne de 723 kg. Deux turbomoteurs Arriel 2E à régulation numérique lui donnent une vitesse maximale de 268 km/h, une croisière de 241 km/h, un rayon d'action de 650 km avec les réservoirs standard au niveau de la mer et un plafond de 6 096 m. Un ou deux pilotes le conduisent, et il emporte jusqu'à dix passagers. L'équipement de base comprend une mitrailleuse de 7,62 mm FN MAG ou M134 sur affût rétractable, et la Hongrie a tiré avec des nacelles de canon de 20 mm du système HForce.
+
+Dans STORM, le H145M est un hélicoptère léger de transport, de liaison et d'escorte. Sa principale limite est sa petite taille : avec moins de quatre tonnes de masse maximale, il emporte peu et son rayon d'action est court face aux hélicoptères moyens ; l'armement par pays n'est pas publié.'''
+
+[image]
+file = "images/air/h145m.webp"
+title = "Airbus H145M HunAF 03 at NATO Days 2023.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Airbus_H145M_HunAF_03_at_NATO_Days_2023.jpg"
+illustration = true
+note = "H145M hongrois (HU)"

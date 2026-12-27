@@ -1,0 +1,88 @@
+key = "sm-2-block-3a"
+name = "SM-2 Block IIIA (RIM-66M)"
+official = "RIM-66M Standard SM-2MR Block IIIA"
+kind = "surface-to-air-missile"
+nations = ["US"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "csis-sm-2"
+note = "Block IIIA en service en 1991"
+
+[length]
+value = 4.72
+unit = "m"
+class = "P"
+source = "usn-standard-missile"
+ref = "General characteristics, SM-2 Block III/IIIA/IIIB MR"
+
+[diameter]
+value = 0.343
+unit = "m"
+class = "P"
+source = "usn-standard-missile"
+
+[span]
+value = 1.08
+unit = "m"
+class = "P"
+source = "usn-standard-missile"
+
+[mass]
+value = 708.0
+unit = "kg"
+class = "P"
+source = "usn-standard-missile"
+
+[propulsion]
+value = "dual thrust solid fuel rocket"
+class = "P"
+source = "usn-standard-missile"
+
+[range_max]
+value = 166680.0
+unit = "m"
+class = "P"
+source = "usn-standard-missile"
+note = "jusqu à 90 milles nautiques"
+
+[warhead_mass]
+value = 135.0
+unit = "kg"
+class = "P"
+source = "designation-systems-rgm-165"
+ref = "RGM-165A, Warhead"
+note = "charge MK 125 à éclats, celle du SM-2MR Block IIIA"
+
+[speed_max]
+value = 1190.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-rim-66"
+note = "Mach 3,5 (famille SM-2 MR)"
+
+[launch_interval]
+value = 1.0
+unit = "s"
+class = "P"
+source = "weaponsystems-mk41"
+note = "lanceur vertical Mk 41 : un missile par seconde"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 47.4
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

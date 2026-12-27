@@ -1,0 +1,85 @@
+key = "brimstone-2"
+name = "Brimstone 2"
+kind = "air-to-surface-missile"
+nations = ["GB", "SA", "UA"]
+manufacturer = "MBDA UK"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "wikipedia-brimstone"
+note = "Brimstone en 2005 ; Brimstone 2 en juillet 2016 sur Tornado GR4"
+
+[mass]
+value = 50.0
+unit = "kg"
+class = "P"
+source = "wikipedia-brimstone"
+
+[length]
+value = 1.8
+unit = "m"
+class = "P"
+source = "wikipedia-brimstone"
+
+[diameter]
+value = 0.18
+unit = "m"
+class = "P"
+source = "wikipedia-brimstone"
+
+[warhead_mass]
+value = 6.3
+unit = "kg"
+class = "P"
+source = "wikipedia-brimstone"
+
+[warhead_type]
+value = "tandem HEAT"
+class = "P"
+source = "wikipedia-brimstone"
+
+[range_max]
+value = 60000.0
+unit = "m"
+class = "P"
+source = "wikipedia-brimstone"
+note = "plus de 60 km tiré d un avion, plus de 40 km d un hélicoptère (Brimstone 1 : 20 et 12 km)"
+
+[speed_max]
+value = 450.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-brimstone"
+note = "supersonique, environ Mach 1,3"
+
+[guidance]
+value = "millimetre-wave active radar and semi-active laser, inertial"
+class = "P"
+source = "mbda-inc-brimstone-2023"
+note = "double mode radar 94 GHz et laser semi-actif"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[penetration_shaped]
+value = 1.031
+unit = "m"
+class = "C"
+model = "shaped-charge-calibre-v1"
+inputs = ["diameter"]
+note = "5,73 diamètres, moyenne géométrique de 9m112, 9m117m1, 9m119-svir, 9m119m, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, akeron-mp, alcotan-100-at, at4, baryer, carl-gustaf, eryx, fgm-148-javelin, hot-3, kombat, nlaw, panzerfaust-3, rpg-7, s-8kom, spike-er, spike-lr, tow-2a, 2a28, 2a46m-4, 2a46m-5, 2a70"
+
+[explosive_mass]
+value = 2.39
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

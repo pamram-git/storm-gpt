@@ -1,0 +1,15 @@
+key = "us-stryker-m1126-battalion"
+name = "Stryker infantry battalion (SBCT)"
+nations = ["US"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:us-stryker-m1126-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-stryker-brigade-combat-team"
+note = "chaque bataillon d'infanterie de SBCT compte trois compagnies d'infanterie Stryker et une HHC"

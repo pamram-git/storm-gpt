@@ -1,0 +1,207 @@
+key = "rq-7-shadow"
+name = "RQ-7B Shadow 200"
+category = "tactical-drone"
+nations = ["IT", "SE"]
+manufacturer = "AAI (Textron Systems)"
+official = "RQ-7B Shadow 200"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "defenseindustrydaily-shadow-italy"
+note = "quatre systèmes de quatre drones (16 appareils) commandés en 2010, livraisons prévues à partir de 2011, emploi en Afghanistan (Herat) ; toujours en service en juillet 2026, l armée de Terre ayant choisi le MQ-31A Jump 20 pour le remplacer, sans calendrier publié (armyrecognition-mq-31a-italy-2026)"
+
+[length]
+value = 3.41
+unit = "m"
+class = "P"
+source = "wikipedia-rq-7"
+
+[span]
+value = 4.27
+unit = "m"
+class = "P"
+source = "wikipedia-rq-7"
+note = "voilure de 14 pieds du RQ-7B ; la fiche technique de la même page donne 3,87 m"
+
+[height]
+value = 1.0
+unit = "m"
+class = "P"
+source = "wikipedia-rq-7"
+
+[mass_empty]
+value = 77.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rq-7"
+
+[mass_max]
+value = 170.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rq-7"
+
+[payload_max]
+value = 45.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rq-7"
+
+[fuel_volume]
+value = 0.044
+unit = "m3"
+class = "P"
+source = "wikipedia-rq-7"
+note = "44 L dans les ailes"
+
+[fuel_type]
+value = "gasoline"
+class = "P"
+source = "wikipedia-rq-7"
+note = "essence aviation 100LL"
+
+[speed_max]
+value = 55.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-rq-7"
+note = "200 km/h"
+
+[speed_cruise]
+value = 36.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-rq-7"
+note = "130 km/h"
+
+[range_combat]
+value = 109500.0
+unit = "m"
+class = "P"
+source = "wikipedia-rq-7"
+note = "portée de la liaison"
+
+[endurance]
+value = 21600.0
+unit = "s"
+class = "P"
+source = "wikipedia-rq-7"
+note = "6 heures, 9 heures avec les ailes à endurance accrue"
+
+[ceiling]
+value = 4572.0
+unit = "m"
+class = "P"
+source = "wikipedia-rq-7"
+note = "15 000 pieds"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "wikipedia-rq-7"
+note = "drone sans équipage, piloté depuis une station au sol"
+
+[rcs_front]
+value = 0.169
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 0.675
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.253
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 0.844
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.0000406
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 1700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 31.7
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (essence, 0,72 kg/L)"
+
+[range_ferry]
+value = 780000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[[engine]]
+key = "dbs:engine:ar741"
+count = 1
+source = "wikipedia-rq-7"
+
+[[sensor]]
+key = "dbs:sensor:pop-300"
+source = "wikipedia-rq-7"
+note = "surveillance jour et nuit et désignation de cibles fixes et mobiles"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[description]
+sources = ["wikipedia-rq-7", "defenseindustrydaily-shadow-italy", "armyrecognition-mq-31a-italy-2026"]
+updated = "2026-12-02"
+en = '''The RQ-7B Shadow 200 is a tactical unmanned aircraft from AAI, now part of Textron Systems. The US Army selected the Shadow 200 in late 1999; initial systems were delivered in 2002, and production moved in 2004 to the RQ-7B, with longer wings that hold more fuel. More than 500 have been built, for users including the US, Australian, Swedish and Italian armies. Italy ordered four systems for about 51 million euros, each with four aircraft, two ground control stations, a portable station and four remote video terminals, with deliveries from 2011, to serve alongside NATO forces in Afghanistan. The Italian Army's 41st Regiment "Cordenons" has flown it. In July 2026 Italy chose the AeroVironment Jump 20, designated MQ-31A, as its replacement, without a published timetable.
+
+A 28 kW AR741 rotary engine running on aviation petrol drives the aircraft, which is 3.41 m long with a span of 4.27 m and weighs up to 170 kg, including a 45 kg payload. It reaches 200 km/h, cruises at about 130 km/h and flies up to 4 572 m for about six hours, or nine with endurance wings; its data link reaches about 110 km. A trailer-mounted pneumatic launcher accelerates it to 70 knots, and a tailhook catches an arresting wire on landing. The POP-300 turret combines an infrared camera, a daylight television camera and a laser pointer for day and night surveillance and target marking.
+
+In STORM the Shadow is the army's tactical reconnaissance drone that watches the ground ahead of friendly troops and sends images to its ground station, and its main limitation is its short link range and its need for a launcher and a prepared recovery area.'''
+fr = '''Le RQ-7B Shadow 200 est un drone tactique d'AAI, aujourd'hui intégré à Textron Systems. L'US Army a choisi le Shadow 200 fin 1999 ; les premiers systèmes ont été livrés en 2002, et la production est passée en 2004 au RQ-7B, aux ailes plus longues qui contiennent davantage de carburant. Plus de 500 exemplaires ont été construits, notamment pour les armées de Terre américaine, australienne, suédoise et italienne. L'Italie a commandé quatre systèmes pour environ 51 millions d'euros, chacun avec quatre drones, deux stations de contrôle au sol, une station portable et quatre terminaux vidéo déportés, livrés à partir de 2011 pour servir aux côtés des forces de l'OTAN en Afghanistan. Le 41e régiment « Cordenons » de l'armée de Terre italienne l'a mis en œuvre. En juillet 2026, l'Italie a choisi le Jump 20 d'AeroVironment, désigné MQ-31A, pour le remplacer, sans calendrier publié.
+
+Un moteur rotatif AR741 de 28 kW alimenté à l'essence d'aviation entraîne l'appareil, long de 3,41 m pour 4,27 m d'envergure, qui pèse jusqu'à 170 kg dont 45 kg de charge utile. Il atteint 200 km/h, croise vers 130 km/h et vole jusqu'à 4 572 m pendant environ six heures, ou neuf avec les ailes d'endurance ; sa liaison porte à environ 110 km. Un lanceur pneumatique sur remorque le lance à 70 nœuds, et une crosse accroche un brin d'arrêt à l'atterrissage. La tourelle POP-300 associe une caméra infrarouge, une caméra de télévision de jour et un pointeur laser pour la surveillance de jour et de nuit et le marquage d'objectifs.
+
+Dans STORM, le Shadow est le drone de reconnaissance tactique de l'armée de Terre qui observe le terrain en avant des troupes amies et transmet ses images à sa station au sol, et sa principale limite est la faible portée de sa liaison et son besoin d'un lanceur et d'une zone de récupération préparée.'''
+
+[image]
+file = "images/air/rq-7-shadow.webp"
+title = "Shadow 200 UAV.jpg"
+author = "Spc. James B. Smith Jr, United States Army"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Shadow_200_UAV.jpg"
+illustration = true
+note = "RQ-7 Shadow 200 de l'US Army ; aucune photo libre d'un Shadow italien trouvée"

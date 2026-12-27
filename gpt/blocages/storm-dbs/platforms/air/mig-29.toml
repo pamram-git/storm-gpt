@@ -1,0 +1,252 @@
+key = "mig-29"
+name = "MiG-29 9.13 (Fulcrum-C)"
+category = "fighter"
+nations = ["UA", "PL", "BG"]
+manufacturer = "Mikoyan"
+official = "МиГ-29 (изделие 9.13)"
+nato = "Fulcrum-C"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-mig-29"
+note = "entrée en service dans l aviation soviétique en août 1983"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+
+[length]
+value = 17.32
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+
+[span]
+value = 11.36
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+
+[height]
+value = 4.73
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+
+[wing_area]
+value = 38.0
+unit = "m2"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+
+[mass_empty]
+value = 11000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+
+[mass_max]
+value = 18000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+
+[fuel_internal]
+value = 3500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+note = "3 500 kg internes ; le 9.13 porte 4 540 L contre 4 300 L sur le 9.12 (réservoir n° 1 agrandi)"
+
+[speed_max_altitude]
+value = 680.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+note = "2 450 km/h en haute altitude (Mach 2,3)"
+
+[ceiling]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+
+[range_internal_altitude]
+value = 1430000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+note = "1 430 km sur le carburant interne maximal"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+
+[payload_max]
+value = 4000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-29"
+ref = "Specifications"
+note = "7 points d emport, jusqu à 4 000 kg"
+
+[rcs_front]
+value = 3.91
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 19.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 5.87
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 23.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00245
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 8100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:rd-33"
+count = 2
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-mig-29"
+ref = "Armament"
+note = "un canon de 30 mm, 150 coups à l origine puis 100"
+
+[[store]]
+key = "dbs:munition:r-27r"
+source = "wikipedia-mig-29"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:r-27t"
+source = "wikipedia-mig-29"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:r-73"
+source = "wikipedia-mig-29"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-1500"
+source = "wikipedia-mig-29"
+ref = "Design (fuel)"
+note = "un réservoir ventral de 1 500 litres ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-1150"
+source = "wikipedia-mig-29"
+ref = "Design (fuel)"
+note = "deux réservoirs de 1 150 litres sous les ailes ; emport choisi par le scénario"
+
+[[sensor]]
+key = "dbs:sensor:n019"
+source = "wikipedia-mig-29"
+ref = "Avionics"
+note = "radar N019 Sapfir-29 du système RLPK-29"
+
+[[loadout]]
+key = "defense-aerienne"
+name = "Défense aérienne : 2 R-27R, 4 R-73"
+items = [{ store = "dbs:munition:r-27r", count = 2 }, { store = "dbs:munition:r-73", count = 4 }]
+source = "twz-mig-29-juice-ua"
+ref = "légende de photo"
+nations = ["UA"]
+note = "photo d'un MiG-29 ukrainien en vol"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/mig-29.webp"
+title = "Ukrainian-Air-Force-MiG-29-1280x720.png"
+author = "Unknown authorUnknown author"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Ukrainian-Air-Force-MiG-29-1280x720.png"
+
+[description]
+sources = ["wikipedia-mig-29"]
+updated = "2026-11-30"
+en = '''The Mikoyan MiG-29 is a twin-engine Soviet fighter designed in the 1970s as a lightweight, agile counterpart to the heavier Su-27, to win air superiority over the front line. It first flew in 1977 and entered service in 1983. Two Klimov RD-33 turbofans, a blended wing-body and large leading-edge extensions make it very manoeuvrable, and its intakes can close on rough airfields to avoid ingesting debris. It introduced the R-73 short-range missile aimed with a helmet-mounted sight, a formidable combination in close combat.
+
+Ukraine inherited a large MiG-29 fleet from the Soviet Union and has kept it flying through local upgrades, such as the MiG-29MU1 and MU2 standards produced at the Lviv aircraft plant. Since 2022 its MiG-29s have been at the heart of its air defence and have been joined by aircraft transferred from Poland and Slovakia; they have also been adapted to fire Western weapons such as the AGM-88 HARM anti-radiation missile and JDAM-ER guided bombs.
+
+In STORM the Ukrainian MiG-29 is an agile fighter limited by its radar and range, used for air defence and strikes with mixed Soviet and Western weapons.'''
+fr = '''Le Mikoyan MiG-29 est un chasseur soviétique biréacteur conçu dans les années 1970 comme pendant léger et agile du Su-27, plus lourd, pour conquérir la supériorité aérienne au-dessus du front. Il vole pour la première fois en 1977 et entre en service en 1983. Deux turboréacteurs Klimov RD-33, une formule à fuselage porteur et de grandes extensions de bord d'attaque le rendent très manœuvrant, et ses entrées d'air peuvent se fermer sur les terrains sommaires pour éviter d'aspirer des débris. Il inaugure le missile à courte portée R-73 pointé par viseur de casque, combinaison redoutable en combat rapproché.
+
+L'Ukraine hérite de l'Union soviétique une importante flotte de MiG-29 et la maintient en vol grâce à des modernisations locales, comme les standards MiG-29MU1 et MU2 réalisés à l'usine aéronautique de Lviv. Depuis 2022, ses MiG-29 sont au cœur de sa défense aérienne, renforcés par des appareils cédés par la Pologne et la Slovaquie ; ils ont aussi été adaptés pour tirer des armes occidentales comme le missile antiradar AGM-88 HARM et les bombes guidées JDAM-ER.
+
+Dans STORM, le MiG-29 ukrainien est un chasseur agile limité par son radar et son rayon d'action, employé en défense aérienne et en frappe avec un armement mixte soviétique et occidental.'''

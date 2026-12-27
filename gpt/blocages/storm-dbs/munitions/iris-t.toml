@@ -1,0 +1,89 @@
+key = "iris-t"
+name = "IRIS-T"
+official = "IRIS-T"
+kind = "air-to-air-missile"
+nations = ["DE", "IT", "SE", "GR", "NO", "ES"]
+manufacturer = "Diehl Defence"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-iris-t"
+note = "décembre 2005"
+
+[length]
+value = 2.936
+unit = "m"
+class = "P"
+source = "saab-iris-t"
+ref = "Technical specifications"
+
+[diameter]
+value = 0.127
+unit = "m"
+class = "P"
+source = "saab-iris-t"
+ref = "Technical specifications"
+
+[span]
+value = 0.447
+unit = "m"
+class = "P"
+source = "missilery-iris-t"
+
+[mass]
+value = 87.4
+unit = "kg"
+class = "P"
+source = "missilery-iris-t"
+ref = "Starter weight"
+
+[warhead_mass]
+value = 11.4
+unit = "kg"
+class = "P"
+source = "missilery-iris-t"
+ref = "Weight of combat unit"
+
+[guidance]
+value = "imaging infrared homing (3 to 5 µm)"
+class = "P"
+source = "missilery-iris-t"
+
+[speed_max]
+value = 1020.9
+unit = "m/s"
+class = "P"
+source = "missilery-iris-t"
+ref = "Maximum flight speed"
+note = "Mach 3, converti au niveau de la mer (atmosphère type)"
+
+[target_altitude_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "missilery-iris-t"
+ref = "Battle ceiling"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "wikipedia-iris-t"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 4.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

@@ -1,0 +1,158 @@
+key = "jltv"
+name = "Oshkosh JLTV (L-ATV)"
+category = "armoured-personnel-carrier"
+nations = ["LT", "RO", "SK", "SI", "MK", "ME"]
+manufacturer = "Oshkosh Defense"
+official = "Joint Light Tactical Vehicle (JLTV) ; Light Combat Tactical All-Terrain Vehicle (L-ATV)"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-jltv"
+ref = "Infobox"
+note = "livraisons à l'US Army depuis janvier 2019 ; Lituanie : 500 livrés (depuis août 2021) ; Slovénie : 75 reçus en janvier 2024 ; Slovaquie : 160 acceptés en 2023 ; Roumanie : premiers 33 en novembre 2023 ; Macédoine du Nord : environ 97 ; Monténégro : 67 commandés"
+
+[length]
+value = 6.2
+unit = "m"
+class = "P"
+source = "wikipedia-jltv"
+ref = "Specifications"
+note = "valeur nominale"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-jltv"
+ref = "Specifications"
+note = "valeur nominale"
+
+[height]
+value = 2.6
+unit = "m"
+class = "P"
+source = "wikipedia-jltv"
+ref = "Specifications"
+note = "valeur nominale"
+
+[mass_combat]
+value = 10200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-jltv"
+ref = "Specifications"
+note = "poids brut ; masse à vide 6,4 t ; pas de masse au combat publiée"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-jltv"
+ref = "Specifications"
+note = "un pilote et trois passagers sur sièges individuels, tireur facultatif ; pas de groupe débarqué distinct"
+
+[power]
+value = 298000.0
+unit = "W"
+class = "P"
+source = "wikipedia-jltv"
+ref = "Specifications"
+note = "turbodiesel V8 de 6,6 l, 400 ch"
+
+[speed_max_road]
+value = 30.56
+unit = "m/s"
+class = "P"
+source = "wikipedia-jltv"
+ref = "Specifications"
+note = "110 km/h"
+
+[range_road]
+value = 480000.0
+unit = "m"
+class = "P"
+source = "wikipedia-jltv"
+ref = "Specifications"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 190.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 285.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 285.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-jltv"
+note = "mitrailleuse de 12,7 mm sur station téléopérée M153 CROWS (M1278A1 lituanien, également prévue pour la Slovénie et la Slovaquie) ; dotation non publiée (mg-load-v1) ; le blindage est classifié et n'est pas renseigné"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-jltv"]
+updated = "2026-12-02"
+en = '''The Oshkosh Joint Light Tactical Vehicle (JLTV, also called L-ATV) is a light multi-role vehicle designed to give protection close to mine-resistant vehicles at about two thirds of their weight. The United States chose it in August 2015 to replace the Humvee at the front, and deliveries to units began in January 2019. In STORM it is used by Lithuania (500 delivered since August 2021), Slovenia (75 received in January 2024), Slovakia (160 accepted in 2023), Romania (the first 33 in November 2023), North Macedonia and Montenegro.
+
+The vehicle is 6.2 m long, 2.5 m wide and 2.6 m high, with a gross weight of 10.2 tonnes and an empty weight of 6.4 tonnes. A 6.6-litre V8 turbodiesel of 400 hp gives 110 km/h on roads and a range of 480 km, with an independent suspension. The crew is four. Protection is modular, with an A kit fitted at the factory and a B kit added as needed; its level is classified and is not entered. The foreign versions carry a 12.7 mm machine gun on an M153 CROWS remote weapon station.
+
+In STORM the JLTV is a protected, mobile patrol and escort vehicle for light and mechanised units. Its main limitation is that it is unable to take on armoured vehicles or heavy fire, since its protection and armament are those of a light carrier.'''
+fr = '''Le Joint Light Tactical Vehicle d'Oshkosh (JLTV, aussi appelé L-ATV) est un véhicule léger polyvalent conçu pour offrir une protection proche de celle des véhicules résistant aux mines pour environ deux tiers de leur masse. Les États-Unis l'ont choisi en août 2015 pour remplacer le Humvee en première ligne, et les livraisons aux unités ont commencé en janvier 2019. Dans STORM, il est employé par la Lituanie (500 livrés depuis août 2021), la Slovénie (75 reçus en janvier 2024), la Slovaquie (160 acceptés en 2023), la Roumanie (les 33 premiers en novembre 2023), la Macédoine du Nord et le Monténégro.
+
+Le véhicule mesure 6,2 m de long, 2,5 m de large et 2,6 m de haut, avec une masse brute de 10,2 tonnes et une masse à vide de 6,4 tonnes. Un turbodiesel V8 de 6,6 litres de 400 ch lui donne 110 km/h sur route et 480 km d'autonomie, avec une suspension indépendante. L'équipage est de quatre hommes. La protection est modulaire, avec un kit A monté en usine et un kit B ajouté selon les besoins ; son niveau est classifié et n'est pas saisi. Les versions étrangères portent une mitrailleuse de 12,7 mm sur une station téléopérée M153 CROWS.
+
+Dans STORM, le JLTV est un véhicule de patrouille et d'escorte protégé et mobile pour les unités légères et mécanisées. Sa principale limite est son incapacité à affronter des blindés ou un feu lourd, car sa protection et son armement sont ceux d'un porteur léger.'''
+
+[image]
+file = "images/ground/jltv.webp"
+title = "Joint Light Tactical Vehicle Training in Germany (6618024).jpg"
+author = "U.S. Army photo by Jason Johnston"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Joint_Light_Tactical_Vehicle_Training_in_Germany_%286618024%29.jpg"
+illustration = true
+note = "JLTV en Allemagne"

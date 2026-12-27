@@ -1,0 +1,15 @@
+key = "bg-pauk-group"
+name = "1-ви дивизион патрулни кораби"
+nations = ["BG"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:pauk-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-bulgarian-navy"
+note = "Varna, 1re division : Reshitelni et Bodri ; Hrabri/Smeli omis (un seul en service)."

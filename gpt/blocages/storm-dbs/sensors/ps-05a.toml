@@ -1,0 +1,36 @@
+key = "ps-05a"
+name = "PS-05/A"
+kind = "radar-airborne-fire-control"
+manufacturer = "Saab (Ericsson)"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-ps-05a"
+note = "8 à 10 GHz"
+
+[range_max]
+value = 160000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ps-05a"
+note = "J-11A détectés à plus de 160 km lors d un exercice en 2015 (version Mk3 ou antérieure)"
+
+[range_gain_mk4]
+value = 2.0
+unit = "1"
+class = "P"
+source = "saab-ps-05a-mk4-2015"
+note = "portée d acquisition doublée à basse altitude avec le mode air-air du Mk4"
+
+[gmti]
+value = "yes"
+class = "P"
+source = "wikipedia-ps-05a"
+note = "mode SMTI (cibles fixes ou mobiles au sol), GMTI/GMTT renforcés au Mk4"
+
+[sar]
+value = "yes"
+class = "P"
+source = "wikipedia-ps-05a"
+note = "mode SMTI : cibles au sol fixes ou mobiles"

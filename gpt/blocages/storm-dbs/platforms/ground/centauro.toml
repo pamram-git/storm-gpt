@@ -1,0 +1,234 @@
+key = "centauro"
+name = "B1 Centauro 105"
+category = "tank-destroyer"
+nations = ["IT", "ES", "JO"]
+manufacturer = "Iveco Fiat - OTO Melara"
+official = "B1 Centauro"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "wikipedia-centauro"
+note = "production de 1991 à 2006"
+
+[length]
+value = 7.85
+unit = "m"
+class = "P"
+source = "wikipedia-centauro"
+note = "caisse"
+
+[width]
+value = 2.94
+unit = "m"
+class = "P"
+source = "wikipedia-centauro"
+
+[height]
+value = 2.73
+unit = "m"
+class = "P"
+source = "wikipedia-centauro"
+
+[mass_combat]
+value = 24000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-centauro"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-centauro"
+
+[power]
+value = 382000.0
+unit = "W"
+class = "P"
+source = "wikipedia-centauro"
+note = "Iveco V6 turbodiesel, 520 ch"
+
+[speed_max_road]
+value = 30.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-centauro"
+note = "108 km/h"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-centauro-b1"
+note = "800 km"
+
+[threat_hull_front]
+value = 0.025
+unit = "m"
+class = "P"
+source = "wikipedia-oerlikon-kba"
+ref = "Development"
+note = "caisse de base protégée à l avant contre les projectiles de 25 mm (Wikipedia Centauro) : perforant de 25 mm exigé à 25 mm d acier à 60° à 1 000 m"
+
+[threat_angle_hull_front]
+value = 1.0472
+unit = "rad"
+class = "P"
+source = "wikipedia-oerlikon-kba"
+ref = "Development"
+note = "60°"
+
+[threat_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "flancs protégés contre le 14,5 mm (Wikipedia Centauro) : B-32, 32 mm à 500 m"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-centauro"
+ref = "Fire control"
+note = "télémètre laser du viseur stabilisé du tireur (TURMS)"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-centauro"
+ref = "Armament"
+note = "canon gyrostabilisé"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-centauro"
+ref = "Protection"
+note = "un lance-pots à quatre tubes de chaque côté"
+
+[visual_range]
+value = 4700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 304.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 456.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 304.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 456.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.05
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front", "threat_angle_hull_front"]
+note = "pénétration de la menace arrêtée, 25 mm à 60°"
+
+[armour_hull_front_ce]
+value = 0.05
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front", "threat_angle_hull_front"]
+note = "pénétration de la menace arrêtée, 25 mm à 60°"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side"]
+note = "pénétration de la menace arrêtée"
+
+[thermal_generation]
+value = 1.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 2 plateforme(s) entrée(s) en service dans les années 1990"
+
+[[weapon]]
+key = "dbs:weapon:oto-105-l52"
+source = "wikipedia-centauro"
+ref = "Armament"
+
+[weapon.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-centauro"
+note = "14 en tourelle et 26 dans la caisse"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-centauro"
+note = "deux mitrailleuses de 7,62 mm (coaxiale et antiaérienne), modèle non nommé"
+
+[weapon.count]
+value = 4000
+unit = "1"
+class = "P"
+source = "wikipedia-centauro"
+note = "4 000 coups pour la mitrailleuse antiaérienne ; dotation de la coaxiale non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/centauro.webp"
+title = "A B1 Centauro wheeled tank destroyer in Fort Lewis (DA-SD-03-07591).jpg"
+author = "Elaine L. Walton (U.S. Department of Defense)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:A_B1_Centauro_wheeled_tank_destroyer_in_Fort_Lewis_(DA-SD-03-07591).jpg"
+
+[description]
+sources = ["wikipedia-centauro", "armyrecognition-centauro-b1"]
+updated = "2026-11-30"
+en = '''The B1 Centauro is an Italian eight-wheeled tank destroyer built by the Iveco–Oto Melara consortium and delivered from 1991. It was one of the first wheeled vehicles to carry a tank-calibre gun, designed for reconnaissance and anti-tank combat in the cavalry regiments of the Italian Army. It was also exported to Spain, Oman and Jordan.
+
+Weighing about 25 tonnes, the Centauro is armed with a 105 mm gun of 52 calibres, firing the same ammunition as NATO 105 mm tanks, with a modern fire-control system and a thermal sight, as well as machine guns. Its crew of four benefits from high road speed and range, but its armour only protects against heavy machine guns and fragments. It is being replaced by the Centauro II, armed with a 120 mm gun.
+
+In STORM the Centauro is a fast Italian wheeled tank destroyer with a 105 mm gun, powerful but lightly protected.'''
+fr = '''Le B1 Centauro est un chasseur de chars italien à huit roues construit par le consortium Iveco–Oto Melara et livré à partir de 1991. Ce fut l'un des premiers véhicules à roues armés d'un canon de calibre char, conçu pour la reconnaissance et le combat antichar dans les régiments de cavalerie de l'armée de Terre italienne. Il a aussi été exporté en Espagne, à Oman et en Jordanie.
+
+D'environ 25 tonnes, le Centauro est armé d'un canon de 105 mm de 52 calibres, qui tire les mêmes munitions que les chars de 105 mm de l'OTAN, avec une conduite de tir moderne et une caméra thermique, ainsi que de mitrailleuses. Ses quatre membres d'équipage profitent d'une grande vitesse et d'une grande autonomie sur route, mais son blindage ne protège que des mitrailleuses lourdes et des éclats. Il est remplacé par le Centauro II, armé d'un canon de 120 mm.
+
+Dans STORM, le Centauro est un chasseur de chars italien à roues rapide armé d'un canon de 105 mm, puissant mais peu protégé.'''

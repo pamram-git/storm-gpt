@@ -1,0 +1,16 @@
+key = "fr-caesar-battery"
+name = "Batterie CAESAR"
+nations = ["FR"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:caesar"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:it-pzh-2000-battery"
+why = "Batterie d'obusiers automoteurs de 155 mm à six pièces, format courant en Europe."
+note = "Effectif français non publié dans les pages lues ; analogie avec la batterie italienne de six pièces."

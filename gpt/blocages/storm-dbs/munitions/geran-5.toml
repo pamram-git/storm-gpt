@@ -1,0 +1,101 @@
+key = "geran-5"
+name = "Geran-5"
+kind = "loitering-munition"
+nations = ["RU"]
+manufacturer = "Alabuga Special Economic Zone (JSC Alabuga)"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "wikipedia-geran-5"
+note = "premiers emplois au combat en janvier 2026"
+
+[mass]
+value = 800.0
+unit = "kg"
+class = "P"
+source = "gur-war-sanctions-geran-5"
+note = "masse maximale au décollage ; 850 kg dans l article d Ukrinform"
+
+[length]
+value = 6.5
+unit = "m"
+class = "P"
+source = "gur-war-sanctions-geran-5"
+note = "environ 6 m dans le texte de Wikipedia"
+
+[span]
+value = 3.2
+unit = "m"
+class = "P"
+source = "gur-war-sanctions-geran-5"
+
+[warhead_mass]
+value = 90.0
+unit = "kg"
+class = "P"
+source = "gur-war-sanctions-geran-5"
+note = "charge BCh-90"
+
+[warhead_type]
+value = "thermobaric / fragmentation"
+class = "P"
+source = "wikipedia-geran-5"
+note = "type de charge rapporté par la fiche ODIN de l armée américaine, reprise par la fiche Wikipedia"
+
+[range_max]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "gur-war-sanctions-geran-5"
+note = "environ 950 km selon Ukrinform et Wikipedia"
+
+[speed_cruise]
+value = 125.0
+unit = "m/s"
+class = "P"
+source = "gur-war-sanctions-geran-5"
+note = "400 à 450 km/h selon la page du renseignement ukrainien, borne haute retenue"
+
+[speed_max]
+value = 166.7
+unit = "m/s"
+class = "P"
+source = "ukrinform-geran-5-2026"
+note = "450 à 600 km/h selon Ukrinform, borne haute retenue ; Wikipedia : jusqu à 600 km/h"
+
+[propulsion]
+value = "turbojet (Telefly TF-TJ2000A)"
+class = "P"
+source = "gur-war-sanctions-geran-5"
+note = "turboréacteur chinois ; un moteur de lancement séparé est listé"
+
+[thrust_dry]
+value = 1960.0
+unit = "N"
+class = "P"
+source = "ukrinform-geran-5-2026"
+note = "200 kgf annoncés par le renseignement ukrainien"
+
+[guidance]
+value = "satellite (Kometa-M12) and inertial"
+class = "P"
+source = "ukrinform-geran-5-2026"
+note = "navigation inertielle SADRA/MINSOO et satellitaire Kometa-M12"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 34.1
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

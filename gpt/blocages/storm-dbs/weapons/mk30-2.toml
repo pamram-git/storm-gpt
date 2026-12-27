@@ -1,0 +1,81 @@
+key = "mk30-2"
+name = "Rheinmetall MK30-2/ABM"
+kind = "gun"
+manufacturer = "Rheinmetall"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-puma"
+ref = "Armament"
+
+[rate_of_fire]
+value = 3.333
+unit = "Hz"
+class = "P"
+source = "wikipedia-puma"
+ref = "Armament"
+note = "200 coups par minute"
+
+[ready_rounds]
+value = 200
+unit = "1"
+class = "P"
+source = "wikipedia-puma"
+ref = "Armament"
+
+[magazine]
+value = 400
+unit = "1"
+class = "P"
+source = "wikipedia-puma"
+ref = "Armament"
+note = "200 prêts au tir, 400 en tout"
+
+[penetration_kinetic]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "flèche 30 × 173 mm, 100 mm à 1 000 m"
+
+[penetration_range]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-puma"
+ref = "Armament"
+note = "portée pratique de la munition à fragmentation programmable"
+
+[muzzle_velocity]
+value = 1100.0
+unit = "m/s"
+class = "P"
+source = "rheinmetall-medium-calibre-2024"
+ref = "Technical data"
+note = "munition de plein calibre ; 1 400 m/s en sous-calibre"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

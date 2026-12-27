@@ -1,0 +1,15 @@
+key = "ru-su-57-squadron"
+name = "Эскадрилья Су-57"
+nations = ["RU"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:su-57"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-su-34-squadron"
+why = "escadrille de chasse russe du même ordre que les escadrilles de Su-35S ; effectif de Su-57 non publié (série encore limitée)"

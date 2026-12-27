@@ -1,0 +1,15 @@
+key = "hr-bayraktar-tb2-squadron"
+name = "125. eskadrila"
+nations = ["HR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:bayraktar-tb2"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-en-croatian-air-force"
+note = "6 TB2S en service d'après la page, affectés à la 125e escadrille"

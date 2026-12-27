@@ -1,0 +1,215 @@
+key = "alpha-jet"
+name = "Dassault/Dornier Alpha Jet E"
+category = "trainer"
+nations = ["FR", "MA", "EG", "QA"]
+manufacturer = "Dassault Aviation, Dornier"
+
+[in_service]
+value = 1978
+unit = "year"
+class = "P"
+source = "wikipedia-alpha-jet"
+note = "85 en France en 2025, dont 8 à la Patrouille de France ; retiré de la formation des pilotes en 2023, maintenu comme plastron à Cazaux"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[length]
+value = 13.23
+unit = "m"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[span]
+value = 9.11
+unit = "m"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[height]
+value = 4.19
+unit = "m"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[wing_area]
+value = 17.5
+unit = "m2"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[mass_empty]
+value = 3515.0
+unit = "kg"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[mass_max]
+value = 7500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[fuel_internal]
+value = 1520.0
+unit = "kg"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[speed_max]
+value = 277.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-alpha-jet"
+note = "1 000 km/h au niveau de la mer"
+
+[range_ferry]
+value = 2940000.0
+unit = "m"
+class = "P"
+source = "wikipedia-alpha-jet"
+note = "avec deux réservoirs de 310 litres"
+
+[ceiling]
+value = 14630.0
+unit = "m"
+class = "P"
+source = "wikipedia-alpha-jet"
+
+[rcs_front]
+value = 1.78
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 8.92
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.68
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 10.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000517
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 7200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1952.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:larzac-04"
+count = 2
+source = "wikipedia-alpha-jet"
+note = "deux Larzac 04"
+
+[[weapon]]
+key = "dbs:weapon:defa-554"
+source = "wikipedia-alpha-jet"
+note = "nacelle ventrale de canon DEFA de 30 mm, 150 coups"
+
+[[store]]
+key = "dbs:munition:magic-2"
+source = "wikipedia-alpha-jet"
+note = "cinq points d emport pour 2 500 kg ; Magic II sous voilure"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-alpha-jet"
+note = "deux missiles"
+
+[[loadout]]
+key = "air-air"
+name = "Autodéfense : 2 Magic 2"
+items = [{ store = "dbs:munition:magic-2", count = 2 }]
+source = "wikipedia-alpha-jet"
+ref = "armament"
+note = "charge maximale publiée pour l'Alpha Jet en général, pas pour la version E"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/alpha-jet.webp"
+title = "705-RB Alpha Jet Armee de L'Air LEN.jpg"
+author = "Bene Riobó"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:705-RB_Alpha_Jet_Armee_de_L%27Air_LEN.jpg"
+
+[description]
+sources = ["wikipedia-alpha-jet", "wikipedia-larzac"]
+updated = "2026-12-01"
+en = '''The Alpha Jet is a light jet trainer and attack aircraft developed jointly by Dassault and Dornier in the 1970s. France chose the trainer version (Alpha Jet E) and Germany a ground-attack version; the aircraft was also exported to Belgium, Portugal, Egypt, Morocco and several other countries. Two Larzac turbofans of about 13 kN each give it agility and a top speed of about 1,000 km/h at low altitude.
+
+For four decades the Alpha Jet trained French fighter pilots. Withdrawn from student training in 2023, it remains in service in about eighty examples: it flies with the Patrouille de France aerobatic team, and at Cazaux it plays the role of adversary aircraft for training fighter crews. Its centreline pod carries a 30 mm DEFA cannon, and five hardpoints can take up to 2,500 kg of rockets, bombs or short-range air-to-air missiles such as the Magic II.
+
+In STORM the Alpha Jet is a light, agile jet: it can serve as an adversary or for light attack against weak defences, but has no radar and does not survive against modern fighters or air defences.'''
+fr = '''L'Alpha Jet est un avion d'entraînement et d'attaque léger à réaction développé en commun par Dassault et Dornier dans les années 1970. La France choisit la version d'entraînement (Alpha Jet E) et l'Allemagne une version d'attaque au sol ; l'avion est aussi exporté vers la Belgique, le Portugal, l'Égypte, le Maroc et plusieurs autres pays. Deux turboréacteurs Larzac d'environ 13 kN chacun lui donnent agilité et une vitesse maximale d'environ 1 000 km/h à basse altitude.
+
+Pendant quatre décennies, l'Alpha Jet forme les pilotes de chasse français. Retiré de la formation des élèves en 2023, il reste en service à environ quatre-vingts exemplaires : il vole avec la Patrouille de France, et à Cazaux il joue le rôle d'avion adverse pour l'entraînement des équipages de chasse. Sa nacelle ventrale porte un canon DEFA de 30 mm, et cinq points d'emport peuvent recevoir jusqu'à 2 500 kg de roquettes, de bombes ou de missiles air-air à courte portée comme le Magic II.
+
+Dans STORM, l'Alpha Jet est un avion à réaction léger et agile : il peut servir d'adversaire ou d'avion d'attaque légère face à des défenses faibles, mais il n'a pas de radar et ne survit pas face aux chasseurs ou défenses sol-air modernes.'''

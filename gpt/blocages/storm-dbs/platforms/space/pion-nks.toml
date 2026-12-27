@@ -1,0 +1,83 @@
+key = "pion-nks"
+name = "Pion-NKS"
+official = "Pion-NKS (14F139), système Liana"
+category = "ocean-surveillance-satellite"
+nations = ["RU"]
+manufacturer = "KB Arsenal"
+operator = "Forces armées russes"
+
+[count]
+value = 1
+unit = "1"
+class = "P"
+source = "skyrocket-pion-nks"
+note = "Kosmos 2550 (2021) ; un second annoncé"
+
+[first_launch]
+value = 2021
+unit = "year"
+class = "P"
+source = "skyrocket-pion-nks"
+
+[perigee]
+value = 447000.0
+unit = "m"
+class = "P"
+source = "skyrocket-pion-nks"
+
+[apogee]
+value = 462000.0
+unit = "m"
+class = "P"
+source = "skyrocket-pion-nks"
+
+[inclination]
+value = 1.17164
+unit = "rad"
+class = "P"
+source = "skyrocket-pion-nks"
+note = "67,13°"
+
+[mission]
+value = "sigint"
+class = "P"
+source = "skyrocket-pion-nks"
+note = "composante navale du système Liana : écoute électronique et radar de recherche des navires"
+
+[ocean_radar]
+value = "sar"
+class = "P"
+source = "spaceflightnow-pion-nks"
+note = "radar actif pour suivre les navires de jour comme de nuit, par tout temps ; d'après skyrocket-pion-nks, une seule des deux antennes radar semble déployée sur Kosmos 2550"
+
+[tle]
+names = ["COSMOS 2550"]
+
+[image]
+file = "images/space/pion-nks.webp"
+title = "Silhouette neutre STORM (aucune photo libre trouvée)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["spaceflightnow-pion-nks", "skyrocket-pion-nks"]
+updated = "2026-11-30"
+en = '''Pion-NKS (14F139) is a Russian naval reconnaissance satellite, the second component of the Liana system alongside the Lotos-S electronic intelligence satellites. Built by KB Arsenal in Saint Petersburg, the first Pion-NKS was launched in June 2021 as Kosmos-2550, after years of delay.
+
+It flies in a low orbit at about 450 kilometres and combines two kinds of sensors: electronic intelligence receivers that pick up the radars and radios of ships, and an active radar able to detect vessels at sea in all weather. Its role is to find and track surface fleets, such as carrier groups, and to provide targeting data for Russian long-range anti-ship missiles, a mission inherited from the Soviet Legenda system, whose nuclear-powered radar satellites were withdrawn decades ago. Its low orbit gives it good sensitivity but a limited lifetime.
+
+In STORM Pion-NKS is a Russian ocean surveillance satellite that detects ships with its radar and its electronic receivers during its passes.'''
+fr = '''Pion-NKS (14F139) est un satellite russe de reconnaissance navale, seconde composante du système Liana à côté des satellites de renseignement électronique Lotos-S. Construit par KB Arsenal à Saint-Pétersbourg, le premier Pion-NKS a été lancé en juin 2021 sous le nom de Kosmos-2550, après des années de retard.
+
+Il vole sur une orbite basse à environ 450 kilomètres et associe deux types de capteurs : des récepteurs de renseignement électronique qui captent radars et radios des navires, et un radar actif capable de détecter les bâtiments en mer par tous les temps. Son rôle est de trouver et suivre les flottes de surface, comme les groupes aéronavals, et de fournir des données de ciblage aux missiles antinavires russes à longue portée, mission héritée du système soviétique Legenda, dont les satellites radar à propulsion nucléaire ont été retirés il y a des décennies. Son orbite basse lui donne une bonne sensibilité mais une durée de vie limitée.
+
+Dans STORM, Pion-NKS est un satellite russe de surveillance océanique qui détecte les navires avec son radar et ses récepteurs électroniques pendant ses passages.'''
+
+[period]
+value = 5621.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

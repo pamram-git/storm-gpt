@@ -1,0 +1,69 @@
+key = "ak-726"
+name = "AK-726 76,2 mm (affût double)"
+official = "АК-726"
+kind = "gun"
+nations = ["RO"]
+
+[in_service]
+value = 1964
+unit = "year"
+class = "P"
+source = "wikipedia-ak-726"
+note = "1964 à nos jours"
+
+[caliber]
+value = 0.0762
+unit = "m"
+class = "P"
+source = "wikipedia-ak-726"
+note = "affût double de 76,2 mm"
+
+[barrel_length]
+value = 4.5
+unit = "m"
+class = "P"
+source = "wikipedia-ak-726"
+note = "59 calibres : 59 × 76,2 mm"
+
+[rate_of_fire]
+value = 1.5
+unit = "Hz"
+class = "P"
+source = "wikipedia-ak-726"
+note = "2 × 40 à 45 coups par minute, soit 90 coups par minute pour l'affût (valeur haute)"
+
+[muzzle_velocity]
+value = 980.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-ak-726"
+
+[range_max]
+value = 15700.0
+unit = "m"
+class = "P"
+source = "wikipedia-ak-726"
+note = "portée horizontale ; 11 000 m en site (autodestruction)"
+
+[mass]
+value = 26000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ak-726"
+note = "masse de l'affût selon la page (environ 26 t)"
+
+[shell_explosive_mass]
+value = 0.643
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

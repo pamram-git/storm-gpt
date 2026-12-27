@@ -1,0 +1,183 @@
+key = "stirling-castle"
+name = "Stirling Castle (navire-mère de guerre des mines)"
+official = "HMS Stirling Castle (ex-MV Island Crown)"
+category = "auxiliary"
+nations = ["GB"]
+manufacturer = "Vard Brăila (plan Rolls-Royce)"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "royalnavy-stirling-castle-2024"
+note = "acheté en 2023, RFA en avril 2024, armé par la Royal Navy le 21 juillet 2025 (HMS Stirling Castle, Portsmouth)"
+
+[length]
+value = 96.8
+unit = "m"
+class = "P"
+source = "wikipedia-stirling-castle"
+
+[beam]
+value = 20.0
+unit = "m"
+class = "P"
+source = "wikipedia-stirling-castle"
+
+[draught]
+value = 6.0
+unit = "m"
+class = "P"
+source = "wikipedia-stirling-castle"
+
+[displacement_full]
+value = 6000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-stirling-castle"
+
+[power]
+value = 8000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-stirling-castle"
+note = "quatre diesels Bergen C25:33L-6 de 2 000 kW (somme calculée), deux propulseurs azimutaux de 3 500 kW"
+
+[speed_max]
+value = 7.2
+unit = "m/s"
+class = "E"
+like = "dbs:surface:proteus"
+why = "vitesse non publiée ; navire de soutien offshore de même taille et de même origine que le Proteus, dont la vitesse maximale publiée (14 nœuds) est reprise"
+
+[range_cruise]
+value = 14816000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:elettra"
+why = "distance franchissable non publiée ; navire de soutien à diesels de vitesse voisine, au rayon d'action océanique : distance publiée de l'Elettra (8 000 milles) reprise, comme pour le Proteus"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:elettra"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée de l'Elettra (12 nœuds) reprise"
+
+[crew]
+value = 45
+unit = "persons"
+class = "P"
+source = "royalnavy-stirling-castle-commissioning"
+note = "45 marins et officiers ; place pour 100 personnes de plus"
+
+[visual_range]
+value = 29500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 41900.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 21000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 83800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 25100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 41900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 17.14
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées ; drones de surface et sous-marins de lutte contre les mines (Apollo, Hydra, Hazard en 2023) et poste de commandement mobile, non modélisés ; grue de 10 t, plate-forme pour hélicoptère, pas d armement publié"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-stirling-castle", "royalnavy-stirling-castle-commissioning", "royalnavy-stirling-castle-2024"]
+updated = "2026-12-02"
+en = '''HMS Stirling Castle is the Royal Navy's mine warfare mothership, a converted offshore support vessel, formerly MV Island Crown, built by Vard at Brăila to a Rolls-Royce design. It was bought in 2023, became a Royal Fleet Auxiliary ship in April 2024 and was commissioned by the Royal Navy on 21 July 2025 at Portsmouth.
+
+The ship is 96.8 m long with a beam of 20 m and a draught of 6 m, and displaces about 6 000 tonnes. Four Bergen diesels and two azimuth thrusters give 8 MW of power. The crew is 45, with space for 100 more people. It has a 10-tonne crane and a helicopter platform. It has no published armament, and instead supports mine-countermeasure surface and underwater drones such as Apollo, Hydra and Hazard, with a mobile command post.
+
+In STORM the Stirling Castle is an unarmed support ship, and its main limitation is that it cannot defend itself and its drones and command post are not modelled.'''
+fr = '''Le HMS Stirling Castle est le navire-mère de guerre des mines de la Royal Navy, un navire de soutien offshore transformé, ancien MV Island Crown, construit par Vard à Brăila sur un plan de Rolls-Royce. Il a été acheté en 2023, est devenu un navire de la Royal Fleet Auxiliary en avril 2024 et a été armé par la Royal Navy le 21 juillet 2025 à Portsmouth.
+
+Le navire mesure 96,8 m de long pour 20 m de large et 6 m de tirant d'eau, et déplace environ 6 000 tonnes. Quatre diesels Bergen et deux propulseurs azimutaux fournissent 8 MW. L'équipage est de 45 personnes, avec de la place pour 100 de plus. Il dispose d'une grue de 10 tonnes et d'une plate-forme pour hélicoptère. Aucun armement n'est publié, et il sert plutôt de soutien à des drones de surface et sous-marins de lutte contre les mines comme Apollo, Hydra et Hazard, avec un poste de commandement mobile.
+
+Dans STORM, le Stirling Castle est un navire de soutien non armé, et sa principale limite est de ne pouvoir se défendre, ses drones et son poste de commandement n'étant pas modélisés.'''
+
+[[ship]]
+name = "Stirling Castle"
+pennant = "M01"
+commissioned = 2025
+status = "active"
+source = "royalnavy-stirling-castle-commissioning"
+
+[image]
+file = "images/surface/stirling-castle.webp"
+title = "HMS Stirling Castle Conducts Mine Countermeasures Training at Sea Breeze 26 (9824579).jpg"
+author = "U.S. Navy photo by Mass Communication Specialist 2nd Class Leon Vonguyen"
+license = "Public domain"
+license_url = "https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain"
+page = "https://commons.wikimedia.org/wiki/File:HMS_Stirling_Castle_Conducts_Mine_Countermeasures_Training_at_Sea_Breeze_26_(9824579).jpg"

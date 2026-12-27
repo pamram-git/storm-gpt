@@ -1,0 +1,53 @@
+key = "gm400a"
+name = "Ground Master 400 Alpha"
+category = "ground-radar"
+nations = ["EE", "AL"]
+manufacturer = "Thales"
+official = "Ground Master 400 alpha (GM400α)"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "wikipedia-estonian-air-force"
+note = "premier radar GM400α estonien opérationnel en novembre 2025 (Kalina) ; Albanie : livraison prévue sous 14 mois à compter de juin 2025"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:gm400a"
+source = "defence-industry-gm400a-albania-2025"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-ground-master-400", "defence-industry-gm400a-albania-2025", "wikipedia-estonian-air-force"]
+updated = "2026-12-02"
+en = '''The Ground Master 400 Alpha (GM400α) is a mobile long-range air surveillance radar made by Thales and introduced in 2021 as an upgrade of the GM400. It is a three-dimensional radar with an active electronically scanned antenna using gallium nitride technology and digital beam forming, working in the upper part of S band, from 2.9 to 3.3 GHz. In STORM it is used by Estonia, whose first GM400α became operational in November 2025, and by Albania, which should receive its radar within 14 months of June 2025.
+
+The instrumented range is 515 km, against 470 km for the original GM400, and the radar tracks air threats up to a ceiling of 30.5 km. Thales cites five times the processing power of the earlier model. The radar fits in a 20-foot container, weighs under ten tonnes and can be carried on a 6×6 or 8×8 tactical truck, or by a C-130 or a helicopter. A crew of four can set it up in about 60 minutes, and it can be operated remotely.
+
+In STORM the GM400α provides the long-range picture for national air defence and for cueing fighters and missile batteries. Its main limitation is its slow deployment compared with shorter-range radars and its high emission level, which makes it a priority target.'''
+fr = '''Le Ground Master 400 Alpha (GM400α) est un radar de veille aérienne mobile à longue portée fabriqué par Thales et introduit en 2021 comme évolution du GM400. C'est un radar tridimensionnel à antenne à balayage électronique actif utilisant la technologie au nitrure de gallium et la formation numérique de faisceaux, travaillant dans la partie haute de la bande S, de 2,9 à 3,3 GHz. Dans STORM, il est employé par l'Estonie, dont le premier GM400α est opérationnel depuis novembre 2025, et par l'Albanie, qui doit recevoir son radar dans les 14 mois suivant juin 2025.
+
+La portée instrumentée est de 515 km, contre 470 km pour le GM400 d'origine, et le radar suit les menaces aériennes jusqu'à un plafond de 30,5 km. Thales cite une puissance de traitement multipliée par cinq par rapport au modèle précédent. Le radar tient dans un conteneur de 20 pieds, pèse moins de dix tonnes et peut être porté par un camion tactique 6×6 ou 8×8, ou transporté par un C-130 ou un hélicoptère. Un équipage de quatre hommes peut l'installer en environ 60 minutes, et il peut être exploité à distance.
+
+Dans STORM, le GM400α fournit la situation à longue portée pour la défense aérienne nationale et pour guider les chasseurs et les batteries de missiles. Sa principale limite est son déploiement lent par rapport aux radars de moindre portée et son niveau d'émission élevé, qui en fait une cible prioritaire.'''
+
+[image]
+file = "images/ground/gm400a.webp"
+title = "Ground Master 403 (KEVA2010) Kokonaisturvallisuus 2015 01.JPG"
+author = "MKFI"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Ground_Master_403_%28KEVA2010%29_Kokonaisturvallisuus_2015_01.JPG"
+illustration = true
+note = "GM403 finlandais (famille GM400)"

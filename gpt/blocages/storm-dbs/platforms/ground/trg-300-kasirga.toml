@@ -1,0 +1,153 @@
+key = "trg-300-kasirga"
+name = "T-300 Kasırga (lance-roquettes TRG-300)"
+official = "T-300 Kasırga"
+category = "rocket-artillery"
+nations = ["TR"]
+manufacturer = "Roketsan et MKE"
+
+[in_service]
+value = 2000
+unit = "year"
+class = "P"
+source = "wikipedia-trg-300-tiger"
+note = "Kasırga admis en 2000 ; plus de 54 en service selon la liste Wikipedia des matériels de l'armée de terre turque ; roquettes guidées TRG-300 livrées à l'armée de terre par dizaines en 2022"
+
+[chassis]
+value = "MAN 26.372 6×6"
+class = "P"
+source = "wikipedia-trg-300-tiger"
+
+[length]
+value = 9.2
+unit = "m"
+class = "P"
+source = "wikipedia-kasirga-rocket-system"
+note = "encadré technique du système, non propre au seul lanceur ; mêmes valeurs que le T-122 sur camion MAN voisin"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-kasirga-rocket-system"
+note = "voir la note de la longueur"
+
+[height]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-kasirga-rocket-system"
+note = "voir la note de la longueur"
+
+[mass_combat]
+value = 23000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-trg-300-tiger"
+note = "23 t avec quatre roquettes"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-kasirga-rocket-system"
+note = "trois hommes ; Army Technology : deux (chef de pièce et conducteur) sur le lanceur T-122/300"
+
+[speed_max_road]
+value = 20.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-kasirga-rocket-system"
+note = "75 km/h ; Army Technology : plus de 90 km/h"
+
+[range_road]
+value = 950000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kasirga-rocket-system"
+note = "portée opérationnelle de 950 km"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 418.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 627.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 418.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 627.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:trg-300"
+source = "wikipedia-trg-300-tiger"
+note = "roquette guidée de 300 mm ; la roquette Kasırga non guidée d'origine n'est pas saisie ; Block-III retenu"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-trg-300-tiger"
+note = "quatre tubes de 300 mm ; le lanceur T-122/300 peut aussi porter 40 tubes de 122 mm (Army Technology), non saisis"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-kasirga-rocket-system"
+note = "mitrailleuse M2 de 12,7 mm en armement secondaire"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-trg-300-tiger", "wikipedia-kasirga-rocket-system"]
+updated = "2026-12-02"
+en = '''The T-300 Kasirga is a Turkish multiple rocket launcher whose 300 mm rockets were developed by Roketsan and produced with MKE. The system came from a 1997 agreement with a Chinese partner and was admitted in 2000; more than 54 launchers are listed in the Turkish Army. The guided TRG-300 Tiger rocket, delivered to the army in dozens in 2022, uses GPS and GLONASS aided inertial navigation, which makes it far more accurate than the original unguided rocket.
+
+The launcher sits on a MAN 26.372 6x6 truck. The system is 9.2 m long, 2.5 m wide and 3.1 m high, with a combat mass of 23 t with four rockets and a crew of three. Road speed is 75 km/h and the stated operational range is 950 km. It carries four 300 mm tubes, and the same launcher can instead take 40 tubes of 122 mm, which are not entered. A 12.7 mm machine gun gives it basic self-defence. The unguided rocket is not entered.
+
+In STORM the Kasirga is a long-range rocket artillery system that strikes headquarters, depots and air defence sites at distance. Its main limit is its small ready load of four rockets: after one salvo it must withdraw to reload, and it has little protection against counter-battery fire.'''
+fr = '''Le T-300 Kasirga est un lance-roquettes multiple turc dont les roquettes de 300 mm ont été développées par Roketsan et produites avec MKE. Le système est issu d'un accord de 1997 avec un partenaire chinois et a été admis en 2000 ; plus de 54 lanceurs figurent à l'armée de terre turque. La roquette guidée TRG-300 Tiger, livrée à l'armée par dizaines en 2022, utilise une navigation inertielle recalée par GPS et GLONASS, ce qui la rend bien plus précise que la roquette d'origine non guidée.
+
+Le lanceur est monté sur un camion MAN 26.372 6×6. Le système mesure 9,2 m de long, 2,5 m de large et 3,1 m de haut, pour 23 t en ordre de combat avec quatre roquettes et trois hommes d'équipage. La vitesse sur route est de 75 km/h et la portée opérationnelle annoncée de 950 km. Il porte quatre tubes de 300 mm, et le même lanceur peut aussi recevoir 40 tubes de 122 mm, qui ne sont pas saisis. Une mitrailleuse de 12,7 mm assure l'autodéfense de base. La roquette non guidée n'est pas saisie.
+
+Dans STORM, le Kasirga est un système d'artillerie à roquettes à longue portée qui frappe états-majors, dépôts et sites de défense aérienne à distance. Sa principale limite est sa petite dotation prête au tir de quatre roquettes : après une salve, il doit se retirer pour recharger, et il est peu protégé contre le tir de contrebatterie.'''
+
+[image]
+file = "images/ground/trg-300-kasirga.webp"
+title = "RoketsanIDEF2015 (4).JPG"
+author = "CeeGee"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:RoketsanIDEF2015_%284%29.JPG"
+illustration = true
+note = "Systeme Kasirga de Roketsan, IDEF 2015 (categorie T-300 Kasirga)"

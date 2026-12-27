@@ -1,0 +1,12 @@
+key = "rtm322-01-9"
+name = "Rolls-Royce Turbomeca RTM322-01/9"
+kind = "turboshaft"
+manufacturer = "Rolls-Royce Turbomeca"
+
+[power_max]
+value = 1781000.0
+unit = "W"
+class = "P"
+source = "airbus-nh90"
+ref = "Characteristics"
+note = "puissance maximale au décollage, 2 388 ch ; 2 172 kW en urgence sur un moteur"

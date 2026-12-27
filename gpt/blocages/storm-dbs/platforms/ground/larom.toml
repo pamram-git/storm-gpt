@@ -1,0 +1,155 @@
+key = "larom"
+name = "LAROM (DAC-665T)"
+category = "rocket-artillery"
+nations = ["RO"]
+official = "LAROM"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "wikipedia-larom"
+ref = "Specifications"
+note = "2001 selon Wikipedia ; révélé en 2000 et admis par l'armée en 2002 selon Army Recognition ; 54 systèmes construits et 54 modernisés en service à la 8e brigade mixte d'artillerie"
+
+[chassis]
+value = "DAC-665T 6×6"
+class = "P"
+source = "armyrecognition-larom"
+note = "camion DAC-665T ; la page Wikipedia montre aussi une version sur ROMAN 26.410"
+
+[length]
+value = 7.35
+unit = "m"
+class = "P"
+source = "armyrecognition-larom"
+
+[width]
+value = 2.4
+unit = "m"
+class = "P"
+source = "armyrecognition-larom"
+
+[height]
+value = 3.1
+unit = "m"
+class = "P"
+source = "armyrecognition-larom"
+note = "3,10 m"
+
+[mass_combat]
+value = 13700.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-larom"
+note = "masse du camion indiquée par la source"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-larom"
+ref = "Specifications"
+note = "5 selon Army Recognition"
+
+[power]
+value = 160326.0
+unit = "W"
+class = "P"
+source = "armyrecognition-larom"
+note = "diesel D-2156 HMN 8 de 215 ch ; 410 ch pour la page Wikipedia (autre châssis)"
+
+[speed_max_road]
+value = 23.61
+unit = "m/s"
+class = "P"
+source = "armyrecognition-larom"
+note = "85 km/h"
+
+[range_road]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-larom"
+note = "jusqu'à 1 000 km"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 267.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 401.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 267.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 401.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:lar-160-mk4"
+source = "armyrecognition-larom"
+ref = "LAR Mk IV"
+note = "roquettes LAR Mk IV de 160 mm : 13 par conteneur-lanceur, deux conteneurs ; 26 roquettes tirées en 45 s ; alternative non saisie : un conteneur porte 20 roquettes GRAD de 122 mm (wikipedia-larom), soit 40 roquettes"
+
+[store.count]
+value = 26
+unit = "1"
+class = "P"
+source = "armyrecognition-larom"
+note = "2 conteneurs de 13 roquettes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-larom", "armyrecognition-larom"]
+updated = "2026-12-02"
+en = '''LAROM is the Romanian multiple rocket launcher, mounted on a DAC-665T 6x6 truck, with a version on the ROMAN 26.410 also shown. It was unveiled in 2000 and accepted by the army in 2002, according to Army Recognition; Wikipedia gives 2001 for service entry. Fifty-four systems were built and 54 modernised ones serve with the 8th Joint Artillery Brigade.
+
+The vehicle is 7.35 m long, 2.4 m wide and 3.1 m high, and the truck weighs 13.7 tonnes. A 215 hp D-2156 HMN 8 diesel gives a road speed of 85 km/h and a range of up to 1 000 km. The crew is four (five according to Army Recognition). The launcher carries two containers. With the LAR Mk IV 160 mm rocket each holds 13 rockets, so 26 rockets are fired in 45 seconds; a container can instead hold 20 GRAD 122 mm rockets, which is not modelled.
+
+In STORM LAROM provides massed area fire at medium range for Romanian artillery units. Its main limit is the reload: once its 26 rockets are gone it must withdraw, and it has no armour against counter-battery fire.'''
+fr = '''LAROM est le lance-roquettes multiple roumain, monté sur un camion DAC-665T 6x6 ; une version sur ROMAN 26.410 est aussi montrée. Il a été dévoilé en 2000 et admis par l'armée en 2002 selon Army Recognition ; Wikipedia donne 2001 pour l'entrée en service. Cinquante-quatre systèmes ont été construits et 54 modernisés servent à la 8e brigade mixte d'artillerie.
+
+Le véhicule mesure 7,35 m de long, 2,4 m de large et 3,1 m de haut, et le camion pèse 13,7 tonnes. Un diesel D-2156 HMN 8 de 215 ch lui donne 85 km/h sur route et jusqu'à 1 000 km d'autonomie. L'équipage est de quatre hommes (cinq selon Army Recognition). Le lanceur porte deux conteneurs. Avec la roquette LAR Mk IV de 160 mm, chacun en contient 13 : 26 roquettes sont tirées en 45 secondes ; un conteneur peut aussi recevoir 20 roquettes GRAD de 122 mm, ce qui n'est pas modélisé.
+
+Dans STORM, le LAROM fournit des tirs de saturation de zone à moyenne portée aux unités d'artillerie roumaines. Sa principale limite est le rechargement : ses 26 roquettes tirées, il doit se retirer, et il n'a aucun blindage contre les tirs de contrebatterie.'''
+
+[image]
+file = "images/ground/larom.webp"
+title = "LAROM MRL during the Romanian National Day military parade 2.jpeg"
+author = "Dracula2007"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:LAROM_MRL_during_the_Romanian_National_Day_military_parade_2.jpeg"
+illustration = true
+note = "LAROM, défilé de la fête nationale roumaine"

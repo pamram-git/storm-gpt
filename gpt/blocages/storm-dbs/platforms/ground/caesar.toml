@@ -1,0 +1,146 @@
+key = "caesar"
+name = "Caesar (6×6, armée de Terre)"
+category = "self-propelled-artillery"
+nations = ["FR", "UA", "EE"]
+manufacturer = "KNDS France (Nexter)"
+official = "Camion équipé d un système d artillerie (CAESAR)"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-caesar"
+note = "première livraison à l armée de Terre en juillet 2008 ; Caesar Mk2 livré de 2026 à 2030"
+
+[chassis]
+value = "Renault Sherpa 5 6×6"
+class = "P"
+source = "wikipedia-caesar"
+
+[length]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[width]
+value = 2.55
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[height]
+value = 3.7
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[mass_combat]
+value = 17700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-caesar"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-caesar"
+note = "trois en urgence"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-caesar"
+note = "100 km/h sur route"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-caesar"
+
+[visual_range]
+value = 6400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 494.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 741.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 494.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 741.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:caesar-155-l52"
+source = "wikipedia-caesar"
+
+[weapon.count]
+value = 18
+unit = "1"
+class = "P"
+source = "wikipedia-caesar"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/caesar.webp"
+title = "French Caesar self-propelled howitzer in Iraq (cropped).jpg"
+author = "Sgt. 1st Class Mikki Sprenkle"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:French_Caesar_self-propelled_howitzer_in_Iraq_(cropped).jpg"
+
+[description]
+sources = ["wikipedia-caesar"]
+updated = "2026-11-30"
+en = '''The Caesar (CAmion Équipé d'un Système d'ARtillerie) is a French wheeled self-propelled howitzer developed by GIAT Industries, now KNDS France, and in service with the French Army since 2008. It mounts a 155 mm gun of 52 calibres on a six-wheeled truck, and has been exported to many countries.
+
+Light, at about 18 tonnes, the Caesar can be transported by air and travel fast on roads. Its crew of five can bring it into action, fire six rounds and leave in a few minutes, which limits its exposure to counter-battery fire. It fires standard shells to about 40 kilometres with base-bleed rounds, and guided rounds further. It has no turret and its crew works in the open while firing, but its mobility is its protection. France and Denmark supplied Caesars to Ukraine from 2022, where they proved highly effective, and a new 8×8 version is being introduced.
+
+In STORM the Caesar is a light and mobile French wheeled howitzer with a long range, relying on speed rather than armour.'''
+fr = '''Le Caesar (camion équipé d'un système d'artillerie) est un obusier automoteur français à roues développé par GIAT Industries, aujourd'hui KNDS France, et en service dans l'armée de Terre depuis 2008. Il installe un canon de 155 mm de 52 calibres sur un camion à six roues, et a été exporté dans de nombreux pays.
+
+Léger, d'environ 18 tonnes, le Caesar est aérotransportable et roule vite sur route. Ses cinq servants peuvent le mettre en batterie, tirer six coups et repartir en quelques minutes, ce qui limite son exposition à la contre-batterie. Il tire des obus standard à environ 40 kilomètres avec des obus à culot creux, et des obus guidés plus loin. Il n'a pas de tourelle et ses servants travaillent à découvert pendant le tir, mais sa mobilité fait sa protection. La France et le Danemark ont fourni des Caesar à l'Ukraine à partir de 2022, où ils se sont montrés très efficaces, et une nouvelle version 8×8 est en cours d'introduction.
+
+Dans STORM, le Caesar est un obusier français à roues léger et mobile, à longue portée, qui compte sur la vitesse plutôt que sur le blindage.'''

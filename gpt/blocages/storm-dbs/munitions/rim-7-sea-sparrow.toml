@@ -1,0 +1,87 @@
+key = "rim-7-sea-sparrow"
+name = "RIM-7 Sea Sparrow"
+official = "RIM-7 Sea Sparrow (NATO Sea Sparrow, lanceur vertical Mk 48)"
+kind = "surface-to-air-missile"
+nations = ["US", "NL", "BE", "PT", "BG", "TR", "GR"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 1976
+unit = "year"
+class = "P"
+source = "wikipedia-rim-7"
+note = "1976 à nos jours (dérivé du missile air-air AIM-7 Sparrow)"
+
+[mass]
+value = 230.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rim-7"
+ref = "infobox"
+note = "version non précisée"
+
+[length]
+value = 3.7
+unit = "m"
+class = "P"
+source = "wikipedia-rim-7"
+ref = "infobox"
+
+[diameter]
+value = 0.2
+unit = "m"
+class = "P"
+source = "wikipedia-rim-7"
+ref = "infobox"
+
+[span]
+value = 1.02
+unit = "m"
+class = "P"
+source = "wikipedia-rim-7"
+ref = "infobox"
+
+[warhead_mass]
+value = 41.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rim-7"
+ref = "infobox"
+
+[range_max]
+value = 19000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rim-7"
+ref = "infobox"
+note = "portée opérationnelle de 10 milles nautiques ; 14 km cités pour la classe Karel Doorman"
+
+[speed_max]
+value = 1182.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-rim-7"
+ref = "infobox"
+note = "4 256 km/h, valeur de l'encadré, version non précisée"
+
+[guidance]
+value = "semi-active radar homing"
+class = "P"
+source = "wikipedia-rim-7"
+ref = "infobox"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 14.4
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

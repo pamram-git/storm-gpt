@@ -1,0 +1,34 @@
+key = "fuel-tank"
+name = "Cuve de carburant"
+category = "depot"
+nations = []
+manufacturer = "générique"
+template = "fuel-tank"
+
+[image]
+file = "images/facility/fuel-tank.webp"
+title = "Sachs Harbour tank farm.jpg"
+author = "Samuell"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Sachs_Harbour_tank_farm.jpg"
+illustration = true
+note = "photo d'un exemple réel du type, à titre d'illustration"
+
+[description]
+sources = ["wikipedia-oil-terminal"]
+updated = "2026-11-30"
+en = '''A fuel tank, part of a fuel depot or tank farm, stores large quantities of aviation fuel, diesel or other petroleum products for an air base, a port or ground forces. Most are thin-walled steel cylinders standing in the open, sometimes with floating roofs, surrounded by earth bunds to contain spills; some military depots bury their tanks for protection.
+
+Fuel is the lifeblood of modern forces: aircraft, ships and armoured vehicles consume enormous quantities, and depots are therefore priority targets. A tank is easy to pierce, and its contents can ignite and burn for days, as strikes on fuel depots in the war in Ukraine have shown. Destroying fuel stocks does not kill aircraft or vehicles, but it can ground them or halt an advance as surely as destroying them.
+
+This entry is a generic above-ground fuel tank, not a particular site.
+
+In STORM a fuel tank is fragile; destroying the tanks of an air base cuts its refuelling and can close the base until supplies return.'''
+fr = '''Une cuve de carburant, élément d'un dépôt pétrolier, stocke de grandes quantités de carburéacteur, de gazole ou d'autres produits pétroliers pour une base aérienne, un port ou des forces terrestres. La plupart sont des cylindres d'acier à paroi mince posés à l'air libre, parfois à toit flottant, entourés de merlons de terre pour contenir les fuites ; certains dépôts militaires enterrent leurs cuves pour les protéger.
+
+Le carburant est le sang des forces modernes : avions, navires et blindés en consomment d'énormes quantités, et les dépôts sont donc des cibles prioritaires. Une cuve se perce facilement, et son contenu peut s'enflammer et brûler des jours, comme l'ont montré les frappes sur des dépôts pétroliers pendant la guerre en Ukraine. Détruire les stocks de carburant ne tue ni avion ni véhicule, mais peut les clouer au sol ou arrêter une offensive aussi sûrement que leur destruction.
+
+Cette fiche est une cuve de carburant aérienne générique, et non un site particulier.
+
+Dans STORM, une cuve de carburant est fragile ; détruire les cuves d'une base aérienne coupe son ravitaillement et peut fermer la base jusqu'au retour des approvisionnements.'''

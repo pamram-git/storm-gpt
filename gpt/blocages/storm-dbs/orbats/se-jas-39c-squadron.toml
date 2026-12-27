@@ -1,0 +1,16 @@
+key = "se-jas-39c-squadron"
+name = "Flygdivision JAS 39C/D Gripen"
+nations = ["SE"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:jas-39c"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-f-16c-block-52-squadron"
+why = "Pas d'effectif publié par division ; escadron monoplace type de 16 appareils, comme l'escadron F-16."
+note = "Effectif par flygdivision non publié, aligné sur un escadron de chasse type."

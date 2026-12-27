@@ -1,0 +1,269 @@
+key = "floreal"
+name = "Floréal (frégate de surveillance)"
+official = "Frégate de surveillance classe Floréal"
+category = "frigate"
+nations = ["FR"]
+manufacturer = "Chantiers de l Atlantique"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-floreal"
+note = "six frégates admises de 1992 à 1994, toutes en service"
+
+[length]
+value = 93.5
+unit = "m"
+class = "P"
+source = "wikipedia-floreal"
+
+[beam]
+value = 14.0
+unit = "m"
+class = "P"
+source = "wikipedia-floreal"
+
+[draught]
+value = 4.3
+unit = "m"
+class = "P"
+source = "wikipedia-floreal"
+
+[displacement_full]
+value = 3000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-floreal"
+note = "2 642 t standard"
+
+[power]
+value = 6580000.0
+unit = "W"
+class = "P"
+source = "wikipedia-floreal"
+note = "quatre diesels SEMT Pielstick 6 PA6 L280 BPC"
+
+[speed_max]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-floreal"
+note = "20 nœuds"
+
+[range_cruise]
+value = 16668000.0
+unit = "m"
+class = "P"
+source = "wikipedia-floreal"
+note = "9 000 milles nautiques à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-floreal"
+note = "15 nœuds"
+
+[crew]
+value = 90
+unit = "persons"
+class = "P"
+source = "wikipedia-floreal"
+note = "plus 24 fusiliers marins"
+
+[helicopters]
+value = "1 Panther ou Dauphin N3"
+class = "P"
+source = "wikipedia-floreal"
+
+[visual_range]
+value = 28500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 14800.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 7400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 29600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 8880.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 14800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 125.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 16.56
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:creusot-100-tr"
+source = "wikipedia-floreal"
+note = "tourelle de 100 mm CADAM, même canon de 100 mm de la famille Modèle 68 que le 100 TR ; Exocet MM38 retirés en 2014"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:giat-20f2"
+source = "wikipedia-floreal"
+note = "deux canons de 20 mm F2"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-floreal"
+
+[[store]]
+key = "dbs:munition:mistral"
+source = "wikipedia-floreal"
+note = "affût Simbad pour missiles Mistral, nombre non publié"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-floreal"
+note = "un affût double ; dotation non publiée"
+
+[[sensor]]
+key = "dbs:sensor:drbv-21c"
+source = "wikipedia-floreal"
+note = "radar de veille aérienne ; radars de navigation et d appontage non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/surface/floreal.webp"
+title = "2021-03 Amsterdam Island - Floréal 21.jpg"
+author = "Antoine Lamielle"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:2021-03_Amsterdam_Island_-_Flor%C3%A9al_21.jpg"
+
+[description]
+sources = ["wikipedia-floreal"]
+updated = "2026-12-01"
+en = '''The Floréal class are French surveillance frigates built to merchant standards by Chantiers de l'Atlantique and commissioned from 1992 to 1994. The six ships, named after months of the French Republican calendar, are based in the overseas territories, in the Antilles, the Indian Ocean and the Pacific, and two similar ships serve in the Moroccan Navy.
+
+About 94 metres long and 3,000 tonnes at full load, the Floréals are designed for endurance rather than combat: their diesel engines give them a range of 9,000 nautical miles at 15 knots and a top speed of 20 knots. They watch over exclusive economic zones, fight illegal fishing and trafficking, support overseas territories after natural disasters and take part in international operations. Their armament is modest: a 100 mm gun, two 20 mm guns and Mistral missiles on Simbad mounts; their Exocet missiles were removed in 2014. A hangar and flight deck allow a Panther or Dauphin helicopter to operate, and they carry a detachment of marines.
+
+Their replacement by the European patrol corvette is planned from the 2030s. In STORM the Floréal is a patrol and presence ship with long endurance, able to deter light threats but not to fight a real warship.'''
+fr = '''La classe Floréal regroupe des frégates de surveillance françaises construites aux normes civiles par les Chantiers de l'Atlantique et admises au service de 1992 à 1994. Les six bâtiments, baptisés de mois du calendrier républicain, sont basés outre-mer, aux Antilles, dans l'océan Indien et dans le Pacifique, et deux navires semblables servent dans la marine marocaine.
+
+Longues d'environ 94 mètres pour 3 000 tonnes à pleine charge, les Floréal sont conçues pour l'endurance plutôt que pour le combat : leurs moteurs diesel leur donnent une distance franchissable de 9 000 milles nautiques à 15 nœuds et une vitesse maximale de 20 nœuds. Elles surveillent les zones économiques exclusives, luttent contre la pêche illégale et les trafics, soutiennent les territoires d'outre-mer après les catastrophes naturelles et participent aux opérations internationales. Leur armement est modeste : un canon de 100 mm, deux canons de 20 mm et des missiles Mistral sur affût Simbad ; leurs missiles Exocet ont été retirés en 2014. Un hangar et une plateforme permettent la mise en œuvre d'un hélicoptère Panther ou Dauphin, et elles embarquent un détachement de fusiliers marins.
+
+Leur remplacement par la corvette européenne de patrouille est prévu à partir des années 2030. Dans STORM, la Floréal est un navire de patrouille et de présence à grande endurance, capable de dissuader des menaces légères mais pas d'affronter un véritable bâtiment de combat.'''
+
+[[ship]]
+name = "Floréal"
+pennant = "F730"
+commissioned = 1992
+status = "active"
+source = "wikipedia-floreal"
+
+[[ship]]
+name = "Prairial"
+pennant = "F731"
+commissioned = 1992
+status = "active"
+source = "wikipedia-floreal"
+
+[[ship]]
+name = "Nivôse"
+pennant = "F732"
+commissioned = 1992
+status = "active"
+source = "wikipedia-floreal"
+
+[[ship]]
+name = "Ventôse"
+pennant = "F733"
+commissioned = 1993
+status = "active"
+source = "wikipedia-floreal"
+
+[[ship]]
+name = "Vendémiaire"
+pennant = "F734"
+commissioned = 1993
+status = "active"
+source = "wikipedia-floreal"
+
+[[ship]]
+name = "Germinal"
+pennant = "F735"
+commissioned = 1994
+status = "active"
+source = "wikipedia-floreal"

@@ -1,0 +1,10 @@
+key = "baykar-tb3-eo"
+name = "Charge optronique du Bayraktar TB3"
+kind = "electro-optical"
+manufacturer = "Baykar"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "baykar-tb3"
+note = "charge EO/IR avec désignation laser ; radar de surveillance et renseignement électromagnétique selon la charge utile"

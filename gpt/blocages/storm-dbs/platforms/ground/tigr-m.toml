@@ -1,0 +1,173 @@
+key = "tigr-m"
+name = "GAZ Tigr-M (VPK-233114)"
+category = "armoured-personnel-carrier"
+nations = ["RU"]
+manufacturer = "GAZ Group (VPK)"
+official = "«Тигр-М» (ВПК-233114, АМН 233114)"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-gaz-tigr"
+ref = "Tigr-M"
+note = "en service dans l armée russe au premier semestre 2013, avec le poste de tir télécommandé Arbalet-DM depuis janvier 2017 ; 175 livrés en 2018-2019 ; au moins 29 Tigr-M capturés par l Ukraine au 19/12/2024 ; utilisé aussi par les forces spéciales biélorusses (Wikipedia, version non précisée)"
+
+[mass_combat]
+value = 7800.0
+unit = "kg"
+class = "P"
+source = "fsvts-tigr-m"
+ref = "Weight"
+note = "7,8 t, masse totale selon le catalogue officiel ; Army Recognition donne aussi 5,3 t de masse au combat dans son texte"
+
+[length]
+value = 5.7
+unit = "m"
+class = "P"
+source = "armyrecognition-tigr-m"
+ref = "Dimensions"
+
+[width]
+value = 2.3
+unit = "m"
+class = "P"
+source = "armyrecognition-tigr-m"
+ref = "Dimensions"
+
+[height]
+value = 2.3
+unit = "m"
+class = "P"
+source = "armyrecognition-tigr-m"
+ref = "Dimensions"
+note = "2,2 m dans l encadré de Wikipedia, attribué au Tigr-6A"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "armyrecognition-tigr-m"
+ref = "Crew"
+note = "le conducteur ; 9 places au total selon le catalogue officiel"
+
+[troops]
+value = 9
+unit = "persons"
+class = "P"
+source = "armyrecognition-tigr-m"
+ref = "Crew"
+note = "jusqu à 10 fantassins équipés d après le texte ; 9 places au total dans le catalogue officiel (FSVTS)"
+
+[power]
+value = 160300.0
+unit = "W"
+class = "P"
+source = "fsvts-tigr-m"
+ref = "Power"
+note = "diesel YaMZ-5347-10 de 215 ch"
+
+[speed_max_road]
+value = 30.56
+unit = "m/s"
+class = "P"
+source = "fsvts-tigr-m"
+ref = "Speed"
+note = "110 km/h selon le catalogue officiel ; 125 à 140 km/h selon Army Recognition"
+
+[range_road]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "fsvts-tigr-m"
+ref = "Range"
+note = "1 000 km (catalogue officiel et Army Recognition)"
+
+[visual_range]
+value = 4000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 160.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 240.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 160.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 240.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:kord"
+source = "wikipedia-gaz-tigr"
+ref = "Tigr-M"
+note = "Kord de 12,7 mm sur le poste télécommandé Arbalet-DM (caméra de jour 2,5 km, caméra thermique 1,5 km, télémètre laser) ; PKTM de 7,62 mm ou AGS-17 possibles ; Kornet-D sur la variante SPM-2, non modélisée"
+
+[weapon.count]
+value = 150
+unit = "1"
+class = "P"
+source = "wikipedia-gaz-tigr"
+ref = "Tigr-M"
+note = "150 coups pour la Kord de l Arbalet-DM (250 coups pour la PKTM)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/tigr-m.webp"
+title = "GAZ 233114 Tigr-M Arbalet-DM.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:GAZ_233114_Tigr-M_Arbalet-DM.jpg"
+
+[description]
+sources = ["wikipedia-gaz-tigr", "armyrecognition-tigr-m", "fsvts-tigr-m"]
+updated = "2026-12-03"
+en = '''The Tigr-M (VPK-233114) is a Russian armoured multipurpose vehicle made by GAZ Group. It entered service in the Russian army in the first half of 2013, with the Arbalet-DM remote weapon station from January 2017, and 175 were delivered in 2018 and 2019. Belarusian special forces also use the Tigr, and Ukraine had captured at least 29 Tigr-M by December 2024.
+
+The vehicle weighs 7.8 tonnes fully loaded according to the official catalogue and measures 5.7 m long, 2.3 m wide and 2.3 m high. A 215 hp YaMZ-5347-10 diesel (160 kW) gives 110 km/h on roads and a range of 1 000 km. A driver carries the troops, with nine seats in all in the catalogue. The Arbalet-DM station mounts a 12.7 mm Kord with 150 rounds, a daytime camera with a range of 2.5 km, a thermal camera with 1.5 km and a laser rangefinder; a 7.62 mm PKTM or an AGS-17 grenade launcher are alternatives. A Kornet-D missile variant exists but is not modelled.
+
+In STORM the Tigr-M is a fast light vehicle for reconnaissance, escort and special forces, and its main limitation is its light armour, estimated at about 10 mm on the sides.'''
+fr = '''Le Tigr-M (VPK-233114) est un véhicule blindé polyvalent russe fabriqué par GAZ Group. Il est entré en service dans l'armée russe au premier semestre 2013, avec le poste de tir télécommandé Arbalet-DM depuis janvier 2017, et 175 ont été livrés en 2018 et 2019. Les forces spéciales biélorusses emploient aussi le Tigr, et l'Ukraine avait capturé au moins 29 Tigr-M en décembre 2024.
+
+Le véhicule pèse 7,8 tonnes en charge selon le catalogue officiel et mesure 5,7 m de long, 2,3 m de large et 2,3 m de haut. Un diesel YaMZ-5347-10 de 215 ch (160 kW) donne 110 km/h sur route et 1 000 km d'autonomie. Un conducteur emmène les fantassins, pour neuf places au total dans le catalogue. Le poste Arbalet-DM porte une Kord de 12,7 mm avec 150 coups, une caméra de jour de 2,5 km de portée, une caméra thermique de 1,5 km et un télémètre laser ; une PKTM de 7,62 mm ou un lance-grenades AGS-17 sont possibles. Une variante à missiles Kornet-D existe mais n'est pas modélisée.
+
+Dans STORM, le Tigr-M est un véhicule léger rapide pour la reconnaissance, l'escorte et les forces spéciales, et sa principale limite est son blindage léger, estimé à environ 10 mm sur les flancs.'''

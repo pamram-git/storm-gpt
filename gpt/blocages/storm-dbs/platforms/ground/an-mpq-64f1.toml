@@ -1,0 +1,50 @@
+key = "an-mpq-64f1"
+name = "AN/MPQ-64F1 Sentinel (radar du NASAMS)"
+category = "ground-radar"
+nations = ["NO", "FI", "LT", "US", "LV"]
+manufacturer = "Raytheon"
+official = "AN/MPQ-64F1 Improved Sentinel"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-nasams"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:an-mpq-64f1"
+source = "wikipedia-nasams"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/an-mpq-64f1.webp"
+title = "220124-A-UV688-219 - Allied Spirit 22 (Image 1 of 6).jpg"
+author = "Sgt. Cesar Rivas"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:220124-A-UV688-219_-_Allied_Spirit_22_(Image_1_of_6).jpg"
+
+[description]
+sources = ["wikipedia-nasams"]
+updated = "2026-11-30"
+en = '''The AN/MPQ-64 Sentinel is an American three-dimensional air surveillance and target acquisition radar built by Raytheon, used notably with the NASAMS air defence system; the F1 version is an improved model with greater range. Mounted on a trailer or a vehicle, it can be set up quickly and moved often.
+
+The Sentinel is an X-band phased-array radar that rotates mechanically while steering its beam electronically in elevation, detecting aircraft, helicopters, cruise missiles and drones out to about 75 kilometres or more. In a NASAMS battery, several Sentinels are networked with the fire-distribution centre, which combines their tracks and assigns targets to the AMRAAM launchers. Its relatively small size and mobility make it harder to locate and target than large fixed radars.
+
+In STORM the AN/MPQ-64F1 Sentinel is the radar of the NASAMS battery, which detects and tracks targets for its AMRAAM launchers.'''
+fr = '''L'AN/MPQ-64 Sentinel est un radar américain tridimensionnel de veille aérienne et d'acquisition construit par Raytheon, employé notamment avec le système de défense aérienne NASAMS ; la version F1 est un modèle amélioré de plus grande portée. Monté sur remorque ou sur véhicule, il se met en œuvre rapidement et peut changer souvent de position.
+
+Le Sentinel est un radar à antenne à balayage électronique en bande X, qui tourne mécaniquement tout en orientant son faisceau électroniquement en site, et détecte avions, hélicoptères, missiles de croisière et drones jusqu'à environ 75 kilomètres ou plus. Dans une batterie NASAMS, plusieurs Sentinel sont reliés en réseau au centre de distribution des feux, qui fusionne leurs pistes et attribue les cibles aux lanceurs d'AMRAAM. Sa taille assez réduite et sa mobilité le rendent plus difficile à localiser et à frapper que les grands radars fixes.
+
+Dans STORM, l'AN/MPQ-64F1 Sentinel est le radar de la batterie NASAMS, qui détecte et poursuit les cibles pour ses lanceurs d'AMRAAM.'''

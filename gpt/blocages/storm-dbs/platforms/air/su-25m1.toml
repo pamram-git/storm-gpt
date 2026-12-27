@@ -1,0 +1,254 @@
+key = "su-25m1"
+name = "Su-25M1 (Frogfoot)"
+category = "attack"
+nations = ["UA"]
+manufacturer = "Sukhoi"
+official = "Су-25М1"
+nato = "Frogfoot"
+
+[length]
+value = 15.53
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "avec la perche ; cellule du Su-25 de base"
+
+[span]
+value = 14.36
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[height]
+value = 4.8
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[wing_area]
+value = 33.7
+unit = "m2"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[mass_empty]
+value = 9800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[mass_max]
+value = 19300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[fuel_internal]
+value = 3000.0
+unit = "kg"
+class = "P"
+source = "visnyk-su-25"
+note = "réservoirs internes de 3 000 kg ; 3 200 litres selon Wikipedia"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[speed_max_sea_level]
+value = 270.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "975 km/h au niveau de la mer"
+
+[ceiling]
+value = 7000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[range_internal_altitude]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "1 000 km en altitude"
+
+[range_ferry]
+value = 1250000.0
+unit = "m"
+class = "P"
+source = "visnyk-su-25"
+note = "avec réservoirs PTB-800 en convoyage (1 250 km aussi chez Kommersant)"
+
+[g_max]
+value = 6.5
+unit = "1"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[load_factor_max]
+value = 6.5
+unit = "1"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[speed_max]
+value = 270.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "vitesse maximale publiée, atteinte au niveau de la mer (avion subsonique sans postcombustion) ; aucune vitesse en altitude publiée"
+
+[payload_max]
+value = 4000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "11 points d'emport, jusqu'à 4 000 kg ; cellule Su-25 de base, modernisée en M1 par MiGremont"
+
+[rcs_front]
+value = 2.59
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 13.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.89
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 15.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.0024
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:r-195"
+count = 2
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-2"
+source = "wikipedia-su-25"
+ref = "Armament"
+
+[weapon.count]
+value = 250
+unit = "1"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Armament"
+note = "250 obus"
+
+[[store]]
+key = "dbs:munition:kh-29l"
+source = "wikipedia-su-25"
+ref = "Armament"
+note = "missiles air-sol Kh-29"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-800"
+source = "airrecognition-su-25"
+ref = "Su-25 (range)"
+note = "quatre réservoirs PTB-800 sous les ailes ; emport choisi par le scénario"
+
+[[loadout]]
+key = "convoyage"
+name = "Convoyage : 4 réservoirs PTB-800"
+items = [{ store = "dbs:munition:fuel-tank-ptb-800", count = 4 }]
+source = "armyrecognition-su-25"
+ref = "réservoirs"
+note = "donnée publiée pour le Su-25 en général, sans préciser la version"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/su-25m1.webp"
+title = "Su-25 Ukrainian blue 07.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Su-25_Ukrainian_blue_07.jpg"
+
+[description]
+sources = ["wikipedia-su-25"]
+updated = "2026-11-30"
+en = '''The Sukhoi Su-25 is a Soviet close air support aircraft, simple, rugged and heavily armoured, designed to attack ground targets over the battlefield at low altitude and low speed. It first flew in 1975 and entered service in 1981; its combat debut in Afghanistan earned it a reputation for surviving heavy damage. The pilot sits in a welded titanium armoured tub, the two Tumansky R-95Sh turbojets are separated so that one hit does not disable both, and the aircraft can operate from rough forward airfields with minimal support.
+
+It carries a twin-barrel GSh-30-2 30 mm cannon and, on ten pylons, unguided rockets, bombs and air-to-ground missiles. The Su-25M1 is the Ukrainian modernisation carried out from the 2010s by the state aircraft repair plant in Zaporizhzhia, adding satellite navigation and a modernised weapon aiming system that improve accuracy and the ability to find targets.
+
+Ukraine has used its Su-25s intensively since 2014 and especially since 2022, often firing rockets in loft profiles to stay away from air defences. In STORM the Su-25M1 is the Ukrainian ground attack aircraft, robust but vulnerable to modern air defences.'''
+fr = '''Le Soukhoï Su-25 est un avion soviétique d'appui aérien rapproché, simple, robuste et fortement blindé, conçu pour attaquer des objectifs au sol au-dessus du champ de bataille, à basse altitude et faible vitesse. Il vole pour la première fois en 1975 et entre en service en 1981 ; ses débuts au combat en Afghanistan lui valent une réputation de survie malgré de lourds dégâts. Le pilote est assis dans une baignoire blindée en titane soudé, les deux turboréacteurs Toumanski R-95Sh sont séparés pour qu'un seul impact ne les mette pas tous deux hors service, et l'avion peut opérer depuis des terrains avancés sommaires avec un soutien minimal.
+
+Il porte un canon bitube GSh-30-2 de 30 mm et, sur dix points d'emport, des roquettes non guidées, des bombes et des missiles air-sol. Le Su-25M1 est la modernisation ukrainienne menée à partir des années 2010 par l'usine d'État de réparation aéronautique de Zaporijjia, qui ajoute la navigation par satellite et un système de visée modernisé améliorant la précision et la recherche d'objectifs.
+
+L'Ukraine emploie intensivement ses Su-25 depuis 2014 et surtout depuis 2022, souvent en tir de roquettes en ressource pour rester à distance des défenses aériennes. Dans STORM, le Su-25M1 est l'avion d'attaque au sol ukrainien, robuste mais vulnérable aux défenses aériennes modernes.'''

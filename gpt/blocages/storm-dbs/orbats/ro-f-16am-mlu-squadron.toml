@@ -1,0 +1,16 @@
+key = "ro-f-16am-mlu-squadron"
+name = "Escadrila de vânătoare F-16 MLU"
+nations = ["RO"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-16am-mlu"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-f-16c-block-52-squadron"
+why = "Escadron de F-16 d'une armée de l'air comparable, 16 appareils."
+note = "Effectif d'escadrille roumaine non publié ; la page donne les escadrilles 48e, 53e et 58e sans répartition."

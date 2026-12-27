@@ -1,0 +1,86 @@
+key = "9m317"
+name = "9M317"
+kind = "surface-to-air-missile"
+manufacturer = "Almaz-Antey (MKB Novator)"
+nato = "SA-17 Grizzly"
+
+[range_max]
+value = 42000.0
+unit = "m"
+class = "P"
+source = "roe-buk-m1-2"
+ref = "Aerodynamic target engagement envelope"
+note = "3 à 42 km ; missilery-buk-m1-2 donne 45 km"
+
+[range_min]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "roe-buk-m1-2"
+ref = "Aerodynamic target engagement envelope"
+
+[altitude_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "roe-buk-m1-2"
+ref = "Aerodynamic target engagement envelope"
+
+[altitude_min]
+value = 15.0
+unit = "m"
+class = "P"
+source = "roe-buk-m1-2"
+ref = "Aerodynamic target engagement envelope"
+
+[mass]
+value = 720.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-buk-m1-2-capture"
+
+[warhead_mass]
+value = 70.0
+unit = "kg"
+class = "P"
+source = "roe-buk-m1-2"
+ref = "Warhead weight"
+
+[load_factor_max]
+value = 30
+unit = "1"
+class = "P"
+source = "roe-buk-m1-2"
+ref = "SAM load factor"
+note = "jusqu à 30 g"
+
+[target_speed_max]
+value = 1200.0
+unit = "m/s"
+class = "P"
+source = "roe-buk-m1-2"
+ref = "Max air target speed"
+
+[speed_max]
+value = 1230.0
+unit = "m/s"
+class = "P"
+source = "bigenc-buk-m2"
+ref = "Скорость полёта"
+note = "jusqu à 1 230 m/s"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 24.6
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

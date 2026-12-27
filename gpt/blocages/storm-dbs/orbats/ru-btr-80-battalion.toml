@@ -1,0 +1,26 @@
+key = "ru-btr-80-battalion"
+name = "Мотострелковый батальон на БТР-80"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-btr-80-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-btr-82a-battalion"
+why = "trois compagnies de fusiliers par bataillon, comme le bataillon sur BTR-82A"
+
+[[member]]
+key = "dbs:ground:btr-80"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-btr-82a-battalion"
+why = "véhicule du commandant de bataillon non publié ; un véhicule supposé comme au bataillon sur BTR-82A ; peloton antichar et mortiers omis"

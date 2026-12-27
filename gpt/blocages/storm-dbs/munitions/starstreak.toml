@@ -1,0 +1,88 @@
+key = "starstreak"
+name = "Starstreak"
+kind = "surface-to-air-missile"
+nations = ["GB", "ZA", "TH", "ID", "MY", "UA", "PT", "IN"]
+manufacturer = "Thales Air Defence"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-starstreak"
+note = "réceptionné en septembre 1997"
+
+[mass]
+value = 14.0
+unit = "kg"
+class = "P"
+source = "wikipedia-starstreak"
+
+[length]
+value = 1.397
+unit = "m"
+class = "P"
+source = "wikipedia-starstreak"
+
+[diameter]
+value = 0.13
+unit = "m"
+class = "P"
+source = "wikipedia-starstreak"
+
+[warhead_mass]
+value = 2.7
+unit = "kg"
+class = "P"
+source = "wikipedia-starstreak"
+note = "trois dards de 0,9 kg en alliage de tungstène"
+
+[explosive_mass]
+value = 1.35
+unit = "kg"
+class = "P"
+source = "wikipedia-starstreak"
+note = "450 g de PBX-98 dans chacun des trois dards"
+
+[warhead_type]
+value = "three kinetic darts with explosive charge"
+class = "P"
+source = "wikipedia-starstreak"
+
+[range_max]
+value = 7000.0
+unit = "m"
+class = "P"
+source = "wikipedia-starstreak"
+note = "Starstreak II : plus de 7 km"
+
+[range_min]
+value = 300.0
+unit = "m"
+class = "P"
+source = "wikipedia-starstreak"
+
+[altitude_max]
+value = 7000.0
+unit = "m"
+class = "P"
+source = "wikipedia-starstreak"
+
+[speed_max]
+value = 1020.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-starstreak"
+note = "plus de Mach 3 selon l encadré (Mach 4 et plus dans le texte), converti à 340,3 m/s"
+
+[guidance]
+value = "SACLOS laser beam riding"
+class = "P"
+source = "wikipedia-starstreak"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

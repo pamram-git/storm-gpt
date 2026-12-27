@@ -1,0 +1,10 @@
+key = "vampire-camera"
+name = "Caméra bispectrale du Vampire"
+kind = "electro-optical"
+manufacturer = "SkyFall"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "mod-ua-vampire"
+note = "caméra bispectrale (visible et thermique) selon le ministère de la Défense ukrainien"

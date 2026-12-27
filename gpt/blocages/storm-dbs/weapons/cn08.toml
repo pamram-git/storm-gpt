@@ -1,0 +1,71 @@
+key = "cn08"
+name = "CN08 120 mm L/55"
+kind = "gun"
+manufacturer = "Hyundai WIA"
+
+[caliber]
+value = 0.12
+unit = "m"
+class = "P"
+source = "wikipedia-k2"
+ref = "Armament"
+
+[barrel_length]
+value = 6.6
+unit = "m"
+class = "P"
+source = "wikipedia-k2"
+ref = "Armament"
+note = "55 calibres"
+
+[ready_rounds]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-k2"
+ref = "Armament"
+note = "chargeur automatique de nuque de tourelle"
+
+[muzzle_velocity]
+value = 1760.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-k2"
+ref = "Armament"
+note = "flèche K279"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "defensa-k2pl"
+note = "portée efficace de la flèche K279 : 3 000 m"
+
+[penetration_kinetic]
+value = 0.7
+unit = "m"
+class = "P"
+source = "armyrecognition-k2-armor"
+note = "flèche K279 tirée par le CN08 : 700 mm d acier à 2 km (Defensa.com donne 750 mm sans distance)"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-k2-armor"
+
+[shell_explosive_mass]
+value = 2.51
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

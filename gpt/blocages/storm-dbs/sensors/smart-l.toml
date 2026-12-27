@@ -1,0 +1,35 @@
+key = "smart-l"
+name = "SMART-L"
+kind = "radar-naval-volume-search"
+manufacturer = "Thales Nederland"
+
+[band]
+value = "L"
+class = "P"
+source = "wikipedia-smart-l"
+ref = "Specifications"
+note = "bande D OTAN"
+
+[rotation_rate]
+value = 1.257
+unit = "rad/s"
+class = "P"
+source = "wikipedia-smart-l"
+ref = "Specifications"
+note = "12 tours par minute"
+
+[range_max]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-smart-l"
+ref = "Specifications"
+note = "avion de patrouille maritime ; plus de 400 km selon bundeswehr-f124"
+
+[range_low_rcs]
+value = 65000.0
+unit = "m"
+class = "P"
+source = "wikipedia-smart-l"
+ref = "Specifications"
+note = "missile furtif"

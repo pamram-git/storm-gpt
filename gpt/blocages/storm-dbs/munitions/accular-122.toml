@@ -1,0 +1,59 @@
+key = "accular-122"
+name = "Accular 122 mm"
+kind = "guided-rocket"
+nations = ["IL", "DK"]
+manufacturer = "Elbit Systems"
+
+[mass]
+value = 72.0
+unit = "kg"
+class = "P"
+source = "wikipedia-puls"
+note = "tableau des roquettes du PULS"
+
+[diameter]
+value = 0.122
+unit = "m"
+class = "P"
+source = "elbit-rocket-artillery-catalog-2025"
+
+[warhead_mass]
+value = 20.0
+unit = "kg"
+class = "P"
+source = "elbit-rocket-artillery-catalog-2025"
+
+[range_max]
+value = 35000.0
+unit = "m"
+class = "P"
+source = "elbit-rocket-artillery-catalog-2025"
+
+[cep]
+value = 10.0
+unit = "m"
+class = "P"
+source = "elbit-rocket-artillery-catalog-2025"
+note = "moins de 10 m"
+
+[guidance]
+value = "inertial, GPS"
+class = "P"
+source = "wikipedia-puls"
+note = "guidage inertiel et GPS annoncé pour les roquettes du PULS ; le constructeur indique une roquette guidée à fonctionnement autonome"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 7.57
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

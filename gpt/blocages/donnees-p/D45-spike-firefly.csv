@@ -1,0 +1,15 @@
+champ,cle,valeur,unite,source,remarque
+Pays et année d'entrée en service ou de premier emploi (un pays par ligne si possible),in_service,Israël — système Rafael; présentation et commercialisation depuis les années 2020,texte,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,ex. Russie 2026 | La brochure publique ne précise pas une date d'adoption nationale uniforme.
+Nombre en service ou produit en 2026 par pays,in_service_count,Non publié,texte,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,
+Constructeur,manufacturer,Rafael Advanced Defense Systems,texte,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,
+Désignation d'origine (alphabet d'origine),official,SPIKE FIREFLY,texte,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,
+Masse à vide,mass_empty,3,kg,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,Masse de la munition; unité de commande 1 kg; kit complet 15 kg.
+"Moteur (type, modèle, nombre)",propulsion,Propulsion électrique multirotor,texte,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,"ex. turboréacteur, piston, électrique"
+Vitesse maximale,speed_max,70,km/h,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,Vitesse en piqué publiée; vitesse de manœuvre 60 km/h.
+Vitesse de croisière,speed_cruise,60,km/h,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,
+Endurance,endurance,0.25 (armé); 0.5 (reconnaissance),h,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,"Durée en heures, conversions de 15 et 30 minutes."
+Portée maximale ou rayon d'action,range_max,0.5 (urbain dense); 1.5 (terrain ouvert),km,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,préciser si rayon ou distance aller | Portée d'engagement publiée; pas une portée de liaison de données.
+Lancement et récupération,launch,Décollage vertical depuis le sol ou véhicule; configuration compacte portable,texte,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,"ex. catapulte, piste, lancé à la main"
+"Capteurs (caméra jour, thermique, radar)",sensors,Autodirecteur double IR/CMOS; capteurs de proximité; liaison de données bidirectionnelle,texte,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,
+Type de charge,warhead_type,Charge à fragmentation,texte,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,Masse de charge non publiée dans la brochure.
+Guidage et navigation,guidance,Contrôle par vidéo; modes waypoint et fly-by-video; opérateur peut rappeler l'appareil avant ordre final d'attaque,texte,https://www.rafael.co.il/wp-content/uploads/2024/07/SPIKE-FIREFLY-Brochure_compressed.pdf,

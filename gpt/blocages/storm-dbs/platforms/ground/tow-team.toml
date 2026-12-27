@@ -1,0 +1,54 @@
+key = "tow-team"
+name = "Équipe TOW"
+category = "infantry-team"
+nations = ["ES", "SE", "AL", "PT", "GR"]
+manufacturer = "Raytheon"
+official = "TOW (C/C) LWL"
+
+[crew]
+value = 1.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 11 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:tow-2a"
+source = "ejercito-tow"
+note = "TOW-2A selon l adresse de la page de l Ejército de Tierra ; poste de tir léger LWL de 73,3 kg, filoguidé, portée jusqu à 4 km"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "ejercito-tow"
+note = "un missile prêt au tir sur le poste de tir ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-tow", "ejercito-tow"]
+updated = "2026-12-02"
+en = '''The TOW is an American wire-guided anti-tank missile designed by Hughes Aircraft and now produced by RTX through Raytheon. It entered service in 1970, and more than 700 000 have been built. The TOW-2A, introduced in 1987, carries a tandem warhead designed to defeat reactive armour. In Spain, the Army and the marines use TOW and TOW-2 versions; the Army fields the missile on the Light Weight Launcher (LWL), listed among its light weapons.
+
+The launch tube and sight sit on a folding tripod, and the LWL weighs 73.3 kg according to the Spanish Army. Guidance is semi-automatic command to line of sight: the gunner keeps the sight on the target, and steering commands reach the missile through the wire. The Army gives a range of up to 4 km; Wikipedia gives 3 750 m for current missiles, the figure used in STORM. The TOW-2A weighs 22.6 kg and has a 5.9 kg warhead.
+
+In STORM the TOW team is the heavy anti-tank element of Spanish infantry, and its main limitation is that the gunner must keep tracking the target throughout the missile's flight, which exposes the team to return fire; the size of the team and its missile load are not published and are estimated.'''
+fr = '''Le TOW est un missile antichar filoguidé américain conçu par Hughes Aircraft et aujourd'hui produit par RTX, par l'intermédiaire de Raytheon. Il est entré en service en 1970, et plus de 700 000 exemplaires ont été construits. Le TOW-2A, apparu en 1987, porte une charge en tandem conçue pour vaincre les blindages réactifs. En Espagne, l'Ejército de Tierra et l'infanterie de marine emploient des versions TOW et TOW-2 ; l'armée de terre met en œuvre le missile sur le poste de tir léger LWL (Light Weight Launcher), classé parmi ses armes légères.
+
+Le tube de lancement et le viseur reposent sur un trépied repliable, et le LWL pèse 73,3 kg selon l'Ejército de Tierra. Le guidage est semi-automatique sur la ligne de visée : le tireur garde le viseur sur la cible, et les ordres de pilotage parviennent au missile par le fil. L'armée annonce une portée allant jusqu'à 4 km ; Wikipedia donne 3 750 m pour les missiles actuels, valeur retenue dans STORM. Le TOW-2A pèse 22,6 kg et porte une charge de 5,9 kg.
+
+Dans STORM, l'équipe TOW est l'élément antichar lourd de l'infanterie espagnole, et sa principale limite est que le tireur doit suivre la cible pendant tout le vol du missile, ce qui expose l'équipe aux tirs de riposte ; l'effectif de l'équipe et sa dotation en missiles ne sont pas publiés et sont estimés.'''
+
+[image]
+file = "images/ground/tow-team.webp"
+title = "At home on the range, SC Army National Guard troops blast targets with TOW missiles 121127-Z-OQ455-004.jpg"
+author = "Sgt. 1st Class Raymond Drumsta"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:At_home_on_the_range%2C_SC_Army_National_Guard_troops_blast_targets_with_TOW_missiles_121127-Z-OQ455-004.jpg"
+illustration = true
+note = "Équipe TOW de la Garde nationale de l'US Army (Caroline du Sud) au tir depuis un trépied ; aucune photo libre d'une équipe TOW espagnole débarquée trouvée"

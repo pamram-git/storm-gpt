@@ -1,0 +1,20 @@
+key = "f108-cf-100"
+name = "CFM International F108-CF-100"
+kind = "turbofan"
+manufacturer = "CFM International"
+
+[thrust_dry]
+value = 96100.0
+unit = "N"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "21 600 lbf par moteur (96,2 kN selon la page)"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

@@ -1,0 +1,156 @@
+key = "osa-akm"
+name = "Osa-AKM (9A33BM3)"
+category = "short-range-air-defence"
+nations = ["PL", "GR", "RO", "BG", "RU"]
+official = "9К33М3 «Оса-АКМ»"
+nato = "SA-8 Gecko"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "ausairpower-9k33-osa"
+note = "Osa en 1972, Osa-AK en 1975, Osa-AKM en 1980 ; Pologne : 64 systèmes portés au standard Osa-AKM-P1 ; Grèce : 38 Osa-M ; Roumanie : 16 ; Bulgarie : 24 (IISS 2024 d après Wikipedia)"
+
+[length]
+value = 9.14
+unit = "m"
+class = "P"
+source = "wikipedia-9k33-osa"
+
+[width]
+value = 2.75
+unit = "m"
+class = "P"
+source = "wikipedia-9k33-osa"
+
+[height]
+value = 4.2
+unit = "m"
+class = "P"
+source = "wikipedia-9k33-osa"
+note = "mât du radar replié"
+
+[mass_combat]
+value = 17500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-9k33-osa"
+note = "17,5 t ; masse du système de 18,7 à 19 t selon ausairpower"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-9k33-osa"
+
+[chassis]
+value = "BAZ-5937"
+class = "P"
+source = "wikipedia-9k33-osa"
+note = "châssis à six roues, entièrement amphibie (8 km/h à la nage)"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-9k33-osa"
+note = "80 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-9k33-osa"
+
+[reaction_time]
+value = 26.0
+unit = "s"
+class = "P"
+source = "wikipedia-9k33-osa"
+note = "environ 26 s entre la détection et le tir ; 26 à 34 s selon ausairpower"
+
+[visual_range]
+value = 7200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 413.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 620.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 413.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 620.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:1s51m3"
+source = "wikipedia-9k33-osa"
+note = "radar d acquisition en bande C, poursuite et deux radars de guidage en bande J, portés par le véhicule"
+
+[[store]]
+key = "dbs:munition:9m33m3"
+source = "wikipedia-9k33-osa"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-9k33-osa"
+note = "six missiles en conteneurs étanches"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-9k33-osa", "ausairpower-9k33-osa"]
+updated = "2026-12-02"
+en = '''The 9K33M3 Osa-AKM (NATO name SA-8 Gecko) is a Soviet self-propelled short-range surface-to-air missile system, in service in this version from 1980. The original Osa appeared in 1972 and the Osa-AK in 1975. Poland operates 64 systems upgraded to the Osa-AKM-P1 standard, Greece 38 Osa-M, Romania 16 and Bulgaria 24.
+
+Everything needed to fight is carried on one vehicle, the amphibious six-wheeled BAZ-5937, which is 9.14 m long, 2.75 m wide and 4.2 m high with the radar mast folded, and weighs 17.5 tonnes. It reaches 80 km/h on roads, has a range of 500 km and swims at 8 km/h. The crew is five. A C-band acquisition radar, a tracking radar and two J-band guidance radars sit on the vehicle, which carries six 9M33M3 missiles in sealed containers. About 26 s pass between detection and firing.
+
+In STORM the Osa-AKM gives mobile low-altitude air defence to a manoeuvre brigade, able to engage while moving between stops. Its main limits are its short range and the emissions of its radars, which are easily located, and the vehicle's light armour.'''
+fr = '''Le 9K33M3 Osa-AKM (nom OTAN SA-8 Gecko) est un système sol-air soviétique automoteur à courte portée, en service dans cette version à partir de 1980. L'Osa d'origine date de 1972 et l'Osa-AK de 1975. La Pologne exploite 64 systèmes portés au standard Osa-AKM-P1, la Grèce 38 Osa-M, la Roumanie 16 et la Bulgarie 24.
+
+Tout ce qu'il faut pour combattre se trouve sur un seul véhicule, le BAZ-5937 amphibie à six roues, long de 9,14 m, large de 2,75 m et haut de 4,2 m mât radar replié, pour 17,5 tonnes. Il atteint 80 km/h sur route, a une autonomie de 500 km et nage à 8 km/h. L'équipage compte cinq hommes. Un radar d'acquisition en bande C, un radar de poursuite et deux radars de guidage en bande J sont portés par le véhicule, qui emporte six missiles 9M33M3 en conteneurs étanches. Environ 26 s s'écoulent entre la détection et le tir.
+
+Dans STORM, l'Osa-AKM apporte une défense aérienne mobile à basse altitude à une brigade de manœuvre et peut engager en roulant entre deux arrêts. Ses principales limites sont sa courte portée, les émissions de ses radars, faciles à localiser, et le blindage léger du véhicule.'''
+
+[image]
+file = "images/ground/osa-akm.webp"
+title = "9K33 Osa of the Russian Army.jpg"
+author = "Andrew"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:9K33_Osa_of_the_Russian_Army.jpg"
+illustration = true
+note = "9K33 Osa russe"

@@ -1,0 +1,26 @@
+key = "it-centauro-recon-squadron"
+name = "Squadrone esplorante Centauro"
+nations = ["IT"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:centauro"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Six Centauro par escadron de reconnaissance."
+
+[[member]]
+key = "dbs:ground:iveco-lmv"
+role = "support"
+
+[member.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Douze VTLM Lince par escadron de reconnaissance."

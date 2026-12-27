@@ -1,0 +1,16 @@
+key = "trml-4d"
+name = "Hensoldt TRML-4D"
+kind = "radar-ground-air-search"
+manufacturer = "Hensoldt"
+
+[band]
+value = "C"
+class = "P"
+source = "diehl-iris-t-slm-fire-unit"
+
+[range_max]
+value = 250000.0
+unit = "m"
+class = "P"
+source = "diehl-iris-t-slm-fire-unit"
+note = "radar AESA 3D, couverture sur 360°, site jusqu à 90°"

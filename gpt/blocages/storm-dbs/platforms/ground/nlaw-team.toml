@@ -1,0 +1,56 @@
+key = "nlaw-team"
+name = "Équipe NLAW"
+category = "infantry-team"
+nations = ["GB", "FI", "SE", "CH", "LU", "ID", "MY", "UA"]
+manufacturer = "Saab Bofors Dynamics, Thales Air Defence"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "wikipedia-nlaw"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-nlaw"
+note = "un tireur ; arme à usage unique tirée à l épaule"
+
+[[store]]
+key = "dbs:munition:nlaw"
+source = "wikipedia-nlaw"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-nlaw"
+note = "une arme prête au tir ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/nlaw-team.webp"
+title = "UA soldiers NLAW training 02.jpg"
+author = "Ukrainian Ground Forces"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:UA_soldiers_NLAW_training_02.jpg"
+
+[description]
+sources = ["wikipedia-nlaw"]
+updated = "2026-12-01"
+en = '''This entry is an infantry soldier armed with the NLAW (Next-generation Light Anti-tank Weapon), a short-range anti-tank missile developed by Saab Bofors Dynamics with Thales Air Defence for the British and Swedish armies, in service since 2009. It has also been adopted by Finland, Switzerland, Luxembourg, Indonesia and Malaysia, and became famous in Ukraine in 2022.
+
+The single-use weapon weighs 12.5 kilograms and is fired from the shoulder by one soldier, even from inside a building thanks to its soft launch. Its predicted line-of-sight guidance needs only a few seconds of tracking before firing, after which the missile flies on its own. It can attack a tank from above, detonating its shaped charge as it flies over the target, or directly. Its effective range is 20 to 800 metres.
+
+In STORM the NLAW team is a light infantry anti-tank unit, deadly at short range against tanks hit through their thinner roof armour.'''
+fr = '''Cette entrée est un fantassin armé du NLAW (Next-generation Light Anti-tank Weapon), missile antichar à courte portée développé par Saab Bofors Dynamics avec Thales Air Defence pour les armées britannique et suédoise, en service depuis 2009. Il est aussi adopté par la Finlande, la Suisse, le Luxembourg, l'Indonésie et la Malaisie, et devient célèbre en Ukraine en 2022.
+
+L'arme à usage unique pèse 12,5 kilogrammes et se tire à l'épaule par un seul soldat, même depuis l'intérieur d'un bâtiment grâce à son départ à faible signature. Son guidage par ligne de visée prédite ne demande que quelques secondes de poursuite avant le tir, après quoi le missile vole seul. Il peut attaquer un char par le dessus, en faisant détoner sa charge creuse au survol de la cible, ou en tir direct. Sa portée efficace va de 20 à 800 mètres.
+
+Dans STORM, l'équipe NLAW est une unité antichar d'infanterie légère, redoutable à courte distance contre les chars frappés par leur toit, moins blindé.'''

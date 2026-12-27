@@ -1,0 +1,257 @@
+key = "wildcat-hma2"
+name = "Wildcat HMA2 (AW159)"
+category = "naval-helicopter"
+nations = ["GB"]
+manufacturer = "Leonardo Helicopters (AgustaWestland)"
+official = "Wildcat HMA Mk2"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-aw159"
+note = "premier déploiement opérationnel en mer début 2015 ; 28 HMA2"
+
+[length]
+value = 15.24
+unit = "m"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 12.8
+unit = "m"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+
+[height]
+value = 3.73
+unit = "m"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+
+[mass_empty]
+value = 3300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+
+[mass_max]
+value = 6000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+
+[fuel_internal]
+value = 776.0
+unit = "kg"
+class = "P"
+source = "mod-701-wildcat"
+note = "776 kg en remplissage sous pression (densité 0,815)"
+
+[speed_max]
+value = 86.39
+unit = "m/s"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+note = "311 km/h"
+
+[speed_cruise]
+value = 73.06
+unit = "m/s"
+class = "P"
+source = "pzl-aw159"
+note = "vitesse de croisière maximale, 263 km/h"
+
+[ceiling]
+value = 5865.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:as565-panther"
+why = "plafond pratique non publié (seuls les plafonds en vol stationnaire le sont) ; hélicoptère de marine biturbine de même masse (6 t contre 4,3 t) et de même rôle que le Panther"
+
+[range_internal]
+value = 777000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+note = "420 milles nautiques"
+
+[range_ferry]
+value = 963000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+note = "520 milles nautiques"
+
+[endurance]
+value = 8100.0
+unit = "s"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+note = "2 h 15 (4 h 30 avec réservoirs supplémentaires)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+
+[rcs_front]
+value = 2.41
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 4.83
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 7.24
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.000806
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 6400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1323.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:cts800-4n"
+count = 2
+source = "wikipedia-aw159"
+
+[[sensor]]
+key = "dbs:sensor:seaspray-7400e"
+source = "wikipedia-aw159"
+note = "boule optronique MX-15 non saisie"
+
+[[store]]
+key = "dbs:munition:sting-ray"
+source = "wikipedia-aw159"
+note = "Sting Ray et grenades Mk 11"
+
+[[store]]
+key = "dbs:munition:martlet"
+source = "wikipedia-aw159"
+note = "jusqu à 20 missiles Martlet"
+
+[[store]]
+key = "dbs:munition:sea-venom"
+source = "wikipedia-aw159"
+note = "jusqu à 4 missiles Sea Venom"
+
+[[loadout]]
+key = "martlet-20"
+name = "Antisurface léger, vingt Martlet"
+items = [{ store = "dbs:munition:martlet", count = 20 }]
+source = "wikipedia-aw159"
+note = "jusqu à 20 Martlet contre les embarcations rapides et les drones"
+
+[[loadout]]
+key = "sea-venom-4"
+name = "Antinavire, quatre Sea Venom"
+items = [{ store = "dbs:munition:sea-venom", count = 4 }]
+source = "wikipedia-aw159"
+note = "jusqu à 4 Sea Venom contre les navires plus grands"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-aw159"
+note = "Browning M3M de 12,7 mm sur pivot (Navy), version à cadence élevée de la M2"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-aw159"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/air/wildcat-hma2.webp"
+title = "UK RN Black Cats AgustaWestland AW159 Wildcat HMA2 ZZ515 ILA Berlin 2016 06.jpg"
+author = "Julian Herzog"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:UK_RN_Black_Cats_AgustaWestland_AW159_Wildcat_HMA2_ZZ515_ILA_Berlin_2016_06.jpg"
+
+[description]
+sources = ["wikipedia-aw159", "mod-701-wildcat"]
+updated = "2026-11-30"
+en = '''The AgustaWestland AW159 Wildcat is a British multi-role helicopter developed from the Westland Lynx, of which it keeps the general layout but renews almost everything: a new airframe built with modern methods, more powerful LHTEC CTS800 turboshafts, a digital cockpit and a new tail. It first flew in 2009 and entered service in the mid-2010s with the British Army (AH1) and the Royal Navy (HMA2), replacing the Lynx.
+
+The naval Wildcat HMA2 embarks on destroyers, frigates and support ships. Its Seaspray 7000E active electronically scanned radar and its stabilised optronic turret let it detect and identify surface vessels at long range and in all weathers. It carries Sting Ray torpedoes and depth charges against submarines, and two families of lightweight missiles developed for it: the Martlet against small fast boats and drones, and the Sea Venom against larger vessels. A door-mounted machine gun completes its armament.
+
+The Wildcat has also been exported to South Korea and the Philippines. In STORM the Wildcat HMA2 is the anti-surface and light anti-submarine helicopter of British warships, a quick-reaction asset against fast attack craft.'''
+fr = '''L'AgustaWestland AW159 Wildcat est un hélicoptère multirôle britannique développé à partir du Westland Lynx, dont il garde l'architecture générale mais renouvelle presque tout : une nouvelle cellule construite selon des méthodes modernes, des turbomoteurs LHTEC CTS800 plus puissants, un poste de pilotage numérique et une nouvelle queue. Il vole pour la première fois en 2009 et entre en service au milieu des années 2010 dans la British Army (AH1) et la Royal Navy (HMA2), en remplacement du Lynx.
+
+Le Wildcat HMA2 naval embarque sur les destroyers, frégates et navires de soutien. Son radar à balayage électronique actif Seaspray 7000E et sa tourelle optronique stabilisée lui permettent de détecter et d'identifier les navires de surface à grande distance et par tous temps. Il emporte des torpilles Sting Ray et des grenades contre les sous-marins, et deux familles de missiles légers développées pour lui : le Martlet contre les petites embarcations rapides et les drones, et le Sea Venom contre les navires plus grands. Une mitrailleuse de sabord complète son armement.
+
+Le Wildcat est aussi exporté en Corée du Sud et aux Philippines. Dans STORM, le Wildcat HMA2 est l'hélicoptère antisurface et anti-sous-marin léger des bâtiments britanniques, un moyen de réaction rapide contre les embarcations d'attaque.'''

@@ -1,0 +1,28 @@
+key = "fuel-tank-1300l-mirage-2000"
+name = "Réservoir largable de 1 300 l (Mirage 2000, ventral)"
+kind = "drop-tank"
+nations = ["FR", "GR", "IN", "AE", "QA", "TW", "BR", "PE", "EG"]
+
+[fuel_volume]
+value = 1.3
+unit = "m3"
+class = "P"
+source = "fas-mirage-2000"
+ref = "Drop Tanks"
+note = "réservoir de 1 300 litres (1 038 kg de carburant)"
+
+[fuel_capacity]
+value = 1040.0
+unit = "kg"
+class = "C"
+model = "drop-tank-fuel-v1"
+inputs = ["fuel_volume"]
+note = "1300 l × 0,80 kg/l (carburéacteur)"
+
+[mass]
+value = 125.0
+unit = "kg"
+class = "C"
+model = "drop-tank-mass-v1"
+inputs = ["fuel_capacity"]
+note = "12 % du carburant contenu (rapport du réservoir de 370 gallons du F-16)"

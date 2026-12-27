@@ -1,0 +1,18 @@
+key = "an-apy-10"
+name = "Raytheon AN/APY-10"
+kind = "radar-airborne-maritime"
+manufacturer = "Raytheon"
+
+[band]
+value = "X"
+class = "P"
+source = "militaryaerospace-apy-10"
+note = "radar multifonction à balayage mécanique en bande X"
+
+[rotation_rate]
+value = 6.283
+unit = "rad/s"
+class = "P"
+source = "fcc-apy-10"
+ref = "Search mode"
+note = "60 tours par minute en mode recherche ; 300 en mode périscope"

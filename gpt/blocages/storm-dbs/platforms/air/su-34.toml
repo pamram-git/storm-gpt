@@ -1,0 +1,286 @@
+key = "su-34"
+name = "Su-34 (Fullback)"
+official = "Su-34"
+nato = "Fullback"
+category = "attack"
+nations = ["RU"]
+manufacturer = "Sukhoi (UAC)"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "dvids-su-34"
+note = "entrée en service en 2014"
+
+[length]
+value = 23.4
+unit = "m"
+class = "P"
+source = "uac-su-34"
+ref = "Dimensions"
+
+[span]
+value = 15.2
+unit = "m"
+class = "P"
+source = "uac-su-34"
+ref = "Dimensions"
+note = "la plupart des autres sources donnent 14,7 m"
+
+[height]
+value = 6.09
+unit = "m"
+class = "P"
+source = "uac-su-34"
+ref = "Dimensions"
+
+[mass_normal]
+value = 39500.0
+unit = "kg"
+class = "P"
+source = "uac-su-34"
+ref = "Flight specifications"
+
+[mass_max]
+value = 45100.0
+unit = "kg"
+class = "P"
+source = "milavia-su-34"
+ref = "Weights"
+
+[fuel_internal]
+value = 12100.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-su-34"
+note = "deux réservoirs de voilure et quatre de fuselage"
+
+[payload_max]
+value = 8500.0
+unit = "kg"
+class = "P"
+source = "uac-su-34"
+ref = "Maximum combat load"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "uac-su-34"
+
+[speed_max_sea_level]
+value = 305.56
+unit = "m/s"
+class = "P"
+source = "uac-su-34"
+ref = "Without mounted items, export Su-34E"
+
+[speed_max_altitude]
+value = 416.67
+unit = "m/s"
+class = "P"
+source = "uac-su-34"
+ref = "Without mounted items, export Su-34E"
+note = "d autres sources donnent 1 900 km/h"
+
+[ceiling]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "uac-su-34"
+ref = "Practical ceiling without mounted items"
+
+[radius_max]
+value = 1700000.0
+unit = "m"
+class = "P"
+source = "uac-su-34"
+ref = "Maximum action radius with fuel pods"
+
+[range_ferry]
+value = 4250000.0
+unit = "m"
+class = "P"
+source = "uac-su-34"
+ref = "Ferry range"
+
+[g_max]
+value = 7.5
+unit = "1"
+class = "P"
+source = "uac-su-34"
+ref = "Maximum service overload"
+
+[mass_empty]
+value = 22500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-34"
+ref = "Specifications"
+
+[wing_area]
+value = 62.04
+unit = "m2"
+class = "P"
+source = "wikipedia-su-34"
+ref = "Specifications"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-34"
+ref = "Specifications"
+
+[rcs_front]
+value = 13.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 65.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 19.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 79.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00285
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 10500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:al-31f"
+count = 2
+
+[[store]]
+key = "dbs:munition:kh-35u"
+source = "armyrecognition-kh-35u-su-34"
+
+[[store]]
+key = "dbs:munition:kh-31a"
+source = "redstar-kh-31ad"
+ref = "Aircraft-bearer, famille Kh-31A"
+
+[[sensor]]
+key = "dbs:sensor:platan"
+source = "twz-su-34"
+ref = "viseur laser et télévision du système K-102"
+
+[[sensor]]
+key = "dbs:sensor:v004"
+source = "twz-su-34"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-gsh-30-1"
+ref = "Su-27, Su-30, Su-34, Su-35 : un canon, 150 coups"
+
+[[sensor]]
+key = "dbs:sensor:l-175v"
+source = "wikipedia-khibiny"
+note = "L-175V Khibiny-10V du Su-34, avec blocs de renseignement électronique ; brouillage non modélisé ici"
+
+[[loadout]]
+key = "bombes-planantes"
+name = "Bombes planantes : 4 FAB-500 UMPK"
+items = [{ store = "dbs:munition:fab-500-umpk", count = 4 }]
+source = "armyrecognition-su-34-fab-500t-2026"
+ref = "article"
+note = "la source montre des FAB-500T à kit planant (désignation non confirmée), rapprochées du FAB-500 UMPK"
+
+[[comm]]
+key = "dbs:comm:tks-2m"
+source = "armada-russian-iads-4-2023"
+note = "terminaux du Su-34"
+
+[[store]]
+key = "dbs:munition:kh-31p"
+source = "wikipedia-kh-31"
+ref = "Platforms"
+
+[[store]]
+key = "dbs:munition:fab-500-umpk"
+source = "wikipedia-umpk"
+note = "Su-34 avec quatre ODAB-500 à kit UMPK (avril 2024) et FAB-3000 UMPK"
+
+[[store]]
+key = "dbs:munition:kab-500s-e"
+source = "wikipedia-kab-500s-e"
+note = "photographie de KAB-500S-E montées sur Su-34 à Lattaquié"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-3000"
+source = "airforce-technology-su-34"
+ref = "Su-34 design and cockpit"
+note = "jusqu'à trois réservoirs de 3 000 litres ; emport choisi par le scénario"
+
+[image]
+file = "images/air/su-34.webp"
+title = "Russian Air Force, RF-81857, Sukhoi Su-34 (51525365450).jpg"
+author = "Anna Zvereva"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3ARussian_Air_Force%2C_RF-81857%2C_Sukhoi_Su-34_%2851525365450%29.jpg"
+
+[description]
+sources = ["wikipedia-su-34"]
+updated = "2026-11-30"
+en = '''The Sukhoi Su-34 is a Russian fighter-bomber derived from the Su-27, intended to replace the Su-24 in long-range strike missions. Its most distinctive feature is a wide, flattened nose housing an armoured cockpit where the pilot and the navigator sit side by side; for long missions the crew can stand up, rest and heat meals in the space behind their seats. The first aircraft flew in 1990, but funding problems delayed the programme and series deliveries only began in the late 2000s, with official entry into service in 2014.
+
+Two AL-31F-M1 turbofans give it a long range, extended by in-flight refuelling. Its multi-mode radar, an optronic targeting system and a self-protection suite with wingtip jamming pods support attacks by day and night. It carries up to about eight tonnes of weapons on twelve pylons: guided missiles, laser- and satellite-guided bombs and, more recently, glide bombs fitted with UMPK kits.
+
+The Su-34 has been used in Syria and has been one of the main Russian strike aircraft of the war in Ukraine, where it has suffered heavy losses. In STORM it is the Russian tactical bomber for deep and stand-off strikes.'''
+fr = '''Le Soukhoï Su-34 est un chasseur-bombardier russe dérivé du Su-27, destiné à remplacer le Su-24 dans les missions de frappe à longue distance. Son trait le plus caractéristique est un large nez aplati qui abrite un poste blindé où le pilote et le navigateur sont assis côte à côte ; lors des longues missions, l'équipage peut se lever, se reposer et réchauffer des repas dans l'espace situé derrière les sièges. Le premier appareil vole en 1990, mais des problèmes de financement retardent le programme : les livraisons en série ne commencent qu'à la fin des années 2000, avec une entrée en service officielle en 2014.
+
+Deux turboréacteurs AL-31F-M1 lui donnent un long rayon d'action, prolongé par le ravitaillement en vol. Son radar multimode, un système de désignation optronique et une suite d'autoprotection avec des brouilleurs en bout d'aile permettent des attaques de jour comme de nuit. Il emporte jusqu'à environ huit tonnes d'armement sur douze points d'emport : missiles guidés, bombes à guidage laser ou satellite et, plus récemment, bombes planantes équipées de kits UMPK.
+
+Le Su-34 a été employé en Syrie et compte parmi les principaux avions de frappe russes de la guerre en Ukraine, où il a subi de lourdes pertes. Dans STORM, c'est le bombardier tactique russe pour les frappes dans la profondeur et à distance de sécurité.'''

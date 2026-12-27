@@ -1,0 +1,237 @@
+key = "cv9030n"
+name = "CV9030N"
+category = "infantry-fighting-vehicle"
+nations = ["NO"]
+manufacturer = "Hägglunds (BAE Systems)"
+official = "CV9030N"
+
+[in_service]
+value = 1996
+unit = "year"
+class = "P"
+source = "fighting-vehicles-cv9030"
+note = "104 commandés en 1994, livrés de 1996 à 2000"
+
+[length]
+value = 6.6
+unit = "m"
+class = "P"
+source = "army-guide-cv9030n"
+
+[width]
+value = 3.2
+unit = "m"
+class = "P"
+source = "army-guide-cv9030n"
+
+[height]
+value = 2.8
+unit = "m"
+class = "P"
+source = "army-guide-cv9030n"
+
+[mass_combat]
+value = 28000.0
+unit = "kg"
+class = "P"
+source = "army-guide-cv9030n"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "army-guide-cv9030n"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "army-guide-cv9030n"
+
+[power]
+value = 451200.0
+unit = "W"
+class = "P"
+source = "army-guide-cv9030n"
+note = "Scania DI14, 605 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "army-guide-cv9030n"
+note = "70 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "army-guide-cv9030n"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection périphérique contre le 14,5 mm perforant de la famille CV90 (Wikipedia CV90) : B-32, 32 mm à 500 m ; surblindage MEXAS non compté"
+
+[threat_turret_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "même protection"
+
+[threat_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "même protection"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "army-guide-cv9030n"
+note = "viseur Saab UTAAS avec télémètre laser intégré et voie thermique"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "army-guide-cv9030n"
+note = "canon stabilisé sur deux axes"
+
+[visual_range]
+value = 4800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 215.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 323.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 215.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 323.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side"]
+note = "pénétration de la menace arrêtée"
+
+[thermal_generation]
+value = 1.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 2 plateforme(s) entrée(s) en service dans les années 1990"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "army-guide-cv9030n"
+
+[weapon.count]
+value = 320
+unit = "1"
+class = "P"
+source = "army-guide-cv9030n"
+note = "dont 80 dans le chargeur"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "army-guide-cv9030n"
+note = "MG 3 de 7,62 mm coaxiale à gauche du canon de 30 mm ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/cv9030n.webp"
+title = "CV9030N Cold challenge 2011.jpg"
+author = "Tobias Tofte"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:CV9030N_Cold_challenge_2011.jpg"
+
+[description]
+sources = ["fighting-vehicles-cv9030", "army-guide-cv9030n"]
+updated = "2026-11-30"
+en = '''The CV9030N is the Norwegian version of the CV90 tracked infantry fighting vehicle, built by Hägglunds, now BAE Systems, and delivered from 1996; it was the first export version of the family. Norway later ordered newer CV90s and rebuilt its fleet to more modern standards.
+
+The vehicle is armed with a two-man turret fitted with a 30 mm Mk44 Bushmaster II cannon and a coaxial machine gun, and carries a crew of three and seven or eight soldiers. Weighing about 25 tonnes, it is designed for operations in the snow, mountains and forests of the north, with wide tracks and good cold-weather performance. Its protection covers small arms, heavy machine guns at the front and fragments, and it can receive additional armour.
+
+In STORM the CV9030N is a Norwegian infantry fighting vehicle armed with a 30 mm cannon, suited to northern terrain.'''
+fr = '''Le CV9030N est la version norvégienne du véhicule de combat d'infanterie chenillé CV90, construite par Hägglunds, aujourd'hui BAE Systems, et livrée à partir de 1996 ; ce fut la première version d'exportation de la famille. La Norvège a ensuite commandé des CV90 plus récents et reconstruit son parc à des standards plus modernes.
+
+Le véhicule est armé d'une tourelle biplace équipée d'un canon Mk44 Bushmaster II de 30 mm et d'une mitrailleuse coaxiale, et transporte un équipage de trois et sept ou huit soldats. D'environ 25 tonnes, il est conçu pour la neige, la montagne et les forêts du nord, avec des chenilles larges et de bonnes performances par grand froid. Sa protection couvre les armes légères, les mitrailleuses lourdes à l'avant et les éclats, et il peut recevoir un blindage additionnel.
+
+Dans STORM, le CV9030N est un véhicule de combat d'infanterie norvégien armé d'un canon de 30 mm, adapté au terrain nordique.'''

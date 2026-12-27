@@ -1,0 +1,11 @@
+key = "astazou-xiv"
+name = "Turbomeca Astazou XIV"
+kind = "turboshaft"
+manufacturer = "Turbomeca (Safran)"
+
+[power_max]
+value = 640000.0
+unit = "W"
+class = "P"
+source = "defense-gazelle-hot"
+note = "870 ch"

@@ -1,0 +1,285 @@
+key = "atlantique-2"
+name = "Dassault Atlantique 2 (standard 6)"
+category = "maritime-patrol"
+nations = ["FR"]
+manufacturer = "Dassault Aviation"
+official = "Atlantique 2 (ATL2)"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "dassault-atl2"
+note = "premier appareil de série livré à la Marine en 1989 ; 18 appareils portés au standard 6, le dernier livré le 17 février 2026"
+
+[crew]
+value = 12
+unit = "persons"
+class = "P"
+source = "wikipedia-atlantic"
+ref = "Specifications"
+note = "12 à 14 personnes selon le ministère des Armées"
+
+[length]
+value = 31.62
+unit = "m"
+class = "P"
+source = "wikipedia-atlantic"
+ref = "Specifications"
+
+[span]
+value = 37.42
+unit = "m"
+class = "P"
+source = "wikipedia-atlantic"
+ref = "Specifications"
+note = "nacelles de bout d aile comprises"
+
+[height]
+value = 10.89
+unit = "m"
+class = "P"
+source = "wikipedia-atlantic"
+ref = "Specifications"
+
+[wing_area]
+value = 120.34
+unit = "m2"
+class = "P"
+source = "wikipedia-atlantic"
+ref = "Specifications"
+
+[mass_empty]
+value = 25400.0
+unit = "kg"
+class = "P"
+source = "dassault-atl2"
+
+[mass_max]
+value = 46200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-atlantic"
+ref = "Specifications"
+
+[fuel_internal]
+value = 17000.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:il-38n"
+why = "carburant non publié ; masse maximale moins masse à vide et charge maximale publiées (46,2 − 25,7 − 3,5 t) ; patrouilleur maritime turbopropulsé de même formule que l Il-38N, dont le carburant publié fait 45 % de la masse maximale contre 37 % ici"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-atlantic"
+note = "turbopropulseurs Rolls-Royce Tyne"
+
+[speed_max]
+value = 180.06
+unit = "m/s"
+class = "P"
+source = "dassault-atl2"
+note = "350 nœuds (648 km/h) ; vitesse de croisière non publiée par Dassault ni par la Marine nationale"
+
+[speed_patrol]
+value = 87.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-atlantic"
+ref = "Specifications"
+note = "vitesse de patrouille 315 km/h (170 nœuds) ; ce n'est pas la croisière de meilleure distance que perf-propeller-v1 lit dans speed_cruise : 315 km/h × 18 h d'endurance ne font que 5 670 km pour 7 778 km de distance publiée (le modèle de vol lui attribuait une consommation de croisière divisée par cinq et une distance franchissable de 36 738 km) ; sans croisière publiée cohérente, le modèle prend 0,6 × la vitesse maximale"
+
+[range_ferry]
+value = 7778000.0
+unit = "m"
+class = "P"
+source = "dassault-atl2"
+note = "distance maximale 4 200 milles nautiques"
+
+[endurance]
+value = 64800.0
+unit = "s"
+class = "P"
+source = "wikipedia-atlantic"
+ref = "Specifications"
+note = "18 heures de mission"
+
+[ceiling]
+value = 9145.0
+unit = "m"
+class = "P"
+source = "wikipedia-atlantic"
+ref = "Specifications"
+
+[payload_max]
+value = 3500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-atlantic"
+note = "charge interne et externe jusqu à 3 500 kg"
+
+[rcs_front]
+value = 41.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 125.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 49.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 166.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00219
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 18700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:tyne-rty20"
+count = 2
+source = "wikipedia-atlantic"
+
+[[sensor]]
+key = "dbs:sensor:searchmaster"
+source = "wikipedia-atlantic"
+note = "radar à antenne active du standard 6, dérivé du RBE2"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-atlantic"
+note = "torpilles MU90 Impact depuis juillet 2014"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-atlantic"
+
+[[store]]
+key = "dbs:munition:exocet-am39"
+source = "wikipedia-atlantic"
+note = "deux Exocet AM39"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-atlantic"
+
+[[store]]
+key = "dbs:munition:gbu-12"
+source = "wikipedia-atlantic"
+note = "bombes guidées laser GBU-12 employées au Mali et en Irak ; nombre non publié"
+
+[[loadout]]
+key = "torpilles"
+name = "Lutte anti-sous-marine : 8 MU90"
+items = [{ store = "dbs:munition:mu90", count = 8 }]
+source = "wikipedia-fr-atlantique"
+ref = "Armement"
+note = "charge maximale publiée, en soute"
+
+[[loadout]]
+key = "mixte"
+name = "Mixte : 1 Exocet AM39, 3 MU90"
+items = [{ store = "dbs:munition:exocet-am39", count = 1 }, { store = "dbs:munition:mu90", count = 3 }]
+source = "wikipedia-fr-atlantique"
+ref = "Armement"
+note = "type de torpille du panachage non précisé (Mk 46 ou MU90)"
+
+[[loadout]]
+key = "bombardement"
+name = "Bombardement : 4 GBU-12"
+items = [{ store = "dbs:munition:gbu-12", count = 4 }]
+source = "wikipedia-fr-atlantique"
+ref = "Armement"
+note = "emport en soute"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/atlantique-2.webp"
+title = "ATLANTIC MARINE NATIONALE 14 JUILLET 2018 (41592245950).jpg"
+author = "ERIC SALARD from PARIS, FRANCE"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:ATLANTIC_MARINE_NATIONALE_14_JUILLET_2018_(41592245950).jpg"
+
+[description]
+sources = ["wikipedia-atlantic", "dassault-atl2", "navalnews-atl2-std6"]
+updated = "2026-12-01"
+en = '''The Atlantique 2 (ATL2) is a French maritime patrol aircraft built by Dassault Aviation, a modernised successor to the Breguet Atlantic of the 1960s. It keeps the general layout of its predecessor, two Rolls-Royce Tyne turboprops, a long fuselage with a weapons bay and a large crew, but receives new electronics. It first flew in 1981 and entered service with the French Navy in 1989; 28 were built.
+
+Its primary mission is anti-submarine warfare: it detects submarines with sonobuoys, a magnetic anomaly detector and its radar, and attacks them with lightweight torpedoes such as the MU90. It can also fire the Exocet AM39 anti-ship missile and, since operations in the Sahel, drop laser-guided bombs and carry out long overland surveillance missions thanks to its endurance of more than ten hours. The Standard 6 renovation, delivered from 2019, brings the Thales Searchmaster active electronically scanned radar, a new tactical system, an improved acoustic processing chain and a modern electro-optical turret.
+
+In STORM the Atlantique 2 is a long-endurance patrol aircraft: it hunts submarines, monitors vast maritime areas and can strike ships with Exocet missiles, but it must stay away from enemy air defences.'''
+fr = '''L'Atlantique 2 (ATL2) est un avion de patrouille maritime français construit par Dassault Aviation, successeur modernisé du Breguet Atlantic des années 1960. Il reprend l'architecture générale de son prédécesseur, deux turbopropulseurs Rolls-Royce Tyne, un long fuselage avec une soute à armement et un équipage nombreux, mais reçoit une électronique nouvelle. Il vole pour la première fois en 1981 et entre en service dans la Marine nationale en 1989 ; 28 exemplaires sont construits.
+
+Sa mission première est la lutte anti-sous-marine : il détecte les sous-marins avec des bouées acoustiques, un détecteur d'anomalie magnétique et son radar, et les attaque avec des torpilles légères comme la MU90. Il peut aussi tirer le missile antinavire Exocet AM39 et, depuis les opérations au Sahel, larguer des bombes guidées laser et mener de longues missions de surveillance au-dessus des terres grâce à son endurance de plus de dix heures. La rénovation Standard 6, livrée à partir de 2019, apporte le radar à antenne active Searchmaster de Thales, un nouveau système tactique, une chaîne de traitement acoustique améliorée et une tourelle optronique moderne.
+
+Dans STORM, l'Atlantique 2 est un avion de patrouille à grande endurance : il chasse les sous-marins, surveille de vastes espaces maritimes et peut frapper les navires avec ses missiles Exocet, mais doit rester à l'écart des défenses aériennes adverses.'''

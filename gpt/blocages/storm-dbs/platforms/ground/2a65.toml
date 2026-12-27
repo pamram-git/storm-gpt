@@ -1,0 +1,110 @@
+key = "2a65"
+name = "2A65 Msta-B 152 mm (pièce)"
+category = "towed-artillery"
+nations = ["RU"]
+official = "152-мм гаубица 2А65 «Мста-Б»"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-2a65"
+note = "en service depuis 1987 ; Russie : environ 400 (Military Balance 2024, d après Wikipedia), le texte en estime 370 en service actif ; tracteur KrAZ-260 ou Ural-4320 (6x6)"
+
+[length]
+value = 12.7
+unit = "m"
+class = "P"
+source = "wikipedia-2a65"
+note = "longueur de la pièce"
+
+[mass_combat]
+value = 6800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2a65"
+note = "7 000 kg selon army-guide"
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "army-guide-2a65"
+note = "6 à 11 servants selon Wikipedia"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "weaponsystems-2a65"
+note = "position de route"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "fas-2a65"
+note = "80 km/h (60 à 80 km/h selon Weaponsystems.net)"
+
+[rcs_front]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 796.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1190.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:2a65"
+source = "wikipedia-2a65"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-2a65", "army-guide-2a65"]
+updated = "2026-12-03"
+en = '''The 2A65 Msta-B is a Soviet 152 mm towed howitzer, in service since 1987. Russia holds about 400 according to the Military Balance 2024 as cited by Wikipedia, although the article estimates 370 in active service. It is towed by a KrAZ-260 or Ural-4320 6x6 truck.
+
+The howitzer weighs 6.8 tonnes, or 7 tonnes according to another source, and its barrel is 12.7 m long. The crew is six according to Army Guide and between six and eleven according to Wikipedia. It fires a 152 mm shell.
+
+In STORM the 2A65 is a towed howitzer used for general fire support by artillery brigades, and its main limitation is its lack of mobility and protection: it needs a truck to move and takes time to deploy.'''
+fr = '''Le 2A65 Msta-B est un obusier tracté soviétique de 152 mm, en service depuis 1987. La Russie en détient environ 400 selon le Military Balance 2024 cité par Wikipedia, bien que l'article en estime 370 en service actif. Il est tracté par un camion KrAZ-260 ou Ural-4320 6x6.
+
+L'obusier pèse 6,8 tonnes, ou 7 tonnes selon une autre source, et son tube mesure 12,7 m de long. L'équipage est de six hommes selon Army Guide et de six à onze selon Wikipedia. Il tire un obus de 152 mm.
+
+Dans STORM, le 2A65 est un obusier tracté utilisé pour l'appui-feu général des brigades d'artillerie, et sa principale limite est son manque de mobilité et de protection : il a besoin d'un camion pour se déplacer et met du temps à se mettre en batterie.'''
+
+[image]
+file = "images/ground/2a65.webp"
+title = "2A65 Msta-B howitzer (14-11-2019) 05.jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:2A65_Msta-B_howitzer_(14-11-2019)_05.jpg"

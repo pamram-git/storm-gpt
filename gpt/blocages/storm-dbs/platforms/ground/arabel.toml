@@ -1,0 +1,46 @@
+key = "arabel"
+name = "Arabel (radar du SAMP/T)"
+category = "ground-radar"
+nations = ["FR", "IT"]
+manufacturer = "Thales"
+official = "Arabel"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:arabel"
+source = "csis-samp-t"
+note = "radar 3D à balayage électronique tournant, couverture sur 360°, 100 pistes, 10 cibles engagées"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/arabel.webp"
+title = "Salon du Bourget 20090619 110.jpg"
+author = "Georges Seguin (Okki)"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Salon_du_Bourget_20090619_110.jpg"
+
+[description]
+sources = ["csis-samp-t"]
+updated = "2026-11-30"
+en = '''Arabel is the multifunction radar of the Franco-Italian SAMP/T surface-to-air missile system, built by Thales. Mounted on a truck, it performs surveillance, tracking and guidance of Aster 30 missiles for the whole section.
+
+Arabel is an X-band phased-array radar on a rotating antenna, which gives it 360-degree coverage, unlike sector radars such as the Patriot's. It can track many targets and guide many missiles simultaneously, sending mid-course updates to the Aster missiles, which then switch to their own active radar seeker for the final phase. Its range is of the order of 100 kilometres against aircraft. The SAMP/T NG replaces it with the new Thales Ground Fire radar, with longer range and better performance against ballistic missiles.
+
+In STORM Arabel is the radar of the SAMP/T section, covering all directions and guiding its Aster missiles.'''
+fr = '''L'Arabel est le radar multifonction du système franco-italien de missiles sol-air SAMP/T, construit par Thales. Monté sur camion, il assure la veille, la poursuite et le guidage des missiles Aster 30 pour toute la section.
+
+L'Arabel est un radar à balayage électronique en bande X sur antenne tournante, ce qui lui donne une couverture sur 360 degrés, contrairement aux radars sectoriels comme celui du Patriot. Il peut poursuivre de nombreuses cibles et guider de nombreux missiles à la fois, en envoyant des recalages à mi-course aux Aster, qui passent ensuite sur leur propre autodirecteur radar actif pour la phase finale. Sa portée est de l'ordre de 100 kilomètres contre les avions. Le SAMP/T NG le remplace par le nouveau radar Ground Fire de Thales, de plus grande portée et plus performant contre les missiles balistiques.
+
+Dans STORM, l'Arabel est le radar de la section SAMP/T, qui couvre toutes les directions et guide ses missiles Aster.'''

@@ -1,0 +1,47 @@
+key = "giraffe-amb-radar"
+name = "Giraffe AMB (radar de veille 3D)"
+category = "ground-radar"
+nations = ["EE", "GB"]
+manufacturer = "Saab"
+official = "Giraffe AMB"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:giraffe-amb"
+source = "wikipedia-giraffe-radar"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-giraffe-radar", "wikipedia-sky-sabre"]
+updated = "2026-12-09"
+en = '''The Giraffe AMB is a three-dimensional air surveillance radar made by Saab, a member of the Giraffe family. It uses a digital antenna array in C band, from 5.4 to 5.9 GHz, and forms several beams at once to cover the full 360 degrees and up to 70 degrees of elevation. In STORM it is used by Estonia, whose air defence battalion operates five truck-mounted units, and by the United Kingdom, where each Sky Sabre fire group combines one Giraffe AMB on its own MAN HX77 truck with three launchers.
+
+The instrumented ranges are 30, 60 and 100 km, with a maximum detection range of about 120 km as used in the British Sky Sabre system, and an altitude coverage of up to 20 000 m. The radar and its operator position are housed in a single 6 m shelter carried by an all-terrain vehicle, with a mast of about 12 m for the antenna. A trained crew can deploy it in about 10 minutes and recover it in about six, which allows frequent moves.
+
+In STORM the Giraffe AMB is the main search sensor of Estonian and British short- and medium-range air defence units, able to provide target data to missile launchers. Its main limitation is its limited range and its emissions, which can be detected and attacked; it cannot see beyond the radar horizon, which restricts its view of low flying targets.'''
+fr = '''Le Giraffe AMB est un radar tridimensionnel de veille aérienne fabriqué par Saab, membre de la famille Giraffe. Il utilise un réseau d'antennes numérique en bande C, de 5,4 à 5,9 GHz, et forme plusieurs faisceaux à la fois pour couvrir les 360 degrés et jusqu'à 70 degrés en site. Dans STORM, il est employé par l'Estonie, dont le bataillon de défense aérienne exploite cinq unités montées sur camion, et par le Royaume-Uni, où chaque groupe de tir Sky Sabre associe un Giraffe AMB, sur son propre camion MAN HX77, à trois lanceurs.
+
+Les portées instrumentées sont de 30, 60 et 100 km, avec une portée maximale de détection d'environ 120 km telle qu'employée dans le système britannique Sky Sabre, et une couverture en altitude jusqu'à 20 000 m. Le radar et son poste d'opérateur sont logés dans un seul abri de 6 m porté par un véhicule tout-terrain, avec un mât d'environ 12 m pour l'antenne. Un équipage entraîné peut le déployer en environ 10 minutes et le replier en six, ce qui autorise de fréquents changements de position.
+
+Dans STORM, le Giraffe AMB est le principal capteur de veille des unités estoniennes et britanniques de défense aérienne à courte et moyenne portée, capable de fournir les données de cibles aux lanceurs de missiles. Sa principale limite est sa portée limitée et ses émissions, qui peuvent être détectées et attaquées ; il ne voit pas au-delà de l'horizon radar, ce qui restreint sa vue des cibles volant bas.'''
+
+[image]
+file = "images/ground/giraffe-amb-radar.webp"
+title = "Latvian Independence Day military parade 388 (26749488226).jpg"
+author = "Juris Paiders"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Latvian_Independence_Day_military_parade_388_%2826749488226%29.jpg"
+illustration = true
+note = "Radar Giraffe, défilé letton"

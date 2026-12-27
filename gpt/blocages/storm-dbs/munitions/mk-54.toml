@@ -1,0 +1,77 @@
+key = "mk-54"
+name = "Mk 54 lightweight torpedo"
+kind = "lightweight-torpedo"
+nations = ["US", "AU", "CA", "IN"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "dote-mk-54-2023"
+ref = "Program"
+note = "premier déploiement en 2004"
+
+[diameter]
+value = 0.3238
+unit = "m"
+class = "P"
+source = "usn-mk-54"
+ref = "Diameter"
+note = "12,75 pouces"
+
+[length]
+value = 2.715
+unit = "m"
+class = "P"
+source = "usn-mk-54"
+ref = "Length"
+note = "106,9 pouces"
+
+[mass]
+value = 275.3
+unit = "kg"
+class = "P"
+source = "usn-mk-54"
+ref = "Weight"
+note = "607 livres"
+
+[warhead_mass]
+value = 45.4
+unit = "kg"
+class = "P"
+source = "usn-mk-54"
+ref = "Warhead"
+note = "100 livres d explosif"
+
+[explosive_mass]
+value = 45.4
+unit = "kg"
+class = "P"
+source = "usn-mk-54"
+ref = "Warhead"
+note = "100 livres d explosif, charge massive de la famille Mk 46"
+
+[range_max]
+value = 9144.0
+unit = "m"
+class = "P"
+source = "wikipedia-mk-54"
+ref = "Operational range"
+note = "10 000 yards"
+
+[speed_max]
+value = 20.58
+unit = "m/s"
+class = "P"
+source = "ran-mark-54"
+ref = "Speed"
+note = "74,1 km/h (40 nœuds)"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"

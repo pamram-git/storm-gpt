@@ -1,0 +1,166 @@
+key = "tunguska-m1"
+name = "Tunguska-M1 (2K22M1)"
+category = "short-range-air-defence"
+nations = ["RU"]
+manufacturer = "KBP (High Precision Systems)"
+official = "2К22М1 «Тунгуска-М1»"
+nato = "SA-19 Grison"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-tunguska"
+note = "2K22M1 admis par les forces armées russes le 31 juillet 2003 ; vingt et un Tunguska-M1 livrés de 2012 à 2017"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-tunguska"
+note = "chef de bord, conducteur, tireur, opérateur radar"
+
+[length]
+value = 7.9
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[width]
+value = 3.25
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[height]
+value = 4.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+note = "environ 3,35 m radar replié"
+
+[mass_combat]
+value = 35000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tunguska"
+note = "environ 35 t"
+
+[chassis]
+value = "GM-5975"
+class = "P"
+source = "wikipedia-tunguska"
+note = "châssis chenillé GM-5975 de Metrovagonmash selon la source ; le GM-352 y est cité pour le 2S6 et le 2S6M"
+
+[power]
+value = 529400.0
+unit = "W"
+class = "P"
+source = "wikipedia-tunguska"
+note = "moteur diesel V-46 de 780 ch, limité à 710 ch sur ce véhicule"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-tunguska"
+note = "65 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tunguska"
+
+[visual_range]
+value = 6900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 462.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 462.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:1rl144m"
+source = "wikipedia-tunguska"
+
+[[store]]
+key = "dbs:munition:9m311-m1"
+source = "wikipedia-tunguska"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-tunguska"
+note = "huit missiles prêts au tir (tableau de caractéristiques)"
+
+[[weapon]]
+key = "dbs:weapon:2a38m"
+source = "wikipedia-tunguska"
+
+[weapon.count]
+value = 1904
+unit = "1"
+class = "P"
+source = "wikipedia-tunguska"
+note = "deux canons bitubes de 30 mm, 1 904 coups embarqués au total, toutes natures confondues"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/tunguska-m1.webp"
+title = "Army2016demo-085.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:Army2016demo-085.jpg"
+
+[description]
+sources = ["wikipedia-tunguska"]
+updated = "2026-12-03"
+en = '''The Tunguska-M1 (2K22M1, NATO name SA-19 Grison) is a Russian short-range air defence vehicle combining guns and missiles, developed by KBP. The armed forces accepted the 2K22M1 on 31 July 2003, and twenty-one Tunguska-M1 were delivered between 2012 and 2017.
+
+The vehicle rides on a GM-5975 tracked chassis. It is 7.9 m long, 3.25 m wide and 4.0 m high, about 3.35 m with the radar folded, and weighs about 35 tonnes. A V-46 diesel limited to 529 kW (710 hp) gives 65 km/h and a range of 500 km. The crew is four: commander, driver, gunner and radar operator. The 1RL144M radar searches all round to about 18 km. Two twin-barrelled 30 mm 2A38M guns reach 4 km and fire 2 500 rounds a minute per gun, with 1 904 rounds on board in all. Eight 9M311-M1 missiles are ready to fire, with a range of 10 km and a minimum range of 2.5 km.
+
+In STORM the Tunguska-M1 is a mobile point-defence vehicle that gives escorted units close protection against aircraft and helicopters, and its main limitation is its short reach, which is well below that of the medium-range systems it accompanies.'''
+fr = '''Le Tunguska-M1 (2K22M1, code OTAN SA-19 Grison) est un véhicule russe de défense aérienne à courte portée associant canons et missiles, développé par KBP. Les forces armées ont admis le 2K22M1 le 31 juillet 2003, et vingt et un Tunguska-M1 ont été livrés de 2012 à 2017.
+
+Le véhicule repose sur un châssis chenillé GM-5975. Il mesure 7,9 m de long, 3,25 m de large et 4,0 m de haut, environ 3,35 m radar replié, pour environ 35 tonnes. Un diesel V-46 limité à 529 kW (710 ch) donne 65 km/h et 500 km d'autonomie. L'équipage est de quatre hommes : chef de bord, conducteur, tireur et opérateur radar. Le radar 1RL144M surveille tous azimuts jusqu'à 18 km environ. Deux canons bitubes de 30 mm 2A38M portent à 4 km et tirent 2 500 coups par minute et par canon, avec 1 904 coups embarqués au total. Huit missiles 9M311-M1 sont prêts au tir, avec une portée de 10 km et une portée minimale de 2,5 km.
+
+Dans STORM, le Tunguska-M1 est un véhicule mobile de défense ponctuelle qui assure aux unités escortées une protection rapprochée contre les avions et les hélicoptères, et sa principale limite est sa courte portée, bien inférieure à celle des systèmes à moyenne portée qu'il accompagne.'''

@@ -1,0 +1,15 @@
+key = "nl-as532-cougar-squadron"
+name = "300 Squadron AS 532U2 Cougar"
+nations = ["NL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:as532-cougar"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-rnl-air-force"
+note = "Page lue : 300 Squadron avec 12 AS 532U2 Cougar Mk2."

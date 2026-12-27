@@ -1,0 +1,209 @@
+key = "protector-rg1"
+name = "Protector RG1 (MQ-9B)"
+category = "male-drone"
+nations = ["GB"]
+manufacturer = "General Atomics Aeronautical Systems"
+official = "Protector RG Mk1"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-mq-9"
+note = "premier appareil livré le 30 septembre 2023 ; seize systèmes commandés ; disponible en opérations depuis mars 2026 selon Think Defence ; remplace le Reaper, retiré en septembre 2025"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "raf-protector"
+note = "aéronef piloté à distance"
+
+[length]
+value = 11.6
+unit = "m"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+note = "famille MQ-9B SkyGuardian"
+
+[span]
+value = 24.0
+unit = "m"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+
+[mass_max]
+value = 5670.0
+unit = "kg"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+
+[fuel_internal]
+value = 2722.0
+unit = "kg"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+note = "6 000 livres"
+
+[payload_max]
+value = 2177.0
+unit = "kg"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+note = "363 kg en soute et 1 814 kg sous neuf points d emport (huit sous les ailes, un sous le fuselage)"
+
+[speed_max]
+value = 108.0
+unit = "m/s"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+note = "210 nœuds vrais, performance maximale"
+
+[range_ferry]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+note = "6 000 milles nautiques"
+
+[endurance]
+value = 144000
+unit = "s"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+note = "40 heures ; plus de 30 heures selon la RAF dans une autre mention"
+
+[ceiling]
+value = 12192.0
+unit = "m"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+note = "40 000 pieds"
+
+[rcs_front]
+value = 1.52
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 6.06
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 2.27
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 7.58
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000245
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 6100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 3.55
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:tpe331-10gd"
+source = "ga-asi-mq-9b-2026"
+note = "turbopropulseur Honeywell TPE331-10 ; puissance de la version du MQ-9B non publiée, version du MQ-9A rattachée"
+
+[[sensor]]
+key = "dbs:sensor:lynx"
+source = "esd-protector-2023"
+note = "radar Lynx monté à demeure dans la baie avant"
+
+[[sensor]]
+key = "dbs:sensor:an-aas-52-mts-b"
+source = "raf-protector"
+note = "boule électro-optique et infrarouge haute définition rattachée au capteur du MQ-9A ; radar multimode Lynx (synthèse d ouverture, poursuite de cibles au sol) absent de la base"
+
+[[store]]
+key = "dbs:munition:brimstone-2"
+source = "raf-protector"
+note = "Brimstone 3A"
+
+[store.count]
+value = 4
+unit = "1"
+class = "E"
+like = "dbs:aircraft:mq-9a"
+why = "nombre emporté non publié pour la RAF ; reprise de l emport publié de quatre missiles du MQ-9A, même famille de drones"
+
+[[store]]
+key = "dbs:munition:paveway-iv"
+source = "raf-protector"
+
+[store.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:aircraft:mq-9a"
+why = "nombre emporté non publié pour la RAF ; reprise de l emport publié de deux bombes de 500 livres du MQ-9A"
+
+[[loadout]]
+key = "brimstone"
+name = "Antichar : 21 Brimstone"
+items = [{ store = "dbs:munition:brimstone-2", count = 21 }]
+source = "forcesnews-protector"
+ref = "Weapons"
+note = "charge maximale publiée (7 points) ; une autre source cite 6 points pour les armes. Version du Brimstone non précisée"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/air/protector-rg1.webp"
+title = "210421-N-FC670-106.jpg"
+author = "MCC Shannon Renfroe"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:210421-N-FC670-106.jpg"
+
+[description]
+sources = ["raf-protector", "ga-asi-mq-9b-2026", "wikipedia-mq-9"]
+updated = "2026-12-01"
+en = '''The Protector RG1 is the Royal Air Force's version of the General Atomics MQ-9B SkyGuardian, a medium-altitude long-endurance remotely piloted aircraft. The United Kingdom ordered sixteen systems; the first was delivered in September 2023, and Protector replaced the MQ-9A Reaper, retired in September 2025. Unlike earlier drones, the MQ-9B is designed to meet civil certification standards, with a detect-and-avoid system so that it can fly in controlled airspace.
+
+With a 24-metre wingspan and a maximum take-off weight of about 5.7 tonnes, the Protector is driven by a Honeywell turboprop and can stay airborne for up to 40 hours, at up to 40,000 feet. It carries a multi-mode radar with synthetic aperture and ground target tracking, and a high-definition electro-optical and infrared turret. Under its nine hardpoints it can carry British weapons: Brimstone missiles and Paveway IV guided bombs.
+
+In STORM the Protector provides very long persistent surveillance and precision strike, but, like any drone of its kind, it is vulnerable to modern air defences.'''
+fr = '''Le Protector RG1 est la version de la Royal Air Force du General Atomics MQ-9B SkyGuardian, un drone de moyenne altitude et longue endurance piloté à distance. Le Royaume-Uni commande seize systèmes ; le premier est livré en septembre 2023, et le Protector remplace le MQ-9A Reaper, retiré en septembre 2025. Contrairement aux drones précédents, le MQ-9B est conçu pour répondre aux normes de certification civile, avec un système de détection et d'évitement qui lui permet de voler dans l'espace aérien contrôlé.
+
+Avec 24 mètres d'envergure et une masse maximale au décollage d'environ 5,7 tonnes, le Protector est propulsé par un turbopropulseur Honeywell et peut rester en vol jusqu'à 40 heures, jusqu'à 40 000 pieds. Il emporte un radar multimode à synthèse d'ouverture et poursuite de cibles au sol, et une tourelle électro-optique et infrarouge haute définition. Sous ses neuf points d'emport, il peut porter des armes britanniques : missiles Brimstone et bombes guidées Paveway IV.
+
+Dans STORM, le Protector assure une surveillance persistante de très longue durée et des frappes de précision, mais, comme tout drone de sa catégorie, il reste vulnérable aux défenses aériennes modernes.'''

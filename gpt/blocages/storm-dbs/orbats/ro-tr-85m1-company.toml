@@ -1,0 +1,16 @@
+key = "ro-tr-85m1-company"
+name = "Companie de tancuri TR-85M1"
+nations = ["RO"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:tr-85m1"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "E"
+like = "dbs:formation:by-t-72b3-company"
+why = "Doctrine de compagnie de chars d'origine soviétique à 10 chars, comme la compagnie T-72B3 existante."
+note = "Effectif non publié ; 3 pelotons de 3 plus 1 char de commandement."

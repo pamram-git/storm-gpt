@@ -1,0 +1,191 @@
+key = "m113a2"
+name = "M113A1/A2"
+category = "armoured-personnel-carrier"
+nations = ["GR", "ES", "IT", "NO", "LT", "MK", "PT"]
+manufacturer = "FMC (United Defense)"
+official = "M113A2"
+
+[in_service]
+value = 1979
+unit = "year"
+class = "P"
+source = "wikipedia-m113"
+note = "M113A2 : modernisation de 1979 ; 1 852 M113A1 et A2 en Grèce"
+
+[length]
+value = 4.9
+unit = "m"
+class = "P"
+source = "wikipedia-m113"
+note = "sans réservoirs extérieurs (5,3 m avec)"
+
+[width]
+value = 2.7
+unit = "m"
+class = "P"
+source = "wikipedia-m113"
+
+[height]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-m113"
+note = "au-dessus de la mitrailleuse"
+
+[mass_combat]
+value = 11340.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m113"
+note = "A2 en ordre de combat (10 920 kg pour l A1)"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-m113"
+
+[troops]
+value = 11
+unit = "persons"
+class = "P"
+source = "wikipedia-m113"
+note = "11 à 15 selon la version"
+
+[power]
+value = 158000.0
+unit = "W"
+class = "P"
+source = "wikipedia-m113"
+note = "Detroit Diesel 6V-53, 212 ch"
+
+[speed_max_road]
+value = 17.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-m113"
+note = "64 km/h"
+
+[range_road]
+value = 480000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m113"
+note = "480 km (chiffre de l A1)"
+
+[aluminium_hull_front]
+value = 0.028
+unit = "m"
+class = "P"
+source = "wikipedia-m113"
+note = "alliage d aluminium 5083 de 28 à 44 mm selon les faces : borne basse retenue (protection contre le 7,62 mm et les éclats)"
+
+[aluminium_hull_side]
+value = 0.028
+unit = "m"
+class = "P"
+source = "wikipedia-m113"
+note = "même borne basse"
+
+[smoke_salvos]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-m113"
+note = "lance-pots à quatre tubes de l A2"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 119.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 179.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 119.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 179.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 28 mm d'aluminium × 0,344"
+
+[armour_hull_front_ce]
+value = 0.0096
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 28 mm d'aluminium × 0,344"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side", "aluminium_hull_side"]
+note = "0 mm d'acier et 28 mm d'aluminium × 0,344"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-m113"
+note = "mitrailleuse de 12,7 mm du chef"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/m113a2.webp"
+title = "Lithuanian Armed Forces M113A2.jpg"
+author = "Mike.Bravo88"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Lithuanian_Armed_Forces_M113A2.jpg"
+
+[description]
+sources = ["wikipedia-m113"]
+updated = "2026-11-30"
+en = '''The M113 is the American tracked armoured personnel carrier introduced in 1960, built by FMC and produced in more than 80,000 examples, making it one of the most widespread armoured vehicles in history. The A1 and A2 versions brought a diesel engine, then improved cooling and suspension.
+
+Weighing about 12 tonnes, the M113 has an aluminium hull that carries a crew of two and eleven soldiers, and is usually armed with a 12.7 mm M2 heavy machine gun. Simple, reliable and amphibious, it has been adapted to countless roles: mortar carrier, ambulance, command post, anti-tank missile launcher. Its light armour only protects against small arms and fragments. Many countries, including several NATO members, supplied M113s to Ukraine after 2022, where they serve mainly as transport and evacuation vehicles.
+
+In STORM the M113 is an old but widespread tracked troop carrier, armed with a heavy machine gun and lightly protected.'''
+fr = '''Le M113 est le véhicule blindé de transport de troupes chenillé américain introduit en 1960, construit par FMC et produit à plus de 80 000 exemplaires, ce qui en fait l'un des blindés les plus répandus de l'histoire. Les versions A1 et A2 ont apporté un moteur diesel, puis un meilleur refroidissement et une meilleure suspension.
+
+D'environ 12 tonnes, le M113 a une caisse en aluminium qui transporte un équipage de deux et onze soldats, et est en général armé d'une mitrailleuse lourde M2 de 12,7 mm. Simple, fiable et amphibie, il a été adapté à d'innombrables rôles : porte-mortier, ambulance, poste de commandement, lanceur de missiles antichars. Son blindage léger ne protège que des armes légères et des éclats. De nombreux pays, dont plusieurs membres de l'OTAN, ont fourni des M113 à l'Ukraine après 2022, où ils servent surtout au transport et à l'évacuation.
+
+Dans STORM, le M113 est un transport de troupes chenillé ancien mais répandu, armé d'une mitrailleuse lourde et peu protégé.'''

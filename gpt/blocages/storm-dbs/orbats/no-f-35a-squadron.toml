@@ -1,0 +1,15 @@
+key = "no-f-35a-squadron"
+name = "331/332 skvadron F-35A"
+nations = ["NO"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-35a"
+role = "line"
+
+[member.count]
+value = 22
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-norwegian-af"
+note = "44 F-35A de combat (sur 52) pour les deux escadrons 331 et 332 d'Ørland : 22 chacun, déduit."

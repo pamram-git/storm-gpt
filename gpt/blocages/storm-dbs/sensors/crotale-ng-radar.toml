@@ -1,0 +1,16 @@
+key = "crotale-ng-radar"
+name = "Radar de veille du Crotale NG"
+kind = "radar-ground-air-search"
+manufacturer = "Thales"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-crotale"
+note = "radar Doppler à impulsions ; radar de poursuite en bande Ku de 30 km et caméra thermique de 19 km non saisis"
+
+[range_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "wikipedia-crotale"

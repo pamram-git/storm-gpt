@@ -1,0 +1,4 @@
+key = "hms-12m"
+name = "Atlas Elektronik HMS-12M"
+kind = "sonar-mine-hunting"
+manufacturer = "Atlas Elektronik"

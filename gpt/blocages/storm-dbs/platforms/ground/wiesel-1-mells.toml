@@ -1,0 +1,176 @@
+key = "wiesel-1-mells"
+name = "Wiesel 1 MELLS"
+category = "tank-destroyer"
+nations = ["DE"]
+manufacturer = "Rheinmetall Landsysteme (conception Porsche) ; intégration FFG et EuroSpike"
+official = "Waffenträger Wiesel 1 MELLS"
+derived_from = "dbs:ground:wiesel-1-mk20"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "joint-forces-mells-wiesel"
+ref = "Article"
+note = "premier Wiesel MELLS en service opérationnel en 2022 ; contrat de modification attribué à FFG en novembre 2019 ; le MELLS remplace le TOW (210 Wiesel TOW selon Wikipedia) ; nombre de véhicules transformés non publié"
+
+[length]
+value = 3.3
+unit = "m"
+class = "P"
+source = "bundeswehr-wiesel-1-mells"
+ref = "Technische Daten"
+
+[width]
+value = 1.8
+unit = "m"
+class = "P"
+source = "bundeswehr-wiesel-1-mells"
+ref = "Technische Daten"
+
+[height]
+value = 2.1
+unit = "m"
+class = "P"
+source = "bundeswehr-wiesel-1-mells"
+ref = "Technische Daten"
+
+[mass_combat]
+value = 3300.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-wiesel-1-mells"
+ref = "Technische Daten"
+note = "poids au combat"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "bundeswehr-wiesel-1-mells"
+ref = "Technische Daten"
+note = "chef, tireur, pilote"
+
+[power]
+value = 64000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-wiesel-1-mells"
+ref = "Technische Daten"
+note = "moteur diesel à cinq cylindres 069.4/DE, 87 ch"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "bundeswehr-wiesel-1-mells"
+ref = "Technische Daten"
+note = "80 km/h"
+
+[range_road]
+value = 286000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-wiesel-1-mells"
+ref = "Technische Daten"
+note = "286 km ; 550 km selon un autre article de la Bundeswehr"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:wiesel-1-mk20"
+why = "même caisse que le Wiesel 1 MK 20 ; protection contre le 7,62 mm et les éclats reprise"
+
+[armour_hull_front_ce]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:wiesel-1-mk20"
+why = "même caisse que le Wiesel 1 MK 20"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:wiesel-1-mk20"
+why = "même caisse que le Wiesel 1 MK 20"
+
+[visual_range]
+value = 3600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 53.8
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 80.7
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 53.8
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 80.7
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:spike-lr"
+source = "bundeswehr-wiesel-1-mells"
+note = "système MELLS à ogive tandem, mode tir et oubli, tir avec observation ou guidage par fibre optique, trajectoire d attaque par le haut ; portée de combat de 4 000 m"
+
+[store.count]
+value = 7
+unit = "1"
+class = "P"
+source = "bundeswehr-wiesel-1-mells"
+note = "cinq dans la caisse arrière, un sur le toit arrière, un à l extérieur sur le côté droit"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["bundeswehr-wiesel-1-mells", "joint-forces-mells-wiesel", "wikipedia-wiesel-awc"]
+updated = "2026-12-02"
+en = '''The Wiesel 1 MELLS is the anti-tank version of the small Wiesel 1 airborne weapons carrier. The 210 Wiesel 1 built with the American TOW missile are being converted to the MELLS system, the Bundeswehr name for the Spike-LR missile developed by Rafael and produced in Germany through EuroSpike. Flensburger Fahrzeugbau (FFG) received the conversion and life-extension contract in November 2019, and the first converted vehicle entered operational service in 2022. The number converted is not published. The vehicles serve in the heavy companies of airborne, light and mountain infantry, and MELLS and cannon Wiesels secured the airfield used for the evacuation of German citizens from Sudan in April 2023.
+
+The vehicle is 3.3 m long, 1.8 m wide and 2.1 m high with its launcher, and weighs 3.3 tonnes. Its 64 kW (87 hp) diesel gives 80 km/h on road and a range of 286 km. The crew is three: commander, gunner and driver. It carries seven missiles: five inside the rear hull, one on the rear roof and one outside on the right side. The missile has a tandem warhead, a combat range of 4 000 m, fire-and-forget or fibre-optic guided modes and a top-attack profile. Protection is the same as the cannon version, against 7.62 mm fire and fragments only.
+
+In STORM the Wiesel 1 MELLS is a light, air-transportable tank hunter that fires from cover at long range, and its main limitation is its thin armour: it must not be caught in the open by any armed vehicle.'''
+fr = '''Le Wiesel 1 MELLS est la version antichar du petit porte-armes aéroporté Wiesel 1. Les 210 Wiesel 1 construits avec le missile américain TOW sont transformés pour le système MELLS, nom donné par la Bundeswehr au missile Spike-LR conçu par Rafael et produit en Allemagne par EuroSpike. Flensburger Fahrzeugbau (FFG) a reçu en novembre 2019 le contrat de transformation et de prolongation, et le premier véhicule transformé est entré en service opérationnel en 2022. Le nombre de véhicules transformés n'est pas publié. Les véhicules servent dans les compagnies lourdes de l'infanterie aéroportée, légère et de montagne, et des Wiesel MELLS et à canon ont tenu l'aérodrome de l'évacuation des ressortissants allemands du Soudan en avril 2023.
+
+Le véhicule mesure 3,3 m de long, 1,8 m de large et 2,1 m de haut avec son lanceur, et pèse 3,3 tonnes. Son diesel de 64 kW (87 ch) lui donne 80 km/h sur route et une autonomie de 286 km. L'équipage est de trois : chef, tireur et pilote. Il emporte sept missiles : cinq dans la caisse arrière, un sur le toit arrière et un à l'extérieur sur le flanc droit. Le missile a une charge tandem, une portée de combat de 4 000 m, des modes tir et oubli ou guidage par fibre optique et une trajectoire d'attaque par le haut. La protection est celle de la version à canon, contre le 7,62 mm et les éclats seulement.
+
+Dans STORM, le Wiesel 1 MELLS est un chasseur de chars léger et aérotransportable qui tire à couvert à grande distance, et sa principale limite est son blindage mince : il ne doit être surpris à découvert par aucun véhicule armé.'''
+
+[image]
+file = "images/ground/wiesel-1-mells.webp"
+title = "Wiesel 1 MELLS Viereck 2024.JPG"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0 de"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/de"
+page = "https://commons.wikimedia.org/wiki/File:Wiesel_1_MELLS_Viereck_2024.JPG"

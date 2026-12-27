@@ -1,0 +1,101 @@
+key = "bars-m"
+name = "Bars-M"
+official = "Bars-M (14F148)"
+category = "imint-optical-satellite"
+nations = ["RU"]
+manufacturer = "TsSKB Progress"
+operator = "Ministère russe de la Défense"
+
+[count]
+value = 3
+unit = "1"
+class = "P"
+source = "nasaspaceflight-bars-m3"
+note = "Kosmos 2503 (2015), 2515 (2016), 2556 (2022)"
+
+[first_launch]
+value = 2015
+unit = "year"
+class = "P"
+source = "nasaspaceflight-bars-m3"
+
+[perigee]
+value = 565000.0
+unit = "m"
+class = "P"
+source = "russianspaceweb-bars-m3"
+note = "orbite typique des Bars-M, héliosynchrone"
+
+[apogee]
+value = 579000.0
+unit = "m"
+class = "P"
+source = "russianspaceweb-bars-m3"
+
+[inclination]
+value = 1.703441
+unit = "rad"
+class = "P"
+source = "nasaspaceflight-bars-m3"
+note = "environ 97,6°"
+
+[mass]
+value = 4000.0
+unit = "kg"
+class = "P"
+source = "russianspaceweb-bars-m"
+note = "satellite de quatre tonnes"
+
+[resolution]
+value = 1.0
+unit = "m"
+class = "P"
+source = "militarnyi-russia-space-recon"
+note = "1 à 1,35 m par pixel ; satellite de cartographie militaire"
+
+[swath]
+value = 60000.0
+unit = "m"
+class = "P"
+source = "spaceflight101-bars-m"
+note = "fauchée de la caméra haute résolution"
+
+[mission]
+value = "optical"
+class = "P"
+source = "russianspaceweb-bars-m"
+
+[tle]
+names = ["COSMOS 2503", "COSMOS 2515", "COSMOS 2556"]
+
+[image]
+file = "images/space/bars-m.webp"
+title = "Plesetsk Cosmodrome (2016-03-24) 01.jpg"
+author = "Министерство обороны Российской Федерации"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Plesetsk_Cosmodrome_(2016-03-24)_01.jpg"
+illustration = true
+note = "photo du lancement du deuxième Bars-M (Soyouz-2, Plesetsk, 24/03/2016), à titre d'illustration"
+
+[description]
+sources = ["russianspaceweb-bars-m", "spaceflight101-bars-m", "nasaspaceflight-bars-m3"]
+updated = "2026-11-30"
+en = '''Bars-M is a Russian military optical satellite dedicated to topographic mapping, built by TsSKB Progress in Samara for the Russian Ministry of Defence. The first was launched in 2015, followed by others in the following years, and the system replaces the film-return Kometa satellites of the Soviet era.
+
+Placed in a sun-synchronous orbit at about 570 kilometres, the satellite carries the Karat electro-optical system, which takes stereo pairs of images, and a laser altimeter that measures the height of the ground. Together they allow precise digital elevation models and maps to be produced, used for military cartography and for the guidance of cruise missiles that follow the terrain. Its resolution, of the order of one metre, is lower than that of dedicated reconnaissance satellites, but its wide swath of about 60 kilometres covers large areas quickly.
+
+In STORM Bars-M is a Russian optical imaging satellite: it sees only by day and in clear weather, with a modest resolution but a wide field.'''
+fr = '''Bars-M est un satellite optique militaire russe consacré à la cartographie topographique, construit par TsSKB Progress à Samara pour le ministère russe de la Défense. Le premier a été lancé en 2015, suivi d'autres les années suivantes, et le système remplace les satellites Kometa à retour de film de l'époque soviétique.
+
+Placé sur une orbite héliosynchrone à environ 570 kilomètres, le satellite emporte le système électro-optique Karat, qui prend des couples d'images stéréoscopiques, et un altimètre laser qui mesure la hauteur du sol. Ensemble, ils permettent de produire des modèles numériques de terrain et des cartes précises, utilisés pour la cartographie militaire et le guidage des missiles de croisière qui suivent le relief. Sa résolution, de l'ordre du mètre, est inférieure à celle des satellites de reconnaissance dédiés, mais sa large fauchée d'environ 60 kilomètres couvre vite de grandes surfaces.
+
+Dans STORM, Bars-M est un satellite russe d'imagerie optique : il ne voit que de jour et par temps clair, avec une résolution modeste mais un champ large.'''
+
+[period]
+value = 5766.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

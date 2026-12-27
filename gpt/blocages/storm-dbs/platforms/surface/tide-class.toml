@@ -1,0 +1,227 @@
+key = "tide-class"
+name = "Pétrolier ravitailleur Tide"
+official = "Tide-class tanker"
+category = "auxiliary"
+nations = ["GB"]
+manufacturer = "Daewoo Shipbuilding & Marine Engineering (DSME)"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-tide-class"
+note = "RFA Tidespring le 27 novembre 2017 ; quatre navires à double coque"
+
+[length]
+value = 200.9
+unit = "m"
+class = "P"
+source = "wikipedia-tide-class"
+
+[beam]
+value = 28.6
+unit = "m"
+class = "P"
+source = "wikipedia-tide-class"
+
+[draught]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-tide-class"
+
+[displacement_full]
+value = 39000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tide-class"
+note = "39 000 t (37 000 t ailleurs dans la même page)"
+
+[speed_max]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-tide-class"
+note = "20 nœuds"
+
+[range_cruise]
+value = 33706000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tide-class"
+note = "18 200 milles nautiques, vitesse non précisée"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "E"
+like = "dbs:surface:jacques-chevallier"
+why = "vitesse de la distance franchissable non publiée ; vitesse de 16 nœuds de la distance franchissable publiée du pétrolier ravitailleur Jacques Chevallier, navire de même rôle"
+
+[power]
+value = 24000000.0
+unit = "W"
+class = "E"
+like = "dbs:surface:jacques-chevallier"
+why = "puissance non publiée (propulsion CODELOD à deux lignes d arbres) ; ravitailleur de même rôle et de vitesse voisine"
+
+[crew]
+value = 63
+unit = "persons"
+class = "P"
+source = "wikipedia-tide-class"
+note = "plus 46 personnes embarquées"
+
+[visual_range]
+value = 61100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 694000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 347000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1390000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 416000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 694000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 135.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 35.57
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[sensor]]
+key = "dbs:sensor:sharpeye"
+source = "wikipedia-tide-class"
+note = "trois radars Kelvin Hughes SharpEye ; 19 000 m3 de gazole et de carburéacteur, 1 400 m3 d eau douce, trois postes de ravitaillement à couple et un en flèche (non modélisés)"
+count = 3
+
+[[weapon]]
+key = "dbs:weapon:ds30b"
+source = "wikipedia-tide-class"
+note = "deux DS30B de 30 mm et deux Phalanx « prévus pour », installés selon la mission (Tidespring armé en 2021) ; Phalanx absent de la base ; hangar pour un Wildcat ou un Merlin"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-tide-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-tide-class"]
+updated = "2026-12-02"
+en = '''The Tide class is a group of four double-hulled fleet tankers built for the Royal Fleet Auxiliary by Daewoo Shipbuilding and Marine Engineering in South Korea. RFA Tidespring entered service on 27 November 2017, followed by Tiderace, Tidesurge and Tideforce. Tiderace has had reduced availability without crew since 2024, with a return announced for October 2025.
+
+Each ship is 200.9 m long with a beam of 28.6 m and displaces about 39 000 tonnes. It reaches 20 knots (about 37 km/h) and its range is 18 200 nautical miles. The crew is 63, plus 46 other people embarked. It carries 19 000 m3 of diesel and aviation fuel and 1 400 m3 of fresh water, and refuels at sea through three abeam stations and one astern. Armament is installed according to the mission: two 30 mm DS30B guns, with two Phalanx systems planned. The hangar takes one Wildcat or Merlin, and three Kelvin Hughes SharpEye radars are fitted.
+
+In STORM the Tide class is the fleet tanker that keeps task groups supplied with fuel, and its main limitation is its low-value, poorly defended hull.'''
+fr = '''La classe Tide est un groupe de quatre pétroliers ravitailleurs à double coque construits pour la Royal Fleet Auxiliary par Daewoo Shipbuilding and Marine Engineering en Corée du Sud. Le RFA Tidespring est entré en service le 27 novembre 2017, suivi du Tiderace, du Tidesurge et du Tideforce. Le Tiderace est à disponibilité réduite, sans équipage, depuis 2024, avec un retour annoncé en octobre 2025.
+
+Chaque navire mesure 200,9 m de long pour 28,6 m de large et déplace environ 39 000 tonnes. Il atteint 20 nœuds (environ 37 km/h) et sa distance franchissable est de 18 200 milles marins. L'équipage est de 63 personnes, plus 46 autres embarquées. Il emporte 19 000 m3 de gazole et de carburéacteur et 1 400 m3 d'eau douce, et ravitaille à la mer par trois postes à couple et un en flèche. L'armement est installé selon la mission : deux canons DS30B de 30 mm, avec deux Phalanx prévus. Le hangar reçoit un Wildcat ou un Merlin, et trois radars Kelvin Hughes SharpEye sont installés.
+
+Dans STORM, la classe Tide est le pétrolier ravitailleur qui garde les groupes navals approvisionnés en carburant, et sa principale limite est une coque de grande valeur, peu défendue.'''
+
+[[ship]]
+name = "Tidespring"
+pennant = "A136"
+commissioned = 2017
+status = "active"
+source = "wikipedia-tide-class"
+
+[[ship]]
+name = "Tiderace"
+pennant = "A137"
+commissioned = 2018
+status = "reserve"
+source = "wikipedia-tide-class"
+note = "disponibilité réduite (sans équipage) depuis 2024, retour annoncé en octobre 2025"
+
+[[ship]]
+name = "Tidesurge"
+pennant = "A138"
+commissioned = 2019
+status = "active"
+source = "wikipedia-tide-class"
+
+[[ship]]
+name = "Tideforce"
+pennant = "A139"
+commissioned = 2019
+status = "active"
+source = "wikipedia-tide-class"
+
+[image]
+file = "images/surface/tide-class.webp"
+title = "RFA Tiderace arrives at Fleet Activities Yokosuka for a scheduled port visit in August 2017.jpg"
+author = "U.S. Navy"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:RFA_Tiderace_arrives_at_Fleet_Activities_Yokosuka_for_a_scheduled_port_visit_in_August_2017.jpg"

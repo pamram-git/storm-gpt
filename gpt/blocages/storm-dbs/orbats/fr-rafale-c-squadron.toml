@@ -1,0 +1,15 @@
+key = "fr-rafale-c-squadron"
+name = "Escadron de chasse Rafale"
+nations = ["FR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:rafale-c"
+role = "line"
+
+[member.count]
+value = 20
+unit = "1"
+class = "P"
+source = "wikipedia-en-french-air-space-force-2026"
+note = "Un escadron de chasse compte une vingtaine d'appareils ; le premier escadron Rafale à 20 appareils (Saint-Dizier, 2006)."

@@ -1,0 +1,204 @@
+key = "shadow-r1"
+name = "Shadow R1"
+category = "reconnaissance"
+nations = ["GB"]
+manufacturer = "Beechcraft (Textron), Raytheon UK"
+official = "Shadow R1 (King Air 350CER)"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "raf-shadow-r1"
+note = "livré à la RAF en 2009 (14 Sqn, Waddington) ; retrait anticipé annoncé par le plan d investissement de juin 2026, sans date (The Aviationist)"
+
+[length]
+value = 14.22
+unit = "m"
+class = "P"
+source = "naval-technology-king-air-350er"
+note = "King Air 350ER ; valeurs propres au Shadow non publiées"
+
+[span]
+value = 17.65
+unit = "m"
+class = "P"
+source = "naval-technology-king-air-350er"
+
+[height]
+value = 4.37
+unit = "m"
+class = "P"
+source = "naval-technology-king-air-350er"
+
+[mass_zero_fuel]
+value = 7110.0
+unit = "kg"
+class = "P"
+source = "naval-technology-king-air-350er"
+
+[mass_max]
+value = 7484.0
+unit = "kg"
+class = "P"
+source = "naval-technology-king-air-350er"
+note = "masse au décollage"
+
+[payload_max]
+value = 1361.0
+unit = "kg"
+class = "P"
+source = "naval-technology-king-air-350er"
+
+[fuel_internal]
+value = 2355.0
+unit = "kg"
+class = "P"
+source = "naval-technology-king-air-350er"
+
+[speed_cruise]
+value = 160.6
+unit = "m/s"
+class = "P"
+source = "naval-technology-king-air-350er"
+note = "croisière maximale 578 km/h"
+
+[range_ferry]
+value = 4361000.0
+unit = "m"
+class = "P"
+source = "naval-technology-king-air-350er"
+
+[endurance]
+value = 43200.0
+unit = "s"
+class = "P"
+source = "naval-technology-king-air-350er"
+note = "plus de 12 heures en version à long rayon d action"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "naval-technology-king-air-350er"
+note = "deux pilotes ; nombre d opérateurs de mission non publié"
+
+[speed_max]
+value = 160.6
+unit = "m/s"
+class = "P"
+source = "naval-technology-king-air-350er"
+note = "vitesse maximale de croisière de 578 km/h, seule vitesse maximale publiée"
+
+[ceiling]
+value = 10668.0
+unit = "m"
+class = "P"
+source = "naval-technology-king-air-350er"
+note = "plafond pratique de 35 000 pieds (la page écrit « 10.66m » pour 10,66 km)"
+
+[rcs_front]
+value = 1.95
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 9.76
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.93
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 11.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00054
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 7500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:pt6a-60a"
+count = 2
+source = "naval-technology-king-air-350er"
+
+[[sensor]]
+key = "dbs:sensor:shadow-r1-eo"
+source = "raf-shadow-r1"
+note = "capteurs électro-optiques et électroniques haute définition, liaison satellite et autoprotection ; modèles non publiés"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+source = "raf-shadow-r1"
+note = "liaison par satellite"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["naval-technology-king-air-350er", "raf-shadow-r1"]
+updated = "2026-12-02"
+en = '''The Shadow R1 is a Royal Air Force intelligence, surveillance and reconnaissance aircraft based on the Beechcraft King Air 350CER, fitted out with Raytheon UK mission systems. It was delivered to the RAF in 2009 and flies with 14 Squadron at Waddington. The investment plan of June 2026 announced an early retirement, with no date given.
+
+It carries high-definition electro-optical and electronic sensors, a satellite link and self-protection equipment, though the models are not published. Two PT6A-60A turboprops give a cruising speed of up to about 580 km/h, a ferry range of 4 361 km and an endurance of more than 12 hours in the long-range version. Two pilots fly it, and the number of mission operators is not published. The airframe dimensions come from the King Air 350ER, as those of the Shadow are not published.
+
+In STORM the Shadow R1 is a discreet, long-endurance reconnaissance aircraft for supporting ground forces, and its main limitation is that it is unarmed and can operate only where the air is not contested.'''
+fr = '''Le Shadow R1 est un avion de renseignement, de surveillance et de reconnaissance de la Royal Air Force dérivé du Beechcraft King Air 350CER, équipé de systèmes de mission de Raytheon UK. Livré à la RAF en 2009, il vole au sein du 14 Squadron à Waddington. Le plan d'investissement de juin 2026 a annoncé un retrait anticipé, sans date.
+
+Il emporte des capteurs électro-optiques et électroniques haute définition, une liaison satellite et des équipements d'autoprotection, dont les modèles ne sont pas publiés. Deux turbopropulseurs PT6A-60A donnent une vitesse de croisière pouvant atteindre environ 580 km/h, un rayon de convoyage de 4 361 km et une endurance de plus de 12 heures en version à long rayon d'action. Deux pilotes le conduisent, et le nombre d'opérateurs de mission n'est pas publié. Les dimensions de la cellule sont celles du King Air 350ER, celles du Shadow n'étant pas publiées.
+
+Dans STORM, le Shadow R1 est un avion de reconnaissance discret et à grande endurance qui appuie les forces au sol, et sa principale limite est de ne pas être armé et de ne pouvoir opérer que là où l'espace aérien n'est pas contesté.'''
+
+[image]
+file = "images/air/shadow-r1.webp"
+title = "Shadow R1 5(AC) Sqdn RAF Waddington this morning.jpg"
+author = "Jerry Gunner"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Shadow_R1_5%28AC%29_Sqdn_RAF_Waddington_this_morning.jpg"

@@ -1,0 +1,67 @@
+key = "i-hawk-launcher"
+name = "I-Hawk phase III (lanceur M192)"
+category = "medium-range-air-defence"
+nations = ["ES", "RO", "GR"]
+manufacturer = "Raytheon"
+official = "MIM-23 Hawk, lanceur M192"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-mim-23"
+note = "phase III mise en service par les forces américaines en 1989 ; Espagne : quatre systèmes I-Hawk phase III livrés à l Ukraine annoncés le 3 novembre 2022 (Army Recognition), le Hawk reste en service dans l Ejército de Tierra"
+
+[chassis]
+value = "lanceur remorqué M192"
+class = "P"
+source = "wikipedia-mim-23"
+note = "lanceur triple remorqué ; batterie de phase III : un radar d acquisition PAR, un CWAR, deux radars d illumination HPIR et six lanceurs (18 missiles)"
+
+[crew]
+value = 4.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 6 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:mim-23b"
+source = "wikipedia-mim-23"
+
+[store.count]
+value = 3
+unit = "1"
+class = "P"
+source = "armyrecognition-hawk"
+note = "jusqu à trois missiles prêts au tir par lanceur"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mim-23", "armyrecognition-hawk", "ejercito-hawk"]
+updated = "2026-12-02"
+en = '''The MIM-23 Hawk is an American medium-range surface-to-air missile system developed by Raytheon and fielded by the US Army in 1959. The Improved Hawk (I-Hawk) became operational in 1972, and the Phase III upgrade, fielded by US forces in 1989, brought new computers and radars able to deal with several low-level targets at once. A Phase III battery has a search radar (PAR), a continuous-wave acquisition radar (CWAR), two illuminating radars (HPIR), a fire direction centre and six launchers with 18 missiles. Spain, one of many users, keeps the Hawk on the Army's list of anti-aircraft equipment, and delivered Hawk launchers to Ukraine from December 2022.
+
+The M192 is a towed launcher with three missiles ready to fire; when an engagement starts, it slews to the target's bearing and elevation, powers up a missile and launches it. The MIM-23B missile uses semi-active radar homing: it steers on the radar energy that the battery's illuminator reflects off the target. The Spanish Army gives a range of 40 km, a ceiling of 18 km and a speed of Mach 2.5, and Wikipedia a minimum range of 1.5 km and a 74 kg blast-fragmentation warhead.
+
+In STORM the I-Hawk launcher is one element of a medium-range air-defence battery, and its main limitation is its dependence on the battery's radars, which must illuminate the target until impact; its crew size is estimated from comparable systems.'''
+fr = '''Le MIM-23 Hawk est un système américain de missiles sol-air de moyenne portée, développé par Raytheon et mis en service par l'US Army en 1959. L'Improved Hawk (I-Hawk) est devenu opérationnel en 1972, et la phase III, mise en service par les forces américaines en 1989, a apporté de nouveaux calculateurs et radars capables de traiter plusieurs cibles à basse altitude à la fois. Une batterie de phase III comprend un radar de veille (PAR), un radar d'acquisition à onde continue (CWAR), deux radars d'illumination (HPIR), un centre de conduite de tir et six lanceurs portant 18 missiles. L'Espagne, l'un des nombreux utilisateurs, maintient le Hawk dans la liste des matériels antiaériens de l'Ejército de Tierra et a livré des lanceurs Hawk à l'Ukraine à partir de décembre 2022.
+
+Le M192 est un lanceur remorqué portant trois missiles prêts au tir ; au déclenchement d'un engagement, il s'oriente en gisement et en site vers la cible, alimente un missile et le lance. Le missile MIM-23B utilise un autodirecteur radar semi-actif : il se guide sur l'énergie que le radar d'illumination de la batterie renvoie sur la cible. L'Ejército de Tierra indique une portée de 40 km, un plafond de 18 km et une vitesse de Mach 2,5, et Wikipedia une portée minimale de 1,5 km et une charge à souffle et fragmentation de 74 kg.
+
+Dans STORM, le lanceur I-Hawk est un élément d'une batterie de défense antiaérienne de moyenne portée, et sa principale limite est sa dépendance envers les radars de la batterie, qui doivent illuminer la cible jusqu'à l'impact ; l'effectif de ses servants est estimé d'après des systèmes comparables.'''
+
+[image]
+file = "images/ground/i-hawk-launcher.webp"
+title = "Hawk del E.T..JPG"
+author = "Outisnn"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Hawk_del_E.T..JPG"
+illustration = true
+note = "Lanceur M192 de l'Ejército de Tierra remorqué lors d'un défilé à Madrid"

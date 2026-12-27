@@ -1,0 +1,197 @@
+# Gabarits des missiles (lot 77) : conditions de référence et valeurs par famille que la
+# compilation applique quand un missile n'en publie pas. Ce ne sont pas des valeurs de matériel :
+# ce sont les hypothèses des modèles missile-calib-v1 et seeker-template-v1, sorties du code pour
+# être lues, discutées et tracées ici. Unités SI.
+
+# Portée d'acquisition d'un autodirecteur sans valeur publiée (seeker-template-v1).
+[seeker]
+note = "radar actif : ordre de grandeur des autodirecteurs de 15 à 20 cm de diamètre contre un chasseur (air-air) ou un navire (surface) ; semi-actif, infrarouge, antiradar et optique : toute la portée (l'illuminateur ou la cible fixe la limite) ; acoustique : portée d'une tête de torpille légère"
+active_radar_air = 15000.0
+active_radar_surface = 20000.0
+acoustic = 2000.0
+
+# Tir de référence du calage de la portée publiée (missile-calib-v1) : altitude (m), vitesse (m/s)
+# et pente (rad) au départ, altitude et vitesse de rapprochement de la cible.
+[reference.air-to-air-missile]
+note = "tir face à face à 10 000 m entre deux avions à 300 m/s, convention usuelle des portées air-air publiées"
+h_launch = 10000.0
+v_launch = 300.0
+gamma0 = 0.0
+h_target = 10000.0
+v_target = 300.0
+
+[reference.surface-to-air-missile]
+note = "départ au sol, pente de 1,2 rad, cible fixe à 5 000 m"
+h_launch = 10.0
+v_launch = 0.0
+gamma0 = 1.2
+h_target = 5000.0
+v_target = 0.0
+
+[reference.air-launched]
+note = "missile air-surface tiré à 5 000 m et 250 m/s (altitudes de tir publiées) vers une cible au niveau de la mer"
+h_launch = 5000.0
+v_launch = 250.0
+gamma0 = 0.0
+h_target = 0.0
+v_target = 0.0
+
+[reference.surface-launched]
+note = "missile surface-surface tiré d'un lanceur au niveau de la mer, pente de 0,2 rad"
+h_launch = 10.0
+v_launch = 0.0
+gamma0 = 0.2
+h_target = 0.0
+v_target = 0.0
+
+[reference.guided-bomb]
+note = "bombe planante larguée en palier à 250 m/s, à son altitude maximale publiée ou à défaut à 10 000 m, sur une cible au sol"
+h_launch = 10000.0
+v_launch = 250.0
+gamma0 = 0.0
+h_target = 0.0
+v_target = 0.0
+
+[reference.free-fall-bomb]
+note = "bombe guidée en chute libre (sans ailes) sans conditions de largage publiées : larguée en palier à 5 000 m et 300 m/s, haut de l enveloppe des bombes guidées russes de 500 kg (la KAB-500S-E publie 5 000 m et 1 100 km/h)"
+h_launch = 5000.0
+v_launch = 300.0
+gamma0 = 0.0
+h_target = 0.0
+v_target = 0.0
+
+# Profil des missiles de croisière et antinavires sans altitudes publiées.
+[profile]
+note = "croisière à 50 m pour un missile d'attaque au sol (vol de suivi de terrain), à 15 m pour un antinavire (vol rasant) ; phase terminale sous 10 m sur les 10 derniers kilomètres"
+cruise_land_attack = 50.0
+cruise_sea_skimming = 15.0
+terminal_max = 10.0
+terminal_range = 10000.0
+
+# Installations fixes génériques (lot 91, modèles facility-template-v1 et facility-dp-v1).
+# Ce sont des gabarits de jeu, pas des installations réelles : emprise type de chaque genre
+# d'installation, et résistance aux dégâts (kg de TNT qui la mettent hors de combat, comme la
+# résistance des navires) = emprise × valeur de sa classe de construction. Hypothèses de jeu à
+# régler au banc des frappes, non tirées de données de vulnérabilité.
+[facility-damage]
+note = "kg de TNT par m² d'emprise : construction légère 0,05, industrielle 0,06, durcie 1, enterrée 3, piste 0,01, cuve 0,03 (recalage du lot 94, validé par P le 23/11/2026)"
+light = 0.05
+industrial = 0.06
+hardened = 1.0
+buried = 3.0
+runway = 0.01
+tank = 0.03
+
+[facility.runway]
+note = "piste de 2 500 m sur 45 m (largeur de la lettre de code E de l'OACI)"
+length = 2500.0
+width = 45.0
+height = 0.5
+construction = "runway"
+
+[facility.aircraft-shelter]
+note = "abri durci pour un avion de combat, 37 m sur 22 m"
+length = 37.0
+width = 22.0
+height = 10.0
+construction = "hardened"
+
+[facility.hangar]
+note = "hangar d'aviation léger, 60 m sur 50 m"
+length = 60.0
+width = 50.0
+height = 15.0
+construction = "light"
+
+[facility.fuel-tank]
+note = "cuve de carburant de 30 m de diamètre"
+length = 30.0
+width = 30.0
+height = 15.0
+construction = "tank"
+
+[facility.industrial-building]
+note = "bâtiment industriel, 100 m sur 50 m"
+length = 100.0
+width = 50.0
+height = 15.0
+construction = "industrial"
+
+[facility.satellite-ground-station]
+note = "station sol de satellites : champ d'antennes et bâtiment technique, 80 m sur 50 m"
+length = 80.0
+width = 50.0
+height = 15.0
+construction = "light"
+
+[facility.warehouse]
+note = "entrepôt ou dépôt de munitions, 60 m sur 25 m"
+length = 60.0
+width = 25.0
+height = 8.0
+construction = "industrial"
+
+[facility.barracks]
+note = "bâtiment de casernement, 50 m sur 15 m"
+length = 50.0
+width = 15.0
+height = 10.0
+construction = "light"
+
+[facility.command-bunker]
+note = "poste de commandement enterré, 20 m sur 15 m"
+length = 20.0
+width = 15.0
+height = 4.0
+construction = "buried"
+
+# Mise hors service et réparation (lot 92, modèle out-of-action-v1 ; délai fixe par type, décision
+# de P du 23/11/2026). Une installation est hors service quand elle a perdu la part `threshold` de
+# sa résistance : elle reste une cible, mais perd sa fonction (piste : ni décollage ni atterrissage
+# pour les avions basés à moins de 3 km ; cuve : plus de ravitaillement). Elle est remise en service
+# `repair_h` heures plus tard ; elle n'est détruite qu'à 100 % de sa résistance. Un système terrestre
+# sans équipement de combat (radar, lanceur, camion) mis hors de combat par une explosion proche
+# sans être détruit est hors service : capteurs éteints, armes bloquées, réparé après `repair_h`.
+# Hypothèses de jeu, pas des données de vulnérabilité ni de génie.
+[out-of-action.runway]
+note = "quelques cratères suffisent à couper une piste ; réparation rapide des cratères"
+threshold = 0.25
+repair_h = 4.0
+
+[out-of-action.aircraft-shelter]
+threshold = 0.5
+repair_h = 12.0
+
+[out-of-action.hangar]
+threshold = 0.5
+repair_h = 12.0
+
+[out-of-action.fuel-tank]
+threshold = 0.5
+repair_h = 12.0
+
+[out-of-action.warehouse]
+threshold = 0.5
+repair_h = 12.0
+
+[out-of-action.industrial-building]
+threshold = 0.5
+repair_h = 24.0
+
+[out-of-action.satellite-ground-station]
+note = "antennes et électronique endommagées : station hors service ; réparation lourde (lot P11.8)"
+threshold = 0.5
+repair_h = 48.0
+
+[out-of-action.barracks]
+threshold = 0.5
+repair_h = 12.0
+
+[out-of-action.command-bunker]
+threshold = 0.5
+repair_h = 12.0
+
+[out-of-action.ground-system]
+note = "radar, lanceur ou camion endommagé par une explosion proche (la part threshold ne sert pas : l'effet vient du modèle de souffle)"
+threshold = 0.5
+repair_h = 1.0

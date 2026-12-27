@@ -1,0 +1,52 @@
+key = "m621"
+name = "Canon de 20 mm M621 (nacelle d hélicoptère)"
+official = "M621"
+kind = "gun"
+nations = ["FR", "HU"]
+
+[caliber]
+value = 0.02
+unit = "m"
+class = "P"
+source = "wikipedia-m621"
+ref = "Specifications"
+note = "cartouche 20 × 102 mm"
+
+[rate_of_fire]
+value = 13.33
+unit = "Hz"
+class = "P"
+source = "wikipedia-m621"
+ref = "Specifications"
+note = "800 coups par minute"
+
+[muzzle_velocity]
+value = 985.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-m621"
+ref = "Specifications"
+note = "obus explosif et d exercice ; 1 005 m/s pour l obus perforant traceur"
+
+[mass]
+value = 45.5
+unit = "kg"
+class = "P"
+source = "wikipedia-m621"
+ref = "Specifications"
+
+[shell_explosive_mass]
+value = 0.0116
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

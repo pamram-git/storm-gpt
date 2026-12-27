@@ -1,0 +1,57 @@
+key = "kab-500l"
+name = "KAB-500L"
+official = "КАБ-500Л"
+kind = "free-fall-bomb"
+nations = ["RU"]
+manufacturer = "GNPP Region"
+
+[in_service]
+value = 1975
+unit = "year"
+class = "P"
+source = "wikipedia-kab-500l"
+
+[mass]
+value = 525.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kab-500l"
+
+[length]
+value = 3.05
+unit = "m"
+class = "P"
+source = "wikipedia-kab-500l"
+
+[warhead_mass]
+value = 450.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kab-500l"
+
+[explosive_mass]
+value = 225.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kab-500l"
+note = "environ 50 % de la charge de 450 kg"
+
+[cep]
+value = 7.0
+unit = "m"
+class = "P"
+source = "wikipedia-kab-500l"
+note = "selon des sources russes"
+
+[guidance]
+value = "laser-guided"
+class = "P"
+source = "wikipedia-kab-500l"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "bombe : charge comptée comme du TNT faute de type d'explosif publié"

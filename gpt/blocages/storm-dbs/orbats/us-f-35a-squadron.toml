@@ -1,0 +1,15 @@
+key = "us-f-35a-squadron"
+name = "Fighter Squadron F-35A"
+nations = ["US"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-35a"
+role = "line"
+
+[member.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-48th-fighter-wing"
+note = "Deux escadrons F-35A à Lakenheath pour 48 appareils, soit 24 par escadron ; fourchette USAF 18 à 24."

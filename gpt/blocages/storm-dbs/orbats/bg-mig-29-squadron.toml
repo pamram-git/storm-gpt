@@ -1,0 +1,15 @@
+key = "bg-mig-29-squadron"
+name = "Изтребителна ескадрила МиГ-29"
+nations = ["BG"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:mig-29"
+role = "line"
+
+[member.count]
+value = 15
+unit = "1"
+class = "P"
+source = "wikipedia-bulgarian-air-force"
+note = "1re escadrille de chasse de Graf Ignatievo : 12 MiG-29A et 3 MiG-29UB (le tableau de flotte en donne 12 en service)."

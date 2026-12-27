@@ -1,0 +1,19 @@
+key = "f137-rr-100"
+name = "Rolls-Royce F137-RR-100 (AE3007H)"
+kind = "turbofan"
+manufacturer = "Rolls-Royce"
+
+[thrust_dry]
+value = 33800.0
+unit = "N"
+class = "P"
+source = "af-rq-4b-fact-sheet"
+note = "poussée de 7 600 livres-force publiée par l'US Air Force"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

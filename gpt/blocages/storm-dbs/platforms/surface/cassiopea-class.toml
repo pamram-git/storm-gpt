@@ -1,0 +1,245 @@
+key = "cassiopea-class"
+name = "Cassiopea (patrouilleur hauturier)"
+official = "Pattugliatori d'altura classe Cassiopea"
+category = "patrol-vessel"
+nations = ["IT", "AL"]
+manufacturer = "Fincantieri (Muggiano)"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-cassiopea-class"
+note = "Cassiopea admis le 21 octobre 1989 ; quatre construits, deux annulés en 1991 ; Libra cédé à l'Albanie en avril 2025"
+
+[length]
+value = 79.8
+unit = "m"
+class = "P"
+source = "wikipedia-cassiopea-class"
+note = "hors tout ; 71,5 m entre perpendiculaires"
+
+[beam]
+value = 11.8
+unit = "m"
+class = "P"
+source = "wikipedia-cassiopea-class"
+
+[draught]
+value = 3.6
+unit = "m"
+class = "P"
+source = "wikipedia-cassiopea-class"
+
+[displacement_full]
+value = 1500000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cassiopea-class"
+note = "1 500 t en charge, 1 130 t standard"
+
+[power]
+value = 5507000.0
+unit = "W"
+class = "P"
+source = "armyrecognition-libra-albania-2025"
+note = "deux diesels GMT BL-230.16M, 5 507 kW au total ; Wikipedia en italien : 5 585 kW ; deux lignes d'arbres"
+
+[speed_max]
+value = 10.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-cassiopea-class"
+note = "21 nœuds ; 20 nœuds en continu"
+
+[range_cruise]
+value = 6112000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cassiopea-class"
+note = "3 300 milles nautiques à 17 nœuds ; 35 jours d'autonomie"
+
+[range_cruise_speed]
+value = 8.75
+unit = "m/s"
+class = "P"
+source = "wikipedia-cassiopea-class"
+note = "17 nœuds"
+
+[crew]
+value = 60
+unit = "persons"
+class = "P"
+source = "wikipedia-cassiopea-class"
+note = "6 officiers et 54 officiers mariniers et matelots"
+
+[helicopters]
+value = "1 AB-212 ASW (hangar)"
+class = "P"
+source = "wikipedia-cassiopea-class"
+
+[visual_range]
+value = 24300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 5230.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 2620.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 10500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 3140.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 5230.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 122.6
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 14.13
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-allargato"
+source = "wikipedia-cassiopea-class"
+note = "76/62 Allargato (ancien modèle MMI), conduite de tir SPG-70 (RTN-10X)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-cassiopea-class"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-cassiopea-class"
+note = "deux affûts OTO Melara 25/80 à canon Oerlikon KBA de 25 mm ; radars SPS-702(V)2, SPN-748(V)2 et Gemini-DB, équipement ELINT et optronique Janus-N non modélisés"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-cassiopea-class"
+
+[[weapon]]
+key = "dbs:weapon:mg42-59"
+source = "wikipedia-cassiopea-class"
+note = "deux mitrailleuses MG 42/59 de 7,62 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-cassiopea-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Cassiopea"
+pennant = "P401"
+commissioned = 1989
+status = "active"
+source = "wikipedia-cassiopea-class"
+
+[[ship]]
+name = "Spica"
+pennant = "P403"
+commissioned = 1991
+status = "active"
+source = "wikipedia-cassiopea-class"
+note = "livré le 25 octobre 1990 selon Wikipedia en italien (attribution incertaine)"
+
+[[ship]]
+name = "Vega"
+pennant = "P404"
+commissioned = 1992
+status = "active"
+source = "wikipedia-cassiopea-class"
+
+[description]
+sources = ["wikipedia-cassiopea-class", "armyrecognition-libra-albania-2025"]
+updated = "2026-12-02"
+en = '''The Cassiopea class are offshore patrol vessels built by Fincantieri at Muggiano to replace the old Albatros-class corvettes in fisheries patrol. Built to merchant-ship standards and paid for by the Ministry of Merchant Marine, they were ordered in December 1986; four were built and two more were cancelled in 1991. Cassiopea entered service in October 1989, followed by Spica and Libra in 1991 and Vega in 1992. Libra was transferred to Albania in April 2025, leaving three ships in Italian service.
+
+The ships are 79.8 m long and displace 1 500 t at full load. Two GMT diesels of about 5 500 kW in total give 21 knots and a range of 3 300 nautical miles at 17 knots. The crew is 60. A flight deck and fixed hangar take one AB-212 helicopter. The 76 mm Allargato gun and its fire control came from scrapped Bergamini-class frigates; two 25 mm guns and two 7.62 mm MG 42/59 machine guns complete the armament. The class is intended for patrol in low-threat areas.
+
+In STORM the Cassiopea class is an older Italian patrol ship for surveillance and fisheries policing, and its main limitation is its age and slow speed, with an old gun and no missiles, sonar or modern defences.'''
+fr = '''Les Cassiopea sont des patrouilleurs hauturiers construits par Fincantieri au Muggiano pour remplacer les anciennes corvettes de la classe Albatros dans la surveillance des pêches. Construits aux normes de la marine marchande et financés par le ministère de la Marine marchande, ils ont été commandés en décembre 1986 ; quatre ont été construits et deux autres annulés en 1991. Le Cassiopea est entré en service en octobre 1989, suivi du Spica et du Libra en 1991, puis du Vega en 1992. Le Libra a été cédé à l'Albanie en avril 2025 : trois navires restent en service en Italie.
+
+Les navires mesurent 79,8 m et déplacent 1 500 t en charge. Deux diesels GMT d'environ 5 500 kW au total donnent 21 nœuds et une autonomie de 3 300 milles nautiques à 17 nœuds. L'équipage compte 60 personnes. Un pont d'envol et un hangar fixe reçoivent un hélicoptère AB-212. Le canon de 76 mm Allargato et sa conduite de tir proviennent de frégates de la classe Bergamini démolies ; deux canons de 25 mm et deux mitrailleuses MG 42/59 de 7,62 mm complètent l'armement. La classe est destinée à la patrouille dans des zones peu menacées.
+
+Dans STORM, la classe Cassiopea est un ancien patrouilleur italien de surveillance et de police des pêches, et sa principale limite est son âge et sa vitesse modeste, avec un canon ancien et sans missiles, sonar ni défenses modernes.'''
+
+[image]
+file = "images/surface/cassiopea-class.webp"
+title = "Cassiopea (P 401) 02 (cropped).JPG"
+author = "Piergiuliano Chesi"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Cassiopea_(P_401)_02_(cropped).JPG"
+illustration = true
+note = "Cassiopea (P 401), tête de classe"

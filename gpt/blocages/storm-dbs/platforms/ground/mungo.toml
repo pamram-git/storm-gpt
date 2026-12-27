@@ -1,0 +1,147 @@
+key = "mungo"
+name = "Mungo ESK"
+category = "logistics-vehicle"
+nations = ["DE"]
+manufacturer = "Krauss-Maffei Wegmann (KNDS Deutschland)"
+official = "ESK Mungo (Luftlandetransportfahrzeug)"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-mungo-esk"
+note = "livraisons de 396 véhicules à l'armée de terre à partir de 2005 ; héliportable (CH-53) et aérotransportable"
+
+[length]
+value = 4.47
+unit = "m"
+class = "P"
+source = "bundeswehr-mungo"
+note = "Wikipedia : 4,22 m"
+
+[width]
+value = 1.95
+unit = "m"
+class = "P"
+source = "bundeswehr-mungo"
+note = "Wikipedia : 1,85 m"
+
+[height]
+value = 2.44
+unit = "m"
+class = "P"
+source = "bundeswehr-mungo"
+note = "Wikipedia : 2,25 m"
+
+[mass_combat]
+value = 5250.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-mungo"
+note = "masse au combat ; charge utile 1,68 t ; Wikipedia : 5,3 t"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "bundeswehr-mungo"
+note = "pilote ; jusqu'à 10 soldats en tout avec le pilote (Wikipedia : 2 + 8)"
+
+[troops]
+value = 9
+unit = "persons"
+class = "P"
+source = "bundeswehr-mungo"
+note = "dix soldats au plus avec le pilote"
+
+[power]
+value = 78000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-mungo"
+note = "diesel Iveco 8140.43B de 105 ch"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "bundeswehr-mungo"
+note = "90 km/h ; Wikipedia : 110 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-mungo"
+note = "Wikipedia : 500 km"
+
+# Véhicule non blindé et sans armement en dotation (un lance-grenades automatique est parfois monté selon Wikipedia).
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 98.7
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 148.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 98.7
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 148.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mungo-esk", "bundeswehr-mungo"]
+updated = "2026-12-02"
+en = '''The ESK Mungo is a light transport vehicle for airborne and air-mobile forces, built by Krauss-Maffei Wegmann (now KNDS Deutschland). ESK stands for Einsatzfahrzeug Spezialisierte Kräfte, a vehicle for specialised forces. Deliveries of 396 vehicles to the German Army began in 2005. It is small enough to be carried inside a CH-53 helicopter and by transport aircraft, so that airborne troops keep some mobility after landing.
+
+The Mungo is 4.47 m long, 1.95 m wide and 2.44 m high according to the Bundeswehr, with a combat mass of about 5.25 tonnes and a payload of 1.68 tonnes. An Iveco diesel of 78 kW (105 hp) gives a top speed of 90 km/h and a road range of about 450 km. It carries up to ten soldiers including the driver, or equipment and supplies; a prototype and 25 production vehicles were also ordered as NBC reconnaissance versions with a larger interior. The base vehicle has no armour and no armament as standard, although an automatic grenade launcher is sometimes fitted.
+
+In STORM the Mungo is the airborne infantry's light carrier for moving troops and loads around a landing zone, and its main limitation is its lack of protection: any fire stronger than small arms is a serious threat to it and its passengers.'''
+fr = '''Le Mungo ESK est un véhicule de transport léger des forces aéroportées et aéromobiles, construit par Krauss-Maffei Wegmann (aujourd'hui KNDS Deutschland). ESK signifie Einsatzfahrzeug Spezialisierte Kräfte, véhicule des forces spécialisées. Les livraisons de 396 exemplaires à l'armée de terre allemande ont commencé en 2005. Il est assez petit pour être emporté dans un hélicoptère CH-53 et par avion de transport, ce qui laisse aux troupes aéroportées une certaine mobilité après leur mise à terre.
+
+Le Mungo mesure 4,47 m de long, 1,95 m de large et 2,44 m de haut selon la Bundeswehr, pour une masse au combat d'environ 5,25 tonnes et une charge utile de 1,68 tonne. Un diesel Iveco de 78 kW (105 ch) lui donne une vitesse maximale de 90 km/h et environ 450 km d'autonomie sur route. Il transporte jusqu'à dix soldats, pilote compris, ou du matériel et des approvisionnements ; un prototype et 25 véhicules de série ont aussi été commandés en version de reconnaissance NRBC, au volume intérieur agrandi. Le véhicule de base n'a ni blindage ni armement en dotation, même si un lance-grenades automatique est parfois monté.
+
+Dans STORM, le Mungo est le transport léger de l'infanterie aéroportée pour déplacer hommes et charges autour d'une zone de poser, et sa principale limite est son absence de protection : tout feu plus puissant que celui des armes légères le menace gravement, lui et ses passagers.'''
+
+[image]
+file = "images/ground/mungo.webp"
+title = "2019-06-15 153712 Tag der Bundeswehr.jpg"
+author = "Tim Rademacher"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:2019-06-15_153712_Tag_der_Bundeswehr.jpg"
+illustration = true
+note = "ESK Mungo de la Bundeswehr (Tag der Bundeswehr 2019)"

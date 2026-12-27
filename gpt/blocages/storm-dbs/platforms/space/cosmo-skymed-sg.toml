@@ -1,0 +1,105 @@
+key = "cosmo-skymed-sg"
+name = "COSMO-SkyMed Second Generation"
+official = "COSMO-SkyMed Second Generation (CSG)"
+category = "imint-radar-satellite"
+nations = ["IT"]
+manufacturer = "Thales Alenia Space"
+operator = "Agence spatiale italienne / ministère italien de la Défense"
+
+[count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+note = "CSG-1 (2019), CSG-2 (2022), CSG-3 (janvier 2026) ; CSG-4 prévu en 2027"
+
+[first_launch]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+
+[perigee]
+value = 619000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+note = "même orbite et même plan que la 1re génération"
+
+[apogee]
+value = 619000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+
+[inclination]
+value = 1.708677
+unit = "rad"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+
+[mass]
+value = 2205.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+
+[resolution]
+value = 0.63
+unit = "m"
+class = "P"
+source = "asi-cosmo-skymed-2021"
+note = "mode Spotlight 2B (0,63 × 0,63 m) ; 0,35 × 0,55 m en Spotlight 2A sur une scène de 3,1 × 7,3 km"
+
+[frequency]
+value = 9600000000.0
+unit = "Hz"
+class = "E"
+like = "dbs:satellite:cosmo-skymed"
+why = "bande X publiée sans fréquence ; fréquence centrale de la 1re génération"
+
+[mission]
+value = "sar"
+class = "P"
+source = "wikipedia-cosmo-skymed"
+
+[swath]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "asi-cosmo-skymed-2021"
+note = "scène d'au moins 10 × 10 km en mode Spotlight 2B"
+
+[tle]
+names = ["CSG-"]
+
+[image]
+file = "images/space/cosmo-skymed-sg.webp"
+title = "Space Launch Delta 45 Supports Successful Falcon 9 COSMO-SkyMed Launch (220131-F-KD758-251).jpg"
+author = "U.S. Space Force photo by Joshua Conti"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Space_Launch_Delta_45_Supports_Successful_Falcon_9_COSMO-SkyMed_Launch_(220131-F-KD758-251).jpg"
+illustration = true
+note = "photo du lancement du satellite, à titre d'illustration (pas de photo libre du satellite)"
+
+[description]
+sources = ["wikipedia-cosmo-skymed", "asi-cosmo-skymed-2021"]
+updated = "2026-11-30"
+en = '''COSMO-SkyMed Second Generation (CSG) succeeds the first Italian radar constellation. Built by Thales Alenia Space for the Italian Space Agency and the Ministry of Defence, its satellites have been launched since 2019, the first on a Soyuz from Kourou and the following ones on other launchers.
+
+The satellites keep the same orbit as the first generation, at about 620 kilometres, so that both generations can work together, and carry a more capable X-band synthetic aperture radar. Resolution improves to well under a metre, the radar can switch faster between modes and polarisations, and the satellites can image more areas on each pass. Like all imaging radars, CSG works through cloud and at night, which makes it a key source for military intelligence and for crisis monitoring.
+
+In STORM COSMO-SkyMed Second Generation is an Italian radar satellite with sub-metre resolution, independent of weather and daylight.'''
+fr = '''COSMO-SkyMed Second Generation (CSG) succède à la première constellation radar italienne. Construits par Thales Alenia Space pour l'Agence spatiale italienne et le ministère de la Défense, ses satellites sont lancés depuis 2019, le premier par une Soyouz depuis Kourou et les suivants par d'autres lanceurs.
+
+Les satellites conservent l'orbite de la première génération, à environ 620 kilomètres, afin que les deux générations travaillent ensemble, et emportent un radar à synthèse d'ouverture en bande X plus performant. La résolution passe nettement sous le mètre, le radar change plus vite de mode et de polarisation, et les satellites imagent plus de zones à chaque passage. Comme tout radar imageur, CSG fonctionne à travers les nuages et de nuit, ce qui en fait une source clé pour le renseignement militaire et le suivi des crises.
+
+Dans STORM, COSMO-SkyMed Second Generation est un satellite radar italien de résolution submétrique, indépendant du temps et de la lumière.'''
+
+[period]
+value = 5825.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

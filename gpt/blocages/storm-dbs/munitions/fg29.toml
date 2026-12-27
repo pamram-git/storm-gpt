@@ -1,0 +1,5 @@
+key = "fg29"
+name = "FG29 (mine à influences multiples)"
+kind = "naval-mine"
+nations = ["FR"]
+manufacturer = "Naval Group"

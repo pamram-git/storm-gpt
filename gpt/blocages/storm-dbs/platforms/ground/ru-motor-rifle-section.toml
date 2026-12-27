@@ -1,0 +1,52 @@
+key = "ru-motor-rifle-section"
+name = "Groupe de fusiliers motorisés (Russie)"
+category = "infantry-section"
+nations = ["RU"]
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "battleorder-rus-bmp-platoon"
+note = "six soldats débarqués : chef de groupe, tireur principal, mitrailleur, aide-mitrailleur, grenadier et tireur ; l'équipage du BMP reste à bord"
+
+[[weapon]]
+key = "dbs:weapon:pkm"
+source = "battleorder-rus-bmp-platoon"
+note = "PKM retenue faute de fiche pour la PKP Petcheneg du groupe ; dotation non publiée (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:rpg-7"
+source = "battleorder-rus-bmp-platoon"
+
+[store.count]
+value = 5
+unit = "1"
+class = "E"
+like = "dbs:ground:panzerfaust-3-team"
+why = "un RPG-7 confié au grenadier ; roquettes portées non publiées dans une source admise, cinq retenues (grenadier et tireur)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["battleorder-rus-bmp-platoon", "wikipedia-rpg-7"]
+updated = "2026-12-17"
+en = '''The Russian motor rifle squad mounted in a BMP-2 or BMP-3 has six dismounts: the squad leader, a senior rifleman, a machine gunner and his assistant, a grenadier and a rifleman. The vehicle commander, gunner-operator and driver-mechanic stay aboard. The squad has a PKP Pecheneg machine gun and an RPG-7 rocket launcher; STORM uses the PKM, as the base has no record for the PKP.
+
+In STORM the Russian squad dismounts close to its objective and relies on the support of its BMP; the RPG-7 gives it an anti-tank threat inside 200 m.'''
+fr = '''Le groupe de fusiliers motorisés russe embarqué sur BMP-2 ou BMP-3 compte six soldats débarqués : le chef de groupe, un tireur principal, un mitrailleur et son aide, un grenadier et un tireur. Le chef de véhicule, le tireur-opérateur et le mécanicien-conducteur restent à bord. Le groupe dispose d'une mitrailleuse PKP Petcheneg et d'un lance-roquettes RPG-7 ; STORM utilise la PKM, faute de fiche pour la PKP.
+
+Dans STORM, le groupe russe débarque près de l'objectif et compte sur l'appui de son BMP ; le RPG-7 lui donne une menace antichar à moins de 200 m.'''
+
+[image]
+file = "images/ground/ru-motor-rifle-section.webp"
+title = "Motorizedriflerussia.jpg"
+author = "Виталий Кузьмин ( http://vitalykuzmin.net/ )"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Motorizedriflerussia.jpg"
+illustration = true
+note = "fusiliers motorisés russes en formation, sans leur équipement de combat"

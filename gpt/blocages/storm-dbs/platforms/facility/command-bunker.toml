@@ -1,0 +1,39 @@
+key = "command-bunker"
+name = "Poste de commandement enterré"
+category = "command-post"
+nations = []
+manufacturer = "générique"
+template = "command-bunker"
+
+[image]
+file = "images/facility/command-bunker.webp"
+title = "No longer used second entrance to an older bunker that is still classified. Canton of Bern, Switzerland, Aug 27, 2015. (20841298460).jpg"
+author = "Kecko"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:No_longer_used_second_entrance_to_an_older_bunker_that_is_still_classified._Canton_of_Bern,_Switzerland,_Aug_27,_2015._(20841298460).jpg"
+illustration = true
+note = "photo d'un exemple réel du type, à titre d'illustration"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-bunker"]
+updated = "2026-11-30"
+en = '''An underground command post is a protected structure, buried or covered with earth and reinforced concrete, from which a headquarters directs operations: operations rooms, communications, power generators and air filtration. Bunkers of this kind were built in large numbers during the Second World War and the Cold War, some deep enough to withstand a nuclear attack, and they remain central to the command of air bases, air defence and major units.
+
+Its strength lies in its protection: it resists bombs, artillery and most missiles, except heavy penetrating weapons designed to pierce concrete. Its weaknesses are its antennas, cables and entrances, and the fact that its location is often known: a command post is only as useful as its communications. This generic post carries a military satellite communications terminal.
+
+This entry is a generic underground command post of about 20 by 15 metres, not a particular site.
+
+In STORM the buried command post resists most strikes; destroying it requires heavy penetrating weapons, and its loss deprives the base or the forces it serves of their command post.'''
+fr = '''Un poste de commandement enterré est une structure protégée, enfouie ou recouverte de terre et de béton armé, d'où un état-major conduit les opérations : salles d'opérations, transmissions, groupes électrogènes et filtration de l'air. Des abris de ce type ont été construits en grand nombre pendant la Seconde Guerre mondiale et la guerre froide, certains assez profonds pour résister à une attaque nucléaire, et ils restent au cœur du commandement des bases aériennes, de la défense aérienne et des grandes unités.
+
+Sa force est sa protection : il résiste aux bombes, à l'artillerie et à la plupart des missiles, sauf aux armes lourdes pénétrantes conçues pour percer le béton. Ses faiblesses sont ses antennes, ses câbles et ses accès, et le fait que son emplacement soit souvent connu : un poste de commandement ne vaut que par ses transmissions. Ce poste générique emporte un terminal de télécommunications militaires par satellite.
+
+Cette fiche est un poste de commandement enterré générique d'environ 20 mètres sur 15, et non un site particulier.
+
+Dans STORM, le poste de commandement enterré résiste à la plupart des frappes ; le détruire demande des armes lourdes pénétrantes, et sa perte prive la base ou les forces qu'il sert de leur poste de commandement.'''

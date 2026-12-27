@@ -1,0 +1,15 @@
+key = "lv-eridan-group"
+name = "Mīnu kuģu eskadra (Tripartite)"
+nations = ["LV"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:eridan"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-en-latvian-naval-forces"
+note = "Imanta, Viesturs, Tālivaldis, Visvaldis, Rūsiņš, escadrille de Liepāja"

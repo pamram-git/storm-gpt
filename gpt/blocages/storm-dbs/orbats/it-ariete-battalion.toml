@@ -1,0 +1,15 @@
+key = "it-ariete-battalion"
+name = "Battaglione carri Ariete"
+nations = ["IT"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:it-ariete-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Trois compagnies de chars par bataillon."

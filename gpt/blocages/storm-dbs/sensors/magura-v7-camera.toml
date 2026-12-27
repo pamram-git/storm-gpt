@@ -1,0 +1,7 @@
+key = "magura-v7-camera"
+name = "Caméra du Magura V7"
+kind = "electro-optical"
+manufacturer = "Uforce"
+
+[thermal]
+class = "I"

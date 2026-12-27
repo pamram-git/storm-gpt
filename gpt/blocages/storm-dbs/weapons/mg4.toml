@@ -1,0 +1,37 @@
+key = "mg4"
+name = "HK MG4 5,56 mm"
+kind = "gun"
+nations = ["DE"]
+manufacturer = "Heckler & Koch"
+
+[caliber]
+value = 0.00556
+unit = "m"
+class = "P"
+source = "wikipedia-mg4"
+
+[rate_of_fire]
+value = 15.83
+unit = "Hz"
+class = "P"
+source = "wikipedia-mg4"
+note = "890 ± 60 coups par minute, valeur haute"
+
+[muzzle_velocity]
+value = 920
+unit = "m/s"
+class = "P"
+source = "wikipedia-mg4"
+
+[range_max]
+value = 1000
+unit = "m"
+class = "P"
+source = "wikipedia-mg4"
+note = "portée efficace"
+
+[mass]
+value = 8.15
+unit = "kg"
+class = "P"
+source = "wikipedia-mg4"

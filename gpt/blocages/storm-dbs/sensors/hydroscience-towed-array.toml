@@ -1,0 +1,4 @@
+key = "hydroscience-towed-array"
+name = "Antenne remorquée passive Hydroscience"
+kind = "sonar-towed"
+manufacturer = "Hydroscience Technologies"

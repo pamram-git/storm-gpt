@@ -1,0 +1,87 @@
+key = "mdcn"
+name = "MdCN (missile de croisière naval)"
+kind = "land-attack-cruise-missile"
+nations = ["FR"]
+manufacturer = "MBDA"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-mdcn"
+note = "frégates en 2017, sous-marins en 2022"
+
+[mass]
+value = 1400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mdcn"
+
+[length]
+value = 6.5
+unit = "m"
+class = "P"
+source = "wikipedia-mdcn"
+
+[diameter]
+value = 0.5
+unit = "m"
+class = "P"
+source = "wikipedia-mdcn"
+
+[span]
+value = 2.85
+unit = "m"
+class = "P"
+source = "wikipedia-mdcn"
+
+[warhead_mass]
+value = 250.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mdcn"
+note = "charge explosive polyvalente de la classe 250 kg (300 kg selon une autre version de l article)"
+
+[range_max]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "colsbleus-mdcn"
+note = "environ 1 000 km ; 1 400 km depuis une frégate selon Wikipedia"
+
+[speed_cruise]
+value = 277.8
+unit = "m/s"
+class = "P"
+source = "globalsecurity-mdcn"
+note = "1 000 km/h"
+
+[propulsion]
+value = "turbojet"
+class = "P"
+source = "wikipedia-mdcn"
+note = "Microturbo TR50"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 59500.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 500 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[explosive_mass]
+value = 94.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

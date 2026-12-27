@@ -1,0 +1,87 @@
+key = "aim-9m"
+name = "AIM-9M Sidewinder"
+kind = "air-to-air-missile"
+nations = ["US", "UA", "RO", "BE", "PT", "TR", "IT", "ES", "GR", "CA", "AU"]
+manufacturer = "Raytheon"
+
+[mass]
+value = 86.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aim-9"
+ref = "All-aspect variants"
+
+[length]
+value = 2.89
+unit = "m"
+class = "P"
+source = "wikipedia-aim-9"
+ref = "All-aspect variants"
+
+[diameter]
+value = 0.127
+unit = "m"
+class = "P"
+source = "wikipedia-aim-9"
+
+[span]
+value = 0.64
+unit = "m"
+class = "P"
+source = "wikipedia-aim-9"
+ref = "All-aspect variants"
+
+[warhead_mass]
+value = 9.4
+unit = "kg"
+class = "P"
+source = "wikipedia-aim-9"
+ref = "All-aspect variants"
+note = "charge annulaire à souffle et éclats WDU-17/B"
+
+[warhead_type]
+value = "blast fragmentation"
+class = "P"
+source = "wikipedia-aim-9"
+
+[guidance]
+value = "all-aspect infrared homing (InSb detector)"
+class = "P"
+source = "wikipedia-aim-9"
+
+[range_max]
+value = 35400.0
+unit = "m"
+class = "P"
+source = "wikipedia-aim-9"
+note = "1 à 35,4 km selon l encadré, famille AIM-9"
+
+[range_min]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "wikipedia-aim-9"
+note = "1 km selon l encadré, famille AIM-9"
+
+[speed_max]
+value = 850.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-aim-9"
+note = "Mach 2,5 et plus pour les versions postérieures à l AIM-9B, converti à 340,3 m/s"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 3.3
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

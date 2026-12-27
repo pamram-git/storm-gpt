@@ -1,0 +1,36 @@
+key = "zoopark-1m"
+name = "1L261 Zoopark-1M (radar de contre-batterie)"
+official = "1Л261"
+kind = "radar-ground-surveillance"
+
+[range_max]
+value = 65000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "portée maximale, contre un missile balistique tactique de la taille de l ATACMS ; obus de 155 mm jusqu à 23 km, obus de 203 mm 27 km, roquettes d artillerie 32 à 45 km"
+
+[tracks_max]
+value = 12
+unit = "1"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "12 cibles simultanées, secteur en azimut de 2,5° à 90°"
+
+[weapon_locating_range]
+value = 45000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "localisation des positions de tir de roquettes d artillerie (32 à 45 km selon le calibre)"
+
+[weapon_locating_shell_range]
+value = 23000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "localisation des pièces tirant des obus de 155 mm"

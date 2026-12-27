@@ -1,0 +1,15 @@
+key = "no-ula-group"
+name = "Ula-klassen (ubåtvåpenet)"
+nations = ["NO"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:subsurface:ula-class"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-en-ula-class"
+note = "six sous-marins Type 210"

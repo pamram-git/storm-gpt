@@ -1,0 +1,11 @@
+key = "ols-35"
+name = "OLS-35"
+kind = "irst"
+manufacturer = "NPK SPP"
+
+[range_rear]
+value = 90000.0
+unit = "m"
+class = "P"
+source = "militarywatch-su-35-irst-2022"
+note = "avion de combat vu de l arrière ; 80 % de mieux que l OLS-27"

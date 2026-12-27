@@ -1,0 +1,15 @@
+key = "de-leopard-2a6-company"
+name = "Panzerkompanie Leopard 2A6"
+nations = ["DE"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a6"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "bmvg-leopard-2a6-ukraine"
+note = "14 Leopard 2A6 forment une compagnie ; 14 chars par compagnie de combat (bundeswehr-panzer-instandsetzung)"

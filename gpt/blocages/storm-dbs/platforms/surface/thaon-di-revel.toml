@@ -1,0 +1,300 @@
+key = "thaon-di-revel"
+name = "Patrouilleur polyvalent Paolo Thaon di Revel (PPA)"
+official = "Pattugliatore Polivalente d'Altura classe Thaon di Revel (PPA)"
+category = "frigate"
+nations = ["IT"]
+manufacturer = "Fincantieri (Orizzonte Sistemi Navali)"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+note = "Paolo Thaon di Revel le 18 mars 2022 ; fiche décrite en configuration Full ; Light : sans Aster, Teseo ni torpilles, radar en bande X seule ; Light+ : 16 Aster 30, radar en bande C seule"
+
+[length]
+value = 143.0
+unit = "m"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+note = "hors tout ; 133 m entre perpendiculaires"
+
+[beam]
+value = 16.5
+unit = "m"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+
+[draught]
+value = 5.0
+unit = "m"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+
+[displacement_full]
+value = 6270000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+note = "PPA Full : 4 994 t / 6 270 t"
+
+[power]
+value = 52000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+note = "CODAG : une turbine LM2500+G4 de 32 MW et deux diesels MTU 20V 8000 M91L de 10 MW"
+
+[speed_max]
+value = 16.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+note = "31,6 nœuds en CODAG"
+
+[range_cruise]
+value = 9260000.0
+unit = "m"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+note = "5 000 milles nautiques à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+note = "15 nœuds"
+
+[crew]
+value = 120
+unit = "persons"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+note = "PPA Full 120, Light+ plus de 90, Light 90 ; 173 couchettes et 30 de plus dans la zone modulaire arrière"
+
+[helicopters]
+value = "2 SH90 ou 1 AW101"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+
+[visual_range]
+value = 43500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 44700.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 22400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 89400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 26800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 44700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 25.32
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:aster-30"
+source = "wikipedia-thaon-di-revel"
+note = "deux Sylver A50 de 8 cellules, Aster 30 Block 1NT (version à capacité antimissile balistique, rattachée à l Aster 30 de la base) ; configurations Full et Light+ seulement, Light prévue pour"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+
+[[store]]
+key = "dbs:munition:teseo-mk2a"
+source = "wikipedia-thaon-di-revel"
+note = "deux lanceurs quadruples, configuration Full seulement ; Teseo Mk2/E (plus de 350 km) annoncé, rattaché au Mk2/A de la base"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+
+[[store]]
+key = "dbs:munition:a244-s"
+source = "wikipedia-thaon-di-revel"
+note = "deux lanceurs B-515/3 de trois torpilles Black Arrow (A244/S Mod.4), configuration Full seulement ; rechargements non publiés"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+
+[[weapon]]
+key = "dbs:weapon:oto-127-64"
+source = "wikipedia-thaon-di-revel"
+note = "127/64 Vulcano avec chargement automatique AAHS, toutes configurations"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-thaon-di-revel"
+note = "76/62 Strales « Sovraponte » antiaérien, toutes configurations"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-thaon-di-revel"
+note = "deux affûts téléopérés Oerlikon KBA B06 de 25 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-thaon-di-revel"
+
+[[sensor]]
+key = "dbs:sensor:kronos-dual-band"
+source = "wikipedia-thaon-di-revel"
+note = "bandes C et X (Full) ; X seule (Light), C seule (Light+) ; radar de veille LPI SPS-732 non saisi"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Paolo Thaon di Revel"
+pennant = "P430"
+commissioned = 2022
+status = "active"
+source = "wikipedia-thaon-di-revel"
+note = "configuration Light (ni Aster, ni Teseo, ni torpilles ; radar en bande X seule) ; passage au standard Full commandé en 2026"
+
+[[ship]]
+name = "Francesco Morosini"
+pennant = "P431"
+commissioned = 2022
+status = "active"
+source = "wikipedia-thaon-di-revel"
+note = "configuration Light (ni Aster, ni Teseo, ni torpilles ; radar en bande X seule) ; passage au standard Full prévu"
+
+[[ship]]
+name = "Raimondo Montecuccoli"
+pennant = "P432"
+commissioned = 2023
+status = "active"
+source = "wikipedia-thaon-di-revel"
+note = "configuration Light+ (16 Aster 30, sans Teseo ni torpilles ; radar en bande C seule) ; passage au standard Full prévu"
+
+[[ship]]
+name = "Giovanni delle Bande Nere"
+pennant = "P434"
+commissioned = 2024
+status = "active"
+source = "wikipedia-thaon-di-revel"
+note = "configuration Full dès la livraison"
+
+[[ship]]
+name = "Domenico Millelire"
+pennant = "P436"
+commissioned = 2026
+status = "active"
+source = "wikipedia-thaon-di-revel"
+note = "configuration Full, livré le 24 septembre 2026"
+
+[description]
+sources = ["wikipedia-thaon-di-revel"]
+updated = "2026-12-02"
+en = '''The Paolo Thaon di Revel class, known in Italy as PPA (multi-purpose offshore patrol ship), was built by Fincantieri under the 2014 naval law to replace the Soldati and Minerva classes. The design is highly modular and automated, and it is offered in three fits: Light, with guns and a reduced radar fit; Light+, which adds Aster 30 missiles; and Full, which adds anti-ship missiles, torpedoes, a towed sonar and electronic warfare. Paolo Thaon di Revel was commissioned on 18 March 2022, followed by Francesco Morosini, Raimondo Montecuccoli, Giovanni delle Bande Nere and Domenico Millelire, delivered on 24 September 2026. In April 2026 the navy contracted to bring every ship to the Full standard. Two units were sold to Indonesia in March 2024.
+
+The ships are 143 m long and 16.5 m wide and displace about 6 270 t at full load in the Full fit. A CODAG plant of one 32 MW LM2500+G4 gas turbine and two 10 MW MTU diesels gives 31.6 knots, and range is 5 000 nautical miles at 15 knots. The Full crew is 120. The Full fit carries 16 Aster 30 in two Sylver A50 modules, eight Teseo anti-ship missiles, two triple launchers for Black Arrow torpedoes, a 127/64 Vulcano gun, a 76/62 Strales gun, two 25 mm mounts and a dual-band C and X radar. The hangar takes two SH90 or one AW101.
+
+In STORM the Thaon di Revel is a fast, well-armed frigate in its Full fit, and its main limitation is that the record shows only that fit, while the first three ships still sail with lighter equipment and the towed sonar is not modelled.'''
+fr = '''La classe Paolo Thaon di Revel, appelée PPA (patrouilleur polyvalent de haute mer) en Italie, a été construite par Fincantieri au titre de la loi navale de 2014 pour remplacer les classes Soldati et Minerva. Très modulaire et automatisée, elle existe en trois configurations : Light, avec l'artillerie et un radar réduit ; Light+, qui ajoute des missiles Aster 30 ; et Full, qui ajoute missiles antinavires, torpilles, sonar remorqué et guerre électronique. Le Paolo Thaon di Revel a été admis au service le 18 mars 2022, suivi des Francesco Morosini, Raimondo Montecuccoli, Giovanni delle Bande Nere et Domenico Millelire, livré le 24 septembre 2026. En avril 2026, la marine a commandé le passage de tous les navires au standard Full. Deux unités ont été vendues à l'Indonésie en mars 2024.
+
+Les navires mesurent 143 m de long et 16,5 m de large et déplacent environ 6 270 t à pleine charge en configuration Full. Un appareil propulsif CODAG, une turbine LM2500+G4 de 32 MW et deux diesels MTU de 10 MW, donne 31,6 nœuds, et l'autonomie est de 5 000 milles nautiques à 15 nœuds. L'équipage Full compte 120 personnes. La configuration Full porte 16 Aster 30 dans deux modules Sylver A50, huit missiles antinavires Teseo, deux lanceurs triples de torpilles Black Arrow, un canon de 127/64 Vulcano, un canon de 76/62 Strales, deux affûts de 25 mm et un radar bibande C et X. Le hangar reçoit deux SH90 ou un AW101.
+
+Dans STORM, le Thaon di Revel est une frégate rapide et bien armée en configuration Full, et sa principale limite est que la fiche ne décrit que cette configuration, alors que les trois premiers navires naviguent encore avec un équipement plus léger, et que le sonar remorqué n'est pas modélisé.'''
+
+[image]
+file = "images/surface/thaon-di-revel.webp"
+title = "Italian Navy offshore patrol vessel Raimondo Montecuccoli (P432) sails during the at-sea phase of RIMPAC 2024 (cropped).jpg"
+author = "Terrin Hartman, U.S. Navy"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Navy_offshore_patrol_vessel_Raimondo_Montecuccoli_(P432)_sails_during_the_at-sea_phase_of_RIMPAC_2024_(cropped).jpg"
+illustration = true
+note = "PPA Raimondo Montecuccoli (P 432), classe Thaon di Revel, vue plongeante de trois quarts avant, navire centré"

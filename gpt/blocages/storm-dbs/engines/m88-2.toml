@@ -1,0 +1,34 @@
+key = "m88-2"
+name = "Safran M88-2"
+kind = "turbofan-afterburning"
+manufacturer = "Safran Aircraft Engines (Snecma)"
+
+[thrust_afterburner]
+value = 75000.0
+unit = "N"
+class = "P"
+source = "wikipedia-rafale"
+note = "environ 75 kN ; 7,5 t par moteur selon Dassault"
+
+[thrust_dry]
+value = 50000.0
+unit = "N"
+class = "P"
+source = "wikipedia-rafale"
+note = "environ 50 kN"
+
+[sfc_dry]
+value = 0.0000225
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 12 turbofans à postcombustion"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"

@@ -1,0 +1,15 @@
+key = "bg-bm-21-battalion"
+name = "Дивизион БМ-21"
+nations = ["BG"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:ground:bm-21"
+role = "launcher"
+
+[member.count]
+value = 18
+unit = "1"
+class = "P"
+source = "wikipedia-bulgarian-land-forces"
+note = "Organisation de brigade d'artillerie à roquettes des années 1980 : groupes de 18 BM-21 ; structure actuelle non publiée."

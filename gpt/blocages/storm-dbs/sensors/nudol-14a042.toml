@@ -1,0 +1,10 @@
+key = "nudol-14a042"
+name = "14A042 Nudol (missile antisatellite tiré du sol)"
+kind = "asat-missile"
+
+[range_max]
+value = 480000.0
+unit = "m"
+class = "P"
+source = "carnegie-nudol-2021"
+note = "plafond d'emploi : altitude de l'interception démontrée le 15/11/2021 (Kosmos-1408, environ 480 km) ; règle antisatellite du lot P11.8"

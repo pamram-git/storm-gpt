@@ -1,0 +1,26 @@
+key = "ru-t-72b-battalion"
+name = "Танковый батальон Т-72Б"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-t-72b-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "trois compagnies de 10 chars ; bataillon de 31 chars par brigade motorisée (Grau et Bartles, p. 224)"
+
+[[member]]
+key = "dbs:ground:t-72b"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "31e char : char du commandant de bataillon (31 chars au total, p. 224)"

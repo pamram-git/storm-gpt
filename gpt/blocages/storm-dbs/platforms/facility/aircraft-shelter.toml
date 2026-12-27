@@ -1,0 +1,34 @@
+key = "aircraft-shelter"
+name = "Abri durci pour avion"
+category = "air-base"
+nations = []
+manufacturer = "générique"
+template = "aircraft-shelter"
+
+[image]
+file = "images/facility/aircraft-shelter.webp"
+title = "Neuhardenberg - 2015-07-04 - Flugplatz (26).jpg"
+author = "Tsungam"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Neuhardenberg_-_2015-07-04_-_Flugplatz_(26).jpg"
+illustration = true
+note = "photo d'un exemple réel du type, à titre d'illustration"
+
+[description]
+sources = ["wikipedia-hardened-aircraft-shelter"]
+updated = "2026-11-30"
+en = '''A hardened aircraft shelter is a reinforced concrete hangar, usually vaulted and covered with earth, built to protect a single combat aircraft on an air base. Their widespread use followed the Six-Day War of 1967, when Israeli strikes destroyed most of the Egyptian air force on the ground. During the Cold War, NATO and the Warsaw Pact built hundreds of them across Europe, many of which are still in use.
+
+A shelter protects the aircraft against bomb fragments, cluster munitions and near misses, and against chemical attack; it also hides from reconnaissance whether an aircraft is inside, and lets ground crews refuel, rearm and maintain it under cover. Heavy blast doors close the front, and exhaust vents let the engine run inside. Shelters are expensive, however: they do not protect the personnel, fuel and munitions spread around the base, and since the Gulf War of 1991 precision-guided penetrating bombs have shown that they can be destroyed by a direct hit.
+
+This entry is a generic shelter for one fighter, about 37 by 22 metres, and does not represent a particular site.
+
+In STORM an aircraft in a shelter survives fragments and near misses; only a direct hit by a heavy or penetrating weapon threatens it.'''
+fr = '''Un abri durci pour avion est un hangar en béton armé, généralement voûté et recouvert de terre, construit pour protéger un seul avion de combat sur une base aérienne. Leur généralisation a suivi la guerre des Six Jours de 1967, quand les frappes israéliennes ont détruit au sol l'essentiel de l'aviation égyptienne. Pendant la guerre froide, l'OTAN et le pacte de Varsovie en ont bâti des centaines en Europe, dont beaucoup servent encore.
+
+Un abri protège l'avion contre les éclats de bombes, les sous-munitions et les coups proches, ainsi que contre une attaque chimique ; il cache aussi à la reconnaissance la présence ou non d'un avion, et permet aux mécaniciens de ravitailler, réarmer et entretenir à couvert. De lourdes portes blindées ferment l'avant, et des évents permettent de faire tourner le moteur à l'intérieur. Les abris sont toutefois coûteux : ils ne protègent ni le personnel, ni le carburant, ni les munitions répartis sur la base, et depuis la guerre du Golfe de 1991, les bombes guidées pénétrantes ont montré qu'un coup au but peut les détruire.
+
+Cette fiche est un abri générique pour un chasseur, d'environ 37 mètres sur 22, et ne représente pas un site particulier.
+
+Dans STORM, un avion dans un abri survit aux éclats et aux coups proches ; seul un coup au but d'une arme lourde ou pénétrante le menace.'''

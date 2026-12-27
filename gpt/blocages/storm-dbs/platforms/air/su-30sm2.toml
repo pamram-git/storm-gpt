@@ -1,0 +1,269 @@
+key = "su-30sm2"
+name = "Su-30SM2 (Flanker-H)"
+official = "Su-30SM2"
+nato = "Flanker-H"
+category = "fighter"
+nations = ["RU"]
+manufacturer = "Irkut (UAC)"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "globalsecurity-su-30sm2"
+note = "quatre premiers livrés à l aviation navale le 20 janvier 2022"
+
+[length]
+value = 21.94
+unit = "m"
+class = "P"
+source = "redstar-su-30sm2"
+ref = "Technical specifications"
+
+[span]
+value = 14.7
+unit = "m"
+class = "P"
+source = "redstar-su-30sm2"
+ref = "Technical specifications"
+
+[height]
+value = 6.374
+unit = "m"
+class = "P"
+source = "redstar-su-30sm2"
+ref = "Technical specifications"
+
+[mass_normal]
+value = 24900.0
+unit = "kg"
+class = "P"
+source = "redstar-su-30sm2"
+ref = "Technical specifications"
+
+[mass_max]
+value = 34500.0
+unit = "kg"
+class = "P"
+source = "redstar-su-30sm2"
+ref = "Technical specifications"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "globalsecurity-su-30sm2"
+
+[wing_area]
+value = 62.0
+unit = "m2"
+class = "P"
+source = "wikipedia-su-30"
+ref = "Specifications"
+note = "famille Su-30 (fiche Su-30MK)"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-30"
+ref = "Specifications"
+note = "famille Su-30 (fiche Su-30MK)"
+
+[speed_max_altitude]
+value = 619.44
+unit = "m/s"
+class = "P"
+source = "www1-su-30sm2-2024"
+note = "2 230 km/h après remotorisation (AL-41F1S)"
+
+[airframe]
+value = "dbs:aircraft:su-30sm"
+class = "P"
+source = "naked-science-su-30sm2-2020"
+ref = "Су-30СМ2 : Су-30СМ avec les moteurs AL-41F1S du Su-35S"
+
+[payload_max]
+value = 8000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-30"
+ref = "Specifications"
+note = "12 points d'emport, jusqu'à 8 000 kg (fiche Su-30MK)"
+
+[ceiling]
+value = 17300.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-30"
+ref = "Specifications"
+note = "plafond de la famille Su-30, 17 300 m"
+
+[rcs_front]
+value = 10.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 50.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 15.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 60.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00312
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 11000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[range_internal_altitude]
+value = 3017000.0
+unit = "m"
+class = "C"
+model = "same-airframe-v1"
+inputs = ["airframe", "engine"]
+note = "distance publiée de dbs:aircraft:su-30sm corrigée du rapport des consommations spécifiques à sec, arrondie au km"
+
+[speed_max_sea_level]
+value = 388.89
+unit = "m/s"
+class = "C"
+model = "airframe-family-speed-v1"
+inputs = ["nato", "category"]
+note = "moyenne des vitesses au niveau de la mer publiées de 1 chasseur(s) de la famille Flanker"
+
+[mass_empty]
+value = 18400.0
+unit = "kg"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["airframe"]
+note = "structure inchangée par rapport à dbs:aircraft:su-30sm : valeur publiée de l'original"
+
+[fuel_internal]
+value = 9400.0
+unit = "kg"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["airframe"]
+note = "structure inchangée par rapport à dbs:aircraft:su-30sm : valeur publiée de l'original"
+
+[[engine]]
+key = "dbs:engine:al-41f1s"
+count = 2
+
+[[sensor]]
+key = "dbs:sensor:irbis-e"
+source = "wikipedia-irbis-e"
+ref = "Su-35 et Su-30SM2"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-gsh-30-1"
+ref = "Su-27, Su-30, Su-34, Su-35 : un canon, 150 coups"
+
+[[store]]
+key = "dbs:munition:r-77-1"
+source = "www1-su-30-2026"
+note = "famille R-77"
+
+[[store]]
+key = "dbs:munition:r-73"
+source = "www1-su-30-2026"
+
+[[store]]
+key = "dbs:munition:kh-31a"
+source = "www1-su-30-2026"
+note = "famille Kh-31"
+
+[[store]]
+key = "dbs:munition:r-37m"
+source = "www1-su-30-2026"
+note = "avec le radar Irbis-E du Su-30SM2"
+
+[[sensor]]
+key = "dbs:sensor:l-265m10"
+source = "wikipedia-khibiny"
+note = "L-265M10 Khibiny-M du Su-30SM2 ; angles morts verticaux signalés par P, non modélisés (couverture sphérique)"
+
+[[loadout]]
+key = "missiles-kh31"
+name = "Frappe : 2 Kh-31A"
+items = [{ store = "dbs:munition:kh-31a", count = 2 }]
+source = "armyrecognition-su-30sm2-baltic-2026"
+ref = "photo de l'armée de l'air espagnole"
+note = "version du Kh-31 non précisée ; grappes RBK-500 et réservoirs non repris"
+
+[[comm]]
+key = "dbs:comm:tks-2m"
+source = "nationalinterest-osnod"
+note = "TKS-2 et TKS-2M de série sur le Su-27S et les Sukhoï suivants"
+
+[image]
+file = "images/air/su-30sm2.webp"
+title = "Su-30SM (36349482501).jpg"
+author = "Dmitry Terekhov from Odintsovo, Russian Federation"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3ASu-30SM_%2836349482501%29.jpg"
+
+[description]
+sources = ["wikipedia-su-30", "wikipedia-al-41f1s"]
+updated = "2026-11-30"
+en = '''The Su-30SM2 is the modernised version of the two-seat Sukhoi Su-30SM multirole fighter, built by Irkut and delivered to the Russian Aerospace Forces and naval aviation from the early 2020s. Its main purpose is to unify the Su-30SM with the single-seat Su-35S, which simplifies maintenance and logistics for regiments operating both types.
+
+It receives the AL-41F1S engines of the Su-35S, more powerful and longer-lived than the AL-31FP of the original Su-30SM while keeping thrust-vectoring nozzles, and new avionics derived from the Su-35S, including the weapons control system. It keeps the canard foreplanes, the two-seat cockpit and the twelve weapon stations of its predecessor, and extends its arsenal to the most recent Russian weapons, such as the R-37M very long-range air-to-air missile alongside the R-77, R-73 and Kh-31 missiles and guided air-to-ground weapons.
+
+Existing Su-30SMs are also being brought to this standard. In STORM the Su-30SM2 is a modern Russian two-seat multirole fighter, combining the agility of thrust vectoring with long-range weapons.'''
+fr = '''Le Su-30SM2 est la version modernisée du chasseur multirôle biplace Soukhoï Su-30SM, construite par Irkout et livrée aux forces aérospatiales et à l'aéronavale russes à partir du début des années 2020. Son objectif principal est d'unifier le Su-30SM avec le monoplace Su-35S, ce qui simplifie la maintenance et la logistique des régiments qui mettent en œuvre les deux types.
+
+Il reçoit les moteurs AL-41F1S du Su-35S, plus puissants et plus durables que les AL-31FP du Su-30SM d'origine, tout en conservant des tuyères orientables, ainsi qu'une nouvelle avionique dérivée de celle du Su-35S, dont le système de conduite de tir. Il garde les plans canard, le poste biplace et les douze points d'emport de son prédécesseur, et étend son arsenal aux armes russes les plus récentes, comme le missile air-air à très longue portée R-37M, aux côtés des missiles R-77, R-73 et Kh-31 et des armements air-sol guidés.
+
+Les Su-30SM existants sont aussi portés à ce standard. Dans STORM, le Su-30SM2 est un chasseur multirôle biplace russe moderne, qui allie l'agilité de la poussée vectorielle à des armes à longue portée.'''

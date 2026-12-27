@@ -1,0 +1,234 @@
+key = "cv9035nl"
+name = "CV9035NL"
+category = "infantry-fighting-vehicle"
+nations = ["NL", "DK", "EE", "SE"]
+manufacturer = "BAE Systems Hägglunds"
+official = "Infanteriegevechtsvoertuig CV9035NL"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-cv90"
+ref = "Netherlands"
+note = "livraisons néerlandaises achevées en 2011 ; versions danoise et estonienne de même standard Mk III"
+
+[length]
+value = 6.47
+unit = "m"
+class = "P"
+source = "defensie-cv90"
+ref = "Specificaties"
+
+[width]
+value = 3.01
+unit = "m"
+class = "P"
+source = "defensie-cv90"
+ref = "Specificaties"
+
+[height]
+value = 2.5
+unit = "m"
+class = "P"
+source = "defensie-cv90"
+ref = "Specificaties"
+
+[mass_combat]
+value = 32000.0
+unit = "kg"
+class = "P"
+source = "dutchdefencepress-cv9035"
+note = "32 t en ordre de combat (31 750 kg à vide selon la Défense néerlandaise)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "defensie-cv90"
+ref = "Specificaties"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "defensie-cv90"
+ref = "Specificaties"
+
+[power]
+value = 596000.0
+unit = "W"
+class = "P"
+source = "defensie-cv90"
+ref = "Specificaties"
+note = "810 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "defensie-cv90"
+ref = "Specificaties"
+note = "70 km/h"
+
+[threat_hull_front]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "avant protégé contre les flèches de 30 mm (Wikipedia CV90) : flèche 30 × 173 mm, 100 mm à 1 000 m"
+
+[threat_turret_front]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "même protection frontale"
+
+[threat_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection périphérique contre le 14,5 mm perforant (Wikipedia CV90) : B-32, 32 mm à 500 m"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "armyrecognition-cv90-nl-2022"
+note = "canon de 35 mm stabilisé"
+
+[thermal_generation]
+value = 3
+unit = "1"
+class = "P"
+source = "upi-thales-claire-2011"
+note = "caméra Thales Claire, troisième génération, refroidie, 3–5 µm, sur les CV9035 néerlandais"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 207.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 207.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ke]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ce]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:bushmaster-iii"
+source = "defensie-cv90"
+ref = "Specificaties"
+
+[weapon.count]
+value = 203
+unit = "1"
+class = "P"
+source = "armada-cv9035-mkiiic"
+note = "70 coups à l arme et 133 en réserve (CV9035 Mk III)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-cv90"
+note = "mitrailleuse FN MAG de 7,62 mm (coaxiale à l origine, en nacelle externe après la modernisation néerlandaise) ; dotation non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/cv9035nl.webp"
+title = "Combat Vehicle 90 at Estonian parade-902243.jpeg"
+author = "Andrii Nikolaienko"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File%3ACombat_Vehicle_90_at_Estonian_parade-902243.jpeg"
+
+[description]
+sources = ["wikipedia-cv90", "defensie-cv90", "armyrecognition-cv90-nl-2022"]
+updated = "2026-11-30"
+en = '''The CV9035NL is the Dutch version of the CV90 tracked infantry fighting vehicle, built by BAE Systems Hägglunds and delivered to the Royal Netherlands Army from 2011. It belongs to the third generation of the CV90 (Mk III), with improved armour, electronics and fire control.
+
+Its two-man turret is armed with a 35 mm Bushmaster III cannon, more powerful than the 30 mm guns of most competitors, firing armour-piercing and programmable air-burst rounds, with a coaxial machine gun. The vehicle carries a crew of three and eight soldiers and weighs about 35 tonnes with its modular armour. The Netherlands is modernising its fleet with an active protection system and new sights.
+
+In STORM the CV9035NL is a well-protected Dutch infantry fighting vehicle with a powerful 35 mm cannon.'''
+fr = '''Le CV9035NL est la version néerlandaise du véhicule de combat d'infanterie chenillé CV90, construite par BAE Systems Hägglunds et livrée à l'armée de terre néerlandaise à partir de 2011. Il appartient à la troisième génération du CV90 (Mk III), avec un blindage, une électronique et une conduite de tir améliorés.
+
+Sa tourelle biplace est armée d'un canon Bushmaster III de 35 mm, plus puissant que les canons de 30 mm de la plupart des concurrents, qui tire des obus perforants et des obus programmables à explosion aérienne, avec une mitrailleuse coaxiale. Le véhicule transporte un équipage de trois et huit soldats et pèse environ 35 tonnes avec son blindage modulaire. Les Pays-Bas modernisent leur parc avec un système de protection active et de nouveaux viseurs.
+
+Dans STORM, le CV9035NL est un véhicule de combat d'infanterie néerlandais bien protégé, doté d'un puissant canon de 35 mm.'''

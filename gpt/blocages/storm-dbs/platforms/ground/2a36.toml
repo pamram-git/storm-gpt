@@ -1,0 +1,124 @@
+key = "2a36"
+name = "2A36 Giatsint-B 152 mm (pièce)"
+category = "towed-artillery"
+nations = ["RU"]
+official = "152-мм пушка 2А36 «Гиацинт-Б»"
+
+[in_service]
+value = 1976
+unit = "year"
+class = "P"
+source = "wikipedia-2a36"
+note = "Russie : 550 pièces dans les forces terrestres plus 50 dans l infanterie de marine et un nombre inconnu dans les troupes aéroportées (d après Wikipedia) ; tracteur KrAZ-260 (6x6) ; fabriquée par Motovilikha"
+
+[length]
+value = 12.3
+unit = "m"
+class = "P"
+source = "wikipedia-2a36"
+note = "longueur en position de tir ou de route non précisée"
+
+[width]
+value = 2.788
+unit = "m"
+class = "P"
+source = "wikipedia-2a36"
+
+[mass_combat]
+value = 9800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2a36"
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-2a36"
+
+[height]
+value = 2.76
+unit = "m"
+class = "P"
+source = "weaponsystems-2a36"
+note = "position de route"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "fas-2a36"
+note = "80 km/h en remorquage"
+
+[visual_range]
+value = 4700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 747.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1120.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 747.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1120.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:2a36"
+source = "wikipedia-2a36"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-2a36"]
+updated = "2026-12-03"
+en = '''The 2A36 Giatsint-B is a Soviet 152 mm towed gun made by Motovilikha, in service since 1976. The Russian ground forces hold 550 pieces, the marine infantry 50 more, and an unknown number serve with the airborne troops. It is towed by a KrAZ-260 6x6 truck.
+
+The gun weighs 9.8 tonnes and is 12.3 m long and 2.788 m wide. A crew of eight serves it. It is a gun rather than a howitzer.
+
+In STORM the 2A36 is a heavy towed gun for artillery units, and its main limitation is that it must be towed and deployed, so it is slow to change position and exposed to counter-battery fire.'''
+fr = '''Le 2A36 Giatsint-B est un canon tracté soviétique de 152 mm, fabriqué par Motovilikha et en service depuis 1976. Les forces terrestres russes en détiennent 550, l'infanterie de marine 50 de plus, et un nombre inconnu sert dans les troupes aéroportées. Il est tracté par un camion KrAZ-260 6x6.
+
+Le canon pèse 9,8 tonnes et mesure 12,3 m de long et 2,788 m de large. Un équipage de huit hommes le sert. C'est un canon plutôt qu'un obusier.
+
+Dans STORM, le 2A36 est un canon tracté lourd pour les unités d'artillerie, et sa principale limite est qu'il doit être tracté et mis en batterie : il change lentement de position et reste exposé à la contrebatterie.'''
+
+[image]
+file = "images/ground/2a36.webp"
+title = "Артилеристи ВМС виконували практичні стрільби з гармат «Гіацинт-Б» 07.jpg"
+author = "Ministry of Defense of Ukraine"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:%D0%90%D1%80%D1%82%D0%B8%D0%BB%D0%B5%D1%80%D0%B8%D1%81%D1%82%D0%B8_%D0%92%D0%9C%D0%A1_%D0%B2%D0%B8%D0%BA%D0%BE%D0%BD%D1%83%D0%B2%D0%B0%D0%BB%D0%B8_%D0%BF%D1%80%D0%B0%D0%BA%D1%82%D0%B8%D1%87%D0%BD%D1%96_%D1%81%D1%82%D1%80%D1%96%D0%BB%D1%8C%D0%B1%D0%B8_%D0%B7_%D0%B3%D0%B0%D1%80%D0%BC%D0%B0%D1%82_%C2%AB%D0%93%D1%96%D0%B0%D1%86%D0%B8%D0%BD%D1%82-%D0%91%C2%BB_07.jpg"
+illustration = true
+note = "2A36 Giatsint-B de la marine ukrainienne au tir (exercice) ; pas un exemplaire russe"

@@ -1,0 +1,15 @@
+key = "dk-leopard-2a7-battalion"
+name = "Panserbataljon Leopard 2A7DK"
+nations = ["DK"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:dk-leopard-2a7-squadron"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-royal-danish-army"
+note = "I/Jydske Dragonregiment : trois escadrons de chars de 14 Leopard 2A7DK (42 chars, sur 44 livrés)."

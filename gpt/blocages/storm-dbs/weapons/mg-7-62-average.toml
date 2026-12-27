@@ -1,0 +1,69 @@
+key = "mg-7-62-average"
+name = "Mitrailleuse moyenne de 7,62 mm (modèle non publié)"
+kind = "gun"
+template = "average"
+template_caliber = 0.00762
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "calibre du gabarit"
+
+[rate_of_fire]
+value = 14.6
+unit = "Hz"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 10 mitrailleuse(s) publiée(s) du calibre : aa-52, fn-mag, gshg-7-62, m134d, m60, mg3, mg42-59, pkm, pkt, ukm-2000"
+
+[muzzle_velocity]
+value = 835.0
+unit = "m/s"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 9 mitrailleuse(s) publiée(s) du calibre : aa-52, fn-mag, gshg-7-62, m134d, m60, mg3, mg42-59, pkm, pkt, ukm-2000"
+
+[range_max]
+value = 1050.0
+unit = "m"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 10 mitrailleuse(s) publiée(s) du calibre : aa-52, fn-mag, gshg-7-62, m134d, m60, mg3, mg42-59, pkm, pkt, ukm-2000"
+
+[bullet_mass]
+value = 0.0095
+unit = "kg"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 10 mitrailleuse(s) publiée(s) du calibre : aa-52, fn-mag, gshg-7-62, m134d, m60, mg3, mg42-59, pkm, pkt, ukm-2000"
+
+[mass]
+value = 11.1
+unit = "kg"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 8 mitrailleuse(s) publiée(s) du calibre : aa-52, fn-mag, gshg-7-62, m134d, m60, mg3, mg42-59, pkm, pkt, ukm-2000"
+
+[ready_rounds]
+value = 150.0
+unit = "1"
+class = "C"
+model = "mg-average-v1"
+inputs = []
+note = "médiane de 4 mitrailleuse(s) publiée(s) du calibre : aa-52, fn-mag, gshg-7-62, m134d, m60, mg3, mg42-59, pkm, pkt, ukm-2000"
+
+[round_energy_tnt]
+value = 0.000792
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,3 kJ comptée en équivalent TNT (4,184 MJ/kg)"

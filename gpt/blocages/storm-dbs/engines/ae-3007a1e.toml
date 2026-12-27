@@ -1,0 +1,20 @@
+key = "ae-3007a1e"
+name = "Rolls-Royce AE 3007A1E"
+kind = "turbofan"
+manufacturer = "Rolls-Royce"
+
+[thrust_dry]
+value = 39670.0
+unit = "N"
+class = "P"
+source = "wikipedia-embraer-erj-145-family"
+ref = "Specifications (ERJ 145XR)"
+note = "8 917 lbf au décollage par moteur ; les versions militaires de l'AE 3007 donnent environ 20 % de poussée en plus selon wikipedia-embraer-r-99"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

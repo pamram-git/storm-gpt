@@ -1,0 +1,98 @@
+key = "narew-launcher"
+name = "Narew (lanceur iLauncher)"
+category = "medium-range-air-defence"
+nations = ["PL"]
+manufacturer = "MBDA / PGZ"
+official = "Wyrzutnia iLauncher systemu Narew"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "wikipedia-camm"
+note = "Mała Narew (CAMM) : première unité opérationnelle le 4 octobre 2022 ; Narew (CAMM-ER) en commande"
+
+[chassis]
+value = "Jelcz"
+class = "P"
+source = "wikipedia-camm"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "E"
+like = "dbs:ground:pantsir-s1"
+why = "camion tactique porteur d un système sol-air, comme le KAMAZ-6560 du Pantsir (90 km/h publiés) ; vitesse du Jelcz porteur non publiée dans une source admise"
+
+[width]
+value = 2.55
+unit = "m"
+class = "E"
+like = "dbs:ground:k239-chunmoo"
+why = "valeur de la famille Jelcz P882 8×8 ; la page désigne le P882.57 comme porteur du lanceur CAMM ; largeur du camion (Jelcz 800)"
+
+[mass_combat]
+value = 32000.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:k239-chunmoo"
+why = "valeur de la famille Jelcz P882 8×8 ; la page désigne le P882.57 comme porteur du lanceur CAMM ; masse totale maximale (35 t technique) (Jelcz 800)"
+
+[crew]
+value = 4.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 6 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:camm-er"
+source = "wikipedia-camm"
+note = "Narew : plus de 1 000 CAMM-ER et plus de 100 iLaunchers commandés en novembre 2023"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-camm"
+note = "jusqu à huit CAMM ou CAMM-ER par iLauncher ; configuration polonaise non publiée"
+
+[[store]]
+key = "dbs:munition:camm"
+source = "wikipedia-camm"
+note = "Mała Narew et Pilica+"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-camm"
+note = "jusqu à huit CAMM ou CAMM-ER par iLauncher"
+
+[[comm]]
+key = "dbs:comm:rrc-9310ap"
+source = "altair-radmor-2010"
+note = "radios PR4G F@stnet des véhicules polonais (constructeur Radmor) ; radio du lanceur non publiée"
+
+[image]
+file = "images/ground/narew-launcher.webp"
+title = "MalaNarew.jpg"
+author = "Ministerstwo Obrony Narodowej"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:MalaNarew.jpg"
+
+[description]
+sources = ["wikipedia-camm"]
+updated = "2026-11-30"
+en = '''Narew is the Polish short- to medium-range air defence programme, built around the British CAMM missiles developed by MBDA, with launchers, radars and command systems produced by the Polish PGZ group. The first elements, under the name Mała Narew, entered service in 2022, and Poland plans to field well over a hundred launchers.
+
+The iLauncher, mounted on a Polish Jelcz truck, carries CAMM missiles and, in the full Narew configuration, the longer-range CAMM-ER. The CAMM uses a soft vertical launch, in which a gas generator ejects the missile before its motor ignites, and active radar homing; it can engage aircraft, cruise missiles and drones at about 25 kilometres, and the CAMM-ER at about 45 kilometres. The system works with Polish Soła and P-18PL radars and is networked with the Patriot-based Wisła system.
+
+In STORM the Narew launcher fires CAMM and CAMM-ER missiles in all directions, protecting Polish forces against aircraft, cruise missiles and drones.'''
+fr = '''Narew est le programme polonais de défense aérienne de courte à moyenne portée, construit autour des missiles britanniques CAMM développés par MBDA, avec des lanceurs, des radars et des systèmes de commandement produits par le groupe polonais PGZ. Les premiers éléments, sous le nom de Mała Narew, sont entrés en service en 2022, et la Pologne prévoit de déployer bien plus d'une centaine de lanceurs.
+
+L'iLauncher, monté sur un camion polonais Jelcz, emporte des missiles CAMM et, dans la configuration Narew complète, des CAMM-ER à plus longue portée. Le CAMM utilise un lancement vertical à froid, où un générateur de gaz éjecte le missile avant l'allumage de son moteur, et un autoguidage radar actif ; il engage avions, missiles de croisière et drones à environ 25 kilomètres, et le CAMM-ER à environ 45 kilomètres. Le système travaille avec les radars polonais Soła et P-18PL et est relié en réseau au système Wisła, fondé sur le Patriot.
+
+Dans STORM, le lanceur Narew tire dans toutes les directions des missiles CAMM et CAMM-ER qui protègent les forces polonaises contre avions, missiles de croisière et drones.'''

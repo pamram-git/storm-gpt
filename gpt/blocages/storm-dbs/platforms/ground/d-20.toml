@@ -1,0 +1,123 @@
+key = "d-20"
+name = "D-20 152 mm (pièce)"
+category = "towed-artillery"
+nations = ["BG", "RU"]
+official = "152-мм пушка-гаубица Д-20"
+
+[in_service]
+value = 1955
+unit = "year"
+class = "P"
+source = "wikipedia-d-20"
+note = "observée pour la première fois à l Ouest en 1955 ; Bulgarie : 24 en service (liste de l armée bulgare), 44 en 2016 ; la Finlande a retiré ses D-20 (152 H 55) en 2017 ; le 152 K 89 finlandais est le 2A36 Giatsint-B, autre pièce"
+
+[length]
+value = 8.69
+unit = "m"
+class = "P"
+source = "wikipedia-d-20"
+
+[width]
+value = 2.35
+unit = "m"
+class = "P"
+source = "wikipedia-d-20"
+
+[height]
+value = 1.93
+unit = "m"
+class = "P"
+source = "wikipedia-d-20"
+
+[mass_combat]
+value = 5700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-d-20"
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-d-20"
+note = "huit ou dix servants selon le texte"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "fas-d-20"
+note = "remorquage sur route, 60 km/h"
+
+[visual_range]
+value = 3300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 373.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 560.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 373.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 560.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:d-20"
+source = "wikipedia-d-20"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-d-20"]
+updated = "2026-12-02"
+en = '''The D-20 is a Soviet 152 mm gun-howitzer, designed in the late 1940s by the Petrov bureau at Artillery Plant No. 9 in Sverdlovsk and first seen in the West in 1955. It is a heavy, manually loaded towed piece that fires separate-loading ammunition. In STORM it is used by Bulgaria, whose army lists 24 in service; the Finnish D-20s were withdrawn in 2017.
+
+The gun weighs 5.7 tonnes and is 8.69 m long, 2.35 m wide and 1.93 m high in travelling order. The barrel has a double-baffle muzzle brake and the split-trail carriage is shared with the D-74 field gun. The crew is eight, and some sources count ten. The standard high-explosive shell weighs 44 kg and leaves the muzzle at about 655 m/s; the maximum range is 17.4 km, and about 24 km with rocket-assisted rounds. The sustained rate of fire is about one round per minute, with bursts of five or six rounds per minute. Ammunition includes high-explosive, smoke, illuminating, chemical and guided Krasnopol shells.
+
+In STORM the D-20 supplies heavy, long-reaching fire from fixed or slowly changing positions. Its main limitation is its weight and slow deployment, which make it vulnerable to counter-battery fire; it has no armour or self-propulsion and needs a prime mover.'''
+fr = '''Le D-20 est un canon-obusier soviétique de 152 mm, conçu à la fin des années 1940 par le bureau Petrov à l'usine d'artillerie n° 9 de Sverdlovsk et observé pour la première fois à l'Ouest en 1955. C'est une pièce tractée lourde, chargée à la main, qui tire des munitions à chargement séparé. Dans STORM, il est employé par la Bulgarie, dont l'armée en recense 24 en service ; les D-20 finlandais ont été retirés en 2017.
+
+La pièce pèse 5,7 tonnes et mesure 8,69 m de long, 2,35 m de large et 1,93 m de haut en position de route. Le tube est muni d'un frein de bouche à double chicane et l'affût à flèches écartables est commun avec le canon de campagne D-74. Le personnel compte huit servants, et certaines sources en comptent dix. L'obus explosif standard pèse 44 kg et sort de la bouche à environ 655 m/s ; la portée maximale est de 17,4 km, et d'environ 24 km avec les obus à propulsion additionnelle. La cadence soutenue est d'environ un coup par minute, avec des rafales de cinq ou six coups par minute. Les munitions comprennent des obus explosifs, fumigènes, éclairants, chimiques et guidés Krasnopol.
+
+Dans STORM, le D-20 fournit un feu lourd et de grande portée depuis des positions fixes ou changées lentement. Sa principale limite est sa masse et son déploiement lent, qui le rendent vulnérable à la contrebatterie ; il n'a ni blindage ni propulsion propre et exige un tracteur.'''
+
+[image]
+file = "images/ground/d-20.webp"
+title = "152 mm howitzer D-20-4597.JPG"
+author = "ShinePhantom"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:152_mm_howitzer_D-20-4597.JPG"
+illustration = true
+note = "D-20 de 152 mm"

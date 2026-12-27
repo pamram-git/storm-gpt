@@ -1,0 +1,15 @@
+key = "bg-wielingen-group"
+name = "4-ти дивизион патрулни кораби"
+nations = ["BG"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:wielingen-class"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-bulgarian-navy"
+note = "Base d'Atia : Drazki, Verni et Gordi, 4e division."

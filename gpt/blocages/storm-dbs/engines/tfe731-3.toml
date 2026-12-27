@@ -1,0 +1,24 @@
+key = "tfe731-3"
+name = "Garrett TFE731-3"
+kind = "turbofan"
+manufacturer = "Garrett (Honeywell)"
+
+[thrust_dry]
+value = 16500
+unit = "N"
+class = "P"
+source = "wikipedia-fr-falcon-50"
+note = "TFE731-3-1C du Falcon 50"
+
+[sfc_dry]
+value = 1.4e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-tfe731"
+note = "famille TFE731 : 13,3 à 14,6 g/(kN.s), milieu de la plage"
+
+[bypass_ratio]
+value = 2.8
+unit = "1"
+class = "P"
+source = "wikipedia-tfe731"

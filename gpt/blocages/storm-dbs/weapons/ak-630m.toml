@@ -1,0 +1,75 @@
+key = "ak-630m"
+name = "AK-630M 30 mm"
+kind = "gun"
+manufacturer = "Tulamashzavod"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-ak-630"
+ref = "Specifications"
+
+[mass]
+value = 1800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ak-630"
+ref = "Specifications"
+note = "affût"
+
+[rate_of_fire]
+value = 75.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-ak-630"
+ref = "Specifications"
+note = "4 000 à 5 000 coups par minute, haut de la fourchette"
+
+[muzzle_velocity]
+value = 900.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-ak-630"
+ref = "Specifications"
+note = "880 à 900 m/s"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ak-630"
+ref = "Specifications"
+note = "4 000 m contre aéronefs, 5 000 m contre navires"
+
+[ready_rounds]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-ak-630"
+ref = "Specifications"
+note = "bande de 2 000 coups"
+
+[magazine]
+value = 3000
+unit = "1"
+class = "P"
+source = "wikipedia-ak-630"
+ref = "Specifications"
+note = "plus 1 000 coups dans le magasin de réserve"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

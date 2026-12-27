@@ -1,0 +1,138 @@
+key = "zoopark-1m"
+name = "Zoopark-1M 1L261 (radar de contre-batterie)"
+category = "ground-radar"
+nations = ["RU"]
+manufacturer = "Institut de recherche Strela (Toula)"
+official = "1Л261 «Зоопарк-1М» (complexe 1Л260)"
+
+[chassis]
+value = "GM-5955"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "châssis chenillé GM-5955 (celui du Tor-M1), moteur V-46 de 710 ch. La fiche reprend la description publiée du complexe 1L260 (radar 1L261) ; la désignation 1L219M n est décrite dans aucune source lue : la version Zoopark-1 d origine (1L219) est sur MT-LBu"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "chef, opérateur du système, conducteur"
+
+[mass_combat]
+value = 38000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+
+[length]
+value = 6.45
+unit = "m"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "dimensions de la caisse ; mêmes valeurs que celles publiées par la même source pour le Zoopark-1 d origine"
+
+[width]
+value = 2.86
+unit = "m"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+
+[height]
+value = 1.86
+unit = "m"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "hauteur de la caisse, antenne repliée non comprise"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "70 km/h sur route, autonomie de 500 km"
+
+[deploy_time]
+value = 300.0
+unit = "s"
+class = "P"
+source = "armyrecognition-zoopark-1m"
+ref = "Zoopark-1M 1L260"
+note = "5 minutes pour la mise en œuvre ou le repli"
+
+[visual_range]
+value = 3200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 205.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 205.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:zoopark-1m"
+source = "armyrecognition-zoopark-1m"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/zoopark-1m.webp"
+title = "ArtilleryExercise2014-06.jpg"
+author = "Yevgeny Kel"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:ArtilleryExercise2014-06.jpg"
+
+[description]
+sources = ["armyrecognition-zoopark-1m"]
+updated = "2026-12-03"
+en = '''The Zoopark-1M (complex 1L260, radar 1L261) is a Russian counter-battery radar developed by the Strela research institute in Tula. It locates enemy artillery, mortars and rocket launchers by tracking the shells and rockets they fire. This entry follows the published description of the 1L260 complex; the original Zoopark-1 (1L219) rides on an MT-LBu.
+
+The radar is carried on the GM-5955 tracked chassis, the one used by the Tor-M1, with a V-46 engine of 710 hp. The hull is 6.45 m long, 2.86 m wide and 1.86 m high, without the folded antenna, and the vehicle weighs 38 tonnes with a crew of three: commander, system operator and driver. It travels at up to 70 km/h with a range of 500 km, and needs five minutes to deploy or to pack up. The radar tracks 12 targets at once. Its range is 23 km against 155 mm shells, 27 km against 203 mm shells and 32 to 45 km against artillery rockets, and up to 65 km against a tactical ballistic missile of ATACMS size.
+
+In STORM the Zoopark-1M is the radar that cues counter-battery fire, and its main limitation is that it radiates while working and can therefore be located itself.'''
+fr = '''Le Zoopark-1M (complexe 1L260, radar 1L261) est un radar russe de contre-batterie développé par l'institut de recherche Strela de Toula. Il localise l'artillerie, les mortiers et les lance-roquettes ennemis en suivant les obus et les roquettes qu'ils tirent. Cette fiche reprend la description publiée du complexe 1L260 ; le Zoopark-1 d'origine (1L219) est monté sur MT-LBu.
+
+Le radar est porté par le châssis chenillé GM-5955, celui du Tor-M1, avec un moteur V-46 de 710 ch. La caisse mesure 6,45 m de long, 2,86 m de large et 1,86 m de haut, antenne repliée non comprise, et le véhicule pèse 38 tonnes pour un équipage de trois hommes : chef, opérateur du système et conducteur. Il roule jusqu'à 70 km/h avec 500 km d'autonomie, et demande cinq minutes pour se mettre en œuvre ou se replier. Le radar suit 12 cibles simultanément. Sa portée est de 23 km contre des obus de 155 mm, 27 km contre des obus de 203 mm et 32 à 45 km contre des roquettes d'artillerie, et jusqu'à 65 km contre un missile balistique tactique de la taille de l'ATACMS.
+
+Dans STORM, le Zoopark-1M est le radar qui oriente le tir de contre-batterie, et sa principale limite est qu'il rayonne en fonctionnant et peut donc lui-même être localisé.'''

@@ -1,0 +1,15 @@
+key = "hr-rafale-c-squadron"
+name = "191. eskadrila višenamjenskih borbenih zrakoplova"
+nations = ["HR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:rafale-c"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-en-croatian-air-force"
+note = "la flotte de 12 Rafale (10 C et 2 B) est entièrement affectée à la 191e escadrille"

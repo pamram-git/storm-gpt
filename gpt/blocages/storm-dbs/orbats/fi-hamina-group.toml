@@ -1,0 +1,15 @@
+key = "fi-hamina-group"
+name = "Haminan luokan ohjusveneet"
+nations = ["FI"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:hamina"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-finnish-navy"
+note = "quatre unités Hamina"

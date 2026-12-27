@@ -1,0 +1,66 @@
+key = "test-71"
+name = "TEST-71"
+kind = "heavyweight-torpedo"
+nations = ["RU"]
+manufacturer = "Dvigatel"
+
+[diameter]
+value = 0.533
+unit = "m"
+class = "P"
+source = "globalsecurity-china-torpedoes"
+
+[length]
+value = 8.2
+unit = "m"
+class = "P"
+source = "globalsecurity-china-torpedoes"
+
+[speed_max]
+value = 23.15
+unit = "m/s"
+class = "P"
+source = "globalsecurity-china-torpedoes"
+note = "45 nœuds"
+
+[range_max]
+value = 19000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-china-torpedoes"
+note = "17 km selon strategypage-kilo-1999"
+
+[warhead_mass]
+value = 205.0
+unit = "kg"
+class = "P"
+source = "globalsecurity-china-torpedoes"
+
+[guidance]
+value = "wire guidance, active and passive acoustic homing"
+class = "P"
+source = "strategypage-kilo-1999"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"
+
+[mass]
+value = 1980.0
+unit = "kg"
+class = "C"
+model = "torpedo-density-v1"
+inputs = ["diameter", "length"]
+note = "masse volumique moyenne 1081 kg/m³ des torpilles 53-65k, 65-76, a184-mod-3, a244-s, dm2a3, dm2a4, f17, f21, l5-mod4, mk-46, mk-48-adcap, mk-54, mu90, set-65, spearfish, sting-ray, tp-47, tp-62"
+
+[explosive_mass]
+value = 205.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "100 % de la charge, moyenne des charges publiées de la même famille : 53-65k, dm2a3, dm2a4, mk-46, mk-48-adcap, mk-54, set-65, sting-ray"

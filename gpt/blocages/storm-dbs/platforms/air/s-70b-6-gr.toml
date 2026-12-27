@@ -1,0 +1,238 @@
+key = "s-70b-6-gr"
+name = "Sikorsky S-70B-6 Aegean Hawk"
+category = "naval-helicopter"
+nations = ["GR"]
+manufacturer = "Sikorsky"
+official = "S-70B-6 Aegean Hawk"
+rotor_layout = "single"
+derived_from = "SH-60B Seahawk"
+
+[in_service]
+value = 1995
+unit = "year"
+class = "P"
+source = "hellenicnavy-hnhs2"
+note = "trois premiers appareils arrivés en Grèce le 18 mars 1995, admission au service le 3 avril 1995 ; onze S-70B au total (huit S-70B-6 à cabine analogique et trois à cabine numérique), tous remis en état par Aeroservices à partir de 2021 (overtdefense-aegean-hawk-2021)"
+
+[length]
+value = 19.71
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "famille SH-60"
+
+[rotor_diameter]
+value = 16.36
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[height]
+value = 5.23
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[mass_empty]
+value = 6895.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "15 200 livres, famille SH-60"
+
+[mass_max]
+value = 9926.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "21 884 livres, famille SH-60"
+
+[speed_max]
+value = 75.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "146 nœuds (270 km/h), famille SH-60"
+
+[range_internal]
+value = 830000.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "450 milles nautiques, famille SH-60"
+
+[ceiling]
+value = 3700.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "12 000 ft, famille SH-60"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "3 ou 4, famille SH-60"
+
+[rcs_front]
+value = 6.41
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 12.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.69
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 19.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1485.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[fuel_internal]
+value = 1540.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:t700-ge-401c"
+count = 2
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "deux T700-GE-401C de 1 890 ch au décollage (famille SH-60)"
+
+[[store]]
+key = "dbs:munition:agm-119-penguin"
+source = "hellenicnavy-hnhs2"
+note = "un missile antinavire Penguin (34 km selon overtdefense-aegean-hawk-2021)"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "hellenicnavy-hnhs2"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:agm-114r"
+source = "hellenicnavy-hnhs2"
+note = "quatre Hellfire ; seul l AGM-114R est dans la base"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "hellenicnavy-hnhs2"
+ref = "Armament"
+note = "S-70B à cabine numérique"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "hellenicnavy-hnhs2"
+note = "torpilles Mk 46 Mod 5 ; la Mk 54 est aussi citée par overtdefense-aegean-hawk-2021 (une torpille Mk 46 ou Mk 54 avec le Penguin)"
+
+[store.count]
+value = 3
+unit = "1"
+class = "P"
+source = "hellenicnavy-hnhs2"
+ref = "Armament"
+note = "jusqu à trois torpilles Mk 46 Mod 5 (une seule torpille avec le Penguin selon overtdefense-aegean-hawk-2021)"
+
+[[loadout]]
+key = "asm"
+name = "Lutte anti-sous-marine : 2 torpilles Mk 46"
+items = [{ store = "dbs:munition:mk-46", count = 2 }]
+source = "redstar-s-70b-6"
+ref = "Armament"
+note = "charge maximale publiée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["hellenicnavy-hnhs2", "overtdefense-aegean-hawk-2021", "wikipedia-seahawk"]
+updated = "2026-12-02"
+en = '''The S-70B-6 Aegean Hawk is the Greek Navy version of the Sikorsky S-70B, a naval helicopter derived from the US Navy SH-60B Seahawk. The first three arrived in Greece on 18 March 1995 and entered service on 3 April 1995. Eleven S-70B are operated in total, eight with an analogue cockpit and three with a digital one, and all have been refurbished by Aeroservices since 2021. They fly from Greek frigates and from shore as part of the navy helicopter squadron.
+
+The values come from the SH-60 family. The helicopter is 19.71 m long with a 16.36 m rotor, empty mass about 6.9 t, maximum mass about 9.9 t, top speed 270 km/h, range about 830 km and ceiling 3 700 m, with a crew of three or four. For anti-ship and anti-submarine work it can carry one Penguin missile, up to four Hellfire missiles and up to three Mk 46 torpedoes. Only one torpedo is carried when the Penguin is fitted.
+
+In STORM the Aegean Hawk is a ship-borne anti-submarine and anti-surface helicopter that extends a frigate's reach well beyond its own sensors. Its main limit is its small weapon load and the need for a ship or base nearby, which keeps its radius of action short.'''
+fr = '''Le S-70B-6 Aegean Hawk est la version de la marine grecque du Sikorsky S-70B, hélicoptère naval dérivé du SH-60B Seahawk de l'US Navy. Les trois premiers sont arrivés en Grèce le 18 mars 1995 et ont été admis au service le 3 avril 1995. Onze S-70B sont employés au total, huit à cabine analogique et trois à cabine numérique, tous remis en état par Aeroservices depuis 2021. Ils opèrent depuis les frégates grecques et depuis la terre, au sein de l'escadrille d'hélicoptères de la marine.
+
+Les valeurs sont celles de la famille SH-60. L'hélicoptère mesure 19,71 m de long pour un rotor de 16,36 m, une masse à vide d'environ 6,9 t, une masse maximale d'environ 9,9 t, une vitesse maximale de 270 km/h, un rayon d'action d'environ 830 km et un plafond de 3 700 m, avec trois ou quatre hommes d'équipage. Pour la lutte antinavire et anti-sous-marine, il peut emporter un missile Penguin, jusqu'à quatre Hellfire et jusqu'à trois torpilles Mk 46. Une seule torpille est emportée lorsque le Penguin est monté.
+
+Dans STORM, l'Aegean Hawk est un hélicoptère embarqué de lutte anti-sous-marine et antisurface qui étend la portée d'une frégate bien au-delà de ses propres capteurs. Sa principale limite est sa faible charge d'armes et sa dépendance à un navire ou une base proche, qui borne son rayon d'action.'''
+
+[image]
+file = "images/air/s-70b-6-gr.webp"
+title = "Hellenic Navy S-70B-6 Aegean Hawk (1).JPG"
+author = "Georgios Pazios (Alaniaris)"
+license = "Attribution"
+page = "https://commons.wikimedia.org/wiki/File:Hellenic_Navy_S-70B-6_Aegean_Hawk_%281%29.JPG"
+illustration = true
+note = "S-70B-6 de la marine grecque (licence Attribution de Commons)"

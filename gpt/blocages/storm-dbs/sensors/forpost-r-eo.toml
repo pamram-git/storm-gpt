@@ -1,0 +1,10 @@
+key = "forpost-r-eo"
+name = "Tourelle optronique du Forpost-R"
+kind = "electro-optical"
+manufacturer = "inconnu"
+
+[thermal]
+value = "no"
+class = "P"
+source = "janes-forpost-r"
+note = "optronique russe citée par le ministère, sans détail sur une voie thermique"

@@ -1,0 +1,55 @@
+key = "2a36"
+name = "2A36 Giatsint-B 152 mm"
+kind = "howitzer"
+nations = ["RU"]
+
+[caliber]
+value = 0.1524
+unit = "m"
+class = "P"
+source = "wikipedia-2a36"
+
+[barrel_length]
+value = 8.197
+unit = "m"
+class = "P"
+source = "wikipedia-2a36"
+note = "49 calibres"
+
+[range_max]
+value = 27000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2a36"
+note = "obus explosif à fragmentation ; 40 km avec obus à propulsion additionnelle"
+
+[rate_of_fire]
+value = 0.1
+unit = "Hz"
+class = "P"
+source = "wikipedia-2a36"
+note = "6 coups par minute (annonce russe) ; les services américains citent 1 coup par minute en tir soutenu"
+
+[shell_explosive_mass]
+value = 5.14
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 173.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

@@ -1,0 +1,15 @@
+key = "us-m109a7-battery"
+name = "M109A7 Paladin battery"
+nations = ["US"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:m109a7"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-en-armored-brigade-combat-team"
+note = "18 M109 répartis en trois batteries dans le bataillon d'artillerie de l'ABCT, soit 6 par batterie"

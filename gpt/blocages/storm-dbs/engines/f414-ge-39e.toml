@@ -1,0 +1,36 @@
+key = "f414-ge-39e"
+name = "General Electric F414-GE-39E (RM16)"
+kind = "turbofan-afterburning"
+manufacturer = "General Electric / GKN Aerospace"
+
+[thrust_afterburner]
+value = 98000.0
+unit = "N"
+class = "P"
+source = "saab-gripen-canada"
+ref = "Gripen E Technical Specification"
+note = "F414-GE-39E de 98 kN"
+
+[sfc_dry]
+value = 0.0000225
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 12 turbofans à postcombustion"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"
+
+[thrust_dry]
+value = 61400.0
+unit = "N"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind", "thrust_afterburner"]
+note = "poussée avec postcombustion × rapport moyen sec / postcombustion (0.627) de 19 turbofans publiés"

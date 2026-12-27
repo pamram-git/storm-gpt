@@ -1,0 +1,219 @@
+key = "kc-767a"
+name = "Boeing KC-767A"
+category = "tanker"
+nations = ["IT"]
+manufacturer = "Boeing (participation de Leonardo)"
+official = "KC-767A"
+derived_from = "Boeing 767-200ER"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-kc-767"
+note = "admission au service le 17 mai 2011 (14e Stormo, Pratica di Mare) ; quatre appareils commandés en 2002 et livrés en 2011"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "aeronautica-kc-767a"
+note = "2 pilotes et 2 spécialistes (3 selon wikipedia-kc-767 : 2 pilotes et 1 opérateur de perche)"
+
+[length]
+value = 48.51
+unit = "m"
+class = "P"
+source = "aeronautica-kc-767a"
+
+[span]
+value = 47.57
+unit = "m"
+class = "P"
+source = "aeronautica-kc-767a"
+
+[height]
+value = 15.85
+unit = "m"
+class = "P"
+source = "aeronautica-kc-767a"
+
+[mass_empty]
+value = 82377.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kc-767"
+note = "181 610 lb"
+
+[mass_max]
+value = 180000.0
+unit = "kg"
+class = "P"
+source = "aeronautica-kc-767a"
+note = "186 880 kg (395 000 lb) selon wikipedia-kc-767"
+
+[fuel_internal]
+value = 72877.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kc-767"
+note = "160 660 lb ; jusqu à 70 t de carburant à transférer selon l Aeronautica Militare ; l avion peut lui-même être ravitaillé en vol"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-kc-767"
+note = "turboréacteurs"
+
+[payload_max]
+value = 25000.0
+unit = "kg"
+class = "P"
+source = "aeronautica-kc-767a"
+note = "jusqu à 192 passagers, ou 19 palettes OTAN, ou 100 passagers et 10 palettes (configurations FULL PAX, CARGO et COMBI)"
+
+[speed_max]
+value = 250.0
+unit = "m/s"
+class = "P"
+source = "aeronautica-kc-767a"
+note = "900 km/h ; 915 km/h (Mach 0,86) selon wikipedia-kc-767"
+
+[speed_cruise]
+value = 236.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-kc-767"
+note = "851 km/h (Mach 0,80)"
+
+[range_ferry]
+value = 12200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kc-767"
+note = "12 200 km (6 385 milles nautiques) ; l Aeronautica Militare donne 12 195 km et 11 500 km"
+
+[ceiling]
+value = 12200.0
+unit = "m"
+class = "P"
+source = "wikipedia-kc-767"
+note = "40 100 pieds"
+
+[wing_area]
+value = 283.3
+unit = "m2"
+class = "P"
+source = "wikipedia-boeing-767"
+ref = "Specifications"
+note = "3 050 pieds carrés, cellule du 767-200ER"
+
+[rcs_front]
+value = 66.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 199.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 79.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 265.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00597
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 27200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:cf6-80c2"
+count = 2
+source = "aeronautica-kc-767a"
+note = "deux General Electric CF6-80C2"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-kc-767", "aeronautica-kc-767a"]
+updated = "2026-12-02"
+en = '''The KC-767A is the tanker and transport aircraft of the Italian Air Force, a conversion of the Boeing 767-200ER airliner designed and built by Boeing in the United States, with a 15 % industrial share for Aeritalia, now Leonardo. Italy was the launch customer and signed for four aircraft in 2002, but flutter of the wing pods and other technical problems moved deliveries from 2005 to 2011. The type entered service with the 14th Wing (14° Stormo) on 17 May 2011, and the first two aircraft soon supported NATO operations over Afghanistan and Libya. Japan and Colombia also fly KC-767s.
+
+Two General Electric CF6-80C2 turbofans power an aircraft 48.51 m long with a span of 47.57 m and a maximum take-off mass of 180 tonnes. It cruises at about 851 km/h (Mach 0.80), reaches 900 km/h, flies up to 12 200 m and has a ferry range of about 12 200 km. Fuel is passed through a rigid boom (up to 4 091 L/min), a centreline hose and drogue, and two hose-and-drogue wing pods, and up to 70 tonnes can be offloaded; a receptacle lets the tanker itself be refuelled. The cabin takes up to 192 passengers, 19 NATO pallets, or 100 passengers with 10 pallets, within a 25-tonne payload. The crew is two pilots and two specialists.
+
+In STORM the KC-767A is the long-range tanker that extends the reach of combat aircraft and can double as a strategic transport, and its main limitation is that it is a large, unarmed airliner that must stay well away from enemy fighters and surface-to-air missiles.'''
+fr = '''Le KC-767A est l'avion ravitailleur et de transport de l'Aeronautica Militare, une transformation de l'avion de ligne Boeing 767-200ER conçue et construite par Boeing aux États-Unis, avec une part industrielle de 15 % pour Aeritalia, aujourd'hui Leonardo. L'Italie, client de lancement, a signé pour quatre appareils en 2002, mais des vibrations aéroélastiques des nacelles d'aile et d'autres difficultés techniques ont repoussé les livraisons de 2005 à 2011. L'avion est entré en service au 14e Stormo le 17 mai 2011, et les deux premiers exemplaires ont rapidement soutenu les opérations de l'OTAN en Afghanistan et en Libye. Le Japon et la Colombie utilisent aussi des KC-767.
+
+Deux turboréacteurs General Electric CF6-80C2 propulsent un appareil de 48,51 m de long et de 47,57 m d'envergure, d'une masse maximale au décollage de 180 tonnes. Il croise vers 851 km/h (Mach 0,80), atteint 900 km/h, monte jusqu'à 12 200 m et franchit environ 12 200 km en convoyage. Le carburant passe par une perche rigide (jusqu'à 4 091 L/min), un tuyau central à panier et deux nacelles d'aile à tuyau et panier, et jusqu'à 70 tonnes peuvent être cédées ; un réceptacle permet de ravitailler le ravitailleur lui-même. La cabine reçoit jusqu'à 192 passagers, 19 palettes OTAN, ou 100 passagers et 10 palettes, dans la limite de 25 tonnes de charge. L'équipage compte deux pilotes et deux spécialistes.
+
+Dans STORM, le KC-767A est le ravitailleur à long rayon d'action qui étend le rayon d'action des avions de combat et sert aussi de transport stratégique, et sa principale limite est d'être un gros avion de ligne sans armement, à tenir loin des chasseurs et des missiles sol-air adverses.'''
+
+[image]
+file = "images/air/kc-767a.webp"
+title = "Boeing KC-767A (9421129329).jpg"
+author = "Ronnie Macdonald from Chelmsford and Largs, United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Boeing_KC-767A_%289421129329%29.jpg"

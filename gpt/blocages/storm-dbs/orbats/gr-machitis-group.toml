@@ -1,0 +1,15 @@
+key = "gr-machitis-group"
+name = "Περιπολικά κλάσης Μαχητής"
+nations = ["GR"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:machitis-class"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-hn-ships"
+note = "Page lue : 4 bâtiments en service (liste des navires actifs), quatre bâtiments en service."

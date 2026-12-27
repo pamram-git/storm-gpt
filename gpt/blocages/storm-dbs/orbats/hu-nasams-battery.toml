@@ -1,0 +1,15 @@
+key = "hu-nasams-battery"
+name = "NASAMS üteg"
+nations = ["HU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:nasams-launcher"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:no-nasams-fire-unit"
+why = "même système, trois lanceurs par unité de tir ; radar de l'unité absent de la liste hongroise"

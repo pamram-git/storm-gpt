@@ -1,0 +1,16 @@
+key = "gr-leopard-2a6-company"
+name = "Λόχος Αρμάτων Leopard 2A6HEL"
+nations = ["GR"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a6"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:de-leopard-2a6-company"
+why = "Même char et même schéma OTAN de compagnie (3 pelotons de 4 plus 2 chars de commandement)."
+note = "Effectif par analogie avec la compagnie allemande de Leopard 2A6 ; aucun effectif grec publié trouvé."

@@ -1,0 +1,208 @@
+key = "ea-37b"
+name = "EA-37B Compass Call"
+category = "electronic-warfare"
+nations = ["US"]
+manufacturer = "L3Harris (Gulfstream G550)"
+official = "EA-37B Compass Call"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "globalsecurity-ea-37b"
+note = "premier appareil reçu par l Air Combat Command le 23 août 2024"
+
+[length]
+value = 29.4
+unit = "m"
+class = "P"
+source = "acc-ec-37b-2023"
+
+[height]
+value = 7.9
+unit = "m"
+class = "P"
+source = "acc-ec-37b-2023"
+
+[span]
+value = 28.5
+unit = "m"
+class = "P"
+source = "acc-ec-37b-2023"
+
+[mass_empty]
+value = 21908.0
+unit = "kg"
+class = "P"
+source = "acc-ec-37b-2023"
+ref = "Weight"
+
+[mass_max]
+value = 41276.0
+unit = "kg"
+class = "P"
+source = "acc-ec-37b-2023"
+ref = "Maximum takeoff weight"
+
+[fuel_internal]
+value = 18733.0
+unit = "kg"
+class = "P"
+source = "acc-ec-37b-2023"
+ref = "Fuel capacity"
+
+[speed_max_altitude]
+value = 242.0
+unit = "m/s"
+class = "P"
+source = "acc-ec-37b-2023"
+ref = "Speed"
+note = "Mach 0,82, converti à 11 km"
+
+[range_internal_altitude]
+value = 8167320.0
+unit = "m"
+class = "P"
+source = "acc-ec-37b-2023"
+ref = "Range"
+note = "4 410 milles nautiques"
+
+[ceiling]
+value = 13700.0
+unit = "m"
+class = "P"
+source = "acc-ec-37b-2023"
+ref = "Ceiling"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "acc-ec-37b-2023"
+ref = "Crew"
+note = "deux pilotes plus l équipage de mission"
+
+[wing_area]
+value = 105.63
+unit = "m2"
+class = "P"
+source = "lissys-g550"
+ref = "Area, trapezoidal reference"
+note = "1 137 pieds carrés ; l EA-37B reprend la cellule du G550 (wikipedia-g550)"
+
+[rcs_front]
+value = 34.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 103.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 41.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 137.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00229
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 13600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:br710-c4-11"
+count = 2
+
+[[sensor]]
+key = "dbs:sensor:ea-37b-radar-jammer"
+source = "globalsecurity-ea-37b"
+note = "brouillage à distance de sécurité des radars de veille et d'acquisition ; équipement non détaillé dans les sources"
+
+[[sensor]]
+key = "dbs:sensor:ea-37b-comms-jammer"
+source = "globalsecurity-ea-37b"
+note = "brouillage à distance de sécurité des communications adverses ; équipement non détaillé dans les sources"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/ea-37b.webp"
+title = "EA-37B Compass Call 19-5591 delivered to Davis-Monthan AFB.jpg"
+author = "U.S. Air Force photo by Senior Airman Paige Weldon"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:EA-37B_Compass_Call_19-5591_delivered_to_Davis-Monthan_AFB.jpg"
+
+[description]
+sources = ["globalsecurity-ea-37b", "acc-ec-37b-2023"]
+updated = "2026-11-30"
+en = '''The EA-37B Compass Call is the US Air Force's wide-area airborne electronic attack aircraft. It replaces the EC-130H Compass Call, a Hercules-based jammer flown since 1981 and heavily used in Iraq and Afghanistan. In 2017 the Air Force chose to move the Compass Call mission equipment onto a modern airframe: the Gulfstream G550 business jet, in the special-mission configuration already used by the US Navy. L3Harris integrates the aircraft in Waco, Texas, and BAE Systems builds the electronic attack systems; much of the EC-130H equipment was carried over.
+
+First designated EC-37B, the aircraft was renamed EA-37B in October 2023. The first was delivered for testing in September 2023, and Air Combat Command received its first EA-37B at Davis-Monthan Air Force Base in August 2024. The Air Force plans ten, which are expected to match the capacity of the fourteen EC-130Hs thanks to their availability.
+
+Flying faster, higher and further than the EC-130H, the EA-37B disrupts enemy command and control, communications, radar and navigation from stand-off range, in support of strikes and the suppression of air defences. In STORM it is a stand-off jammer.'''
+fr = '''L'EA-37B Compass Call est l'avion de guerre électronique offensive à grande zone de l'US Air Force. Il remplace l'EC-130H Compass Call, brouilleur dérivé du Hercules en service depuis 1981 et très employé en Irak et en Afghanistan. En 2017, l'armée de l'air américaine décide de transférer les équipements de mission Compass Call sur une cellule moderne : l'avion d'affaires Gulfstream G550, dans la configuration de missions spéciales déjà utilisée par l'US Navy. L3Harris intègre l'avion à Waco, au Texas, et BAE Systems construit les systèmes de brouillage ; une grande partie des équipements de l'EC-130H est reprise.
+
+D'abord désigné EC-37B, l'avion devient EA-37B en octobre 2023. Le premier est livré pour essais en septembre 2023, et l'Air Combat Command reçoit son premier EA-37B à la base de Davis-Monthan en août 2024. L'armée de l'air prévoit dix exemplaires, qui doivent offrir la même capacité que les quatorze EC-130H grâce à leur disponibilité.
+
+Plus rapide, plus haut et plus endurant que l'EC-130H, l'EA-37B perturbe à distance de sécurité le commandement, les communications, les radars et la navigation adverses, en appui des frappes et de la suppression des défenses aériennes. Dans STORM, c'est un brouilleur à distance.'''

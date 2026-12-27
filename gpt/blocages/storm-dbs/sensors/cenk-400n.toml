@@ -1,0 +1,11 @@
+key = "cenk-400n"
+name = "ASELSAN Cenk-400N"
+kind = "radar-naval-volume-search"
+manufacturer = "ASELSAN"
+
+[range_max]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-istanbul-class-frigate"
+note = "portée maximale d'environ 400 km annoncée ; suivi de 1 000 cibles ; radar à antenne active en nitrure de gallium"

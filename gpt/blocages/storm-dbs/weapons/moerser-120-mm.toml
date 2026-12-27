@@ -1,0 +1,68 @@
+key = "moerser-120-mm"
+name = "Mortier de 120 mm de la Bundeswehr (Panzermörser)"
+official = "Mörser 120 mm"
+kind = "howitzer"
+nations = ["DE"]
+
+[caliber]
+value = 0.12
+unit = "m"
+class = "P"
+source = "bundeswehr-moerser-120-mm"
+ref = "Technische Daten"
+note = "mortier chargé par la bouche, tir à angle élevé, percuteur fixe"
+
+[range_max]
+value = 6350.0
+unit = "m"
+class = "P"
+source = "bundeswehr-moerser-120-mm"
+ref = "Technische Daten"
+note = "6 350 m (6 360 m sur le Panzermörser M113 selon la page du véhicule)"
+
+[range_min]
+value = 450.0
+unit = "m"
+class = "P"
+source = "bundeswehr-moerser-120-mm"
+ref = "Technische Daten"
+
+[rate_of_fire]
+value = 0.0833
+unit = "Hz"
+class = "P"
+source = "bundeswehr-moerser-120-mm"
+ref = "Technische Daten"
+note = "cadence soutenue de 5 coups par minute ; 15 coups par minute pendant la première minute"
+
+[mass]
+value = 160.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-moerser-120-mm"
+ref = "Technische Daten"
+note = "poids du mortier seul"
+
+[shell_explosive_mass]
+value = 2.51
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 41.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

@@ -1,0 +1,15 @@
+key = "fr-e-3-sentry-squadron"
+name = "Escadron de détection et contrôle aéroportés E-3F"
+nations = ["FR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:e-3-sentry"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-french-air-space-force-2026"
+note = "Quatre E-3F en service, tous à l'escadron 36 Berry (flotte et escadron unique dans la page lue)."

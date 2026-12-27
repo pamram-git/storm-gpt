@@ -1,0 +1,330 @@
+key = "sachsen-f124"
+name = "F124 Sachsen class"
+official = "Fregatte Klasse 124 (Sachsen-Klasse)"
+category = "frigate"
+nations = ["DE"]
+manufacturer = "ARGE F124 (Blohm + Voss, HDW, TNSW)"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "defence-network-f124"
+note = "F 219 Sachsen mise en service le 4 novembre 2004"
+
+[length]
+value = 143.0
+unit = "m"
+class = "P"
+source = "piz-marine-f124"
+
+[beam]
+value = 17.4
+unit = "m"
+class = "P"
+source = "piz-marine-f124"
+
+[draught]
+value = 6.7
+unit = "m"
+class = "P"
+source = "piz-marine-f124"
+note = "tirant d eau maximal"
+
+[displacement_full]
+value = 5690000.0
+unit = "kg"
+class = "P"
+source = "piz-marine-f124"
+ref = "Einsatzverdrängung"
+note = "5 690 t convertis en kg"
+
+[speed_max]
+value = 14.92
+unit = "m/s"
+class = "P"
+source = "piz-marine-f124"
+note = "29 nœuds"
+
+[power]
+value = 38000000.0
+unit = "W"
+class = "P"
+source = "piz-marine-f124"
+ref = "Leistung"
+
+[crew]
+value = 255
+unit = "persons"
+class = "P"
+source = "piz-marine-f124"
+ref = "Besatzung"
+note = "dont 41 officiers"
+
+[helicopters]
+value = "2 Sea Lynx Mk 88A"
+class = "P"
+source = "piz-marine-f124"
+
+[range_cruise]
+value = 7408000
+unit = "m"
+class = "P"
+source = "wikipedia-sachsen"
+ref = "Range"
+note = "4 000 milles nautiques à 18 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-sachsen"
+ref = "Range"
+note = "18 nœuds"
+
+[visual_range]
+value = 43500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 38700.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 19400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 77400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 23200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 38700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 127.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 25.32
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[[store]]
+key = "dbs:munition:sm-2-block-3a"
+source = "bundeswehr-f124"
+ref = "Mk41 VLS, 32 cellules (une SM-2 ou quatre ESSM par cellule)"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "piz-marine-typblatt-f124"
+ref = "Effektoren und Sensoren"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "bundeswehr-f124"
+ref = "Mk41 VLS"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "piz-marine-typblatt-f124"
+ref = "Effektoren und Sensoren"
+
+[[store]]
+key = "dbs:munition:ram-block-2"
+source = "bundeswehr-f124"
+ref = "2 lanceurs RAM"
+
+[store.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-rim-116"
+ref = "Mk-144 GML : 21 missiles"
+note = "deux lanceurs RAM (Bundeswehr) de 21 missiles"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "bundeswehr-f124"
+ref = "2 lanceurs Harpoon"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "piz-marine-typblatt-f124"
+ref = "Effektoren und Sensoren"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-sachsen"
+note = "deux lanceurs triples de torpilles MU90 Impact ; une torpille par tube, rechargement non publié"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-sachsen"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-sachsen"
+note = "canon polyvalent OTO Melara 76/62 à l avant"
+
+[weapon.arc]
+value = "bow"
+class = "P"
+source = "wikipedia-sachsen"
+note = "à l avant (canon unique)"
+
+[[weapon]]
+key = "dbs:weapon:mlg-27"
+source = "wikipedia-sachsen"
+note = "deux MLG 27 télécommandés en affûts simples"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-sachsen"
+
+[[sensor]]
+key = "dbs:sensor:smart-l"
+source = "bundeswehr-f124"
+ref = "Sensoren"
+[sensor.place]
+value = "machinery"
+class = "P"
+source = "bundeswehr-f124"
+note = "radar de veille aérienne sur la superstructure arrière (hinterer Aufbau), au-dessus de la tranche des machines"
+
+[[sensor]]
+key = "dbs:sensor:apar"
+source = "bundeswehr-f124"
+ref = "Sensoren"
+[sensor.place]
+value = "centre"
+class = "P"
+source = "bundeswehr-f124"
+note = "quatre panneaux fixes sur le grand mât (Hauptmast), tranche centrale"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "defence-network-f124"
+ref = "pistes transmises par Link 11 et Link 16"
+
+[[store]]
+key = "dbs:munition:mk-182-chaff"
+source = "wikipedia-srboc"
+ref = "Mark 36 SRBOC"
+
+[store.count]
+value = 36
+unit = "1"
+class = "P"
+source = "wikipedia-sachsen"
+ref = "Electronic warfare & decoys"
+note = "6 lanceurs SRBOC de 6 tubes (fas-mk-36), 36 munitions prêtes"
+
+[[sensor]]
+key = "dbs:sensor:fl-1800s-ii"
+source = "jed-f124-ew-2024"
+note = "en service depuis la construction ; remplacement par KORA 40 prévu"
+
+[[sensor]]
+key = "dbs:sensor:dsqs-24b"
+source = "wikipedia-sachsen"
+ref = "Infobox"
+[sensor.place]
+value = "fore"
+class = "P"
+source = "naval-technology-f124"
+note = "sonar d'étrave (bow sonar ; Bugsonar selon la Bundeswehr)"
+
+[image]
+file = "images/surface/sachsen-f124.webp"
+title = "F220-Hamburg-130311-N-XQ474-229-crop.jpg"
+author = "U.S. Navy photo by Mass Communication Specialist Seaman Andrew Schneider"
+license = "Public domain"
+license_url = "https://creativecommons.org/publicdomain/mark/1.0/"
+page = "https://commons.wikimedia.org/wiki/File%3AF220-Hamburg-130311-N-XQ474-229-crop.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-sachsen", "wikipedia-apar", "wikipedia-smart-l"]
+updated = "2026-11-30"
+en = '''The Sachsen class, or F124, consists of three German air defence frigates, Sachsen, Hamburg and Hessen, commissioned between 2004 and 2006. Developed in cooperation with the Netherlands, they share with the Dutch De Zeven Provinciën class the APAR multifunction radar, whose four fixed active electronically scanned faces track targets and guide missiles, and the SMART-L long-range surveillance radar, able to detect aircraft and missiles several hundred kilometres away.
+
+With a displacement of about 5,700 tonnes, they carry a 32-cell Mk 41 vertical launcher for SM-2 medium-range missiles and ESSM short-range missiles, two RAM close-in air defence launchers, Harpoon anti-ship missiles, a 76 mm gun, lightweight torpedo tubes and a hangar for two helicopters. Their role is to protect German and allied naval forces against air attack and to act as flagships for multinational groups.
+
+In 2024 the frigate Hessen took part in the European Aspides operation in the Red Sea, where it shot down Houthi drones, the first such engagement by a German warship. A modernisation is planned to adapt the class to ballistic missile defence. In STORM the Sachsen is the German area air defence frigate.'''
+fr = '''La classe Sachsen, ou F124, compte trois frégates allemandes de défense aérienne, Sachsen, Hamburg et Hessen, mises en service entre 2004 et 2006. Développées en coopération avec les Pays-Bas, elles partagent avec la classe néerlandaise De Zeven Provinciën le radar multifonction APAR, dont les quatre faces fixes à balayage électronique actif poursuivent les cibles et guident les missiles, et le radar de veille à longue portée SMART-L, capable de détecter avions et missiles à plusieurs centaines de kilomètres.
+
+D'un déplacement d'environ 5 700 tonnes, elles emportent un lanceur vertical Mk 41 de 32 cellules pour missiles SM-2 à moyenne portée et ESSM à courte portée, deux lanceurs de défense rapprochée RAM, des missiles antinavires Harpoon, un canon de 76 mm, des tubes lance-torpilles légères et un hangar pour deux hélicoptères. Leur rôle est de protéger les forces navales allemandes et alliées contre les attaques aériennes et de servir de navire amiral à des groupes multinationaux.
+
+En 2024, la frégate Hessen participe à l'opération européenne Aspides en mer Rouge, où elle abat des drones houthis, premier engagement de ce type pour un navire de guerre allemand. Une modernisation est prévue pour adapter la classe à la défense antimissile balistique. Dans STORM, la Sachsen est la frégate allemande de défense aérienne de zone.'''
+
+[[ship]]
+name = "Sachsen"
+pennant = "F219"
+commissioned = 2004
+status = "active"
+source = "wikipedia-sachsen"
+
+[[ship]]
+name = "Hamburg"
+pennant = "F220"
+commissioned = 2004
+status = "active"
+source = "wikipedia-sachsen"
+
+[[ship]]
+name = "Hessen"
+pennant = "F221"
+commissioned = 2006
+status = "active"
+source = "wikipedia-sachsen"

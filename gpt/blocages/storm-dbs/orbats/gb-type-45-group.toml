@@ -1,0 +1,15 @@
+key = "gb-type-45-group"
+name = "Type 45 destroyer flotilla"
+nations = ["GB"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:type-45-daring"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-rn-ships"
+note = "Page lue : six Type 45 (Daring à Duncan), basés à Portsmouth."

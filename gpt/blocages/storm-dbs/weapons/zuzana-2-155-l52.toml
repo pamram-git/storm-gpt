@@ -1,0 +1,59 @@
+key = "zuzana-2-155-l52"
+name = "Obusier 155 mm L52 (Zuzana 2)"
+kind = "howitzer"
+nations = ["SK"]
+manufacturer = "Konštrukta-Defence"
+
+[caliber]
+value = 0.155
+unit = "m"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+
+[range_max]
+value = 41000.0
+unit = "m"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "obus ERFB-BB à 45° d'élévation ; plus de 50 km avec l'obus VLAP"
+
+[range_min]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+
+[rate_of_fire]
+value = 0.0833
+unit = "Hz"
+class = "P"
+source = "konstrukta-zuzana-2"
+ref = "Technical data"
+note = "5 coups la première minute en mode automatique (puis 13 coups en 3 minutes) ; 2 coups par minute en mode manuel"
+
+[shell_explosive_mass]
+value = 5.41
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 262.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

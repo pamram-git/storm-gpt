@@ -1,0 +1,15 @@
+key = "bg-mi-24-squadron"
+name = "Ескадрила бойни вертолети Ми-24"
+nations = ["BG"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:mi-24"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-bulgarian-air-force"
+note = "Escadrille d'hélicoptères d'attaque de Krumovo : 4 Mi-24V."

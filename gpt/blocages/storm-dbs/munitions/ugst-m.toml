@@ -1,0 +1,81 @@
+key = "ugst-m"
+name = "UGST-M Futlyar"
+official = "УГСТ-М «Футляр»"
+kind = "heavyweight-torpedo"
+nations = ["RU"]
+manufacturer = "Gidropribor"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-futlyar"
+note = "remplace la torpille UGST ; équipe les sous-marins Borei et Yasen"
+
+[diameter]
+value = 0.533
+unit = "m"
+class = "P"
+source = "wikipedia-futlyar"
+
+[length]
+value = 7.2
+unit = "m"
+class = "P"
+source = "wikipedia-futlyar"
+
+[speed_max]
+value = 25.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-futlyar"
+note = "50 nœuds"
+
+[range_max]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "wikipedia-futlyar"
+
+[depth_max]
+value = 500.0
+unit = "m"
+class = "P"
+source = "wikipedia-futlyar"
+note = "plus de 500 m"
+
+[warhead_mass]
+value = 300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-futlyar"
+note = "charge explosive de 300 kg"
+
+[guidance]
+value = "wire guidance, active and passive acoustic homing, wake homing"
+class = "P"
+source = "wikipedia-futlyar"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"
+
+[mass]
+value = 1740.0
+unit = "kg"
+class = "C"
+model = "torpedo-density-v1"
+inputs = ["diameter", "length"]
+note = "masse volumique moyenne 1081 kg/m³ des torpilles 53-65k, 65-76, a184-mod-3, a244-s, dm2a3, dm2a4, f17, f21, l5-mod4, mk-46, mk-48-adcap, mk-54, mu90, set-65, spearfish, sting-ray, tp-47, tp-62"
+
+[explosive_mass]
+value = 300.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "100 % de la charge, moyenne des charges publiées de la même famille : 53-65k, dm2a3, dm2a4, mk-46, mk-48-adcap, mk-54, set-65, sting-ray"

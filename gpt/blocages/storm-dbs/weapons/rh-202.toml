@@ -1,0 +1,69 @@
+key = "rh-202"
+name = "Rheinmetall Rh 202 (MK 20 DM 6A1) 20 mm"
+kind = "gun"
+nations = ["DE", "GR"]
+manufacturer = "Rheinmetall"
+
+[caliber]
+value = 0.02
+unit = "m"
+class = "P"
+source = "wikipedia-rh-202"
+ref = "Specifications"
+note = "cartouche de 20 x 139 mm"
+
+[rate_of_fire]
+value = 17.17
+unit = "Hz"
+class = "P"
+source = "bundeswehr-wiesel-1-mk"
+ref = "Technische Daten"
+note = "880 à 1 030 coups par minute (cadence théorique de la Bundeswehr), valeur haute ; Wikipedia donne 880 à 1 000"
+
+[muzzle_velocity]
+value = 1100.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-rh-202"
+ref = "Specifications"
+note = "1 050 à 1 150 m/s selon la munition, valeur de l encadré avec le perforant"
+
+[range_max]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-rh-202"
+ref = "Specifications"
+note = "portée efficace ; 1 500 m selon la Bundeswehr pour le Wiesel ; 7 000 m portée maximale balistique"
+
+[mass]
+value = 83.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rh-202"
+ref = "Specifications"
+note = "canon complet à double alimentation (75 kg à alimentation simple)"
+
+[bullet_mass]
+value = 0.134
+unit = "kg"
+class = "P"
+source = "wikipedia-rh-202"
+ref = "Specifications"
+note = "projectile de plein calibre (108 g pour la flèche APDS)"
+
+[shell_explosive_mass]
+value = 0.0116
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

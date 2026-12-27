@@ -1,0 +1,77 @@
+key = "77p6-tel"
+name = "S-500 Prometheus (lanceur 77P6)"
+official = "77П6 (ЗРС С-500 «Прометей», 55Р6М «Триумфатор-М»)"
+category = "long-range-air-defence"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-s-500"
+note = "premier régiment mis en service en 2021 (wikipedia-s-500) ; formation du premier régiment annoncée en décembre 2024 (armyrecognition-s-500)"
+
+[chassis]
+value = "BAZ-69096"
+class = "P"
+source = "wikipedia-s-500"
+note = "camion 10×10 BAZ-69096"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "armyrecognition-s-500"
+note = "70 km/h sur route"
+
+[[store_group]]
+key = "containers"
+name = "Conteneurs individuels"
+members = ["dbs:munition:40n6m", "dbs:munition:77n6"]
+default = "dbs:munition:40n6m"
+
+[store_group.capacity]
+value = 2
+unit = "1"
+class = "P"
+source = "armyrecognition-s-500"
+ref = "Launcher"
+note = "deux missiles en conteneurs individuels : 40N6M contre les avions, 77N6-N contre les missiles balistiques"
+
+[[store]]
+key = "dbs:munition:40n6m"
+source = "armyrecognition-s-500"
+group = "containers"
+
+[[store]]
+key = "dbs:munition:77n6"
+source = "armyrecognition-s-500"
+group = "containers"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-s-500", "armyrecognition-s-500", "csis-s-500"]
+updated = "2026-12-17"
+en = '''The S-500 Prometheus (55R6M Triumfator-M) is the Russian long-range air and missile defence system developed by Almaz-Antey as the successor to the S-400. Its purpose is to intercept ballistic missiles, including hypersonic warheads, aircraft, cruise missiles and low-orbit satellites. After repeated delays, series production began in 2021 and Russia announced the creation of its first S-500 regiment in December 2024.
+
+The 77P6 launcher is a ten-wheeled BAZ-69096 truck carrying two missiles in individual containers. It fires the 40N6M against aircraft and cruise missiles at about 400 kilometres, and the 77N6 series of hit-to-kill interceptors, with an inert warhead, against ballistic missiles up to 600 kilometres and altitudes beyond 180 kilometres. The system is credited with engaging up to ten ballistic targets at speeds of up to seven kilometres per second, and uses the 91N6A(M), 96L6-TsP, 76T6 and 77T6 radars.
+
+In STORM the 77P6 launcher fires very long-range missiles that threaten aircraft at 400 kilometres and ballistic missiles above the atmosphere.'''
+fr = '''Le S-500 Prometheus (55R6M Triumfator-M) est le système russe de défense aérienne et antimissile à longue portée développé par Almaz-Anteï pour succéder au S-400. Il vise à intercepter les missiles balistiques, y compris les ogives hypersoniques, les avions, les missiles de croisière et les satellites en orbite basse. Après plusieurs retards, la production en série a commencé en 2021 et la Russie a annoncé en décembre 2024 la création de son premier régiment de S-500.
+
+Le lanceur 77P6 est un camion à dix roues BAZ-69096 portant deux missiles en conteneurs individuels. Il tire le 40N6M contre les avions et les missiles de croisière à environ 400 kilomètres, et la série des intercepteurs à impact 77N6, à ogive inerte, contre les missiles balistiques jusqu'à 600 kilomètres et à des altitudes supérieures à 180 kilomètres. Le système est crédité de l'engagement de jusqu'à dix cibles balistiques à des vitesses atteignant sept kilomètres par seconde, et utilise les radars 91N6A(M), 96L6-TsP, 76T6 et 77T6.
+
+Dans STORM, le lanceur 77P6 tire des missiles à très longue portée qui menacent les avions à 400 kilomètres et les missiles balistiques au-dessus de l'atmosphère.'''
+
+[image]
+file = "images/ground/77p6-tel.webp"
+title = "С-500 российский зенитный ракетный комплекс.jpg"
+author = "Пресс-служба Минобороны РФ"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:%D0%A1-500_%D1%80%D0%BE%D1%81%D1%81%D0%B8%D0%B9%D1%81%D0%BA%D0%B8%D0%B9_%D0%B7%D0%B5%D0%BD%D0%B8%D1%82%D0%BD%D1%8B%D0%B9_%D1%80%D0%B0%D0%BA%D0%B5%D1%82%D0%BD%D1%8B%D0%B9_%D0%BA%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%81.jpg"

@@ -1,0 +1,245 @@
+key = "river-class-b2"
+name = "Patrouilleur hauturier River (lot 2)"
+official = "River-class offshore patrol vessel, Batch 2"
+category = "patrol-vessel"
+nations = ["GB"]
+manufacturer = "BAE Systems (Scotstoun)"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-river-class-opv"
+note = "HMS Forth le 13 avril 2018 ; cinq navires de déploiement avancé (Malouines, Gibraltar, Indo-Pacifique) ; les trois River du lot 1 (79,5 m, canon de 20 mm, sans plate-forme), proposés à l Uruguay en mars 2026, ne sont pas saisis"
+
+[length]
+value = 90.5
+unit = "m"
+class = "P"
+source = "wikipedia-river-class-opv"
+
+[beam]
+value = 13.5
+unit = "m"
+class = "P"
+source = "wikipedia-river-class-opv"
+
+[draught]
+value = 3.8
+unit = "m"
+class = "P"
+source = "seaforces-river-class"
+note = "3,8 m (12 ft 6 in), même valeur que pour le lot 1"
+
+[displacement_full]
+value = 2000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-river-class-opv"
+note = "environ 2 000 t (1 800 t selon BAE Systems)"
+
+[power]
+value = 14700000.0
+unit = "W"
+class = "P"
+source = "wikipedia-river-class-opv"
+note = "deux diesels MAN 16V28/33D, 19 700 ch, deux lignes d arbres"
+
+[speed_max]
+value = 12.86
+unit = "m/s"
+class = "P"
+source = "wikipedia-river-class-opv"
+note = "25 nœuds"
+
+[range_cruise]
+value = 10186000.0
+unit = "m"
+class = "P"
+source = "wikipedia-river-class-opv"
+note = "5 500 milles nautiques, vitesse non précisée ; endurance de 35 jours"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:hunt-class"
+why = "vitesse de la distance franchissable non publiée ; vitesse économique de 12 nœuds retenue pour les chasseurs de mines Hunt, navires britanniques à diesels"
+
+[crew]
+value = 34
+unit = "persons"
+class = "P"
+source = "wikipedia-river-class-opv"
+note = "34 à 50 selon l armement (45 selon Naval Technology) ; jusqu à 50 soldats embarqués"
+
+[visual_range]
+value = 27500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 8060.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 4030.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 16100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 4840.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 8060.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 123.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 16.02
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[sensor]]
+key = "dbs:sensor:scanter-4100"
+source = "wikipedia-river-class-opv"
+note = "radar de surveillance 2D Terma Scanter 4100 ; radar de navigation Kelvin Hughes SharpEye ; système de combat BAE CMS-1"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "wikipedia-river-class-opv"
+note = "canon de 30 mm Bushmaster Mk44 sur affût DS30M Mk2 ; plate-forme pour un Merlin, sans hangar"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-river-class-opv"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-river-class-opv"
+note = "deux mitrailleuses de 12,7 mm (à la place des miniguns depuis 2023) ; mitrailleuses de 7,62 mm non saisies"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-river-class-opv"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-river-class-opv"]
+updated = "2026-12-02"
+en = '''The River class Batch 2 is a class of five offshore patrol vessels built for the Royal Navy by BAE Systems at Scotstoun. HMS Forth was commissioned on 13 April 2018, followed by Medway, Trent, Tamar and Spey. The ships are on forward deployment, in the Falklands, at Gibraltar and in the Indo-Pacific. The three older Batch 1 ships are not included.
+
+Each ship is 90.5 m long with a beam of 13.5 m and displaces about 2 000 tonnes. Two MAN diesels give a top speed of 25 knots (about 46 km/h), and the range is 5 500 nautical miles with 35 days of endurance. The crew is 34 to 50 and up to 50 soldiers can be embarked. Armament is one 30 mm Bushmaster Mk44 gun on a DS30M Mk2 mount and two 12.7 mm machine guns. A Terma Scanter 4100 surveillance radar and a Kelvin Hughes SharpEye navigation radar are fitted. The flight deck takes a Merlin but there is no hangar.
+
+In STORM the River class Batch 2 is a patrol ship for presence and policing missions, and its main limitation is its light armament, which makes it unfit for high-intensity combat.'''
+fr = '''La classe River lot 2 est une série de cinq patrouilleurs hauturiers construits pour la Royal Navy par BAE Systems à Scotstoun. Le HMS Forth a été mis en service le 13 avril 2018, suivi du Medway, du Trent, du Tamar et du Spey. Les navires sont en déploiement avancé, aux Malouines, à Gibraltar et en Indo-Pacifique. Les trois River plus anciens du lot 1 ne sont pas inclus.
+
+Chaque navire mesure 90,5 m de long pour 13,5 m de large et déplace environ 2 000 tonnes. Deux diesels MAN donnent une vitesse maximale de 25 nœuds (environ 46 km/h), et la distance franchissable est de 5 500 milles marins avec 35 jours d'endurance. L'équipage compte 34 à 50 personnes et jusqu'à 50 soldats peuvent être embarqués. L'armement est un canon de 30 mm Bushmaster Mk44 sur affût DS30M Mk2 et deux mitrailleuses de 12,7 mm. Un radar de surveillance Terma Scanter 4100 et un radar de navigation Kelvin Hughes SharpEye sont installés. La plate-forme peut recevoir un Merlin mais il n'y a pas de hangar.
+
+Dans STORM, la classe River lot 2 est un navire de patrouille pour les missions de présence et de police en mer, et sa principale limite est son armement léger, qui le rend inapte au combat de haute intensité.'''
+
+[[ship]]
+name = "Forth"
+pennant = "P222"
+commissioned = 2018
+status = "active"
+source = "wikipedia-river-class-opv"
+
+[[ship]]
+name = "Medway"
+pennant = "P223"
+commissioned = 2019
+status = "active"
+source = "wikipedia-river-class-opv"
+
+[[ship]]
+name = "Trent"
+pennant = "P224"
+commissioned = 2020
+status = "active"
+source = "wikipedia-river-class-opv"
+
+[[ship]]
+name = "Tamar"
+pennant = "P233"
+commissioned = 2020
+status = "active"
+source = "wikipedia-river-class-opv"
+
+[[ship]]
+name = "Spey"
+pennant = "P234"
+commissioned = 2021
+status = "active"
+source = "wikipedia-river-class-opv"
+
+[image]
+file = "images/surface/river-class-b2.webp"
+title = "HMS Tamar (1).jpg"
+author = "Hammersfan"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:HMS_Tamar_(1).jpg"

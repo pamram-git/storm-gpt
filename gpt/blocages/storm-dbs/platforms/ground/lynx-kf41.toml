@@ -1,0 +1,195 @@
+key = "lynx-kf41"
+name = "Lynx KF41 (Esercito, A2CS)"
+category = "infantry-fighting-vehicle"
+nations = ["IT", "HU"]
+manufacturer = "Rheinmetall ; Leonardo Rheinmetall Military Vehicles (LRMV)"
+official = "Lynx KF41 (programma A2CS)"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "edr-lynx-a2cs-2026"
+note = "quatre premiers Lynx livrés à l Esercito le 27 janvier 2026 à Montelibretti, en configuration hongroise (tourelle Lance) ; commande ferme de 21 le 5 novembre 2025 (5 Lance, 16 Hitfist 30), puis 48 de plus en octobre 2026, soit 69 (wikipedia-lynx-kf41)"
+
+[length]
+value = 7.7
+unit = "m"
+class = "P"
+source = "armyrecognition-lynx-italy-2026"
+note = "environ 7,7 m"
+
+[width]
+value = 3.6
+unit = "m"
+class = "P"
+source = "wikipedia-lynx-kf41"
+ref = "Specifications"
+note = "caisse ; 3,78 m avec blindage additionnel"
+
+[mass_combat]
+value = 34000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-lynx-kf41"
+ref = "Specifications"
+note = "variante de base ; 40 à 50 t selon le blindage d après Army Recognition"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-lynx-italy-2026"
+note = "chef, tireur, pilote"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "armyrecognition-lynx-italy-2026"
+note = "jusqu à huit fantassins équipés"
+
+[power]
+value = 850000.0
+unit = "W"
+class = "P"
+source = "wikipedia-lynx-kf41"
+ref = "Specifications"
+note = "Liebherr D976 de 18 l, 1 140 ch ; les Lynx A2CS définitifs recevront un V8 italien dérivé de celui du Centauro II"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "armyrecognition-lynx-italy-2026"
+note = "environ 70 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-lynx-kf41"
+ref = "Specifications"
+note = "500 km"
+
+[threat_hull_front]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "protection de base de niveau 6 STANAG 4569 (Wikipedia, Lynx) contre les flèches de 30 mm : flèche 30 × 173 mm, 100 mm à 1 000 m, comme pour le Puma"
+
+[threat_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "le niveau 6 de la norme comprend la protection tout autour contre le 14,5 mm des niveaux inférieurs : B-32, 32 mm à 500 m ; tourelle Lance des premiers exemplaires de protection plus faible (« probablement niveau 2 », EDR), non modélisée à part"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "armyrecognition-lance-hungary-2020"
+note = "deux viseurs optroniques (caméra, caméra thermique, télémètre laser) pour le chef et le tireur, dont un panoramique"
+
+[rcs_front]
+value = 293.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 293.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:mk30-2"
+source = "armyrecognition-lance-hungary-2020"
+note = "tourelle Lance de configuration hongroise : canon MK30-2/ABM ; les tourelles Leonardo Hitfist 30 (canon X-Gun de 30 × 173 mm) des exemplaires suivants ne sont pas encore livrées"
+
+[weapon.count]
+value = 200
+unit = "1"
+class = "P"
+source = "armyrecognition-lance-hungary-2020"
+note = "200 coups de deux types en tourelle, rechargeables sous blindage"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-lynx-kf41"
+note = "mitrailleuse coaxiale Rheinmetall RMG de 7,62 mm (Wikipedia) ; dotation non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["edr-lynx-a2cs-2026", "armyrecognition-lynx-italy-2026", "wikipedia-lynx-kf41", "armyrecognition-lance-hungary-2020"]
+updated = "2026-12-02"
+en = '''The Lynx KF41 is a tracked infantry fighting vehicle designed by Rheinmetall as a private venture in 2015 and first shown at Eurosatory in June 2018. Italy chose it for the A2CS programme (begun in 2021 as AICS), which could total up to 1 050 tracked vehicles and is to replace the VCC-80 Dardo. The work is shared through Leonardo Rheinmetall Military Vehicles, a 50-50 joint venture. Twenty-one vehicles were ordered on 5 November 2025, and the first four were handed over at Montelibretti on 27 January 2026 in the Hungarian configuration; a further 48 were ordered in October 2026.
+
+The base vehicle weighs about 34 tonnes, rising to 40 to 50 tonnes with add-on armour, and is about 7.7 m long. It has a crew of three and carries up to eight infantrymen. An 18-litre Liebherr diesel of 850 kW gives about 70 km/h on roads and a range of 500 km. The Lance turret of the first vehicles has a stabilised 30 mm MK30-2/ABM cannon with 200 rounds of two types, reloadable under armour, a coaxial 7.62 mm machine gun, and two sights combining a thermal camera and a laser rangefinder. Base protection is STANAG 4569 level 6, with level 4a/4b against mines. Later Italian vehicles are to receive the Leonardo Hitfist 30 turret with a 30 × 173 mm X-Gun and an Italian V8 engine derived from that of the Centauro II.
+
+In STORM the Lynx KF41 is the Italian Army's new heavy infantry fighting vehicle, and its main limitation is that it is modelled in its first, Hungarian-pattern form: the Hitfist turret and Italian engine are not yet represented, nor the lighter protection of the Lance turret.'''
+fr = '''Le Lynx KF41 est un véhicule de combat d'infanterie chenillé conçu par Rheinmetall sur fonds propres en 2015 et présenté pour la première fois à Eurosatory en juin 2018. L'Italie l'a retenu pour le programme A2CS (lancé en 2021 sous le nom d'AICS), qui pourrait compter jusqu'à 1 050 véhicules chenillés et doit remplacer le VCC-80 Dardo. Le travail passe par Leonardo Rheinmetall Military Vehicles, coentreprise à parts égales. Vingt et un véhicules ont été commandés le 5 novembre 2025, et les quatre premiers ont été remis à Montelibretti le 27 janvier 2026 en configuration hongroise ; 48 autres ont été commandés en octobre 2026.
+
+Le véhicule de base pèse environ 34 tonnes, 40 à 50 tonnes avec blindage additionnel, pour une longueur d'environ 7,7 m. Il a un équipage de trois et emporte jusqu'à huit fantassins. Un diesel Liebherr de 18 litres et 850 kW lui donne environ 70 km/h sur route et 500 km d'autonomie. La tourelle Lance des premiers exemplaires porte un canon stabilisé MK30-2/ABM de 30 mm avec 200 coups de deux types, rechargeables sous blindage, une mitrailleuse coaxiale de 7,62 mm et deux viseurs associant caméra thermique et télémètre laser. La protection de base est de niveau 6 de la STANAG 4569, et de niveau 4a/4b contre les mines. Les véhicules italiens suivants recevront la tourelle Hitfist 30 de Leonardo, avec un canon X-Gun de 30 × 173 mm, et un moteur V8 italien dérivé de celui du Centauro II.
+
+Dans STORM, le Lynx KF41 est le nouveau véhicule de combat d'infanterie lourd de l'armée de Terre italienne, et sa principale limite est d'être modélisé dans sa première configuration, de type hongrois : la tourelle Hitfist et le moteur italien ne sont pas encore représentés, pas plus que la protection plus légère de la tourelle Lance.'''
+
+[image]
+file = "images/ground/lynx-kf41.webp"
+title = "Italian Army - delivery of the first KF41 Lynx on 27 January 2026.jpg"
+author = "Italian Army"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Army_-_delivery_of_the_first_KF41_Lynx_on_27_January_2026.jpg"

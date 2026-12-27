@@ -1,0 +1,15 @@
+key = "pl-leopard-2pl-company"
+name = "Kompania czołgów Leopard 2PL"
+nations = ["PL"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2pl"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "rp-bataliony"
+note = "3 pelotons de 4 plus les chars du commandant de compagnie et de son adjoint ; confirmé par defence24-kompania-abrams"

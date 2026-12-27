@@ -1,0 +1,56 @@
+key = "akeron-mp-team"
+name = "Équipe Akeron MP"
+category = "infantry-team"
+nations = ["FR", "BE", "LU"]
+manufacturer = "MBDA"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-akeron-mp"
+
+[crew]
+value = 2
+unit = "persons"
+class = "E"
+like = "dbs:ground:javelin-team"
+why = "effectif de l équipe non publié par la source ; équipe de missile antichar portable de même emploi que l équipe Javelin (tireur et pourvoyeur)"
+
+[[store]]
+key = "dbs:munition:akeron-mp"
+source = "wikipedia-akeron-mp"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-akeron-mp"
+note = "un missile prêt au tir sur le poste de tir ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-akeron-mp"]
+updated = "2026-12-01"
+en = '''This entry is an infantry anti-tank team armed with the Akeron MP (missile moyenne portée), a French fifth-generation anti-tank missile built by MBDA, in service with the French Army since 2018 to replace the MILAN and the Javelin. Belgium, Luxembourg and Cyprus have ordered it, and Sweden has selected it.
+
+The missile, 15 kilograms in its tube, is fired from an 11-kilogram firing post with a tripod and thermal sight. Its dual-band seeker, infrared and visible, allows fire-and-forget shots, but a fibre-optic link also keeps the gunner in the loop: he can lock on after launch, against a target designated by others or hidden behind an obstacle, change target or abort the shot. Its tandem shaped charge penetrates more than 1,000 mm of steel behind reactive armour, and a selectable diving trajectory hits tanks through the roof. Its range runs from 150 metres to about 5 kilometres, and its soft launch allows firing from buildings.
+
+The Akeron MP also arms the Jaguar and anti-tank versions of the Griffon and Serval. In STORM the Akeron MP team is a long-range infantry anti-tank unit able to destroy modern tanks.'''
+fr = '''Cette entrée est une équipe antichar d'infanterie armée de l'Akeron MP (missile moyenne portée), missile antichar français de cinquième génération construit par MBDA, en service dans l'armée de Terre depuis 2018 pour remplacer le MILAN et le Javelin. La Belgique, le Luxembourg et Chypre l'ont commandé, et la Suède l'a retenu.
+
+Le missile, de 15 kilogrammes dans son tube, est tiré depuis un poste de tir de 11 kilogrammes avec trépied et viseur thermique. Son autodirecteur bibande, infrarouge et visible, permet le tir « tire et oublie », mais une liaison par fibre optique garde aussi le tireur dans la boucle : il peut accrocher la cible après le départ, contre un objectif désigné par un tiers ou caché derrière un obstacle, changer de cible ou interrompre le tir. Sa charge creuse en tandem perce plus de 1 000 mm d'acier derrière un blindage réactif, et une trajectoire plongeante au choix frappe les chars par le toit. Sa portée s'étend de 150 mètres à environ 5 kilomètres, et son départ à faible signature permet le tir depuis un bâtiment.
+
+L'Akeron MP arme aussi le Jaguar et les versions antichars du Griffon et du Serval. Dans STORM, l'équipe Akeron MP est une unité antichar d'infanterie à longue portée capable de détruire les chars modernes.'''
+
+[image]
+file = "images/ground/akeron-mp-team.webp"
+title = "MBDA MMP launcher at Dubai Airshow 2021.jpg"
+author = "Mztourist"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:MBDA_MMP_launcher_at_Dubai_Airshow_2021.jpg"

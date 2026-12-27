@@ -1,0 +1,223 @@
+key = "jupiter-hc2"
+name = "Jupiter HC2"
+category = "utility-helicopter"
+nations = ["GB"]
+manufacturer = "Airbus Helicopters"
+official = "Jupiter HC2 (H145 D3)"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "raf-jupiter-hc2-first-flight"
+note = "six H145 D3 commandés en avril 2024, premier vol au Royaume-Uni en 2025, déploiement à Chypre (84 Sqn) et à Brunei (667 Sqn) début 2026 ; remplacent les Bell 212 et 412"
+
+[length]
+value = 13.54
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+note = "valeur de la famille H145, la version D3 n est pas détaillée"
+
+[rotor_diameter]
+value = 10.8
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+note = "valeur de la famille H145 (rotor à quatre pales ; la D3 a un rotor à cinq pales)"
+
+[height]
+value = 3.45
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+
+[mass_empty]
+value = 1895.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+note = "version de base"
+
+[mass_max]
+value = 3800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+
+[payload_max]
+value = 1905.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+
+[fuel_internal]
+value = 723.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+
+[speed_max]
+value = 74.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+note = "vitesse à ne jamais dépasser, 268 km/h"
+
+[speed_cruise]
+value = 66.94
+unit = "m/s"
+class = "P"
+source = "airbus-h145"
+note = "241 km/h"
+
+[range_internal]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "airbus-h145"
+note = "environ 650 km avec les réservoirs standard"
+
+[range_ferry]
+value = 855000.0
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+
+[endurance]
+value = 12840.0
+unit = "s"
+class = "P"
+source = "airbus-h145"
+note = "3 h 34"
+
+[ceiling]
+value = 6096.0
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-h145"
+note = "1 ou 2 pilotes, jusqu à 10 passagers"
+
+[troops]
+value = 10
+unit = "persons"
+class = "P"
+source = "wikipedia-h145"
+note = "jusqu à 10 passagers"
+
+[transport_mass]
+value = 1905.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+note = "charge utile publiée, identique à payload_max"
+
+[rcs_front]
+value = 1.84
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 3.67
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 5.51
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[fuel_per_distance]
+value = 0.000846
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 5900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:arriel-2e"
+count = 2
+source = "airbus-h145"
+note = "deux Arriel 2E à régulation numérique"
+
+[[sensor]]
+key = "dbs:sensor:helicopter-nvg"
+source = "raf-jupiter-hc2-first-flight"
+note = "équipement de vol de nuit non détaillé ; vision nocturne de l équipage retenue"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-h145", "airbus-h145", "raf-jupiter-hc2-first-flight"]
+updated = "2026-12-02"
+en = '''The Jupiter HC2 is the Royal Air Force designation of the Airbus Helicopters H145 D3, a light twin-engined utility helicopter. Six were ordered in April 2024, the first flew in the United Kingdom in 2025, and deployments to Cyprus (84 Squadron) and Brunei (667 Squadron) began in early 2026. They replace the Bell 212 and 412.
+
+Two Arriel 2E engines drive a rotor of about 10.8 m. The H145 family has a maximum mass of 3 800 kg, a cruising speed of about 240 km/h, a range of about 650 km with standard tanks and a ceiling of 6 096 m. One or two pilots fly it, and it can carry up to ten passengers or a load of about 1.9 tonnes. Published figures belong to the H145 family because the D3 is not detailed separately, and the night-flying equipment of the Jupiter is not described.
+
+In STORM the Jupiter HC2 is a small, fast utility helicopter for light transport and liaison, and its main limitation is its small load and the absence of any armament.'''
+fr = '''Le Jupiter HC2 est la désignation dans la Royal Air Force de l'Airbus Helicopters H145 D3, un hélicoptère utilitaire léger à deux turbines. Six exemplaires ont été commandés en avril 2024, le premier a volé au Royaume-Uni en 2025, et les déploiements à Chypre (84 Sqn) et à Brunei (667 Sqn) ont commencé début 2026. Ils remplacent les Bell 212 et 412.
+
+Deux turbines Arriel 2E entraînent un rotor d'environ 10,8 m. La famille H145 a une masse maximale de 3 800 kg, une vitesse de croisière d'environ 240 km/h, un rayon d'action d'environ 650 km avec les réservoirs standard et un plafond de 6 096 m. Un ou deux pilotes le conduisent, et il emporte jusqu'à dix passagers ou environ 1,9 tonne de charge. Les valeurs publiées sont celles de la famille H145, la version D3 n'étant pas détaillée, et l'équipement de vol de nuit du Jupiter n'est pas décrit.
+
+Dans STORM, le Jupiter HC2 est un petit hélicoptère utilitaire rapide pour le transport léger et la liaison, et sa principale limite est sa faible charge et l'absence de tout armement.'''
+
+[image]
+file = "images/air/jupiter-hc2.webp"
+title = "Airbus Helicopters H145 Jupiter (40961377550).jpg"
+author = "Tony Hisgett from Birmingham, UK"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Airbus_Helicopters_H145_Jupiter_%2840961377550%29.jpg"
+illustration = true
+note = "H145 Jupiter de l'école de pilotage d'hélicoptères (Jupiter HT1), même type que le Jupiter HC2"

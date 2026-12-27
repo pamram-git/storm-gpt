@@ -1,0 +1,118 @@
+key = "155-k-98"
+name = "155 K 98 (155 GH 52 APU)"
+category = "towed-artillery"
+nations = ["FI"]
+manufacturer = "Tampella (Patria)"
+official = "155 mm kenttäkanuuna 155 K 98"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-155-gh-52-apu"
+note = "développé en 1998 à partir du 155 K 83 ; 56 pièces en service en Finlande, toutes avec groupe auxiliaire (73 construites entre 1998 et 2005, dont des pièces égyptiennes)"
+
+[length]
+value = 11.0
+unit = "m"
+class = "P"
+source = "army-guide-155-gh-52-apu"
+note = "pièce en position de route"
+
+[width]
+value = 2.82
+unit = "m"
+class = "P"
+source = "army-guide-155-gh-52-apu"
+
+[height]
+value = 2.25
+unit = "m"
+class = "P"
+source = "army-guide-155-gh-52-apu"
+
+[mass_combat]
+value = 14580.0
+unit = "kg"
+class = "P"
+source = "wikipedia-155-gh-52-apu"
+note = "14,58 t équipée (13,5 t sans équipement, 14 t selon army-guide) ; groupe auxiliaire Deutz de 78 kW permettant 8 km/h en terrain varié"
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-155-gh-52-apu"
+note = "un chef de pièce et sept servants ; neuf selon army-guide, deux suffisent brièvement"
+
+[visual_range]
+value = 3900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 598.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 897.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 598.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 897.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:155-gh-52-apu"
+source = "wikipedia-155-gh-52-apu"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-155-gh-52-apu", "army-guide-155-gh-52-apu"]
+updated = "2026-12-02"
+en = '''The 155 K 98, also known as the 155 GH 52 APU, is a towed 155 mm gun-howitzer made by Tampella, now part of Patria, and used by the Finnish Army. It was developed in 1998 from the 155 K 83. Finland has 56 pieces in service, all with an auxiliary power unit; 73 were built between 1998 and 2005, including pieces for Egypt.
+
+In travelling position the piece is 11.0 m long, 2.82 m wide and 2.25 m high, and weighs 14.58 t when equipped. A 78 kW Deutz auxiliary power unit lets it move at 8 km/h over mixed terrain. The crew is eight: a section chief and seven gunners, although two can serve it for a short time. The barrel is 52 calibres long (8.06 m) and the muzzle velocity exceeds 900 m/s. The maximum published range is 41 km with base-bleed shells and 28 km with standard shells. The sustained rate of fire in the STORM sheet is six rounds per minute, the low end of the published 6 to 10.
+
+In STORM the 155 K 98 is a long-range towed artillery piece for the Finnish Army, and its main limit is that it is an unarmoured towed piece that must be towed and deployed, so it is vulnerable to counter-battery fire.'''
+fr = '''Le 155 K 98, aussi appelé 155 GH 52 APU, est un canon-obusier tracté de 155 mm fabriqué par Tampella, aujourd'hui intégré à Patria, et employé par l'armée de terre finlandaise. Il a été développé en 1998 à partir du 155 K 83. La Finlande a 56 pièces en service, toutes avec groupe auxiliaire ; 73 ont été construites entre 1998 et 2005, dont des pièces pour l'Égypte.
+
+En position de route, la pièce mesure 11,0 m de long, 2,82 m de large et 2,25 m de haut, et pèse 14,58 t équipée. Un groupe auxiliaire Deutz de 78 kW lui permet de se déplacer à 8 km/h en terrain varié. L'équipage est de huit hommes : un chef de pièce et sept servants, même si deux suffisent brièvement. Le tube mesure 52 calibres (8,06 m) et la vitesse initiale dépasse 900 m/s. La portée maximale publiée est de 41 km avec des obus à culot creux et de 28 km avec des obus standard. La cadence de tir soutenue de la fiche STORM est de six coups par minute, valeur basse des 6 à 10 publiés.
+
+Dans STORM, le 155 K 98 est une pièce d'artillerie tractée à longue portée pour l'armée finlandaise, et sa principale limite est d'être une pièce tractée non blindée qui doit être tractée et mise en batterie : elle est vulnérable au tir de contrebatterie.'''
+
+[image]
+file = "images/ground/155-k-98.webp"
+title = "155 K 98 Kokonaisturvallisuus 2015 01.JPG"
+author = "MKFI"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:155_K_98_Kokonaisturvallisuus_2015_01.JPG"
+illustration = true
+note = "155 K 98 finlandais, exercice 2015"

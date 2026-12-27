@@ -1,0 +1,34 @@
+key = "al-41f1s"
+name = "AL-41F1S"
+kind = "turbofan-afterburning"
+manufacturer = "UEC-Saturn / UEC-UMPO"
+
+[thrust_afterburner]
+value = 142196.4
+unit = "N"
+class = "P"
+source = "redstar-su-35s"
+ref = "Engines"
+note = "14 500 kgf convertis en N"
+
+[thrust_dry]
+value = 86298.5
+unit = "N"
+class = "P"
+source = "redstar-su-35s"
+ref = "Engines"
+note = "8 800 kgf convertis en N"
+
+[sfc_dry]
+value = 2.237e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-al-41f1s"
+ref = "Specifications"
+
+[sfc_afterburner]
+value = 5.153e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-al-41f1s"
+ref = "Specifications"

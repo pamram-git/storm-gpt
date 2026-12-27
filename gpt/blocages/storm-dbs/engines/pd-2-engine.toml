@@ -1,0 +1,11 @@
+key = "pd-2-engine"
+name = "Moteur 4 temps de 100 cm³ du PD-2 (Ukrspecsystems)"
+kind = "piston"
+manufacturer = "Ukrspecsystems"
+
+[power_max]
+value = 5220.0
+unit = "W"
+class = "P"
+source = "ukrspecsystems-engine-unit-pdf"
+note = "7 ch, unité moteur à 4 temps de 100 cm³ de Ukrspecsystems (essence 95, génératrice intégrée) ; même cylindrée, même cycle et même carburant que le moteur décrit sur la fiche du PD-2"

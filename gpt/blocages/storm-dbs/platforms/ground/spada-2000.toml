@@ -1,0 +1,61 @@
+key = "spada-2000"
+name = "Spada 2000 (lanceur Aspide)"
+category = "short-range-air-defence"
+nations = ["ES"]
+manufacturer = "Alenia Marconi Systems (MBDA)"
+official = "Spada 2000"
+
+[in_service]
+value = 1999
+unit = "year"
+class = "P"
+source = "wikipedia-aspide"
+note = "51 Aspide 2000 commandés en 1996 et livrés de 1997 à 1999 pour deux systèmes Spada 2000 de l Ejército del Aire"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 18 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:aspide-2000"
+source = "army-technology-spada"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "army-technology-spada"
+note = "six missiles prêts au tir par lanceur ; deux lanceurs, un radar de poursuite et d illumination et un poste de commande par section de tir ; deux à quatre sections par système, radar de veille RAC-3D (60 km)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-aspide", "army-technology-spada", "wikipedia-spanish-air-space-force", "elespanol-spada-ukraine-2022"]
+updated = "2026-12-02"
+en = '''The Spada 2000 is an Italian short-range air-defence system developed by Alenia Marconi Systems, now MBDA, as an improved version of the Spada, with a RAC-3D search radar and Aspide 2000 missiles. The air forces of Italy, Spain, Kuwait and Pakistan selected it. Spain ordered 51 Aspide 2000 missiles in 1996, delivered from 1997 to 1999, for two Spada 2000 systems of its Air Force, which uses them to protect air bases. In 2022 Spain handed one of these systems to Ukraine after training Ukrainian personnel in Zaragoza, and a NASAMS fire unit is on order to replace the Spada 2000 of the Air Deployment Support Squadron.
+
+A system links a detection centre, whose RAC-3D radar tracks up to 100 targets within 60 km, an operations centre run by two operators, and two or four firing sections. Each section has a tracking and illumination radar, a control unit with one operator and two launchers carrying six ready missiles each. The Aspide 2000 is a 240 kg, 3.7 m missile with semi-active radar homing that can intercept aircraft, and missiles after their launch, out to 25 km; the system can engage four targets at once. All elements are housed in shelters that can travel by truck, train or C-130-class aircraft.
+
+In STORM this record is one Spada 2000 launcher with six Aspide 2000 missiles, and its main limitation is that it can fire only with the section's illumination radar and the system's search radar; its crew size is estimated from comparable systems.'''
+fr = '''Le Spada 2000 est un système italien de défense antiaérienne à courte portée développé par Alenia Marconi Systems, aujourd'hui MBDA, comme version améliorée du Spada, avec un radar de veille RAC-3D et des missiles Aspide 2000. Les armées de l'air italienne, espagnole, koweïtienne et pakistanaise l'ont choisi. L'Espagne a commandé 51 missiles Aspide 2000 en 1996, livrés de 1997 à 1999, pour deux systèmes Spada 2000 de son armée de l'air, qui les emploie à la protection des bases aériennes. En 2022, l'Espagne a cédé l'un de ces systèmes à l'Ukraine après avoir formé des militaires ukrainiens à Saragosse, et une unité de tir NASAMS est commandée pour remplacer le Spada 2000 de l'Escuadrón de Apoyo al Despliegue Aéreo.
+
+Un système relie un centre de détection, dont le radar RAC-3D suit jusqu'à 100 cibles dans un rayon de 60 km, un centre d'opérations servi par deux opérateurs et deux ou quatre sections de tir. Chaque section comprend un radar de poursuite et d'illumination, un poste de commande à un opérateur et deux lanceurs portant chacun six missiles prêts au tir. L'Aspide 2000 est un missile de 240 kg et 3,7 m à autodirecteur radar semi-actif, capable d'intercepter avions et missiles après leur tir jusqu'à 25 km ; le système peut engager quatre cibles à la fois. Tous les éléments sont logés dans des abris transportables par camion, par train ou par avion de la classe du C-130.
+
+Dans STORM, cette fiche représente un lanceur Spada 2000 portant six missiles Aspide 2000, et sa principale limite est qu'il ne peut tirer qu'avec le radar d'illumination de la section et le radar de veille du système ; l'effectif de ses servants est estimé d'après des systèmes comparables.'''
+
+[image]
+file = "images/ground/spada-2000.webp"
+title = "Batteria.missili.italia.jpg"
+author = "Diko"
+license = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Batteria.missili.italia.jpg"
+illustration = true
+note = "Lanceur Aspide du système Skyguard-Aspide de l'armée de terre italienne, exposé en ville ; aucune photo libre d'un lanceur Spada espagnol trouvée"

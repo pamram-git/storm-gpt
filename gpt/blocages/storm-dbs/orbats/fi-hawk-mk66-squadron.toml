@@ -1,0 +1,15 @@
+key = "fi-hawk-mk66-squadron"
+name = "Hawk-laivue"
+nations = ["FI"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:hawk-mk66"
+role = "line"
+
+[member.count]
+value = 18
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-mil-aircraft-fi"
+note = "18 Hawk Mk 66 recensés, escadron 41 de l'académie de l'Air."

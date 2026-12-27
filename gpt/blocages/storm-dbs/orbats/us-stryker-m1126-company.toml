@@ -1,0 +1,16 @@
+key = "us-stryker-m1126-company"
+name = "Stryker infantry company M1126"
+nations = ["US"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:stryker-m1126"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:us-m2a3-bradley-company"
+why = "Trois pelotons de 4 ICV plus 2 véhicules de commandement ; effectif de compagnie non publié retrouvé, structure comme la compagnie mécanisée."
+note = "analogie : 3 x 4 ICV plus 2 véhicules de commandement"

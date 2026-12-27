@@ -1,0 +1,15 @@
+key = "nl-mq-9a-squadron"
+name = "306 Squadron MQ-9 Reaper"
+nations = ["NL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:mq-9a"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-rnl-air-force"
+note = "Page lue : 306 Squadron avec 4 MQ-9 Reaper."

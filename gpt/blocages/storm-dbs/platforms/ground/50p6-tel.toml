@@ -1,0 +1,138 @@
+key = "50p6-tel"
+name = "S-350 Vityaz (lanceur 50P6)"
+official = "50П6 (ЗРС С-350 «Витязь»)"
+category = "medium-range-air-defence"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "wikipedia-s-350"
+note = "mis en service en février 2020, premières livraisons en 2019 (wikipedia-s-350)"
+
+[chassis]
+value = "BAZ-6909"
+class = "P"
+source = "armyrecognition-50p6"
+note = "camion 8×8 BAZ-6909, diesel YaMZ-8424 de 470 ch"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "armyrecognition-50p6"
+note = "80 km/h sur route"
+
+[length]
+value = 11.3
+unit = "m"
+class = "E"
+like = "dbs:ground:bm-30"
+why = "valeur du châssis BAZ-6909 ; lanceur non compris ; 11 300 mm (BAZ-6909)"
+
+[width]
+value = 2.75
+unit = "m"
+class = "E"
+like = "dbs:ground:bm-30"
+why = "valeur du châssis BAZ-6909 ; lanceur non compris ; 2 750 mm (BAZ-6909)"
+
+[mass_combat]
+value = 41300.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:bm-30"
+why = "valeur du châssis BAZ-6909 ; lanceur non compris ; masse totale du châssis chargé (96K6 Pantsir / 2K22 Tunguska)"
+
+[rcs_front]
+value = 631.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 947.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 631.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 947.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 4.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 6 véhicule(s) de la même catégorie"
+
+[[store_group]]
+key = "tubes"
+name = "Conteneurs-lanceurs"
+members = ["dbs:munition:9m96e2", "dbs:munition:9m96"]
+default = "dbs:munition:9m96e2"
+
+[store_group.capacity]
+value = 12
+unit = "1"
+class = "P"
+source = "armyrecognition-50p6"
+ref = "Launcher"
+note = "douze conteneurs-lanceurs en deux rangées de six ; missiles 9M96E2 (120 km) ou 9M96E/M (40 km) ; la 9M100 à courte portée n est pas saisie"
+
+[[store]]
+key = "dbs:munition:9m96e2"
+source = "wikipedia-s-350"
+group = "tubes"
+
+[[store]]
+key = "dbs:munition:9m96"
+source = "armyrecognition-50p6"
+group = "tubes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-s-350", "armyrecognition-50p6", "army-technology-s-350e"]
+updated = "2026-12-17"
+en = '''The S-350 Vityaz (50R6) is the medium-range surface-to-air missile system developed by Almaz-Antey to replace the S-300PS and Buk systems, with first deliveries to the Russian forces in 2019 and formal commissioning in February 2020. It is designed to defend against aircraft, cruise missiles, drones and tactical ballistic missiles, and to cover the S-400 batteries against saturation attacks.
+
+The 50P6 launcher is an eight-wheeled BAZ-6909 truck carrying twelve transport-and-launch containers in two rows of six, for 9M96E and 9M96E2 missiles with active radar seekers and, in a short-range version, 9M100 infrared missiles. The 9M96E2 reaches about 120 kilometres. A battery combines two 50N6A multifunction radars, a 50K6A command post and four to eight launchers, and can be ready to fire within five minutes of stopping. It can follow many targets and guide up to 32 missiles at once.
+
+In STORM the 50P6 launcher fires 9M96 missiles guided by the battery's 50N6A radar, against aircraft, cruise missiles and drones.'''
+fr = '''Le S-350 Vityaz (50R6) est le système de missiles sol-air à moyenne portée développé par Almaz-Anteï pour remplacer les S-300PS et les Buk, avec des premières livraisons aux forces russes en 2019 et une mise en service officielle en février 2020. Il est conçu pour défendre contre les avions, les missiles de croisière, les drones et les missiles balistiques tactiques, et pour couvrir les batteries de S-400 contre les attaques par saturation.
+
+Le lanceur 50P6 est un camion à huit roues BAZ-6909 portant douze conteneurs de transport et de tir en deux rangées de six, pour des missiles 9M96E et 9M96E2 à autodirecteur radar actif et, dans une version à courte portée, des missiles infrarouges 9M100. Le 9M96E2 atteint environ 120 kilomètres. Une batterie réunit deux radars multifonction 50N6A, un poste de commandement 50K6A et quatre à huit lanceurs, et peut être prête à tirer cinq minutes après l'arrêt. Elle suit de nombreuses cibles et guide jusqu'à 32 missiles à la fois.
+
+Dans STORM, le lanceur 50P6 tire des missiles 9M96 guidés par le radar 50N6A de la batterie, contre les avions, les missiles de croisière et les drones.'''
+
+[image]
+file = "images/ground/50p6-tel.webp"
+title = "MAKS2013firstpix02.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:MAKS2013firstpix02.jpg"

@@ -1,0 +1,50 @@
+key = "zhuk-ae-fga35"
+name = "Zhuk-AE FGA-35 (référence de calage)"
+official = "Жук-АЭ (FGA-35)"
+kind = "radar-airborne-fire-control"
+manufacturer = "Phazotron-NIIR"
+note = "radar d'étalonnage du modèle radar-aperture-v1 (lot 115) ; monté sur aucune plateforme de la base"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "wikipedia-zhuk"
+
+[band]
+value = "X"
+class = "P"
+source = "wikipedia-zhuk"
+
+[radiating_elements]
+value = 1016
+unit = "1"
+class = "P"
+source = "wikipedia-zhuk"
+note = "FGA-35 du premier stade : 1 016 modules (1 064 prévus), antenne de 688 mm, 200 km contre 3 m2 (250 km annoncés ensuite)"
+
+[antenna_diameter]
+value = 0.688
+unit = "m"
+class = "P"
+source = "wikipedia-zhuk"
+
+[range_max]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-zhuk"
+note = "portée de détection du premier stade"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "P"
+source = "wikipedia-zhuk"
+
+[range_1m2]
+value = 152000.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

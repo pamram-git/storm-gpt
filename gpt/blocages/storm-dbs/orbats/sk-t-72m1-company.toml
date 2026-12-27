@@ -1,0 +1,15 @@
+key = "sk-t-72m1-company"
+name = "Tanková rota T-72M1"
+nations = ["SK"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:t-72m1"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "E"
+like = "dbs:formation:bg-t-72m1-company"
+why = "même char et doctrine à 3 pelotons de 3 plus chef de compagnie qu'en Bulgarie"

@@ -1,0 +1,77 @@
+key = "skynex"
+name = "Skynex (pièce Revolver Gun Mk3)"
+category = "short-range-air-defence"
+nations = ["IT"]
+manufacturer = "Rheinmetall (Rheinmetall Italia)"
+official = "Oerlikon Skynex"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "rheinmetall-skynex-italy-2025"
+note = "premier système remis à l Esercito le 18 décembre 2025 à Sabaudia (Comando Artiglieria Controaerei) ; un système commandé, option pour trois autres"
+
+[mass_combat]
+value = 5100.0
+unit = "kg"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+note = "tourelle avec munitions (4 650 kg à vide) ; pièce posée au sol sur vérins, transportée par camion"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+note = "pièce inhabitée en action, mise en œuvre par deux opérateurs ; conduite du tir depuis le poste Skymaster (jusqu à huit pièces par console)"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+note = "télémètre laser, caméra de jour et caméra thermique refroidie à poursuite vidéo"
+
+[[sensor]]
+key = "dbs:sensor:x-tar3d"
+source = "rheinmetall-skynex-italy-2025"
+note = "radar X-TAR3D du système, porté par une unité séparée, rattaché à la pièce dans ce modèle ; un système compte jusqu à quatre pièces (Rheinmetall)"
+
+[[weapon]]
+key = "dbs:weapon:revolver-gun-mk3"
+source = "rheinmetall-skynex-italy-2025"
+
+[weapon.count]
+value = 252
+unit = "1"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+note = "252 coups prêts au tir (munition programmable AHEAD et obus classiques)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["rheinmetall-skynex-italy-2025", "rheinmetall-revolver-gun-mk3"]
+updated = "2026-12-02"
+en = '''Skynex is a gun-based short-range air defence system from Rheinmetall, designed against drones, cruise missiles and other close-in aerial threats. Italy ordered a first system through Rheinmetall Italia in January 2025 for 73 million euros, with an option for three more worth 204 million. The first battery was handed over to the Army's Comando Artiglieria Controaerei at Sabaudia on 18 December 2025, making Italy the first NATO member to field Skynex with the 35 mm Revolver Gun Mk3. Skynex is also in wartime use with Ukraine.
+
+Each gun is an unmanned Oerlikon Revolver Gun Mk3 firing 35 × 228 mm rounds at 1 000 rounds a minute, or 200 in rapid single shots, with an effective range of up to 4 000 m. It holds 252 ready rounds, including programmable Ahead air-burst ammunition, and weighs 4 650 kg empty and 5 100 kg loaded. It stands on a platform compatible with ISO containers, resting on hydraulic feet; two operators set it up, and in action it is controlled from a remote console that can handle up to eight guns. On the mount are a laser rangefinder, a day camera, a cooled thermal camera and a video tracker. The Italian system uses Rheinmetall's X-TAR3D search radar, which covers up to 50 km.
+
+In STORM the Skynex entry is a single gun with the system's X-TAR3D radar attached to it, and its main limitation is the short reach of its guns, together with the time needed to emplace and move the piece.'''
+fr = '''Le Skynex est un système de défense antiaérienne à courte portée à canons de Rheinmetall, conçu contre les drones, les missiles de croisière et les autres menaces aériennes rapprochées. L'Italie a commandé un premier système par l'intermédiaire de Rheinmetall Italia en janvier 2025 pour 73 millions d'euros, avec une option sur trois autres pour 204 millions. La première batterie a été remise au Comando Artiglieria Controaerei de l'armée de Terre à Sabaudia le 18 décembre 2025, ce qui fait de l'Italie le premier membre de l'OTAN doté du Skynex à canon Revolver Gun Mk3 de 35 mm. Le Skynex est aussi employé en guerre par l'Ukraine.
+
+Chaque pièce est un canon inhabité Oerlikon Revolver Gun Mk3 de 35 × 228 mm, tirant 1 000 coups par minute, ou 200 en coup par coup rapide, avec une portée efficace de 4 000 m au plus. Elle compte 252 coups prêts au tir, dont la munition programmable à éclatement Ahead, et pèse 4 650 kg à vide et 5 100 kg chargée. Elle repose sur une plateforme compatible avec les conteneurs ISO, posée sur des vérins hydrauliques ; deux opérateurs la mettent en place, et au combat elle est commandée depuis une console déportée qui peut gérer jusqu'à huit pièces. L'affût porte un télémètre laser, une caméra de jour, une caméra thermique refroidie et un système de poursuite vidéo. Le système italien utilise le radar de veille X-TAR3D de Rheinmetall, d'une portée de 50 km.
+
+Dans STORM, le Skynex est représenté par une pièce à laquelle est rattaché le radar X-TAR3D du système, et sa principale limite est la faible allonge de ses canons, ainsi que le temps nécessaire pour mettre en batterie et déplacer la pièce.'''
+
+[image]
+file = "images/ground/skynex.webp"
+title = "Skynex SHORAD.jpg"
+author = "Rheinmetall"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Skynex_SHORAD.jpg"
+note = "Photo constructeur du système Skynex"

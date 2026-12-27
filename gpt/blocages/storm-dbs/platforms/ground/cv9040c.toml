@@ -1,0 +1,191 @@
+key = "cv9040c"
+name = "Strf 9040C (CV9040C)"
+category = "infantry-fighting-vehicle"
+nations = ["SE", "UA"]
+manufacturer = "BAE Systems Hägglunds"
+official = "Stridsfordon 9040C"
+
+[in_service]
+value = 1994
+unit = "year"
+class = "P"
+source = "wikipedia-cv90"
+note = "CV90 en service suédois en 1994 ; 9040C employé au Liberia en 2004 ; environ 50 donnés à l Ukraine en 2023"
+
+[length]
+value = 6.55
+unit = "m"
+class = "P"
+source = "wikipedia-cv90"
+
+[width]
+value = 3.17
+unit = "m"
+class = "P"
+source = "wikipedia-cv90"
+
+[height]
+value = 2.71
+unit = "m"
+class = "P"
+source = "wikipedia-cv90"
+
+[mass_combat]
+value = 22400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cv90"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-cv90"
+
+[troops]
+value = 6
+unit = "persons"
+class = "P"
+source = "wikipedia-cv90"
+
+[power]
+value = 405000.0
+unit = "W"
+class = "P"
+source = "wikipedia-cv90"
+note = "CV90 Mk 0 : moteur DSI14 de 550 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-cv90"
+note = "environ 70 km/h (Mk 0)"
+
+[range_road]
+value = 320000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cv90"
+note = "Mk 0"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "blindage de base arrêtant tout autour les perforants de 14,5 mm (Wikipedia, CV90) : 14,5 mm B-32, 32 mm à 500 m ; le 9040C ajoute un surblindage"
+
+[smoke_salvos]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-cv90"
+note = "six lance-pots fumigènes de 76 mm"
+
+[visual_range]
+value = 4700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 212.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 318.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 212.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 318.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:bofors-40-l70bb"
+source = "wikipedia-cv90"
+
+[weapon.count]
+value = 234
+unit = "1"
+class = "P"
+source = "wikipedia-cv90"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-cv90"
+note = "Ksp m/39 de 7,62 mm coaxiale (Strf 9040), caractéristiques et dotation non publiées (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/cv9040c.webp"
+title = "Stridsfordon 9040 Revinge 2016-1.jpg"
+author = "Jorchr"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Stridsfordon_9040_Revinge_2016-1.jpg"
+
+[description]
+sources = ["wikipedia-cv90"]
+updated = "2026-11-30"
+en = '''The Stridsfordon 9040 is the original Swedish version of the CV90 tracked infantry fighting vehicle, designed by Hägglunds and Bofors for the Swedish Army and delivered from 1993. The 9040C version was upgraded for international operations, with additional armour, and served notably in Liberia and Afghanistan.
+
+Its distinctive feature is the Bofors 40 mm L/70 cannon, a powerful weapon derived from an anti-aircraft gun, which fires programmable proximity-fused rounds effective against helicopters and infantry as well as armour-piercing rounds against vehicles. The vehicle carries a crew of three and seven or eight soldiers and weighs about 25 to 28 tonnes. Designed for the Swedish terrain and climate, the CV90 is mobile in snow and forest. Sweden supplied CV9040s to Ukraine in 2023.
+
+In STORM the Strf 9040C is a Swedish infantry fighting vehicle with a powerful 40 mm cannon, effective against vehicles and helicopters.'''
+fr = '''Le Stridsfordon 9040 est la version suédoise d'origine du véhicule de combat d'infanterie chenillé CV90, conçue par Hägglunds et Bofors pour l'armée suédoise et livrée à partir de 1993. La version 9040C a été modernisée pour les opérations extérieures, avec un blindage additionnel, et a servi notamment au Liberia et en Afghanistan.
+
+Sa particularité est le canon Bofors de 40 mm L/70, une arme puissante dérivée d'un canon antiaérien, qui tire des obus programmables à fusée de proximité efficaces contre les hélicoptères et l'infanterie ainsi que des obus perforants contre les véhicules. Le véhicule transporte un équipage de trois et sept ou huit soldats et pèse environ 25 à 28 tonnes. Conçu pour le terrain et le climat suédois, le CV90 est mobile dans la neige et la forêt. La Suède a fourni des CV9040 à l'Ukraine en 2023.
+
+Dans STORM, le Strf 9040C est un véhicule de combat d'infanterie suédois doté d'un puissant canon de 40 mm, efficace contre les véhicules et les hélicoptères.'''

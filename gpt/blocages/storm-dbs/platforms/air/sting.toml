@@ -1,0 +1,123 @@
+key = "sting"
+name = "STING"
+category = "multirotor-interceptor-drone"
+nations = ["UA"]
+manufacturer = "Wild Hornets"
+official = "STING"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "nv-sting-interceptor"
+note = "employé au front en 2025"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "nv-sting-interceptor"
+note = "drone sans pilote"
+
+[speed_max]
+value = 87.5
+unit = "m/s"
+class = "P"
+source = "unmannedairspace-sting-315"
+note = "315 km/h annoncés par Wild Hornets ; 160 km/h selon Wikipédia"
+
+[range_combat]
+value = 37000.0
+unit = "m"
+class = "P"
+source = "nv-sting-interceptor"
+note = "portée de vol annoncée"
+
+[endurance]
+value = 900
+unit = "s"
+class = "P"
+source = "nv-sting-interceptor"
+note = "jusqu'à 15 minutes de vol"
+
+[ceiling]
+value = 7000.0
+unit = "m"
+class = "P"
+source = "nv-sting-interceptor"
+note = "altitude de vol jusqu'à 7 km ; 3 000 m selon Grey Dynamics et Wikipédia"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "aeronaut-sting-2025"
+note = "quatre moteurs électriques entraînant des hélices tractives"
+
+[mass_max]
+value = 3.2
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:fpv-ua"
+why = "masse non publiée ; Aeronaut la dit de « plusieurs kilogrammes », dont une bonne part pour la charge militaire ; quadricoptère électrique piloté en vue subjective comme le drone FPV ukrainien de cette base, dont la masse au décollage de 3,2 kg est retenue"
+
+[range_ferry]
+value = 37000.0
+unit = "m"
+class = "P"
+source = "nv-sting-interceptor"
+note = "portée de 37 km annoncée par le constructeur, prise comme distance de vol : l'intercepteur ne revient pas après sa frappe ; 25 km selon Aeronaut"
+
+[battery_energy]
+value = 467000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "130 Wh : 519 W à la vitesse d'attente de 142 km/h pendant l'endurance publiée (multirotor, finesse équivalente 4, rendement 0,7 × 0,85), soit 0,5 kg d'éléments à 250 Wh/kg (16 % de la masse au décollage)"
+
+[[sensor]]
+key = "dbs:sensor:sting-camera"
+source = "nv-sting-interceptor"
+note = "caméra thermique de pilotage"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[[store]]
+key = "dbs:munition:sting-charge"
+source = "nv-sting-interceptor"
+note = "charge explosive de 0,5 kg"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "nv-sting-interceptor"
+
+[image]
+file = "images/air/sting.webp"
+title = "Sting FPV.jpg"
+author = "Bohdan Donchyk"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Sting_FPV.jpg"
+
+[description]
+sources = ["nv-sting-interceptor", "wikipedia-sting-drone", "unmannedairspace-sting-315"]
+updated = "2026-12-04"
+en = '''The STING is a small Ukrainian interceptor drone built by the company Wild Hornets to shoot down Russian long-range attack drones such as the Shahed and Geran. It is a quadcopter with a lightweight airframe, partly 3D-printed, piloted by an operator wearing virtual-reality goggles, with a thermal camera for night interception and artificial-intelligence assistance to keep the target in view.
+
+Its maker announced a record speed of 315 km/h in 2025, a flight range of about 37 kilometres and up to 15 minutes in the air. It carries a small explosive charge of half a kilogram, enough to destroy a slow propeller-driven drone on contact. Reports mention more than two hundred Shaheds and Gerberas shot down within a few months.
+
+The idea answers a cost problem: shooting down a drone worth tens of thousands of dollars with a missile costing hundreds of thousands is not sustainable, whereas an interceptor of this kind costs a few thousand dollars and can be launched by small teams close to the front.
+
+In STORM the STING is a cheap, fast interceptor that defends a sector against slow attack drones; its limits are its short endurance and its dependence on the operator and the radio link.'''
+fr = '''Le STING est un petit drone intercepteur ukrainien construit par l'entreprise Wild Hornets pour abattre les drones d'attaque russes à longue portée comme les Shahed et Geran. C'est un quadricoptère à cellule légère, en partie imprimée en 3D, piloté par un opérateur équipé de lunettes de réalité virtuelle, avec une caméra thermique pour intercepter de nuit et une assistance par intelligence artificielle pour garder la cible en vue.
+
+Son constructeur a annoncé en 2025 un record de vitesse de 315 km/h, une portée de vol d'environ 37 kilomètres et jusqu'à 15 minutes en l'air. Il emporte une petite charge explosive d'un demi-kilogramme, suffisante pour détruire à l'impact un drone lent à hélice. Des comptes rendus font état de plus de deux cents Shahed et Gerbera abattus en quelques mois.
+
+L'idée répond à un problème de coût : abattre un drone de quelques dizaines de milliers de dollars avec un missile de plusieurs centaines de milliers n'est pas tenable, alors qu'un intercepteur de ce type coûte quelques milliers de dollars et peut être lancé par de petites équipes près du front.
+
+Dans STORM, le STING est un intercepteur bon marché et rapide qui défend un secteur contre les drones d'attaque lents ; ses limites sont sa faible autonomie et sa dépendance à l'opérateur et à la liaison radio.'''

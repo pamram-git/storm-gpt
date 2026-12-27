@@ -1,0 +1,15 @@
+key = "gr-type-209-group"
+name = "Υποβρύχια Type 209"
+nations = ["GR"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:subsurface:type-209"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-list-active-hn-ships"
+note = "Page lue : 4 bâtiments en service (liste des navires actifs), Nireus, Amfitriti, Pontos, Okeanos."

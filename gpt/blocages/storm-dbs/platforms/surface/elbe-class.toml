@@ -1,0 +1,248 @@
+key = "elbe-class"
+name = "Elbe (ravitailleur-tender)"
+official = "Elbe-Klasse (Typ 404), Tender"
+category = "auxiliary"
+nations = ["DE"]
+manufacturer = "Bremer Vulkan"
+
+[in_service]
+value = 1993
+unit = "year"
+class = "P"
+source = "bundeswehr-elbe-class"
+note = "Elbe admis le 28 janvier 1993 ; six navires (Elbe, Mosel, Rhein, Werra, Main, Donau) au service des escadrilles de dragueurs, de vedettes, de corvettes et de sous-marins"
+
+[length]
+value = 100.6
+unit = "m"
+class = "P"
+source = "bundeswehr-elbe-class"
+
+[beam]
+value = 15.4
+unit = "m"
+class = "P"
+source = "bundeswehr-elbe-class"
+
+[draught]
+value = 4.1
+unit = "m"
+class = "P"
+source = "bundeswehr-elbe-class"
+
+[displacement_full]
+value = 3586000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-elbe-class"
+note = "3 586 t selon Wikipedia ; l'armée donne 3 200 t (Main : 3 600 t)"
+
+[power]
+value = 2562000.0
+unit = "W"
+class = "P"
+source = "wikipedia-elbe-class"
+note = "un diesel Deutz-MWM SBV et un propulseur d'étrave ; l'armée donne 2 500 kW"
+
+[speed_max]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "bundeswehr-elbe-class"
+note = "15 nœuds"
+
+[range_cruise]
+value = 4815000.0
+unit = "m"
+class = "P"
+source = "wikipedia-elbe-class"
+note = "2 600 milles nautiques, vitesse non précisée"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:rhon-class"
+why = "vitesse de la distance franchissable non publiée ; navire de soutien allemand à diesels de vitesse maximale voisine (16 nœuds contre 15) : vitesse publiée de sa distance franchissable (12 nœuds) reprise"
+
+[crew]
+value = 68
+unit = "persons"
+class = "P"
+source = "bundeswehr-elbe-class"
+note = "équipage permanent (Wikipedia : 40, plus plus de 38 passagers et équipes de réparation)"
+
+[visual_range]
+value = 30600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 19300.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 9650.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 38600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 11600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 19300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.0
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 17.81
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:mlg-27"
+source = "bundeswehr-elbe-class"
+note = "deux canons de 27 mm MLG télécommandés (Wikipedia : deux Rh202 de 20 mm en cours de remplacement) ; deux Stinger non modélisés"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "bundeswehr-elbe-class"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "bundeswehr-elbe-class"
+note = "quatre mitrailleuses lourdes de 12,7 mm"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "bundeswehr-elbe-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Elbe"
+pennant = "A511"
+commissioned = 1993
+status = "active"
+source = "bundeswehr-elbe-class"
+
+[[ship]]
+name = "Mosel"
+pennant = "A512"
+commissioned = 1993
+status = "active"
+source = "bundeswehr-elbe-class"
+
+[[ship]]
+name = "Rhein"
+pennant = "A513"
+commissioned = 1993
+status = "active"
+source = "bundeswehr-elbe-class"
+
+[[ship]]
+name = "Werra"
+pennant = "A514"
+commissioned = 1993
+status = "active"
+source = "bundeswehr-elbe-class"
+
+[[ship]]
+name = "Main"
+pennant = "A515"
+commissioned = 1994
+status = "active"
+source = "bundeswehr-elbe-class"
+
+[[ship]]
+name = "Donau"
+pennant = "A516"
+commissioned = 1994
+status = "active"
+source = "bundeswehr-elbe-class"
+
+[description]
+sources = ["bundeswehr-elbe-class", "wikipedia-elbe-class"]
+updated = "2026-12-02"
+en = '''The Elbe class (Type 404) are tenders of the German Navy, built by Bremer Vulkan to support the smaller combatants. The lead ship was commissioned on 28 January 1993, and the six ships, Elbe, Mosel, Rhein, Werra, Main and Donau, all entered service in 1993 and 1994. Each one supports a squadron of minesweepers, fast attack craft, corvettes or submarines, supplying fuel, water, food and ammunition, carrying out minor repairs, taking off waste and serving as squadron flagship.
+
+The ships are 100.6 m long and 15.4 m wide, with a draught of 4.1 m and a full-load displacement of about 3 600 tonnes; the Bundeswehr gives 3 200 tonnes. A single Deutz-MWM diesel of about 2.5 MW and a bow thruster give 15 knots, and the range is about 2 600 nautical miles. The permanent crew is 68 according to the Bundeswehr, and repair teams and squadron staff can be embarked. Up to 24 standard containers can be carried. Armament is two remotely controlled 27 mm MLG guns, which replace the older 20 mm guns, and four 12.7 mm machine guns, with Stinger missiles that are not represented.
+
+In STORM the Elbe class is the mobile support ship of a squadron of small warships, and its main limitation is that its supply and repair role is not yet modelled and that it has only light self-defence.'''
+fr = '''Les navires de la classe Elbe (Type 404) sont les ravitailleurs-tenders de la Marine allemande, construits par Bremer Vulkan pour soutenir les petits bâtiments de combat. Le navire de tête a été admis au service le 28 janvier 1993, et les six navires, Elbe, Mosel, Rhein, Werra, Main et Donau, sont tous entrés en service en 1993 et 1994. Chacun soutient une escadrille de dragueurs de mines, de vedettes rapides, de corvettes ou de sous-marins : il fournit carburant, eau, vivres et munitions, assure les petites réparations, reprend les déchets et sert de bâtiment amiral de l'escadrille.
+
+Les navires mesurent 100,6 m de long et 15,4 m de large, pour un tirant d'eau de 4,1 m et un déplacement en charge d'environ 3 600 tonnes ; la Bundeswehr indique 3 200 tonnes. Un seul diesel Deutz-MWM d'environ 2,5 MW et un propulseur d'étrave leur donnent 15 nœuds, et la distance franchissable est d'environ 2 600 milles nautiques. L'équipage permanent compte 68 marins selon la Bundeswehr, et des équipes de réparation ou l'état-major de l'escadrille peuvent être embarqués. Jusqu'à 24 conteneurs standard peuvent être embarqués. L'armement comprend deux canons MLG de 27 mm télécommandés, qui remplacent les anciens canons de 20 mm, et quatre mitrailleuses de 12,7 mm, ainsi que des missiles Stinger non représentés.
+
+Dans STORM, la classe Elbe est le navire de soutien mobile d'une escadrille de petits bâtiments, et sa principale limite est que son rôle de ravitaillement et de réparation n'est pas encore modélisé et qu'elle n'a qu'une autodéfense légère.'''
+
+[image]
+file = "images/surface/elbe-class.webp"
+title = "ELBE 6523.jpg"
+author = "Ein Dahmer"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:ELBE_6523.jpg"
+illustration = true
+note = "A511 Elbe, navire de tête de la classe"

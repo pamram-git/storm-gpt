@@ -1,0 +1,26 @@
+key = "no-nasams-fire-unit"
+name = "NASAMS-ildenhet"
+nations = ["NO"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:nasams-launcher"
+role = "launcher"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:fi-nasams-fire-unit"
+why = "Norvège, pays d'origine du NASAMS : composition standard de 3 lanceurs et 1 radar par unité de tir."
+
+[[member]]
+key = "dbs:ground:an-mpq-64f1"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:fi-nasams-fire-unit"
+why = "Un radar Sentinel par unité de tir, comme en Finlande."

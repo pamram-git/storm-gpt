@@ -1,0 +1,12 @@
+key = "rtm322-01"
+name = "Rolls-Royce Turbomeca RTM322-01 (AW101)"
+kind = "turboshaft"
+manufacturer = "Rolls-Royce Turbomeca"
+
+[power_max]
+value = 1566000.0
+unit = "W"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "2 100 ch au décollage"

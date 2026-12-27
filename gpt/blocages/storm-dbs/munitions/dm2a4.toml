@@ -1,0 +1,71 @@
+key = "dm2a4"
+name = "DM2A4 SeaHake"
+kind = "heavyweight-torpedo"
+nations = ["DE"]
+manufacturer = "Atlas Elektronik"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "wikipedia-dm2a4"
+note = "version des Type 212A en service en 2008"
+
+[mass]
+value = 1530.0
+unit = "kg"
+class = "P"
+source = "wikipedia-dm2a4"
+
+[length]
+value = 6.6
+unit = "m"
+class = "P"
+source = "wikipedia-dm2a4"
+note = "quatre modules de batterie"
+
+[diameter]
+value = 0.533
+unit = "m"
+class = "P"
+source = "wikipedia-dm2a4"
+
+[warhead_mass]
+value = 260.0
+unit = "kg"
+class = "P"
+source = "wikipedia-dm2a4"
+
+[explosive_mass]
+value = 260.0
+unit = "kg"
+class = "P"
+source = "wikipedia-dm2a4"
+note = "PBX à base de RDX et d aluminium"
+
+[tnt_factor]
+value = 1.77
+unit = "1"
+class = "P"
+source = "wikipedia-dm2a4"
+note = "équivalent à 460 kg de TNT pour 260 kg de charge"
+
+[speed_max]
+value = 25.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-dm2a4"
+note = "50 nœuds"
+
+[range_max]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "wikipedia-dm2a4"
+note = "plus de 50 km"
+
+[guidance]
+value = "wire-guided active/passive homing"
+class = "P"
+source = "wikipedia-dm2a4"
+note = "filoguidée par fibre optique puis autonome : sonar actif et passif, sillage"

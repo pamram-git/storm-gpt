@@ -1,0 +1,253 @@
+key = "t-64bv-2017"
+name = "T-64BV modèle 2017"
+category = "main-battle-tank"
+nations = ["UA"]
+manufacturer = "Malyshev Factory (design Morozov KMDB)"
+official = "Т-64БВ зр. 2017"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "ukrinform-t-64-2017"
+note = "modèle 2017 livré à l armée ukrainienne depuis 2018 ; plus de 100 chars reçus selon Janes"
+
+[mass_combat]
+value = 38000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-64"
+note = "38 t, valeur du T-64A"
+
+[length]
+value = 9.225
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "canon vers l avant, T-64A"
+
+[width]
+value = 3.415
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "T-64A"
+
+[height]
+value = 2.172
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "T-64A"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-t-64"
+
+[power]
+value = 522000.0
+unit = "W"
+class = "P"
+source = "wikipedia-t-64"
+note = "diesel 5TDF de 700 ch"
+
+[speed_max_road]
+value = 16.81
+unit = "m/s"
+class = "P"
+source = "wikipedia-t-64"
+note = "60,5 km/h au maximum"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "700 km avec réservoirs extérieurs"
+
+[steel_hull_side]
+value = 0.08
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "flanc en acier de 80 mm"
+
+[era]
+value = "light"
+class = "P"
+source = "wikipedia-t-64"
+note = "Kontakt-1 sur la tourelle, le glacis et les jupes ; modules Nizh sur la version 2017"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-t-64"
+note = "viseur 1G42 à télémètre laser intégré (conduite de tir 1A33)"
+
+[steel_hull_front]
+value = 0.16
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "glacis : 120 mm d acier, 105 mm de fibre de verre et 40 mm d acier ; acier seul compté, la fibre de verre n est pas convertie"
+
+[steel_turret_front]
+value = 0.19
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "avant de tourelle : 150 mm d acier, 150 mm de fibre de verre et 40 mm d acier ; acier seul compté"
+
+[armour_hull_front_ke]
+value = 0.37
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "370 à 440 mm contre les obus-flèches, caisse et tourelle confondues : borne basse prise pour la caisse"
+
+[armour_hull_front_ce]
+value = 0.5
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "500 à 575 mm contre les charges creuses, caisse et tourelle confondues : borne basse prise pour la caisse"
+
+[armour_turret_front_ke]
+value = 0.44
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "370 à 440 mm contre les obus-flèches, caisse et tourelle confondues : borne haute prise pour la tourelle"
+
+[armour_turret_front_ce]
+value = 0.575
+unit = "m"
+class = "P"
+source = "wikipedia-t-64"
+note = "500 à 575 mm contre les charges creuses, caisse et tourelle confondues : borne haute prise pour la tourelle"
+
+[visual_range]
+value = 3700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 420.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 630.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 420.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 630.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.08
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "80 mm d'acier"
+
+[thermal_generation]
+value = 2.0
+unit = "1"
+class = "C"
+model = "thermal-era-v1"
+inputs = ["in_service"]
+note = "médiane des générations publiées de 6 plateforme(s) entrée(s) en service dans les années 2010"
+
+[[weapon]]
+key = "dbs:weapon:2a46m-4"
+source = "wikipedia-t-64"
+note = "canon 2A46M-1 (D-81TM) de 125 mm, même famille que le 2A46M-4 saisi ; 28 obus dans le chargeur automatique"
+
+[[store]]
+key = "dbs:munition:9m112"
+source = "armyrecognition-t-64bv"
+note = "le canon du T-64B tire le missile 9K112-1 Kobra ; les stocks ukrainiens de 9M112 sont anciens, le scénario peut retirer la dotation"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-t-64"
+note = "dotation du T-64B : 8 missiles et 28 obus pour 36 coups"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-t-64"
+note = "PKT coaxiale"
+
+[weapon.count]
+value = 1250
+unit = "1"
+class = "P"
+source = "wikipedia-t-64"
+note = "1 250 coups (T-64B)"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-t-64"
+note = "NSVT « Utyos »"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "P"
+source = "wikipedia-t-64"
+note = "300 coups (T-64B)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/t-64bv-2017.webp"
+title = "UA T-64BV mod 2022 01.jpg"
+author = "АрміяInform"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:UA_T-64BV_mod_2022_01.jpg"
+
+[description]
+sources = ["ukrinform-t-64-2017", "armyrecognition-t-64bv", "wikipedia-t-64"]
+updated = "2026-11-30"
+en = '''The T-64BV model 2017 is the Ukrainian modernisation of the T-64BV carried out by the Malyshev factory in Kharkiv, delivered to the Ukrainian army from 2018. It responded to the lessons of the fighting in Donbas since 2014, where older tanks suffered from poor night vision and outdated communications.
+
+The upgrade keeps the 125 mm gun, the autoloader and the Kontakt-1 reactive armour, but adds a thermal imaging sight for the gunner, a new commander's sight, satellite navigation, digital encrypted radios and other improvements to fire control. These changes make the tank much more effective at night and better integrated into Ukrainian command networks, without changing its protection, which remains that of a tank designed in the 1980s.
+
+In STORM the T-64BV model 2017 is a modernised Ukrainian tank, with a thermal sight that makes it able to fight at night.'''
+fr = '''Le T-64BV modèle 2017 est la modernisation ukrainienne du T-64BV menée par l'usine Malychev de Kharkiv et livrée à l'armée ukrainienne à partir de 2018. Elle répondait aux leçons des combats du Donbass depuis 2014, où les chars anciens souffraient d'une mauvaise vision de nuit et de transmissions dépassées.
+
+La modernisation garde le canon de 125 mm, le chargeur automatique et le blindage réactif Kontakt-1, mais ajoute un viseur à imagerie thermique pour le tireur, un nouveau viseur pour le chef, la navigation par satellite, des radios numériques chiffrées et d'autres améliorations de la conduite de tir. Ces changements rendent le char bien plus efficace de nuit et mieux intégré aux réseaux de commandement ukrainiens, sans changer sa protection, qui reste celle d'un char conçu dans les années 1980.
+
+Dans STORM, le T-64BV modèle 2017 est un char ukrainien modernisé, doté d'un viseur thermique qui lui permet de combattre de nuit.'''

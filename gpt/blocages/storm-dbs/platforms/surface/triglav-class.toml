@@ -1,0 +1,212 @@
+key = "triglav-class"
+name = "Patrouilleur Triglav (projet 10412 Svetlyak)"
+category = "patrol-vessel"
+nations = ["SI"]
+manufacturer = "Almaz (Saint-Pétersbourg) ; modernisation Desan"
+official = "Patrulna ladja Triglav (projet 10412, Svetlyak export)"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "lancé en 2010, admis en 2011 selon Wikipedia (2010 selon un autre article) ; seul exemplaire slovène de la version export du projet 10412 ; modernisé par Desan du 29 mars 2024 au 25 février 2025 (vie prolongée de 30 ans)"
+
+[length]
+value = 49.5
+unit = "m"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+
+[beam]
+value = 9.2
+unit = "m"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+
+[draught]
+value = 2.2
+unit = "m"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "2,5 m selon l'article sur le projet 10412"
+
+[displacement_full]
+value = 375000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "375 t en charge ; 333 t de jauge selon l'article sur le projet 10412"
+
+[power]
+value = 12100000.0
+unit = "W"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "trois diesels MTU de 16 200 ch en tout ; l'article sur le projet 10412 donne trois MTU 4000 de 2 880 kW, soit 8,6 MW : valeurs en conflit"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "30 nœuds"
+
+[range_cruise]
+value = 4074000.0
+unit = "m"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "2 200 milles marins à 13 nœuds"
+
+[range_cruise_speed]
+value = 6.69
+unit = "m/s"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "13 nœuds"
+
+[endurance]
+value = 864000.0
+unit = "s"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "10 jours"
+
+[crew]
+value = 24
+unit = "persons"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "dont 4 officiers ; 28 selon l'article sur le projet 10412"
+
+[visual_range]
+value = 15100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 654.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 327.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1310.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 392.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 654.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 117.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 8.76
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "turdef-triglav-upgrade"
+note = "après la modernisation de 2025 : station d'arme téléopérée Aselsan de 30 mm (canon Mk44 Bushmaster) à la place de l'AK-306 d'origine"
+
+[weapon.arc]
+value = "bow"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "canon de 30 mm sur la plage avant"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "deux mitrailleuses de 14,5 mm (KPV)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[ship]]
+name = "Triglav"
+pennant = ""
+commissioned = 2011
+status = "active"
+source = "wikipedia-slovenian-patrol-boat-triglav"
+note = "port d'attache : Koper ; rendu à la marine slovène le 25 février 2025 après modernisation ; numéro de coque non publié dans les sources consultées"
+
+[description]
+sources = ["wikipedia-slovenian-patrol-boat-triglav", "turdef-triglav-upgrade"]
+updated = "2026-12-02"
+en = '''The Triglav is the Slovenian Navy's offshore patrol vessel, the only Slovenian example of the export version of the Russian project 10412 Svetlyak, built by Almaz in Saint Petersburg. She was launched in 2010 and entered service in 2011, and is based at Koper. The Slovenian company Desan modernised her from 29 March 2024 to 25 February 2025, a refit that extends her life by 30 years.
+
+The ship is 49.5 m long, 9.2 m wide with a draught of 2.2 m, and displaces 375 t fully loaded. Three MTU diesels give 30 knots, and the range is 2 200 nautical miles at 13 knots. Endurance is ten days and the crew is 24, including four officers. After the 2025 refit, the main weapon is an Aselsan remote station with a 30 mm Mk44 Bushmaster cannon, replacing the original AK-306. She also carries two 14.5 mm KPV machine guns.
+
+In STORM the Triglav is a small coastal patrol ship for surveillance of Slovenian waters. Its main limit is its short endurance and light armament, with no missile entered, which restricts it to policing tasks.'''
+fr = '''Le Triglav est le patrouilleur hauturier de la marine slovène, seul exemplaire slovène de la version export du projet russe 10412 Svetlyak, construit par Almaz à Saint-Pétersbourg. Il a été lancé en 2010 et mis en service en 2011, et a pour port d'attache Koper. L'entreprise slovène Desan l'a modernisé du 29 mars 2024 au 25 février 2025, un carénage qui prolonge sa vie de 30 ans.
+
+Le navire mesure 49,5 m de long, 9,2 m de large pour 2,2 m de tirant d'eau, et déplace 375 t en charge. Trois diesels MTU lui donnent 30 nœuds, et l'autonomie est de 2 200 milles marins à 13 nœuds. L'endurance est de dix jours et l'équipage de 24 personnes, dont quatre officiers. Après la modernisation de 2025, l'arme principale est une station téléopérée Aselsan avec un canon Mk44 Bushmaster de 30 mm, à la place de l'AK-306 d'origine. Il porte aussi deux mitrailleuses KPV de 14,5 mm.
+
+Dans STORM, le Triglav est un petit patrouilleur côtier pour la surveillance des eaux slovènes. Sa principale limite est sa courte endurance et son armement léger, sans missile saisi, ce qui le limite aux missions de police.'''
+
+[image]
+file = "images/surface/triglav-class.webp"
+title = "Patrol boat Triglav side.jpg"
+author = "MORS (Marko Pišlar)"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Patrol_boat_Triglav_side.jpg"
+illustration = true
+note = "Triglav, vue de profil"

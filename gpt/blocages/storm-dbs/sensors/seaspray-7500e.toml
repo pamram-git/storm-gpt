@@ -1,0 +1,16 @@
+key = "seaspray-7500e"
+name = "Leonardo Seaspray 7500E"
+kind = "radar-airborne-maritime"
+manufacturer = "Leonardo"
+
+[gmti]
+value = "yes"
+class = "P"
+source = "wikipedia-saab-globaleye"
+note = "mode d'indication des cibles mobiles au sol"
+
+[sar]
+value = "yes"
+class = "P"
+source = "wikipedia-saab-globaleye"
+note = "mode de cartographie à synthèse d'ouverture"

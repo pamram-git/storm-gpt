@@ -1,0 +1,16 @@
+key = "gb-warrior-company"
+name = "Warrior armoured infantry company"
+nations = ["GB"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:warrior"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:us-m2a3-bradley-company"
+why = "Compagnie à trois sections de 4 véhicules plus 2 véhicules de commandement, comme la compagnie mécanisée sur Bradley, véhicule de même classe."
+note = "analogie avec la compagnie Bradley de 14 véhicules"

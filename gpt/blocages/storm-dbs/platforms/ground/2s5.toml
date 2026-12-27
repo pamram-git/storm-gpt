@@ -1,0 +1,164 @@
+key = "2s5"
+name = "2S5 Giatsint-S (canon automoteur de 152 mm)"
+category = "self-propelled-artillery"
+nations = ["RU"]
+official = "2С5 «Гиацинт-С»"
+
+[in_service]
+value = 1978
+unit = "year"
+class = "P"
+source = "wikipedia-2s5"
+note = "utilisateurs cités : armée russe et armée ukrainienne ; effectifs non publiés sur la page consultée"
+
+[length]
+value = 8.33
+unit = "m"
+class = "P"
+source = "wikipedia-2s5"
+ref = "Specifications"
+
+[width]
+value = 3.25
+unit = "m"
+class = "P"
+source = "wikipedia-2s5"
+ref = "Specifications"
+
+[height]
+value = 2.76
+unit = "m"
+class = "P"
+source = "wikipedia-2s5"
+ref = "Specifications"
+
+[mass_combat]
+value = 28200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2s5"
+ref = "Specifications"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-2s5"
+ref = "Specifications"
+note = "section de 7 dont 2 dans le véhicule de munitions"
+
+[power]
+value = 388000.0
+unit = "W"
+class = "P"
+source = "wikipedia-2s5"
+ref = "Specifications"
+note = "diesel V-59 de 520 ch"
+
+[speed_max_road]
+value = 17.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-2s5"
+ref = "Specifications"
+note = "62 km/h sur route ; 25 km/h en tout-terrain"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2s5"
+ref = "Specifications"
+
+[steel_hull_side]
+value = 0.015
+unit = "m"
+class = "P"
+source = "wikipedia-2s5"
+note = "blindage de 15 mm"
+
+[visual_range]
+value = 4700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 343.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 515.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 343.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 515.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "15 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:2a37"
+source = "wikipedia-2s5"
+
+[weapon.count]
+value = 30
+unit = "1"
+class = "P"
+source = "wikipedia-2s5"
+note = "30 coups dans le véhicule, plus 30 dans le véhicule de munitions d accompagnement"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/2s5.webp"
+title = "2S5 Giatsint-S-0931.JPG"
+author = "ShinePhantom"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:2S5_Giatsint-S-0931.JPG"
+
+[description]
+sources = ["wikipedia-2s5"]
+updated = "2026-12-03"
+en = '''The 2S5 Giatsint-S is a Soviet self-propelled gun that fires 152 mm shells from a tracked chassis. It entered service in 1978 and is used by the Russian and Ukrainian armies. Each gun works with an accompanying ammunition vehicle, so a section numbers seven men, two of them in the supply vehicle.
+
+The vehicle is 8.33 m long, 3.25 m wide and 2.76 m high, and weighs 28.2 tonnes in combat order. Its V-59 diesel delivers 388 kW (520 hp), for 62 km/h on roads and 25 km/h across country, with a road range of 500 km. Armour is thin, about 15 mm of steel on the hull side. The 2A37 gun fires five to six rounds a minute in sustained fire and reaches 28 km with a standard explosive shell, further with rocket-assisted rounds. Thirty rounds are carried in the vehicle and thirty more in the ammunition vehicle. The crew in the vehicle is five.
+
+In STORM the 2S5 is a long-range tube artillery piece that can shoot and move on a tracked chassis, and its main limitation is its light protection: it is exposed to counter-battery fire and has only thirty rounds on board before it must be resupplied.'''
+fr = '''Le 2S5 Giatsint-S est un canon automoteur soviétique qui tire des obus de 152 mm depuis un châssis chenillé. Il est entré en service en 1978 et équipe les armées russe et ukrainienne. Chaque pièce travaille avec un véhicule de munitions d'accompagnement : une section compte ainsi sept hommes, dont deux dans le véhicule de ravitaillement.
+
+Le véhicule mesure 8,33 m de long, 3,25 m de large et 2,76 m de haut, pour 28,2 tonnes en ordre de combat. Son diesel V-59 développe 388 kW (520 ch) et donne 62 km/h sur route et 25 km/h en tout-terrain, avec 500 km d'autonomie sur route. Le blindage est mince, environ 15 mm d'acier sur le flanc de la caisse. Le canon 2A37 tire cinq à six coups par minute en tir soutenu et atteint 28 km avec un obus explosif ordinaire, davantage avec des obus à propulsion additionnelle. Trente coups sont emportés dans le véhicule et trente autres dans le véhicule de munitions. L'équipage dans le véhicule est de cinq hommes.
+
+Dans STORM, le 2S5 est une pièce d'artillerie à tube de longue portée, capable de tirer et de se déplacer sur chenilles, et sa principale limite est sa faible protection : il est vulnérable au tir de contre-batterie et ne dispose que de trente coups à bord avant de devoir être ravitaillé.'''

@@ -1,0 +1,91 @@
+key = "agm-65e"
+name = "AGM-65E Maverick (laser)"
+official = "AGM-65E"
+kind = "air-to-surface-missile"
+nations = ["US", "ES"]
+manufacturer = "Raytheon (Hughes)"
+
+[laser_guided]
+value = true
+class = "P"
+source = "navy-agm-65"
+
+[in_service]
+value = 1972
+unit = "year"
+class = "P"
+source = "navy-agm-65"
+note = "famille Maverick déployée en août 1972 ; date de mise en service de la version non publiée"
+
+[mass]
+value = 293.0
+unit = "kg"
+class = "P"
+source = "wikipedia-agm-65"
+ref = "Variants"
+note = "versions E, E2 et L"
+
+[length]
+value = 2.49
+unit = "m"
+class = "P"
+source = "wikipedia-agm-65"
+ref = "Variants"
+
+[diameter]
+value = 0.3
+unit = "m"
+class = "P"
+source = "navy-agm-65"
+note = "12 pouces"
+
+[range_max]
+value = 31500.0
+unit = "m"
+class = "P"
+source = "navy-agm-65"
+note = "17 milles nautiques selon l US Navy ; plus de 22 km selon Wikipedia"
+
+[speed_max]
+value = 319.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-agm-65"
+ref = "Variants"
+note = "1 150 km/h ; « supersonique » selon l US Navy"
+
+[guidance]
+value = "semi-active laser"
+class = "P"
+source = "navy-agm-65"
+note = "guidage laser du modèle E, employé sur AV-8 et F/A-18"
+
+[warhead_type]
+value = "blast fragmentation penetrating"
+class = "P"
+source = "navy-agm-65"
+note = "charge WDU-24/B de 300 livres à fusée retardée, qui pénètre la cible avant d exploser"
+
+[warhead_mass]
+value = 136.0
+unit = "kg"
+class = "P"
+source = "wikipedia-agm-65"
+ref = "Variants"
+note = "WDU-24/B, 300 livres"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 51.5
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

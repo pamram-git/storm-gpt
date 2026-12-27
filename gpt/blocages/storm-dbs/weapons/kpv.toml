@@ -1,0 +1,67 @@
+key = "kpv"
+name = "KPV 14,5 mm (affût naval MTPU)"
+official = "КПВ"
+kind = "gun"
+manufacturer = "Degtyarev Plant"
+
+[in_service]
+value = 1949
+unit = "year"
+class = "P"
+source = "wikipedia-kpv"
+
+[caliber]
+value = 0.0145
+unit = "m"
+class = "P"
+source = "wikipedia-kpv"
+note = "14,5 × 114 mm"
+
+[rate_of_fire]
+value = 10.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-kpv"
+note = "600 coups par minute"
+
+[muzzle_velocity]
+value = 1005.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-kpv"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kpv"
+note = "portée efficace"
+
+[mass]
+value = 49.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kpv"
+note = "arme seule ; affûts navals 2M-5, 2M-6, 2M-7 et MTPU"
+
+[bullet_mass]
+value = 0.0644
+unit = "kg"
+class = "P"
+source = "wikipedia-kpv"
+note = "balle perforante incendiaire B-32"
+
+[ready_rounds]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-kpv"
+note = "bande de 40 coups"
+
+[round_energy_tnt]
+value = 0.00777
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 32,5 kJ comptée en équivalent TNT (4,184 MJ/kg)"

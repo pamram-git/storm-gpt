@@ -1,0 +1,277 @@
+key = "amiral-ronarch"
+name = "Amiral Ronarc'h (FDI)"
+official = "Frégate de défense et d intervention classe Amiral Ronarc h"
+category = "frigate"
+nations = ["FR"]
+manufacturer = "Naval Group"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "wikipedia-fdi"
+note = "Amiral Ronarc h livrée le 17 octobre 2025, admission au service actif prévue au printemps 2027 ; cinq frégates prévues"
+
+[length]
+value = 122.0
+unit = "m"
+class = "P"
+source = "wikipedia-fdi"
+
+[beam]
+value = 17.7
+unit = "m"
+class = "P"
+source = "wikipedia-fdi"
+
+[draught]
+value = 7.4
+unit = "m"
+class = "E"
+like = "dbs:surface:fremm-aquitaine"
+why = "tirant d'eau non publié ; estimé à partir de la FREMM Aquitaine, frégate du même constructeur (Naval Group) : même coefficient de remplissage, tirant d'eau = 7,6 m × (4 460 t / 6 000 t) / ((122 m × 17,7 m) / (142 m × 20 m)) ; comme celui de la FREMM, mesuré sous le dôme du sonar"
+
+[displacement_full]
+value = 4460000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fdi"
+
+[power]
+value = 32000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-fdi"
+note = "propulsion CODAD de 32 MW"
+
+[speed_max]
+value = 13.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-fdi"
+note = "27 nœuds"
+
+[range_cruise]
+value = 9260000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fdi"
+note = "5 000 milles nautiques à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-fdi"
+note = "15 nœuds"
+
+[crew]
+value = 125
+unit = "persons"
+class = "P"
+source = "wikipedia-fdi"
+note = "plus 28 passagers"
+
+[helicopters]
+value = "1 NH90 ou H160M, 1 drone"
+class = "P"
+source = "wikipedia-fdi"
+
+[visual_range]
+value = 37100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 26800.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 13400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 53600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 16100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 26800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.8
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 21.6
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store_group]]
+key = "sylver-a50"
+name = "2 × 8 cellules Sylver A50"
+members = ["dbs:munition:aster-15", "dbs:munition:aster-30"]
+default = "dbs:munition:aster-15"
+
+[store_group.capacity]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-fdi"
+note = "16 Aster 15 ou 30 sur les deux premières frégates, 32 après refonte dans les années 2030 et sur les trois suivantes"
+
+[[store]]
+key = "dbs:munition:aster-15"
+source = "wikipedia-fdi"
+group = "sylver-a50"
+
+[[store]]
+key = "dbs:munition:aster-30"
+source = "wikipedia-fdi"
+group = "sylver-a50"
+
+[[store]]
+key = "dbs:munition:exocet-mm40-b3"
+source = "wikipedia-fdi"
+note = "deux lanceurs quadruples d Exocet MM40 Block 3c"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-fdi"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-fdi"
+note = "deux tubes doubles MU90"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-fdi"
+note = "quatre torpilles prêtes au tir ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-fdi"
+note = "un canon de 76 mm Super Rapid"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:narwhal-20b"
+source = "wikipedia-fdi"
+note = "deux tourelleaux Narwhal 20B"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fdi"
+
+[[sensor]]
+key = "dbs:sensor:sea-fire"
+source = "wikipedia-fdi"
+
+[[sensor]]
+key = "dbs:sensor:kingklip-mk2"
+source = "wikipedia-fdi"
+
+[[sensor]]
+key = "dbs:sensor:captas-4"
+source = "wikipedia-fdi"
+note = "version compacte du CAPTAS-4"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/surface/amiral-ronarch.webp"
+title = "French frigate Amiral Ronarc'h - 08.jpg"
+author = "Oleg Yunakov"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:French_frigate_Amiral_Ronarc%27h_-_08.jpg"
+
+[description]
+sources = ["wikipedia-fdi", "thales-sea-fire"]
+updated = "2026-12-01"
+en = '''The Amiral Ronarc'h class, or FDI (frégate de défense et d'intervention), are the new French medium frigates built by Naval Group at Lorient. The lead ship was delivered in October 2025 and is due to enter active service in 2027; five frigates are planned for France, and Greece has ordered the export version. Compact, at 122 metres and about 4,500 tonnes, they are the first French frigates designed from the outset around digital systems and cyber protection.
+
+Their main sensor is the Thales Sea Fire radar, with four fixed active panels giving permanent 360-degree coverage, more than 300 kilometres of air range and the ability to track more than 800 objects. A Kingklip Mk2 hull sonar and a compact CAPTAS-4 towed sonar make them capable anti-submarine ships. Their armament comprises Aster 15 and Aster 30 missiles in Sylver vertical launchers, sixteen on the first two ships and thirty-two later, eight Exocet MM40 Block 3c anti-ship missiles, MU90 torpedoes, a 76 mm gun and two 20 mm remote weapon stations. They carry an NH90 or H160M helicopter and a drone.
+
+In STORM the FDI is a modern multi-purpose frigate, effective in air defence and anti-submarine warfare, with a powerful radar for its size.'''
+fr = '''La classe Amiral Ronarc'h, ou FDI (frégate de défense et d'intervention), regroupe les nouvelles frégates de taille intermédiaire françaises construites par Naval Group à Lorient. Le navire de tête est livré en octobre 2025 et doit entrer en service actif en 2027 ; cinq frégates sont prévues pour la France, et la Grèce a commandé la version d'exportation. Compactes, avec 122 mètres et environ 4 500 tonnes, ce sont les premières frégates françaises conçues dès l'origine autour du numérique et de la protection contre les cyberattaques.
+
+Leur capteur principal est le radar Sea Fire de Thales, à quatre panneaux actifs fixes offrant une couverture permanente sur 360 degrés, plus de 300 kilomètres de portée aérienne et le suivi de plus de 800 objets. Un sonar de coque Kingklip Mk2 et un sonar remorqué CAPTAS-4 compact en font des navires anti-sous-marins efficaces. Leur armement comprend des missiles Aster 15 et Aster 30 en lanceurs verticaux Sylver, seize sur les deux premières frégates et trente-deux ensuite, huit missiles antinavires Exocet MM40 Block 3c, des torpilles MU90, un canon de 76 mm et deux tourelleaux téléopérés de 20 mm. Elles embarquent un hélicoptère NH90 ou H160M et un drone.
+
+Dans STORM, la FDI est une frégate polyvalente moderne, efficace en défense aérienne et en lutte anti-sous-marine, dotée d'un radar puissant pour sa taille.'''
+
+[[ship]]
+name = "Amiral Ronarc'h"
+pennant = "D660"
+commissioned = 2025
+status = "trials"
+source = "wikipedia-fdi"
+note = "livrée le 17 octobre 2025, essais après réception ; admission au service prévue au printemps 2027 (page incohérente)"

@@ -1,0 +1,15 @@
+key = "gb-p-8a-squadron"
+name = "No. 120 Squadron P-8A"
+nations = ["GB"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:p-8a"
+role = "line"
+
+[member.count]
+value = 9
+unit = "1"
+class = "P"
+source = "wikipedia-no-120-squadron-raf"
+note = "Flotte de neuf Poseidon basée à Lossiemouth, opérée essentiellement par un escadron ; effectif de flotte, à nuancer."

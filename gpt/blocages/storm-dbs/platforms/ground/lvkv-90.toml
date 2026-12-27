@@ -1,0 +1,147 @@
+key = "lvkv-90"
+name = "Lvkv 90 (CV90 sol-air de 40 mm)"
+category = "short-range-air-defence"
+nations = ["SE"]
+manufacturer = "BAE Systems Hägglunds"
+official = "Luftvärnskanonvagn 90 (Lvkv 90)"
+derived_from = "dbs:ground:cv9040c"
+
+[in_service]
+value = 1993
+unit = "year"
+class = "P"
+source = "wikipedia-sv-stridsfordon-90"
+note = "année d entrée en service de la famille Stridsfordon 90 ; année propre au Lvkv 90 non publiée ; 27 Lvkv 90A et 3 Lvkv 90C (au standard Caesar) en tout, soit 30 véhicules"
+
+[length]
+value = 6.55
+unit = "m"
+class = "P"
+source = "wikipedia-cv90"
+
+[width]
+value = 3.17
+unit = "m"
+class = "P"
+source = "wikipedia-cv90"
+
+[height]
+value = 3.45
+unit = "m"
+class = "P"
+source = "wikipedia-cv90"
+note = "hauteur hors tout ; 2,5 m au toit de tourelle"
+
+[mass_combat]
+value = 24000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cv90"
+note = "tableau comparatif de la source ; 22,8 t selon weaponsystems.net"
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "wikipedia-sv-stridsfordon-90"
+note = "chef de char, chef de combat, conducteur, tireur, chargeur et observateur radar ; sept dans un tableau de Wikipedia en anglais"
+
+[power]
+value = 410000.0
+unit = "W"
+class = "P"
+source = "wikipedia-cv90"
+note = "550 ch (Scania DSI 14), moteur du CV9040 de base ; moteur propre au Lvkv 90 non publié"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "weaponsystems-cv90-triad"
+note = "70 km/h"
+
+[visual_range]
+value = 5900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 212.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 318.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 212.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 318.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:ps-95"
+source = "wikipedia-sv-stridsfordon-90"
+note = "radar de veille sur la tourelle, qui reçoit aussi la situation aérienne par LuLIS"
+
+[[weapon]]
+key = "dbs:weapon:bofors-40-l70bb"
+source = "wikipedia-sv-stridsfordon-90"
+note = "canon de 40 mm L/70Bb, tirant des obus programmables, avec élévation plus grande que celle du Strf 9040A"
+
+[weapon.count]
+value = 240
+unit = "1"
+class = "P"
+source = "weaponsystems-cv90-triad"
+note = "240 coups dont 24 prêts au tir ; 234 coups pour le Strf 9040 de base selon Wikipedia"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-sv-stridsfordon-90", "wikipedia-cv90", "weaponsystems-cv90-triad"]
+updated = "2026-12-02"
+en = '''The Lvkv 90 (Luftvärnskanonvagn 90) is the Swedish Army's anti-aircraft version of the CV90 tracked combat vehicle, made by BAE Systems Hägglunds. It belongs to the Stridsfordon 90 family, which entered service in 1993. Sweden fields 30 vehicles in all: 27 Lvkv 90A and 3 Lvkv 90C upgraded to the Caesar standard. They give armoured units an air defence gun vehicle.
+
+The vehicle is 6.55 m long, 3.17 m wide and 3.45 m high, and weighs about 24 tonnes. A 410 kW Scania diesel gives a road speed of 70 km/h. The crew is six, including a radar observer. The turret carries a 40 mm L/70Bb Bofors gun that fires programmable shells and elevates higher than the gun of the Strf 9040A; 240 rounds are carried, 24 of them ready to fire. A PS-95 surveillance radar sits on the turret, and the vehicle also receives the air picture through the LuLIS data link.
+
+In STORM the Lvkv 90 is a gun-based air defence vehicle that accompanies armoured units and engages aircraft and helicopters with its gun. Its main limit is the short reach of the 40 mm gun, which leaves it unable to engage aircraft that release weapons from stand-off range.'''
+fr = '''Le Lvkv 90 (Luftvärnskanonvagn 90) est la version antiaérienne du véhicule chenillé de combat CV90 de l'armée de terre suédoise, produit par BAE Systems Hägglunds. Il appartient à la famille Stridsfordon 90, entrée en service en 1993. La Suède en aligne 30 en tout : 27 Lvkv 90A et 3 Lvkv 90C portés au standard Caesar. Ils dotent les unités blindées d'un véhicule antiaérien à canon.
+
+Le véhicule mesure 6,55 m de long, 3,17 m de large et 3,45 m de haut, pour environ 24 tonnes. Un diesel Scania de 410 kW lui donne 70 km/h sur route. L'équipage est de six hommes, dont un observateur radar. La tourelle porte un canon Bofors de 40 mm L/70Bb, tirant des obus programmables, dont l'élévation dépasse celle du canon du Strf 9040A ; 240 coups sont emportés, dont 24 prêts au tir. Un radar de veille PS-95 est monté sur la tourelle et le véhicule reçoit aussi la situation aérienne par la liaison LuLIS.
+
+Dans STORM, le Lvkv 90 est un véhicule de défense aérienne à canon qui accompagne les unités blindées et engage avions et hélicoptères au canon. Sa principale limite est la courte portée du canon de 40 mm, qui l'empêche d'engager les aéronefs tirant à distance de sécurité.'''
+
+[image]
+file = "images/ground/lvkv-90.webp"
+title = "Swedish CV9040 AAV - Anti-Air Vehicle.JPG"
+author = "Mr Bullitt~commonswiki (présumé)"
+license = "CC BY-SA 2.5"
+license_url = "https://creativecommons.org/licenses/by-sa/2.5"
+page = "https://commons.wikimedia.org/wiki/File:Swedish_CV9040_AAV_-_Anti-Air_Vehicle.JPG"
+illustration = true
+note = "CV9040 antiaérien suédois"

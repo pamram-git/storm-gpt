@@ -1,0 +1,201 @@
+key = "leclerc"
+name = "Leclerc (série 2 et XLR)"
+category = "main-battle-tank"
+nations = ["FR"]
+manufacturer = "KNDS France (GIAT Industries)"
+official = "Char Leclerc"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-leclerc"
+note = "200 en service en 2025, dont 34 Leclerc XLR"
+
+[length]
+value = 9.87
+unit = "m"
+class = "P"
+source = "wikipedia-leclerc"
+note = "canon vers l avant ; caisse 6,88 m"
+
+[width]
+value = 3.6
+unit = "m"
+class = "P"
+source = "wikipedia-leclerc"
+
+[height]
+value = 2.53
+unit = "m"
+class = "P"
+source = "wikipedia-leclerc"
+note = "toit de tourelle"
+
+[mass_combat]
+value = 56300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-leclerc"
+note = "série 2 ; 57,4 t pour la série XXI"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-leclerc"
+
+[power]
+value = 1100000.0
+unit = "W"
+class = "P"
+source = "wikipedia-leclerc"
+note = "V8X-1500, 1 500 ch"
+
+[speed_max_road]
+value = 19.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-leclerc"
+note = "71 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-leclerc"
+note = "650 km avec carburant externe"
+
+[armour_turret_front_ke]
+value = 0.93
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "char occidental de même génération et de même masse ; seul objectif publié pour le Leclerc : au moins le double des chars de 50 t (environ 800 mm) ; épaisseur équivalente non publiée"
+
+[armour_hull_front_ke]
+value = 0.62
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "char occidental de même génération ; épaisseur équivalente de la caisse non publiée"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-leclerc"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leclerc"
+note = "quatorze lance-grenades GALIX de 80 mm"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 481.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 722.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 481.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 722.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:cn120-26"
+source = "wikipedia-leclerc"
+
+[weapon.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-leclerc"
+note = "1 dans la chambre, 22 dans le chargeur automatique, 18 dans la caisse"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-leclerc"
+note = "M2HB coaxiale"
+
+[weapon.count]
+value = 1100
+unit = "1"
+class = "P"
+source = "wikipedia-leclerc"
+
+[[weapon]]
+key = "dbs:weapon:aa-52"
+source = "wikipedia-leclerc"
+note = "mitrailleuse de 7,62 mm (AA-52 sur le Leclerc, Wikipedia « AA-52 machine gun »)"
+
+[weapon.count]
+value = 3000
+unit = "1"
+class = "P"
+source = "wikipedia-leclerc"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/leclerc.webp"
+title = "Leclerc p1040617.jpg"
+author = "David Monniaux"
+license = "CC BY-SA 3.0"
+license_url = "http://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:Leclerc_p1040617.jpg"
+
+[description]
+sources = ["wikipedia-leclerc"]
+updated = "2026-11-30"
+en = '''The Leclerc is the main battle tank of the French Army, built by GIAT Industries, now KNDS France, and delivered from 1992; the United Arab Emirates also operate it. With a 120 mm smoothbore gun of 52 calibres and an autoloader, it has a crew of three and was one of the first tanks designed to fire accurately on the move, thanks to an advanced stabilised fire-control system.
+
+Weighing about 57 tonnes, the Leclerc is relatively compact and fast, with a powerful diesel engine and a modular armour. About 200 tanks are being upgraded to the XLR standard, delivered since 2021, with additional protection against mines and anti-tank weapons, a remote weapon station and integration into the Scorpion digital combat system.
+
+In STORM the Leclerc is a fast and accurate French tank with an autoloader, upgraded to the XLR standard.'''
+fr = '''Le Leclerc est le char de combat de l'armée de Terre française, construit par GIAT Industries, aujourd'hui KNDS France, et livré à partir de 1992 ; les Émirats arabes unis en sont aussi dotés. Avec un canon lisse de 120 mm de 52 calibres et un chargeur automatique, il a un équipage de trois et a été l'un des premiers chars conçus pour tirer avec précision en roulant, grâce à une conduite de tir stabilisée avancée.
+
+D'environ 57 tonnes, le Leclerc est assez compact et rapide, avec un moteur diesel puissant et un blindage modulaire. Environ 200 chars sont rénovés au standard XLR, livré depuis 2021, avec une protection supplémentaire contre les mines et les armes antichars, un tourelleau téléopéré et l'intégration au système de combat numérique Scorpion.
+
+Dans STORM, le Leclerc est un char français rapide et précis, à chargeur automatique, rénové au standard XLR.'''

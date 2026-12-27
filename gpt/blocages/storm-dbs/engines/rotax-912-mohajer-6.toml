@@ -1,0 +1,12 @@
+key = "rotax-912-mohajer-6"
+name = "Rotax 912 du Mohajer-6 (115 ch rapportés)"
+kind = "piston"
+manufacturer = "Rotax"
+
+[power_max]
+value = 85800.0
+unit = "W"
+class = "P"
+source = "inss-uav-2025-11"
+ref = "p. 11"
+note = "115 ch convertis en kW ; puissance indicative de la motorisation rapportée, détails non uniformes selon les sources et les variantes"

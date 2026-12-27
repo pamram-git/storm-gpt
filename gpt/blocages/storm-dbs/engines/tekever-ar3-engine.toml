@@ -1,0 +1,12 @@
+key = "tekever-ar3-engine"
+name = "Moteur à piston de l'AR3 (modèle non publié)"
+kind = "piston"
+manufacturer = "inconnu"
+
+[power_max]
+value = 1120.0
+unit = "W"
+class = "E"
+like = "dbs:engine:3w-scaneagle"
+why = "puissance non publiée ; moteur du ScanEagle (1,12 kW), drone tactique de même masse au décollage (26,5 kg contre 25 kg), lancé par catapulte, d'endurance comparable (20 h contre 22 h) et plus rapide (148 km/h contre 85 km/h), donc au moins aussi exigeant en puissance"
+note = "moteur à piston Sky Power selon le bulletin de l'AAIB britannique (AR3, 2022), modèle non nommé"

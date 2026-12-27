@@ -1,0 +1,12 @@
+key = "cts800-4n"
+name = "LHTEC CTS800-4N"
+kind = "turboshaft"
+manufacturer = "LHTEC (Rolls-Royce et Honeywell)"
+
+[power_max]
+value = 1015000.0
+unit = "W"
+class = "P"
+source = "wikipedia-aw159"
+ref = "Specifications"
+note = "1 361 ch"

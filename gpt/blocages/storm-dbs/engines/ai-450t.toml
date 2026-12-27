@@ -1,0 +1,21 @@
+key = "ai-450t"
+name = "Ivchenko-Progress AI-450T"
+official = "АІ-450Т"
+kind = "turboprop"
+manufacturer = "Ivchenko-Progress / Motor Sich"
+
+[power_max]
+value = 335600.0
+unit = "W"
+class = "P"
+source = "wikipedia-ai-450s"
+ref = "Specification"
+note = "450 ch au décollage (340 kW), version de la famille AI-450S qui équipe l Akıncı A"
+
+[mass]
+value = 130.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ai-450s"
+ref = "Specification"
+note = "masse à sec de l AI-450S"

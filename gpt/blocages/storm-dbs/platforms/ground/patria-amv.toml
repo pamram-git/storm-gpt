@@ -1,0 +1,175 @@
+key = "patria-amv"
+name = "Patria AMV (XA-360, AMV XP)"
+category = "armoured-personnel-carrier"
+nations = ["FI", "SE", "SK", "HR", "SI"]
+manufacturer = "Patria"
+official = "Patria AMV 8x8 ; XA-360 (Finlande) ; AMV XP (Slovaquie, BOV 8x8 Vydra)"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "wikipedia-patria-amv"
+ref = "Infobox"
+note = "début de la production de série ; Finlande : 80 commandés, livraisons 2006-2009 ; Suède : 113, première livraison en mars 2013 ; Croatie : 126 en service ; Slovaquie : 76 AMV XP, premiers début 2026"
+
+[length]
+value = 7.7
+unit = "m"
+class = "P"
+source = "wikipedia-patria-amv"
+ref = "Infobox"
+note = "7,3 m selon Army-Guide, 8,5 m selon Army Technology ; l'AMV XP mesure 8,1 m"
+
+[width]
+value = 2.8
+unit = "m"
+class = "P"
+source = "wikipedia-patria-amv"
+ref = "Infobox"
+note = "2,9 m selon Army-Guide"
+
+[height]
+value = 2.3
+unit = "m"
+class = "P"
+source = "wikipedia-patria-amv"
+ref = "Infobox"
+
+[mass_combat]
+value = 24000.0
+unit = "kg"
+class = "P"
+source = "army-guide-patria-amv"
+ref = "Specifications"
+note = "24 t avec blindage complet ; 16 à 32 t selon la configuration (Wikipédia) ; AMV XP : 32 t au combat (Army Technology)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "army-technology-patria-amv-finland"
+ref = "Crew"
+note = "chef de véhicule, pilote et tireur facultatif (2 à 3 selon Wikipédia)"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-patria-amv"
+ref = "Infobox"
+note = "8 à 12 passagers selon la version ; borne basse retenue pour le transport de troupes à tourelleau"
+
+[power]
+value = 360000.0
+unit = "W"
+class = "P"
+source = "army-guide-patria-amv"
+ref = "Specifications"
+note = "Scania DI 12 de 490 ch ; 360, 405 ou 450 kW selon la version (Wikipédia)"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-patria-amv"
+ref = "Infobox"
+note = "plus de 100 km/h"
+
+[speed_max_water]
+value = 2.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-patria-amv"
+ref = "Infobox"
+note = "10 km/h"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "army-guide-patria-amv"
+ref = "Specifications"
+note = "800 km ; 600 à 1 000 km selon Wikipédia"
+
+[visual_range]
+value = 4000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 293.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 293.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-patria-amv"
+note = "tourelleau téléopéré Kongsberg Protector avec M2HB de 12,7 mm sur les XA-360 finlandais (62 transports de troupes) ; versions de combat d'infanterie à tourelle de 30 mm (Croatie : 30 véhicules à tourelle Elbit UT30MK2 ; Slovaquie : GTS 30 mm) non retenues ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-patria-amv", "army-guide-patria-amv", "army-technology-patria-amv-finland"]
+updated = "2026-12-02"
+en = '''The Patria AMV is an eight-wheeled armoured vehicle from Patria, called XA-360 in Finland and AMV XP in Slovakia. Series production began in 2004. Finland ordered 80, delivered in 2006 to 2009; Sweden has 113, the first delivered in March 2013; Croatia has 126 in service; and Slovakia is receiving 76 AMV XP from early 2026.
+
+The basic vehicle is 7.7 m long, 2.8 m wide and 2.3 m high and weighs about 24 tonnes with full armour, though weights from 16 to 32 tonnes are quoted depending on the version. A 360 kW Scania diesel gives a road speed above 100 km/h and a range of about 800 km; it swims at 10 km/h. A crew of three (commander, driver and optional gunner) carries at least 8 passengers. The Finnish troop carriers have a remotely operated Kongsberg Protector turret with a 12.7 mm M2HB machine gun; the infantry fighting versions use 30 mm turrets.
+
+In STORM the Patria AMV is a wheeled carrier for mechanised infantry, modelled here in its machine-gun troop carrier form. Its main limit is that the 12.7 mm gun cannot defeat other armoured vehicles, and its armour is lighter than that of tracked fighting vehicles.'''
+fr = '''Le Patria AMV est un véhicule blindé à huit roues de Patria, appelé XA-360 en Finlande et AMV XP en Slovaquie. La production de série a débuté en 2004. La Finlande en a commandé 80, livrés de 2006 à 2009 ; la Suède en possède 113, le premier livré en mars 2013 ; la Croatie en a 126 en service ; et la Slovaquie reçoit 76 AMV XP à partir du début de 2026.
+
+Le véhicule de base mesure 7,7 m de long, 2,8 m de large et 2,3 m de haut et pèse environ 24 tonnes avec le blindage complet, des masses de 16 à 32 tonnes étant citées selon la version. Un diesel Scania de 360 kW lui donne plus de 100 km/h sur route et environ 800 km d'autonomie ; il nage à 10 km/h. Un équipage de trois hommes (chef de véhicule, pilote et tireur facultatif) transporte au moins 8 passagers. Les transports de troupes finlandais ont un tourelleau télé-opéré Kongsberg Protector avec une mitrailleuse M2HB de 12,7 mm ; les versions de combat d'infanterie emploient des tourelles de 30 mm.
+
+Dans STORM, le Patria AMV est un transport à roues pour l'infanterie mécanisée, modélisé ici dans sa forme de transport de troupes à mitrailleuse. Sa principale limite est que le 12,7 mm ne peut pas vaincre d'autres blindés, et que son blindage est plus léger que celui des véhicules de combat chenillés.'''
+
+[image]
+file = "images/ground/patria-amv.webp"
+title = "Patria AMV Karlovac 2009 8.jpg"
+author = "Ex13"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Patria_AMV_Karlovac_2009_8.jpg"
+illustration = true
+note = "Patria AMV croate"

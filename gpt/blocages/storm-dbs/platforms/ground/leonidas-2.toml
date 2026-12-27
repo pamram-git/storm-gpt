@@ -1,0 +1,185 @@
+key = "leonidas-2"
+name = "Leonidas-2"
+category = "armoured-personnel-carrier"
+nations = ["GR", "CY", "MK"]
+manufacturer = "ELVO (licence Steyr 4K 7FA)"
+official = "Leonidas-2"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "wikipedia-leonidas-2"
+note = "344 Leonidas-2 commandés par la Grèce en 1987, 57 en 1998"
+
+[length]
+value = 5.87
+unit = "m"
+class = "P"
+source = "wikipedia-leonidas-2"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-leonidas-2"
+
+[height]
+value = 1.7
+unit = "m"
+class = "P"
+source = "wikipedia-leonidas-2"
+
+[mass_combat]
+value = 14800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-leonidas-2"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-leonidas-2"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-leonidas-2"
+
+[power]
+value = 238600.0
+unit = "W"
+class = "P"
+source = "wikipedia-leonidas-2"
+note = "Steyr 7FA, 320 ch"
+
+[speed_max_road]
+value = 17.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-leonidas-2"
+note = "63 km/h"
+
+[range_road]
+value = 520000.0
+unit = "m"
+class = "P"
+source = "wikipedia-leonidas-2"
+
+[steel_hull_front]
+value = 0.026
+unit = "m"
+class = "P"
+source = "wikipedia-leonidas-2"
+note = "acier soudé de 26 à 32 mm à l avant : borne basse retenue"
+
+[steel_hull_side]
+value = 0.015
+unit = "m"
+class = "P"
+source = "wikipedia-leonidas-2"
+note = "15 mm sur les flancs et l arrière"
+
+[visual_range]
+value = 2900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 170.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 255.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 170.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 255.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.026
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "26 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.026
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "26 mm d'acier"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "15 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-leonidas-2"
+note = "mitrailleuse de 12,7 mm, 1 500 coups ; MG3 de 7,62 mm non saisie"
+
+[weapon.count]
+value = 1500
+unit = "1"
+class = "P"
+source = "wikipedia-leonidas-2"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/leonidas-2.webp"
+title = "Saurer 4K 4FA driving.jpg"
+author = "Satunnainen2020"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Saurer_4K_4FA_driving.jpg"
+
+[description]
+sources = ["wikipedia-leonidas-2"]
+updated = "2026-11-30"
+en = '''The Leonidas-2 is a Greek tracked armoured personnel carrier built under licence by ELVO from the Austrian Steyr 4K 7FA, and delivered to the Hellenic Army from 1987. It belongs to the generation of light tracked carriers derived from the Cold War, comparable to the American M113.
+
+Weighing about 15 tonnes, it carries a crew of two and eight soldiers, and is usually armed with a 12.7 mm heavy machine gun on the roof. Its steel armour protects against small-arms fire and shell fragments, and against heavy machine guns at the front, but not against cannon or anti-tank weapons. Greece is gradually replacing it with more modern vehicles.
+
+In STORM the Leonidas-2 is an older Greek tracked troop carrier, armed with a heavy machine gun and lightly protected.'''
+fr = '''Le Leonidas-2 est un véhicule blindé de transport de troupes chenillé grec construit sous licence par ELVO à partir de l'autrichien Steyr 4K 7FA, et livré à l'armée de terre grecque à partir de 1987. Il appartient à la génération des transports chenillés légers issus de la guerre froide, comparable au M113 américain.
+
+D'environ 15 tonnes, il transporte un équipage de deux et huit soldats, et est en général armé d'une mitrailleuse lourde de 12,7 mm sur le toit. Son blindage en acier protège contre les armes légères et les éclats, et contre les mitrailleuses lourdes à l'avant, mais pas contre les canons ni les armes antichars. La Grèce le remplace progressivement par des véhicules plus modernes.
+
+Dans STORM, le Leonidas-2 est un transport de troupes chenillé grec ancien, armé d'une mitrailleuse lourde et peu protégé.'''

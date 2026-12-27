@@ -1,0 +1,89 @@
+key = "som-a"
+name = "SOM-A"
+official = "SOM-A"
+kind = "land-attack-cruise-missile"
+nations = ["TR"]
+manufacturer = "Roketsan / TÜBİTAK SAGE"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "wikipedia-som"
+
+[mass]
+value = 600.0
+unit = "kg"
+class = "P"
+source = "roketsan-som"
+ref = "SOM-A Technical Specifications"
+note = "environ 600 kg (620 kg chez TÜBİTAK SAGE)"
+
+[length]
+value = 4.0
+unit = "m"
+class = "P"
+source = "roketsan-som"
+ref = "SOM-A Technical Specifications"
+
+[span]
+value = 2.6
+unit = "m"
+class = "P"
+source = "wikipedia-som"
+
+[warhead_mass]
+value = 230.0
+unit = "kg"
+class = "P"
+source = "roketsan-som"
+ref = "SOM-A Technical Specifications"
+
+[warhead_type]
+value = "high explosive fragmentation"
+class = "P"
+source = "roketsan-som"
+ref = "SOM-A Technical Specifications"
+
+[range_max]
+value = 250000.0
+unit = "m"
+class = "P"
+source = "roketsan-som"
+ref = "SOM-A Technical Specifications"
+
+[speed_cruise]
+value = 320.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-som"
+note = "623 nœuds (Mach 0,94)"
+
+[guidance]
+value = "INS/GPS, terrain referenced navigation"
+class = "P"
+source = "roketsan-som"
+ref = "SOM-A Technical Specifications"
+note = "le SOM-A n a pas d autodirecteur ; le SOM-B1 ajoute l infrarouge imageur"
+
+[propulsion]
+value = "turbojet"
+class = "P"
+source = "wikipedia-som"
+note = "Kale KTJ-3200 (ex-TR-40 français)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 87.1
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

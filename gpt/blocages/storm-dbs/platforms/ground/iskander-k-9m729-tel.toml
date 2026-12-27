@@ -1,0 +1,143 @@
+key = "iskander-k-9m729-tel"
+name = "Iskander-K (lanceur de la 9M729)"
+official = "9П78 modifié (lanceur de la 9М729)"
+category = "ballistic-missile"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "csis-9m729"
+note = "deux bataillons déployés en 2017 selon les responsables américains (csis-9m729)"
+
+[chassis]
+value = "MZKT-7930"
+class = "P"
+source = "globalsecurity-ssc-8"
+note = "lanceur spécialisé plus long et plus haut que celui de la 9M728 ; châssis non confirmé, proche du MZKT-7930 de l Iskander-M"
+
+[length]
+value = 13.07
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "valeur du lanceur Iskander-K décrit par la source ; la variante propre à la 9M729 est plus longue et plus haute, selon les sources déjà citées ; lanceur Iskander-K (Iskander-K mobile short-range cruise missile system data)"
+
+[width]
+value = 3.51
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "valeur du lanceur Iskander-K décrit par la source ; la variante propre à la 9M729 est plus longue et plus haute, selon les sources déjà citées ; lanceur Iskander-K (Iskander-K mobile short-range cruise missile system data)"
+
+[height]
+value = 3.45
+unit = "m"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "valeur du lanceur Iskander-K décrit par la source ; la variante propre à la 9M729 est plus longue et plus haute, selon les sources déjà citées ; lanceur Iskander-K (Iskander-K mobile short-range cruise missile system data)"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "valeur du lanceur Iskander-K décrit par la source ; la variante propre à la 9M729 est plus longue et plus haute, selon les sources déjà citées ; lanceur Iskander-K. 70 km/h (Iskander-K mobile short-range cruise missile system data)"
+
+[mass_combat]
+value = 43000.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:9p78-1"
+why = "masse du lanceur Iskander-M chargé, matériel très proche ; masse du 9P78-1 chargé (9K720 Iskander (SS-26))"
+
+[visual_range]
+value = 5900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 844.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 1270.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 844.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 1270.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 1 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:9m729"
+source = "globalsecurity-ssc-8"
+ref = "9M729 vs 9M728"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "globalsecurity-ssc-8"
+note = "quatre missiles 9M729 par lanceur (deux pour la 9M728)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["csis-9m729", "globalsecurity-ssc-8", "wikipedia-novator-9m729"]
+updated = "2026-12-17"
+en = '''The 9M729 launcher is the transporter-erector-launcher of the ground-launched cruise missile known to NATO as SSC-8 Screwdriver, a missile that Russia presents as part of the Iskander-K family and that the United States accused of violating the INF treaty, from which it withdrew in 2019. According to open sources, the launcher resembles the one of the Iskander-M but is longer and taller to hold four missiles, instead of the two ballistic missiles or two 9M728 cruise missiles of the 9P78-1.
+
+The 9M729 is a ground-launched variant of the Kalibr family, with a warhead of about 450 kilograms and a range that Russia puts below 500 kilometres, but that Western services estimate far higher. Two battalions were reported deployed in 2017, each with four launchers; Ukraine says the missile has been used in combat since 2025, with strikes more than 1,200 kilometres away.
+
+In STORM this launcher fires four 9M729 cruise missiles, which fly low and are hard to detect.'''
+fr = '''Le lanceur de la 9M729 est le transporteur-érecteur-lanceur du missile de croisière sol-sol connu de l'OTAN sous le nom de SSC-8 Screwdriver, que la Russie présente comme un membre de la famille Iskander-K et que les États-Unis accusent de violer le traité FNI, dont ils se sont retirés en 2019. D'après les sources ouvertes, le lanceur ressemble à celui de l'Iskander-M mais il est plus long et plus haut pour porter quatre missiles, au lieu des deux missiles balistiques ou des deux missiles de croisière 9M728 du 9P78-1.
+
+La 9M729 est une variante terrestre de la famille Kalibr, avec une charge d'environ 450 kilogrammes et une portée que la Russie place sous 500 kilomètres, mais que les services occidentaux estiment très supérieure. Deux bataillons ont été signalés déployés en 2017, chacun avec quatre lanceurs ; l'Ukraine affirme que le missile est employé au combat depuis 2025, avec des frappes à plus de 1 200 kilomètres.
+
+Dans STORM, ce lanceur tire quatre missiles de croisière 9M729, qui volent bas et sont difficiles à détecter.'''
+
+[image]
+file = "images/ground/iskander-k-9m729-tel.webp"
+title = "Iskander-K TEL Army-2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Iskander-K_TEL_Army-2022.jpg"
+illustration = true
+note = "lanceur Iskander exposé à Army-2022 avec un conteneur de missile de croisière ; la désignation exacte du lanceur de la 9M729 n'est pas publiée"

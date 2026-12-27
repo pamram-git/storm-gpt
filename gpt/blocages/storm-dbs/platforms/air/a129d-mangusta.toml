@@ -1,0 +1,278 @@
+key = "a129d-mangusta"
+name = "AgustaWestland AW129D Mangusta"
+category = "attack-helicopter"
+nations = ["IT"]
+manufacturer = "AgustaWestland (Leonardo Helicopters)"
+official = "AH-129D"
+rotor_layout = "single"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-spike"
+note = "Spike-ER opérationnel sur l A129D depuis 2014 ; premiers A129 livrés en 1990 ; 32 A129C portés au standard D (32 AH-129D opérationnels en 2018, Wikipedia) ; remplacement par l AW249 à partir de 2028"
+
+[length]
+value = 12.28
+unit = "m"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+note = "14,29 m rotors tournants (Airforce Technology)"
+
+[height]
+value = 3.35
+unit = "m"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 11.9
+unit = "m"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+
+[mass_empty]
+value = 2530.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+
+[mass_max]
+value = 4600.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+
+[speed_max]
+value = 77.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+note = "278 km/h"
+
+[speed_cruise]
+value = 63.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+note = "229 km/h"
+
+[range_internal]
+value = 510000.0
+unit = "m"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+note = "561 km sans réserve selon Airforce Technology"
+
+[range_ferry]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+note = "avec réservoirs externes"
+
+[endurance]
+value = 10800.0
+unit = "s"
+class = "P"
+source = "airforcetechnology-aw129"
+note = "3 heures (fiche de l AW129, même cellule)"
+
+[ceiling]
+value = 4725.0
+unit = "m"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+
+[climb_rate]
+value = 10.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-a129"
+ref = "Specifications"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-a129"
+note = "télémètre et désignateur laser sur les appareils récents"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "airforcetechnology-aw129"
+ref = "Engines"
+note = "signature thermique réduite par un système de suppression infrarouge des échappements"
+
+[rcs_front]
+value = 0.813
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 1.63
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 0.976
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 2.44
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[fuel_per_distance]
+value = 0.00071
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 5800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1014.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[fuel_internal]
+value = 710.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:gem-2-1004d"
+count = 2
+source = "wikipedia-a129"
+
+[[sensor]]
+key = "dbs:sensor:toplite-iii"
+source = "wikipedia-a129"
+note = "viseur de l AW129D, remplace le HeliTOW"
+
+[[weapon]]
+key = "dbs:weapon:m197"
+source = "wikipedia-a129"
+note = "canon M197 dans la tourelle de nez Oto Melara TM-197B"
+
+[weapon.count]
+value = 500
+unit = "1"
+class = "P"
+source = "airforcetechnology-aw129"
+note = "500 obus (fiche de l AW129)"
+
+[[store]]
+key = "dbs:munition:spike-er"
+source = "wikipedia-a129"
+note = "Spike-ER à la place du TOW sur l A129D"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-a129"
+note = "jusqu à quatre missiles par lanceur extérieur, deux lanceurs"
+
+[[store]]
+key = "dbs:munition:fim-92-stinger"
+source = "wikipedia-a129"
+note = "Stinger qualifié en 2003"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "airforcetechnology-aw129"
+note = "4 ou 8 Stinger ou Mistral"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-a129", "airforcetechnology-aw129", "wikipedia-spike"]
+updated = "2026-12-02"
+en = '''The AW129D Mangusta, designated AH-129D, is the latest version of the Agusta A129, the first attack helicopter designed and produced wholly in Europe. Agusta began the design in 1978, the first prototype flew on 11 September 1983, and the Italian Army received 60 A129s from 1990. The fleet was then upgraded to the A129C standard, and 32 aircraft were brought to the D standard, with improved avionics, a Toplite III sight replacing the HeliTOW and the Spike-ER missile, operational since 2014. Mangustas have served in Somalia, Iraq and Afghanistan. Leonardo's AW249 has been ordered as the successor, and the Turkish T129 is derived from the type.
+
+Two Gem 2-1004D turboshafts power the helicopter. The maximum mass is 4.6 tonnes, the maximum speed 278 km/h and the cruise speed 229 km/h; the range is 510 km, or 1 000 km with external tanks, and the endurance about three hours. The pilot and gunner sit in tandem. A nose turret carries a three-barrel 20 mm M197 cannon with 500 rounds, and two launchers take up to eight Spike-ER anti-tank missiles; the Stinger air-to-air missile was qualified in 2003. The airframe is designed to resist 12.7 mm armour-piercing rounds, and the fuel tanks are self-sealing.
+
+In STORM the Mangusta is the Italian Army's light attack helicopter for anti-tank and fire-support missions, and its main limitation is its small payload of about one tonne; its electronic self-protection is not modelled in detail.'''
+fr = '''L'AW129D Mangusta, désigné AH-129D, est la dernière version de l'Agusta A129, premier hélicoptère d'attaque entièrement conçu et produit en Europe. Agusta en a commencé l'étude en 1978, le premier prototype a volé le 11 septembre 1983, et l'armée de terre italienne a reçu 60 A129 à partir de 1990. La flotte a ensuite été portée au standard A129C, et 32 appareils sont passés au standard D, avec une avionique améliorée, un viseur Toplite III à la place du HeliTOW et le missile Spike-ER, opérationnel depuis 2014. Des Mangusta ont servi en Somalie, en Irak et en Afghanistan. L'AW249 de Leonardo a été commandé pour lui succéder, et le T129 turc est dérivé du type.
+
+Deux turbomoteurs Gem 2-1004D l'équipent. La masse maximale est de 4,6 tonnes, la vitesse maximale de 278 km/h et la vitesse de croisière de 229 km/h ; la distance franchissable est de 510 km, ou 1 000 km avec réservoirs externes, et l'endurance d'environ trois heures. Le pilote et le tireur sont assis en tandem. Une tourelle de nez porte un canon M197 de 20 mm à trois tubes approvisionné à 500 obus, et deux lanceurs reçoivent jusqu'à huit missiles antichars Spike-ER ; le missile air-air Stinger a été qualifié en 2003. La cellule est conçue pour résister aux balles perforantes de 12,7 mm, et les réservoirs sont autoobturants.
+
+Dans STORM, le Mangusta est l'hélicoptère d'attaque léger de l'armée de terre italienne pour la lutte antichar et l'appui feu, et sa principale limite est sa faible charge utile, d'environ une tonne ; son autoprotection électronique n'est pas modélisée en détail.'''
+
+[image]
+file = "images/air/a129d-mangusta.webp"
+title = "Italian Army Aviation AH-129D Mangusta attack helicopter.jpg"
+author = "Italian Army"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Army_Aviation_AH-129D_Mangusta_attack_helicopter.jpg"
+illustration = true
+note = "AH-129D de l'Aviazione dell'Esercito en vol dans la poussière, appareil entier"

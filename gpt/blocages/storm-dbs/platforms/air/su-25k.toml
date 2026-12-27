@@ -1,0 +1,249 @@
+key = "su-25k"
+name = "Su-25K (Frogfoot)"
+category = "attack"
+nations = ["BG"]
+manufacturer = "Sukhoi"
+official = "Су-25К"
+nato = "Frogfoot"
+
+[in_service]
+value = 1984
+unit = "year"
+class = "P"
+source = "wikipedia-su-25"
+note = "version d exportation construite de 1984 à 1989 (180 exemplaires) ; Bulgarie en 2026 : 5 Su-25K et 2 Su-25UBK biplaces selon Wikipedia, maintenus en service jusqu à la capacité opérationnelle initiale des F-16 (budget 2026 de 27,6 millions de leva, Novinite) ; huit appareils remis à niveau à Baranavitchy"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-su-25"
+note = "le Su-25UBK est biplace"
+
+[length]
+value = 15.53
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "avec la perche"
+
+[span]
+value = 14.36
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[height]
+value = 4.8
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[wing_area]
+value = 33.7
+unit = "m2"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[mass_empty]
+value = 9800.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[mass_max]
+value = 19300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[fuel_internal]
+value = 3000.0
+unit = "kg"
+class = "P"
+source = "visnyk-su-25"
+note = "réservoirs internes de 3 000 kg"
+
+[speed_max_sea_level]
+value = 270.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "975 km/h au niveau de la mer"
+
+[speed_max]
+value = 270.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "vitesse maximale publiée, au niveau de la mer ; aucune vitesse en altitude publiée"
+
+[ceiling]
+value = 7000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[range_internal_altitude]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "1 000 km en altitude"
+
+[load_factor_max]
+value = 6.5
+unit = "1"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[g_max]
+value = 6.5
+unit = "1"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[payload_max]
+value = 4000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Specifications"
+note = "11 points d emport, jusqu à 4 000 kg"
+
+[rcs_front]
+value = 2.59
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 13.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.89
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 15.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.003
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 8300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:r-195"
+count = 2
+source = "wikipedia-su-25"
+ref = "Specifications"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-2"
+source = "wikipedia-su-25"
+ref = "Armament"
+
+[weapon.count]
+value = 250
+unit = "1"
+class = "P"
+source = "wikipedia-su-25"
+ref = "Armament"
+note = "250 obus"
+
+[[loadout]]
+key = "convoyage"
+name = "Convoyage : 4 réservoirs PTB-800"
+items = [{ store = "dbs:munition:fuel-tank-ptb-800", count = 4 }]
+source = "armyrecognition-su-25"
+ref = "réservoirs"
+note = "donnée publiée pour le Su-25 en général, sans préciser la version"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-800"
+source = "airrecognition-su-25"
+ref = "Su-25 (range)"
+note = "quatre réservoirs PTB-800 sous les ailes ; emport choisi par le scénario"
+
+[description]
+sources = ["wikipedia-su-25", "visnyk-su-25", "novinite-su-25-2026"]
+updated = "2026-12-02"
+en = '''The Su-25K is the export version of the Sukhoi Su-25 Frogfoot, a single-seat attack aircraft. It was built from 1984 to 1989, 180 in all. Bulgaria operates it in 2026 with five Su-25K and two two-seat Su-25UBK, kept flying until the F-16 reaches initial operational capability, with a 2026 budget of 27.6 million leva. Eight aircraft were overhauled at Baranavichi.
+
+The aircraft is 15.53 m long including the nose probe, spans 14.36 m, is 4.8 m high and has a wing area of 33.7 m2. Empty mass is 9 800 kg and maximum take-off mass 19 300 kg, with 3 000 kg of internal fuel. Maximum speed is 975 km/h at sea level, the ceiling is 7 000 m, the range at altitude is 1 000 km and the load factor limit is 6.5 g. A twin-barrel 30 mm GSh-30-2 cannon is fed with 250 rounds, and eleven hardpoints carry up to 4 000 kg of weapons.
+
+In STORM the Su-25K is a low-level ground-attack aircraft for the Bulgarian Air Force. Its main limit is its age: it has little protection against modern air defences and no means of fighting other aircraft beyond its cannon and the weapons it is given.'''
+fr = '''Le Su-25K est la version d'exportation du Sukhoi Su-25 Frogfoot, avion d'attaque monoplace. Il a été construit de 1984 à 1989, à 180 exemplaires. La Bulgarie l'exploite en 2026 avec cinq Su-25K et deux Su-25UBK biplaces, maintenus en vol jusqu'à la capacité opérationnelle initiale du F-16, avec un budget 2026 de 27,6 millions de leva. Huit appareils ont été remis à niveau à Baranavitchy.
+
+L'avion mesure 15,53 m de long avec la perche, 14,36 m d'envergure et 4,8 m de haut, pour une surface alaire de 33,7 m2. La masse à vide est de 9 800 kg et la masse maximale au décollage de 19 300 kg, avec 3 000 kg de carburant interne. La vitesse maximale est de 975 km/h au niveau de la mer, le plafond de 7 000 m, le rayon d'action en altitude de 1 000 km et la limite de facteur de charge de 6,5 g. Un canon bitube GSh-30-2 de 30 mm est alimenté par 250 obus, et onze points d'emport reçoivent jusqu'à 4 000 kg d'armement.
+
+Dans STORM, le Su-25K est un avion d'attaque au sol à basse altitude de l'armée de l'Air bulgare. Sa principale limite est son âge : il est peu protégé contre les défenses antiaériennes modernes et n'a, contre les autres aéronefs, que son canon et les armes qu'on lui confie.'''
+
+[image]
+file = "images/air/su-25k.webp"
+title = "Sukhoi Su-25 BAF.jpg"
+author = "Master Sgt. Scott Wagers, USAF (dérivé)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Sukhoi_Su-25_BAF.jpg"
+illustration = true
+note = "Su-25 de l'armée de l'air bulgare, Bezmer, 2008"

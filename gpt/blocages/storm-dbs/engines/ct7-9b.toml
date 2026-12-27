@@ -1,0 +1,12 @@
+key = "ct7-9b"
+name = "General Electric CT7-9B"
+kind = "turboprop"
+manufacturer = "General Electric"
+
+[power_max]
+value = 1390000.0
+unit = "W"
+class = "P"
+source = "wikipedia-saab-340"
+ref = "Specifications (340B)"
+note = "1 870 ch au décollage (1 390 kW) ; mêmes moteurs sur le Saab 340 AEW&C (wikipedia-saab-340-aewc)"

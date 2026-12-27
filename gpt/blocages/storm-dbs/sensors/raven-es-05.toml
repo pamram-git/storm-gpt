@@ -1,0 +1,41 @@
+key = "raven-es-05"
+name = "Leonardo Raven ES-05"
+kind = "radar-airborne-fire-control"
+manufacturer = "Leonardo (Selex ES)"
+
+[radiating_elements]
+value = 1000
+unit = "1"
+class = "P"
+source = "keyaero-gripen-e"
+note = "un millier de modules émission-réception sur plateau repositionnable"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "wikipedia-gripen"
+ref = "Gripen E"
+note = "antenne active de la famille Vixen, champ de vision élargi par repositionneur"
+
+[range_max]
+value = 123000.0
+unit = "m"
+class = "C"
+model = "radar-aperture-v1"
+inputs = ["radiating_elements", "technology"]
+note = "1000 modules ; K = 691.922 m par module^(3/4), moyenne de 3 radar(s) AESA publiés (apg-81, zhuk-ae-fga29, zhuk-ae-fga35) ; arrondie au km ; cible de 1 m2"
+
+[range_1m2]
+value = 123000.0
+unit = "m"
+class = "C"
+model = "radar-aperture-v1"
+inputs = ["radiating_elements", "technology"]
+note = "1000 modules ; K = 691.922 m par module^(3/4), moyenne de 3 radar(s) AESA publiés (apg-81, zhuk-ae-fga29, zhuk-ae-fga35) ; arrondie au km"
+
+[band]
+value = "X"
+class = "C"
+model = "radar-family-v1"
+inputs = ["kind"]
+note = "bande publiée la plus fréquente (18 sur 18) des radars de conduite de tir aéroportés"

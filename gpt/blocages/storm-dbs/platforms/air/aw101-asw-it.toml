@@ -1,0 +1,264 @@
+key = "aw101-asw-it"
+name = "AgustaWestland EH-101 ASW/ASuW (SH-101A)"
+category = "naval-helicopter"
+nations = ["IT", "PL"]
+manufacturer = "AgustaWestland (Leonardo Helicopters)"
+official = "SH-101A"
+rotor_layout = "single"
+
+[in_service]
+value = 2000
+unit = "year"
+class = "P"
+source = "ge-t700-t6a-datasheet"
+note = "EH101 de la Marine italienne en service depuis 2000 (premier appareil de série en vol le 4 octobre 1999) ; 22 EH-101 livrés à la Marine : huit ASW/ASuW à l origine, dix en 2024 ; quatre EH-101A de guet aérien (radar HEW-784) mis en réserve et à convertir en version d assaut amphibie (MH-101A, ASH) lors de la modernisation à mi-vie, qui porte le type jusqu en 2045 (FlightGlobal, 2024) ; fiche de la version ASW/ASuW"
+
+[length]
+value = 19.3
+unit = "m"
+class = "P"
+source = "vtol-eh101-mmi-asw"
+note = "cellule ; 22,83 m rotors tournants"
+
+[rotor_diameter]
+value = 18.59
+unit = "m"
+class = "P"
+source = "vtol-eh101-mmi-asw"
+
+[height]
+value = 6.66
+unit = "m"
+class = "P"
+source = "vtol-eh101-mmi-asw"
+note = "hors tout ; 5,09 m pour la cellule"
+
+[mass_empty]
+value = 10500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "valeur générale de l AW101"
+
+[mass_max]
+value = 14600.0
+unit = "kg"
+class = "P"
+source = "vtol-eh101-mmi-asw"
+note = "masse maximale au décollage de la version ASW/ASuW italienne (15 600 kg pour l AW101 en général)"
+
+[fuel_volume]
+value = 3.222
+unit = "m3"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Design"
+note = "un réservoir de 1 074 litres par moteur, trois moteurs (cellule commune de l AW101)"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-aw101"
+
+[speed_max]
+value = 85.83
+unit = "m/s"
+class = "P"
+source = "vtol-eh101-mmi-asw"
+note = "vitesse à ne jamais dépasser, 309 km/h (167 nœuds)"
+
+[speed_cruise]
+value = 77.22
+unit = "m/s"
+class = "P"
+source = "vtol-eh101-mmi-asw"
+note = "vitesse maximale en palier, 278 km/h (150 nœuds), égale à la croisière publiée par Wikipedia"
+
+[range_internal]
+value = 1360000.0
+unit = "m"
+class = "P"
+source = "vtol-eh101-mmi-asw"
+note = "distance maximale 734 milles nautiques"
+
+[endurance]
+value = 25200.0
+unit = "s"
+class = "P"
+source = "vtol-eh101-mmi-asw"
+note = "7 heures (5 heures dans la fiche générale de Wikipedia)"
+
+[ceiling]
+value = 4575.0
+unit = "m"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "valeur générale de l AW101 ; plafond en effet de sol 3 307 m (Vertical Flight Society)"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "3 ou 4 ; deux pilotes côte à côte"
+
+[rcs_front]
+value = 5.88
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 11.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.06
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 17.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 11400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 2580.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 2008.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:t700-t6a"
+count = 3
+source = "ge-t700-t6a-datasheet"
+note = "T700-T6A selon GE et la Vertical Flight Society ; Wikipedia indique T700-T6A1 (moteur du Cormorant canadien selon GE)"
+
+[[sensor]]
+key = "dbs:sensor:aps-784"
+source = "wikipedia-aw101"
+ref = "Variants (Model 110)"
+
+[[sensor]]
+key = "dbs:sensor:helras"
+source = "wikipedia-aw101"
+ref = "Variants (Model 110)"
+note = "sonar trempé Honeywell HELRAS ; bouées acoustiques non saisies"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-aw101"
+ref = "Variants (Model 110)"
+note = "torpilles ou missiles Marte ; MU90 en service dans la Marine italienne (Wikipedia, MU90)"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-aw101"
+ref = "Specifications"
+note = "quatre torpilles (fiche générale de l AW101)"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "wikipedia-aw101"
+ref = "Variants (Model 110)"
+note = "torpille plus ancienne de la Marine italienne ; nombre non publié séparément"
+
+[[store]]
+key = "dbs:munition:marte-mk2s"
+source = "wikipedia-sea-killer"
+note = "Marte Mk2/S tiré des AW-101 et SH-90 ; premier tir d un EH101 italien en 2005 (FlightGlobal) ; nombre non publié"
+
+[[loadout]]
+key = "asm"
+name = "Lutte anti-sous-marine : 4 torpilles MU90"
+items = [{ store = "dbs:munition:mu90", count = 4 }]
+source = "airforce-technology-aw101"
+ref = "Armament"
+note = "charge maximale publiée pour l'AW101 naval ; type de torpille non précisé"
+
+[[loadout]]
+key = "antinavire"
+name = "Antinavire : 2 Marte Mk2/S"
+items = [{ store = "dbs:munition:marte-mk2s", count = 2 }]
+source = "airforce-technology-aw101"
+ref = "Armament"
+note = "AW101 naval en général ; type de missile non précisé"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-aw101", "vtol-eh101-mmi-asw", "flightglobal-aw101-italy-2024", "ge-t700-t6a-datasheet", "wikipedia-sea-killer", "flightglobal-marte-mk2s-2005", "wikipedia-mu90"]
+updated = "2026-12-02"
+en = '''The SH-101A is the anti-submarine and anti-ship version of the EH101, now AW101, flown by the Italian Navy. The helicopter was developed by EH Industries, a joint company of Agusta and Westland, partly to replace the Navy's Sea Kings; the Agusta-built Italian prototype flew in November 1987. The first Italian production aircraft flew on 4 October 1999 and the type entered service in 2000. The Navy has received 22 EH101s, eight of them originally in this version. Once four stored early-warning aircraft have been converted, the fleet will comprise ten anti-submarine and twelve amphibious support helicopters, and a mid-life upgrade is to keep the type in service until 2045.
+
+Three GE T700-T6A turboshafts drive a five-blade rotor of 18.59 m. The Italian version has a maximum take-off mass of 14.6 tonnes, a maximum level speed of 278 km/h, a range of 1 360 km and an endurance of up to seven hours. Two pilots sit side by side, and the crew is three or four. The mission equipment comprises an APS-784 search radar and a HELRAS dipping sonar. Armament is up to four torpedoes, MU90 or the older Mk 46, or Marte Mk2/S anti-ship missiles, first fired from an Italian EH101 in 2005.
+
+In STORM the SH-101A is the heavy shipborne anti-submarine and anti-ship helicopter of the Italian fleet, with the range and endurance for long searches, and its main limitation is its large size, which makes it easy to detect; its sonobuoys and self-protection equipment are not modelled.'''
+fr = '''Le SH-101A est la version de lutte anti-sous-marine et antinavire de l'EH101, aujourd'hui AW101, en service dans la Marina Militare. L'hélicoptère a été développé par EH Industries, société commune d'Agusta et de Westland, en partie pour remplacer les Sea King de la marine italienne ; le prototype italien construit par Agusta a volé en novembre 1987. Le premier appareil de série italien a volé le 4 octobre 1999 et le type est entré en service en 2000. La marine a reçu 22 EH101, dont huit construits à l'origine dans cette version. Une fois convertis quatre appareils de guet aérien mis en réserve, la flotte comptera dix hélicoptères anti-sous-marins et douze d'assaut amphibie, et une modernisation à mi-vie doit maintenir le type en service jusqu'en 2045.
+
+Trois turbomoteurs GE T700-T6A entraînent un rotor à cinq pales de 18,59 m. La version italienne a une masse maximale au décollage de 14,6 tonnes, une vitesse maximale en palier de 278 km/h, une distance franchissable de 1 360 km et une endurance pouvant atteindre sept heures. Les deux pilotes sont assis côte à côte, et l'équipage compte trois ou quatre personnes. L'équipement de mission comprend un radar de recherche APS-784 et un sonar trempé HELRAS. L'armement se compose de quatre torpilles au plus, MU90 ou Mk 46 plus anciennes, ou de missiles antinavires Marte Mk2/S, tirés pour la première fois d'un EH101 italien en 2005.
+
+Dans STORM, le SH-101A est l'hélicoptère embarqué lourd de lutte anti-sous-marine et antinavire de la flotte italienne, doté du rayon d'action et de l'endurance nécessaires aux longues recherches, et sa principale limite est sa grande taille, qui le rend facile à détecter ; ses bouées acoustiques et son autoprotection ne sont pas modélisées.'''
+
+[image]
+file = "images/air/aw101-asw-it.webp"
+title = "Italian Navy AgustaWestland EH101 departs USS Bataan (LHD-5) in the Mediterranean Sea on 24 June 2020 (200624-M-KE756-1116) (cropped).JPG"
+author = "U.S. Marine Corps photo by Cpl. Tanner Seims"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Navy_AgustaWestland_EH101_departs_USS_Bataan_(LHD-5)_in_the_Mediterranean_Sea_on_24_June_2020_(200624-M-KE756-1116)_(cropped).JPG"
+illustration = true
+note = "EH101 de la Marina Militare en vol au-dessus de l'USS Bataan (2020) ; fuselage entier, pales du rotor coupées ; version exacte (SH-101A ASW ou UH-101A) non précisée par la source"

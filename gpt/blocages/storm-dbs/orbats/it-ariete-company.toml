@@ -1,0 +1,15 @@
+key = "it-ariete-company"
+name = "Compagnia carri Ariete"
+nations = ["IT"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:ariete"
+role = "line"
+
+[member.count]
+value = 13
+unit = "1"
+class = "P"
+source = "wikipedia-en-italian-army"
+note = "Trois compagnies de 13 Ariete par bataillon de chars (page lue)."

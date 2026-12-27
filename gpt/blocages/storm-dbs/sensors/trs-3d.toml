@@ -1,0 +1,10 @@
+key = "trs-3d"
+name = "Hensoldt TRS-3D"
+kind = "radar-naval-volume-search"
+manufacturer = "Hensoldt"
+
+[band]
+value = "C"
+class = "P"
+source = "hensoldt-trs-3d"
+note = "radar multimode à antenne réseau à commande de phase en bande C"

@@ -1,0 +1,297 @@
+key = "project-971"
+name = "Project 971 Shchuka-B (Akula)"
+official = "Проект 971 «Щука-Б»"
+nato = "Akula"
+category = "ssn"
+nations = ["RU"]
+manufacturer = "Sevmash et chantier Amour (bureau d'études Malakhit)"
+
+[in_service]
+value = 1984
+unit = "year"
+class = "P"
+source = "wikipedia-akula"
+note = "premier bâtiment admis le 30 décembre 1984 (K-284 Akula) ; premier déploiement en 1986"
+
+[length]
+value = 113.3
+unit = "m"
+class = "P"
+source = "wikipedia-akula"
+note = "Akula II et III ; 110,3 m pour les Akula I"
+
+[beam]
+value = 13.6
+unit = "m"
+class = "P"
+source = "wikipedia-akula"
+note = "Akula II et III ; la page donne 15,4 m pour les Akula I, valeur incohérente"
+
+[draught]
+value = 9.7
+unit = "m"
+class = "P"
+source = "wikipedia-akula"
+
+[displacement_surfaced]
+value = 8450000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-akula"
+note = "8 450 à 8 470 t pour les Akula II et III ; 8 140 t pour les Akula I"
+
+[displacement_submerged]
+value = 13400000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-akula"
+note = "13 400 à 13 800 t pour les Akula II et III, valeur basse ; 12 770 t pour les Akula I"
+
+[speed_max_surfaced]
+value = 5.14
+unit = "m/s"
+class = "P"
+source = "wikipedia-akula"
+note = "10 nœuds"
+
+[speed_max_submerged]
+value = 18.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-akula"
+note = "35 nœuds, borne haute de 28 à 35 nœuds publiés"
+
+[depth_operational]
+value = 520.0
+unit = "m"
+class = "P"
+source = "wikipedia-akula"
+note = "immersion d essai des Akula II et III ; 480 m pour les Akula I"
+
+[depth_max]
+value = 600.0
+unit = "m"
+class = "P"
+source = "wikipedia-akula"
+note = "immersion maximale d emploi"
+
+[endurance]
+value = 8640000.0
+unit = "s"
+class = "P"
+source = "wikipedia-akula"
+note = "100 jours"
+
+[crew]
+value = 62
+unit = "persons"
+class = "P"
+source = "wikipedia-akula"
+note = "dont 31 officiers (Akula II et III) ; 73 pour les Akula I"
+
+[power]
+value = 32000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-akula"
+note = "turbine à vapeur OK-7 de 43 000 ch (32 MW) sur un réacteur OK-650 de 190 MW"
+
+[rcs_mean]
+value = 2510.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 4950 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 1260.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 5020.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1510.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 2510.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store_group]]
+key = "tubes-533"
+name = "4 tubes de 533 mm"
+members = ["dbs:munition:53-65k", "dbs:munition:test-71", "dbs:munition:3m-54", "dbs:munition:3m-14"]
+default = "dbs:munition:test-71"
+
+[store_group.capacity]
+value = 28
+unit = "1"
+class = "P"
+source = "wikipedia-akula"
+note = "28 armes pour les tubes de 533 mm ; torpilles de type 53, missiles de croisière Kalibr qui ont remplacé les Granat sur une partie de la classe ; répartition non publiée, donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:53-65k"
+source = "wikipedia-akula"
+group = "tubes-533"
+ref = "torpilles de type 53"
+
+[[store]]
+key = "dbs:munition:test-71"
+source = "wikipedia-akula"
+group = "tubes-533"
+ref = "torpilles de type 53"
+
+[[store]]
+key = "dbs:munition:3m-54"
+source = "wikipedia-akula"
+group = "tubes-533"
+ref = "Kalibr à la place des Granat"
+
+[[store]]
+key = "dbs:munition:3m-14"
+source = "wikipedia-akula"
+group = "tubes-533"
+ref = "Kalibr à la place des Granat"
+
+[[store]]
+key = "dbs:munition:65-76"
+source = "wikipedia-akula"
+ref = "4 tubes de 650 mm, 12 armes"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-akula"
+note = "quatre tubes de 650 mm : 12 torpilles ; missiles RPK-2, RPK-6 et RPK-7 et mines non saisis"
+
+[[sensor]]
+key = "dbs:sensor:mgk-540-skat-3"
+source = "wikipedia-akula"
+ref = "MGK-540 Skat-3, antennes de flanc, antenne remorquée Pelamida, sonar de détection de mines MG-70"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-akula"]
+updated = "2026-12-16"
+en = '''The Project 971 Shchuka-B, called Akula by NATO, is the Soviet and Russian nuclear-powered attack submarine designed by the Malakhit bureau and built at Severodvinsk and at the Amur yard in Komsomolsk-on-Amur. The first boat, K-284 Akula, was commissioned in December 1984, and the class was first deployed in 1986. Fifteen boats were commissioned, and several late hulls were left unfinished.
+
+Roughly 113 metres long and displacing about 13,400 tonnes submerged, the Akula has a double hull, a single OK-650 pressurised-water reactor and a seven-bladed propeller. It was the first Soviet class built for quietness, with a vibration-damped plant, and its MGK-540 Skat-3 sonar suite combines bow, flank and towed arrays. Published speeds run from 28 to 35 knots, with a test depth of 480 to 520 metres and a crew of 62 to 73.
+
+Four 533 mm tubes carry type 53 torpedoes or missiles, and four 650 mm tubes carry 65-76 heavyweight torpedoes, for about 40 weapons in all; later hulls fire Kalibr cruise missiles from the 533 mm tubes. Retractable electric thrusters allow quiet manoeuvring at low speed.
+
+Several boats have been decommissioned. Pantera, Vepr and Gepard serve with the Northern Fleet, Kuzbass with the Pacific Fleet, and others are in overhaul or trials. One boat was leased to India as Chakra.
+
+In STORM the Akula is a fast, relatively quiet but ageing Russian attack submarine, still a serious threat to ships and submarines in the Barents Sea and the Atlantic.'''
+fr = '''Le projet 971 Chtchouka-B, appelé Akula par l'OTAN, est le sous-marin nucléaire d'attaque soviétique puis russe conçu par le bureau Malakhit et construit à Severodvinsk et au chantier Amour de Komsomolsk-sur-l'Amour. Le premier bâtiment, le K-284 Akula, est entré en service en décembre 1984, et la classe a été déployée pour la première fois en 1986. Quinze bâtiments ont été admis, et plusieurs coques tardives sont restées inachevées.
+
+Long d'environ 113 mètres pour environ 13 400 tonnes en plongée, l'Akula a une double coque, un réacteur à eau pressurisée OK-650 et une hélice à sept pales. C'est la première classe soviétique conçue pour la discrétion, avec une installation montée sur suspension antivibratoire, et son ensemble sonar MGK-540 Skat-3 réunit antennes d'étrave, de flanc et remorquée. Les vitesses publiées vont de 28 à 35 nœuds, avec une immersion d'essai de 480 à 520 mètres et un équipage de 62 à 73 personnes.
+
+Quatre tubes de 533 mm emportent des torpilles de type 53 ou des missiles, et quatre tubes de 650 mm des torpilles lourdes 65-76, pour une quarantaine d'armes ; les dernières coques tirent des missiles de croisière Kalibr par les tubes de 533 mm. Des propulseurs électriques escamotables permettent de manœuvrer discrètement à basse vitesse.
+
+Plusieurs bâtiments ont été retirés. Le Pantera, le Vepr et le Gepard servent dans la flotte du Nord, le Kouzbass dans la flotte du Pacifique, et d'autres sont en grand carénage ou en essais. Un bâtiment a été loué à l'Inde sous le nom de Chakra.
+
+Dans STORM, l'Akula est un sous-marin d'attaque russe rapide, assez discret mais vieillissant, qui reste une menace sérieuse pour les navires et les sous-marins en mer de Barents et dans l'Atlantique.'''
+
+[[ship]]
+name = "Pantera"
+pennant = "K-317"
+commissioned = 1990
+status = "active"
+source = "wikipedia-akula"
+note = "projet 971, flotte du Nord"
+
+[[ship]]
+name = "Vepr"
+pennant = "K-157"
+commissioned = 1995
+status = "active"
+source = "wikipedia-akula"
+note = "projet 971U (Akula II), flotte du Nord"
+
+[[ship]]
+name = "Gepard"
+pennant = "K-335"
+commissioned = 2001
+status = "active"
+source = "wikipedia-akula"
+note = "projet 971M (Akula III), flotte du Nord"
+
+[[ship]]
+name = "Kuzbass"
+pennant = "K-419"
+commissioned = 1992
+status = "active"
+source = "wikipedia-akula"
+note = "flotte du Pacifique"
+
+[[ship]]
+name = "Leopard"
+pennant = "K-328"
+commissioned = 1992
+status = "trials"
+source = "wikipedia-akula"
+note = "essais en mer en 2026 après refonte"
+
+[[ship]]
+name = "Volk"
+pennant = "K-461"
+commissioned = 1991
+status = "refit"
+source = "wikipedia-akula"
+note = "fin de refonte annoncée en 2028"
+
+[[ship]]
+name = "Tigr"
+pennant = "K-154"
+commissioned = 1993
+status = "refit"
+source = "wikipedia-akula"
+note = "fin de refonte annoncée en 2022 sans confirmation ; état non confirmé"
+
+[[ship]]
+name = "Samara"
+pennant = "K-295"
+commissioned = 1995
+status = "refit"
+source = "wikipedia-akula"
+note = "fin de modernisation annoncée en 2023 sans confirmation ; état non confirmé"
+
+[image]
+file = "images/subsurface/project-971.webp"
+title = "Akula submarine DN-SN-91-00616.JPG"
+author = "US Department of Defense (dodmedia.osd.mil)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3AAkula_submarine_DN-SN-91-00616.JPG"

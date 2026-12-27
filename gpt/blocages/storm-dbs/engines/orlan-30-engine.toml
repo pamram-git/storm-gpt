@@ -1,0 +1,12 @@
+key = "orlan-30-engine"
+name = "Moteur à combustion interne de l'Orlan-30 (modèle non publié)"
+kind = "piston"
+manufacturer = "inconnu"
+
+[power_max]
+value = 5220.0
+unit = "W"
+class = "E"
+like = "dbs:aircraft:orlan-30"
+why = "valeur indiquée par P : 7 ch, soit 5 220 W ; moteur thermique de type automobile ; puissance non publiée dans les sources lues (ministère ukrainien, GUR, Wikipédia en russe, dont le tableau laisse la puissance vide) ; cohérente avec la consommation de 2,4 L/h indiquée par P (1,78 kg/h, soit 340 g/kWh à pleine puissance)"
+note = "moteur à combustion interne, sans modèle ni puissance dans la publication du ministère ukrainien"

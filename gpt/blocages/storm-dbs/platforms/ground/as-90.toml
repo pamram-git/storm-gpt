@@ -1,0 +1,167 @@
+key = "as-90"
+name = "AS-90"
+category = "self-propelled-artillery"
+nations = ["UA"]
+manufacturer = "BAE Systems (VSEL)"
+official = "AS-90 Braveheart"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-as-90"
+note = "armée britannique de 1993 à 2025 ; tous les AS-90 britanniques donnés à l Ukraine en mai 2025, remplacés par le RCH 155"
+
+[length]
+value = 9.9
+unit = "m"
+class = "P"
+source = "wikipedia-as-90"
+
+[width]
+value = 3.4
+unit = "m"
+class = "P"
+source = "wikipedia-as-90"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-as-90"
+
+[mass_combat]
+value = 45000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-as-90"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-as-90"
+
+[power]
+value = 490000.0
+unit = "W"
+class = "P"
+source = "wikipedia-as-90"
+note = "Cummins VTA-903T, 660 ch"
+
+[speed_max_road]
+value = 15.28
+unit = "m/s"
+class = "P"
+source = "wikipedia-as-90"
+note = "55 km/h"
+
+[range_road]
+value = 370000.0
+unit = "m"
+class = "P"
+source = "wikipedia-as-90"
+
+[steel_hull_side]
+value = 0.017
+unit = "m"
+class = "P"
+source = "wikipedia-as-90"
+note = "« All-welded steel armour 17 mm max thickness »"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 484.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 726.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 484.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 726.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.017
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "17 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:l31-155"
+source = "wikipedia-as-90"
+
+[weapon.count]
+value = 48
+unit = "1"
+class = "P"
+source = "wikipedia-as-90"
+note = "48 projectiles et charges (31 en tourelle, 17 en caisse)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-as-90"
+note = "mitrailleuse L7 de 7,62 mm (famille FN MAG)"
+
+[weapon.count]
+value = 1000
+unit = "1"
+class = "P"
+source = "wikipedia-as-90"
+note = "« 1000 MG rounds »"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/as-90.webp"
+title = "AS-90 self-propelled artillery.JPG"
+author = "Pfc. Rhonda J. Roth-Cameron, U.S. Army"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:AS-90_self-propelled_artillery.JPG"
+
+[description]
+sources = ["wikipedia-as-90"]
+updated = "2026-11-30"
+en = '''The AS-90 is a British tracked self-propelled howitzer built by VSEL, later BAE Systems, and delivered to the British Army from 1992. It replaced the older M109 and Abbot, and served in the Gulf, Bosnia and Iraq.
+
+Weighing about 45 tonnes, the AS-90 has a 155 mm gun of 39 calibres in a fully armoured turret, firing standard shells to about 25 kilometres and extended-range shells to about 30 kilometres, with a burst rate of three rounds in ten seconds. It carries a crew of five and about forty-eight rounds, and has an inertial navigation and gun-laying system that lets it come into action quickly. The United Kingdom supplied its AS-90s to Ukraine from 2023 and is replacing them with the Archer while awaiting a new system.
+
+In STORM the AS-90 is a British tracked 155 mm howitzer, well protected but with a shorter barrel than modern guns.'''
+fr = '''L'AS-90 est un obusier automoteur chenillé britannique construit par VSEL, puis BAE Systems, et livré à la British Army à partir de 1992. Il a remplacé les M109 et Abbot plus anciens, et a servi dans le Golfe, en Bosnie et en Irak.
+
+D'environ 45 tonnes, l'AS-90 a un canon de 155 mm de 39 calibres dans une tourelle entièrement blindée, qui tire des obus standard à environ 25 kilomètres et des obus à portée accrue à environ 30 kilomètres, avec une rafale de trois coups en dix secondes. Il emporte un équipage de cinq et environ quarante-huit coups, et dispose d'un système de navigation inertielle et de pointage qui lui permet de se mettre en batterie rapidement. Le Royaume-Uni a fourni ses AS-90 à l'Ukraine à partir de 2023 et les remplace par l'Archer en attendant un nouveau système.
+
+Dans STORM, l'AS-90 est un obusier britannique chenillé de 155 mm, bien protégé mais doté d'un tube plus court que les canons modernes.'''

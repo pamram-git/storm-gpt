@@ -1,0 +1,19 @@
+key = "9s32me"
+name = "9S32ME (S-300V4, guidage multivoie)"
+official = "9С32МЕ"
+kind = "radar-ground-air-search"
+manufacturer = "Almaz-Antey"
+
+[range_max]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-300v"
+note = "portée de la station de guidage 9S32M de l S-300V ; version ME de l Antey-2500/4000 non publiée"
+
+[tracks_max]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-s-300vm"
+note = "24 canaux d illumination, jusqu à 24 cibles aérodynamiques ou 16 cibles balistiques"

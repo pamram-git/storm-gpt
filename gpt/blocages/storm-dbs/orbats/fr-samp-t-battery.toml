@@ -1,0 +1,25 @@
+key = "fr-samp-t-battery"
+name = "Batterie SAMP/T Mamba"
+nations = ["FR"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:samp-t-launcher"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "csis-samp-t"
+note = "jusqu à six lanceurs de huit missiles, un radar Arabel, un poste de commandement"
+
+[[member]]
+key = "dbs:ground:arabel"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "csis-samp-t"

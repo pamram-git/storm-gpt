@@ -1,0 +1,81 @@
+key = "ram-block-2"
+name = "RAM Block 2 (RIM-116C)"
+official = "RIM-116 Rolling Airframe Missile Block 2"
+kind = "surface-to-air-missile"
+nations = ["US", "DE", "GR"]
+manufacturer = "Raytheon, Diehl Defence"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "usn-ram"
+ref = "Date deployed"
+note = "mai 2015"
+
+[length]
+value = 2.88
+unit = "m"
+class = "P"
+source = "usn-ram"
+
+[diameter]
+value = 0.1587
+unit = "m"
+class = "P"
+source = "usn-ram"
+
+[span]
+value = 0.3217
+unit = "m"
+class = "P"
+source = "usn-ram"
+
+[mass]
+value = 88.2
+unit = "kg"
+class = "P"
+source = "usn-ram"
+
+[guidance]
+value = "passive radio frequency and infrared"
+class = "P"
+source = "mbda-de-ram"
+ref = "Seeker"
+
+[range_max]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "mbda-de-ram"
+note = "publié comme supérieur à 10 km"
+
+[warhead_mass]
+value = 11.3
+unit = "kg"
+class = "P"
+source = "wikipedia-rim-116"
+note = "charge de la famille RIM-116"
+
+[speed_max]
+value = 694.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-rim-116"
+note = "plus de Mach 2 (famille RIM-116), valeur basse"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 3.97
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

@@ -1,0 +1,16 @@
+key = "pl-fa-50pl-squadron"
+name = "Eskadra FA-50PL"
+nations = ["PL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:fa-50pl"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-f-16c-block-52-squadron"
+why = "Flotte de 36 FA-50PL attendue en escadrons de chasse polonais ; on retient la taille de l'escadron F-16 de la même force."
+note = "Effectif non publié par escadron, aligné sur l'escadron F-16 polonais."

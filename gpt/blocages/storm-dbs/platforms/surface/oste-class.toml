@@ -1,0 +1,218 @@
+key = "oste-class"
+name = "Oste (navire collecteur de renseignements)"
+official = "Oste-Klasse (Typ 423), Flottendienstboot"
+category = "auxiliary"
+nations = ["DE"]
+manufacturer = "Flensburger Schiffbau-Gesellschaft"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "wikipedia-oste-class"
+note = "Oste admis le 30 juillet 1988 ; trois navires (Oste, Oker, Alster)"
+
+[length]
+value = 83.5
+unit = "m"
+class = "P"
+source = "bundeswehr-oste-class"
+
+[beam]
+value = 14.6
+unit = "m"
+class = "P"
+source = "bundeswehr-oste-class"
+
+[draught]
+value = 6.2
+unit = "m"
+class = "P"
+source = "bundeswehr-oste-class"
+note = "Wikipedia donne 4,2 m ; valeur de l'armée retenue"
+
+[displacement_full]
+value = 3200000.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-oste-class"
+note = "3 200 t"
+
+[power]
+value = 6600000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-oste-class"
+note = "deux diesels et deux moteurs électriques, puissance totale"
+
+[speed_max]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "bundeswehr-oste-class"
+note = "jusqu'à 20 nœuds (Wikipedia : 21 nœuds)"
+
+[range_cruise]
+value = 9000000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-oste-class"
+note = "plus de 9 000 km de rayon d'action (Wikipedia : plus de 5 000 milles nautiques) ; vitesse non précisée"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "E"
+like = "dbs:surface:elettra"
+why = "vitesse du rayon d'action non publiée ; navire collecteur de renseignements de même rôle et de même déplacement (3 180 t contre 3 200 t) : vitesse publiée de sa distance franchissable (12 nœuds) reprise"
+
+[crew]
+value = 48
+unit = "persons"
+class = "P"
+source = "bundeswehr-oste-class"
+note = "équipage permanent ; jusqu'à 39 spécialistes du renseignement en plus"
+
+[visual_range]
+value = 25400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 16300.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 8150.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 32600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 9780.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 16300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 125.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 14.79
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "bundeswehr-oste-class"
+note = "quatre mitrailleuses lourdes de 12,7 mm ; capteurs de renseignement électromagnétique, électro-optique et hydroacoustique, de types et nombre secrets, non modélisés"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "bundeswehr-oste-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Oste"
+pennant = "A52"
+commissioned = 1988
+status = "active"
+source = "wikipedia-oste-class"
+
+[[ship]]
+name = "Oker"
+pennant = "A53"
+commissioned = 1988
+status = "active"
+source = "wikipedia-oste-class"
+
+[[ship]]
+name = "Alster"
+pennant = "A50"
+commissioned = 1989
+status = "active"
+source = "bundeswehr-oste-class"
+note = "30 juin 1989 selon l'armée, 5 octobre 1989 selon Wikipedia"
+
+[description]
+sources = ["wikipedia-oste-class", "bundeswehr-oste-class"]
+updated = "2026-12-02"
+en = '''The Oste class (Type 423) are the German Navy's fleet service ships, in practice signals intelligence collection vessels. Three were built by Flensburger Schiffbau-Gesellschaft: Oste and Oker were commissioned in 1988 and Alster in 1989. They gather electronic, electro-optical and acoustic intelligence, mainly in the Baltic and North Seas but also on deployments further afield, and are based at Eckernförde. They are to be replaced by the Type 424 class around 2029 to 2031.
+
+The ships are 83.5 m long and 14.6 m wide, with a draught of 6.2 m according to the Bundeswehr and a full-load displacement of about 3 200 tonnes. A diesel-electric plant of two diesels and two electric motors, 6.6 MW in total, gives up to 20 knots and a range of more than 9 000 km. The permanent crew is 48, and up to 39 intelligence specialists can be embarked. The types and number of their collection sensors are classified and are not represented. Self-defence is limited to four 12.7 mm machine guns.
+
+In STORM the Oste class is a lightly armed surveillance ship that watches an area for long periods, and its main limitation is that its intelligence sensors are not modelled and that it cannot defend itself against any serious threat.'''
+fr = '''Les navires de la classe Oste (Type 423) sont les bâtiments de service de la flotte de la Marine allemande, en pratique des navires collecteurs de renseignement électromagnétique. Trois ont été construits par la Flensburger Schiffbau-Gesellschaft : l'Oste et l'Oker ont été admis au service en 1988, l'Alster en 1989. Ils recueillent du renseignement électronique, optronique et acoustique, surtout en Baltique et en mer du Nord mais aussi lors de déploiements plus lointains, et sont basés à Eckernförde. Ils doivent être remplacés par la classe Type 424 vers 2029 à 2031.
+
+Les navires mesurent 83,5 m de long et 14,6 m de large, pour un tirant d'eau de 6,2 m selon la Bundeswehr et un déplacement en charge d'environ 3 200 tonnes. Une propulsion diesel-électrique à deux diesels et deux moteurs électriques, de 6,6 MW au total, leur donne jusqu'à 20 nœuds et un rayon d'action de plus de 9 000 km. L'équipage permanent est de 48 marins, et jusqu'à 39 spécialistes du renseignement peuvent être embarqués. Les types et le nombre de leurs capteurs de recueil sont secrets et ne sont pas représentés. L'autodéfense se limite à quatre mitrailleuses de 12,7 mm.
+
+Dans STORM, la classe Oste est un navire de surveillance peu armé qui observe une zone pendant de longues périodes, et sa principale limite est que ses capteurs de renseignement ne sont pas modélisés et qu'elle ne peut se défendre contre aucune menace sérieuse.'''
+
+[image]
+file = "images/surface/oste-class.webp"
+title = "Oste vor Eckernförde.jpg"
+author = "Mef.ellingen"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Oste_vor_Eckernf%C3%B6rde.jpg"
+illustration = true
+note = "A52 Oste devant Eckernförde"

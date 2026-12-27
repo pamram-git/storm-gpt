@@ -1,0 +1,15 @@
+key = "nl-cv9035nl-company"
+name = "Pantserinfanteriecompagnie CV9035NL"
+nations = ["NL"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:cv9035nl"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:ee-cv9035nl-company"
+why = "Effectif néerlandais non publié ; même véhicule et même doctrine que la compagnie CV9035 estonienne."

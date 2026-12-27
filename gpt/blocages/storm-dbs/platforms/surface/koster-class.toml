@@ -1,0 +1,250 @@
+key = "koster-class"
+name = "Koster (chasseur de mines)"
+official = "Kosterklass"
+category = "mine-warfare"
+nations = ["SE"]
+manufacturer = "Karlskronavarvet (Kockums)"
+
+[in_service]
+value = 1986
+unit = "year"
+class = "P"
+source = "wikipedia-koster-class"
+note = "Koster (M73) admis en novembre 1986, Ulvön en 1992 ; cinq en service en 2026, deux en modernisation par Saab"
+
+[length]
+value = 47.5
+unit = "m"
+class = "P"
+source = "wikipedia-koster-class"
+
+[beam]
+value = 9.6
+unit = "m"
+class = "P"
+source = "wikipedia-koster-class"
+
+[draught]
+value = 2.3
+unit = "m"
+class = "P"
+source = "naval-technology-koster"
+note = "valeur de la page Naval Technology consacrée à la classe Landsort, mise à niveau en classe Koster"
+
+[displacement_full]
+value = 350000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-koster-class"
+note = "350 t ; 360 t selon Naval Technology"
+
+[power]
+value = 1190000.0
+unit = "W"
+class = "P"
+source = "naval-technology-koster"
+note = "quatre diesels Saab Scania, 1 600 ch au total, hélices Voith-Schneider"
+
+[speed_max]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-koster-class"
+note = "15 nœuds"
+
+[range_cruise]
+value = 2778000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:gaeta-class"
+why = "distance franchissable non publiée dans une source admise ; chasseur de mines côtier en plastique renforcé de verre de taille voisine (697 t contre 350 t) : distance publiée (1 500 milles) reprise"
+
+[range_cruise_speed]
+value = 3.09
+unit = "m/s"
+class = "E"
+like = "dbs:surface:gaeta-class"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée du Gaeta (6 nœuds) reprise"
+
+[crew]
+value = 28
+unit = "persons"
+class = "P"
+source = "wikipedia-koster-class"
+
+[visual_range]
+value = 14500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 590.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 295.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 1180.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 354.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 590.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 116.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 8.41
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:bofors-40-mk4"
+source = "wikipedia-koster-class"
+ref = "Armament"
+note = "canon Bofors de 40 mm L/70 (modèle précis non publié ; Mk4 retenu)"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-koster-class"
+ref = "Armament"
+note = "deux mitrailleuses Ksp 58 de 7,62 mm (FN MAG sous licence)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-koster-class"
+
+[[sensor]]
+key = "dbs:sensor:hms-12m"
+source = "wikipedia-koster-class"
+ref = "Sensors"
+note = "sonar de coque à large bande Atlas HMS-12M (la page de Naval Technology donne le TSM 2022 avant la modernisation)"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-koster-class"
+note = "capacité Link 16 de la modernisation"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Koster"
+pennant = "M73"
+commissioned = 1986
+status = "active"
+source = "wikipedia-koster-class"
+
+[[ship]]
+name = "Kullen"
+pennant = "M74"
+commissioned = 1986
+status = "active"
+source = "wikipedia-koster-class"
+
+[[ship]]
+name = "Vinga"
+pennant = "M75"
+commissioned = 1987
+status = "active"
+source = "wikipedia-koster-class"
+
+[[ship]]
+name = "Ven"
+pennant = "M76"
+commissioned = 1988
+status = "active"
+source = "wikipedia-koster-class"
+
+[[ship]]
+name = "Ulvön"
+pennant = "M77"
+commissioned = 1992
+status = "active"
+source = "wikipedia-koster-class"
+
+[description]
+sources = ["wikipedia-koster-class", "naval-technology-koster"]
+updated = "2026-12-02"
+en = '''The Koster class is a group of mine countermeasures vessels built by Karlskronavarvet (Kockums) for the Swedish Navy. Koster (M73) entered service in November 1986 and Ulvon (M77) in 1992. Five ships are in service, and two are being modernised by Saab.
+
+Each ship is 47.5 m long, 9.6 m in beam and about 2.3 m in draught, displacing 350 tonnes. Four Saab Scania diesels totalling about 1,190 kW drive Voith-Schneider propellers, for a speed of 15 knots. The crew is 28. Armament is a single 40 mm Bofors L/70 gun and two 7.62 mm Ksp 58 machine guns, a Swedish licence version of the FN MAG. The sensor is an Atlas HMS-12M wide-band hull sonar, and the modernisation adds Link 16 capability.
+
+In STORM the Koster is a coastal mine countermeasures ship that finds mines for the Swedish Navy, with a hull small enough to work close to shore. Its main limit is its light armament and low speed, so it needs protection from other units when operating outside sheltered waters.'''
+fr = '''La classe Koster est un groupe de bâtiments de guerre des mines construits par Karlskronavarvet (Kockums) pour la marine suédoise. Le Koster (M73) est entré en service en novembre 1986 et l'Ulvön (M77) en 1992. Cinq navires sont en service, et deux sont en cours de modernisation par Saab.
+
+Chaque navire mesure 47,5 m de long, 9,6 m de large et environ 2,3 m de tirant d'eau, pour un déplacement de 350 tonnes. Quatre diesels Saab Scania totalisant environ 1 190 kW entraînent des hélices Voith-Schneider, pour une vitesse de 15 nœuds. L'équipage est de 28 personnes. L'armement comprend un seul canon Bofors de 40 mm L/70 et deux mitrailleuses Ksp 58 de 7,62 mm, version suédoise sous licence de la FN MAG. Le capteur est un sonar de coque à large bande Atlas HMS-12M, et la modernisation apporte une capacité Link 16.
+
+Dans STORM, le Koster est un bâtiment côtier de guerre des mines qui détecte les mines pour la marine suédoise, avec une coque assez petite pour travailler près du rivage. Sa principale limite est son armement léger et sa faible vitesse : il a besoin de la protection d'autres unités hors des eaux abritées.'''
+
+[image]
+file = "images/surface/koster-class.webp"
+title = "HMS Kullen 2011.jpg"
+author = "Esquilo"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:HMS_Kullen_2011.jpg"
+illustration = true
+note = "Choix automatique sur titre et description Commons, non vérifié visuellement : HMS Kullen 2011.jpg"

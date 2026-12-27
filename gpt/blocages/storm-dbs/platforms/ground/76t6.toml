@@ -1,0 +1,104 @@
+key = "76t6"
+name = "76T6 (radar d'engagement multimode du S-500)"
+official = "76Т6"
+category = "ground-radar"
+nations = ["RU"]
+manufacturer = "Almaz-Antey"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-s-500"
+note = "premier régiment de S-500 mis en service en 2021 (wikipedia-s-500)"
+
+[chassis]
+value = "BAZ-6909-022"
+class = "P"
+source = "wikipedia-s-500"
+note = "camion 8×8 BAZ-6909-022"
+
+[length]
+value = 11.3
+unit = "m"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-6909 de base ; la variante porteuse du radar peut différer ; 11 300 mm (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[width]
+value = 2.75
+unit = "m"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-6909 de base ; la variante porteuse du radar peut différer ; 2 750 mm (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "E"
+like = "dbs:ground:50p6-tel"
+why = "châssis nu BAZ-6909 de base ; la variante porteuse du radar peut différer ; 80 km/h. Truck-encyclopedia donne 60 à 70 km/h (S-300P/S-400/S-500 Air Defence System Vehicles)"
+
+[rcs_front]
+value = 631.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 947.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 631.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 947.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:76t6"
+source = "wikipedia-s-500"
+ref = "Radars"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-s-500", "armyrecognition-s-500"]
+updated = "2026-12-17"
+en = '''The 76T6 is the multimode engagement radar of the Russian S-500 Prometheus system, mounted on an eight-wheeled BAZ-6909-022 truck. It is the fire-control radar that tracks the targets handed over by the acquisition radars and guides the 40N6M missiles of the battery, while a second radar, the 77T6 on a ten-wheeled chassis, is dedicated to anti-ballistic engagements.
+
+Its performance is not published in an open source: the band and the range of the 76T6 are unknown, and the value used in STORM is an estimate based on the 92N6E radar of the S-400, from which it descends. Like all radars of this kind it is a priority target for anti-radiation missiles and electronic warfare.
+
+In STORM the 76T6 is the fire-control radar of the S-500 battery for aircraft and cruise missiles.'''
+fr = '''Le 76T6 est le radar d'engagement multimode du système russe S-500 Prometheus, monté sur un camion à huit roues BAZ-6909-022. C'est le radar de conduite de tir qui poursuit les cibles transmises par les radars de veille et guide les missiles 40N6M de la batterie, tandis qu'un second radar, le 77T6 sur châssis à dix roues, est consacré aux engagements antibalistiques.
+
+Ses performances ne sont pas publiées dans une source ouverte : la bande et la portée du 76T6 sont inconnues, et la valeur retenue dans STORM est une estimation fondée sur le radar 92N6E du S-400, dont il descend. Comme tous les radars de ce type, c'est une cible prioritaire des missiles antiradars et de la guerre électronique.
+
+Dans STORM, le 76T6 est le radar de conduite de tir de la batterie de S-500 contre les avions et les missiles de croisière.'''

@@ -1,0 +1,253 @@
+key = "f-4e-aup"
+name = "F-4E AUP Phantom II (Peace Icarus 2000)"
+category = "fighter"
+nations = ["GR"]
+manufacturer = "McDonnell Douglas (modernisation DASA et HAI)"
+official = "F-4E AUP / PI 2000"
+derived_from = "McDonnell Douglas F-4E Phantom II"
+
+[in_service]
+value = 2002
+unit = "year"
+class = "P"
+source = "wikipedia-hellenic-air-force"
+note = "programme Peace Icarus 2000 décidé en 1998 avec DASA et HAI, premier appareil modernisé livré à Andravida en décembre 2002 ; 39 appareils prévus, 16 en service en octobre 2026 après la perte d'un appareil le 5 septembre 2026 (aerocorner-greek-air-force-2026) ; retrait annoncé en mars 2024, sans date"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+
+[length]
+value = 19.2
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "63 pieds, cellule F-4E"
+
+[span]
+value = 11.7
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+
+[height]
+value = 5.0
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+
+[wing_area]
+value = 49.2
+unit = "m2"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+
+[mass_empty]
+value = 13757.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "30 328 livres, cellule d'origine ; la masse de la version AUP n'est pas publiée"
+
+[mass_max]
+value = 28030.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "61 795 livres"
+
+[fuel_internal]
+value = 5879.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "12 961 livres (7 550 L) en interne"
+
+[payload_max]
+value = 8480.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "18 650 livres d'emports sur neuf points d'emport"
+
+[speed_max_altitude]
+value = 658.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "2 370 km/h (Mach 2,23) à 12 000 m"
+
+[ceiling]
+value = 18000.0
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "60 000 pieds"
+
+[climb_rate]
+value = 210.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "41 300 pieds par minute"
+
+[range_internal]
+value = 680000.0
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "rayon d'action de combat, 370 milles marins"
+
+[range_ferry]
+value = 2699000.0
+unit = "m"
+class = "P"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "1 457 milles marins"
+
+[rcs_front]
+value = 5.77
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 28.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 8.65
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 34.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00218
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:j79-ge-17a"
+count = 2
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications (F-4E)"
+
+[[sensor]]
+key = "dbs:sensor:apg-65"
+source = "wikipedia-hellenic-air-force"
+ref = "F-4E Phantom II"
+note = "radar du programme Peace Icarus 2000, de la famille de celui du F/A-18 (la page écrit AN/APQ-65YG, la presse AN/APG-65 : fiche du radar de la famille APG-65, version grecque non publiée)"
+
+[[weapon]]
+key = "dbs:weapon:m61a1"
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications"
+note = "canon M61A1 de 20 mm sous le nez, 640 coups, à partir du F-4E"
+
+[[loadout]]
+key = "bidons"
+name = "Convoyage : 1 réservoir de 600 gal, 2 de 370 gal"
+items = [{ store = "dbs:munition:fuel-tank-600gal-f-4", count = 1 }, { store = "dbs:munition:fuel-tank-370gal", count = 2 }]
+source = "wikipedia-f-4-phantom-ii"
+ref = "Specifications, fuel capacity"
+note = "réservoirs donnés pour le F-4 en général, pas pour cette version. Aucune configuration armée propre à la version trouvée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées ; la page wikipedia-hellenic-air-force cite l'AIM-120B pour la version AUP (pas de fiche de cette version, donc pas d'emport modélisé)"
+
+[[store]]
+key = "dbs:munition:fuel-tank-600gal-f-4"
+source = "usaf-163atkw-f-4e"
+ref = "Performance"
+note = "un réservoir ventral de 600 gallons ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-370gal"
+source = "usaf-163atkw-f-4e"
+ref = "Performance"
+note = "deux réservoirs de 370 gallons sous les ailes ; emport choisi par le scénario"
+
+[description]
+sources = ["wikipedia-f-4-phantom-ii", "wikipedia-hellenic-air-force", "aerocorner-greek-air-force-2026"]
+updated = "2026-12-02"
+en = '''The F-4E AUP is the F-4E Phantom II, a two-seat twin-engine fighter-bomber made by McDonnell Douglas, as upgraded under the Peace Icarus 2000 programme for the Hellenic Air Force. The programme was decided in 1998 with DASA and Hellenic Aerospace Industry, and the first modernised aircraft was delivered at Andravida in December 2002. Thirty-nine aircraft were planned; 16 were in service in October 2026 after one was lost on 5 September 2026. Retirement was announced in March 2024, without a date.
+
+The airframe is the original one: 19.2 m long, 11.7 m in span, 5.0 m high, with a maximum mass of 28 030 kg, a ceiling of 18 000 m and two J79 turbojets. The main change is a radar of the APG-65 family, as on the F/A-18. The gun is a 20 mm M61A1 with 640 rounds, and the sources mention the AIM-120B missile for this version.
+
+In STORM the AUP is a Greek multirole fighter close to the end of its career. Its main limit is that the Greek radar version is not published, so a family value is used, and no weapon load is modelled for the upgraded aircraft.'''
+fr = '''Le F-4E AUP est le F-4E Phantom II, chasseur-bombardier biplace et bimoteur de McDonnell Douglas, tel que modernisé dans le programme Peace Icarus 2000 pour l'armée de l'air hellénique. Le programme a été décidé en 1998 avec DASA et Hellenic Aerospace Industry, et le premier appareil modernisé a été livré à Andravida en décembre 2002. Trente-neuf appareils étaient prévus ; 16 étaient en service en octobre 2026 après la perte d'un appareil le 5 septembre 2026. Le retrait a été annoncé en mars 2024, sans date.
+
+La cellule est celle d'origine : 19,2 m de long, 11,7 m d'envergure, 5,0 m de haut, avec une masse maximale de 28 030 kg, un plafond de 18 000 m et deux turboréacteurs J79. Le principal changement est un radar de la famille APG-65, comme sur le F/A-18. Le canon est un M61A1 de 20 mm avec 640 coups, et les sources mentionnent le missile AIM-120B pour cette version.
+
+Dans STORM, l'AUP est un chasseur polyvalent grec proche de la fin de sa carrière. Sa principale limite est que la version grecque du radar n'est pas publiée, une valeur de famille est donc employée, et qu'aucune dotation d'armement n'est modélisée pour l'appareil modernisé.'''
+
+[image]
+file = "images/air/f-4e-aup.webp"
+title = "McDonnell Douglas F-4E (AUP) Phantom II 01522 - Hellenic Air Force 5D4 1923 (53920926144).jpg"
+author = "Ronnie Macdonald from Chelmsford, United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0/"
+page = "https://commons.wikimedia.org/wiki/File:McDonnell_Douglas_F-4E_(AUP)_Phantom_II_01522_-_Hellenic_Air_Force_5D4_1923_(53920926144).jpg"
+illustration = true
+note = "F-4E AUP grec 01522"

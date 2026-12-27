@@ -1,0 +1,15 @@
+key = "de-ensdorf-group"
+name = "Ensdorf-Klasse Minenjagd-Gruppe"
+nations = ["DE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:ensdorf-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-einsatzflottille-1"
+note = "Pegnitz et Siegburg, surtout affectés à l'entraînement"

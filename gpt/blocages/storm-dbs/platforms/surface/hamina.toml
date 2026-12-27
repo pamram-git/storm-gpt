@@ -1,0 +1,260 @@
+key = "hamina"
+name = "Hamina (après modernisation)"
+category = "corvette"
+nations = ["FI"]
+manufacturer = "Aker Finnyards"
+official = "Haminan-luokan ohjusvene"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-hamina"
+note = "FNS Hamina en 1998 ; modernisation achevée en avril 2022"
+
+[length]
+value = 51.0
+unit = "m"
+class = "P"
+source = "wikipedia-hamina"
+
+[beam]
+value = 8.5
+unit = "m"
+class = "P"
+source = "wikipedia-hamina"
+
+[draught]
+value = 1.7
+unit = "m"
+class = "P"
+source = "wikipedia-hamina"
+
+[displacement_full]
+value = 250000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hamina"
+note = "déplacement de 250 t"
+
+[power]
+value = 5520000.0
+unit = "W"
+class = "P"
+source = "wikipedia-hamina"
+note = "deux MTU 16V 538 TB93, hydrojets"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "wikipedia-hamina"
+note = "plus de 30 nœuds"
+
+[range_cruise]
+value = 926000.0
+unit = "m"
+class = "P"
+source = "wikipedia-hamina"
+note = "500 milles nautiques"
+
+[crew]
+value = 26
+unit = "persons"
+class = "P"
+source = "wikipedia-hamina"
+
+[range_cruise_speed]
+value = 11.83
+unit = "m/s"
+class = "P"
+source = "dmn-hamina"
+note = "vitesse économique d environ 23 nœuds"
+
+[visual_range]
+value = 15500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 356.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 178.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 712.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 214.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 356.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 115.6
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.03
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[store]]
+key = "dbs:munition:gabriel-v"
+source = "wikipedia-hamina"
+ref = "Armament"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-hamina"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:umkhonto-ir"
+source = "wikipedia-hamina"
+ref = "Armament"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-hamina"
+ref = "Armament"
+
+[[weapon]]
+key = "dbs:weapon:bofors-40-mk4"
+source = "wikipedia-hamina"
+ref = "Armament"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[sensor]]
+key = "dbs:sensor:trs-3d"
+source = "wikipedia-hamina"
+ref = "Sensors"
+note = "TRS-3D/16-ES"
+
+[[weapon]]
+key = "dbs:weapon:nsvt"
+source = "wikipedia-hamina"
+note = "3 mitrailleuses de 12,7 mm après modernisation (NSV selon la fiche technique), dont une sur tourelleau Trackfire"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-hamina"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/hamina.webp"
+title = "Missile boat Pori South Harbor 1.JPG"
+author = "MKFI"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3AMissile_boat_Pori_South_Harbor_1.JPG"
+
+[description]
+sources = ["wikipedia-hamina", "wikipedia-gabriel", "wikipedia-umkhonto"]
+updated = "2026-11-30"
+en = '''The Hamina class consists of four Finnish fast attack craft commissioned between 1998 and 2006, designed for combat in the archipelagos and coastal waters of the Gulf of Finland and the Baltic Sea. With a displacement of only about 250 tonnes, an aluminium hull and a composite superstructure shaped to reduce radar and infrared signatures, they rely on speed, manoeuvrability and the cover offered by islands to approach and strike before being detected. Water-jet propulsion lets them operate in shallow waters.
+
+A mid-life upgrade completed in the early 2020s extended their service life and renewed their weapons and sensors: Israeli Gabriel 5 anti-ship missiles replaced the earlier missiles, the Umkhonto infrared-guided air defence missiles fired from vertical launchers were retained, and the ships received new surveillance radars, electro-optical systems and a modernised combat system, as well as anti-submarine capability with a hull sonar. A Bofors 40 mm Mk4 gun and heavy machine guns complete the armament, and the ships can lay mines.
+
+In STORM the Hamina is a small, fast and hard-to-detect Finnish missile craft, dangerous in coastal waters but vulnerable in open sea.'''
+fr = '''La classe Hamina compte quatre patrouilleurs lance-missiles rapides finlandais mis en service entre 1998 et 2006, conçus pour le combat dans les archipels et les eaux côtières du golfe de Finlande et de la Baltique. D'un déplacement d'environ 250 tonnes seulement, avec une coque en aluminium et des superstructures en composites dessinées pour réduire les signatures radar et infrarouge, ils comptent sur la vitesse, la manœuvrabilité et le couvert des îles pour approcher et frapper avant d'être détectés. Une propulsion par hydrojets leur permet d'opérer en eaux peu profondes.
+
+Une modernisation à mi-vie achevée au début des années 2020 prolonge leur service et renouvelle armes et capteurs : des missiles antinavires israéliens Gabriel 5 remplacent les missiles précédents, les missiles antiaériens à guidage infrarouge Umkhonto tirés depuis des lanceurs verticaux sont conservés, et les navires reçoivent de nouveaux radars de veille, des systèmes électro-optiques et un système de combat modernisé, ainsi qu'une capacité anti-sous-marine avec un sonar de coque. Un canon Bofors de 40 mm Mk4 et des mitrailleuses lourdes complètent l'armement, et les navires peuvent poser des mines.
+
+Dans STORM, le Hamina est un petit navire lance-missiles finlandais rapide et difficile à détecter, dangereux en eaux côtières mais vulnérable en haute mer.'''
+
+[[ship]]
+name = "Hamina"
+pennant = "80"
+commissioned = 1998
+status = "active"
+source = "wikipedia-hamina"
+note = "en service ; modernisation des quatre navires achevée en avril 2022, service prévu jusqu au milieu des années 2030"
+
+[[ship]]
+name = "Tornio"
+pennant = "81"
+commissioned = 2003
+status = "active"
+source = "wikipedia-hamina"
+note = "en service ; modernisation des quatre navires achevée en avril 2022, service prévu jusqu au milieu des années 2030"
+
+[[ship]]
+name = "Hanko"
+pennant = "82"
+commissioned = 2005
+status = "active"
+source = "wikipedia-hamina"
+note = "en service ; modernisation des quatre navires achevée en avril 2022, service prévu jusqu au milieu des années 2030"
+
+[[ship]]
+name = "Pori"
+pennant = "83"
+commissioned = 2006
+status = "active"
+source = "wikipedia-hamina"
+note = "en service ; modernisation des quatre navires achevée en avril 2022, service prévu jusqu au milieu des années 2030"

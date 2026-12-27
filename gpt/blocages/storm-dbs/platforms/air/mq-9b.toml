@@ -1,0 +1,178 @@
+key = "mq-9b"
+name = "MQ-9B SkyGuardian / SeaGuardian"
+category = "male-drone"
+nations = ["BE", "PL", "DK"]
+manufacturer = "General Atomics Aeronautical Systems"
+official = "MQ-9B SkyGuardian / SeaGuardian"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "ga-asi-mq-9b-datasheet-2023"
+note = "premières livraisons du Protector RG Mk1 britannique en 2023 ; les dates d'entrée en service diffèrent selon les utilisateurs et les variantes ; Belgique, Pologne et Danemark sont clients (Danemark : commande de quatre appareils en juillet 2025)"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "ga-asi-mq-9b-datasheet-2023"
+note = "aéronef piloté à distance"
+
+[length]
+value = 11.7
+unit = "m"
+class = "P"
+source = "ga-asi-mq-9b-datasheet-2023"
+
+[span]
+value = 24.0
+unit = "m"
+class = "P"
+source = "ga-asi-mq-9b-datasheet-2023"
+
+[mass_max]
+value = 5670.0
+unit = "kg"
+class = "P"
+source = "ga-asi-mq-9b-datasheet-2023"
+
+[fuel_internal]
+value = 2722.0
+unit = "kg"
+class = "P"
+source = "ga-asi-mq-9b-2026"
+note = "6 000 livres ; valeur du constructeur reprise de la famille MQ-9B"
+
+[payload_max]
+value = 2155.0
+unit = "kg"
+class = "P"
+source = "ga-asi-mq-9b-datasheet-2023"
+note = "jusqu'à 2 155 kg en charges externes, en plus de 363 kg en soute ; configuration de charge variable"
+
+[speed_max]
+value = 108.06
+unit = "m/s"
+class = "P"
+source = "ga-asi-transatlantic"
+note = "210 nœuds vrais, soit environ 389 km/h"
+
+[ceiling]
+value = 12192.0
+unit = "m"
+class = "P"
+source = "ga-asi-mq-9b-datasheet-2023"
+note = "plus de 40 000 pieds ; 40 000 pieds retenus"
+
+[endurance]
+value = 144000
+unit = "s"
+class = "P"
+source = "ga-asi-mq-9b-datasheet-2023"
+note = "plus de 40 heures ; 40 h retenues"
+
+[range_ferry]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "ga-asi-transatlantic"
+note = "plus de 6 000 milles nautiques ; 6 000 retenus"
+
+[rcs_front]
+value = 1.53
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 6.13
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 2.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 7.66
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000245
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 6200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 3.58
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:tpe331-10gd"
+count = 1
+source = "ga-asi-mq-9b-datasheet-2023"
+note = "turbopropulseur Honeywell TPE331-10 ; puissance de la version du MQ-9B non publiée, version du MQ-9A rattachée"
+
+[[sensor]]
+key = "dbs:sensor:lynx"
+source = "ga-asi-mq-9b-datasheet-2023"
+note = "radar multimode Lynx"
+
+[[sensor]]
+key = "dbs:sensor:an-aas-52-mts-b"
+source = "ga-asi-mq-9b-datasheet-2023"
+note = "boule électro-optique et infrarouge haute définition rattachée au capteur du MQ-9A"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/air/mq-9b.webp"
+title = "MQ-9B Sky Guardian testing at Laguna Army Airfield.jpg"
+author = "Mark Schauer (U.S. Army)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:MQ-9B_Sky_Guardian_testing_at_Laguna_Army_Airfield.jpg"
+
+[description]
+sources = ["ga-asi-mq-9b-datasheet-2023", "ga-asi-transatlantic", "ga-asi-denmark-mq-9b-2025"]
+updated = "2026-12-04"
+en = '''The MQ-9B SkyGuardian, and its maritime SeaGuardian configuration, is a medium-altitude long-endurance remotely piloted aircraft built by General Atomics Aeronautical Systems. It has a 24-metre wingspan and a maximum take-off mass of 5,670 kg, with a Honeywell turboprop engine, and takes off and lands automatically from a runway.
+
+The manufacturer announces more than 40 hours of flight, a ceiling of over 40,000 feet and a range of more than 6,000 nautical miles. It can carry about 363 kg inside and up to 2,155 kg of external stores, with an electro-optical and infrared turret, a Lynx radar and mission kits such as anti-submarine warfare or signals intelligence.
+
+The United Kingdom flies it as the Protector RG Mk1; Belgium, Poland and Denmark have ordered it, with deliveries still to come in some cases. In STORM it provides long-endurance surveillance and, where armed, precision strikes, but it remains vulnerable to modern air defences.'''
+fr = '''Le MQ-9B SkyGuardian, et sa configuration maritime SeaGuardian, est un aéronef piloté à distance de moyenne altitude et longue endurance construit par General Atomics Aeronautical Systems. Il a 24 mètres d'envergure et une masse maximale au décollage de 5 670 kg, avec un turbopropulseur Honeywell, et décolle et atterrit automatiquement sur piste.
+
+Le constructeur annonce plus de 40 heures de vol, un plafond de plus de 40 000 pieds et une portée de plus de 6 000 milles nautiques. Il peut emporter environ 363 kg en interne et jusqu'à 2 155 kg de charges externes, avec une boule électro-optique et infrarouge, un radar Lynx et des kits de mission comme la lutte anti-sous-marine ou le renseignement électromagnétique.
+
+Le Royaume-Uni l'exploite sous le nom de Protector RG Mk1 ; la Belgique, la Pologne et le Danemark l'ont commandé, avec des livraisons encore à venir dans certains cas. Dans STORM, il assure une surveillance de longue endurance et, lorsqu'il est armé, des frappes de précision, mais il reste vulnérable aux défenses aériennes modernes.'''

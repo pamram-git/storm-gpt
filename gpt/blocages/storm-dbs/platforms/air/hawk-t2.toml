@@ -1,0 +1,197 @@
+key = "hawk-t2"
+name = "Hawk T2"
+category = "trainer"
+nations = ["GB"]
+manufacturer = "BAE Systems"
+official = "Hawk T Mk2 (Hawk 128)"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "raf-hawk-t2"
+note = "28 commandés en 2006 (4 FTS, Valley), formation à partir d avril 2012 ; retrait prévu en 2040 (UK Defence Journal)"
+
+[length]
+value = 12.43
+unit = "m"
+class = "P"
+source = "forcesnews-hawk-t1-t2"
+
+[span]
+value = 9.94
+unit = "m"
+class = "P"
+source = "forcesnews-hawk-t1-t2"
+
+[height]
+value = 3.98
+unit = "m"
+class = "P"
+source = "forcesnews-hawk-t1-t2"
+
+[wing_area]
+value = 16.7
+unit = "m2"
+class = "P"
+source = "wikipedia-hawk"
+
+[mass_empty]
+value = 4480.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hawk"
+
+[mass_max]
+value = 9100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-hawk"
+
+[speed_max]
+value = 285.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-hawk"
+note = "Mach 0,84, 555 nœuds (valeur de la famille Hawk)"
+
+[range_ferry]
+value = 2520000.0
+unit = "m"
+class = "P"
+source = "wikipedia-hawk"
+
+[ceiling]
+value = 13565.0
+unit = "m"
+class = "P"
+source = "wikipedia-hawk"
+
+[load_factor_max]
+value = 7.5
+unit = "1"
+class = "P"
+source = "wikipedia-hawk"
+note = "limite normale de la RAF +7,5 / −4 g, cellule +9 g"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-hawk"
+
+[fuel_volume]
+value = 1.613
+unit = "m3"
+class = "P"
+source = "air-international-hawk-t2-2013"
+note = "carburant interne maximal : 355 gallons impériaux (1 613 L)"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "mod-uk-701-hawk-t2"
+note = "AVTUR (F-34) et carburants de remplacement kérosène"
+
+[rcs_front]
+value = 1.65
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 8.26
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.48
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 9.91
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000512
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 6800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 1290.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:adour-951"
+count = 1
+source = "forcesnews-hawk-t1-t2"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées ; radar et armes simulés à bord pour l instruction (RAF), aucun armement réel en service britannique"
+
+[description]
+sources = ["wikipedia-hawk", "forcesnews-hawk-t1-t2", "raf-hawk-t2"]
+updated = "2026-12-02"
+en = '''The Hawk T2 is the advanced jet trainer of the Royal Air Force, built by BAE Systems as the Hawk 128. Twenty-eight were ordered in 2006 and delivered to 4 Flying Training School at Valley, and training on the type began in April 2012. Retirement is planned for 2040.
+
+The two-seat aircraft is powered by one Adour 951 turbofan and is 12.43 m long with a span of 9.94 m. The Hawk family reaches Mach 0.84, with a ceiling of 13 565 m and a ferry range of 2 520 km. The RAF limits normal manoeuvres to +7.5 g and -4 g, and the airframe is rated to +9 g. The aircraft prepares pilots for fast jets using simulated radar and weapons on board, and no real armament is in British service.
+
+In STORM the Hawk T2 is a fast, agile jet that can act as a trainer or an adversary, and its main limitation is that it has no weapons, so it cannot take part in real combat.'''
+fr = '''Le Hawk T2 est l'avion d'entraînement à réaction avancé de la Royal Air Force, construit par BAE Systems sous le nom de Hawk 128. Vingt-huit ont été commandés en 2006 et livrés au 4 Flying Training School à Valley, et l'instruction sur le type a commencé en avril 2012. Le retrait est prévu en 2040.
+
+Cet avion biplace est propulsé par un turbofan Adour 951 et mesure 12,43 m de long pour 9,94 m d'envergure. La famille Hawk atteint Mach 0,84, avec un plafond de 13 565 m et un rayon de convoyage de 2 520 km. La RAF limite les manœuvres normales à +7,5 g et -4 g, et la cellule est dimensionnée pour +9 g. L'avion prépare les pilotes aux avions de combat grâce à un radar et des armes simulés à bord, et aucun armement réel n'est en service britannique.
+
+Dans STORM, le Hawk T2 est un avion à réaction rapide et agile qui peut servir d'entraîneur ou d'adversaire, et sa principale limite est de n'avoir aucune arme, ce qui l'empêche de prendre part à un vrai combat.'''
+
+[image]
+file = "images/air/hawk-t2.webp"
+title = "British Aerospace Hawk T2, Royal Air Force, ZK027, Kleine Brogel, Belgian Air Force Days 2018 pic1.jpg"
+author = "Alf van Beem"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:British_Aerospace_Hawk_T2%2C_Royal_Air_Force%2C_ZK027%2C_Kleine_Brogel%2C_Belgian_Air_Force_Days_2018_pic1.jpg"

@@ -1,0 +1,84 @@
+key = "3m9"
+name = "3M9 (Kub, SA-6)"
+official = "3М9"
+kind = "surface-to-air-missile"
+nations = ["RU", "PL", "RO", "BG"]
+nato = "SA-6 Gainful"
+
+[in_service]
+value = 1967
+unit = "year"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "système accepté en service le 23 janvier 1967"
+
+[mass]
+value = 599.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "599 kg dans le texte, 630 kg dans le tableau comparatif"
+
+[warhead_mass]
+value = 56.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "59 kg selon la fiche du ministère tchèque de la Défense"
+
+[range_max]
+value = 24000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "4 à 24 km ; 6 à 22 km pour le Kub d origine, 4 à 25 km pour le Kub-M3 ; 23 km selon le ministère tchèque"
+
+[range_min]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "limite basse de la portée efficace ; 100 m de portée minimale de tir"
+
+[altitude_max]
+value = 8000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "Kub-M3 (20 à 8 000 m) ; 7 000 m pour le Kub d origine, 14 000 m pour le Kub-M4"
+
+[altitude_min]
+value = 20.0
+unit = "m"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "Kub-M3 ; 100 m pour le Kub d origine"
+
+[speed_max]
+value = 680.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "Mach 2 pour les Kub-M3 et M4 (340 m/s par Mach) ; Mach 1,75 pour le Kub d origine ; 600 m/s selon armyrecognition"
+
+[guidance]
+value = "command guidance with semi-active radar homing"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "guidage par commande puis autodirecteur radar semi-actif en phase terminale (autodirecteur 1SB4) ; propulseur statoréacteur après la phase fusée"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 19.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

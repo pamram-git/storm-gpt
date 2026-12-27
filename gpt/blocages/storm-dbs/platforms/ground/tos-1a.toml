@@ -1,0 +1,148 @@
+key = "tos-1a"
+name = "TOS-1A Solntsepyok"
+category = "rocket-artillery"
+nations = ["RU"]
+official = "ТОС-1А «Солнцепёк»"
+manufacturer = "Omsktransmash ; NPO Splav"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-tos-1"
+note = "le TOS-1 d'origine date de 1988 ; Russie : 39 TOS-1A en 2024"
+
+[chassis]
+value = "T-72"
+class = "P"
+source = "wikipedia-tos-1"
+note = "châssis de char T-72 (T-72/T-90 selon l'introduction de l'article)"
+
+[length]
+value = 9.5
+unit = "m"
+class = "P"
+source = "wikipedia-tos-1"
+
+[width]
+value = 3.6
+unit = "m"
+class = "P"
+source = "wikipedia-tos-1"
+
+[height]
+value = 2.22
+unit = "m"
+class = "P"
+source = "wikipedia-tos-1"
+
+[mass_combat]
+value = 45300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tos-1"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-tos-1"
+
+[power]
+value = 630000.0
+unit = "W"
+class = "P"
+source = "wikipedia-tos-1"
+note = "diesel V-84 de 840 ch"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-tos-1"
+note = "60 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tos-1"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 446.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 669.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 446.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 669.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:mo-1-01-04m"
+source = "wikipedia-tos-1"
+note = "roquette thermobarique de 220 mm ; portée 6 km pour le MO.1.01.04M ; le nombre de roquettes de réserve n'est pas publié"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-tos-1"
+note = "24 tubes ; cadence publiée de 30 roquettes en 15 s pour le système"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/tos-1a.webp"
+title = "NBCProtectionExercise2019-01.jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:NBCProtectionExercise2019-01.jpg"
+
+[description]
+sources = ["wikipedia-tos-1"]
+updated = "2026-12-03"
+en = '''The TOS-1A Solntsepyok is a Russian heavy flamethrower system that launches thermobaric rockets from a T-72 tank chassis. The original TOS-1 dates from 1988 and the TOS-1A entered service in 2003. It is built by Omsktransmash, with NPO Splav producing the rockets, and Russia was credited with 39 TOS-1A in 2024.
+
+The vehicle is 9.5 m long, 3.6 m wide and only 2.22 m high, and weighs 45.3 tonnes, with a crew of three. A V-84 diesel of 630 kW (840 hp) gives 60 km/h on roads and a range of 550 km. The launcher has 24 tubes of 220 mm and can fire 30 rockets in 15 seconds for the system. The MO.1.01.04M thermobaric rocket reaches 6 km; a later rocket is reported to extend this to 10 km. The warhead mass is not published in the admitted sources, and the number of spare rockets is unknown.
+
+In STORM the TOS-1A is a short-range area-effect weapon used against fortified positions and troops in the open, and its main limitation is its short range, which forces it to approach the target within reach of enemy fire.'''
+fr = '''Le TOS-1A Solntsepyok est un système lourd lance-flammes russe qui lance des roquettes thermobariques depuis un châssis de char T-72. Le TOS-1 d'origine date de 1988 et le TOS-1A est entré en service en 2003. Il est construit par Omsktransmash, NPO Splav produisant les roquettes, et la Russie aurait 39 TOS-1A en 2024.
+
+Le véhicule mesure 9,5 m de long, 3,6 m de large et seulement 2,22 m de haut, pour 45,3 tonnes, avec un équipage de trois hommes. Un diesel V-84 de 630 kW (840 ch) donne 60 km/h sur route et 550 km d'autonomie. Le lanceur compte 24 tubes de 220 mm et peut tirer 30 roquettes en 15 secondes pour le système. La roquette thermobarique MO.1.01.04M porte à 6 km ; une roquette plus récente porterait cette distance à 10 km. La masse de la tête n'est pas publiée dans les sources admises, et le nombre de roquettes de réserve est inconnu.
+
+Dans STORM, le TOS-1A est une arme à effet de zone de courte portée, employée contre des positions fortifiées et des troupes à découvert, et sa principale limite est sa faible portée, qui l'oblige à s'approcher de l'objectif à portée du feu adverse.'''

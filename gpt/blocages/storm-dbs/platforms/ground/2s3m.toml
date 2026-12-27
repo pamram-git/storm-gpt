@@ -1,0 +1,189 @@
+key = "2s3m"
+name = "2S3M Akatsiya (obusier automoteur de 152 mm)"
+category = "self-propelled-artillery"
+nations = ["RU"]
+official = "2С3М «Акация»"
+
+[in_service]
+value = 1975
+unit = "year"
+class = "P"
+source = "wikipedia-2s3"
+note = "2S3 en service depuis 1971 ; 2S3M produit de 1975 à 1987 ; Russie : 700 2S3/2S3M dans les forces terrestres et 50 dans l infanterie de marine, environ 1 000 en stockage (IISS 2023, d après Wikipedia)"
+
+[length]
+value = 7.765
+unit = "m"
+class = "P"
+source = "wikipedia-2s3"
+ref = "Specifications"
+note = "caisse ; 8,4 m avec le canon"
+
+[width]
+value = 3.25
+unit = "m"
+class = "P"
+source = "wikipedia-2s3"
+ref = "Specifications"
+
+[height]
+value = 3.05
+unit = "m"
+class = "P"
+source = "wikipedia-2s3"
+ref = "Specifications"
+note = "2,615 m sans la mitrailleuse"
+
+[mass_combat]
+value = 28000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2s3"
+ref = "Specifications"
+note = "masse maximale publiée (28 t), pas de masse de combat distincte"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-2s3"
+ref = "Specifications"
+note = "4 à 6 avec deux chargeurs"
+
+[power]
+value = 382700.0
+unit = "W"
+class = "P"
+source = "wikipedia-2s3"
+ref = "Specifications"
+note = "diesel V-59 de 520 ch à 2 000 tr/min"
+
+[speed_max_road]
+value = 17.5
+unit = "m/s"
+class = "P"
+source = "wikipedia-2s3"
+ref = "Specifications"
+note = "63 km/h sur route ; 45 km/h en tout-terrain"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-2s3"
+ref = "Specifications"
+
+[steel_hull_front]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-2s3"
+note = "« 30 mm turret and hull front » (Wikipedia, 2S3 Akatsiya)"
+
+[steel_hull_side]
+value = 0.015
+unit = "m"
+class = "P"
+source = "wikipedia-2s3"
+note = "caisse de 15 mm"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 298.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 447.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 298.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 447.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.03
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "30 mm d'acier"
+
+[armour_hull_front_ce]
+value = 0.03
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front"]
+note = "30 mm d'acier"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side"]
+note = "15 mm d'acier"
+
+[[weapon]]
+key = "dbs:weapon:2a33"
+source = "wikipedia-2s3"
+
+[weapon.count]
+value = 46
+unit = "1"
+class = "P"
+source = "wikipedia-2s3"
+note = "dotation de la version 2S3M (40 à l origine, 46 ensuite) ; tambour mécanisé de 12 coups"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/2s3m.webp"
+title = "2S3 Akatsiya.jpg"
+author = "One half 3544"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:2S3_Akatsiya.jpg"
+
+[description]
+sources = ["wikipedia-2s3"]
+updated = "2026-12-03"
+en = '''The 2S3M Akatsiya is a Soviet 152 mm self-propelled howitzer. The 2S3 has been in service since 1971 and the improved 2S3M was produced from 1975 to 1987. The Russian ground forces hold 700 2S3 and 2S3M and the marine infantry 50, with about 1 000 more in store (IISS 2023, as cited by Wikipedia).
+
+The vehicle weighs up to 28 tonnes and measures 7.765 m long for the hull, 8.4 m with the gun, 3.25 m wide and 3.05 m high. A 520 hp V-59 diesel (383 kW) gives 63 km/h on roads and a road range of 500 km. The crew is four, up to six with two loaders. The armour is steel, 30 mm on the hull and turret front and 15 mm on the hull. The 152 mm gun is fed by a mechanised 12-round drum, and the vehicle carries 46 rounds.
+
+In STORM the 2S3M is a tracked howitzer that keeps pace with motorised rifle units, and its main limitation is its light armour, only 15 mm on the hull sides and 30 mm at the front.'''
+fr = '''Le 2S3M Akatsiya est un obusier automoteur soviétique de 152 mm. Le 2S3 est en service depuis 1971 et le 2S3M amélioré a été produit de 1975 à 1987. Les forces terrestres russes détiennent 700 2S3 et 2S3M et l'infanterie de marine 50, avec environ 1 000 autres en stockage (IISS 2023, d'après Wikipedia).
+
+Le véhicule pèse jusqu'à 28 tonnes et mesure 7,765 m de long pour la caisse, 8,4 m avec le canon, 3,25 m de large et 3,05 m de haut. Un diesel V-59 de 520 ch (383 kW) donne 63 km/h sur route et 500 km d'autonomie sur route. L'équipage est de quatre hommes, jusqu'à six avec deux chargeurs. Le blindage est en acier : 30 mm à l'avant de la caisse et de la tourelle et 15 mm sur la caisse. Le canon de 152 mm est alimenté par un tambour mécanisé de 12 coups, et le véhicule emporte 46 coups.
+
+Dans STORM, le 2S3M est un obusier chenillé qui suit les unités de fusiliers motorisés, et sa principale limite est son blindage léger, de 15 mm seulement sur les flancs de la caisse et de 30 mm à l'avant.'''

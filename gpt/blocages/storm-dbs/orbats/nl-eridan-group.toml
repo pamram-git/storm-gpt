@@ -1,0 +1,15 @@
+key = "nl-eridan-group"
+name = "Mijnenjagers (Alkmaar-klasse)"
+nations = ["NL"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:eridan"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-netherlands-navy"
+note = "Page lue : 3 chasseurs de mines Alkmaar (type Tripartite)."

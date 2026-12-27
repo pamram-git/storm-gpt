@@ -1,0 +1,80 @@
+key = "eks-tundra"
+name = "EKS Kupol (Tundra)"
+official = "Edinaya Kosmicheskaya Sistema, Tundra (14F142)"
+category = "early-warning-satellite"
+nations = ["RU"]
+manufacturer = "RKK Energia (plateforme), TsNII Kometa (charge utile)"
+operator = "Forces spatiales russes"
+
+[count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-eks"
+note = "six lancés et opérationnels selon la page (2015 à 2022)"
+
+[first_launch]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-eks"
+
+[perigee]
+value = 1609000.0
+unit = "m"
+class = "P"
+source = "wikipedia-eks"
+note = "orbite de type Molniya, EKS 5 (Kosmos 2552)"
+
+[apogee]
+value = 38761000.0
+unit = "m"
+class = "P"
+source = "wikipedia-eks"
+
+[inclination]
+value = 1.114044
+unit = "rad"
+class = "P"
+source = "wikipedia-eks"
+note = "63,83°"
+
+[mission]
+value = "ir-early-warning"
+class = "P"
+source = "wikipedia-eks"
+
+[tle]
+names = ["COSMOS 2510", "COSMOS 2518", "COSMOS 2541", "COSMOS 2546", "COSMOS 2552", "COSMOS 2563"]
+
+[image]
+file = "images/space/eks-tundra.webp"
+title = "Пуск ракеты-носителя «Союз-2.1б» на космодроме Плесецк (26.09.2019).webm"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:%D0%9F%D1%83%D1%81%D0%BA_%D1%80%D0%B0%D0%BA%D0%B5%D1%82%D1%8B-%D0%BD%D0%BE%D1%81%D0%B8%D1%82%D0%B5%D0%BB%D1%8F_%C2%AB%D0%A1%D0%BE%D1%8E%D0%B7-2.1%D0%B1%C2%BB_%D0%BD%D0%B0_%D0%BA%D0%BE%D1%81%D0%BC%D0%BE%D0%B4%D1%80%D0%BE%D0%BC%D0%B5_%D0%9F%D0%BB%D0%B5%D1%81%D0%B5%D1%86%D0%BA_%2826.09.2019%29.webm"
+illustration = true
+note = "image de la vidéo du lancement du troisième satellite EKS (Soyouz-2.1b, Plesetsk, 26/09/2019), à titre d'illustration"
+
+[description]
+sources = ["wikipedia-eks"]
+updated = "2026-11-30"
+en = '''EKS (Edinaya Kosmicheskaya Sistema, unified space system), also called Kupol, is the Russian space-based missile early-warning system. Its Tundra satellites (14F142), built by RKK Energia with a payload from TsNII Kometa, have been launched since 2015 and replace the Oko satellites of the Soviet era.
+
+The satellites travel on highly elliptical orbits of the Molniya type, with an apogee of about 39,000 kilometres over the northern hemisphere, where they spend most of their time. From there their infrared sensors watch for the hot plume of ballistic missiles during their boost phase, over the oceans and the territories of potential adversaries. Unlike the Oko satellites, which could only see launches against the dark background of space, the Tundra are designed to detect them against the Earth, and reportedly to help command forces in case of a nuclear exchange. The system works with the Russian ground-based early-warning radars.
+
+In STORM EKS Kupol gives Russia early warning of ballistic missile launches, a few tens of seconds after lift-off.'''
+fr = '''L'EKS (Edinaya Kosmitcheskaya Sistema, système spatial unifié), aussi appelé Koupol, est le système russe d'alerte avancée antimissile depuis l'espace. Ses satellites Toundra (14F142), construits par RKK Energia avec une charge utile du TsNII Kometa, sont lancés depuis 2015 et remplacent les satellites Oko de l'époque soviétique.
+
+Les satellites suivent des orbites très elliptiques de type Molnia, avec un apogée d'environ 39 000 kilomètres au-dessus de l'hémisphère nord, où ils passent l'essentiel de leur temps. De là, leurs capteurs infrarouges guettent le panache chaud des missiles balistiques pendant leur phase propulsée, au-dessus des océans et des territoires des adversaires potentiels. Contrairement aux Oko, qui ne voyaient les lancements que sur le fond noir de l'espace, les Toundra sont conçus pour les détecter sur le fond de la Terre, et serviraient aussi au commandement des forces en cas d'échange nucléaire. Le système travaille avec les radars russes d'alerte avancée au sol.
+
+Dans STORM, l'EKS Koupol donne à la Russie l'alerte des tirs de missiles balistiques, quelques dizaines de secondes après le décollage.'''
+
+[period]
+value = 43085.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

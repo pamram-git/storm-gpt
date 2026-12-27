@@ -1,0 +1,95 @@
+key = "eryx"
+name = "Eryx"
+kind = "anti-tank-missile"
+nations = ["FR", "CA", "NO", "MY", "BR"]
+manufacturer = "MBDA (Aérospatiale)"
+
+[in_service]
+value = 1994
+unit = "year"
+class = "P"
+source = "wikipedia-eryx"
+note = "à remplacer par l AT4 F2"
+
+[mass]
+value = 13.0
+unit = "kg"
+class = "P"
+source = "wikipedia-eryx"
+note = "missile et conteneur ; poste de tir de 4,5 kg"
+
+[length]
+value = 0.905
+unit = "m"
+class = "P"
+source = "wikipedia-eryx"
+
+[diameter]
+value = 0.136
+unit = "m"
+class = "P"
+source = "wikipedia-eryx"
+
+[warhead_type]
+value = "tandem HEAT"
+class = "P"
+source = "wikipedia-eryx"
+
+[warhead_mass]
+value = 3.6
+unit = "kg"
+class = "P"
+source = "wikipedia-eryx"
+note = "charge creuse en tandem de 137 mm"
+
+[penetration_shaped]
+value = 0.9
+unit = "m"
+class = "P"
+source = "wikipedia-eryx"
+note = "environ 900 mm d acier à blindage homogène derrière un blindage réactif ; 2,5 m de béton"
+
+[range_max]
+value = 600.0
+unit = "m"
+class = "P"
+source = "wikipedia-eryx"
+
+[range_min]
+value = 50.0
+unit = "m"
+class = "P"
+source = "wikipedia-eryx"
+
+[speed_max]
+value = 245.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-eryx"
+note = "18 m/s au départ, 245 m/s à 600 m"
+
+[guidance]
+value = "SACLOS (wire)"
+class = "P"
+source = "wikipedia-eryx"
+
+[attack_profile]
+value = "direct"
+class = "P"
+source = "wikipedia-eryx"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.36
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

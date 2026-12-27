@@ -1,0 +1,16 @@
+key = "an-mpq-65"
+name = "AN/MPQ-65 (Patriot)"
+kind = "radar-ground-air-search"
+manufacturer = "Raytheon"
+
+[band]
+value = "C"
+class = "P"
+source = "mda-mpq-53-65"
+
+[range_max]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "mda-mpq-53-65"
+note = "plus de 100 km"

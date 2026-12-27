@@ -1,0 +1,41 @@
+key = "link-16"
+name = "Link 16 (MIDS)"
+kind = "tactical-data-link"
+manufacturer = "MIDS International Program Office"
+
+[frequency_min]
+value = 960000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-link-16"
+
+[frequency_max]
+value = 1215000000.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-link-16"
+
+[power]
+value = 200.0
+unit = "W"
+class = "P"
+source = "wikipedia-mids"
+note = "puissance de sortie maximale d un terminal MIDS"
+
+[range_max]
+value = 555600.0
+unit = "m"
+class = "P"
+source = "did-mids-lvt"
+note = "300 milles nautiques en visibilité directe ; extensible par relais"
+
+[data_rate]
+value = "115 kbit/s protégé ; plus de 1 Mbit/s en débit amélioré (MIDS JTRS)"
+class = "P"
+source = "l3harris-mids-jtrs-2023"
+
+[line_of_sight]
+value = "oui"
+class = "P"
+source = "wikipedia-link-16"
+note = "limité à la visibilité directe hors relais"

@@ -1,0 +1,141 @@
+key = "atmos-2000"
+name = "Elbit ATMOS 2000 (155 mm L52)"
+category = "self-propelled-artillery"
+nations = ["DK"]
+manufacturer = "Elbit Systems"
+official = "Autonomous Truck Mounted Howitzer System (ATMOS 2000)"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "wikipedia-atmos-2000"
+note = "famille en service depuis 2001 ; Danemark : 19 commandés en mars 2023 (remplaçant les 19 Caesar cédés à l Ukraine), premiers exemplaires reçus en août 2023"
+
+[chassis]
+value = "Tatra T-815-7 8×8 (Danemark)"
+class = "P"
+source = "defence24-denmark-atmos-puls-2023"
+note = "Army Recognition et Wikipedia citent un camion 6×6 pour la famille"
+
+[length]
+value = 9.5
+unit = "m"
+class = "P"
+source = "armyrecognition-atmos-2000"
+note = "version à tube de 52 calibres, valeur de la fiche de la famille"
+
+[mass_combat]
+value = 23000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-atmos-2000"
+note = "valeur de la fiche de la famille (6×6) ; le porteur danois est un 8×8, probablement plus lourd"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-atmos-2000"
+note = "de 2 à 6 selon le porteur"
+
+[power]
+value = 235000.0
+unit = "W"
+class = "P"
+source = "armyrecognition-atmos-2000"
+note = "diesel V12 de 315 ch de la fiche de la famille"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "armyrecognition-atmos-2000"
+note = "80 km/h, fiche de la famille"
+
+[range_road]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-atmos-2000"
+note = "autonomie de croisière de la fiche de la famille"
+
+[rcs_front]
+value = 446.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 669.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 446.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 669.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:atmos-155-l52"
+source = "wikipedia-atmos-2000"
+
+[weapon.count]
+value = 27
+unit = "1"
+class = "P"
+source = "wikipedia-atmos-2000"
+note = "27 obus et charges ; Elbit annonce au moins 18 coups dans les conteneurs de bord"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-atmos-2000", "armyrecognition-atmos-2000", "elbit-atmos", "defence24-denmark-atmos-puls-2023"]
+updated = "2026-12-02"
+en = '''The ATMOS 2000 (Autonomous Truck Mounted Howitzer System) is a truck-mounted 155 mm howitzer developed by Soltam Systems, now part of Elbit Systems, and in service since 2001. The gun is installed on a cross-country truck, so the crew can fire within minutes of stopping and leave quickly. In STORM it represents the Danish Army, which ordered 19 systems in March 2023 to replace the 19 Caesar howitzers it gave to Ukraine; the first were received in August 2023, on a Tatra 8×8 chassis.
+
+The gun is a 155 mm L52 compatible with the NATO joint ballistic memorandum. It reaches about 41 km with an extended-range base-bleed shell and about 30 km with the standard NATO L15 shell, at 4 to 9 rounds per minute. The vehicle carries 27 projectiles with their charges; Elbit states at least 18 rounds are ready in the on-board containers. The data used here come from the family sheet for the 6×6 truck: length 9.5 m, about 23 tonnes, a 235 kW diesel and a road speed of 80 km/h. The Danish 8×8 carrier is probably heavier. The crew is four.
+
+In STORM the ATMOS 2000 is a long-range, mobile fire support gun. Its main limitation is the absence of armour on the carrier, which leaves it exposed once located by counter-battery radar.'''
+fr = '''L'ATMOS 2000 (Autonomous Truck Mounted Howitzer System) est un obusier de 155 mm monté sur camion, développé par Soltam Systems, aujourd'hui filiale d'Elbit Systems, et en service depuis 2001. La pièce est installée sur un camion tout-terrain : l'équipage peut tirer quelques minutes après l'arrêt et repartir vite. Dans STORM, il représente l'armée danoise, qui en a commandé 19 en mars 2023 pour remplacer les 19 Caesar cédés à l'Ukraine ; les premiers ont été reçus en août 2023, sur un châssis Tatra 8×8.
+
+La pièce est un 155 mm L52 compatible avec le mémorandum balistique commun de l'OTAN. Elle porte à environ 41 km avec un obus à culot creux à longue portée et à environ 30 km avec l'obus OTAN L15, à une cadence de 4 à 9 coups par minute. Le véhicule emporte 27 projectiles avec leurs charges ; Elbit annonce au moins 18 coups prêts dans les conteneurs de bord. Les données retenues viennent de la fiche de famille du camion 6×6 : 9,5 m de long, environ 23 tonnes, un diesel de 235 kW et 80 km/h sur route. Le porteur danois 8×8 est probablement plus lourd. L'équipage est de quatre hommes.
+
+Dans STORM, l'ATMOS 2000 est un canon d'appui à longue portée et très mobile. Sa principale limite est l'absence de blindage du porteur, qui l'expose dès qu'il est localisé par un radar de contrebatterie.'''
+
+[image]
+file = "images/ground/atmos-2000.webp"
+title = "Atmos 2000.jpg"
+author = "Rowielip"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Atmos_2000.jpg"
+illustration = true
+note = "ATMOS 2000 sur camion"

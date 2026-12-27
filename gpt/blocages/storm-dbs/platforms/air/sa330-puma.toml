@@ -1,0 +1,183 @@
+key = "sa330-puma"
+name = "Aérospatiale SA 330 Puma"
+category = "utility-helicopter"
+nations = ["FR", "PT", "RO", "LB", "PK"]
+manufacturer = "Aérospatiale (Airbus Helicopters)"
+
+[in_service]
+value = 1968
+unit = "year"
+class = "P"
+source = "wikipedia-sa330-puma"
+note = "environ 20 Puma dans l armée de l Air et de l Espace en 2016 ; remplacés par le NH90 dans l armée de Terre"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-sa330-puma"
+note = "16 passagers"
+
+[troops]
+value = 16
+unit = "persons"
+class = "P"
+source = "wikipedia-sa330-puma"
+note = "16 passagers"
+
+[length]
+value = 18.15
+unit = "m"
+class = "P"
+source = "wikipedia-sa330-puma"
+
+[height]
+value = 5.14
+unit = "m"
+class = "P"
+source = "wikipedia-sa330-puma"
+
+[rotor_diameter]
+value = 15.0
+unit = "m"
+class = "P"
+source = "wikipedia-sa330-puma"
+
+[mass_empty]
+value = 3536.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sa330-puma"
+
+[mass_max]
+value = 7000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sa330-puma"
+
+[speed_max]
+value = 71.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-sa330-puma"
+note = "257 km/h"
+
+[speed_cruise]
+value = 68.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-sa330-puma"
+note = "248 km/h, croisière économique"
+
+[range_internal]
+value = 580000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sa330-puma"
+
+[ceiling]
+value = 4800.0
+unit = "m"
+class = "P"
+source = "wikipedia-sa330-puma"
+
+[rcs_front]
+value = 4.67
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 9.33
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 5.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 14.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 8800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 1090.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:turmo-ivc"
+count = 2
+source = "wikipedia-sa330-puma"
+note = "deux Turmo IVC"
+
+[[weapon]]
+key = "dbs:weapon:aa-52"
+source = "wikipedia-sa330-puma"
+note = "mitrailleuse de 7,62 mm"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/sa330-puma.webp"
+title = "A U.S. Airman assigned to the 82nd Expeditionary Rescue Squadron jumps from a French SA-330 Puma helicopter into the Gulf of Tadjoura near Camp Lemonnier, Djibouti, during air-to-water qualification training 131017-F-XA056-022.jpg"
+author = "TSgt Chad Thompson"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:A_U.S._Airman_assigned_to_the_82nd_Expeditionary_Rescue_Squadron_jumps_from_a_French_SA-330_Puma_helicopter_into_the_Gulf_of_Tadjoura_near_Camp_Lemonnier,_Djibouti,_during_air-to-water_qualification_training_131017-F-XA056-022.jpg"
+
+[description]
+sources = ["wikipedia-sa330-puma"]
+updated = "2026-12-01"
+en = '''The Aérospatiale SA 330 Puma is a twin-engine medium transport helicopter developed in France in the 1960s, which first flew in 1965 and entered service in 1968. Produced in large numbers in France, under licence in Romania and in versions built in the United Kingdom, it equipped dozens of armed forces and gave rise to the Super Puma family. In France it was for decades the workhorse of Army light aviation and of the Air Force.
+
+The Puma has a crew of three and carries about sixteen soldiers. Its two Turmo turboshafts of about 1,175 kW each give it a speed of about 250 km/h and a range of about 580 kilometres. It can be armed with a 7.62 mm machine gun or a side-firing 20 mm cannon. The Army has replaced most of its Pumas with the NH90 Caïman, but about twenty remain in service with the French Air and Space Force, for transport and rescue missions.
+
+In STORM the Puma is an older medium transport helicopter, reliable and simple, for transport and rescue far from heavy threats.'''
+fr = '''L'Aérospatiale SA 330 Puma est un hélicoptère de transport moyen biturbine développé en France dans les années 1960, qui vole pour la première fois en 1965 et entre en service en 1968. Produit en grand nombre en France, sous licence en Roumanie et dans des versions construites au Royaume-Uni, il équipe des dizaines de forces armées et donne naissance à la famille Super Puma. En France, il est pendant des décennies le cheval de labour de l'aviation légère de l'armée de Terre et de l'armée de l'Air.
+
+Le Puma a un équipage de trois et emporte environ seize soldats. Ses deux turbomoteurs Turmo d'environ 1 175 kW chacun lui donnent une vitesse d'environ 250 km/h et un rayon d'action d'environ 580 kilomètres. Il peut être armé d'une mitrailleuse de 7,62 mm ou d'un canon latéral de 20 mm. L'armée de Terre a remplacé la plupart de ses Puma par le NH90 Caïman, mais une vingtaine restent en service dans l'armée de l'Air et de l'Espace, pour le transport et le sauvetage.
+
+Dans STORM, le Puma est un hélicoptère de transport moyen ancien, fiable et simple, pour le transport et le sauvetage loin des menaces lourdes.'''

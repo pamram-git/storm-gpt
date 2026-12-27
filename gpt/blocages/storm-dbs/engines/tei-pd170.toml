@@ -1,0 +1,13 @@
+key = "tei-pd170"
+name = "TEI PD170"
+official = "TEI-PD170"
+kind = "piston"
+manufacturer = "TUSAŞ Engine Industries (TEI)"
+
+[power_max]
+value = 130000.0
+unit = "W"
+class = "P"
+source = "wikipedia-anka"
+ref = "Specifications"
+note = "170 ch (130 kW) ; moteur diesel à hélice tripale, fonctionne au gazole et au JP-8"

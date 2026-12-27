@@ -1,0 +1,11 @@
+key = "trs-4d-nr"
+name = "Hensoldt TRS-4D NR (quatre panneaux fixes, F125)"
+kind = "radar-naval-volume-search"
+manufacturer = "Hensoldt"
+
+[range_max]
+value = 100000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:trs-4d-rotator"
+why = "même famille de radar AESA en bande C (version à quatre panneaux fixes du TRS-4D, couverture permanente sur 360°) ; portée de poursuite d un chasseur publiée pour la version tournante seulement"

@@ -1,0 +1,28 @@
+key = "fuel-tank-370gal"
+name = "Réservoir largable de 370 gallons (F-16, sous voilure)"
+kind = "drop-tank"
+nations = ["US", "PL", "NL", "BE", "DK", "NO", "PT", "GR", "TR", "RO", "UA"]
+
+[fuel_volume]
+value = 1.4
+unit = "m3"
+class = "P"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "deux réservoirs de 370 gallons (1 400 l) sous les ailes"
+
+[fuel_capacity]
+value = 1120.0
+unit = "kg"
+class = "C"
+model = "drop-tank-fuel-v1"
+inputs = ["fuel_volume"]
+note = "1400 l × 0,80 kg/l (carburéacteur)"
+
+[mass]
+value = 134.0
+unit = "kg"
+class = "C"
+model = "drop-tank-mass-v1"
+inputs = ["fuel_capacity"]
+note = "12 % du carburant contenu (rapport du réservoir de 370 gallons du F-16)"

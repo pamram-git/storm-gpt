@@ -1,0 +1,16 @@
+key = "bg-bmp-1-company"
+name = "Рота на БМП-1"
+nations = ["BG"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:bmp-1"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "E"
+like = "dbs:formation:ua-bmp-1-company"
+why = "Même véhicule, même doctrine de compagnie d'infanterie mécanisée d'origine soviétique."
+note = "Effectif bulgare non publié ; 3 pelotons de 3 plus 2 véhicules de commandement."

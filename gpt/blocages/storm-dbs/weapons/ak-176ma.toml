@@ -1,0 +1,74 @@
+key = "ak-176ma"
+name = "AK-176MA 76,2 mm"
+kind = "gun"
+manufacturer = "Gorky Machine Building Plant"
+
+[caliber]
+value = 0.0762
+unit = "m"
+class = "P"
+source = "wikipedia-ak-176"
+
+[rate_of_fire]
+value = 2.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-ak-176"
+note = "120 coups par minute (AK-176)"
+
+[muzzle_velocity]
+value = 980.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-ak-176"
+
+[range_max]
+value = 15700.0
+unit = "m"
+class = "P"
+source = "roe-22800-catalog"
+note = "AK-176MA-01 ; 15,5 km pour l AK-176 selon wikipedia-ak-176"
+
+[range_effective]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ak-176"
+note = "AK-176"
+
+[mass]
+value = 9000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ak-176"
+note = "moins de 9 t, valeur haute"
+
+[ready_rounds]
+value = 152
+unit = "1"
+class = "P"
+source = "wikipedia-ak-176"
+note = "152 coups prêts au tir (AK-176)"
+
+[magazine]
+value = 350
+unit = "1"
+class = "E"
+like = "dbs:weapon:a-190"
+why = "même constructeur et même emploi : dotation publiée de l AK-100 (350 coups sur une frégate de 4 000 t), seule soute publiée d un canon naval russe moyen ; seuls les 152 coups de la tourelle de l AK-176MA sont publiés"
+
+[shell_explosive_mass]
+value = 0.643
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,83 @@
+key = "fim-92-stinger"
+name = "FIM-92 Stinger"
+official = "FIM-92"
+kind = "surface-to-air-missile"
+nations = ["US", "DE", "DK", "EE", "LT", "LV", "NL"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 1981
+unit = "year"
+class = "P"
+source = "wikipedia-stinger"
+
+[mass]
+value = 10.1
+unit = "kg"
+class = "P"
+source = "wikipedia-stinger"
+
+[length]
+value = 1.52
+unit = "m"
+class = "P"
+source = "wikipedia-stinger"
+
+[diameter]
+value = 0.07
+unit = "m"
+class = "P"
+source = "wikipedia-stinger"
+
+[warhead_mass]
+value = 3.0
+unit = "kg"
+class = "P"
+source = "wikipedia-stinger"
+
+[explosive_mass]
+value = 1.02
+unit = "kg"
+class = "P"
+source = "wikipedia-stinger"
+note = "HTA-3"
+
+[range_max]
+value = 4800.0
+unit = "m"
+class = "P"
+source = "wikipedia-stinger"
+note = "portée de tir ; 4,83 km dans l encadré"
+
+[range_min]
+value = 160.0
+unit = "m"
+class = "P"
+source = "wikipedia-stinger"
+
+[altitude_max]
+value = 3800.0
+unit = "m"
+class = "P"
+source = "wikipedia-stinger"
+note = "12 500 pieds"
+
+[speed_max]
+value = 745.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-stinger"
+note = "Mach 2,2 (Mach 2,54 dans le texte)"
+
+[guidance]
+value = "infrared homing"
+class = "P"
+source = "wikipedia-stinger"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

@@ -1,0 +1,15 @@
+key = "hu-jas-39c-squadron"
+name = "Taktikai vadászrepülő század"
+nations = ["HU"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:jas-39c"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-en-hungarian-air-force"
+note = "la liste de l'escadron à Kecskemét donne 12 JAS 39C et 2 JAS 39D"

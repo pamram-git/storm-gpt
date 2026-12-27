@@ -1,0 +1,286 @@
+key = "p-3c"
+name = "Lockheed P-3 Orion (P-3C CUP+ / P-3B MLU)"
+category = "maritime-patrol"
+nations = ["PT", "GR"]
+manufacturer = "Lockheed"
+official = "P-3C Orion CUP+ / P-3B Orion"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-601-squadron-portugal"
+ref = "History"
+note = "premier P-3C CUP+ arrivé à Beja en août 2010 (ex-marine néerlandaise puis six ex-marine allemande en 2023) ; le P-3B grec modernisé a repris l'air en mai 2019 (lockheed-hellenic-p-3b-2019)"
+
+[crew]
+value = 11
+unit = "persons"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+
+[length]
+value = 35.61
+unit = "m"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+
+[span]
+value = 30.38
+unit = "m"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+
+[height]
+value = 10.274
+unit = "m"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+
+[wing_area]
+value = 120.77
+unit = "m2"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "1 300 pieds carrés"
+
+[mass_empty]
+value = 27892.0
+unit = "kg"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+
+[mass_max]
+value = 64410.0
+unit = "kg"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "masse maximale admissible de 142 000 livres ; 61 235 kg (135 000 livres) en masse normale au décollage"
+
+[payload_max]
+value = 9100.0
+unit = "kg"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "20 000 livres d'emports sur dix points d'emport sous les ailes et huit emplacements dans la soute"
+
+[fuel_internal]
+value = 28350.0
+unit = "kg"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "masse maximale de carburant, 62 500 livres (35 000 L utilisables)"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-p-3"
+note = "turbopropulseurs T56-A-14"
+
+[speed_max]
+value = 211.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "411 nœuds (761 km/h) à 15 000 pieds"
+
+[speed_cruise]
+value = 168.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "328 nœuds (607 km/h) à 25 000 pieds"
+
+[range_ferry]
+value = 8950000.0
+unit = "m"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "4 830 milles nautiques ; rayon d'action de combat de 2 491 km"
+
+[endurance]
+value = 44400.0
+unit = "s"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "12 h 20 sur quatre moteurs à 15 000 pieds ; 17 h 12 sur deux moteurs"
+
+[ceiling]
+value = 8600.0
+unit = "m"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+note = "28 300 pieds"
+
+[rcs_front]
+value = 47.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 142.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 56.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 189.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00317
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 17700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:t56-a-14"
+count = 4
+source = "wikipedia-p-3"
+ref = "Specifications (P-3C)"
+
+[[sensor]]
+key = "dbs:sensor:an-aps-115"
+source = "seaforces-p-3-portugal"
+ref = "Sensors"
+note = "radar de surveillance maritime du P-3C CUP+ portugais ; le standard des P-3B grecs n'est pas publié"
+
+[[sensor]]
+key = "dbs:sensor:an-aps-137d-v5"
+source = "seaforces-p-3-portugal"
+ref = "Sensors"
+note = "radar de recherche à synthèse d'ouverture inverse (ISAR) du P-3C CUP+ portugais"
+
+[[sensor]]
+key = "dbs:sensor:mx-20hd"
+source = "seaforces-p-3-portugal"
+ref = "Sensors"
+note = "tourelle optronique du P-3C CUP+ portugais"
+
+[[sensor]]
+key = "dbs:sensor:an-alr-66"
+source = "seaforces-p-3-portugal"
+ref = "Sensors"
+note = "détecteur d'alerte radar ; l'ALR-95(V)2 et le récepteur de surveillance électronique ALQ-78(V) du même appareil ne sont pas modélisés"
+
+[[loadout]]
+key = "asm"
+name = "Lutte anti-sous-marine : 8 Mk 46"
+items = [{ store = "dbs:munition:mk-46", count = 8 }]
+source = "wikipedia-p-3"
+ref = "Armament"
+note = "charge publiée pour le P-3"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[store]]
+key = "dbs:munition:mk-46"
+nations = ["PT", "GR"]
+source = "wikipedia-p-3"
+ref = "Armament"
+note = "la soute reçoit des torpilles Mk 46 (huit emplacements possibles, source générale du P-3) ; le Portugal et la Grèce figurent parmi les utilisateurs de la Mk 46 (wikipedia-mk-46, liste à sourcer) ; aucun armement propre aux P-3 portugais et grecs n'est publié. Les mines, le Harpoon, le Maverick et les bombes de la liste générale ne sont pas attribués à ces pays"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-p-3"
+ref = "Armament"
+note = "Mk 46 (8×) dans la liste générale des emports du P-3 : emplacements de soute, nombre non publié pour les appareils portugais et grecs"
+
+[description]
+sources = ["wikipedia-p-3", "wikipedia-601-squadron-portugal", "seaforces-p-3-portugal", "lockheed-hellenic-p-3b-2019"]
+updated = "2026-12-02"
+en = '''The P-3 Orion is a four-turboprop maritime patrol and anti-submarine aircraft built by Lockheed. STORM covers the upgraded P-3C CUP+ of Portugal and the modernised P-3B of Greece. The first Portuguese CUP+ reached Beja in August 2010, coming from the Dutch navy, and six more arrived from the German navy in 2023; the first modernised Greek P-3B flew again in May 2019.
+
+The aircraft is 35.61 m long, 30.38 m across the wings and 10.27 m high. Empty mass is 27,892 kg and maximum mass 64,410 kg, with 28,350 kg of fuel. Four T56-A-14 engines give a maximum speed of 761 km/h, a cruising speed of 607 km/h and a ceiling of 8,600 m. Ferry range is 4,830 nautical miles, and endurance is 12 h 20 min on four engines. Eleven people crew it. The Portuguese aircraft carry a surface-search radar, an inverse synthetic-aperture radar, an electro-optical turret and a radar warning receiver. The weapon bay takes Mk 46 torpedoes.
+
+In STORM the P-3 searches wide ocean areas and hunts submarines for Portugal and Greece. Its main limit is that the armament actually fielded by the two air forces is not published, so only the Mk 46 torpedo is modelled, and the Greek sensor standard is unknown.'''
+fr = '''Le P-3 Orion est un avion de patrouille maritime et de lutte anti-sous-marine à quatre turbopropulseurs construit par Lockheed. STORM couvre le P-3C CUP+ modernisé du Portugal et le P-3B modernisé de la Grèce. Le premier CUP+ portugais est arrivé à Beja en août 2010, venant de la marine néerlandaise, et six autres sont arrivés de la marine allemande en 2023 ; le premier P-3B grec modernisé a repris l'air en mai 2019.
+
+L'appareil mesure 35,61 m de long, 30,38 m d'envergure et 10,27 m de haut. La masse à vide est de 27 892 kg et la masse maximale de 64 410 kg, avec 28 350 kg de carburant. Quatre moteurs T56-A-14 lui donnent une vitesse maximale de 761 km/h, une croisière de 607 km/h et un plafond de 8 600 m. La distance de convoyage est de 4 830 milles marins, et l'autonomie de 12 h 20 sur quatre moteurs. L'équipage est de onze personnes. Les appareils portugais portent un radar de veille de surface, un radar à synthèse d'ouverture inverse, une tourelle optronique et un détecteur d'alerte radar. La soute reçoit des torpilles Mk 46.
+
+Dans STORM, le P-3 explore de vastes zones océaniques et chasse les sous-marins pour le Portugal et la Grèce. Sa principale limite est que l'armement réellement mis en œuvre par les deux armées de l'air n'est pas publié : seule la torpille Mk 46 est modélisée, et le standard de capteurs grec est inconnu.'''
+
+[image]
+file = "images/air/p-3c.webp"
+title = "Lockheed P-3C Orion, Portugal - Air Force JP7495968.jpg"
+author = "Pedro Aragão"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Lockheed_P-3C_Orion,_Portugal_-_Air_Force_JP7495968.jpg"
+illustration = true
+note = "P-3C portugais (PT)"

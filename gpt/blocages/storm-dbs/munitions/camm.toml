@@ -1,0 +1,88 @@
+key = "camm"
+name = "CAMM (Sea Ceptor, Land Ceptor)"
+kind = "surface-to-air-missile"
+nations = ["GB", "PL"]
+manufacturer = "MBDA"
+
+[mass]
+value = 99.0
+unit = "kg"
+class = "P"
+source = "wikipedia-camm"
+note = "181 kg en conteneur"
+
+[length]
+value = 3.2
+unit = "m"
+class = "P"
+source = "wikipedia-camm"
+
+[diameter]
+value = 0.166
+unit = "m"
+class = "P"
+source = "wikipedia-camm"
+
+[warhead_mass]
+value = 10.0
+unit = "kg"
+class = "P"
+source = "wikipedia-camm"
+note = "explosive et à fragmentation, fusée laser de proximité et d impact"
+
+[guidance]
+value = "inertial with datalink midcourse, active radar homing terminal"
+class = "P"
+source = "wikipedia-camm"
+note = "lancement vertical doux"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "wikipedia-camm"
+note = "plus de 25 km"
+
+[range_min]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "wikipedia-camm"
+note = "moins de 1 km"
+
+[altitude_max]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "wikipedia-camm"
+
+[speed_max]
+value = 1029.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-camm"
+note = "Mach 3"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 19800.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 166 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[explosive_mass]
+value = 3.51
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

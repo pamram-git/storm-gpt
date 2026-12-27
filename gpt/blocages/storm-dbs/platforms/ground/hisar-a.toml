@@ -1,0 +1,136 @@
+key = "hisar-a"
+name = "Hisar-A+ (lanceur)"
+official = "HİSAR-A+"
+category = "short-range-air-defence"
+nations = ["TR"]
+manufacturer = "ASELSAN et Roketsan"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-hisar-missile-family"
+note = "version A+ admise dans l'inventaire des forces armées turques le 3 mai 2021 ; des dizaines de systèmes joints à l'armée de terre au 12 juillet 2021 ; livraisons complémentaires prévues de 2025 à 2028"
+
+[chassis]
+value = "FNSS ACV-30 chenillé"
+class = "P"
+source = "armyrecognition-hisar-a"
+note = "même châssis que le Korkut"
+
+[length]
+value = 7.0
+unit = "m"
+class = "P"
+source = "armyrecognition-hisar-a"
+
+[width]
+value = 3.9
+unit = "m"
+class = "P"
+source = "armyrecognition-hisar-a"
+
+[height]
+value = 2.2
+unit = "m"
+class = "P"
+source = "armyrecognition-hisar-a"
+note = "hauteur de caisse"
+
+[mass_combat]
+value = 29500.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:korkut"
+why = "masse du lanceur non publiée ; même châssis ACV-30 que le Korkut, de charge utile comparable (une tourelle et ses munitions contre quatre missiles et un mât radar), masse en ordre de combat publiée du Korkut reprise"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-hisar-a"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "armyrecognition-hisar-a"
+note = "65 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-hisar-a"
+note = "500 km, autonomie maximale de croisière"
+
+[visual_range]
+value = 3800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 242.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 363.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 242.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 363.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:hisar-a-plus"
+source = "armyrecognition-hisar-a"
+note = "quatre missiles prêts au tir en lancement vertical ; le radar de veille 3D MAR sur mât et la voie optronique sont portés par le véhicule (autonomie de tir), non saisis faute de caractéristiques publiées"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "armyrecognition-hisar-a"
+note = "quatre missiles prêts au tir (page Army Recognition sur le Hisar-A) ; Wikipedia : quatre missiles Hisar-A lancés verticalement"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-hisar-missile-family", "armyrecognition-hisar-a"]
+updated = "2026-12-02"
+en = '''The Hisar-A+ is a short-range air defence system developed by ASELSAN and Roketsan for the Turkish Army. Roketsan designed the missile, whose infrared imaging seeker comes from ASELSAN. The A+ version was admitted into the Turkish inventory on 3 May 2021, and dozens of systems were handed to the army by 12 July 2021, with further deliveries planned between 2025 and 2028.
+
+The launcher is built on the tracked FNSS ACV-30 chassis, the same as the Korkut. The vehicle is 7.0 m long, 3.9 m wide and 2.2 m high at the hull, with a crew of three. It reaches 65 km/h on the road and has a cruising range of 500 km. It carries four missiles ready to fire from vertical launch tubes; the missile can reach out to about 15 km. The combat mass is an estimate taken from the Korkut, which uses the same chassis, because the launcher mass is not published. The 3D search radar on the mast and the optical sight are not entered, for lack of published data.
+
+In STORM the Hisar-A+ launcher protects manoeuvre units against aircraft, helicopters and drones at short range. Its main limit is its small load of four missiles, which a saturating attack can exhaust before reloading.'''
+fr = '''Le Hisar-A+ est un système de défense aérienne à courte portée développé par ASELSAN et Roketsan pour l'armée de terre turque. Roketsan a conçu le missile, dont l'autodirecteur infrarouge imageur vient d'ASELSAN. La version A+ a été admise dans l'inventaire turc le 3 mai 2021, et des dizaines de systèmes ont été remis à l'armée de terre au 12 juillet 2021, avec des livraisons complémentaires prévues de 2025 à 2028.
+
+Le lanceur repose sur le châssis chenillé FNSS ACV-30, le même que le Korkut. Le véhicule mesure 7,0 m de long, 3,9 m de large et 2,2 m de haut à la caisse, avec trois hommes d'équipage. Il atteint 65 km/h sur route et a une autonomie de 500 km. Il emporte quatre missiles prêts au tir en tubes verticaux ; le missile peut atteindre environ 15 km. La masse en ordre de combat est une estimation reprise du Korkut, de même châssis, faute de masse publiée pour le lanceur. Le radar de veille 3D sur mât et la voie optronique ne sont pas saisis, faute de données publiées.
+
+Dans STORM, le lanceur Hisar-A+ protège les unités de manœuvre contre les avions, les hélicoptères et les drones à courte portée. Sa principale limite est sa petite dotation de quatre missiles, qu'une attaque par saturation peut épuiser avant le rechargement.'''

@@ -1,0 +1,15 @@
+key = "fi-hameenmaa-group"
+name = "Hämeenmaa-luokan miinalaivat"
+nations = ["FI"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:hameenmaa-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-finnish-navy"
+note = "deux mouilleurs de mines / escorteurs"

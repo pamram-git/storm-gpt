@@ -1,0 +1,36 @@
+key = "ej200"
+name = "EJ200"
+kind = "turbofan-afterburning"
+manufacturer = "Eurojet"
+
+[thrust_afterburner]
+value = 90000.0
+unit = "N"
+class = "P"
+source = "eurofighter-tecguide-2013"
+ref = "Engines"
+note = "classe 90 kN"
+
+[thrust_dry]
+value = 60000.0
+unit = "N"
+class = "P"
+source = "eurofighter-tecguide-2013"
+ref = "Engines"
+note = "classe 60 kN"
+
+[sfc_dry]
+value = 2.2e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-ej200"
+ref = "Specifications"
+note = "milieu de la fourchette publiée 21 à 23 g/(kN·s)"
+
+[sfc_afterburner]
+value = 4.8e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-ej200"
+ref = "Specifications"
+note = "milieu de la fourchette publiée 47 à 49 g/(kN·s)"

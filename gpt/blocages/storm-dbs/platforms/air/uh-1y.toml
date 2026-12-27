@@ -1,0 +1,213 @@
+key = "uh-1y"
+name = "Bell UH-1Y Venom"
+category = "utility-helicopter"
+nations = ["CZ"]
+manufacturer = "Bell Textron"
+official = "UH-1Y Venom"
+rotor_layout = "single"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "militarnyi-czech-h1-delays-2025"
+note = "République tchèque : huit UH-1Y du contrat du 12 décembre 2019, premier livré en août 2023, les deux derniers en juin 2024 (navair-czech-final-h-1-2024) ; deux UH-1Y d'occasion du programme des surplus américains attendus en 2027-2028, donc non comptés"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "pilote et copilote ; jusqu'à dix passagers, six civières ou charge équivalente"
+
+[troops]
+value = 10
+unit = "persons"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "jusqu à dix passagers ou six civières"
+
+[length]
+value = 17.78
+unit = "m"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 14.88
+unit = "m"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "48 pieds 10 pouces"
+
+[height]
+value = 4.45
+unit = "m"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+
+[mass_empty]
+value = 5371.0
+unit = "kg"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "11 840 livres"
+
+[mass_max]
+value = 8391.0
+unit = "kg"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "18 500 livres"
+
+[speed_max]
+value = 84.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "304 km/h (164 nœuds)"
+
+[speed_cruise]
+value = 81.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "293 km/h (158 nœuds)"
+
+[endurance]
+value = 11880.0
+unit = "s"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "3 h 18 ; rayon d'action de combat 240 km avec 990 kg de charge (2 182 livres)"
+
+[ceiling]
+value = 6100.0
+unit = "m"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "plus de 20 000 pieds"
+
+[climb_rate]
+value = 12.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "2 520 pieds par minute"
+
+[ir_suppressor]
+value = "fitted"
+class = "E"
+like = "dbs:aircraft:uh-60m"
+why = "réducteur infrarouge non publié dans une source admise ; hélicoptère de manœuvre américain de la même époque que l'UH-60M, avec des turbomoteurs de la même famille General Electric T700, dont les échappements portent un réducteur infrarouge publié"
+
+[rcs_front]
+value = 4.32
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 8.64
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 5.18
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 13.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 7600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 1300.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:t700-ge-401c"
+count = 2
+source = "wikipedia-uh-1y"
+ref = "Specifications"
+note = "deux General Electric T700-GE-401C"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-uh-1y", "militarnyi-czech-h1-delays-2025"]
+updated = "2026-12-02"
+en = '''The UH-1Y Venom is the twin-engine utility helicopter made by Bell Textron for the United States Marine Corps. The Czech Republic ordered eight on 12 December 2019, together with the AH-1Z; the first arrived in August 2023 and the last two in June 2024. Two more second-hand machines from the American surplus programme are expected in 2027-2028.
+
+The helicopter has a crew of two, pilot and co-pilot, and carries up to ten passengers, six stretchers or an equivalent load. It is 17.78 m long with a 14.88 m rotor and 4.45 m high. Empty weight is 5 371 kg and maximum weight 8 391 kg. Two General Electric T700-GE-401C engines give a maximum speed of 304 km/h, a cruising speed of 293 km/h, an endurance of 3 h 18 min, a ceiling above 6 100 m and a climb rate of 12.8 m/s. The combat radius is 240 km with 990 kg of load.
+
+In STORM the UH-1Y is a fast utility helicopter for troop transport, casualty evacuation and liaison. Its main limit in the model is that it has no weapons entered, so it depends on escorts such as the AH-1Z when operating near threats.'''
+fr = '''L'UH-1Y Venom est l'hélicoptère utilitaire bimoteur fabriqué par Bell Textron pour le corps des Marines américain. La République tchèque en a commandé huit le 12 décembre 2019, avec l'AH-1Z : le premier est arrivé en août 2023 et les deux derniers en juin 2024. Deux autres machines d'occasion issues du programme américain de surplus sont attendues en 2027-2028.
+
+L'hélicoptère a un équipage de deux hommes, pilote et copilote, et emporte jusqu'à dix passagers, six civières ou une charge équivalente. Il mesure 17,78 m de long, pour un rotor de 14,88 m et 4,45 m de haut. La masse à vide est de 5 371 kg et la masse maximale de 8 391 kg. Deux moteurs General Electric T700-GE-401C lui donnent une vitesse maximale de 304 km/h, une vitesse de croisière de 293 km/h, une endurance de 3 h 18, un plafond supérieur à 6 100 m et une vitesse ascensionnelle de 12,8 m/s. Le rayon d'action de combat est de 240 km avec 990 kg de charge.
+
+Dans STORM, l'UH-1Y est un hélicoptère utilitaire rapide pour le transport de troupes, l'évacuation de blessés et la liaison. Sa principale limite dans le modèle est qu'aucune arme n'est saisie : il dépend d'escortes comme l'AH-1Z lorsqu'il évolue près des menaces.'''
+
+[image]
+file = "images/air/uh-1y.webp"
+title = "Bell UH-1Y Venom (USMC) Pendleton 169.jpg"
+author = "Cpl. Nicole A. LaVine"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Bell_UH-1Y_Venom_(USMC)_Pendleton_169.jpg"
+illustration = true
+note = "UH-1Y USMC (pas de photo tchèque libre trouvée)"

@@ -1,0 +1,96 @@
+key = "9m119-svir"
+name = "9M119 Svir (AT-11 Sniper)"
+official = "9К120 «Свир» (9М119)"
+nato = "AT-11 Sniper"
+kind = "anti-tank-missile"
+nations = ["RU"]
+manufacturer = "KBP Tula"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Service history"
+note = "Svir, T-72B série, à partir de 1985"
+
+[mass]
+value = 16.5
+unit = "kg"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Specifications"
+note = "missile ; 28 kg pour le coup complet"
+
+[diameter]
+value = 0.125
+unit = "m"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Specifications"
+note = "tiré par le canon de 125 mm"
+
+[warhead_mass]
+value = 4.5
+unit = "kg"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Specifications"
+
+[warhead_type]
+value = "tandem shaped charge"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Specifications"
+
+[guidance]
+value = "laser beam riding"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Specifications"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Specifications"
+note = "75 à 4 000 m ; 5 000 m pour le Refleks"
+
+[range_min]
+value = 75.0
+unit = "m"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Specifications"
+
+[penetration_shaped]
+value = 0.7
+unit = "m"
+class = "P"
+source = "wikipedia-9m119"
+ref = "Specifications"
+note = "700 à 900 mm, borne basse retenue"
+
+[speed_max]
+value = 350.0
+unit = "m/s"
+class = "E"
+like = "dbs:munition:9m119m"
+why = "vitesse du Svir non publiée ; même missile guidé par faisceau laser, tiré par le même canon de 125 mm, que le Refleks-M (environ 350 m/s)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

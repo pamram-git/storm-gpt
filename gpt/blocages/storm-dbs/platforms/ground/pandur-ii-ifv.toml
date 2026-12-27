@@ -1,0 +1,192 @@
+key = "pandur-ii-ifv"
+name = "Pandur II CZ KBVP 8x8"
+official = "Pandur II CZ 8x8 (KBVP, kolové bojové vozidlo pěchoty) ; véhicule de combat d'infanterie à tourelle télé-opérée RCWS-30"
+category = "infantry-fighting-vehicle"
+nations = ["CZ"]
+manufacturer = "Steyr Spezialfahrzeug (General Dynamics European Land Systems) ; Tatra et Excalibur Army (Tchéquie) ; tourelle RCWS-30 Rafael"
+derived_from = "dbs:ground:pandur-ii"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "wikipedia-pandur-ii"
+ref = "Czech Republic"
+note = "127 Pandur II commandés par la Tchéquie, livrés de 2009 à 2013, dont 72 KBVP à tourelle de 30 mm ; 4 KBVP M1 RVS supplémentaires achetés en août 2010 (blindage additionnel, sans hydrojet)"
+
+[length]
+value = 7.5
+unit = "m"
+class = "P"
+source = "acr-pandur-ii-8x8"
+ref = "Technical data"
+note = "hors superstructures ; 7,35 m selon Wikipédia pour la version de base, 8,24 m selon Army Recognition (tourelle comprise ?)"
+
+[width]
+value = 2.67
+unit = "m"
+class = "P"
+source = "acr-pandur-ii-8x8"
+ref = "Technical data"
+
+[height]
+value = 2.08
+unit = "m"
+class = "P"
+source = "acr-pandur-ii-8x8"
+ref = "Technical data"
+note = "hauteur de caisse, sans tourelle ni armement ; 3,79 m selon Army Recognition (tourelle comprise)"
+
+[mass_combat]
+value = 21000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-pandur-ii-cz"
+ref = "Specifications"
+note = "21 t selon Army Recognition ; l'armée tchèque indique jusqu'à 20 t (caisse nue) ; tourelle RCWS-30 de 1 480 kg (czdefence)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-pandur-ii-cz"
+ref = "Specifications"
+note = "configuration « 3 + 8 » : conducteur, chef de véhicule, tireur"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "armyrecognition-pandur-ii-cz"
+ref = "Specifications"
+note = "huit fantassins dans la version de combat d'infanterie ; jusqu'à 14 personnes au total dans le transport de troupes"
+
+[power]
+value = 335000.0
+unit = "W"
+class = "P"
+source = "acr-pandur-ii-8x8"
+ref = "Technical data"
+note = "moteur diesel à six cylindres de 455 ch (335 kW)"
+
+[speed_max_road]
+value = 29.17
+unit = "m/s"
+class = "P"
+source = "acr-pandur-ii-8x8"
+ref = "Technical data"
+note = "105 km/h"
+
+[speed_max_water]
+value = 2.78
+unit = "m/s"
+class = "P"
+source = "acr-pandur-ii-8x8"
+ref = "Technical data"
+note = "10 km/h ; les KBVP M1 RVS n'ont plus d'hydrojet"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "acr-pandur-ii-8x8"
+ref = "Technical data"
+note = "700 km selon l'armée tchèque ; 550 km selon Army Recognition"
+
+[visual_range]
+value = 3600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 278.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 417.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 278.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 417.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 14 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "czdefence-pandur-rcws-30"
+note = "canon automatique Mk44 Bushmaster II de 30 x 173 mm dans la tourelle télé-opérée RCWS-30 (Samson Mk I) ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "acr-pandur-ii-8x8"
+note = "mitrailleuse coaxiale de 7,62 mm, modèle et dotation non publiés (mg-load-v1)"
+
+[[store]]
+key = "dbs:munition:spike-lr"
+source = "armyrecognition-pandur-ii-cz"
+note = "deux lanceurs Spike LR sur la tourelle (Army Recognition) ; l'armée tchèque cite le Spike comme option"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "armyrecognition-pandur-ii-cz"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-pandur-ii", "acr-pandur-ii-8x8", "armyrecognition-pandur-ii-cz", "czdefence-pandur-rcws-30"]
+updated = "2026-12-02"
+en = '''The Pandur II CZ KBVP is the infantry fighting vehicle version of the 8x8 wheeled Pandur II in Czech Army service. The Pandur II was developed by the Austrian firm Steyr Spezialfahrzeug, now part of General Dynamics European Land Systems. The Czech Republic ordered 127 vehicles, delivered from 2009 to 2013, of which 72 are KBVP with a 30 mm turret; four further KBVP M1 RVS, adapted for Afghanistan, have extra armour and no water jet.
+
+The vehicle is about 7.5 m long, 2.67 m wide and 2.08 m high to the hull top, and weighs about 21 tonnes in combat order. A six-cylinder diesel of 335 kW gives 105 km/h on the road, with a range of 550 to 700 km depending on the source, and 10 km/h afloat. The crew of three carries eight infantrymen. The remotely operated RCWS-30 turret from Rafael mounts a 30 mm Mk44 Bushmaster II cannon, a coaxial 7.62 mm machine gun and two Spike LR missile launchers.
+
+In STORM the Pandur II is a wheeled infantry carrier with a 30 mm gun and anti-tank missiles, and its main limit is its light armour, which is estimated from comparable vehicles and is well below that of a tracked infantry fighting vehicle.'''
+fr = '''Le Pandur II CZ KBVP est la version de véhicule de combat d'infanterie du Pandur II à roues 8x8 en service dans l'armée tchèque. Le Pandur II a été développé par l'entreprise autrichienne Steyr Spezialfahrzeug, aujourd'hui intégrée à General Dynamics European Land Systems. La Tchéquie a commandé 127 véhicules, livrés de 2009 à 2013, dont 72 KBVP à tourelle de 30 mm ; quatre KBVP M1 RVS supplémentaires, adaptés à l'Afghanistan, ont un blindage additionnel et pas d'hydrojet.
+
+Le véhicule mesure environ 7,5 m de long, 2,67 m de large et 2,08 m de haut jusqu'au haut de la caisse, pour environ 21 tonnes en ordre de combat. Un diesel à six cylindres de 335 kW lui donne 105 km/h sur route, avec une autonomie de 550 à 700 km selon la source, et 10 km/h à la nage. L'équipage de trois hommes transporte huit fantassins. La tourelle télé-opérée RCWS-30 de Rafael porte un canon Mk44 Bushmaster II de 30 mm, une mitrailleuse coaxiale de 7,62 mm et deux lanceurs de missiles Spike LR.
+
+Dans STORM, le Pandur II est un transport d'infanterie à roues doté d'un canon de 30 mm et de missiles antichars, et sa principale limite est son blindage léger, estimé d'après des véhicules comparables et nettement inférieur à celui d'un véhicule de combat d'infanterie à chenilles.'''
+
+[image]
+file = "images/ground/pandur-ii-ifv.webp"
+title = "BAHNA 2018 - 267.jpg"
+author = "Adam Hauner"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:BAHNA_2018_-_267.jpg"
+illustration = true
+note = "Pandur II armée tchèque, BAHNA 2018"

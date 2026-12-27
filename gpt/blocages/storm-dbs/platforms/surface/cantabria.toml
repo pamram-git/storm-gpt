@@ -1,0 +1,214 @@
+key = "cantabria"
+name = "Ravitailleur Cantabria (A15)"
+official = "Buque de Aprovisionamiento de Combate (BAC) Cantabria (A-15)"
+category = "auxiliary"
+nations = ["ES"]
+manufacturer = "Navantia (Puerto Real)"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-es-cantabria"
+note = "admis le 29 juillet 2010 (29 septembre selon Wikipedia en anglais) ; navire unique, le plus grand de la Armada après le Juan Carlos I ; un second navire dérivé, destiné à remplacer le Patiño, est commandé en 2025 et pas encore livré"
+
+[length]
+value = 174.0
+unit = "m"
+class = "P"
+source = "armada-cantabria-a15"
+
+[beam]
+value = 23.0
+unit = "m"
+class = "P"
+source = "armada-cantabria-a15"
+
+[draught]
+value = 8.0
+unit = "m"
+class = "P"
+source = "armada-cantabria-a15"
+
+[displacement_full]
+value = 19550000.0
+unit = "kg"
+class = "P"
+source = "armada-cantabria-a15"
+note = "19 550 t ; 19 500 t selon Wikipedia ; cargaison de 8 920 m³ de combustible pour navires et 1 585 m³ de JP-5 (masse non publiée), 215 m³ d eau douce, 280 t de munitions et 470 t de fret (Wikipedia)"
+
+[power]
+value = 21780000.0
+unit = "W"
+class = "P"
+source = "armada-cantabria-a15"
+note = "deux diesels de 10 890 kW chacun (MAN 18V 40/45 selon Wikipedia en anglais) sur une ligne d arbres, hélice à pas variable, propulseur d étrave"
+
+[speed_max]
+value = 10.96
+unit = "m/s"
+class = "P"
+source = "armada-cantabria-a15"
+note = "21,3 nœuds ; 20 nœuds soutenus"
+
+[range_cruise]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "armada-cantabria-a15"
+note = "6 000 milles nautiques à vitesse économique de 13 à 14 nœuds"
+
+[range_cruise_speed]
+value = 6.69
+unit = "m/s"
+class = "P"
+source = "armada-cantabria-a15"
+note = "13 nœuds, borne basse de la vitesse économique publiée (13 à 14 nœuds)"
+
+[crew]
+value = 164
+unit = "persons"
+class = "P"
+source = "armada-cantabria-a15"
+note = "122 selon Wikipedia"
+
+[helicopters]
+value = "2 hélicoptères lourds (SH-3D, NH90) ou 3 légers (AB-212) (hangar)"
+class = "P"
+source = "armada-cantabria-a15"
+note = "NH90 et AB-212 cités par Wikipedia en espagnol"
+
+[visual_range]
+value = 53000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 246000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 123000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 492000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 148000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 246000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 132.6
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 30.81
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "armada-cantabria-a15"
+note = "quatre mitrailleuses Browning de 12,7 mm ; six lance-leurres SRBOC Mk 3 ; radars Aries SAAS-NAV et SAAS-SCH, ESM Rigel, liaison 11 et veille optronique Tecnobit non saisis ; pas de système d arme rapproché"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "armada-cantabria-a15"
+
+[[weapon]]
+key = "dbs:weapon:mg42-59"
+source = "armada-cantabria-a15"
+note = "quatre mitrailleuses légères MG-42 (7,62 mm), MG 42/59 de la base retenue"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "armada-cantabria-a15"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Cantabria"
+pennant = "A15"
+commissioned = 2010
+status = "active"
+source = "wikipedia-es-cantabria"
+
+[description]
+sources = ["armada-cantabria-a15", "wikipedia-es-cantabria"]
+updated = "2026-12-02"
+en = '''The Cantabria (A-15) is a combat supply ship of the Spanish Navy and its largest ship after the Juan Carlos I. Built by Navantia at Puerto Real, the first navy ship from that yard in more than 30 years, it was laid down on 18 July 2007, launched on 21 July 2008 and handed over at Rota on 29 July 2010. It is based at Ferrol. In 2013 it spent most of the year with the Australian navy, taking part in Talisman Saber and the Sydney fleet review, and in 2016 Australia chose its design for two new ships built at Ferrol. In 2017 it served as command ship of Operation Sophia in the Mediterranean.
+
+The ship is 174 m long, 23 m wide, draws 8 m and displaces 19 550 tonnes. Two 10 890 kW diesels drive one variable-pitch propeller, with a bow thruster, for 21.3 knots, 20 knots sustained and 6 000 nautical miles at 13 to 14 knots. The crew is 164. A double hull protects the fuel tanks, and five replenishment stations can serve three ships at once, alongside 280 tonnes of ammunition. The hangar takes two heavy helicopters, SH-3D or NH90, or three AB-212, and the hospital has an operating theatre. It was the first ship fitted with the SCOMBA combat system. Armament is four 12.7 mm and four 7.62 mm machine guns with six SRBOC decoy launchers, and no close-in weapon system.
+
+In STORM the Cantabria is the larger of the two Spanish replenishment ships, and its main limitation is its light defence, with its radars, electronic support system and data link not modelled.'''
+fr = '''Le Cantabria (A-15) est un ravitailleur d'escadre de la marine espagnole et son plus grand navire après le Juan Carlos I. Construit par Navantia à Puerto Real, premier navire de la marine sorti de ce chantier depuis plus de 30 ans, il a été mis sur cale le 18 juillet 2007, lancé le 21 juillet 2008 et remis à Rota le 29 juillet 2010. Il est basé à Ferrol. En 2013, il a passé la plus grande partie de l'année avec la marine australienne, participant à l'exercice Talisman Saber et à la revue navale de Sydney, et en 2016 l'Australie a retenu son plan pour deux navires construits à Ferrol. En 2017, il a été navire de commandement de l'opération Sophia en Méditerranée.
+
+Le navire mesure 174 m de long pour 23 m de large et 8 m de tirant d'eau, et déplace 19 550 tonnes. Deux diesels de 10 890 kW entraînent une hélice à pas variable, avec un propulseur d'étrave, pour 21,3 nœuds, 20 nœuds soutenus et 6 000 milles marins à 13 ou 14 nœuds. L'équipage compte 164 personnes. Une double coque protège les citernes de combustible, et cinq postes de ravitaillement peuvent servir trois navires à la fois ; il emporte aussi 280 tonnes de munitions. Le hangar reçoit deux hélicoptères lourds, SH-3D ou NH90, ou trois AB-212, et l'hôpital dispose d'un bloc opératoire. Il a été le premier navire doté du système de combat SCOMBA. L'armement compte quatre mitrailleuses de 12,7 mm et quatre de 7,62 mm, avec six lance-leurres SRBOC, sans système d'arme rapproché.
+
+Dans STORM, le Cantabria est le plus grand des deux ravitailleurs espagnols, et sa principale limite est une défense légère, ses radars, son système de soutien électronique et sa liaison de données n'étant pas modélisés.'''
+
+[image]
+file = "images/surface/cantabria.webp"
+title = "RAN-IFR 2013 D2 131.JPG"
+author = "Saberwyn"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:RAN-IFR_2013_D2_131.JPG"
+illustration = true
+note = "Cantabria à Sydney, revue navale internationale 2013, trois quarts avant"

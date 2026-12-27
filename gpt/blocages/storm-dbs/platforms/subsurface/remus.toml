@@ -1,0 +1,98 @@
+key = "remus"
+name = "REMUS 100"
+category = "unmanned-underwater-vehicle"
+nations = ["US"]
+manufacturer = "HII"
+official = "REMUS 100 (famille REMUS 100/300/600)"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "hii-remus-uuvs"
+note = "drone sous-marin sans équipage"
+
+[length]
+value = 1.85
+unit = "m"
+class = "P"
+source = "subsea-directory-hii"
+note = "variante REMUS 100 retenue ; REMUS 300 : 2,03 à 2,64 m ; REMUS 600 : longueur variable selon la configuration"
+
+[beam]
+value = 0.19
+unit = "m"
+class = "P"
+source = "subsea-directory-hii"
+note = "diamètre de la coque du REMUS 100 ; REMUS 300 : 0,19 à 0,207 m ; REMUS 600 : 0,324 m"
+
+[displacement_submerged]
+value = 38.6
+unit = "kg"
+class = "P"
+source = "subsea-directory-hii"
+note = "masse du REMUS 100 ; REMUS 300 : 48,5 à 70,3 kg ; REMUS 600 : 240 kg"
+
+[speed_max_submerged]
+value = 2.31
+unit = "m/s"
+class = "P"
+source = "whoi-remus-100"
+note = "4,5 nœuds pour le REMUS 100 ; 5 nœuds pour les REMUS 300 et 600"
+
+[depth_operational]
+value = 100.0
+unit = "m"
+class = "P"
+source = "hii-remus-uuvs"
+note = "REMUS 100 ; REMUS 300 : 305 m ; REMUS 600 : 600 m"
+
+[range_submerged]
+value = 67000.0
+unit = "m"
+class = "P"
+source = "subsea-directory-hii"
+note = "jusqu'à 67 km pour le REMUS 100 ; vitesse de cette distance non publiée ; REMUS 300 : 55 à 165 km ; REMUS 600 : environ 530 km"
+
+[endurance]
+value = 36000
+unit = "s"
+class = "P"
+source = "hii-remus-uuvs"
+note = "environ 10 heures pour le REMUS 100 ; REMUS 300 : 10 à 30 h ; REMUS 600 : environ 70 h ; très dépendante des batteries, des capteurs et de la vitesse"
+
+[battery_energy]
+value = 5.4e6
+unit = "J"
+class = "P"
+source = "hii-remus-100m-datasheet"
+note = "1,5 kWh, batterie lithium-ion rechargeable, fiche du REMUS 100M ; la WHOI décrit un plateau de batterie d'1 kWh (4 modules de 250 Wh) pour le REMUS 100 d'origine"
+
+[image]
+file = "images/subsurface/remus.webp"
+title = "Katanpää Lippujuhlan päivän kalustoesittely 2016 2 REMUS 100.JPG"
+author = "MKFI"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Katanp%C3%A4%C3%A4_Lippujuhlan_p%C3%A4iv%C3%A4n_kalustoesittely_2016_2_REMUS_100.JPG"
+
+[description]
+sources = ["hii-remus-uuvs", "whoi-remus-100", "subsea-directory-hii"]
+updated = "2026-12-04"
+en = '''The REMUS family of autonomous underwater vehicles was developed at the Woods Hole Oceanographic Institution in the United States and is now made by HII. The REMUS 100 is a torpedo-shaped vehicle 1.85 metres long and 19 centimetres in diameter, weighing about 39 kg.
+
+It dives to 100 metres, travels at up to 4.5 knots and runs about 10 hours, up to 67 km, on its batteries. The larger REMUS 300 and 600 go deeper (305 and 600 metres) and farther, up to about 530 km for the REMUS 600. Interchangeable modules carry side-scan sonar and other sensors.
+
+Navies use the family for mine countermeasures, seabed surveys and underwater reconnaissance. In STORM it gives a navy a small survey vehicle for finding mines.'''
+fr = '''La famille REMUS de véhicules sous-marins autonomes a été mise au point à la Woods Hole Oceanographic Institution aux États-Unis et est aujourd'hui fabriquée par HII. Le REMUS 100 est un véhicule en forme de torpille de 1,85 mètre de long et de 19 centimètres de diamètre, pesant environ 39 kg.
+
+Il plonge à 100 mètres, atteint 4,5 nœuds et tient environ 10 heures, jusqu'à 67 km, sur ses batteries. Les REMUS 300 et 600, plus gros, vont plus profond (305 et 600 mètres) et plus loin, jusqu'à environ 530 km pour le REMUS 600. Des modules interchangeables portent un sonar latéral et d'autres capteurs.
+
+Les marines utilisent la famille pour la lutte contre les mines, les levés du fond et la reconnaissance sous-marine. Dans STORM, il donne à une marine un petit véhicule de levé pour chercher des mines.'''
+
+[target_strength]
+value = -25.4
+unit = "dB"
+class = "C"
+model = "uuv-target-strength-v1"
+inputs = ["length", "beam"]
+note = "écho par le travers d'un cylindre (a L²), rapporté aux 25 dB du sous-marin type (22 sous-marins habités, a L² moyen 35866 m³)"

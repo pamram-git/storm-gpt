@@ -1,0 +1,15 @@
+key = "fi-katanpaa-group"
+name = "Katanpää-luokan miinantorjuntaalukset"
+nations = ["FI"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:katanpaa-class"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-finnish-navy"
+note = "trois bâtiments de lutte contre les mines"

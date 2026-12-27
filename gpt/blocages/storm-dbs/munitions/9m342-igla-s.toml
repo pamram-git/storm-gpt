@@ -1,0 +1,77 @@
+key = "9m342-igla-s"
+name = "9M342 (Igla-S)"
+official = "9М342"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "KBM"
+
+[in_service]
+value = 2004
+unit = "year"
+class = "P"
+source = "wikipedia-igla-s"
+note = "entrée en service en 2002, série à partir de décembre 2004"
+
+[mass]
+value = 10.8
+unit = "kg"
+class = "P"
+source = "wikipedia-igla-s"
+note = "11,7 kg dans le tableau comparatif"
+
+[length]
+value = 1.574
+unit = "m"
+class = "P"
+source = "wikipedia-igla-s"
+
+[diameter]
+value = 0.072
+unit = "m"
+class = "P"
+source = "wikipedia-igla-s"
+
+[warhead_mass]
+value = 1.17
+unit = "kg"
+class = "P"
+source = "wikipedia-igla-s"
+note = "2,5 kg dans le tableau comparatif"
+
+[explosive_mass]
+value = 0.39
+unit = "kg"
+class = "P"
+source = "wikipedia-igla-s"
+
+[range_max]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-igla-s"
+
+[altitude_max]
+value = 3500.0
+unit = "m"
+class = "P"
+source = "wikipedia-igla-s"
+
+[speed_max]
+value = 570.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-igla-s"
+note = "vitesse de pointe"
+
+[guidance]
+value = "dual-band infrared homing"
+class = "P"
+source = "wikipedia-igla-s"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

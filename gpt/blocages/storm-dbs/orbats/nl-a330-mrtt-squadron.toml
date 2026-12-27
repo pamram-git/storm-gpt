@@ -1,0 +1,15 @@
+key = "nl-a330-mrtt-squadron"
+name = "334 Squadron A330 MRTT"
+nations = ["NL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:a330-mrtt"
+role = "line"
+
+[member.count]
+value = 5
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-rnl-air-force"
+note = "Page lue : 334 Squadron avec 5 A330 MRTT (plus Gulfstream IV hors base)."

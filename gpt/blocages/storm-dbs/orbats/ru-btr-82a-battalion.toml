@@ -1,0 +1,26 @@
+key = "ru-btr-82a-battalion"
+name = "Мотострелковый батальон на БТР-82А"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-btr-82a-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "trois compagnies de fusiliers sur BTR ; 11 véhicules par compagnie (p. 162-164 pour les BMP, même gabarit)"
+
+[[member]]
+key = "dbs:ground:btr-82a"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-btr-82a-company"
+why = "véhicule du commandant de bataillon non publié ; un BTR-82A supposé ; peloton antichar et sections non listés omis"

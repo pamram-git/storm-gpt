@@ -1,0 +1,15 @@
+key = "sk-zuzana-2-battery"
+name = "Húfnicová batéria Zuzana 2"
+nations = ["SK"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:zuzana-2"
+role = "line"
+
+[member.count]
+value = 8
+unit = "1"
+class = "P"
+source = "mod-gov-sk-zuzana-2-battery"
+note = "le ministère slovaque parle d'une batterie complète de huit Zuzana 2 (contrat ukrainien)"

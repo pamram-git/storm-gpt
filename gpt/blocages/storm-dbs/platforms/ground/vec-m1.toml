@@ -1,0 +1,182 @@
+key = "vec-m1"
+name = "VEC-M1"
+category = "reconnaissance-vehicle"
+nations = ["ES"]
+manufacturer = "ENASA (Pegaso), Santa Bárbara Sistemas"
+official = "Vehículo de Exploración de Caballería VEC-M1"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "wikipedia-vec-m1"
+note = "BMR-625 VEC en service depuis 1980 ; tous portés au standard M1 à la fin des années 1990 ; à remplacer par la version de reconnaissance du Dragón"
+
+[length]
+value = 6.1
+unit = "m"
+class = "P"
+source = "wikipedia-vec-m1"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-vec-m1"
+
+[height]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-vec-m1"
+note = "2,51 m selon Wikipedia en espagnol"
+
+[mass_combat]
+value = 13700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-vec-m1"
+note = "13,7 t ; 17 t de masse de combat dans l en-tête de Wikipedia en espagnol"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-vec-m1"
+note = "chef, tireur, pilote et deux éclaireurs"
+
+[power]
+value = 235000.0
+unit = "W"
+class = "P"
+source = "wikipedia-vec-m1"
+note = "Scania DS9 de 315 ch, à la place du Pegaso d origine de 306 ch"
+
+[speed_max_road]
+value = 27.5
+unit = "m/s"
+class = "P"
+source = "ejercito-vec"
+note = "99 km/h selon l Ejército de Tierra ; 90 km/h selon Wikipedia"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "ejercito-vec"
+note = "800 km"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "blindage renforcé contre les armes jusqu au 14,5 mm lors de la modernisation (Wikipedia en espagnol, VEC-M1) : 14,5 mm B-32, 32 mm à 500 m"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 184.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 276.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 184.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 276.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:m242"
+source = "wikipedia-es-vec-m1"
+note = "M242 Bushmaster de 25 mm en tourelle biplace OTO Melara TC-25"
+
+[weapon.count]
+value = 1101
+unit = "1"
+class = "P"
+source = "wikipedia-es-vec-m1"
+note = "170 coups prêts au tir (deux caisses de 35 et 135) et 931 en réserve dans le véhicule"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-es-vec-m1"
+note = "MG-3S de 7,62 mm coaxiale"
+
+[weapon.count]
+value = 3350
+unit = "1"
+class = "P"
+source = "wikipedia-es-vec-m1"
+note = "350 coups prêts au tir et 3 000 en réserve"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-vec-m1", "wikipedia-es-vec-m1", "ejercito-vec"]
+updated = "2026-12-02"
+en = '''The VEC-M1 (Vehículo de Exploración de Caballería) is the six-wheeled armoured reconnaissance vehicle of the Spanish Army's light cavalry. Derived from the BMR personnel carrier, it was developed by ENASA (Pegaso), and the first BMR-625 VEC entered service in 1980. About 240 were delivered by 1984, at first mostly without a turret; by 1988 every VEC had the two-man TC-25 turret. An upgrade begun in 1994 brought all vehicles to the M1 standard. Spanish Wikipedia counts 135 still in service, to be replaced by the cavalry version of the Dragón 8x8. VECs have served in Bosnia-Herzegovina, Kosovo, Iraq and Lebanon.
+
+The M1 upgrade added armour against weapons up to 14.5 mm, a lower thermal signature, an explosion suppression system, new sights and a 315 hp Scania DS9 diesel in place of the original Pegaso engine. The vehicle is 6.1 m long, weighs 13.7 tonnes and has a crew of five: commander, gunner, driver and two scouts. The Spanish Army gives 99 km/h on road and a range of 800 km. The OTO Melara TC-25 turret, built under licence by Santa Bárbara, carries a 25 mm M242 Bushmaster cannon with 170 ready rounds and 931 in reserve, a coaxial 7.62 mm MG3S and six smoke grenade launchers. Hydrojets for swimming were optional.
+
+In STORM the VEC-M1 is the fast, long-legged scout of Spanish cavalry, and its main limitation is its light protection, which only stops heavy machine-gun fire, and the absence of anti-tank missiles.'''
+fr = '''Le VEC-M1 (Vehículo de Exploración de Caballería) est le véhicule blindé de reconnaissance à six roues de la cavalerie légère de l'Ejército de Tierra. Dérivé du transport de troupes BMR, il a été développé par ENASA (Pegaso), et les premiers BMR-625 VEC sont entrés en service en 1980. Environ 240 ont été livrés jusqu'en 1984, d'abord pour la plupart sans tourelle ; en 1988, tous les VEC avaient reçu la tourelle biplace TC-25. Une modernisation lancée en 1994 a porté tous les véhicules au standard M1. Wikipedia en espagnol en compte 135 encore en service, que doit remplacer la version de cavalerie du Dragón 8x8. Les VEC ont servi en Bosnie-Herzégovine, au Kosovo, en Irak et au Liban.
+
+La modernisation M1 a ajouté un blindage contre les armes jusqu'au 14,5 mm, une signature thermique réduite, un système anti-explosion, de nouveaux viseurs et un diesel Scania DS9 de 315 ch à la place du moteur Pegaso d'origine. Le véhicule mesure 6,1 m, pèse 13,7 tonnes et compte cinq hommes : chef, tireur, pilote et deux éclaireurs. L'Ejército de Tierra indique 99 km/h sur route et une autonomie de 800 km. La tourelle OTO Melara TC-25, construite sous licence par Santa Bárbara, porte un canon M242 Bushmaster de 25 mm avec 170 coups prêts et 931 en réserve, une MG3S coaxiale de 7,62 mm et six lance-pots fumigènes. Des hydrojets pour la navigation étaient proposés en option.
+
+Dans STORM, le VEC-M1 est l'éclaireur rapide et endurant de la cavalerie espagnole, et sa principale limite est sa protection légère, qui n'arrête que les mitrailleuses lourdes, et l'absence de missiles antichars.'''
+
+[image]
+file = "images/ground/vec-m1.webp"
+title = "C-16-VEC-1 (3).JPG"
+author = "Adolfobrigido"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:C-16-VEC-1_%283%29.JPG"

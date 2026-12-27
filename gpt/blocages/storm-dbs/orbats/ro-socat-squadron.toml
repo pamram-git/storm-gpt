@@ -1,0 +1,15 @@
+key = "ro-socat-squadron"
+name = "Escadrila de elicoptere de luptă IAR 330 SOCAT"
+nations = ["RO"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:iar-330-socat"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "P"
+source = "wikipedia-romanian-air-force"
+note = "22 SOCAT répartis entre les deux escadrons de combat (713e et 952e) : 22 / 2 = 11."

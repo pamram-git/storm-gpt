@@ -1,0 +1,94 @@
+key = "9m14m"
+name = "9M14M Malyutka-M (AT-3 Sagger)"
+official = "9М14М"
+nato = "AT-3 Sagger"
+kind = "anti-tank-missile"
+nations = ["UA", "RU", "RO"]
+manufacturer = "Kolomna KBM"
+
+[in_service]
+value = 1973
+unit = "year"
+class = "P"
+source = "wikipedia-9m14"
+
+[mass]
+value = 10.9
+unit = "kg"
+class = "P"
+source = "wikipedia-9m14"
+
+[length]
+value = 0.86
+unit = "m"
+class = "P"
+source = "wikipedia-9m14"
+
+[diameter]
+value = 0.125
+unit = "m"
+class = "P"
+source = "wikipedia-9m14"
+
+[span]
+value = 0.393
+unit = "m"
+class = "P"
+source = "wikipedia-9m14"
+
+[warhead_mass]
+value = 2.6
+unit = "kg"
+class = "P"
+source = "wikipedia-9m14"
+
+[warhead_type]
+value = "shaped charge"
+class = "P"
+source = "wikipedia-9m14"
+
+[guidance]
+value = "manual command to line of sight (MCLOS)"
+class = "P"
+source = "wikipedia-9m14"
+
+[range_max]
+value = 3000.0
+unit = "m"
+class = "P"
+source = "wikipedia-9m14"
+
+[range_min]
+value = 500.0
+unit = "m"
+class = "P"
+source = "wikipedia-9m14"
+
+[speed_max]
+value = 115.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-9m14"
+
+[penetration_shaped]
+value = 0.46
+unit = "m"
+class = "P"
+source = "wikipedia-9m14"
+note = "460 mm RHA, charge améliorée du 9M14P"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 0.984
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

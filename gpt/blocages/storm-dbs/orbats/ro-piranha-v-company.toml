@@ -1,0 +1,16 @@
+key = "ro-piranha-v-company"
+name = "Companie de transportoare blindate Piranha V"
+nations = ["RO"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:piranha-v"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:us-stryker-m1126-company"
+why = "Véhicule 8x8 de transport blindé à canon de 30 mm comparable, compagnie à 14 véhicules."
+note = "Organisation roumaine de la compagnie non publiée ; 227 Piranha V commandés, dont 100 à tourelle UT30."

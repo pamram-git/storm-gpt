@@ -1,0 +1,17 @@
+key = "ae2100d3"
+name = "Rolls-Royce AE 2100D3"
+kind = "turboprop"
+manufacturer = "Rolls-Royce"
+
+[power_max]
+value = 3410000.0
+unit = "W"
+class = "P"
+source = "rr-ae2100"
+note = "4 637 ch (3 410 kW)"
+
+[mass]
+value = 806.0
+unit = "kg"
+class = "P"
+source = "rr-ae2100"

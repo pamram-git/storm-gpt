@@ -1,0 +1,204 @@
+key = "h135"
+name = "Airbus Helicopters H135"
+official = "H135 P3H / EC135 (HE.26)"
+category = "utility-helicopter"
+nations = ["ES"]
+manufacturer = "Airbus Helicopters"
+rotor_layout = "single"
+
+[in_service]
+value = 1996
+unit = "year"
+class = "P"
+source = "wikipedia-ec135"
+note = "EC135 en service en 1996 ; armées espagnoles : 16 EC135 T2/T2+ (Ejército de Tierra, ACAVIET et BHELEME II de l UME) puis 18 H135 P3H du contrat de fin 2021 (11 Ejército del Aire, Ala 78 d Armilla, premier livré en mai 2023 ; 7 Armada)"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+note = "un pilote, deux en vol aux instruments ; jusqu à sept passagers"
+
+[troops]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+note = "jusqu à sept passagers"
+
+[length]
+value = 10.2
+unit = "m"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+note = "fuselage ; 12,16 m pales comprises (Wikipedia en espagnol)"
+
+[rotor_diameter]
+value = 10.2
+unit = "m"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+
+[height]
+value = 3.51
+unit = "m"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+
+[mass_empty]
+value = 1455.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+note = "EC135 T2+ ; la fiche donne le même nombre pour la charge utile"
+
+[mass_max]
+value = 2980.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ec135"
+note = "EC135 P3 / T3 ; 2 910 kg pour le T2+"
+
+[speed_max]
+value = 79.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+note = "287 km/h, vitesse à ne jamais dépasser (Vne), EC135 T2+"
+
+[speed_cruise]
+value = 70.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+note = "254 km/h, EC135 T2+"
+
+[range_internal]
+value = 635000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+note = "343 milles nautiques, EC135 T2+"
+
+[ceiling]
+value = 6096.0
+unit = "m"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+
+[climb_rate]
+value = 7.62
+unit = "m/s"
+class = "P"
+source = "wikipedia-ec135"
+ref = "Specifications"
+
+[rcs_front]
+value = 1.29
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 2.58
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 1.55
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 3.88
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 6000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 460.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:pw206b3"
+count = 2
+source = "wikipedia-es-ec135"
+note = "H135 P3H espagnols ; les EC135 T2+ de l Ejército de Tierra ont des Arrius 2B2 (473 kW)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-ec135", "wikipedia-es-ec135", "airbus-h135-spain-2023"]
+updated = "2026-12-02"
+en = '''The H135, formerly the EC135, is a light twin-engined helicopter that grew out of the MBB Bo 108 demonstrator, first flown on 17 October 1988. The EC135 itself flew on 15 February 1994 under the new Eurocopter company, was certified in 1996 and entered service that year; Airbus Helicopters has built it as the H135 since 2014. About 1 400 had been delivered by 2020 to more than 300 operators in 60 countries, about half of which were used for emergency medical services in 2016. The Spanish Ministry of Defence first bought 16 EC135 for Army pilot training at ACAVIET, where they are designated HE.26, and for the emergency battalion BHELEME II of the UME. A contract signed at the end of 2021 for 36 H135 for the armed forces and security forces includes 11 for the Air and Space Force and 7 for the Navy. The first Air Force H135 was delivered on 9 May 2023 to Ala 78 at Armilla, near Granada, where it is to become the main helicopter for advanced military pilot training.
+
+The H135 has a bearingless four-bladed composite main rotor 10.2 m across and a shrouded Fenestron tail rotor that keeps noise low. The engine gives the variant its letter: Arrius for the T models, PW206 for the P models; the Spanish H135 P3H have PW206B3 engines and Helionix avionics, while the Army's EC135 T2+ have Arrius 2B2. Maximum mass is 2 980 kg, cruising speed 254 km/h, range 635 km and ceiling 6 096 m. One pilot, or two in instrument flight, flies it with up to seven passengers.
+
+In STORM the H135 is a light helicopter for training, liaison and light transport, and its main limitation is its small load and the absence of armament. Several performance figures belong to the EC135 T2+ rather than the H135 P3H.'''
+fr = '''Le H135, autrefois EC135, est un hélicoptère léger biturbine issu du démonstrateur MBB Bo 108, qui a volé le 17 octobre 1988. L'EC135 lui-même a volé le 15 février 1994 au sein de la nouvelle société Eurocopter, a été certifié en 1996 et mis en service la même année ; Airbus Helicopters le produit sous le nom de H135 depuis 2014. Environ 1 400 exemplaires avaient été livrés en 2020 à plus de 300 exploitants dans 60 pays, dont près de la moitié servaient au secours médical en 2016. Le ministère espagnol de la Défense a d'abord acheté 16 EC135 pour la formation des pilotes de l'Ejército de Tierra à l'ACAVIET, où ils sont désignés HE.26, et pour le bataillon d'urgence BHELEME II de l'UME. Un contrat signé fin 2021 pour 36 H135 destinés aux armées et aux forces de sécurité en prévoit 11 pour l'Ejército del Aire y del Espacio et 7 pour l'Armada. Le premier H135 de l'armée de l'air a été livré le 9 mai 2023 à l'Ala 78 d'Armilla, près de Grenade, où il doit devenir l'hélicoptère principal de la formation avancée des pilotes militaires.
+
+Le H135 possède un rotor principal quadripale composite sans roulements de 10,2 m de diamètre et un rotor arrière caréné Fenestron qui limite le bruit. Le moteur donne sa lettre à la version : Arrius pour les modèles T, PW206 pour les modèles P ; les H135 P3H espagnols ont des PW206B3 et l'avionique Helionix, les EC135 T2+ de l'armée de terre des Arrius 2B2. La masse maximale est de 2 980 kg, la vitesse de croisière de 254 km/h, la distance franchissable de 635 km et le plafond de 6 096 m. Un pilote, ou deux en vol aux instruments, le conduit avec jusqu'à sept passagers.
+
+Dans STORM, le H135 est un hélicoptère léger d'instruction, de liaison et de transport léger, et sa principale limite est sa faible charge et l'absence d'armement. Plusieurs performances sont celles de l'EC135 T2+ et non du H135 P3H.'''
+
+[image]
+file = "images/air/h135.webp"
+title = "EC-135T-2 FAMET.JPG"
+author = "Outisnn"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:EC-135T-2_FAMET.JPG"
+illustration = true
+note = "EC135 T2 des FAMET (Ejército de Tierra) exposé au sol, temps de pluie"

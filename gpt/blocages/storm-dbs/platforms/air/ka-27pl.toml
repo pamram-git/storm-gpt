@@ -1,0 +1,196 @@
+key = "ka-27pl"
+name = "Ka-27PL"
+category = "naval-helicopter"
+nations = ["RU"]
+manufacturer = "Kamov"
+official = "Ка-27ПЛ"
+nato = "Helix-A"
+rotor_layout = "coaxial"
+
+[length]
+value = 11.3
+unit = "m"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[height]
+value = 5.5
+unit = "m"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 15.8
+unit = "m"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+note = "deux rotors coaxiaux tripales"
+
+[mass_empty]
+value = 6500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[mass_normal]
+value = 11000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[mass_max]
+value = 12000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[fuel_internal]
+value = 2352.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+note = "2 940 L pour le Ka-27PL, à 0,8 kg/L"
+
+[speed_max]
+value = 75.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+note = "270 km/h"
+
+[speed_cruise]
+value = 56.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+note = "205 km/h"
+
+[range_internal]
+value = 980000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[ceiling]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+note = "pilote, navigateur et opérateur sonar"
+
+[rcs_front]
+value = 1.47
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 2.93
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 1.76
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 4.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:tv3-117v"
+count = 2
+source = "wikipedia-ka-27"
+ref = "Specifications"
+
+[[sensor]]
+key = "dbs:sensor:helicopter-nvg"
+source = "kyivpost-ka-27-2026"
+note = "la flotte de la mer Noire emploie ses Ka-27 à chercher les drones de surface et les embarcations ukrainiennes, depuis Katcha ; radar Osminog non saisi (portée non publiée)"
+
+[[sensor]]
+key = "dbs:sensor:vgs-3"
+source = "naval-technology-ka-27"
+note = "sonar trempé VGS-3 (Ros-V du système Osminog) ; sous-marins jusqu'à 500 m de profondeur"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées (liaison avec les navires et l'infanterie de marine)"
+
+[image]
+file = "images/air/ka-27pl.webp"
+title = "Kamov Ka-27M RF-19115 at Army-2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Kamov_Ka-27M_RF-19115_at_Army-2022.jpg"
+
+[description]
+sources = ["wikipedia-ka-27"]
+updated = "2026-11-30"
+en = '''The Kamov Ka-27 is the standard shipborne helicopter of the Soviet and then Russian Navy. Like most Kamov designs, it uses two contra-rotating coaxial rotors, which remove the need for a tail rotor and give a very compact airframe, ideal for small ship hangars and flight decks, as well as good stability when hovering in strong winds. It first flew in 1973 and entered service in the early 1980s, replacing the Ka-25.
+
+The Ka-27PL is the anti-submarine version. Its crew of three uses a dipping sonar lowered into the sea while hovering, sonobuoys, a search radar under the nose and a magnetic anomaly detector to locate submarines, then attacks them with torpedoes or depth charges carried in an internal bay. Two Klimov TV3-117 turboshafts power it. Other versions handle search and rescue, and the Ka-28 was exported to India, China and Vietnam, among others.
+
+The Ka-27PL equips Russian cruisers, destroyers and frigates and shore-based squadrons, and is being upgraded to the Ka-27M standard. In STORM it is the anti-submarine eye of Russian surface ships.'''
+fr = '''Le Kamov Ka-27 est l'hélicoptère embarqué standard de la marine soviétique puis russe. Comme la plupart des Kamov, il utilise deux rotors coaxiaux contrarotatifs, qui suppriment le rotor de queue et donnent une cellule très compacte, idéale pour les petits hangars et ponts d'envol des navires, ainsi qu'une bonne stabilité en vol stationnaire par vent fort. Il vole pour la première fois en 1973 et entre en service au début des années 1980, en remplacement du Ka-25.
+
+Le Ka-27PL est la version anti-sous-marine. Son équipage de trois emploie un sonar trempé descendu dans la mer en stationnaire, des bouées acoustiques, un radar de recherche sous le nez et un détecteur d'anomalie magnétique pour localiser les sous-marins, puis les attaque avec des torpilles ou des grenades logées en soute. Deux turbomoteurs Klimov TV3-117 le propulsent. D'autres versions assurent la recherche et le sauvetage, et le Ka-28 a été exporté notamment en Inde, en Chine et au Viêt Nam.
+
+Le Ka-27PL équipe les croiseurs, destroyers et frégates russes ainsi que des escadrilles basées à terre, et est modernisé au standard Ka-27M. Dans STORM, c'est l'œil anti-sous-marin des navires de surface russes.'''

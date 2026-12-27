@@ -1,0 +1,291 @@
+# Noms français des objets de storm-dbs (lot ML1.4), repris du nom de référence ou rédigés en français.
+
+["dbs:sensor:dsuv-61b"]
+name = "DSUV 61B (antenne remorquée très basse fréquence)"
+
+["dbs:sensor:dsuv-62c"]
+name = "DSUV 62C (antenne remorquée)"
+
+["dbs:sensor:strix"]
+name = "Strix (viseur de toit du Tigre)"
+
+["dbs:sensor:viviane"]
+name = "Viviane (viseur thermique de la Gazelle)"
+
+["dbs:sensor:crotale-ng-radar"]
+name = "Radar de veille du Crotale NG"
+
+["dbs:sensor:36d6"]
+name = "36D6 Tin Shield (veille du S-300PS)"
+
+["dbs:sensor:76n6"]
+name = "76N6 Clam Shell (détection basse altitude du S-300P)"
+
+["dbs:sensor:9s35"]
+name = "9S35 (Fire Dome, TELAR du Buk-M1)"
+
+["dbs:sensor:a26-sonar-suite"]
+name = "Suite sonar de l A26 (Atlas Elektronik, Kongsberg)"
+
+["dbs:sensor:aqs-22"]
+name = "AN/AQS-22 ALFS (sonar trempé)"
+
+["dbs:sensor:e-3-esm"]
+name = "ESM du E-3 (Block 30/35)"
+
+["dbs:sensor:enr-ocean-master"]
+name = "Thales ENR (Ocean Master modifié)"
+
+["dbs:sensor:ews-39"]
+name = "EWS 39 (alerte radar)"
+
+["dbs:sensor:flash"]
+name = "FLASH (sonar trempé)"
+
+["dbs:sensor:forpost-r-eo"]
+name = "Tourelle optronique du Forpost-R"
+
+["dbs:sensor:herakles"]
+name = "Thales Héraklès"
+
+["dbs:sensor:helicopter-nvg"]
+name = "Vision de nuit de l'équipage (hélicoptère)"
+
+["dbs:sensor:hydroscience-towed-array"]
+name = "Antenne remorquée passive Hydroscience"
+
+["dbs:sensor:l-175v"]
+name = "L-175V Khibiny-10V (détection)"
+
+["dbs:sensor:l-265m10"]
+name = "L-265M10 Khibiny-M (détection)"
+
+["dbs:sensor:magura-v5-camera"]
+name = "Caméra du Magura V5"
+
+["dbs:sensor:nudol-14a042"]
+name = "14A042 Nudol (missile antisatellite tiré du sol)"
+
+["dbs:sensor:peresvet"]
+name = "Peresvet (laser d'éblouissement des satellites)"
+
+["dbs:sensor:pole-21"]
+name = "Pole-21 (station de brouillage GNSS)"
+
+["dbs:sensor:praetorian-dass"]
+name = "Praetorian DASS (alerte radar)"
+
+["dbs:sensor:project-12700-mine-sonar"]
+name = "Sonar de chasse aux mines (Projet 12700)"
+
+["dbs:sensor:r-330zh"]
+name = "R-330Zh Zhitel (brouilleur GNSS et communications satellite)"
+
+["dbs:sensor:s-80-sonar-suite"]
+name = "Sonars du S-80 Plus"
+
+["dbs:sensor:ship-thermal-sight"]
+name = "Viseur thermique de mitrailleuse (navire)"
+
+["dbs:sensor:shl-101-tm"]
+name = "SHL-101/TM (sonar de quille de chasse aux mines)"
+
+["dbs:sensor:snar-10m1"]
+name = "SNAR-10M1 (radar de surveillance du champ de bataille)"
+
+["dbs:sensor:tirada-2"]
+name = "Tirada-2S (brouilleur des communications par satellite)"
+
+["dbs:sensor:tor-m2-radar"]
+name = "Tor-M2 (station de détection et station de guidage)"
+
+["dbs:sensor:trs-4d-nr"]
+name = "Hensoldt TRS-4D NR (quatre panneaux fixes, F125)"
+
+["dbs:sensor:v004"]
+name = "V004 (complexe Sh141)"
+
+["dbs:sensor:vgs-3"]
+name = "VGS-3 (sonar trempé)"
+
+["dbs:sensor:walrus-sonar-suite"]
+name = "Sonars des Walrus"
+
+["dbs:sensor:zhuk-ae-fga29"]
+name = "Zhuk-AE FGA-29 (référence de calage)"
+
+["dbs:sensor:zhuk-ae-fga35"]
+name = "Zhuk-AE FGA-35 (référence de calage)"
+
+["dbs:sensor:e-7-esm"]
+name = "ESM du E-7 Wedgetail"
+
+["dbs:sensor:rc-135-sigint"]
+name = "Système de renseignement électromagnétique du RC-135"
+
+["dbs:sensor:shadow-r1-eo"]
+name = "Boule optronique du Shadow R1"
+
+["dbs:sensor:watchkeeper-eo"]
+name = "Boule optronique du Watchkeeper"
+
+["dbs:sensor:lynx"]
+name = "GA-ASI Lynx (radar multimode)"
+
+["dbs:sensor:e-550a-esm"]
+name = "ESM du G550 CAEW (E-550A)"
+
+["dbs:sensor:scaneagle-eo"]
+name = "Tourelle optronique du ScanEagle"
+
+["dbs:sensor:uh-169d-eo"]
+name = "Système optronique de l'UH-169D"
+
+["dbs:sensor:skyguard"]
+name = "Skyguard (conduite de tir)"
+
+["dbs:sensor:gepard-tracking-radar"]
+name = "Radar de poursuite du Gepard (Siemens-Albis)"
+
+["dbs:sensor:korkut-fire-control-radar"]
+name = "Radar de conduite de tir du Korkut (SSA)"
+
+["dbs:sensor:tor-m1-radar"]
+name = "Tor-M1 (station de détection et station de guidage)"
+
+["dbs:sensor:1rl144m"]
+name = "1RL144M (Tunguska-M1, veille et poursuite)"
+
+["dbs:sensor:96l6"]
+name = "96L6E (veille tous azimuts du S-400)"
+
+["dbs:sensor:9s36"]
+name = "9S36 (radar du TELAR Buk-M3)"
+
+["dbs:sensor:horse-jaw"]
+name = "Horse Jaw (sonar d'étrave basse fréquence)"
+
+["dbs:sensor:horse-tail"]
+name = "Horse Tail (sonar remorqué basse fréquence)"
+
+["dbs:sensor:igla-1"]
+name = "Igla-1 (radar de visée latérale de l'Il-20M)"
+
+["dbs:sensor:il-20m-sigint"]
+name = "Système de renseignement électromagnétique de l'Il-20M (Romb-4, Kvadrat-2, Vishnya)"
+
+["dbs:sensor:nebo-m"]
+name = "Nebo-M RLM-M (radar métrique 3D)"
+
+["dbs:sensor:platina"]
+name = "Platina (Horse Tail, sonar remorqué moyenne fréquence)"
+
+["dbs:sensor:poliment"]
+name = "5P-20K Poliment (réseau actif à quatre faces)"
+
+["dbs:sensor:zoopark-1m"]
+name = "1L261 Zoopark-1M (radar de contre-batterie)"
+
+
+
+
+
+["dbs:sensor:zala-421-16e-eo"]
+name = "Charge optronique du ZALA 421-16E"
+
+["dbs:sensor:supercam-s350-eo"]
+name = "Charge optronique du Supercam S350"
+
+["dbs:sensor:orion-moes"]
+name = "Optronique gyrostabilisée MOES de l'Orion"
+
+["dbs:sensor:mohajer-6-eo"]
+name = "Tourelle optronique du Mohajer-6"
+
+
+
+
+
+
+
+
+
+
+
+["dbs:sensor:leleka-100-eo"]
+name = "Charge optronique du Leleka-100"
+
+["dbs:sensor:shark-eo"]
+name = "Charge optronique du Shark"
+
+["dbs:sensor:furia-eo"]
+name = "Charge optronique du Furia"
+
+["dbs:sensor:vector-eo"]
+name = "Charge optronique du Vector"
+
+["dbs:sensor:camcopter-s100-eo"]
+name = "Charges optroniques du Camcopter S-100"
+
+
+
+
+
+["dbs:sensor:rq-4b-eo"]
+name = "Charge optronique du RQ-4B"
+
+["dbs:sensor:hermes-900-eo"]
+name = "Charge optronique du Hermes 900"
+
+["dbs:sensor:baykar-tb3-eo"]
+name = "Charge optronique du Bayraktar TB3"
+
+["dbs:sensor:aksungur-eo"]
+name = "Charge optronique de l'Aksungur"
+
+
+
+["dbs:sensor:magura-v7-camera"]
+name = "Caméra du Magura V7"
+
+["dbs:sensor:sea-baby-camera"]
+name = "Caméra du Sea Baby"
+
+["dbs:sensor:sting-camera"]
+name = "Caméra thermique du Sting"
+
+["dbs:sensor:vampire-camera"]
+name = "Caméra bispectrale du Vampire"
+
+["dbs:sensor:orlan-10-eo"]
+name = "Charge optronique de l'Orlan-10"
+
+["dbs:sensor:krasukha-4"]
+name = "Krasukha-4 (brouilleur de radars, bandes X et Ku)"
+
+["dbs:sensor:murmansk-bn"]
+name = "Mourmansk-BN (brouilleur de communications en ondes courtes)"
+
+["dbs:sensor:borisoglebsk-2"]
+name = "Borisoglebsk-2 (brouilleur de communications HF, VHF et UHF)"
+
+["dbs:sensor:50n6a"]
+name = "50N6A (S-350)"
+
+["dbs:sensor:9s32me"]
+name = "9S32ME (S-300V4, guidage multivoie)"
+
+["dbs:sensor:9s15m2"]
+name = "9S15M2 Bill Board (S-300V4)"
+
+["dbs:sensor:91n6am"]
+name = "91N6A(M) Big Bird (S-500)"
+
+["dbs:sensor:76t6"]
+name = "76T6 (S-500, engagement multimode)"
+
+["dbs:sensor:ea-37b-radar-jammer"]
+name = "Brouilleur de radars de l'EA-37B Compass Call"
+
+["dbs:sensor:ea-37b-comms-jammer"]
+name = "Brouilleur de communications de l'EA-37B Compass Call"

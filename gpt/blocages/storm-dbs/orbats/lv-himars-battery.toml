@@ -1,0 +1,15 @@
+key = "lv-himars-battery"
+name = "HIMARS baterija"
+nations = ["LV"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:m142-himars"
+role = "launcher"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "osw-warpath-baltic-2024"
+note = "Batterie de six lanceurs HIMARS, d'après le commentaire OSW 2024."

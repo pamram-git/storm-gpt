@@ -1,0 +1,350 @@
+key = "f-16c-block-52"
+name = "F-16C Block 50/52 Fighting Falcon"
+category = "fighter"
+nations = ["US", "PL", "GR", "TR"]
+manufacturer = "Lockheed Martin"
+official = "F-16C Block 50/52"
+
+[in_service]
+value = 1994
+unit = "year"
+class = "P"
+source = "usaf-f-16"
+ref = "Initial operating capability"
+note = "Block 50-52 en 1994"
+
+[length]
+value = 14.8
+unit = "m"
+class = "P"
+source = "usaf-f-16"
+
+[height]
+value = 4.8
+unit = "m"
+class = "P"
+source = "usaf-f-16"
+
+[span]
+value = 9.8
+unit = "m"
+class = "P"
+source = "usaf-f-16"
+
+[mass_empty]
+value = 8936.0
+unit = "kg"
+class = "P"
+source = "usaf-f-16"
+ref = "Weight empty"
+
+[mass_max]
+value = 16875.0
+unit = "kg"
+class = "P"
+source = "usaf-f-16"
+ref = "Max takeoff weight"
+
+[fuel_internal]
+value = 3175.0
+unit = "kg"
+class = "P"
+source = "usaf-f-16"
+ref = "Fuel capacity"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "usaf-f-16"
+
+[speed_max_altitude]
+value = 590.1
+unit = "m/s"
+class = "P"
+source = "usaf-f-16"
+ref = "Speed"
+note = "Mach 2 en altitude, converti à 11 km"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "usaf-f-16"
+ref = "Ceiling"
+note = "au-dessus de 50 000 ft"
+
+[range_ferry]
+value = 3222480.0
+unit = "m"
+class = "P"
+source = "usaf-f-16"
+ref = "Range"
+note = "plus de 1 740 milles nautiques en convoyage"
+
+[wing_area]
+value = 28.0
+unit = "m2"
+class = "P"
+source = "wikipedia-f-16"
+ref = "Specifications"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-f-16"
+ref = "Specifications"
+
+[payload_max]
+value = 7700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-f-16"
+ref = "Specifications"
+note = "jusqu'à 17 000 lb (7 700 kg) d'emports sur 11 points"
+
+[rcs_front]
+value = 2.16
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 10.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.24
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 13.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000985
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f110-ge-129"
+count = 1
+
+[[sensor]]
+key = "dbs:sensor:sniper-atp"
+source = "globalsecurity-apg-68"
+ref = "Block 52+ : radar AN/APG-68(V)9 et nacelle Sniper Extended Range"
+
+[[sensor]]
+key = "dbs:sensor:apg-68v9"
+source = "lm-apg-68v9-sar"
+ref = "standard sur tous les F-16 Block 50/52"
+
+[[loadout]]
+key = "frappe-jassm"
+name = "Frappe à distance : 2 JASSM, 2 AIM-120, 2 réservoirs"
+items = [{ store = "dbs:munition:jassm-er", count = 2 }, { store = "dbs:munition:aim-120c", count = 2 }, { store = "dbs:munition:fuel-tank-370gal", count = 2 }]
+source = "armyrecognition-f-16cj-jassm-2026"
+ref = "photo analysis"
+note = "F-16CJ américain. Version du JASSM et volume des réservoirs non précisés. AIM-9X (nombre absent de cette page) et nacelle de brouillage omis"
+
+[[loadout]]
+key = "appui-sdb"
+name = "Appui : 8 GBU-39, 2 AIM-120, 2 AIM-9X, 2 réservoirs"
+items = [{ store = "dbs:munition:gbu-39", count = 8 }, { store = "dbs:munition:aim-120c", count = 2 }, { store = "dbs:munition:aim-9x", count = 2 }, { store = "dbs:munition:fuel-tank-370gal", count = 2 }]
+source = "armyrecognition-f-16-huit-gbu-39"
+ref = "photo analysis"
+nations = ["US", "PL", "TR"]
+note = "lecture d'une photo. Version des AIM-9 (AIM-9X retenu), bloc exact de l'avion et volume des réservoirs non précisés. Nacelles omises"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "fas-mids-lvt"
+ref = "Platforms identified for MIDS-LVT integration"
+
+[[weapon]]
+key = "dbs:weapon:m61a1"
+source = "wikipedia-m61"
+ref = "adopté en standard sur les chasseurs de la série « teen », dont F-16 et F/A-18"
+
+[weapon.count]
+value = 500
+unit = "1"
+class = "P"
+source = "usaf-f-16"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "navair-amraam"
+
+[store.count]
+value = 5
+unit = "1"
+class = "P"
+source = "twz-f-16-mer-de-chine"
+ref = "maximum air-to-air load-outs"
+note = "six points d'emport sur neuf acceptent les missiles air-air : cinq AIM-120 et un AIM-9, configuration air-air maximale publiée ; la fiche de Shaw AFB (deux AIM-120, deux AIM-9) décrit une configuration d'attaque"
+
+[[sensor]]
+key = "dbs:sensor:an-alr-56"
+source = "wikipedia-us-ew-a-g"
+ref = "AN/ALR-56"
+
+[[store]]
+key = "dbs:munition:jassm-er"
+source = "wikipedia-jassm"
+ref = "Launch platforms"
+note = "F-16"
+
+[[store]]
+key = "dbs:munition:agm-88-harm"
+source = "wikipedia-harm"
+ref = "Launch platforms"
+note = "F-16"
+
+[[store]]
+key = "dbs:munition:gbu-31"
+source = "wikipedia-jdam"
+ref = "Specifications"
+note = "plateformes de la famille JDAM"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "wikipedia-jdam"
+ref = "Specifications"
+note = "plateformes de la famille JDAM"
+
+[[store]]
+key = "dbs:munition:gbu-39"
+source = "wikipedia-sdb"
+note = "F-16"
+
+[[store]]
+key = "dbs:munition:agm-65g"
+nations = ["US", "PL", "GR", "TR"]
+source = "wikipedia-agm-65"
+ref = "Export"
+note = "F-16 de l US Air Force, de la Pologne, de la Grèce et de la Turquie ; AGM-65G retenu, version des autres pays non publiée"
+
+[[store]]
+key = "dbs:munition:fuel-tank-370gal"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "deux réservoirs de 370 gallons sous les ailes ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-300gal"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "un réservoir de 300 gallons sous le fuselage ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:aim-9x"
+nations = ["US", "PL", "TR"]
+source = "twz-f-16-mer-de-chine"
+note = "AIM-9X aux États-Unis ; en Pologne (defence24-aim-9x-pologne-2024) et en Turquie (wikipedia-aim-9)"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "twz-f-16-mer-de-chine"
+ref = "maximum air-to-air load-outs"
+note = "un AIM-9 avec cinq AIM-120, les six points air-air étant occupés"
+
+[[store]]
+key = "dbs:munition:aim-9m"
+nations = ["GR"]
+source = "milavia-haf-115-cw"
+ref = "340 Sq"
+note = "AIM-9M des F-16C Block 52+ grecs, avec l'IRIS-T (non rattaché)"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "twz-f-16-mer-de-chine"
+ref = "maximum air-to-air load-outs"
+note = "un AIM-9 avec cinq AIM-120, les six points air-air étant occupés"
+
+[[loadout]]
+key = "air-air-maximal"
+name = "Air-air : 5 AIM-120, 1 AIM-9X"
+items = [{ store = "dbs:munition:aim-120c", count = 5 }, { store = "dbs:munition:aim-9x", count = 1 }]
+source = "twz-f-16-mer-de-chine"
+ref = "maximum air-to-air load-outs"
+nations = ["US", "PL", "TR"]
+note = "patrouille américaine en mer de Chine méridionale ; certains avions portaient un AIM-9M à la place de l'AIM-9X"
+
+[[loadout]]
+key = "alerte"
+name = "Alerte : 2 AIM-120, 2 AIM-9X"
+items = [{ store = "dbs:munition:aim-120c", count = 2 }, { store = "dbs:munition:aim-9x", count = 2 }]
+source = "twz-f-16-amraam-saumon"
+ref = "légende de photo"
+nations = ["US", "PL", "TR"]
+note = "F-16C de la Garde nationale aérienne de Caroline du Sud en alerte ; bloc non précisé par la source"
+
+[image]
+file = "images/air/f-16c-block-52.webp"
+title = "Lockheed Martin F-16C Block 52 Fighting Falcon ‘534’ (53487835099).jpg"
+author = "Alan Wilson from Peterborough, Cambs, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Lockheed_Martin_F-16C_Block_52_Fighting_Falcon_%E2%80%98534%E2%80%99_(53487835099).jpg"
+
+[description]
+sources = ["wikipedia-f-16", "wikipedia-f-16-variants"]
+updated = "2026-11-30"
+en = '''The F-16C Block 50/52 is one of the most widespread versions of the Lockheed Martin F-16 Fighting Falcon, the single-engine multirole fighter that first flew in 1974. Introduced at the beginning of the 1990s, the Block 50 uses the General Electric F110 engine and the Block 52 the Pratt & Whitney F100, both in an improved version. They carry the APG-68 radar, can fire AMRAAM and Sidewinder missiles, and, with the dedicated targeting and anti-radiation pods, perform precision strike and suppression of enemy air defences, a mission in which the US Air Force Block 50 units specialised.
+
+The Block 52+ standard, with conformal fuel tanks and a dorsal spine for avionics, was exported widely: Poland bought 48 aircraft in the 2000s, and Greece, Turkey, Israel, Singapore, South Korea and others fly similar versions, many of which are being upgraded to the F-16V standard with an electronically scanned radar.
+
+In STORM the F-16C Block 50/52 is a versatile multirole fighter able to carry a wide range of Western air-to-air and air-to-ground weapons.'''
+fr = '''Le F-16C Block 50/52 est l'une des versions les plus répandues du Lockheed Martin F-16 Fighting Falcon, chasseur multirôle monoréacteur dont le premier vol date de 1974. Apparu au début des années 1990, le Block 50 utilise le moteur General Electric F110 et le Block 52 le Pratt & Whitney F100, tous deux en version améliorée. Ils portent le radar APG-68, tirent les missiles AMRAAM et Sidewinder et, avec les nacelles de désignation et antiradar adaptées, assurent la frappe de précision et la neutralisation des défenses aériennes, mission dans laquelle les unités Block 50 de l'US Air Force se sont spécialisées.
+
+Le standard Block 52+, avec réservoirs conformes et dos élargi pour l'avionique, est largement exporté : la Pologne achète 48 appareils dans les années 2000, et la Grèce, la Turquie, Israël, Singapour, la Corée du Sud et d'autres emploient des versions proches, dont beaucoup sont portées au standard F-16V avec un radar à balayage électronique.
+
+Dans STORM, le F-16C Block 50/52 est un chasseur multirôle polyvalent capable d'emporter une large gamme d'armements occidentaux air-air et air-sol.'''

@@ -1,0 +1,173 @@
+key = "poprad"
+name = "Poprad (SPZR, missiles Grom et Piorun)"
+category = "short-range-air-defence"
+nations = ["PL"]
+manufacturer = "PIT-RADWAR"
+official = "Samobieżny Przeciwlotniczy Zestaw Rakietowy Poprad"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-poprad"
+ref = "Infobox"
+note = "livraisons opérationnelles depuis 2018 ; 79 véhicules (77 de série et 2 de présérie), le 79e livré le 14 décembre 2021 selon Army Recognition ; l Indonésie exploite des lanceurs Poprad sur un autre porteur"
+
+[chassis]
+value = "Żubr-P"
+class = "P"
+source = "wikipedia-poprad"
+note = "véhicule 4×4 blindé AMZ Kutno"
+
+[length]
+value = 6.95
+unit = "m"
+class = "P"
+source = "wikipedia-poprad"
+ref = "Specifications"
+note = "7,39 m selon une fiche d Army Recognition antérieure"
+
+[width]
+value = 2.45
+unit = "m"
+class = "P"
+source = "wikipedia-poprad"
+ref = "Specifications"
+
+[height]
+value = 2.65
+unit = "m"
+class = "P"
+source = "wikipedia-poprad"
+ref = "Specifications"
+note = "en position de transport"
+
+[mass_combat]
+value = 15000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-poprad-zubr-p"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-poprad"
+ref = "Specifications"
+note = "chef de pièce opérateur et conducteur"
+
+[power]
+value = 202000.0
+unit = "W"
+class = "P"
+source = "wikipedia-poprad"
+ref = "Specifications"
+note = "Iveco Tector NEF N60 ENT C, 275 ch"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "armyrecognition-poprad-zubr-p"
+note = "100 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-poprad"
+ref = "Specifications"
+note = "600 km selon Army Recognition"
+
+[visual_range]
+value = 4600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 239.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 359.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store_group]]
+key = "missiles"
+name = "Missiles portables (quatre sur la tête de tir, quatre en réserve)"
+members = ["dbs:munition:piorun", "dbs:munition:grom"]
+default = "dbs:munition:piorun"
+
+[store_group.capacity]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-poprad"
+ref = "Specifications"
+note = "quatre missiles Grom ou Piorun sur la tête de tir et quatre en stockage ; le Piorun a été tiré pour la première fois depuis le Poprad en 2020"
+
+[[store]]
+key = "dbs:munition:piorun"
+source = "armyrecognition-poprad-mspo-2026"
+group = "missiles"
+
+[[store]]
+key = "dbs:munition:grom"
+source = "wikipedia-poprad"
+group = "missiles"
+
+[[comm]]
+key = "dbs:comm:rrc-9310ap"
+source = "altair-radmor-2010"
+note = "radios PR4G F@stnet des véhicules polonais (constructeur Radmor) ; radio du Poprad non publiée"
+
+[description]
+sources = ["wikipedia-poprad", "armyrecognition-poprad-zubr-p"]
+updated = "2026-12-02"
+en = '''The Poprad is a Polish self-propelled very short-range air defence system made by PIT-Radwar. It was designed between 2005 and 2015 and produced from 2015; the Polish contract was signed in December 2015 and operational deliveries began in 2018. The Polish Land Forces planned 79 vehicles, 77 new and 2 adapted from pre-series. Indonesia uses Poprad launchers too, but on a different carrier.
+
+The launcher sits on the Żubr-P, an armoured 4x4 vehicle from AMZ Kutno. It is about 6.95 m long, 2.45 m wide and 2.65 m high, weighs about 15 tonnes with a crew of two, and an Iveco diesel of about 202 kW gives up to 100 km/h on roads. The vehicle has no radar of its own: its tracking head carries a thermal camera, a daylight camera and a laser rangefinder, and targets can also be assigned by external radar stations. Four Grom or Piorun missiles are ready on the launch head and four more are stored.
+
+In STORM the Poprad is a mobile missile launcher for the close defence of Polish units against low-flying aircraft and helicopters, and its main limit is the short reach of its portable missiles, with no radar of its own to detect threats early.'''
+fr = '''Le Poprad est un système polonais automoteur de défense aérienne à très courte portée, fabriqué par PIT-Radwar. Il a été conçu entre 2005 et 2015 et produit à partir de 2015 ; le contrat polonais a été signé en décembre 2015 et les livraisons opérationnelles ont débuté en 2018. Les forces terrestres polonaises ont prévu 79 véhicules, dont 77 neufs et 2 adaptés de présérie. L'Indonésie emploie aussi des lanceurs Poprad, mais sur un autre porteur.
+
+Le lanceur repose sur le Żubr-P, un véhicule blindé 4x4 d'AMZ Kutno. Il mesure environ 6,95 m de long, 2,45 m de large et 2,65 m de haut, pèse environ 15 tonnes pour un équipage de deux hommes, et un diesel Iveco d'environ 202 kW lui permet d'atteindre 100 km/h sur route. Le véhicule n'a pas de radar propre : sa tête de poursuite porte une caméra thermique, une caméra de jour et un télémètre laser, et les cibles peuvent aussi être désignées par des radars extérieurs. Quatre missiles Grom ou Piorun sont prêts sur la tête de tir et quatre autres en réserve.
+
+Dans STORM, le Poprad est un lanceur mobile pour la défense rapprochée des unités polonaises contre les aéronefs et hélicoptères volant bas, et sa principale limite est la faible allonge de ses missiles portables, sans radar propre pour détecter tôt les menaces.'''
+
+[image]
+file = "images/ground/poprad.webp"
+title = "AA system POPRAD 01.jpg"
+author = "Spike78"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:AA_system_POPRAD_01.jpg"
+illustration = true
+note = "Poprad polonais"

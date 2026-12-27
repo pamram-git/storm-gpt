@@ -1,0 +1,17 @@
+key = "korkut-fire-control-radar"
+name = "Radar de conduite de tir du Korkut (SSA)"
+kind = "radar-ground-air-search"
+manufacturer = "ASELSAN"
+
+[band]
+value = "Ku"
+class = "P"
+source = "globalsecurity-korkut"
+note = "radar 3D de conduite de tir en bande Ku"
+
+[range_max]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-korkut"
+note = "portée instrumentée"

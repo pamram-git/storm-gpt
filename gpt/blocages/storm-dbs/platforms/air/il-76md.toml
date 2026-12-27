@@ -1,0 +1,225 @@
+key = "il-76md"
+name = "Ilyushin Il-76MD"
+category = "transport"
+nations = ["RU"]
+manufacturer = "Ilyushin"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[troops]
+value = 145
+unit = "persons"
+class = "P"
+source = "airforcetech-il-76md-m"
+note = "145 militaires (pont unique) ou 126 parachutistes ; 225 militaires pour la version à deux ponts"
+
+[transport_mass]
+value = 48000.0
+unit = "kg"
+class = "P"
+source = "airforcetech-il-76md-m"
+note = "identique à payload_max"
+
+[length]
+value = 46.6
+unit = "m"
+class = "P"
+source = "airforcetech-il-76md-m"
+
+[span]
+value = 50.5
+unit = "m"
+class = "P"
+source = "airforcetech-il-76md-m"
+
+[height]
+value = 14.76
+unit = "m"
+class = "P"
+source = "airforcetech-il-76md-m"
+
+[wing_area]
+value = 300.0
+unit = "m2"
+class = "P"
+source = "airforcetech-il-76md-m"
+
+[mass_empty]
+value = 89000.0
+unit = "kg"
+class = "P"
+source = "flugzeuginfo-il-76"
+
+[mass_max]
+value = 190000.0
+unit = "kg"
+class = "P"
+source = "airforcetech-il-76md-m"
+
+[fuel_volume]
+value = 109.5
+unit = "m3"
+class = "P"
+source = "airforcetech-il-76md-m"
+note = "109 500 L"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "airforcetech-il-76md-m"
+note = "turboréacteurs D-30KP-2"
+
+[payload_max]
+value = 48000.0
+unit = "kg"
+class = "P"
+source = "airforcetech-il-76md-m"
+
+[speed_max_altitude]
+value = 236.1
+unit = "m/s"
+class = "P"
+source = "aerospaceweb-il-76"
+note = "850 km/h à 11 000 m"
+
+[speed_cruise]
+value = 216.7
+unit = "m/s"
+class = "P"
+source = "airforcetech-il-76md-m"
+note = "780 km/h"
+
+[range_internal_altitude]
+value = 4200000.0
+unit = "m"
+class = "P"
+source = "airforcetech-il-76md-m"
+note = "avec 40 t"
+
+[ceiling]
+value = 12100.0
+unit = "m"
+class = "P"
+source = "airforcetech-il-76md-m"
+
+[rcs_front]
+value = 63.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 190.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 76.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 254.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.0209
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 25400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[fuel_internal]
+value = 87600.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:d-30kp"
+count = 4
+source = "airforcetech-il-76md-m"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/il-76md.webp"
+title = "Russian Air Force, RF-78811, Ilyushin IL-76MD (51265590390).jpg"
+author = "Anna Zvereva"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3ARussian_Air_Force%2C_RF-78811%2C_Ilyushin_IL-76MD_%2851265590390%29.jpg"
+
+[description]
+sources = ["wikipedia-il-76", "wikipedia-d-30"]
+updated = "2026-11-30"
+en = '''The Ilyushin Il-76 is a four-engine jet transport designed in the late 1960s to carry heavy loads to short and unprepared airfields, including in the harsh conditions of Siberia and the Far North. It first flew in 1971 and entered Soviet service in 1974. More than 900 were built, mostly in Tashkent, making it the backbone of Soviet and then Russian military airlift.
+
+Its high wing, T-tail, rear ramp and multi-wheel landing gear allow operations from rough strips, and a glazed navigator station under the nose helps navigation and precision airdrops. The Il-76MD, introduced in 1981, uses Soloviev D-30KP-2 turbofans and carries a heavier payload over a longer range; military versions keep a tail gun position. It transports troops, vehicles and equipment, and drops airborne forces with their armoured vehicles.
+
+The Il-76 airframe was also the basis of the A-50 early warning aircraft and the Il-78 tanker. Dozens of countries operate it. In STORM the Il-76MD is the heavy transport of the Russian camp, able to carry munitions between air bases.'''
+fr = '''L'Iliouchine Il-76 est un transport quadriréacteur conçu à la fin des années 1960 pour acheminer de lourdes charges vers des terrains courts et sommaires, y compris dans les conditions difficiles de la Sibérie et du Grand Nord. Il vole pour la première fois en 1971 et entre en service en Union soviétique en 1974. Plus de 900 exemplaires sont construits, principalement à Tachkent, ce qui en fait la colonne vertébrale du transport aérien militaire soviétique puis russe.
+
+Son aile haute, son empennage en T, sa rampe arrière et son train à nombreuses roues lui permettent d'opérer sur pistes sommaires, et un poste vitré de navigateur sous le nez facilite la navigation et les largages précis. L'Il-76MD, apparu en 1981, utilise des turboréacteurs Soloviev D-30KP-2 et emporte une charge plus lourde sur une plus grande distance ; les versions militaires conservent un poste de tir arrière. Il transporte troupes, véhicules et matériels, et largue les troupes aéroportées avec leurs blindés.
+
+Sa cellule a aussi servi de base à l'avion de guet A-50 et au ravitailleur Il-78. Des dizaines de pays l'utilisent. Dans STORM, l'Il-76MD est le transport lourd du camp russe, capable d'acheminer des munitions entre bases aériennes.'''

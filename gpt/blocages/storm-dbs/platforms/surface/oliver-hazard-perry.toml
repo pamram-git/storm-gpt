@@ -1,0 +1,256 @@
+key = "oliver-hazard-perry"
+name = "Oliver Hazard Perry (ORP Pułaski, Kościuszko)"
+category = "frigate"
+nations = ["PL"]
+manufacturer = "Bath Iron Works (ex-USS Clark) / Todd Pacific Shipyards (ex-USS Wadsworth)"
+official = "Fregata rakietowa typu Oliver Hazard Perry"
+
+[in_service]
+value = 2000
+unit = "year"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "ORP Gen. K. Pułaski (ex-USS Clark) transférée le 15 mars 2000 et admise le 25 juin 2000, ORP Gen. T. Kościuszko (ex-USS Wadsworth) le 28 juin 2002 ; les deux frégates restent en service en octobre 2026 en attendant les frégates Miecznik de 2029 à 2031 (Defence24, 27 octobre 2026)"
+
+[length]
+value = 135.6
+unit = "m"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "445 pieds hors tout (coque courte, version des frégates polonaises)"
+
+[beam]
+value = 13.7
+unit = "m"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "45 pieds"
+
+[draught]
+value = 6.7
+unit = "m"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "22 pieds"
+
+[displacement_full]
+value = 4166000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "4 100 tonnes longues à pleine charge (4 200 t métriques selon la source)"
+
+[power]
+value = 30600000.0
+unit = "W"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "deux turbines à gaz General Electric LM2500-30, 41 000 ch sur un arbre unique à pas variable"
+
+[speed_max]
+value = 14.92
+unit = "m/s"
+class = "P"
+source = "wikipedia-orp-gen-t-kosciuszko"
+note = "plus de 29 nœuds ; 30 nœuds pour la classe"
+
+[range_cruise]
+value = 8334000.0
+unit = "m"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "4 500 milles marins à 20 nœuds ; 5 000 milles à 18 nœuds selon la page de l ORP Gen. T. Kościuszko"
+
+[range_cruise_speed]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "20 nœuds"
+
+[crew]
+value = 176
+unit = "persons"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "effectif de la classe dans la marine américaine ; 15 officiers et 190 hommes du rang pour l ORP Gen. T. Kościuszko ; effectif polonais non publié ; l hélicoptère SH-2G de bord a été retiré le 7 novembre 2025"
+
+[visual_range]
+value = 41300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 24200.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 12100.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 48400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 14500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 24200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.6
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 24.01
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+nations = ["PL"]
+source = "wikipedia-orp-gen-k-pulaski"
+note = "canon OTO Melara de 76 mm (Mk 75) ; remplacé par un canon neuf du même type sur les deux frégates (Defence24, 2018)"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:phalanx"
+nations = ["PL"]
+source = "wikipedia-orp-gen-k-pulaski"
+note = "un système Phalanx de 20 mm, non modernisé et employé avec restrictions (Defence24, 2018)"
+
+[[store]]
+key = "dbs:munition:sm-1mr"
+nations = ["PL"]
+source = "wikipedia-orp-gen-k-pulaski"
+note = "missiles Standard SM-1 du lanceur Mk 13 (modernisé au standard Mod 4 Block 6 sur l ORP Gen. K. Pułaski) ; pas de missile antinavire prévu : le Harpoon n a pas été conservé sur les frégates polonaises (Defence24, 2018)"
+
+[store.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "capacité du magasin du lanceur Mk 13 (missiles SM-1MR et Harpoon confondus) ; dotation polonaise non publiée"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "defence24-perry-mu90-2025"
+note = "torpilles MU90 Impact lancées par les deux lance-torpilles triples Mk 32 de 324 mm ; la Pologne a acheté 20 MU90 de combat et 2 d entraînement en 2001 pour toute la marine ; seule torpille moderne de la marine polonaise"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "defence24-perry-mu90-2025"
+note = "deux lance-torpilles triples Mk 32, donc six tubes ; réserve non publiée"
+
+[[sensor]]
+key = "dbs:sensor:an-sps-49"
+source = "defence24-perry-dluzej-2018"
+note = "radar de veille aérienne bidimensionnel, réparé mais non modernisé ; la veille de surface AN/SPS-55, le radar de tir STIR, le sonar de coque SQS-56 et le sonar remorqué SQR-19PG ne sont pas saisis"
+
+[[sensor]]
+key = "dbs:sensor:an-slq-32"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "système de guerre électronique AN/SLQ-32 de la classe ; version polonaise non publiée"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "defence24-perry-dluzej-2018"
+note = "liaison de données tactique Link 16 installée sur l ORP Gen. K. Pułaski lors de sa remise en état (FMS, 2018)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Gen. K. Pułaski"
+pennant = "272"
+commissioned = 2000
+status = "active"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "ex-USS Clark (FFG-11) ; en service en octobre 2026 (Defence24)"
+
+[[ship]]
+name = "Gen. T. Kościuszko"
+pennant = "273"
+commissioned = 2002
+status = "active"
+source = "wikipedia-oliver-hazard-perry-class"
+note = "ex-USS Wadsworth (FFG-9) ; en service en octobre 2026 (Defence24)"
+
+[description]
+sources = ["wikipedia-oliver-hazard-perry-class", "wikipedia-orp-gen-t-kosciuszko", "defence24-perry-dluzej-2018", "defence24-perry-mu90-2025"]
+updated = "2026-12-02"
+en = '''The Oliver Hazard Perry class is an American class of guided-missile frigates designed as anti-aircraft and anti-submarine escorts for amphibious groups, replenishment groups and convoys; 71 were built in the United States, Australia, Spain and Taiwan. Poland received two ex-US Navy ships: ORP Gen. K. Pułaski (ex-USS Clark) was transferred on 15 March 2000 and commissioned on 25 June 2000, and ORP Gen. T. Kościuszko (ex-USS Wadsworth) on 28 June 2002. Both were still in service in October 2026, pending the Miecznik frigates due from 2029 to 2031.
+
+The short-hull ship is 135.6 m long, 13.7 m in beam and displaces about 4,100 long tons at full load. Two LM2500 gas turbines totalling 30.6 MW drive a single shaft to over 29 knots, with a range of 4,500 nautical miles at 20 knots. The armament comprises an OTO Melara 76 mm gun, a Phalanx 20 mm system, SM-1 missiles from the Mk 13 launcher, and MU90 torpedoes from two triple Mk 32 tubes. The Harpoon anti-ship missile was not kept. Sensors include the AN/SPS-49 air search radar, and Pułaski has Link 16.
+
+In STORM they are the Polish Navy's main surface escorts, and their main limit is an ageing air defence, with no anti-ship missile and little modernisation.'''
+fr = '''La classe Oliver Hazard Perry est une classe américaine de frégates lance-missiles conçues comme escorteurs antiaériens et anti-sous-marins de groupes amphibies, de groupes de ravitaillement et de convois ; 71 ont été construites aux États-Unis, en Australie, en Espagne et à Taïwan. La Pologne a reçu deux navires ex-US Navy : l'ORP Gen. K. Pułaski (ex-USS Clark), transféré le 15 mars 2000 et admis le 25 juin 2000, et l'ORP Gen. T. Kościuszko (ex-USS Wadsworth), le 28 juin 2002. Les deux restaient en service en octobre 2026, en attendant les frégates Miecznik prévues de 2029 à 2031.
+
+Le navire à coque courte mesure 135,6 m de long pour 13,7 m de large et déplace environ 4 100 tonnes longues à pleine charge. Deux turbines à gaz LM2500 totalisant 30,6 MW entraînent un arbre unique à plus de 29 nœuds, avec une autonomie de 4 500 milles marins à 20 nœuds. L'armement comprend un canon OTO Melara de 76 mm, un système Phalanx de 20 mm, des missiles SM-1 du lanceur Mk 13 et des torpilles MU90 de deux tubes triples Mk 32. Le missile antinavire Harpoon n'a pas été conservé. Les capteurs comprennent le radar de veille aérienne AN/SPS-49, et le Pułaski dispose de Link 16.
+
+Dans STORM, ils sont les principaux escorteurs de surface de la marine polonaise, et leur principale limite est une défense aérienne vieillissante, sans missile antinavire et peu modernisée.'''
+
+[image]
+file = "images/surface/oliver-hazard-perry.webp"
+title = "ORP 272 Gen. K. Pułaski.JPG"
+author = "GrzegorzPetka"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:ORP_272_Gen._K._Pu%C5%82aski.JPG"
+illustration = true
+note = "ORP Gen. K. Pułaski"

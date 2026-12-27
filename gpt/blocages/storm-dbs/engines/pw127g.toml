@@ -1,0 +1,19 @@
+key = "pw127g"
+name = "Pratt & Whitney Canada PW127G"
+kind = "turboprop"
+manufacturer = "Pratt & Whitney Canada"
+
+[power_max]
+value = 1972000.0
+unit = "W"
+class = "P"
+source = "wikipedia-c-295"
+ref = "Specifications"
+note = "2 645 shp (1 972 kW) sur l arbre ; la page Wikipedia PW100 donne 3 058 eshp (2 281 kW, puissance équivalente) et Army Recognition 2 177 kW avec réserve automatique de puissance"
+
+[mass]
+value = 480.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pw100"
+note = "masse à sec de la série PW127 (1 060 livres), non publiée pour le PW127G seul"

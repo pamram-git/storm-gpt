@@ -1,0 +1,247 @@
+key = "su-30sm"
+name = "Su-30SM (Flanker-H)"
+category = "fighter"
+nations = ["RU", "BY", "KZ", "AM"]
+manufacturer = "Irkut (UAC)"
+official = "Su-30SM"
+nato = "Flanker-H"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-su-30"
+ref = "Introduction (Su-30SM)"
+
+[length]
+value = 21.935
+unit = "m"
+class = "P"
+source = "wikipedia-su-30mkm"
+ref = "Specifications (Su-30MKM, données Irkut)"
+note = "cellule commune de la famille Su-30MKI / SM"
+
+[span]
+value = 14.7
+unit = "m"
+class = "P"
+source = "wikipedia-su-30mkm"
+
+[height]
+value = 6.36
+unit = "m"
+class = "P"
+source = "wikipedia-su-30mkm"
+
+[mass_empty]
+value = 18400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-30mkm"
+
+[speed_max_altitude]
+value = 590.28
+unit = "m/s"
+class = "P"
+source = "armyrecognition-su-30"
+ref = "Speed"
+note = "2 125 km/h"
+
+[ceiling]
+value = 17300.0
+unit = "m"
+class = "P"
+source = "armyrecognition-su-30"
+
+[range_internal_altitude]
+value = 3000000.0
+unit = "m"
+class = "P"
+source = "airforce-technology-su-30sm"
+note = "distance franchissable sans ravitaillement"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "armyrecognition-su-30"
+
+[mass_max]
+value = 34000.0
+unit = "kg"
+class = "P"
+source = "www1-su-30sme-2025"
+ref = "Характеристики Су-30СМ"
+note = "34 t ; 38,8 t publiés pour les Su-30MKI et MKM d exportation"
+
+[fuel_internal]
+value = 9400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-30"
+ref = "Specifications"
+note = "fiche de la famille Su-30 (Su-30MK)"
+
+[wing_area]
+value = 62.0
+unit = "m2"
+class = "P"
+source = "wikipedia-su-30"
+ref = "Specifications"
+note = "famille Su-30 (fiche Su-30MK)"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-30"
+ref = "Specifications"
+note = "famille Su-30 (fiche Su-30MK)"
+
+[payload_max]
+value = 8130.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-30mkm"
+ref = "Specifications"
+note = "12 points d'emport, jusqu'à 8 130 kg (famille Su-30MKI, dont dérive le SM)"
+
+[rcs_front]
+value = 10.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 50.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 15.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 60.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00313
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_internal_altitude"]
+note = "consommation moyenne sur range_internal_altitude"
+
+[visual_range]
+value = 10900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[speed_max_sea_level]
+value = 388.89
+unit = "m/s"
+class = "C"
+model = "airframe-family-speed-v1"
+inputs = ["nato", "category"]
+note = "moyenne des vitesses au niveau de la mer publiées de 1 chasseur(s) de la famille Flanker"
+
+[[engine]]
+key = "dbs:engine:al-31fp"
+count = 2
+
+[[sensor]]
+key = "dbs:sensor:n011m-bars"
+source = "wikipedia-bars"
+ref = "N011M is used on Su-30SM"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-gsh-30-1"
+ref = "Su-27, Su-30, Su-34, Su-35 : un canon, 150 coups"
+
+[[store]]
+key = "dbs:munition:r-77-1"
+source = "www1-su-30-2026"
+note = "famille R-77"
+
+[[store]]
+key = "dbs:munition:r-73"
+source = "www1-su-30-2026"
+
+[[store]]
+key = "dbs:munition:kh-31a"
+source = "www1-su-30-2026"
+note = "famille Kh-31"
+
+[[sensor]]
+key = "dbs:sensor:l-150"
+source = "twz-khibiny-u-pod"
+
+[[loadout]]
+key = "missiles-kh31"
+name = "Frappe : 2 Kh-31A"
+items = [{ store = "dbs:munition:kh-31a", count = 2 }]
+source = "theaviationist-su-30sm-baltic-2026"
+ref = "interception en Baltique"
+nations = ["RU"]
+note = "kh-31A ou P selon la source ; grappes RBK-500 absentes de la liste, omises. L'appareil photographié est peut-être un Su-30SM2"
+
+[[comm]]
+key = "dbs:comm:tks-2m"
+source = "nationalinterest-osnod"
+note = "TKS-2 et TKS-2M de série sur le Su-27S et les Sukhoï suivants"
+
+[image]
+file = "images/air/su-30sm.webp"
+title = "Sukhoi Su-30SM in flight 2014.jpg"
+author = "Alex Beltyukov"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Sukhoi_Su-30SM_in_flight_2014.jpg"
+
+[description]
+sources = ["wikipedia-su-30", "wikipedia-su-30mkm", "wikipedia-bars"]
+updated = "2026-11-30"
+en = '''The Sukhoi Su-30SM is a two-seat Russian multirole fighter built by Irkut. It is the Russian version of the Su-30MKI developed for India in the 1990s and 2000s, adopted by the Russian Air Force from 2012 and soon after by naval aviation, at a time when export production was keeping the Irkutsk plant busy. It inherits from the Su-27 its large airframe and long range, but adds canard foreplanes and AL-31FP engines with thrust-vectoring nozzles, giving it remarkable agility at low speed.
+
+Its N011M Bars passive electronically scanned radar tracks many targets in the air and on the ground. The two-seat cockpit allows the work to be shared between the pilot and a weapons systems operator, which suits long and complex missions. It carries R-27, R-73 and R-77 air-to-air missiles, Kh-31 anti-radiation and anti-ship missiles, Kh-29 and Kh-59 missiles and guided bombs on twelve pylons, as well as a 30 mm cannon.
+
+Besides Russia, it serves with Kazakhstan, Belarus and Armenia. It has been used in Syria and in the war in Ukraine. In STORM the Su-30SM is a versatile Russian multirole fighter for air superiority and strike.'''
+fr = '''Le Soukhoï Su-30SM est un chasseur multirôle russe biplace construit par Irkout. C'est la version russe du Su-30MKI développé pour l'Inde dans les années 1990 et 2000, adoptée par l'armée de l'air russe à partir de 2012 puis par l'aéronavale, à une époque où la production d'exportation faisait tourner l'usine d'Irkoutsk. Il hérite du Su-27 sa grande cellule et son long rayon d'action, mais y ajoute des plans canard et des moteurs AL-31FP à tuyères orientables, qui lui donnent une agilité remarquable à basse vitesse.
+
+Son radar à balayage électronique passif N011M Bars suit de nombreuses cibles en l'air comme au sol. Le poste biplace permet de répartir le travail entre le pilote et un opérateur de systèmes d'armes, ce qui convient aux missions longues et complexes. Il emporte sur douze points d'emport des missiles air-air R-27, R-73 et R-77, des missiles antiradar et antinavires Kh-31, des missiles Kh-29 et Kh-59 et des bombes guidées, ainsi qu'un canon de 30 mm.
+
+Outre la Russie, il sert au Kazakhstan, en Biélorussie et en Arménie. Il a été employé en Syrie et pendant la guerre en Ukraine. Dans STORM, le Su-30SM est un chasseur multirôle russe polyvalent, pour la supériorité aérienne comme pour la frappe.'''

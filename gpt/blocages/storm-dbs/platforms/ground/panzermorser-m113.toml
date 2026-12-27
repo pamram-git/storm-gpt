@@ -1,0 +1,158 @@
+key = "panzermorser-m113"
+name = "Panzermörser M113 (120 mm)"
+category = "mortar"
+nations = ["DE"]
+manufacturer = "FMC (United Defense) ; équipement Bundeswehr"
+official = "Panzermörser M113"
+
+[length]
+value = 4.9
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "dimensions du Panzermörser non publiées ; même caisse M113, longueur du M113A2 reprise"
+
+[width]
+value = 2.7
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même raisonnement : caisse M113"
+
+[height]
+value = 2.5
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même raisonnement : caisse M113 (hauteur du M113A2 au-dessus de la mitrailleuse)"
+
+[mass_combat]
+value = 12800.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-panzermoerser-m113"
+ref = "Technische Daten"
+note = "poids au combat ; presque 13 t selon la Bundeswehr (reportage)"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "bundeswehr-panzermoerser-m113"
+ref = "Technische Daten"
+note = "quatre selon le tableau, cinq selon le texte de la même page"
+
+[power]
+value = 220000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-panzermoerser-m113"
+ref = "Technische Daten"
+note = "300 ch"
+
+[speed_max_road]
+value = 17.22
+unit = "m/s"
+class = "P"
+source = "bundeswehr-panzermoerser-m113"
+ref = "Technische Daten"
+note = "62 km/h"
+
+[range_road]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-panzermoerser-m113"
+ref = "Technische Daten"
+note = "650 km"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même caisse en aluminium que le M113A2 : équivalent acier calculé du M113 repris"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même caisse en aluminium que le M113A2"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 119.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 179.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 119.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 179.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:moerser-120-mm"
+source = "bundeswehr-panzermoerser-m113"
+note = "mortier de 120 mm (R ou R1) sur bipied, monté sur rail à l intérieur de la caisse et tiré depuis le véhicule ; obus explosifs, éclairants, fumigènes et d exercice ; dotation en obus non publiée"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "bundeswehr-panzermoerser-m113"
+note = "MG 3 de 7,62 mm"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["bundeswehr-panzermoerser-m113", "esut-m113-60-jahre", "bundeswehr-moersersystem-cavs-2025", "wikipedia-m113"]
+updated = "2026-12-02"
+en = '''The Panzermörser M113 is the 120 mm mortar carrier of the German Army, a modified version of the American M113 tracked personnel carrier. The Bundeswehr received its first M113 in May 1962 and fielded more than 40 variants of it; the mortar carrier remains in service, with retrofits that removed the original swimming capability. Its number is not published. A new 120 mm mortar system on the common CAVS wheeled platform is to replace it, with series procurement planned from 2028.
+
+The vehicle has a combat mass of 12.8 tonnes. A 220 kW (300 hp) engine gives 62 km/h on road and a range of 650 km. The crew is four according to the Bundeswehr data table and five according to the text of the same page. The 120 mm mortar is mounted inside the rear compartment and fired from the vehicle, at up to 15 rounds a minute for a short time and five a minute sustained, out to just over 6 km. It fires high-explosive, illumination, smoke and practice rounds, and a 7.62 mm MG3 provides self-defence. The dimensions are not published and are taken from the M113A2, as is the protection of the aluminium hull, and the ammunition load is not published either.
+
+In STORM the Panzermörser M113 is the mobile indirect-fire support of the mechanised battalions, and its main limitation is its short range compared with artillery and its light armour, which protects only against small arms and fragments.'''
+fr = '''Le Panzermörser M113 est le porte-mortier de 120 mm de l'armée de terre allemande, une version modifiée du transport de troupes chenillé américain M113. La Bundeswehr reçoit ses premiers M113 en mai 1962 et en a utilisé plus de 40 variantes ; le porte-mortier est toujours en service, avec des modifications qui lui ont retiré sa capacité amphibie d'origine. Son nombre n'est pas publié. Un nouveau système de mortier de 120 mm sur la plateforme à roues commune CAVS doit le remplacer, avec une acquisition en série prévue à partir de 2028.
+
+Le véhicule a une masse au combat de 12,8 tonnes. Un moteur de 220 kW (300 ch) lui donne 62 km/h sur route et une autonomie de 650 km. L'équipage est de quatre selon le tableau de la Bundeswehr et de cinq selon le texte de la même page. Le mortier de 120 mm est monté dans le compartiment arrière et tire depuis le véhicule, jusqu'à 15 coups par minute pendant un temps bref et cinq par minute en tir soutenu, à un peu plus de 6 km. Il tire des obus explosifs, éclairants, fumigènes et d'exercice, et une mitrailleuse MG3 de 7,62 mm assure l'autodéfense. Les dimensions ne sont pas publiées et sont reprises du M113A2, comme la protection de la caisse en aluminium, et la dotation en obus n'est pas publiée non plus.
+
+Dans STORM, le Panzermörser M113 est l'appui-feu indirect mobile des bataillons mécanisés, et sa principale limite est sa portée courte par rapport à l'artillerie et son blindage léger, qui ne protège que contre les armes légères et les éclats.'''
+
+[image]
+file = "images/ground/panzermorser-m113.webp"
+title = "M113 mortar carrier 120mm Viereck 2024.JPG"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0 de"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/de"
+page = "https://commons.wikimedia.org/wiki/File:M113_mortar_carrier_120mm_Viereck_2024.JPG"

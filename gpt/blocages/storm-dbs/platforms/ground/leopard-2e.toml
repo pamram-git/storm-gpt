@@ -1,0 +1,167 @@
+key = "leopard-2e"
+name = "Leopard 2E"
+category = "main-battle-tank"
+nations = ["ES"]
+manufacturer = "Santa Bárbara Sistemas (licence Krauss-Maffei Wegmann)"
+official = "Carro de combate Leopardo 2E"
+derived_from = "dbs:ground:leopard-2a6"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-leopard-2e"
+note = "production locale lancée fin 2002 et premiers chars fin 2003 selon le texte (décembre 2002 dans l encadré) ; 219 chars livrés jusqu en 2008"
+
+[length]
+value = 9.67
+unit = "m"
+class = "P"
+source = "ejercito-leopard-2e"
+note = "valeur de l Ejército de Tierra ; 7,7 m (caisse) dans l encadré de Wikipedia"
+
+[width]
+value = 3.75
+unit = "m"
+class = "P"
+source = "ejercito-leopard-2e"
+note = "3,7 m selon Wikipedia"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2e"
+
+[mass_combat]
+value = 62000.0
+unit = "kg"
+class = "P"
+source = "ejercito-leopard-2e"
+note = "62 t selon l Ejército de Tierra ; environ 63 t selon Wikipedia"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "ejercito-leopard-2e"
+
+[power]
+value = 1100000.0
+unit = "W"
+class = "P"
+source = "wikipedia-leopard-2e"
+note = "MTU MB 873 Ka-501 de 1 500 ch à 2 600 tr/min, boîte Renk HSWL 354"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "ejercito-leopard-2e"
+note = "70 km/h"
+
+[range_road]
+value = 340000.0
+unit = "m"
+class = "P"
+source = "ejercito-leopard-2e"
+note = "340 km selon l Ejército de Tierra ; 500 km avec 1 060 l selon Wikipedia"
+
+[thermal_generation]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2e"
+note = "viseurs thermiques identiques de deuxième génération pour le tireur et le chef, dérivés de ceux du poste de tir léger TOW 2B"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 462.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 693.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 462.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 693.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l55"
+source = "wikipedia-leopard-2e"
+note = "canon lisse Rheinmetall de 120 mm L55"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "ejercito-leopard-2e"
+note = "42 coups"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-leopard-2e"
+note = "deux MG 3 de 7,62 mm ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-leopard-2e", "ejercito-leopard-2e"]
+updated = "2026-12-02"
+en = '''The Leopard 2E (Leopardo 2E) is the Spanish version of the German Leopard 2A6 main battle tank, bought under the Coraza programme. A 1995 memorandum foresaw up to 308 new tanks, but Germany then lent Spain 108 Leopard 2A4s for training; Spain kept them and in 1998 cut the new-build order to 219. Santa Bárbara Sistemas assembled most of the tanks in Seville under licence from Krauss-Maffei Wegmann, with about 60 % Spanish content. The first Leopard 2Es came at the end of 2003 and the last of the 219 in 2008. Spain is the only user.
+
+Compared with the German 2A6, the turret has the wedge-shaped add-on armour of the 2A5, and the turret front, glacis and turret roof received thicker armour built in at the factory. The Spanish Army gives a combat mass of 62 tonnes, a length of 9.67 m and a width of 3.75 m. A 1 500 hp MTU MB 873 diesel gives 70 km/h on road, and the Army quotes a range of 340 km. The Rheinmetall 120 mm L55 smoothbore gun has 42 rounds, and two 7.62 mm MG3 machine guns complete the armament. Commander and gunner have identical second-generation thermal sights, and Indra supplied the LINCE command and control system.
+
+In STORM the Leopard 2E is Spain's main battle tank and the strongest vehicle of its ground forces, and its main limitation is that its real armour protection is not published: STORM can only estimate it from comparable vehicles. Its mass and short road range also tie it to bridges and fuel supply.'''
+fr = '''Le Leopard 2E (Leopardo 2E) est la version espagnole du char de combat allemand Leopard 2A6, acquise dans le cadre du programme Coraza. Un mémorandum de 1995 prévoyait jusqu'à 308 chars neufs, mais l'Allemagne prêta ensuite à l'Espagne 108 Leopard 2A4 pour l'instruction ; l'Espagne les conserva et réduisit en 1998 la commande de chars neufs à 219. Santa Bárbara Sistemas assembla l'essentiel des chars à Séville sous licence de Krauss-Maffei Wegmann, avec environ 60 % de contenu espagnol. Les premiers Leopard 2E sortirent fin 2003 et le dernier des 219 en 2008. L'Espagne en est le seul utilisateur.
+
+Par rapport au 2A6 allemand, la tourelle reçoit le surblindage en coin du 2A5, et l'avant de la tourelle, le glacis et le toit de tourelle ont un blindage plus épais, intégré dès la fabrication. L'Ejército de Tierra indique une masse au combat de 62 tonnes, une longueur de 9,67 m et une largeur de 3,75 m. Un diesel MTU MB 873 de 1 500 ch donne 70 km/h sur route, et l'armée annonce une autonomie de 340 km. Le canon lisse Rheinmetall de 120 mm L55 dispose de 42 coups, complété par deux mitrailleuses MG3 de 7,62 mm. Le chef et le tireur ont des viseurs thermiques identiques de deuxième génération, et Indra a fourni le système de commandement LINCE.
+
+Dans STORM, le Leopard 2E est le char de combat de l'Espagne et le véhicule le plus puissant de ses forces terrestres, et sa principale limite est que sa protection réelle n'est pas publiée : STORM ne peut que l'estimer à partir de véhicules comparables. Sa masse et sa faible autonomie le lient en outre aux ponts et au ravitaillement en carburant.'''
+
+[image]
+file = "images/ground/leopard-2e.webp"
+title = "C-16-C.Combate Leopardo 2E-7.JPG"
+author = "Adolfobrigido"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:C-16-C.Combate_Leopardo_2E-7.JPG"

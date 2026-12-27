@@ -1,0 +1,11 @@
+key = "ct7-9c3"
+name = "General Electric CT7-9C3"
+kind = "turboprop"
+manufacturer = "General Electric"
+
+[power_max]
+value = 1305000.0
+unit = "W"
+class = "P"
+source = "wikipedia-cn-235"
+note = "1 750 ch au décollage"

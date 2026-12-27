@@ -1,0 +1,239 @@
+key = "san-giorgio-class"
+name = "Transport de chalands de débarquement San Giorgio (LPD)"
+official = "Nave da sbarco classe San Giorgio (LPD)"
+category = "amphibious"
+nations = ["IT"]
+manufacturer = "Fincantieri"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "San Giorgio le 13 février 1988, San Marco le 14 mai 1988, San Giusto le 14 avril 1994 ; remplacement par une nouvelle classe de LPD prévu de 2028 à 2030"
+
+[length]
+value = 133.0
+unit = "m"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+
+[beam]
+value = 20.5
+unit = "m"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+
+[draught]
+value = 5.3
+unit = "m"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+
+[displacement_full]
+value = 7960000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "7 960 t à pleine charge ; 8 000 t pour le San Giusto"
+
+[power]
+value = 12528000.0
+unit = "W"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "deux diesels Grandi Motori Trieste A 420.12 de 6 264 kW ; quatre diesels-alternateurs de 770 kW"
+
+[speed_max]
+value = 10.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "21 nœuds"
+
+[range_cruise]
+value = 13890000.0
+unit = "m"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "7 500 milles nautiques à 16 nœuds"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "16 nœuds"
+
+[crew]
+value = 180
+unit = "persons"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "17 officiers et 163 marins"
+
+[transport_vehicles]
+value = 30
+unit = "1"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "30 chars moyens ou 36 véhicules chenillés"
+
+[troops]
+value = 350
+unit = "persons"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "350 soldats avec 30 chars moyens ou 36 véhicules chenillés ; trois LCM, trois LCVP et une vedette"
+
+[helicopters]
+value = "3 AW101 ou 5 AB-212"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+note = "San Giorgio et San Marco : pont d envol continu à quatre places"
+
+[visual_range]
+value = 40500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 64000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 32000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 128000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 38400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 64000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 129.1
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 23.55
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oerlikon-kba"
+source = "wikipedia-san-giorgio-class"
+note = "deux canons OTO Melara-Oerlikon KBA 25/80 ; le 76 mm, retiré des San Giorgio et San Marco pour agrandir le pont d envol et conservé sur le San Giusto, n est pas saisi (modèle non précisé par la source)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-san-giorgio-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "San Giorgio"
+pennant = "L9892"
+commissioned = 1988
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "pont d envol continu, 76 mm retiré"
+
+[[ship]]
+name = "San Marco"
+pennant = "L9893"
+commissioned = 1988
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "pont d envol continu, 76 mm retiré"
+
+[[ship]]
+name = "San Giusto"
+pennant = "L9894"
+commissioned = 1994
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "non modifié, conserve son 76 mm ; employé surtout comme navire-école"
+
+[description]
+sources = ["wikipedia-san-giorgio-class", "wikipedia-list-italian-navy-ships"]
+updated = "2026-12-02"
+en = '''The San Giorgio class are three Italian amphibious transport docks built by Fincantieri at Riva Trigoso and based at Brindisi. San Giorgio and San Marco were commissioned in 1988 and San Giusto, of an improved design and about 300 t heavier, in 1994. The first two were later given a longer continuous flight deck with four landing spots, and their 76 mm gun was removed to make room; San Giusto keeps its original layout and serves mostly as a training ship. Italy plans to replace the two oldest ships with larger amphibious ships, with deliveries expected from 2028 to 2030.
+
+The ships are 133 m long and 20.5 m wide and displace about 7 960 t at full load. Two Grandi Motori Trieste diesels of 6 264 kW give 21 knots, and range is 7 500 nautical miles at 16 knots. The crew is 180. Each ship can carry 350 troops, about a battalion, with 30 medium tanks or 36 tracked vehicles. A floodable stern dock holds landing craft, and the ship carries three LCM, three LCVP and a patrol boat. The flight deck takes three AW101 or five AB-212 helicopters. Armament is limited to two 25 mm guns.
+
+In STORM the San Giorgio is the landing ship that puts a battalion ashore by boat and helicopter, and its main limitation is that it has no air defence of its own and needs escorts; its radars are not entered in the database.'''
+fr = '''La classe San Giorgio regroupe trois transports de chalands de débarquement italiens construits par Fincantieri à Riva Trigoso et basés à Brindisi. Les San Giorgio et San Marco ont été admis au service en 1988, et le San Giusto, de conception améliorée et plus lourd d'environ 300 t, en 1994. Les deux premiers ont ensuite reçu un pont d'envol continu allongé à quatre places, et leur canon de 76 mm a été retiré pour faire de la place ; le San Giusto conserve sa disposition d'origine et sert surtout de navire-école. L'Italie prévoit de remplacer les deux plus anciens par des navires amphibies plus grands, livrables de 2028 à 2030.
+
+Les navires mesurent 133 m de long et 20,5 m de large et déplacent environ 7 960 t à pleine charge. Deux diesels Grandi Motori Trieste de 6 264 kW donnent 21 nœuds, et l'autonomie est de 7 500 milles nautiques à 16 nœuds. L'équipage compte 180 personnes. Chaque navire transporte 350 soldats, soit environ un bataillon, avec 30 chars moyens ou 36 véhicules chenillés. Un radier arrière reçoit les engins de débarquement : trois LCM, trois LCVP et une vedette. Le pont d'envol accueille trois AW101 ou cinq AB-212. L'armement se limite à deux canons de 25 mm.
+
+Dans STORM, le San Giorgio est le navire de débarquement qui met à terre un bataillon par engins et par hélicoptères, et sa principale limite est l'absence de toute défense aérienne propre, qui impose une escorte ; ses radars ne sont pas saisis dans la base.'''
+
+[image]
+file = "images/surface/san-giorgio-class.webp"
+title = "San Giusto at Istanbul 1.jpg"
+author = "Antoloji"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:San_Giusto_at_Istanbul_1.jpg"
+illustration = true
+note = "San Giusto à Istanbul, profil complet"

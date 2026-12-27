@@ -1,0 +1,119 @@
+key = "baba-yaga"
+name = "Baba Yaga"
+category = "multirotor-bomber"
+nations = ["UA"]
+manufacturer = "SkyFall"
+official = "Vampire"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "armyrecognition-vampire-bedex-2026"
+note = "premiers Vampire au front le 6 juillet 2022 selon un représentant de SkyFall (source indirecte)"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "mod-ua-vampire"
+note = "drone sans pilote"
+
+[payload_max]
+value = 15.0
+unit = "kg"
+class = "P"
+source = "mod-ua-vampire"
+note = "charge utile maximale de charges larguées, pas une munition unique"
+
+[speed_max]
+value = 22.2
+unit = "m/s"
+class = "P"
+source = "armyrecognition-vampire-bedex-2026"
+note = "80 km/h annoncés sur la fiche BEDEX 2026"
+
+[range_combat]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "mod-ua-vampire"
+note = "distance annoncée avec jusqu'à 15 kg de charge ; 45 km de portée de liaison selon Army Recognition"
+
+[endurance]
+value = 1380
+unit = "s"
+class = "P"
+source = "armyrecognition-vampire-bedex-2026"
+note = "environ 23 minutes selon d'autres reportages cités par Army Recognition (source indirecte)"
+
+[mass_max]
+value = 33.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:fpv-ua"
+why = "masse au décollage non publiée ; charge utile publiée de 15 kg divisée par la part moyenne de la charge utile dans la masse au décollage de deux multirotors ukrainiens : le drone FPV de cette base (2 kg pour 3,2 kg, 63 %) et l'octocoptère R18 d'Aerorozvidka, premier « Baba Yaga » (5 kg pour 17 kg, 29 %, Militär Aktuell) ; part moyenne de 46 %, soit 33 kg"
+
+[range_ferry]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "mod-ua-vampire"
+note = "distance de vol de 20 km annoncée ; rayon d'action de 10 km selon dev.ua (2023), soit le même aller et retour"
+
+[ceiling]
+value = 400.0
+unit = "m"
+class = "P"
+source = "dev-ua-vampire-2023"
+note = "altitude maximale de 400 m (fiche publiée lors du lancement de la production en série, avril 2023)"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "militaeraktuell-baba-yaga-2025"
+note = "multirotor à batteries : les équipes de drones lourds « Baba Yaga » emportent une station de charge et des batteries LiPo de rechange"
+
+[battery_energy]
+value = 1870000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "521 Wh : 1358 W à la vitesse d'attente de 36 km/h pendant l'endurance publiée (multirotor, finesse équivalente 4, rendement 0,7 × 0,85), soit 2,1 kg d'éléments à 250 Wh/kg (6 % de la masse au décollage)"
+
+[[sensor]]
+key = "dbs:sensor:vampire-camera"
+source = "mod-ua-vampire"
+note = "caméra de pilotage et de visée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/baba-yaga.webp"
+title = "UA Vampire UCAV 01.jpg"
+author = "АрміяІнформ"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:UA_Vampire_UCAV_01.jpg"
+
+[description]
+sources = ["mod-ua-vampire", "armyrecognition-vampire-bedex-2026"]
+updated = "2026-12-04"
+en = '''Baba Yaga is the nickname of a large Ukrainian hexacopter, officially called Vampire, built by the company SkyFall and used at the front since 2022 to drop munitions on Russian positions at night. Six rotors lift a payload of up to fifteen kilograms, enough for several mortar rounds, anti-tank mines or improvised bombs, over a distance announced at about twenty kilometres.
+
+It carries a dual-spectrum camera, visible and thermal, and a satellite navigation receiver, and is piloted remotely by an operator. Its top speed is about eighty kilometres an hour and it stays in the air some twenty minutes. The Ukrainian Ministry of Defence presents it as a drone that frightens the enemy because it operates at night and in silence, hence the name taken from a figure of Slavic folklore. It has also been shown with a mine-laying role.
+
+The drone is cheap compared with the weapons it replaces, but vulnerable to electronic warfare and to small-arms fire.
+
+In STORM the Baba Yaga is a multirotor bomber that offers a unit a precise night strike at short range.'''
+fr = '''Baba Yaga est le surnom d'un grand hexacoptère ukrainien, officiellement appelé Vampire, construit par l'entreprise SkyFall et employé au front depuis 2022 pour larguer des munitions sur les positions russes de nuit. Six rotors soulèvent une charge pouvant atteindre quinze kilogrammes, de quoi emporter plusieurs obus de mortier, des mines antichars ou des bombes improvisées, sur une distance annoncée d'environ vingt kilomètres.
+
+Il porte une caméra bispectrale, visible et thermique, et un récepteur de navigation par satellite, et il est piloté à distance par un opérateur. Sa vitesse maximale est d'environ quatre-vingts kilomètres par heure et il reste en l'air une vingtaine de minutes. Le ministère de la Défense ukrainien le présente comme un drone qui effraie l'ennemi parce qu'il agit de nuit et en silence, d'où ce nom tiré d'un personnage du folklore slave. Il a aussi été montré dans un rôle de pose de mines.
+
+Ce drone est peu coûteux comparé aux armes qu'il remplace, mais vulnérable à la guerre électronique et au tir d'armes légères.
+
+Dans STORM, le Baba Yaga est un bombardier multirotor qui offre à une unité une frappe nocturne précise à courte portée.'''

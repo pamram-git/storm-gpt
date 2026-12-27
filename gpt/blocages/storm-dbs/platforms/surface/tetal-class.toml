@@ -1,0 +1,268 @@
+key = "tetal-class"
+name = "Corvette Tetal I (classe Amiral Petre Bărbuneanu)"
+category = "corvette"
+nations = ["RO"]
+manufacturer = "Șantierul Naval 2 Mai (Mangalia)"
+official = "Clasa Amiral Petre Bărbuneanu (Tetal-I)"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-tetal-i"
+ref = "Ships"
+note = "Amiral Petre Bărbuneanu admise le 4 février 1983 ; quatre construites, deux désarmées en 2004 ; les Tetal II (armement différent) forment la fiche tetal-ii-class"
+
+[length]
+value = 92.4
+unit = "m"
+class = "P"
+source = "wikipedia-tetal-i"
+ref = "Dimensions"
+
+[beam]
+value = 11.7
+unit = "m"
+class = "P"
+source = "wikipedia-tetal-i"
+ref = "Dimensions"
+
+[draught]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-tetal-i"
+ref = "Dimensions"
+
+[displacement_full]
+value = 1440000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tetal-i"
+ref = "Dimensions"
+note = "1 440 t en charge"
+
+[power]
+value = 15000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-tetal-i"
+ref = "Propulsion"
+note = "quatre diesels sur quatre lignes d'arbres, 15 000 kW (20 000 ch)"
+
+[speed_max]
+value = 12.35
+unit = "m/s"
+class = "P"
+source = "wikipedia-tetal-i"
+ref = "Propulsion"
+note = "24 nœuds"
+
+[range_cruise]
+value = 5556000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:hrabri-class"
+why = "distance franchissable non publiée dans une source admise ; bâtiment d'escorte à diesels de la mer Noire de même vitesse maximale (24 nœuds) : distance publiée (3 000 milles) reprise"
+
+[range_cruise_speed]
+value = 7.2
+unit = "m/s"
+class = "E"
+like = "dbs:surface:hrabri-class"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée du Hrabri (14 nœuds) reprise"
+
+[crew]
+value = 98
+unit = "persons"
+class = "P"
+source = "wikipedia-tetal-i"
+ref = "Crew"
+
+[visual_range]
+value = 28100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 4920.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 2460.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 9840.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 2950.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 4920.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 122.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 16.36
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-726"
+source = "wikipedia-tetal-i"
+note = "quatre canons de 76 mm AK-726 en deux affûts doubles, un avant et un arrière"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-tetal-i"
+
+[[weapon]]
+key = "dbs:weapon:ak-230"
+source = "wikipedia-tetal-i"
+note = "quatre canons de 30 mm AK-230 en deux affûts doubles à l'arrière"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-tetal-i"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "wikipedia-tetal-i"
+note = "deux mitrailleuses de 14,5 mm en affûts simples au milieu du navire"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-tetal-i"
+
+[[store]]
+key = "dbs:munition:53-65k"
+source = "wikipedia-tetal-i"
+ref = "Armament"
+note = "quatre tubes de 533 mm en deux affûts doubles à l'arrière, torpilles Type 53-65"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-tetal-i"
+note = "4 tubes chargés ; rechargements non publiés"
+
+[[sensor]]
+key = "dbs:sensor:mr-302-rubka"
+source = "wikipedia-tetal-i"
+note = "radar de veille air/surface MR-302 (Strut Curve)"
+
+[[sensor]]
+key = "dbs:sensor:mr-104-rys"
+source = "wikipedia-tetal-i"
+note = "conduite de tir MR-104 Rys (Drum Tilt)"
+
+[[sensor]]
+key = "dbs:sensor:mr-105-turel"
+source = "wikipedia-tetal-i"
+note = "conduite de tir MR-105 Turel (Hawk Screech)"
+
+[[sensor]]
+key = "dbs:sensor:mg-22-hercules"
+source = "wikipedia-tetal-i"
+note = "sonar de coque MG-22 Hercules ; lance-roquettes RBU-2500 (2 × 16 tubes) non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Amiral Petre Bărbuneanu"
+pennant = "260"
+commissioned = 1983
+status = "active"
+source = "wikipedia-active-romanian-navy-ships"
+note = "Cvt 260 ; doit être remplacée par de nouveaux patrouilleurs et la corvette de classe Hisar"
+
+[[ship]]
+name = "Vice-Amiral Eugeniu Roșca"
+pennant = "263"
+commissioned = 1987
+status = "active"
+source = "wikipedia-active-romanian-navy-ships"
+note = "Cvt 263 ; admise le 23 avril 1987 ; même remplacement prévu"
+
+[description]
+sources = ["wikipedia-tetal-i", "wikipedia-active-romanian-navy-ships"]
+updated = "2026-12-02"
+en = '''The Tetal I class, named for Admiral Petre Barbuneanu, is a group of four Romanian corvettes built by the 2 Mai shipyard in Mangalia. The lead ship was accepted on 4 February 1983; two ships were decommissioned in 2004. Two remain in service, Amiral Petre Barbuneanu (260) and Vice-Amiral Eugeniu Rosca (263), and both are to be replaced by new patrol vessels and a Hisar-class corvette. The Tetal II ships, with a different armament, have a separate sheet.
+
+Each ship is 92.4 m long, 11.7 m wide and 3.0 m in draught, and displaces 1 440 tonnes full load. Four diesels on four shafts, 15 000 kW in all, give a top speed of 24 knots. The crew is 98. Armament is four 76 mm AK-726 guns in two twin mounts, one forward and one aft, four 30 mm AK-230 guns in two twin mounts aft, two 14.5 mm machine guns and four 533 mm torpedo tubes in two twin mounts, using Type 53-65 torpedoes. Sensors include an MR-302 air and surface search radar, MR-104 and MR-105 fire control radars and an MG-22 Hercules hull sonar.
+
+In STORM the Tetal I is a coastal anti-submarine and escort corvette. Its main limit is that it has no anti-ship or anti-aircraft missiles, only guns and torpedoes.'''
+fr = '''La classe Tetal I, dite Amiral Petre Barbuneanu, est un groupe de quatre corvettes roumaines construites par le chantier 2 Mai de Mangalia. Le navire de tête a été admis le 4 février 1983 ; deux bâtiments ont été désarmés en 2004. Deux restent en service, Amiral Petre Barbuneanu (260) et Vice-Amiral Eugeniu Rosca (263), et doivent être remplacés par de nouveaux patrouilleurs et une corvette de classe Hisar. Les Tetal II, d'armement différent, ont leur propre fiche.
+
+Chaque navire mesure 92,4 m de long, 11,7 m de large pour 3,0 m de tirant d'eau, et déplace 1 440 tonnes en charge. Quatre diesels sur quatre lignes d'arbres, 15 000 kW en tout, donnent 24 nœuds au maximum. L'équipage est de 98 personnes. L'armement comprend quatre canons de 76 mm AK-726 en deux affûts doubles, un avant et un arrière, quatre canons de 30 mm AK-230 en deux affûts doubles à l'arrière, deux mitrailleuses de 14,5 mm et quatre tubes lance-torpilles de 533 mm en deux affûts doubles, pour des torpilles Type 53-65. Les capteurs comprennent un radar de veille air et surface MR-302, des radars de conduite de tir MR-104 et MR-105 et un sonar de coque MG-22 Hercules.
+
+Dans STORM, le Tetal I est une corvette côtière de lutte antisous-marine et d'escorte. Sa principale limite est de n'avoir ni missile antinavire ni missile antiaérien, seulement des canons et des torpilles.'''
+
+[image]
+file = "images/surface/tetal-class.webp"
+title = "Amiral Petre Barbuneanu corvette.jpg"
+author = "SMFN"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:Amiral_Petre_Barbuneanu_corvette.jpg"
+illustration = true
+note = "Amiral Petre Bărbuneanu"

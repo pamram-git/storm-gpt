@@ -1,0 +1,231 @@
+key = "pauk-class"
+name = "Corvette Pauk (projet 1241.2, Bulgarie)"
+category = "corvette"
+nations = ["BG"]
+manufacturer = "Chantier naval de Iaroslavl"
+official = "Проект 1241.2 Молния-2 (Pauk)"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-pauk-class"
+ref = "Bulgarian Navy ships"
+note = "Reshitelni (ex-MPK-146) transférée en septembre 1989, Bodri (ex-MPK-124) en décembre 1990 ; les deux sont actives selon Wikipedia"
+
+[length]
+value = 56.4
+unit = "m"
+class = "P"
+source = "navypedia-reshitelni"
+note = "hors tout ; 52,5 m entre perpendiculaires ; 57 m selon Wikipedia"
+
+[beam]
+value = 10.2
+unit = "m"
+class = "P"
+source = "navypedia-reshitelni"
+note = "9,4 m selon Wikipedia"
+
+[draught]
+value = 2.1
+unit = "m"
+class = "P"
+source = "navypedia-reshitelni"
+note = "2,10 m pour la coque, 3,30 m au maximum ; 2,4 m selon Wikipedia"
+
+[displacement_full]
+value = 500000.0
+unit = "kg"
+class = "P"
+source = "navypedia-reshitelni"
+note = "500 t en charge (399 t standard) ; 589 t en charge selon Wikipedia"
+
+[power]
+value = 14914000.0
+unit = "W"
+class = "P"
+source = "navypedia-reshitelni"
+note = "deux diesels M-507A, 20 000 ch (14,9 MW)"
+
+[speed_max]
+value = 16.92
+unit = "m/s"
+class = "P"
+source = "navypedia-reshitelni"
+note = "32,9 nœuds ; 28 à 34 nœuds selon Wikipedia"
+
+[range_cruise]
+value = 3000240.0
+unit = "m"
+class = "P"
+source = "navypedia-reshitelni"
+note = "1 620 milles marins à 12,7 nœuds ; 1 650 milles à 14 nœuds selon Wikipedia"
+
+[range_cruise_speed]
+value = 6.53
+unit = "m/s"
+class = "P"
+source = "navypedia-reshitelni"
+note = "12,7 nœuds"
+
+[crew]
+value = 36
+unit = "persons"
+class = "P"
+source = "navypedia-reshitelni"
+note = "40 selon Wikipedia"
+
+[visual_range]
+value = 17200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1010.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 505.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 2020.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 606.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1010.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 118.3
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.99
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-176ma"
+source = "navypedia-reshitelni"
+note = "un canon de 76/59 AK-176M ; le fichier d'arme porte l'AK-176MA"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "navypedia-reshitelni"
+note = "un affût de 30 mm AK-630M à six tubes ; lanceur quadruple Strela-3 (16 missiles 9M36), lance-roquettes RBU-1200M (2 × 5) et quatre tubes lance-torpilles de 400 mm non saisis"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "navypedia-reshitelni"
+
+[[sensor]]
+key = "dbs:sensor:mr-123-vympel"
+source = "navypedia-reshitelni"
+note = "radar de conduite de tir MR-123 Vympel ; radars MR-220 Reyd et Pechora non saisis"
+
+[[sensor]]
+key = "dbs:sensor:mgk-345-bronza"
+source = "navypedia-reshitelni"
+note = "sonar de coque MGK-345 Bronza"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Reshitelni"
+pennant = "13"
+commissioned = 1989
+status = "active"
+source = "wikipedia-pauk-class"
+note = "ex-MPK-146 ; Navypedia (état 2019) la donne en service"
+
+[[ship]]
+name = "Bodri"
+pennant = "14"
+commissioned = 1990
+status = "active"
+source = "wikipedia-pauk-class"
+note = "ex-MPK-124 ; transférée en décembre 1990"
+
+[description]
+sources = ["wikipedia-pauk-class", "navypedia-reshitelni"]
+updated = "2026-12-02"
+en = '''The Pauk class (project 1241.2 Molniya-2) is a small corvette built at the Yaroslavl shipyard. Bulgaria operates two: Reshitelni (ex-MPK-146), transferred in September 1989, and Bodri (ex-MPK-124), transferred in December 1990. Wikipedia lists both as active.
+
+Each ship is about 56.4 m long overall (Wikipedia gives 57 m), 10.2 m wide and displaces about 500 tonnes full load. Two M-507A diesels totalling 20 000 hp (14.9 MW) give a top speed of about 33 knots, and the range is 1 620 nautical miles at 12.7 knots. The crew is 36 (Wikipedia gives 40). The main gun is a single 76 mm AK-176M, with one six-barrel 30 mm AK-630M close-in mount. Other weapons not modelled are a quadruple Strela-3 launcher with 16 missiles, RBU-1200M rocket launchers and four 400 mm torpedo tubes. Sensors include the MR-123 Vympel fire control radar and the MGK-345 Bronza hull sonar.
+
+In STORM the Pauk is a fast coastal anti-submarine and patrol corvette in the Bulgarian Navy. Its main limit is size and age: a single gun and short-range weapons give it little defence against modern missiles or aircraft.'''
+fr = '''La classe Pauk (projet 1241.2 Molnia-2) est une petite corvette construite au chantier de Iaroslavl. La Bulgarie en exploite deux : Reshitelni (ex-MPK-146), transférée en septembre 1989, et Bodri (ex-MPK-124), transférée en décembre 1990. Wikipedia les indique toutes deux comme actives.
+
+Chaque navire mesure environ 56,4 m hors tout (57 m selon Wikipedia), 10,2 m de large et déplace environ 500 tonnes en charge. Deux diesels M-507A totalisant 20 000 ch (14,9 MW) donnent environ 33 nœuds au maximum, et le rayon d'action est de 1 620 milles marins à 12,7 nœuds. L'équipage est de 36 personnes (40 selon Wikipedia). L'artillerie principale est un canon unique de 76 mm AK-176M, avec un affût de 30 mm AK-630M à six tubes pour la défense rapprochée. D'autres armes non modélisées sont un lanceur quadruple Strela-3 avec 16 missiles, des lance-roquettes RBU-1200M et quatre tubes lance-torpilles de 400 mm. Les capteurs comprennent le radar de conduite de tir MR-123 Vympel et le sonar de coque MGK-345 Bronza.
+
+Dans STORM, le Pauk est une corvette côtière rapide de lutte antisous-marine et de patrouille de la marine bulgare. Sa principale limite est sa taille et son âge : un seul canon et des armes à courte portée le défendent mal contre les missiles et avions modernes.'''
+
+[image]
+file = "images/surface/pauk-class.webp"
+title = "Corvette Reshitelni.jpg"
+author = "Bichoes78"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Corvette_Reshitelni.jpg"
+illustration = true
+note = "Corvette Reshitelni"

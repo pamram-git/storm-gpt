@@ -1,0 +1,15 @@
+key = "de-k130-group"
+name = "1. Korvettengeschwader (K130)"
+nations = ["DE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:braunschweig-k130"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-braunschweig"
+note = "six corvettes K130 en service au 1. Korvettengeschwader d'après la liste des bâtiments de la classe"

@@ -1,0 +1,15 @@
+key = "ua-btr-4e-company"
+name = "Compagnie mécanisée sur BTR-4E"
+nations = ["UA"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:btr-4e"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "P"
+source = "battleorder-rus-bmp-platoon"
+note = "organisation de compagnie mécanisée d origine soviétique (3 sections de 3 véhicules plus 2) ; effectif ukrainien non publié"

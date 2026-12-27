@@ -1,0 +1,259 @@
+key = "mig-31bm"
+name = "MiG-31BM (Foxhound)"
+category = "fighter"
+nations = ["RU"]
+manufacturer = "Mikoyan (UAC)"
+official = "MiG-31BM"
+nato = "Foxhound"
+
+[length]
+value = 21.6
+unit = "m"
+class = "P"
+source = "airforce-technology-mig-31"
+note = "MiG-31E"
+
+[span]
+value = 13.45
+unit = "m"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[height]
+value = 6.45
+unit = "m"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[mass_empty]
+value = 21825.0
+unit = "kg"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[mass_max]
+value = 46200.0
+unit = "kg"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[speed_max_altitude]
+value = 833.33
+unit = "m/s"
+class = "P"
+source = "armyrecognition-mig-31"
+ref = "Speed"
+note = "3 000 km/h"
+
+[speed_max_sea_level]
+value = 416.67
+unit = "m/s"
+class = "P"
+source = "aerospaceweb-mig-31"
+ref = "Max level speed at sea level"
+note = "1 500 km/h"
+
+[ceiling]
+value = 20600.0
+unit = "m"
+class = "P"
+source = "aerospaceweb-mig-31"
+ref = "Service ceiling"
+
+[range_ferry]
+value = 3300000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-mig-31"
+ref = "Range"
+
+[g_max]
+value = 5.0
+unit = "1"
+class = "P"
+source = "airforce-technology-mig-31"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "aerospaceweb-mig-31"
+
+[fuel_internal]
+value = 16130.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-31"
+ref = "Specifications"
+note = "réservoirs internes de la cellule de MiG-31"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "rt-mig-31-2024"
+note = "modernisation au standard MiG-31BM à partir de 2008"
+
+[wing_area]
+value = 61.6
+unit = "m2"
+class = "P"
+source = "wikipedia-mig-31"
+ref = "Specifications"
+
+[load_factor_max]
+value = 5.0
+unit = "1"
+class = "P"
+source = "wikipedia-mig-31"
+ref = "Specifications"
+note = "« 5+ »"
+
+[payload_max]
+value = 9000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mig-31"
+ref = "Specifications"
+note = "charge maximale du MiG-31BM : 9 000 kg"
+
+[rcs_front]
+value = 9.41
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 47.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 14.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 56.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00489
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 11100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:d-30f6"
+count = 2
+
+[[weapon]]
+key = "dbs:weapon:gsh-6-23"
+source = "wikipedia-gsh-6-23"
+note = "canon GSh-6-23M interne"
+
+[weapon.count]
+value = 260
+unit = "1"
+class = "P"
+source = "wikipedia-gsh-6-23"
+
+[[sensor]]
+key = "dbs:sensor:zaslon-m"
+source = "armyrecognition-zaslon-m"
+
+[[store]]
+key = "dbs:munition:r-37m"
+source = "gazeta-r-37m-2020"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "www1-r-37m-2025"
+note = "chaque MiG-31BM peut emporter quatre R-37M"
+
+[[comm]]
+key = "dbs:comm:tks-2m"
+source = "nationalinterest-osnod"
+note = "TKS-2M ajoutée aux MiG-31 récents à la place de l APD-518"
+
+[[store]]
+key = "dbs:munition:r-77-1"
+source = "bre-rvv-sd"
+ref = "Особенности"
+note = "le MiG-31BM peut emporter jusqu à quatre RVV-SD"
+
+[[loadout]]
+key = "long-range-intercept"
+name = "Interception à longue portée"
+items = [{ store = "dbs:munition:r-37m", count = 4 }]
+source = "wikipedia-mig-31"
+ref = "Armament"
+note = "quatre R-37 dans les logements semi-encastrés sous le fuselage (MiG-31BM)"
+
+[[store]]
+key = "dbs:munition:fuel-tank-ptb-2500"
+source = "testpilot-mig-31"
+ref = "Configuration and design"
+note = "deux réservoirs externes de 2 500 litres sous les ailes ; emport choisi par le scénario"
+
+[image]
+file = "images/air/mig-31bm.webp"
+title = "Mikoyan-Gurevich MiG-31BM bn81 2020.jpg"
+author = "Andrei Shmatko"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Mikoyan-Gurevich_MiG-31BM_bn81_2020.jpg"
+
+[description]
+sources = ["wikipedia-mig-31", "wikipedia-zaslon"]
+updated = "2026-11-30"
+en = '''The Mikoyan MiG-31 is a two-seat long-range interceptor developed from the MiG-25 to defend the immense airspace of the Soviet Union against bombers and cruise missiles, including at low altitude. It first flew in 1975 and entered service in 1981. Two Soloviev D-30F6 turbofans push it beyond Mach 2.8 at high altitude, and its Zaslon radar was the first electronically scanned array fitted to a fighter, able to track several targets and guide long-range R-33 missiles while the weapons officer manages the engagement from the rear seat.
+
+Four MiG-31s could share their radar data over a link to cover a wide front, a concept ahead of its time. The MiG-31BM, the modernisation carried out from the 2000s, adds an improved Zaslon-M radar, new cockpit displays and computers, the R-37M very long-range missile and some air-to-ground weapons. A derivative, the MiG-31K, carries the Kinzhal air-launched ballistic missile.
+
+In STORM the MiG-31BM is the long-range interceptor of Russian air defence, able to strike high-value aircraft such as tankers and AWACS from very far away.'''
+fr = '''Le Mikoyan MiG-31 est un intercepteur biplace à grand rayon d'action développé à partir du MiG-25 pour défendre l'immense espace aérien soviétique contre les bombardiers et les missiles de croisière, y compris à basse altitude. Il vole pour la première fois en 1975 et entre en service en 1981. Deux turboréacteurs Soloviev D-30F6 le poussent au-delà de Mach 2,8 à haute altitude, et son radar Zaslon est le premier radar à balayage électronique installé sur un chasseur, capable de suivre plusieurs cibles et de guider les missiles à longue portée R-33, l'officier systèmes d'armes conduisant l'engagement depuis la place arrière.
+
+Quatre MiG-31 pouvaient partager leurs données radar par liaison pour couvrir un large front, concept en avance sur son temps. Le MiG-31BM, modernisation menée à partir des années 2000, ajoute un radar Zaslon-M amélioré, de nouveaux écrans et calculateurs, le missile à très longue portée R-37M et quelques armements air-sol. Un dérivé, le MiG-31K, emporte le missile balistique aéroporté Kinjal.
+
+Dans STORM, le MiG-31BM est l'intercepteur à longue portée de la défense aérienne russe, capable de frapper de très loin des appareils de grande valeur comme les ravitailleurs et les AWACS.'''

@@ -1,0 +1,11 @@
+key = "ai-20m"
+name = "Progress AI-20M"
+kind = "turboprop"
+manufacturer = "Ivchenko-Progress"
+
+[power_max]
+value = 3151000.0
+unit = "W"
+class = "P"
+source = "wikipedia-il-38"
+note = "4 225 ch"

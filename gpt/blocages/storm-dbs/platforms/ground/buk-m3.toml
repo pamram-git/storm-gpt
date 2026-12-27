@@ -1,0 +1,157 @@
+key = "buk-m3"
+name = "Buk-M3 (9A317M TELAR)"
+category = "medium-range-air-defence"
+nations = ["RU"]
+manufacturer = "Almaz-Antey (NIIP, Ulyanovsk)"
+official = "9К317М «Бук-М3» (9А317М)"
+nato = "SA-27 Gollum"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "armyrecognition-buk-m3"
+note = "premier ensemble livré aux forces armées russes en 2016 ; production et service actif depuis 2013 selon wikipedia-buk"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "armyrecognition-buk-m3"
+
+[length]
+value = 9.3
+unit = "m"
+class = "P"
+source = "armyrecognition-buk-m3"
+
+[width]
+value = 3.25
+unit = "m"
+class = "P"
+source = "armyrecognition-buk-m3"
+
+[height]
+value = 3.8
+unit = "m"
+class = "P"
+source = "armyrecognition-buk-m3"
+
+[chassis]
+value = "GM-569"
+class = "P"
+source = "armyrecognition-buk-m3"
+note = "châssis chenillé blindé de la série GM-569 (GM-569A dans la section mobilité de la source), sept galets selon wikipedia-buk"
+
+[power]
+value = 529400.0
+unit = "W"
+class = "P"
+source = "armyrecognition-buk-m3"
+note = "moteur diesel multicarburant V-46 de 710 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "armyrecognition-buk-m3"
+note = "70 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-buk-m3"
+
+[visual_range]
+value = 6500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[mass_combat]
+value = 35500.0
+unit = "kg"
+class = "C"
+model = "gm-chassis-v1"
+inputs = ["chassis"]
+note = "châssis GM-569 de la série GM : masse du châssis et charge utile nominale, borne haute d'un véhicule entièrement équipé"
+
+[[sensor]]
+key = "dbs:sensor:9s36"
+source = "wikipedia-buk"
+ref = "Buk-M3"
+
+[[store]]
+key = "dbs:munition:9m317m"
+source = "wikipedia-buk"
+ref = "Buk-M3"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3"
+note = "six missiles en tubes de lancement sur le TELAR 9A317M (douze sur le lanceur 9A316M)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/buk-m3.webp"
+title = "9A317M Armia2018.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:9A317M_Armia2018.jpg"
+
+[description]
+sources = ["armyrecognition-buk-m3", "wikipedia-buk"]
+updated = "2026-12-03"
+en = '''The Buk-M3 (9K317M, NATO name SA-27 Gollum) is the Russian medium-range air defence system built by Almaz-Antey. The vehicle described here is the 9A317M TELAR, which carries its own radar and missiles. The first set was delivered to the Russian armed forces in 2016, and production and active service date from 2013 according to one source.
+
+The tracked, armoured GM-569 chassis is 9.3 m long, 3.25 m wide and 3.8 m high. Its V-46 multi-fuel diesel of 529 kW (710 hp) gives 70 km/h and a road range of 500 km; the crew is four. The 9S36 radar detects a target flying at very low altitude out to 35 km, within a sector of 60 degrees either side of the axis. The vehicle carries six 9M317M missiles in launch tubes, twelve being carried on the separate 9A316M launcher. This missile weighs 581 kg, has a 62 kg fragmentation warhead and reaches 70 km, with a minimum range of 2.5 km.
+
+In STORM the Buk-M3 TELAR is a self-contained medium-range air defence vehicle that can shoot and move, and its main limitation is its load of only six missiles, after which it must be reloaded.'''
+fr = '''Le Buk-M3 (9K317M, code OTAN SA-27 Gollum) est le système russe de défense aérienne à moyenne portée construit par Almaz-Antey. Le véhicule décrit ici est le TELAR 9A317M, qui porte son propre radar et ses missiles. Le premier ensemble a été livré aux forces armées russes en 2016, et la production comme le service actif remontent à 2013 selon une source.
+
+Le châssis chenillé blindé GM-569 mesure 9,3 m de long, 3,25 m de large et 3,8 m de haut. Son diesel multicarburant V-46 de 529 kW (710 ch) donne 70 km/h et 500 km d'autonomie sur route ; l'équipage est de quatre hommes. Le radar 9S36 détecte une cible volant à très basse altitude jusqu'à 35 km, dans un secteur de 60 degrés de part et d'autre de l'axe. Le véhicule emporte six missiles 9M317M en tubes de lancement, douze l'étant sur le lanceur séparé 9A316M. Ce missile pèse 581 kg, porte une tête à fragmentation de 62 kg et atteint 70 km, pour une portée minimale de 2,5 km.
+
+Dans STORM, le TELAR Buk-M3 est un véhicule autonome de défense aérienne à moyenne portée, capable de tirer en mouvement, et sa principale limite est sa dotation de seulement six missiles, après quoi il doit être rechargé.'''

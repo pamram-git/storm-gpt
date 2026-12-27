@@ -1,0 +1,11 @@
+key = "rotax-914f"
+name = "Rotax 914 F"
+kind = "piston"
+manufacturer = "BRP-Rotax"
+
+[power_max]
+value = 84000.0
+unit = "W"
+class = "P"
+source = "wikipedia-rotax-914"
+note = "84 kW (115 ch) au décollage, 73 kW en continu ; moteur turbocompressé"

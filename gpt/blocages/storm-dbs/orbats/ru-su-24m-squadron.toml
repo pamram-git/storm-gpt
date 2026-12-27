@@ -1,0 +1,15 @@
+key = "ru-su-24m-squadron"
+name = "Эскадрилья Су-24М"
+nations = ["RU"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:su-24m"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-su-34-squadron"
+why = "Escadrille russe du même ordre (10 à 12 appareils) ; la doctrine d'escadrille reste commune aux régiments de l'aviation russe."

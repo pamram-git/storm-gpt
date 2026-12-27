@@ -1,0 +1,12 @@
+key = "t56-a-15"
+name = "Allison T56-A-15"
+kind = "turboprop"
+manufacturer = "Allison (Rolls-Royce)"
+
+[power_max]
+value = 3420000.0
+unit = "W"
+class = "P"
+source = "wikipedia-c-130"
+ref = "Specifications (C-130H)"
+note = "4 590 ch (3 420 kW)"

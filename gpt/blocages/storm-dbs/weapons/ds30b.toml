@@ -1,0 +1,41 @@
+key = "ds30b"
+name = "DS30B 30 mm"
+kind = "gun"
+nations = ["GB"]
+manufacturer = "MSI-Defence Systems"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "naval-technology-hunt"
+
+[rate_of_fire]
+value = 10.83
+unit = "Hz"
+class = "P"
+source = "naval-technology-hunt"
+note = "650 coups par minute"
+
+[range_max]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "royal-navy-sandown-class"
+note = "10 km selon la Royal Navy ; Naval Technology donne 20 km en tir de surface et 3 km en antiaérien"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

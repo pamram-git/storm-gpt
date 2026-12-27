@@ -1,0 +1,248 @@
+key = "ula-class"
+name = "Ula (sous-marin Type 210)"
+official = "Ula-klassen"
+category = "ssk"
+nations = ["NO"]
+manufacturer = "Thyssen Nordseewerke (Kongsberg Maritime pour le système de combat)"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-ula-class"
+note = "Ula (S300) admis le 27 avril 1989, Utsira en 1992 ; six boats ; remplacement prévu par quatre Type 212CD à partir de 2029"
+
+[length]
+value = 59.0
+unit = "m"
+class = "P"
+source = "wikipedia-ula-class"
+
+[beam]
+value = 5.4
+unit = "m"
+class = "P"
+source = "wikipedia-ula-class"
+
+[draught]
+value = 4.6
+unit = "m"
+class = "P"
+source = "wikipedia-ula-class"
+
+[displacement_surfaced]
+value = 1040000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ula-class"
+
+[displacement_submerged]
+value = 1150000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ula-class"
+
+[speed_max_surfaced]
+value = 5.66
+unit = "m/s"
+class = "P"
+source = "wikipedia-ula-class"
+note = "11 nœuds"
+
+[speed_max_submerged]
+value = 11.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-ula-class"
+note = "23 nœuds"
+
+[range_submerged]
+value = 740800.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "distance en plongée non publiée dans une source admise ; sous-marin diesel-électrique allemand de conception voisine (Thyssen Nordseewerke, IKL) et de même époque : distance publiée du Type 209 (400 milles) reprise"
+
+[range_submerged_speed]
+value = 2.06
+unit = "m/s"
+class = "E"
+like = "dbs:subsurface:type-209"
+why = "vitesse de la distance en plongée non publiée ; vitesse publiée du Type 209 (4 nœuds) reprise"
+
+[range_snorkel]
+value = 9260000
+unit = "m"
+class = "P"
+source = "wikipedia-ula-class"
+note = "5 000 milles marins à 8 nœuds (distance au schnorchel / en surface)"
+
+[range_snorkel_speed]
+value = 4.12
+unit = "m/s"
+class = "P"
+source = "wikipedia-ula-class"
+note = "8 nœuds"
+
+[depth_operational]
+value = 200.0
+unit = "m"
+class = "P"
+source = "wikipedia-ula-class"
+note = "profondeur d'essai de 200 m et plus"
+
+[crew]
+value = 21
+unit = "persons"
+class = "P"
+source = "wikipedia-ula-class"
+
+[power]
+value = 2200000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ula-class"
+note = "un moteur électrique Siemens Permasyn de 2 200 kW ; deux diesels MTU 16V 396 de 970 kW chacun"
+
+[rcs_mean]
+value = 8.31
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 110 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 4.16
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 16.6
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 4.99
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 8.31
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store]]
+key = "dbs:munition:dm2a3"
+source = "wikipedia-ula-class"
+ref = "Specifications"
+
+[store.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-ula-class"
+note = "huit tubes avant de 533 mm, quatorze torpilles DM2A3 de Atlas Elektronik"
+
+[[sensor]]
+key = "dbs:sensor:csu-83"
+source = "wikipedia-ula-class"
+ref = "Specifications"
+note = "sonar d'attaque Atlas Elektronik CSU 83 ; sonar de flanc Thomson Sintra ; système Kongsberg de traitement sonar à la modernisation"
+
+[[sensor]]
+key = "dbs:sensor:es-3701"
+source = "naval-technology-ula"
+ref = "Sensors"
+note = "système ESM ITT ES-3701 (six systèmes commandés en décembre 2010)"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Ula"
+pennant = "S300"
+commissioned = 1989
+status = "active"
+source = "wikipedia-ula-class"
+
+[[ship]]
+name = "Utsira"
+pennant = "S301"
+commissioned = 1992
+status = "active"
+source = "wikipedia-ula-class"
+
+[[ship]]
+name = "Utstein"
+pennant = "S302"
+commissioned = 1991
+status = "active"
+source = "wikipedia-ula-class"
+
+[[ship]]
+name = "Utvær"
+pennant = "S303"
+commissioned = 1990
+status = "active"
+source = "wikipedia-ula-class"
+
+[[ship]]
+name = "Uthaug"
+pennant = "S304"
+commissioned = 1991
+status = "active"
+source = "wikipedia-ula-class"
+
+[[ship]]
+name = "Uredd"
+pennant = "S305"
+commissioned = 1990
+status = "active"
+source = "wikipedia-ula-class"
+
+[description]
+sources = ["wikipedia-ula-class", "naval-technology-ula"]
+updated = "2026-12-02"
+en = '''The Ula class, designed as the Type 210, is a group of six diesel-electric attack submarines built by Thyssen Nordseewerke for the Royal Norwegian Navy, with Kongsberg Maritime supplying the combat system. Ula (S300) entered service on 27 April 1989 and Utsira followed in 1992. Norway plans to replace the boats with four Type 212CD submarines from 2029.
+
+Each boat is 59.0 m long and 5.4 m in beam, and draws 4.6 m. Displacement is about 1,040 tonnes surfaced and 1,150 tonnes submerged, for a crew of 21. One Siemens Permasyn electric motor of 2,200 kW is fed by two MTU 16V 396 diesels of 970 kW each. Top speed is 11 knots on the surface and 23 knots submerged, and the range is 5,000 nautical miles at 8 knots. Test depth is 200 m or more. Eight 533 mm bow tubes launch Atlas Elektronik DM2A3 torpedoes, with fourteen carried. Sensors include an Atlas Elektronik CSU 83 attack sonar, a Thomson Sintra flank array and an ITT ES-3701 electronic support system.
+
+In STORM the Ula is a small coastal hunter-killer with torpedoes as its only weapon. Its main limit is that it has no missile or land-attack weapon, so it can only threaten ships and submarines at close range.'''
+fr = '''La classe Ula, conçue sous la désignation Type 210, regroupe six sous-marins d'attaque diesel-électriques construits par Thyssen Nordseewerke pour la marine royale norvégienne, Kongsberg Maritime fournissant le système de combat. L'Ula (S300) a été admis au service le 27 avril 1989 et l'Utsira en 1992. La Norvège prévoit de les remplacer par quatre Type 212CD à partir de 2029.
+
+Chaque bateau mesure 59,0 m de long et 5,4 m de large, pour 4,6 m de tirant d'eau. Le déplacement est d'environ 1 040 tonnes en surface et 1 150 tonnes en plongée, pour un équipage de 21 hommes. Un moteur électrique Siemens Permasyn de 2 200 kW est alimenté par deux diesels MTU 16V 396 de 970 kW chacun. La vitesse maximale est de 11 nœuds en surface et 23 nœuds en plongée, et le rayon d'action de 5 000 milles marins à 8 nœuds. La profondeur d'essai est de 200 m ou plus. Huit tubes avant de 533 mm lancent des torpilles Atlas Elektronik DM2A3, au nombre de quatorze. Les capteurs comprennent un sonar d'attaque Atlas Elektronik CSU 83, un sonar de flanc Thomson Sintra et un système de soutien électronique ITT ES-3701.
+
+Dans STORM, l'Ula est un petit chasseur de sous-marins côtier dont les torpilles sont la seule arme. Sa principale limite est l'absence de missile ou d'arme contre la terre : il ne menace que les navires et sous-marins à courte distance.'''
+
+[image]
+file = "images/subsurface/ula-class.webp"
+title = "Ula Submarine Bergen Norway 2009 1.JPG"
+author = "Sveter"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Ula_Submarine_Bergen_Norway_2009_1.JPG"
+illustration = true
+note = "Choix automatique sur titre et description Commons, non vérifié visuellement : Ula Submarine Bergen Norway 2009 1.JPG"

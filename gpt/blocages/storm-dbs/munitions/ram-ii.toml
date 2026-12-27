@@ -1,0 +1,66 @@
+key = "ram-ii"
+name = "RAM II"
+kind = "loitering-munition"
+nations = ["UA"]
+manufacturer = "CDET"
+
+[mass]
+value = 10
+unit = "kg"
+class = "P"
+source = "janes-ram-loitering-munition"
+note = "masse au lancement de 8 à 10 kg selon Janes, borne haute retenue"
+
+[span]
+value = 2.3
+unit = "m"
+class = "P"
+source = "janes-ram-loitering-munition"
+note = "envergure selon Janes"
+
+[warhead_mass]
+value = 4
+unit = "kg"
+class = "P"
+source = "janes-ram-loitering-munition"
+note = "ogives de 2 à 4 kg selon Janes, borne haute retenue ; 3 kg selon Shephard"
+
+[warhead_type]
+value = "fragmentation, thermobaric or shaped charge (selectable)"
+class = "P"
+source = "janes-ram-loitering-munition"
+
+[range_max]
+value = 30000
+unit = "m"
+class = "P"
+source = "janes-ram-loitering-munition"
+note = "30 km selon Janes ; plus de 30 km selon Shephard"
+
+[speed_max]
+value = 13.9
+unit = "m/s"
+class = "P"
+source = "janes-ram-loitering-munition"
+note = "50 km/h selon Janes"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "janes-ram-loitering-munition"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.51
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

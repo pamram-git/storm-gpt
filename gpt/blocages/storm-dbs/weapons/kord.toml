@@ -1,0 +1,61 @@
+key = "kord"
+name = "Kord 12,7 mm (6P50-3, affût naval 6U16)"
+official = "Корд"
+kind = "gun"
+manufacturer = "Degtyarev Plant"
+
+[caliber]
+value = 0.0127
+unit = "m"
+class = "P"
+source = "wikipedia-kord"
+note = "12,7 × 108 mm"
+
+[rate_of_fire]
+value = 10.42
+unit = "Hz"
+class = "P"
+source = "wikipedia-kord"
+note = "600 à 650 coups par minute, valeur haute"
+
+[muzzle_velocity]
+value = 860.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-kord"
+
+[range_max]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kord"
+note = "portée efficace"
+
+[mass]
+value = 80.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kord"
+note = "version navale 6P50-3"
+
+[bullet_mass]
+value = 0.0483
+unit = "kg"
+class = "P"
+source = "wikipedia-12-7x108"
+note = "balle B-32, type principal"
+
+[ready_rounds]
+value = 50
+unit = "1"
+class = "P"
+source = "wikipedia-kord"
+note = "bande de 50 coups"
+
+[round_energy_tnt]
+value = 0.00427
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 17,9 kJ comptée en équivalent TNT (4,184 MJ/kg)"

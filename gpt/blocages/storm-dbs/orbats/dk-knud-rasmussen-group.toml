@@ -1,0 +1,15 @@
+key = "dk-knud-rasmussen-group"
+name = "Knud Rasmussen-klassen"
+nations = ["DK"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:knud-rasmussen-class"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-knud-rasmussen-class"
+note = "Knud Rasmussen, Ejnar Mikkelsen, Lauge Koch"

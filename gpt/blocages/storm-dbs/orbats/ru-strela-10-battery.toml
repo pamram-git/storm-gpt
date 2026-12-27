@@ -1,0 +1,15 @@
+key = "ru-strela-10-battery"
+name = "Батарея ЗРК «Стрела-10»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:strela-10"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "six véhicules lanceurs par batterie du groupe de défense antiaérienne de brigade (Grau et Bartles, p. 270)"

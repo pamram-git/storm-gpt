@@ -1,0 +1,234 @@
+key = "nh90-caiman-marine"
+name = "NH90 NFH Caïman Marine"
+category = "naval-helicopter"
+nations = ["FR"]
+manufacturer = "NHIndustries"
+official = "NH90 NFH Caïman Marine"
+rotor_layout = "single"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "premier appareil livré à la Marine nationale en 2010 ; 27 commandés, le dernier livré en décembre 2021 (flottilles 31F et 33F)"
+
+[length]
+value = 16.13
+unit = "m"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+note = "cellule commune aux versions TTH et NFH"
+
+[rotor_diameter]
+value = 16.3
+unit = "m"
+class = "P"
+source = "airbus-nh90"
+note = "cellule commune aux versions TTH et NFH"
+
+[mass_empty]
+value = 8000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "environ 7 500 kg, 8 000 kg avec le kit de lutte anti-sous-marine"
+
+[mass_max]
+value = 11000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fr-nh90"
+
+[fuel_internal]
+value = 2035.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:nh90-tth"
+why = "même cellule et mêmes réservoirs internes que le NH90 TTH (NHIndustries) ; capacité propre à la version NFH non publiée"
+
+[speed_max]
+value = 90.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "175 nœuds"
+
+[speed_cruise]
+value = 77.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "150 nœuds"
+
+[range_internal]
+value = 945000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "plus de 510 milles nautiques"
+
+[endurance]
+value = 14400.0
+unit = "s"
+class = "P"
+source = "wikipedia-fr-nh90"
+note = "environ 4 heures plus 30 minutes de réserve sur réservoirs internes"
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "E"
+like = "dbs:aircraft:nh90-tth"
+why = "même cellule et mêmes moteurs que le NH90 TTH (6 000 m, Wikipedia) ; plafond de la version NFH non publié"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "nhi-nh90-nfh"
+note = "pilote, coordinateur tactique et opérateur multisenseurs ; quatre avec la seconde console"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Design"
+note = "gaz d'échappement des moteurs traités par un système de suppression infrarouge (famille NH90)"
+
+[rcs_front]
+value = 2.99
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 5.98
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 3.59
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 8.97
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 8500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 4.94
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1470.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:rtm322-01-9"
+count = 2
+source = "airbus-nh90"
+ref = "Engine"
+note = "RTM322 ou GE T700 selon les pays"
+
+[[sensor]]
+key = "dbs:sensor:enr-ocean-master"
+source = "wikipedia-fr-nh90"
+note = "bouées acoustiques non saisies"
+
+[[sensor]]
+key = "dbs:sensor:flash"
+source = "colsbleus-caiman-marine"
+note = "sonar trempé FLASH grande profondeur, actif ou passif"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "nhi-nh90-nfh"
+ref = "Role equipment"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "nhi-nh90-nfh"
+note = "deux torpilles (MU90, Mk 46 ou Stingray) ; la Marine nationale emploie la MU90"
+
+[[loadout]]
+key = "asm"
+name = "Lutte anti-sous-marine : 2 torpilles MU90"
+items = [{ store = "dbs:munition:mu90", count = 2 }]
+source = "nhi-nh90-nfh"
+ref = "Mission packages"
+note = "fiche du constructeur pour le NH90 NFH"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/nh90-caiman-marine.webp"
+title = "NH90 Caïman Marine Français Le Bourget 2015.JPG"
+author = "Kxanda.exe/Téo Godefroy"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:NH90_Ca%C3%AFman_Marine_Fran%C3%A7ais_Le_Bourget_2015.JPG"
+
+[description]
+sources = ["wikipedia-nh90", "wikipedia-fr-nh90"]
+updated = "2026-11-30"
+en = '''The NH90 Caïman Marine is the French Navy version of the NH90 NFH (NATO Frigate Helicopter), the naval variant of the medium twin-engine helicopter developed by NHIndustries, a consortium of Airbus Helicopters, Leonardo and Fokker. The NH90 first flew in 1995 and was the first production helicopter with full fly-by-wire controls; its composite airframe reduces weight and corrosion, an advantage at sea.
+
+The French Navy took delivery of 27 Caïman Marine from 2011, powered by Rolls-Royce Turbomeca RTM322 turboshafts, to replace the Lynx and Super Frelon. It embarks on FREMM and Horizon frigates and on the Charles de Gaulle. Its mission suite combines a search radar, the FLASH low-frequency dipping sonar, sonobuoys, an optronic turret and electronic support measures, processed by a tactical crew; it attacks submarines with MU90 lightweight torpedoes and also performs maritime surveillance, rescue and transport.
+
+Norway, the Netherlands, Italy, Germany, Spain, Belgium and Greece operate other NH90 NFH versions. In STORM the Caïman Marine is the anti-submarine helicopter of French frigates, extending far beyond the ship the reach of its sonar.'''
+fr = '''Le NH90 Caïman Marine est la version de la Marine nationale du NH90 NFH (NATO Frigate Helicopter), variante navale de l'hélicoptère moyen biturbine développé par NHIndustries, consortium réunissant Airbus Helicopters, Leonardo et Fokker. Le NH90 vole pour la première fois en 1995 ; c'est le premier hélicoptère de série doté de commandes de vol entièrement électriques, et sa cellule en composites réduit la masse et la corrosion, un atout en mer.
+
+La Marine nationale reçoit 27 Caïman Marine à partir de 2011, propulsés par des turbomoteurs Rolls-Royce Turbomeca RTM322, pour remplacer les Lynx et les Super Frelon. Il embarque sur les frégates FREMM et Horizon et sur le Charles de Gaulle. Son système de mission associe radar de recherche, sonar trempé basse fréquence FLASH, bouées acoustiques, tourelle optronique et écoute électronique, exploités par un équipage tactique ; il attaque les sous-marins avec des torpilles légères MU90 et assure aussi surveillance maritime, sauvetage et transport.
+
+La Norvège, les Pays-Bas, l'Italie, l'Allemagne, l'Espagne, la Belgique et la Grèce emploient d'autres versions du NH90 NFH. Dans STORM, le Caïman Marine est l'hélicoptère anti-sous-marin des frégates françaises, qui porte loin du navire la portée de son sonar.'''

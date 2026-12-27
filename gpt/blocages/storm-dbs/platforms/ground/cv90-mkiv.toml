@@ -1,0 +1,234 @@
+key = "cv90-mkiv"
+name = "CV90 MkIV"
+category = "infantry-fighting-vehicle"
+nations = ["CZ", "SK"]
+manufacturer = "BAE Systems Hägglunds"
+official = "CV90 MkIV (CV9030 MkIV tchèque, CV9035 MkIV slovaque)"
+derived_from = "dbs:ground:cv9035nl"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "baesystems-cv90-czech-2025"
+note = "premier CV90 MkIV remis à l'armée tchèque en août 2025 (246 commandés, derniers en 2030) ; premier véhicule slovaque en 2026 (152 commandés) ; Lituanie : livraisons à partir de 2028, hors fiche"
+
+[length]
+value = 6.47
+unit = "m"
+class = "P"
+source = "armyrecognition-cv90-mkiv"
+ref = "Specifications"
+note = "Wikipédia donne 6,8 m pour la famille CV90"
+
+[width]
+value = 3.19
+unit = "m"
+class = "P"
+source = "armyrecognition-cv90-mkiv"
+ref = "Specifications"
+note = "Wikipédia donne 3,2 m pour la famille"
+
+[height]
+value = 2.5
+unit = "m"
+class = "P"
+source = "armyrecognition-cv90-mkiv"
+ref = "Specifications"
+note = "Wikipédia donne 2,8 m pour la famille"
+
+[mass_combat]
+value = 37000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cv90"
+ref = "Mk IV"
+note = "masse maximale portée de 35 à 37 t pour le MkIV"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-cv90-mkiv"
+ref = "Specifications"
+note = "pilote, chef de char, tireur"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "armyrecognition-cv90-mkiv"
+ref = "Specifications"
+note = "« 3 + 8 » ; 7 à 8 pour la famille selon Wikipédia"
+
+[power]
+value = 750000.0
+unit = "W"
+class = "P"
+source = "wikipedia-cv90"
+ref = "Mk IV"
+note = "moteur Scania de 1 000 ch au plus ; transmission X300 renforcée"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "armyrecognition-cv90-mkiv"
+ref = "Mobility"
+note = "70 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cv90"
+ref = "Mk IV"
+note = "jusqu'à 600 km pour la dernière génération (texte de Wikipédia) ; 350 km selon Army Recognition, 900 km dans l'encadré de la famille"
+
+[threat_hull_front]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "avant protégé contre les flèches de 30 mm (Army Recognition, Wikipédia) : flèche 30 × 173 mm, 100 mm à 1 000 m ; protection active Iron Fist en option (commande slovaque), non modélisée"
+
+[threat_turret_front]
+value = 0.1
+unit = "m"
+class = "P"
+source = "nammo-30x173-apfsds"
+ref = "Product specifications"
+note = "même protection frontale"
+
+[threat_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection périphérique contre le 14,5 mm perforant (Army Recognition) : B-32, 32 mm à 500 m"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 207.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 207.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 311.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ke]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_turret_front_ce]
+value = 0.1
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_turret_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+nations = ["CZ"]
+source = "baesystems-cv90-czech-2025"
+note = "canon automatique Bushmaster II de 30 mm du CV9030 MkIV tchèque ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:bushmaster-iii"
+nations = ["SK"]
+source = "baesystems-cv90-slovak-2026"
+note = "canon automatique Bushmaster III de 35 mm du CV9035 MkIV slovaque (122 véhicules de combat d'infanterie avec missile Spike LR) ; dotation non publiée"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "armyrecognition-cv90-mkiv"
+note = "mitrailleuse coaxiale de 7,62 mm sur nacelle indépendante, modèle et dotation non publiés (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-cv90", "baesystems-cv90-czech-2025", "baesystems-cv90-slovak-2026", "armyrecognition-cv90-mkiv"]
+updated = "2026-12-02"
+en = '''The CV90 is a Swedish tracked infantry fighting vehicle designed in the 1980s and 1990s by the Swedish defence materiel agency, Hägglund and Bofors, and now built by BAE Systems Hägglunds. The Mk IV is its latest generation. In STORM it equips the Czech Republic, which ordered 246 vehicles in seven variants and received its first in August 2025, and Slovakia, which ordered 152 in December 2022 with deliveries starting in 2026.
+
+The Mk IV gets a Scania engine of up to 750 kW, a reinforced X300 transmission and a combat mass of up to 37 tonnes, about two tonnes more than before. It is 6.47 m long, 3.19 m wide and 2.5 m high, reaches 70 km/h on roads and has a range of up to 600 km. The crew is three and eight infantrymen are carried. The front is designed to resist 30 mm armour-piercing rounds and the sides 14.5 mm ammunition. The Czech vehicles keep the 30 mm Bushmaster II cannon; the Slovak CV9035 has the 35 mm Bushmaster III, and 122 of its vehicles also carry the Spike LR missile and the Iron Fist active protection system, which is not modelled. A 7.62 mm machine gun is mounted coaxially.
+
+In STORM the CV90 Mk IV is a modern, well-protected infantry carrier for mechanised units. Its main limitation is its mass and cost, which restrict how many can be fielded.'''
+fr = '''Le CV90 est un véhicule de combat d'infanterie chenillé suédois, conçu dans les années 1980 et 1990 par l'agence suédoise du matériel de défense, Hägglund et Bofors, et fabriqué aujourd'hui par BAE Systems Hägglunds. Le Mk IV en est la dernière génération. Dans STORM, il équipe la République tchèque, qui en a commandé 246 en sept variantes et a reçu le premier en août 2025, et la Slovaquie, qui en a commandé 152 en décembre 2022 avec des livraisons à partir de 2026.
+
+Le Mk IV reçoit un moteur Scania jusqu'à 750 kW, une transmission X300 renforcée et une masse au combat pouvant atteindre 37 tonnes, soit environ deux tonnes de plus qu'avant. Il mesure 6,47 m de long, 3,19 m de large et 2,5 m de haut, atteint 70 km/h sur route et possède jusqu'à 600 km d'autonomie. L'équipage est de trois hommes et huit fantassins sont transportés. L'avant est conçu pour résister aux flèches de 30 mm et les flancs aux munitions de 14,5 mm. Les véhicules tchèques gardent le canon Bushmaster II de 30 mm ; le CV9035 slovaque porte le Bushmaster III de 35 mm, et 122 de ses véhicules emportent aussi le missile Spike LR et la protection active Iron Fist, non modélisée. Une mitrailleuse de 7,62 mm est montée en coaxial.
+
+Dans STORM, le CV90 Mk IV est un porteur d'infanterie moderne et bien protégé pour les unités mécanisées. Sa principale limite est sa masse et son coût, qui restreignent le nombre d'exemplaires engagés.'''
+
+[image]
+file = "images/ground/cv90-mkiv.webp"
+title = "CV 90 Mk IV SIAF-2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:CV_90_Mk_IV_SIAF-2022.jpg"

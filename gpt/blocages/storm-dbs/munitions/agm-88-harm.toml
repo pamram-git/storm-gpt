@@ -1,0 +1,87 @@
+key = "agm-88-harm"
+name = "AGM-88 HARM"
+official = "AGM-88"
+kind = "air-to-surface-missile"
+nations = ["US", "DE", "IT", "PL", "GR"]
+manufacturer = "Raytheon"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-harm"
+ref = "Specifications"
+
+[mass]
+value = 361.0
+unit = "kg"
+class = "P"
+source = "wikipedia-harm"
+ref = "Specifications"
+
+[length]
+value = 4.17
+unit = "m"
+class = "P"
+source = "wikipedia-harm"
+ref = "Specifications"
+
+[diameter]
+value = 0.254
+unit = "m"
+class = "P"
+source = "wikipedia-harm"
+ref = "Specifications"
+
+[span]
+value = 1.13
+unit = "m"
+class = "P"
+source = "wikipedia-harm"
+ref = "Specifications"
+
+[warhead_mass]
+value = 68.0
+unit = "kg"
+class = "P"
+source = "wikipedia-harm"
+ref = "Specifications"
+note = "WAU-7/B, souffle et fragmentation"
+
+[range_max]
+value = 80000.0
+unit = "m"
+class = "P"
+source = "wikipedia-harm"
+ref = "Specifications"
+note = "43 milles nautiques tiré à moyenne altitude (25 km à basse altitude, 148 km en tir lointain)"
+
+[speed_max]
+value = 987.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-harm"
+ref = "Specifications"
+note = "Mach 2,9"
+
+[guidance]
+value = "passive radar homing with home-on-jam"
+class = "P"
+source = "wikipedia-harm"
+ref = "Specifications"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 25.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

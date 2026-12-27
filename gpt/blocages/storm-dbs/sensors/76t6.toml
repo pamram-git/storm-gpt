@@ -1,0 +1,12 @@
+key = "76t6"
+name = "76T6 (S-500, engagement multimode)"
+official = "76Т6"
+kind = "radar-ground-air-search"
+manufacturer = "Almaz-Antey"
+
+[range_max]
+value = 340000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:92n6e"
+why = "radar d engagement du S-500, successeur du 92N6E du S-400 (340 km) ; portée du 76T6 non publiée"

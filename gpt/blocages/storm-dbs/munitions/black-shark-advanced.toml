@@ -1,0 +1,77 @@
+key = "black-shark-advanced"
+name = "Black Shark Advanced (NSP)"
+kind = "heavyweight-torpedo"
+nations = ["IT"]
+manufacturer = "Leonardo (WASS)"
+official = "Black Shark Advanced, Nuovo Siluro Pesante (NSP)"
+derived_from = "dbs:munition:a184-mod-3"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-black-shark-torpedo"
+note = "Black Shark en service depuis 2004, version Advanced depuis 2018 ; commande italienne de juin 2018 pour les U212A de la 2e série (Leonardo), environ 80 torpilles prévues pour les quatre Todaro"
+
+[length]
+value = 6.3
+unit = "m"
+class = "P"
+source = "wikipedia-black-shark-torpedo"
+
+[diameter]
+value = 0.533
+unit = "m"
+class = "P"
+source = "wikipedia-black-shark-torpedo"
+
+[warhead_mass]
+value = 350.0
+unit = "kg"
+class = "P"
+source = "wikipedia-black-shark-torpedo"
+note = "charge explosive conforme STANAG 4439 et MURAT-2, environ 350 kg"
+
+[speed_max]
+value = 25.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-black-shark-torpedo"
+note = "50 nœuds, valeur non classifiée"
+
+[range_max]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "wikipedia-black-shark-torpedo"
+note = "portée de tir efficace de 50 km"
+
+[guidance]
+value = "wire-guided active/passive homing"
+class = "P"
+source = "naval-technology-black-shark-advanced"
+note = "torpille lourde filoguidée à autodirecteur"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"
+
+[mass]
+value = 1520.0
+unit = "kg"
+class = "C"
+model = "torpedo-density-v1"
+inputs = ["diameter", "length"]
+note = "masse volumique moyenne 1081 kg/m³ des torpilles 53-65k, 65-76, a184-mod-3, a244-s, dm2a3, dm2a4, f17, f21, l5-mod4, mk-46, mk-48-adcap, mk-54, mu90, set-65, spearfish, sting-ray, tp-47, tp-62"
+
+[explosive_mass]
+value = 350.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "100 % de la charge, moyenne des charges publiées de la même famille : 53-65k, dm2a3, dm2a4, mk-46, mk-48-adcap, mk-54, set-65, sting-ray"

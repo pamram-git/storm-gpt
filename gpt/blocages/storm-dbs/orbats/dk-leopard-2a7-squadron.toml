@@ -1,0 +1,15 @@
+key = "dk-leopard-2a7-squadron"
+name = "Kampvognseskadron Leopard 2A7DK"
+nations = ["DK"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:leopard-2a7v"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-royal-danish-army"
+note = "Chacun des 1er, 2e et 3e escadrons de chars du I/JDR aligne 14 Leopard 2A7DK."

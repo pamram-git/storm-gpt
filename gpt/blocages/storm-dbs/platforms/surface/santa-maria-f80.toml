@@ -1,0 +1,306 @@
+key = "santa-maria-f80"
+name = "Frégate F80 Santa María"
+official = "Fragatas clase Santa María (F-80)"
+category = "frigate"
+nations = ["ES"]
+manufacturer = "Bazán (Ferrol), aujourd hui Navantia"
+
+[in_service]
+value = 1986
+unit = "year"
+class = "P"
+source = "wikipedia-santa-maria-class"
+note = "Santa María (F81) admise le 12 octobre 1986 ; six frégates, toutes en service en mars 2026 (eldebate-f80-2026) ; remplacement par les F110 prévu de 2028 à 2032"
+
+[length]
+value = 138.8
+unit = "m"
+class = "P"
+source = "wikipedia-santa-maria-class"
+note = "hors tout ; 138 m selon la Armada"
+
+[beam]
+value = 14.3
+unit = "m"
+class = "P"
+source = "armada-santa-maria-f81"
+
+[draught]
+value = 4.52
+unit = "m"
+class = "P"
+source = "wikipedia-santa-maria-class"
+note = "tirant d eau normal ; 6,6 m au dôme sonar (Wikipedia), 7,5 m selon la Armada"
+
+[displacement_full]
+value = 4017000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-santa-maria-class"
+note = "4 017 t en charge (F81 à F84) ; 4 107 t pour F85 et F86 ; 3 900 t selon la Armada"
+
+[power]
+value = 30570000.0
+unit = "W"
+class = "P"
+source = "wikipedia-santa-maria-class"
+note = "deux turbines LM2500-30 de 41 000 ch au total sur une seule ligne d arbre (40 000 ch selon la Armada) ; deux propulseurs auxiliaires escamotables de 260 kW"
+
+[speed_max]
+value = 14.92
+unit = "m/s"
+class = "P"
+source = "armada-santa-maria-f81"
+note = "29 nœuds"
+
+[range_cruise]
+value = 9815600.0
+unit = "m"
+class = "P"
+source = "armada-santa-maria-f81"
+note = "5 300 milles nautiques à 12 nœuds ; 5 000 milles à 18 nœuds ou 4 500 milles à 20 nœuds selon Wikipedia"
+
+[range_cruise_speed]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "armada-santa-maria-f81"
+note = "12 nœuds"
+
+[crew]
+value = 216
+unit = "persons"
+class = "P"
+source = "armada-santa-maria-f81"
+note = "15 officiers, 30 sous-officiers et 169 marins (dotation normale, variable selon la mission) ; 223 selon Wikipedia"
+
+[helicopters]
+value = "2 SH-60B (un seul embarqué en général) ou 1 SH-60B et un drone ScanEagle"
+class = "P"
+source = "armada-santa-maria-f81"
+
+[visual_range]
+value = 42200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 22900.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 11500.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 45800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 13700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 22900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 24.58
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:sm-1mr"
+source = "wikipedia-santa-maria-class"
+note = "lanceur Mk 13 à un bras, magasin de 40 coups partagé avec le Harpoon ; conduite de tir Mk 92 Mod 2 (STIR SPG-60) non saisie, deux missiles au plus contre une même cible (wikipedia-es-clase-santa-maria)"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-santa-maria-class"
+note = "jusqu à 32 SM-1MR"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "wikipedia-santa-maria-class"
+note = "Harpoon (version non précisée) tiré par le Mk 13 ; Harpoon Block II de la base retenu"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-santa-maria-class"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "armada-santa-maria-f81"
+note = "Mk 46 Mod 2 et Mod 5, deux tubes triples Mk 32 ; six torpilles dans les tubes, rechargements non publiés"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-santa-maria-class"
+note = "deux tubes triples"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "armada-santa-maria-f81"
+note = "OTO Melara 76/62 (Mk 75 Compact) ; l OTO 76/62 Super Rapid de la base retenu ; tourelle sur le rouf, au milieu du navire (place non publiée dans une source citée, pas d arc saisi)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "armada-santa-maria-f81"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "armada-santa-maria-f81"
+note = "deux mitrailleuses de 12,7 mm sur tourelleaux téléopérés Sentinel ; le Meroka de 20 mm, absent de la liste d armement de la Armada et dont la chaîne logistique est arrêtée (wikipedia-meroka), n est pas saisi"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "armada-santa-maria-f81"
+
+[[sensor]]
+key = "dbs:sensor:an-sps-49"
+source = "armada-santa-maria-f81"
+note = "AN/SPS-49(V)4 ; (V)5 sur F85 et F86 (wikipedia-santa-maria-class) ; radar de surface SPS-55, conduite de tir Mk 92 Mod 2 et guerre électronique Rigel non saisis"
+
+[[sensor]]
+key = "dbs:sensor:de1160"
+source = "armada-santa-maria-f81"
+note = "sonar de coque AN/SQS-56, version américaine de la famille DE1160 (fas-an-sqs-56) ; antenne remorquée SQR-19 retirée lors de la modernisation (wikipedia-es-clase-santa-maria)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Santa María"
+pennant = "F81"
+commissioned = 1986
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+note = "en mer en mars 2026 (eldebate-f80-2026)"
+
+[[ship]]
+name = "Victoria"
+pennant = "F82"
+commissioned = 1987
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+note = "en mer en mars 2026 (eldebate-f80-2026)"
+
+[[ship]]
+name = "Numancia"
+pennant = "F83"
+commissioned = 1988
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+note = "en qualification opérationnelle en mars 2026 (eldebate-f80-2026)"
+
+[[ship]]
+name = "Reina Sofía"
+pennant = "F84"
+commissioned = 1990
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+note = "en mer en mars 2026 (eldebate-f80-2026)"
+
+[[ship]]
+name = "Navarra"
+pennant = "F85"
+commissioned = 1994
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+note = "deuxième série : 4 107 t, SPS-49(V)5 ; en mer en mars 2026 (eldebate-f80-2026)"
+
+[[ship]]
+name = "Canarias"
+pennant = "F86"
+commissioned = 1994
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+note = "deuxième série ; Meroka remplacé par un système antidrone en 2023 (wikipedia-meroka) ; opération Atalanta en mars 2026 (eldebate-f80-2026)"
+
+[description]
+sources = ["wikipedia-santa-maria-class", "armada-santa-maria-f81", "eldebate-f80-2026"]
+updated = "2026-12-02"
+en = '''The Santa María class is a series of six guided-missile frigates of the Spanish Navy. They were built at Ferrol by Bazán, now Navantia, to the American Oliver Hazard Perry design, in its long-hulled version with extra beam for later improvements, and fitted with Spanish systems. Santa María (F81) was commissioned on 12 October 1986 and the last two, Navarra and Canarias, in 1994. Based at Rota, the class has served as escorts for task groups and convoys and in maritime interdiction, from the 1991 Gulf deployment to Operation Atalanta. In March 2026, after more than thirty years of service, all six were active at once, from the Indian Ocean to the North Sea, and they are due to give way to the new F110 frigates from around 2028.
+
+The ships are 138.8 m long and displace about 4 000 t at full load. Two LM2500 gas turbines on a single shaft give 29 knots, and the range is 5 300 nautical miles at 12 knots. The crew is about 216. A single-arm Mk 13 launcher fires SM-1MR Standard and Harpoon missiles; the rest of the armament is a 76/62 mm gun, two triple tubes for Mk 46 torpedoes and two remotely operated 12.7 mm guns. The AN/SPS-49 air-search radar and AN/SQS-56 hull sonar are the main sensors, and the hangar takes two SH-60B helicopters, although one is usually embarked.
+
+In STORM the Santa María is a general-purpose escort for task groups, convoys and anti-submarine work, and its main limitation is a modest air defence built around a single-arm launcher and the SM-1MR, with no close-in weapon system. Its surface radar, fire control and electronic warfare suite are not modelled.'''
+fr = '''La classe Santa María est une série de six frégates lance-missiles de la marine espagnole. Construites au Ferrol par Bazán, aujourd'hui Navantia, sur le plan américain des Oliver Hazard Perry, dans sa version à coque longue élargie pour recevoir des améliorations, elles sont dotées de systèmes espagnols. La Santa María (F81) a été admise au service le 12 octobre 1986 et les deux dernières, Navarra et Canarias, en 1994. Basées à Rota, elles ont escorté groupes navals et convois et mené des opérations d'interdiction maritime, du déploiement dans le Golfe en 1991 à l'opération Atalanta. En mars 2026, après plus de trente ans de service, les six étaient en activité en même temps, de l'océan Indien à la mer du Nord ; elles doivent céder la place aux nouvelles frégates F110 à partir de 2028 environ.
+
+Les navires mesurent 138,8 m et déplacent environ 4 000 t en charge. Deux turbines à gaz LM2500 sur une seule ligne d'arbres donnent 29 nœuds, et le rayon d'action est de 5 300 milles nautiques à 12 nœuds. L'équipage compte environ 216 marins. Un lanceur Mk 13 à un bras tire des missiles SM-1MR Standard et Harpoon ; le reste de l'armement comprend un canon de 76/62 mm, deux tubes triples pour torpilles Mk 46 et deux mitrailleuses téléopérées de 12,7 mm. Le radar de veille aérienne AN/SPS-49 et le sonar de coque AN/SQS-56 sont les principaux capteurs, et le hangar reçoit deux hélicoptères SH-60B, un seul étant d'ordinaire embarqué.
+
+Dans STORM, la Santa María est une escorte polyvalente pour les groupes navals, les convois et la lutte anti-sous-marine, et sa principale limite est une défense aérienne modeste, fondée sur un lanceur à un bras et le SM-1MR, sans système d'arme rapproché. Son radar de surface, sa conduite de tir et sa guerre électronique ne sont pas modélisés.'''
+
+[image]
+file = "images/surface/santa-maria-f80.webp"
+title = "F81 SPS Santa María.jpg"
+author = "Bene Riobó"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:F81_SPS_Santa_Mar%C3%ADa.jpg"
+illustration = true
+note = "Santa María (F81) en mer, de profil tribord"

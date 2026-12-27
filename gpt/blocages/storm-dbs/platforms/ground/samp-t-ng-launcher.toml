@@ -1,0 +1,58 @@
+key = "samp-t-ng-launcher"
+name = "SAMP/T NG (lanceur italien)"
+category = "long-range-air-defence"
+nations = ["IT"]
+manufacturer = "Eurosam (MBDA Italia, MBDA France, Thales)"
+official = "SAMP/T NG"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "edr-grifo-samp-t-ng-2026"
+note = "premiers matériels livrés le 22 janvier 2026 à Sabaudia (COMACA) ; certification OTAN au second semestre 2026 (Army Recognition)"
+
+[[sensor]]
+key = "dbs:sensor:kronos-grand-mobile-hp"
+source = "edr-grifo-samp-t-ng-2026"
+note = "radar Leonardo Kronos Grand Mobile High Power de la batterie italienne (Ground Fire 300 en France), porté par un véhicule séparé, rattaché au lanceur dans ce modèle"
+
+[[store]]
+key = "dbs:munition:aster-30-b1nt"
+source = "edr-grifo-samp-t-ng-2026"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "army-technology-samp-t-ng"
+note = "huit missiles par lanceur tirés en succession rapide, jusqu à six lanceurs (48 missiles) par batterie ; lanceurs habituellement sur porteurs 8 × 8"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["edr-grifo-samp-t-ng-2026", "army-technology-samp-t-ng"]
+updated = "2026-12-02"
+en = '''The SAMP/T NG is the new generation of the Franco-Italian SAMP/T ground-based air defence system, built by the Eurosam joint venture of MBDA Italia, MBDA France and Thales. Development began in March 2021, the first Aster 30 B1NT missile was fired from the system in October 2024, and it is to replace the current SAMP/T in Italian and French service. The first Italian equipment was delivered to the Army's air defence artillery command (COMACA) at Sabaudia on 22 January 2026. France ordered seven sections in September 2024, and Denmark selected the system in September 2025.
+
+A battery has up to six launchers, each with eight missiles fired in rapid succession, for up to 48 missiles, together with a multifunction radar, an engagement module and a standard crew of 20. The launchers are self-propelled, usually on 8 × 8 trucks, and fire over 360°. Italian batteries use the Leonardo Kronos Grand Mobile High Power radar, French ones the Thales Ground Fire 300. The system detects air-breathing targets beyond 350 km and engages them beyond 150 km, and it can also intercept ballistic missiles. The Aster missile weighs about 450 kg, is 4.9 m long, reaches Mach 4.5 and an altitude of about 25 km, and uses lateral thrusters for direct force control.
+
+In STORM the SAMP/T NG entry is an Italian launcher with the battery's Kronos radar attached, and its main limitation is that the battery is reduced to this launcher: the radar and engagement module are not represented as separate vehicles.'''
+fr = '''Le SAMP/T NG est la nouvelle génération du système franco-italien de défense sol-air SAMP/T, construit par la coentreprise Eurosam, qui réunit MBDA Italia, MBDA France et Thales. Le développement a commencé en mars 2021, le premier missile Aster 30 B1NT a été tiré depuis le système en octobre 2024, et il doit remplacer le SAMP/T actuel en Italie et en France. Les premiers matériels italiens ont été livrés au commandement de l'artillerie antiaérienne (COMACA) à Sabaudia le 22 janvier 2026. La France a commandé sept sections en septembre 2024, et le Danemark a choisi le système en septembre 2025.
+
+Une batterie compte jusqu'à six lanceurs de huit missiles chacun, tirés en succession rapide, soit 48 missiles au plus, avec un radar multifonction, un module d'engagement et un équipage type de 20 personnes. Les lanceurs sont autonomes, habituellement sur camions 8 × 8, et tirent sur 360°. Les batteries italiennes utilisent le radar Kronos Grand Mobile High Power de Leonardo, les françaises le Ground Fire 300 de Thales. Le système détecte les cibles aérobies au-delà de 350 km et les engage au-delà de 150 km, et il peut aussi intercepter des missiles balistiques. Le missile Aster pèse environ 450 kg, mesure 4,9 m, atteint Mach 4,5 et environ 25 km d'altitude, et dispose de propulseurs latéraux de pilotage en force.
+
+Dans STORM, le SAMP/T NG est représenté par un lanceur italien auquel est rattaché le radar Kronos de la batterie, et sa principale limite est que la batterie se réduit à ce lanceur : le radar et le module d'engagement ne sont pas représentés comme des véhicules distincts.'''
+
+[image]
+file = "images/ground/samp-t-ng-launcher.webp"
+title = "Italian Army - 4th Anti-aircraft Artillery Regiment \"Peschiera\" SAMPT launcher during an exercise in 2025.jpg"
+author = "Italian Army"
+license = "CC BY 2.5"
+license_url = "https://creativecommons.org/licenses/by/2.5"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Army_-_4th_Anti-aircraft_Artillery_Regiment_%22Peschiera%22_SAMPT_launcher_during_an_exercise_in_2025.jpg"
+illustration = true
+note = "Lanceur SAMP/T (première génération) du 4e régiment « Peschiera », Salto di Quirra 2025 ; aucune photo libre nette d'un lanceur NG trouvée"

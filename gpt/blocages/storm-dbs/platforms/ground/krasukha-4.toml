@@ -1,0 +1,143 @@
+key = "krasukha-4"
+name = "Krasukha-4 (1RL257, brouilleur de radars)"
+category = "ground-electronic-warfare"
+nations = ["RU"]
+manufacturer = "Usine électromécanique de Briansk (KRET)"
+official = "Красуха-4 (1РЛ257)"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-krasukha"
+note = "mise en service indiquée de 2014 à nos jours ; premier exemplaire reçu par le ministère russe de la Défense en novembre 2013 (armyrecognition-krasukha-4)"
+
+[chassis]
+value = "KamAZ-6350 8x8"
+class = "P"
+source = "armyrecognition-krasukha-4"
+note = "Army Recognition donne un camion KamAZ-6350 8x8 ; l encyclopédie Wikipédia cite un châssis BAZ-6910-022 à quatre essieux : porteur discordant selon les sources"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-krasukha-4"
+
+[deploy_time]
+value = 2400.0
+unit = "s"
+class = "E"
+like = "dbs:ground:r-330zh"
+why = "délai de mise en œuvre non publié ; station russe de guerre électronique sur camion comparable"
+
+[speed_max_road]
+value = 26.39
+unit = "m/s"
+class = "P"
+source = "armyrecognition-krasukha-4"
+note = "95 km/h sur route"
+
+[length]
+value = 9.87
+unit = "m"
+class = "P"
+source = "armyrecognition-krasukha-4"
+note = "véhicule en ordre de route"
+
+[width]
+value = 2.78
+unit = "m"
+class = "P"
+source = "armyrecognition-krasukha-4"
+note = "véhicule en ordre de route"
+
+[height]
+value = 3.26
+unit = "m"
+class = "P"
+source = "armyrecognition-krasukha-4"
+note = "véhicule en ordre de route"
+
+[mass_combat]
+value = 22600.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:geran-2-launcher"
+why = "masse maximale du châssis ; le BAZ-6910-022 est aussi cité ; masse en charge maximale du KamAZ-6350 (KamAZ-6350)"
+
+[visual_range]
+value = 5600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 481.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 722.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 481.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 722.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:krasukha-4"
+source = "armyrecognition-krasukha-4"
+note = "brouilleur de radars en bandes X et Ku, contre radars aéroportés, radars au sol et satellites d observation"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-krasukha", "armyrecognition-krasukha-4"]
+updated = "2026-12-17"
+en = '''Krasukha-4 (1RL257) is a Russian mobile electronic warfare station built by the Bryansk Electromechanical Plant, part of the KRET group. The first unit was delivered to the Russian Ministry of Defence in November 2013 and the system has been listed in service since 2014. It is carried by an 8x8 military truck, with a crew of three, and complements Krasukha-2, which works in the S band.
+
+Krasukha-4 emits in the X and Ku bands to jam radars at long range, with a published range of 150 to 300 kilometres. Its declared targets are airborne radars such as the E-8 JSTARS, ground-based radars and low-orbit observation satellites, and it is meant to protect command posts and units against radar reconnaissance, guided weapons and drones. It has been seen in Syria and in the war in Ukraine, and several vehicles have been captured or hit.
+
+Its radiated power, its real effects and its deployment time are not public, and the carrier vehicle differs between sources.
+
+In STORM, Krasukha-4 is a radar jammer on a truck that degrades the detection of radars within its published range.'''
+fr = '''Le Krasukha-4 (1RL257) est une station mobile russe de guerre électronique construite par l'usine électromécanique de Briansk, du groupe KRET. Le premier exemplaire a été livré au ministère russe de la Défense en novembre 2013 et le système est indiqué en service depuis 2014. Il est porté par un camion militaire 8x8, avec un équipage de trois personnes, et complète le Krasukha-2, qui travaille en bande S.
+
+Le Krasukha-4 émet en bandes X et Ku pour brouiller les radars à longue distance, avec une portée publiée de 150 à 300 kilomètres. Ses cibles déclarées sont les radars aéroportés comme celui du E-8 JSTARS, les radars au sol et les satellites d'observation en orbite basse, et il doit protéger postes de commandement et unités contre la reconnaissance radar, les armes guidées et les drones. Il a été vu en Syrie et dans la guerre en Ukraine, et plusieurs véhicules ont été capturés ou touchés.
+
+Sa puissance rayonnée, ses effets réels et son délai de mise en œuvre ne sont pas publics, et le véhicule porteur diffère selon les sources.
+
+Dans STORM, le Krasukha-4 est un brouilleur de radars sur camion qui dégrade la détection des radars dans sa portée publiée.'''
+
+[image]
+file = "images/ground/krasukha-4.webp"
+title = "1RL257E Krasukha-4.jpg"
+author = "The Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:1RL257E_Krasukha-4.jpg"

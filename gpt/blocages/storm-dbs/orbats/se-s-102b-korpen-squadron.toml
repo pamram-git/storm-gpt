@@ -1,0 +1,15 @@
+key = "se-s-102b-korpen-squadron"
+name = "Särskilda flygenheten (74e escadron)"
+nations = ["SE"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:s-102b-korpen"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-swedish-air-force"
+note = "2 S 102B Korpen en service, rattachés au 74e escadron spécial de Malmen."

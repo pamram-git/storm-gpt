@@ -1,0 +1,15 @@
+key = "dk-iver-huitfeldt-group"
+name = "Iver Huitfeldt-klassen fregatter"
+nations = ["DK"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:iver-huitfeldt"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-iver-huitfeldt-class"
+note = "Iver Huitfeldt, Peter Willemoes, Niels Juel"

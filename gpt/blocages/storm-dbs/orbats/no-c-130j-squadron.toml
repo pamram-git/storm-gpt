@@ -1,0 +1,15 @@
+key = "no-c-130j-squadron"
+name = "335 skvadron C-130J"
+nations = ["NO"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:c-130j"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-norwegian-af"
+note = "4 C-130J-30 en service au 335e escadron de Gardermoen."

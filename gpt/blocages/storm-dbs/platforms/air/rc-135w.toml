@@ -1,0 +1,191 @@
+key = "rc-135w"
+name = "RC-135W Airseeker"
+category = "reconnaissance"
+nations = ["GB", "US"]
+manufacturer = "Boeing, L3Harris"
+official = "RC-135W Rivet Joint (Airseeker R1)"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-rc-135"
+note = "RAF : premier livré le 12 novembre 2013, trois appareils (51 Sqn, Waddington), opérationnels en décembre 2017"
+
+[length]
+value = 41.1
+unit = "m"
+class = "P"
+source = "usaf-rc-135vw"
+note = "135 pieds (41,53 m selon Wikipedia)"
+
+[span]
+value = 39.9
+unit = "m"
+class = "P"
+source = "usaf-rc-135vw"
+
+[height]
+value = 12.8
+unit = "m"
+class = "P"
+source = "usaf-rc-135vw"
+
+[wing_area]
+value = 226.0
+unit = "m2"
+class = "P"
+source = "wikipedia-rc-135"
+
+[mass_empty]
+value = 56245.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rc-135"
+
+[mass_max]
+value = 133633.0
+unit = "kg"
+class = "P"
+source = "usaf-rc-135vw"
+note = "297 000 lb (146 284 kg selon Wikipedia)"
+
+[fuel_internal]
+value = 58967.0
+unit = "kg"
+class = "P"
+source = "usaf-rc-135vw"
+note = "130 000 lb"
+
+[speed_max]
+value = 223.5
+unit = "m/s"
+class = "P"
+source = "usaf-rc-135vw"
+note = "plus de 500 mph (Mach 0,66)"
+
+[range_ferry]
+value = 6500000.0
+unit = "m"
+class = "P"
+source = "usaf-rc-135vw"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "usaf-rc-135vw"
+note = "50 000 pieds"
+
+[crew]
+value = 26
+unit = "persons"
+class = "P"
+source = "usaf-rc-135vw"
+note = "5 navigants et au moins 21 spécialistes de mission (US Air Force) ; effectif de la RAF non publié"
+
+[rcs_front]
+value = 55.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 277.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 83.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 332.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00907
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 22000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f108-cf-201"
+count = 4
+source = "wikipedia-rc-135"
+
+[[sensor]]
+key = "dbs:sensor:rc-135-sigint"
+source = "usaf-rc-135vw"
+note = "détecte, identifie et localise les émissions sur tout le spectre électromagnétique ; équipements, bandes et portées non publiés"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "usaf-rc-135vw"
+note = "diffusion du renseignement en temps réel"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["usaf-rc-135vw", "wikipedia-rc-135"]
+updated = "2026-12-02"
+en = '''The RC-135W Airseeker is the Royal Air Force version of the Rivet Joint, a signals-intelligence aircraft converted by L3Harris from the Boeing 707-derived RC-135 airframe. The first was delivered to the RAF on 12 November 2013, and three aircraft serve with 51 Squadron at Waddington, which reached operational status in December 2017.
+
+Its job is to detect, identify and locate emissions across the whole electromagnetic spectrum, and to pass the intelligence on in real time over Link 16. Four F108 turbofans give a speed of more than 800 km/h, a ceiling of 15 240 m and a ferry range of 6 500 km. The United States Air Force lists a crew of five aircrew and at least 21 mission specialists, whereas the RAF crew is not published, and so are the equipment, bands and ranges of the collection suite.
+
+In STORM the RC-135W Airseeker is a long-endurance electronic intelligence platform that locates emitters from a safe distance, and its main limitation is that it is unarmed and slow to react if intercepted.'''
+fr = '''Le RC-135W Airseeker est la version de la Royal Air Force du Rivet Joint, un avion de renseignement d'origine électromagnétique transformé par L3Harris à partir de la cellule du RC-135, dérivée du Boeing 707. Le premier a été livré à la RAF le 12 novembre 2013, et trois appareils servent dans le 51 Squadron à Waddington, opérationnel depuis décembre 2017.
+
+Sa mission est de détecter, d'identifier et de localiser les émissions sur tout le spectre électromagnétique, et de diffuser le renseignement en temps réel par la Liaison 16. Quatre turboréacteurs F108 donnent une vitesse de plus de 800 km/h, un plafond de 15 240 m et un rayon de convoyage de 6 500 km. L'US Air Force indique cinq navigants et au moins 21 spécialistes de mission, alors que l'effectif de la RAF n'est pas publié, de même que les équipements, les bandes et les portées de la suite de collecte.
+
+Dans STORM, le RC-135W Airseeker est une plateforme de renseignement électronique à grande endurance qui localise les émetteurs à bonne distance, et sa principale limite est de ne pas être armé et de réagir difficilement s'il est intercepté.'''
+
+[image]
+file = "images/air/rc-135w.webp"
+title = "Boeing RC-135W Rivet Joint - Royal Air Force - ZZ664 (49770087317).jpg"
+author = "Steve Lynes from Sandshurst, United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Boeing_RC-135W_Rivet_Joint_-_Royal_Air_Force_-_ZZ664_%2849770087317%29.jpg"

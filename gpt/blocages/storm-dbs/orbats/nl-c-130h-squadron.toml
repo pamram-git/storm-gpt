@@ -1,0 +1,15 @@
+key = "nl-c-130h-squadron"
+name = "336 Squadron C-130H"
+nations = ["NL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:c-130h"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-rnl-air-force"
+note = "Page lue : 2 C-130H et 2 C-130H-30 (4 appareils, une seule clé dans la base)."

@@ -1,0 +1,32 @@
+key = "erieye-er"
+name = "Saab Erieye ER"
+kind = "radar-airborne-early-warning"
+manufacturer = "Saab"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "saab-globaleye"
+note = "radar adaptatif à antenne active, modules en nitrure de gallium ; antenne de 10 m dans un carénage dorsal"
+
+[range_max]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "saab-globaleye"
+note = "détection de menaces volant bas au-delà de 400 km (216 milles nautiques) à 35 000 pieds ; portée instrumentée de 650 km ; Wikipedia cite 450 km à 30 000 pieds et 550 km à 35 000 pieds ; cible de référence non précisée"
+
+[range_ref_rcs]
+value = 3.0
+unit = "m2"
+class = "E"
+like = "dbs:sensor:ps-890-erieye"
+why = "cible de référence non publiée ; même famille Erieye, même cible de 3 m2 que le PS-890"
+
+[range_1m2]
+value = 303900.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

@@ -1,0 +1,87 @@
+key = "9m330"
+name = "9M330/9M331 (Kinzhal, SA-N-9)"
+official = "9М331"
+kind = "surface-to-air-missile"
+nations = ["RU", "GR"]
+manufacturer = "Fakel"
+
+[mass]
+value = 167.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (9M331)"
+note = "missile commun au Tor et au Kinzhal naval"
+
+[length]
+value = 2.9
+unit = "m"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (9M331)"
+
+[diameter]
+value = 0.235
+unit = "m"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (9M331)"
+
+[warhead_mass]
+value = 15.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (9M331)"
+
+[range_max]
+value = 12000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (9M331)"
+
+[altitude_max]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (9M331)"
+
+[speed_max]
+value = 950.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-tor"
+ref = "Specifications (9M330)"
+note = "Mach 2,8, environ 3 430 km/h"
+
+[guidance]
+value = "radio command"
+class = "P"
+source = "wikipedia-tor"
+
+[single_shot_pk]
+value = 0.8
+unit = "1"
+class = "E"
+like = "dbs:ground:tor-m2"
+source = "bre-tor-m2km"
+ref = "Боевое применение"
+why = "coefficient de combat annoncé par la BRE (Tor-M2KM, Haut-Karabakh 2020) : 1,1 à 1,2 missile par cible abattue, soit environ 0,85 ; arrondi à 0,8 ; un seul camp, cibles mélangées, pas une mesure par tir ; cible de référence : aéronef en vol rectiligne (command-noise-v1)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 5.26
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

@@ -1,0 +1,209 @@
+key = "bayraktar-akinci"
+name = "Bayraktar Akıncı"
+category = "male-drone"
+nations = ["TR"]
+manufacturer = "Baykar"
+official = "Bayraktar AKINCI"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-akinci"
+note = "trois premiers appareils livrés aux forces turques le 29 août 2021"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "wikipedia-akinci"
+
+[length]
+value = 12.2
+unit = "m"
+class = "P"
+source = "baykar-akinci"
+
+[span]
+value = 20.0
+unit = "m"
+class = "P"
+source = "baykar-akinci"
+
+[height]
+value = 4.1
+unit = "m"
+class = "P"
+source = "baykar-akinci"
+
+[mass_max]
+value = 6000.0
+unit = "kg"
+class = "P"
+source = "baykar-akinci"
+note = "MTOW 6 000 kg (5 500 kg pour la première version selon Wikipedia)"
+
+[payload_max]
+value = 1500.0
+unit = "kg"
+class = "P"
+source = "baykar-akinci"
+note = "1 500 kg (1 350 kg pour la première version : 400 kg en soute, 950 kg sous les ailes)"
+
+[fuel_internal]
+value = 2287.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:mq-9a"
+why = "carburant non publié ; même part de la masse maximale au décollage que le MQ-9A (1 814 kg sur 4 760 kg, 38 %), drone MALE turbopropulsé de même formule"
+
+[speed_max]
+value = 123.5
+unit = "m/s"
+class = "P"
+source = "baykar-akinci"
+note = "240 nœuds"
+
+[speed_cruise]
+value = 77.2
+unit = "m/s"
+class = "P"
+source = "baykar-akinci"
+note = "150 nœuds"
+
+[endurance]
+value = 72000
+unit = "s"
+class = "P"
+source = "baykar-akinci"
+note = "plus de 20 h (24 h selon Wikipedia)"
+
+[range_ferry]
+value = 7507000.0
+unit = "m"
+class = "P"
+source = "wikipedia-akinci"
+note = "7 507 km parcourus en vol d essai ; portée annoncée 7 500 km"
+
+[ceiling]
+value = 12192.0
+unit = "m"
+class = "P"
+source = "baykar-akinci"
+note = "40 000 ft"
+
+[rcs_front]
+value = 1.61
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 6.46
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 2.42
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 8.07
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000305
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 7000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[[engine]]
+key = "dbs:engine:ai-450t"
+count = 2
+source = "wikipedia-akinci"
+note = "version A : deux AI-450T de 450 ch"
+
+[[sensor]]
+key = "dbs:sensor:aselflir-500"
+source = "wikipedia-akinci"
+ref = "Avionics"
+note = "ASELFLIR 600, ASELFLIR 500 ou CATS au choix"
+
+[[store]]
+key = "dbs:munition:mam-l"
+source = "baykar-akinci"
+note = "munitions nationales MAM-L et MAM-C"
+
+[[loadout]]
+key = "kemankes"
+name = "Frappe à distance : 2 Kemankeş 1"
+items = [{ store = "dbs:munition:kemankes-1", count = 2 }]
+source = "airforce-technology-kemankes-1"
+ref = "Test flights (June 2025)"
+note = "emport d'essai"
+
+[image]
+file = "images/air/bayraktar-akinci.webp"
+title = "Bayraktar Akıncı in Azerbaijani Air Force 2.jpg"
+author = "Press Service of the President of the Republic of Azerbaijan"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Bayraktar_Ak%C4%B1nc%C4%B1_in_Azerbaijani_Air_Force_2.jpg"
+
+[[store]]
+key = "dbs:munition:mam-c"
+source = "wikipedia-akinci"
+ref = "Armament"
+
+[[store]]
+key = "dbs:munition:kemankes-1"
+source = "wikipedia-kemankes-1"
+note = "lancé depuis l Akıncı, le TB2 et le TB3"
+
+[[store]]
+key = "dbs:munition:som-a"
+source = "wikipedia-akinci"
+ref = "Armament"
+note = "SOM dans la liste d armement air-sol"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-akinci"]
+updated = "2026-11-30"
+en = '''The Bayraktar Akıncı is a large twin-engine unmanned combat aircraft developed by the Turkish company Baykar as the successor to the TB2. Unveiled in 2019, it made its first flight on 6 December 2019, and the first three aircraft entered service with the Turkish Armed Forces on 29 August 2021. More than a hundred have been built since, serving with the Turkish air force, army, gendarmerie and intelligence service and exported to several countries, including Pakistan and Azerbaijan.
+
+With a maximum take-off weight of about 5.5 tonnes, of which more than 1,350 kg of payload, the Akıncı flies high and long. Successive versions received more powerful turboprop engines. It carries electro-optical sensors, synthetic aperture and AESA radars, electronic support equipment and a wide range of Turkish guided weapons, from small precision bombs to air-launched missiles; it was designed to launch cruise missiles and to take part in air-to-air tests. In 2023 it flew in autonomous close formation with the Kızılelma combat drone.
+
+In STORM it is a long-endurance armed drone for surveillance and precision strike.'''
+fr = '''Le Bayraktar Akıncı est un grand drone de combat bimoteur développé par la société turque Baykar pour succéder au TB2. Présenté en 2019, il vole pour la première fois le 6 décembre 2019, et les trois premiers exemplaires entrent en service dans les forces armées turques le 29 août 2021. Plus d'une centaine ont été construits depuis, pour l'armée de l'air, l'armée de terre, la gendarmerie et les services de renseignement turcs, et exportés vers plusieurs pays, dont le Pakistan et l'Azerbaïdjan.
+
+Avec une masse maximale au décollage d'environ 5,5 tonnes, dont plus de 1 350 kg de charge utile, l'Akıncı vole haut et longtemps. Les versions successives reçoivent des turbopropulseurs plus puissants. Il emporte des capteurs électro-optiques, des radars à synthèse d'ouverture et à antenne active, des équipements d'écoute et un large choix d'armes guidées turques, des petites bombes de précision aux missiles ; il a été conçu pour tirer des missiles de croisière et participer à des essais air-air. En 2023, il vole en formation serrée autonome avec le drone de combat Kızılelma.
+
+Dans STORM, c'est un drone armé de longue endurance pour la surveillance et la frappe de précision.'''

@@ -1,0 +1,134 @@
+key = "leleka-100"
+name = "Leleka-100"
+category = "tactical-drone"
+nations = ["UA"]
+manufacturer = "DeViRo"
+official = "Лелека-100"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+note = "drone sans pilote"
+
+[length]
+value = 1.135
+unit = "m"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+
+[span]
+value = 1.98
+unit = "m"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+
+[mass_max]
+value = 5.0
+unit = "kg"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+note = "masse maximale au décollage indiquée dans le manuel militaire ukrainien"
+
+[speed_max]
+value = 33.33
+unit = "m/s"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+
+[speed_cruise]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+note = "croisière publiée de 60 à 70 km/h ; 65 km/h au milieu de la plage"
+
+[ceiling]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+
+[endurance]
+value = 9000
+unit = "s"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+note = "2 à 2,5 h pour la configuration décrite ; des fiches plus récentes donnent jusqu'à 4 h selon la variante"
+
+[range_ferry]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "mod-ukraine-handbook-2023"
+note = "portée pratique publiée, à ne pas confondre avec le rayon de contrôle"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "army-technology-leleka-100"
+note = "propulsion entièrement électrique, silencieuse"
+
+[rcs_front]
+value = 0.0176
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["span", "mass_max"]
+note = "voilure fixe de 25 kg au plus : 0,0045 × envergure², calée sur le Pelikan Gama 2100 mesuré en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[battery_energy]
+value = 1110000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "309 Wh : 124 W à la vitesse d'attente de 54 km/h pendant l'endurance publiée (finesse 10, rendement 0,7 × 0,85), soit 1,2 kg d'éléments à 250 Wh/kg (25 % de la masse au décollage)"
+
+[visual_range]
+value = 600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 0.35
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[sensor]]
+key = "dbs:sensor:leleka-100-eo"
+source = "mod-ukraine-handbook-2023"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/leleka-100.webp"
+title = "UA NGU Leleka-100 01.jpg"
+author = "4th Rapid Reaction Brigade of National Guard of Ukraine"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:UA_NGU_Leleka-100_01.jpg"
+
+[description]
+sources = ["mod-ukraine-handbook-2023", "libzosh3-modul-1"]
+updated = "2026-12-04"
+en = '''The Leleka-100 is a small Ukrainian reconnaissance drone made by the company DeViRo. It is a light flying wing about 1.1 metres long with a wingspan of roughly 2 metres and a take-off mass of about 5 kg, small enough to be carried and launched by a two- or three-person team.
+
+According to the Ukrainian military handbook, it cruises at 60 to 70 km/h, tops out near 120 km/h, flies up to a ceiling of about 1,500 metres and stays aloft for roughly two hours; more recent sheets mention longer endurance depending on the variant. A steerable camera and a photo/video camera on a stabilised platform send the picture to the operators.
+
+Used by Ukrainian ground forces and other services, the Leleka-100 spots targets and adjusts artillery fire at battalion level. In STORM it gives a Ukrainian unit cheap short-range reconnaissance.'''
+fr = '''Le Leleka-100 est un petit drone ukrainien de reconnaissance fabriqué par la société DeViRo. C'est une aile volante légère d'environ 1,1 mètre de long, d'une envergure d'environ 2 mètres et d'une masse au décollage d'environ 5 kg, assez petite pour être transportée et lancée par une équipe de deux ou trois personnes.
+
+D'après le manuel militaire ukrainien, il croise à 60 à 70 km/h, atteint environ 120 km/h en pointe, vole jusqu'à un plafond d'environ 1 500 mètres et reste en l'air à peu près deux heures ; des fiches plus récentes mentionnent une autonomie supérieure selon la variante. Une caméra orientable et une caméra photo/vidéo sur plateforme stabilisée transmettent l'image aux opérateurs.
+
+Employé par les forces terrestres ukrainiennes et d'autres services, le Leleka-100 repère les objectifs et règle les tirs d'artillerie au niveau du bataillon. Dans STORM, il donne à une unité ukrainienne une reconnaissance bon marché à courte portée.'''

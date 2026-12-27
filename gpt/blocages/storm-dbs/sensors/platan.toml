@@ -1,0 +1,24 @@
+key = "platan"
+name = "Platan"
+kind = "targeting-pod"
+manufacturer = "UOMZ"
+
+[thermal]
+value = "no"
+class = "P"
+source = "twz-su-34"
+note = "viseur laser et télévision du système K-102, sans voie thermique annoncée"
+
+[tv_pixels]
+value = 576
+unit = "1"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "voie télévision analogique des années 1990 (625 lignes, 576 visibles) au lieu du CCD 1K du Litening III"
+
+[tv_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "champ étroit non publié, celui d un viseur de désignation comparable"

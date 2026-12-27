@@ -1,0 +1,27 @@
+key = "tor-m2-radar"
+name = "Tor-M2 (station de détection et station de guidage)"
+kind = "radar-ground-air-search"
+manufacturer = "IEMZ Kupol"
+
+[range_max]
+value = 32000.0
+unit = "m"
+class = "P"
+source = "bre-tor-m2"
+ref = "Состав"
+note = "détection sur tout l horizon"
+
+[tracks_max]
+value = 48
+unit = "1"
+class = "P"
+source = "bre-tor-m2"
+ref = "Состав"
+
+[illumination_channels]
+value = 4
+unit = "1"
+class = "P"
+source = "bre-tor-m2"
+ref = "Тактико-технические характеристики"
+note = "quatre cibles engagées simultanément"

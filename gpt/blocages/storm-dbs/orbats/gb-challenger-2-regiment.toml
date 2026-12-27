@@ -1,0 +1,26 @@
+key = "gb-challenger-2-regiment"
+name = "Challenger 2 armoured regiment"
+nations = ["GB"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:gb-challenger-2-squadron"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-armoured-regiment-uk"
+note = "trois escadrons de sabre de 18 chars (54 chars)"
+
+[[member]]
+key = "dbs:ground:challenger-2"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-armoured-regiment-uk"
+note = "56 Challenger 2 par régiment, soit 2 chars de plus que les trois escadrons"

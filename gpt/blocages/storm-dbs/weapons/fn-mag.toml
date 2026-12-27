@@ -1,0 +1,59 @@
+key = "fn-mag"
+name = "FN MAG 7,62 mm (M240, L7, L37)"
+kind = "gun"
+nations = ["BE", "US", "GB", "NL", "SE"]
+manufacturer = "FN Herstal"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-fn-mag"
+
+[rate_of_fire]
+value = 16.67
+unit = "Hz"
+class = "P"
+source = "wikipedia-fn-mag"
+note = "650 à 1 000 coups par minute, valeur haute"
+
+[muzzle_velocity]
+value = 840
+unit = "m/s"
+class = "P"
+source = "wikipedia-fn-mag"
+
+[range_max]
+value = 1800
+unit = "m"
+class = "P"
+source = "wikipedia-fn-mag"
+note = "portée efficace sur trépied ; 800 m sur bipied"
+
+[mass]
+value = 11.8
+unit = "kg"
+class = "P"
+source = "wikipedia-fn-mag"
+
+[bullet_mass]
+value = 0.0095
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x51"
+note = "balle M80"
+
+[ready_rounds]
+value = 50
+unit = "1"
+class = "E"
+like = "dbs:weapon:mg3"
+why = "longueur de bande non publiée pour la FN MAG ; bande non désintégrable DM1 de 50 coups, la même que celle de la MG 3"
+
+[round_energy_tnt]
+value = 0.000801
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,4 kJ comptée en équivalent TNT (4,184 MJ/kg)"

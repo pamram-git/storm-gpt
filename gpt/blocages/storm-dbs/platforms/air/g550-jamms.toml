@@ -1,0 +1,209 @@
+key = "g550-jamms"
+name = "Gulfstream G550 JAMMS"
+category = "reconnaissance"
+nations = ["IT"]
+manufacturer = "Gulfstream, L3Harris (modification)"
+official = "G550 AISREW (programme JAMMS)"
+derived_from = "Gulfstream G550"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "theaviationist-g550-aisrew-2022"
+note = "premier appareil (MM62329, 14-13) arrivé à Pratica di Mare le 7 mars 2022, second en novembre 2022, livrés avant leur modification en avion de mission (edr-italy-special-mission-2024) ; renseignement électromagnétique et guerre électronique au 71e Gruppo du 14e Stormo ; pleine capacité opérationnelle non publiée"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-g550"
+note = "2 pilotes de la cellule G550 ; opérateurs de mission non publiés"
+
+[length]
+value = 29.39
+unit = "m"
+class = "P"
+source = "wikipedia-g550"
+note = "cellule G550"
+
+[span]
+value = 28.5
+unit = "m"
+class = "P"
+source = "wikipedia-g550"
+note = "cellule G550"
+
+[height]
+value = 7.87
+unit = "m"
+class = "P"
+source = "wikipedia-g550"
+note = "cellule G550"
+
+[mass_empty]
+value = 21909.0
+unit = "kg"
+class = "P"
+source = "wikipedia-g550"
+note = "avion d affaires G550, sans les équipements de mission"
+
+[mass_max]
+value = 41277.0
+unit = "kg"
+class = "P"
+source = "wikipedia-g550"
+note = "91 000 lb, cellule G550"
+
+[fuel_internal]
+value = 18733.0
+unit = "kg"
+class = "P"
+source = "wikipedia-g550"
+note = "41 300 lb, cellule G550"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-g550"
+note = "turboréacteurs"
+
+[speed_max]
+value = 261.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-g550"
+note = "Mach 0,885 (vitesse maximale d exploitation) à 41 000 pieds, cellule G550"
+
+[speed_cruise]
+value = 236.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-g550"
+note = "croisière économique Mach 0,80 à 41 000 pieds, cellule G550"
+
+[range_ferry]
+value = 12501000.0
+unit = "m"
+class = "P"
+source = "wikipedia-g550"
+note = "6 750 milles nautiques, avion d affaires G550"
+
+[ceiling]
+value = 15545.0
+unit = "m"
+class = "P"
+source = "wikipedia-g550"
+note = "51 000 pieds, cellule G550"
+
+[wing_area]
+value = 105.63
+unit = "m2"
+class = "P"
+source = "lissys-g550"
+ref = "Area, trapezoidal reference"
+note = "1 137 pieds carrés, cellule du G550"
+
+[rcs_front]
+value = 34.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 171.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 51.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 205.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.0015
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 13500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:br710-c4-11"
+count = 2
+source = "wikipedia-g550"
+note = "deux Rolls-Royce BR710 C4-11"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["theaviationist-g550-aisrew-2022", "edr-italy-special-mission-2024", "wikipedia-g550"]
+updated = "2026-12-02"
+en = '''The G550 AISREW (Airborne Intelligence, Surveillance, Reconnaissance and Electronic Warfare) is the first type of aircraft of Italy's JAMMS programme (Joint Airborne Multi-sensor Multi-mission System), approved by Parliament in February 2021 to field eight special-mission platforms on the Gulfstream G550 business jet. The United States approved the sale in December 2020, with L3Harris as the contractor for the conversion. The first airframe (MM62329, coded 14-13) landed at Pratica di Mare on 7 March 2022 after a delivery flight from Dallas, and a second followed in November 2022. Both arrived as plain jets, used first for transport and training while awaiting their mission fit. They are assigned to the 71st Gruppo of the 14th Wing, the Air Force's signals-intelligence and electronic-warfare squadron, and are to succeed the King Air 350 SPYDR flown under contract since 2017. Full operational capability has not been announced.
+
+The G550 was developed from the Gulfstream V, certified in 2003 and built until 2021, with more than 600 delivered. Two Rolls-Royce BR710 C4-11 turbofans power an airframe 29.39 m long with a span of 28.5 m and a maximum mass of about 41.3 tonnes. As a business jet it cruises at Mach 0.80 at 41 000 ft, has a maximum operating speed of Mach 0.885, flies up to 51 000 ft and has a range of 6 750 nautical miles (12 500 km). The published role is signals intelligence and electronic warfare, including electromagnetic surveillance and support to targeting.
+
+In STORM the G550 JAMMS is represented by its airframe and flight performance, and its main limitation is that its mission equipment is not published, so no sensor is modelled for it.'''
+fr = '''Le G550 AISREW (Airborne Intelligence, Surveillance, Reconnaissance and Electronic Warfare) est le premier type d'appareil du programme italien JAMMS (Joint Airborne Multi-sensor Multi-mission System), approuvé par le Parlement en février 2021 pour mettre en service huit plateformes de mission sur l'avion d'affaires Gulfstream G550. Les États-Unis ont autorisé la vente en décembre 2020, L3Harris étant chargé de la transformation. La première cellule (MM62329, code 14-13) s'est posée à Pratica di Mare le 7 mars 2022 au terme d'un vol de livraison depuis Dallas, et une seconde a suivi en novembre 2022. Toutes deux sont arrivées sans équipement de mission, employées d'abord au transport et à l'instruction. Elles sont affectées au 71e Gruppo du 14e Stormo, l'escadron de renseignement électromagnétique et de guerre électronique de l'Aeronautica Militare, et doivent succéder au King Air 350 SPYDR exploité sous contrat depuis 2017. La pleine capacité opérationnelle n'a pas été annoncée.
+
+Le G550 dérive du Gulfstream V ; certifié en 2003, il a été produit jusqu'en 2021 à plus de 600 exemplaires. Deux turboréacteurs Rolls-Royce BR710 C4-11 propulsent une cellule de 29,39 m de long et de 28,5 m d'envergure, d'une masse maximale d'environ 41,3 tonnes. En version d'affaires, il croise à Mach 0,80 à 41 000 pieds, a une vitesse maximale d'exploitation de Mach 0,885, monte jusqu'à 51 000 pieds et franchit 6 750 milles nautiques (12 500 km). Le rôle publié est le renseignement électromagnétique et la guerre électronique, dont la surveillance électromagnétique et l'appui au ciblage.
+
+Dans STORM, le G550 JAMMS est représenté par sa cellule et ses performances de vol, et sa principale limite est que son équipement de mission n'est pas publié : aucun capteur ne lui est attribué.'''
+
+[image]
+file = "images/air/g550-jamms.webp"
+title = "Gulfstream E-550A MM62303 5D4 0903 (53075866159).jpg"
+author = "Ronnie Macdonald from Chelmsford, United Kingdom"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Gulfstream_E-550A_MM62303_5D4_0903_(53075866159).jpg"
+illustration = true
+note = "Gulfstream E-550A (G550 CAEW) du 14e Stormo de l'Aeronautica Militare : même cellule G550, autre version que l'AISREW du programme JAMMS"

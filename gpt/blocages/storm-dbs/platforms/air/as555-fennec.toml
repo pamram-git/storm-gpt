@@ -1,0 +1,179 @@
+key = "as555-fennec"
+name = "Eurocopter AS555 Fennec"
+category = "utility-helicopter"
+nations = ["FR", "DK", "AE", "MY", "SG"]
+manufacturer = "Eurocopter (Airbus Helicopters)"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "wikipedia-fennec"
+note = "AS555 livrés à l armée de l Air de 1988 à 1994, 40 en état de vol en 2018 ; 17 à l armée de Terre pour l école du Luc"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-fennec"
+note = "4 passagers"
+
+[troops]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-fennec"
+note = "4 passagers"
+
+[length]
+value = 10.93
+unit = "m"
+class = "P"
+source = "wikipedia-fennec"
+
+[height]
+value = 3.34
+unit = "m"
+class = "P"
+source = "wikipedia-fennec"
+
+[rotor_diameter]
+value = 10.69
+unit = "m"
+class = "P"
+source = "wikipedia-fennec"
+
+[mass_empty]
+value = 1220.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fennec"
+note = "caractéristiques générales de la famille Fennec"
+
+[mass_max]
+value = 2250.0
+unit = "kg"
+class = "P"
+source = "wikipedia-fennec"
+note = "caractéristiques générales de la famille Fennec"
+
+[speed_max]
+value = 68.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-fennec"
+note = "246 km/h en croisière maximale ; 287 km/h à ne pas dépasser"
+
+[range_internal]
+value = 648000.0
+unit = "m"
+class = "P"
+source = "wikipedia-fennec"
+
+[ceiling]
+value = 5280.0
+unit = "m"
+class = "P"
+source = "wikipedia-fennec"
+
+[rcs_front]
+value = 1.41
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 2.82
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 1.69
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 4.22
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 5700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 350.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:arrius-1a"
+count = 2
+source = "airforce-technology-fennec"
+note = "deux Arrius 1A de l AS555"
+
+[[weapon]]
+key = "dbs:weapon:aa-52"
+source = "wikipedia-fennec"
+note = "mitrailleuse de 7,62 mm ; canon de 20 mm M621 et roquettes en option, non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/as555-fennec.webp"
+title = "5509 WB Aerospatiale AS.555AN Fennec EH.05.067 ALPILLES based at BA114 Istres le Tubé (3113134565).jpg"
+author = "Jerry Gunner from Lincoln, UK"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:5509_WB_Aerospatiale_AS.555AN_Fennec_EH.05.067_ALPILLES_based_at_BA114_Istres_le_Tub%C3%A9_(3113134565).jpg"
+
+[description]
+sources = ["wikipedia-fennec", "airforce-technology-fennec", "defense-gouv-fennec-masa"]
+updated = "2026-12-01"
+en = '''The Eurocopter AS555 Fennec is the twin-engine military version of the Écureuil 2 light helicopter. The French Air Force received its AS555 from 1988 to 1994, and about forty remained in service in 2018; the Army light aviation uses a few more at its training school at Le Luc. Two Arrius turboshafts of about 357 kW each give it safety and responsiveness, and the type has been exported to Denmark, the United Arab Emirates, Malaysia, Singapore and other countries.
+
+The Fennec is light and fast, at about 250 km/h, with a crew of two and room for four passengers. In the French Air and Space Force its main mission is airspace security: kept on permanent alert, it takes part in active air safety measures, intercepting slow and low-flying aircraft such as light planes, helicopters or drones that fighters cannot easily escort. It also performs search and rescue, liaison and the protection of major events. Armed versions can carry a 20 mm cannon, machine guns or rockets.
+
+In STORM the Fennec is a light utility helicopter used to intercept slow aircraft and drones, for liaison and for rescue; it is unarmoured and very vulnerable.'''
+fr = '''L'Eurocopter AS555 Fennec est la version militaire biturbine de l'hélicoptère léger Écureuil 2. L'armée de l'Air reçoit ses AS555 de 1988 à 1994, et une quarantaine restent en service en 2018 ; l'aviation légère de l'armée de Terre en emploie quelques autres à son école du Luc. Deux turbomoteurs Arrius d'environ 357 kW chacun lui donnent sécurité et réactivité, et l'appareil est exporté au Danemark, aux Émirats arabes unis, en Malaisie, à Singapour et dans d'autres pays.
+
+Le Fennec est léger et rapide, à environ 250 km/h, avec un équipage de deux et quatre places pour des passagers. Dans l'armée de l'Air et de l'Espace, sa mission principale est la sûreté de l'espace aérien : tenu en alerte permanente, il participe aux mesures actives de sûreté aérienne en interceptant les aéronefs lents et volant bas, avions légers, hélicoptères ou drones, que les chasseurs escortent difficilement. Il assure aussi le sauvetage, la liaison et la protection des grands événements. Des versions armées peuvent emporter un canon de 20 mm, des mitrailleuses ou des roquettes.
+
+Dans STORM, le Fennec est un hélicoptère léger polyvalent employé contre les aéronefs lents et les drones, pour la liaison et le sauvetage ; il n'est pas blindé et reste très vulnérable.'''

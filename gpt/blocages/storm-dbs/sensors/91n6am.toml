@@ -1,0 +1,18 @@
+key = "91n6am"
+name = "91N6A(M) Big Bird (S-500)"
+official = "91Н6А(М)"
+kind = "radar-ground-air-search"
+manufacturer = "Almaz-Antey"
+
+[band]
+value = "S"
+class = "P"
+source = "csis-s-500"
+note = "veille et gestion de bataille en bande S"
+
+[range_max]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "csis-s-500"
+note = "cibles aériennes jusqu à 800 km, cibles balistiques jusqu à 2 000 km (ensemble des radars du système)"

@@ -1,0 +1,176 @@
+key = "hermes-900"
+name = "Hermes 900"
+category = "male-drone"
+nations = ["IL", "CH", "BR", "CL", "PH", "TH", "RS", "AZ"]
+manufacturer = "Elbit Systems"
+official = "Hermes 900"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "elbit-hermes-900"
+note = "aéronef piloté à distance"
+
+[length]
+value = 8.3
+unit = "m"
+class = "P"
+source = "airforce-technology-hermes-900"
+note = "8,3 m ; même valeur sur Wikipédia (données Defense Update et Elbit Systems Australia)"
+
+[span]
+value = 15.0
+unit = "m"
+class = "P"
+source = "defense-update-hermes-900"
+note = "15 m ; même valeur chez Airforce Technology"
+
+[mass_max]
+value = 1180.0
+unit = "kg"
+class = "P"
+source = "elbit-hermes-900"
+note = "masse au décollage publiée"
+
+[payload_max]
+value = 350.0
+unit = "kg"
+class = "P"
+source = "elbit-hermes-900"
+
+[fuel_internal]
+value = 370.0
+unit = "kg"
+class = "E"
+like = "dbs:engine:hermes-900-engine"
+why = "valeur indiquée par P, cohérente avec l'endurance publiée × la consommation du moteur : 370 kg pour l'endurance de 36 h publiée par Elbit Systems (même valeur sur Wikipédia), soit 10,3 kg/h ou 14,3 L/h d'essence à 0,72 kg/L (masse volumique de l'avgas selon Wikipédia) ; le Rotax 914 du Hermes 900 consomme 20,4 L/h à 75 % de la puissance continue et 27,2 L/h à la puissance maximale continue selon son manuel d'utilisation : 14,3 L/h correspondent à un vol d'attente vers 50 % de la puissance, plausible pour un drone MALE en endurance maximale ; consommation du Hermes 900 non publiée"
+
+[speed_max]
+value = 61.67
+unit = "m/s"
+class = "P"
+source = "airforce-technology-hermes-900"
+note = "222 km/h ; Wikipédia donne 220 km/h ; vitesse de croisière de 103 km/h selon la même source"
+
+[ceiling]
+value = 9144.0
+unit = "m"
+class = "P"
+source = "elbit-hermes-900"
+note = "30 000 pieds"
+
+[endurance]
+value = 129600
+unit = "s"
+class = "P"
+source = "elbit-hermes-900"
+note = "jusqu'à 36 heures"
+
+[speed_cruise]
+value = 28.61
+unit = "m/s"
+class = "P"
+source = "airforce-technology-hermes-900"
+note = "103 km/h"
+
+[rcs_front]
+value = 1.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 4.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 1.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 5.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.0000997
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 4400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 3710000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 2.54
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:hermes-900-engine"
+count = 1
+source = "airforce-technology-hermes-900"
+note = "Rotax 914 selon Airforce Technology et Defense Update ; modèle non précisé sur la fiche du constructeur"
+
+[[sensor]]
+key = "dbs:sensor:hermes-900-eo"
+source = "elbit-hermes-900"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/air/hermes-900.webp"
+title = "Hermes 900 Takeoff.jpg"
+author = "Nehemia Gershuni-Aylho"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Hermes_900_Takeoff.jpg"
+
+[description]
+sources = ["elbit-hermes-900", "migflug-elbit-operators"]
+updated = "2026-12-04"
+en = '''The Hermes 900 is a medium-altitude long-endurance drone made by the Israeli company Elbit Systems. Elbit gives a take-off mass of 1,180 kg, a payload of up to 350 kg, a ceiling of 30,000 feet and up to 36 hours of flight; it takes off and lands conventionally on a runway and is highly autonomous.
+
+Its payloads are modular: an electro-optical and infrared turret with laser designation, a synthetic aperture radar, maritime patrol radar, signals intelligence, electronic warfare and communication relay, depending on the configuration.
+
+According to public lists, it is used by Israel and by several other countries, among them Switzerland, Brazil, Chile, the Philippines, Thailand, Serbia and Azerbaijan. In STORM it provides a user with long-endurance surveillance and target acquisition.'''
+fr = '''Le Hermes 900 est un drone de moyenne altitude et longue endurance fabriqué par la société israélienne Elbit Systems. Elbit indique une masse au décollage de 1 180 kg, une charge utile allant jusqu'à 350 kg, un plafond de 30 000 pieds et jusqu'à 36 heures de vol ; il décolle et atterrit de façon classique sur piste et est très autonome.
+
+Ses charges sont modulaires : une boule électro-optique et infrarouge avec désignation laser, un radar à synthèse d'ouverture, un radar de patrouille maritime, du renseignement électromagnétique, de la guerre électronique et un relais de communications, selon la configuration.
+
+D'après des listes publiques, il est utilisé par Israël et par plusieurs autres pays, dont la Suisse, le Brésil, le Chili, les Philippines, la Thaïlande, la Serbie et l'Azerbaïdjan. Dans STORM, il donne à un utilisateur une surveillance de longue endurance et l'acquisition d'objectifs.'''

@@ -1,0 +1,16 @@
+key = "dk-f-35a-squadron"
+name = "Eskadrille 727/730 F-35A"
+nations = ["DK"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-35a"
+role = "line"
+
+[member.count]
+value = 16
+unit = "1"
+class = "E"
+like = "dbs:formation:no-f-35a-squadron"
+why = "37 F-35A dont 6 d'entraînement aux États-Unis, soit 31 pour deux escadrilles (~16), plus petit que le norvégien."
+note = "Répartition entre 727 et 730 non publiée, déduite de la flotte totale."

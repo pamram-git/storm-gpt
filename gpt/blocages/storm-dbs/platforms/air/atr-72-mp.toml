@@ -1,0 +1,236 @@
+key = "atr-72-mp"
+name = "Leonardo P-72A (ATR 72MP)"
+category = "maritime-patrol"
+nations = ["IT", "TR"]
+manufacturer = "Leonardo / ATR"
+official = "P-72A"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "ainonline-p-72a-2016"
+note = "deux premiers appareils livrés en décembre 2016, le quatrième et dernier en février 2021 (Wikipedia) ; 41e Stormo de Sigonella, équipages mixtes Aeronautica et Marina ; sans armement, capacités ASM et antinavire retirées du contrat en 2014"
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "leonardo-atr-72mp-brochure"
+note = "configuration de base : deux pilotes, deux opérateurs système et deux observateurs ; le P-72A a quatre consoles de mission (ATOS)"
+
+[length]
+value = 27.16
+unit = "m"
+class = "P"
+source = "aeronautica-p-72a"
+
+[span]
+value = 27.05
+unit = "m"
+class = "P"
+source = "aeronautica-p-72a"
+
+[height]
+value = 7.65
+unit = "m"
+class = "P"
+source = "aeronautica-p-72a"
+
+[wing_area]
+value = 61.0
+unit = "m2"
+class = "P"
+source = "wikipedia-atr-72"
+ref = "Specifications"
+note = "ATR 72-600"
+
+[mass_max]
+value = 23000.0
+unit = "kg"
+class = "P"
+source = "aeronautica-p-72a"
+
+[fuel_internal]
+value = 5000.0
+unit = "kg"
+class = "P"
+source = "leonardo-atr-72mp-brochure"
+note = "capacité maximale de carburant, 11 023 livres"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "leonardo-atr-72mp-brochure"
+note = "turbopropulseurs PW127M"
+
+[speed_max]
+value = 133.3
+unit = "m/s"
+class = "P"
+source = "aeronautica-p-72a"
+note = "480 km/h"
+
+[speed_cruise]
+value = 128.6
+unit = "m/s"
+class = "P"
+source = "leonardo-atr-72mp-brochure"
+note = "croisière maximale 250 nœuds vrais (465 km/h)"
+
+[range_ferry]
+value = 3240000.0
+unit = "m"
+class = "P"
+source = "aeronautica-p-72a"
+note = "autonomie de 3 240 km"
+
+[endurance]
+value = 36000.0
+unit = "s"
+class = "P"
+source = "leonardo-atr-72mp-brochure"
+note = "10 heures à 5 000 pieds, plus 45 minutes d attente"
+
+[ceiling]
+value = 7620.0
+unit = "m"
+class = "P"
+source = "leonardo-atr-72mp-brochure"
+note = "altitude opérationnelle maximale, 25 000 pieds"
+
+[rcs_front]
+value = 24.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 73.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 29.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 98.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00154
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 13100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:pw127m"
+count = 2
+source = "leonardo-atr-72mp-brochure"
+
+[[sensor]]
+key = "dbs:sensor:seaspray-7300e"
+source = "ainonline-p-72a-2016"
+note = "radar de surveillance à antenne active Seaspray 7300 ; « Seaspray 7300E » pour Leonardo (2023)"
+
+[[sensor]]
+key = "dbs:sensor:star-safire-380hd"
+source = "ainonline-p-72a-2016"
+note = "tourelle optronique Star Safire HD"
+
+[[sensor]]
+key = "dbs:sensor:elt-800v2"
+source = "armyrecognition-p-72a-2017"
+note = "ESM ELT800V2 avec ELINT et géolocalisation ; autoprotection du C-27J (leurres, alerte missile et laser)"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "armyrecognition-p-72a-2017"
+note = "Link 16 et Link 11"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "quatre radios V/UHF de modèle non publié : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "deux radios HF de modèle non publié : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "liaison satellite en bandes Ku et Ka, terminal non publié : terminal générique (règle STORM)"
+
+[description]
+sources = ["ainonline-p-72a-2016", "aeronautica-p-72a", "leonardo-atr-72mp-brochure", "armyrecognition-p-72a-2017", "wikipedia-atr-72"]
+updated = "2026-12-02"
+en = '''The P-72A is the Italian Air Force designation of the ATR 72MP, a maritime patrol version of the ATR 72-600 twin-turboprop airliner. The airframe comes from ATR, a consortium owned equally by Leonardo and Airbus, and Leonardo developed the mission version. Four aircraft were ordered to replace the Breguet Atlantic: the first two were delivered in December 2016 and the last in February 2021. They serve with the 41st Wing at Sigonella, flown by mixed Air Force and Navy crews. A renegotiation of the contract in 2014 removed the anti-submarine and anti-ship capabilities, so the aircraft is unarmed.
+
+Two PW127M turboprops give a maximum speed of 480 km/h and a cruise of up to 465 km/h. The maximum mass is 23 tonnes, the range 3 240 km and the endurance about ten hours at low altitude. The baseline crew is six: two pilots, two system operators and two observers, using four consoles of the ATOS mission system. Sensors comprise a Seaspray 7300 active-array radar, a Star Safire HD electro-optical turret and an ELT800V2 electronic support system able to gather electronic intelligence. A self-protection suite derived from the C-27J includes chaff and flare dispensers and missile and laser warning. Link 11, Link 16 and Ku/Ka satellite communications connect it to the rest of the force.
+
+In STORM the P-72A is a long-endurance sensor aircraft for surface surveillance, electronic intelligence and building the maritime picture, and its main limitation is that it carries no weapons and no anti-submarine equipment.'''
+fr = '''Le P-72A est la désignation dans l'Aeronautica Militare de l'ATR 72MP, version de patrouille maritime de l'avion de ligne biturbopropulseur ATR 72-600. La cellule vient d'ATR, consortium détenu à parts égales par Leonardo et Airbus, et Leonardo a développé la version de mission. Quatre appareils ont été commandés pour remplacer le Breguet Atlantic : les deux premiers ont été livrés en décembre 2016 et le dernier en février 2021. Ils servent au 41e Stormo de Sigonella, avec des équipages mixtes de l'armée de l'air et de la marine. Une renégociation du contrat en 2014 a supprimé les capacités de lutte anti-sous-marine et antinavire : l'avion n'est pas armé.
+
+Deux turbopropulseurs PW127M lui donnent une vitesse maximale de 480 km/h et une croisière jusqu'à 465 km/h. La masse maximale est de 23 tonnes, l'autonomie de distance de 3 240 km et l'endurance d'environ dix heures à basse altitude. L'équipage de base compte six personnes, deux pilotes, deux opérateurs système et deux observateurs, qui disposent de quatre consoles du système de mission ATOS. Les capteurs comprennent un radar à antenne active Seaspray 7300, une tourelle optronique Star Safire HD et un système de soutien électronique ELT800V2 capable de renseignement électronique. Une autoprotection dérivée de celle du C-27J comprend des lance-leurres et des détecteurs d'alerte missile et laser. Les liaisons Link 11 et Link 16 et des communications par satellite en bandes Ku et Ka le relient au reste de la force.
+
+Dans STORM, le P-72A est un avion capteur de longue endurance pour la surveillance de surface, le renseignement électronique et la constitution de la situation maritime, et sa principale limite est de n'emporter ni arme ni équipement anti-sous-marin.'''
+
+[image]
+file = "images/air/atr-72-mp.webp"
+title = "P-72A (53061575476).jpg"
+author = "Airwolfhound from Hertfordshire, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:P-72A_(53061575476).jpg"
+illustration = true
+note = "P-72A 41-01 de l'Aeronautica Militare en vol, appareil entier de profil"

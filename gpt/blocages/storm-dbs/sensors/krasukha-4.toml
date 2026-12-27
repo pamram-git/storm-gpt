@@ -1,0 +1,51 @@
+key = "krasukha-4"
+name = "Krasukha-4 (brouilleur de radars, bandes X et Ku)"
+kind = "radar-jammer"
+
+[range_max]
+value = 300000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-krasukha-4"
+ref = "Intended for targets at about 150 to 300 km"
+note = "borne haute de la portée annoncée (150 à 300 km), également 300 km pour Wikipédia et Kyiv Post"
+
+[frequency_min]
+value = 8.0e9
+unit = "Hz"
+class = "P"
+source = "wikipedia-krasukha"
+ref = "X-band and Ku-band"
+note = "bande X (8-12 GHz), bornes IEEE 521 ; la source ne donne pas de fréquences en chiffres"
+
+[frequency_max]
+value = 18.0e9
+unit = "Hz"
+class = "P"
+source = "wikipedia-krasukha"
+ref = "X-band and Ku-band"
+note = "bande Ku (12-18 GHz), bornes IEEE 521 ; la source ne donne pas de fréquences en chiffres"
+
+[jam_peak_power]
+value = 10000.0
+unit = "W"
+class = "C"
+model = "ecm-v1"
+inputs = ["kind"]
+note = "puissance crête de la classe « station au sol stratégique » du modèle ecm-v1 (10 kW, gain 10 dB, bande 1 GHz : 100 W rayonnés dans 1 MHz de bande de récepteur radar) ; puissance non publiée, fixée pour retrouver en jeu les portées publiées"
+
+[jam_gain]
+value = 10.0
+unit = "dB"
+class = "C"
+model = "ecm-v1"
+inputs = ["kind"]
+note = "gain d'antenne de la classe « station au sol stratégique » du modèle ecm-v1"
+
+[jam_bandwidth]
+value = 1.0e9
+unit = "Hz"
+class = "C"
+model = "ecm-v1"
+inputs = ["kind"]
+note = "largeur du bruit de brouillage de la classe « station au sol stratégique » du modèle ecm-v1 (barrage de 1 GHz)"

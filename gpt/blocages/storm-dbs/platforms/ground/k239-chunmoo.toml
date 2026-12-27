@@ -1,0 +1,147 @@
+key = "k239-chunmoo"
+name = "K239 Chunmoo (Homar-K)"
+category = "rocket-artillery"
+nations = ["KR", "PL", "EE"]
+manufacturer = "Hanwha Aerospace"
+official = "K239 천무 ; Homar-K en Pologne"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-chunmoo"
+note = "Corée du Sud en 2015 ; premier Homar-K à la 18e division mécanisée polonaise le 20 août 2023, plus de 100 en juin 2025"
+
+[chassis]
+value = "K239L 8×8 (Jelcz P882.57 8×8 pour le Homar-K)"
+class = "P"
+source = "wikipedia-chunmoo"
+
+[length]
+value = 9.06
+unit = "m"
+class = "P"
+source = "wikipedia-chunmoo"
+note = "lanceur coréen K239L ; Homar-K sur châssis Jelcz"
+
+[width]
+value = 2.9
+unit = "m"
+class = "P"
+source = "wikipedia-chunmoo"
+
+[height]
+value = 3.32
+unit = "m"
+class = "P"
+source = "wikipedia-chunmoo"
+
+[mass_combat]
+value = 31000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-chunmoo"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-chunmoo"
+
+[power]
+value = 340000.0
+unit = "W"
+class = "P"
+source = "wikipedia-chunmoo"
+note = "HD Hyundai Infracore DV11K, 450 ch"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-chunmoo"
+note = "80 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "wikipedia-chunmoo"
+
+[visual_range]
+value = 5700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 405.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 608.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 405.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 608.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:cgr-080"
+source = "wikipedia-chunmoo"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-chunmoo"
+note = "deux conteneurs de six roquettes guidées"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/k239-chunmoo.webp"
+title = "K239 Chunmoo.jpg"
+author = "후니포커스 (사진출사정보)"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:K239_Chunmoo.jpg"
+
+[description]
+sources = ["wikipedia-chunmoo"]
+updated = "2026-11-30"
+en = '''The K239 Chunmoo is a South Korean multiple rocket launcher developed by Hanwha Aerospace and in service since 2015. Poland ordered it in large numbers in 2022 under the name Homar-K, mounted on a Polish Jelcz truck, to complement its American HIMARS.
+
+The launcher carries two interchangeable pods, which can hold different munitions: twenty 239 mm guided rockets with a range of about 80 kilometres, unguided 130 mm rockets in large numbers, or, in later versions, longer-range guided missiles reaching about 290 kilometres. Its satellite and inertial guidance gives the rockets an accuracy of a few metres. The Chunmoo can fire a salvo and leave its position quickly, and its pods are reloaded by a crane on the vehicle.
+
+In STORM the K239 Chunmoo, or Homar-K, is a South Korean multiple rocket launcher of the Polish army, firing accurate guided rockets to about 80 kilometres.'''
+fr = '''Le K239 Chunmoo est un lance-roquettes multiple sud-coréen développé par Hanwha Aerospace et en service depuis 2015. La Pologne l'a commandé en grand nombre en 2022 sous le nom d'Homar-K, monté sur un camion polonais Jelcz, en complément de ses HIMARS américains.
+
+Le lanceur emporte deux conteneurs interchangeables, qui peuvent recevoir différentes munitions : vingt roquettes guidées de 239 mm d'une portée d'environ 80 kilomètres, de nombreuses roquettes non guidées de 130 mm ou, dans les versions récentes, des missiles guidés à plus longue portée atteignant environ 290 kilomètres. Le guidage par satellite et inertiel donne aux roquettes une précision de quelques mètres. Le Chunmoo peut tirer une salve et quitter rapidement sa position, et ses conteneurs sont rechargés par une grue embarquée.
+
+Dans STORM, le K239 Chunmoo, ou Homar-K, est un lance-roquettes multiple sud-coréen de l'armée polonaise, qui tire des roquettes guidées précises à environ 80 kilomètres.'''

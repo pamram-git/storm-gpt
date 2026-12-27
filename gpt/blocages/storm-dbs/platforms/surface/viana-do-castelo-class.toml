@@ -1,0 +1,261 @@
+key = "viana-do-castelo-class"
+name = "Patrouilleur hauturier Viana do Castelo"
+official = "Viana do Castelo-class offshore patrol vessel (Navio Patrulha Oceânico, NPO)"
+category = "patrol-vessel"
+nations = ["PT"]
+manufacturer = "Estaleiros Navais de Viana do Castelo (ENVC) ; West Sea Shipyard"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+ref = "Infobox"
+note = "Viana do Castelo admis en mars 2010 (infobox et texte ; mars 2011 dans le tableau de la page) ; Figueira da Foz en juin 2013, Sines en juillet 2018, Setúbal en février 2019 ; les quatre navires de la série 3 (Porto prévu en 2027, puis cinq autres jusqu'en 2030) ne sont pas saisis"
+
+[length]
+value = 83.1
+unit = "m"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+ref = "Infobox"
+
+[beam]
+value = 12.95
+unit = "m"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+ref = "Infobox"
+
+[draught]
+value = 3.82
+unit = "m"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+ref = "Infobox"
+
+[displacement_full]
+value = 1850000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+ref = "Infobox"
+note = "1 850 t"
+
+[power]
+value = 7800000.0
+unit = "W"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+ref = "Infobox"
+note = "deux diesels Wärtsilä de 3 900 kW ; plus deux moteurs électriques de 200 kW, non comptés"
+
+[speed_max]
+value = 10.8
+unit = "m/s"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+ref = "Infobox"
+note = "21 nœuds"
+
+[range_cruise]
+value = 6482000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:meteoro-bam"
+why = "distance franchissable non publiée dans une source admise ; patrouilleur hauturier ibérique à diesels de taille et de vitesse voisines (2 575 t contre 1 850 t, 22 nœuds contre 21) : distance publiée (3 500 milles) reprise"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "E"
+like = "dbs:surface:meteoro-bam"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée du Meteoro (15 nœuds) reprise"
+
+[crew]
+value = 35
+unit = "persons"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+ref = "Infobox"
+note = "35 selon l'infobox, avec logements pour 32 personnes de plus (lecture de la page, formulation ambiguë)"
+
+[helicopters]
+value = "plate-forme pour 1 Super Lynx Mk 95, sans hangar"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+note = "plate-forme d'hélicoptère moyen, sans hangar ; deux canots pneumatiques semi-rigides"
+
+[visual_range]
+value = 25300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 7170.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 3590.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 14300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 4300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 7170.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 123.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 14.71
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "seaforces-marlin-ws"
+note = "une tourelle OTO Melara Marlin-WS de 30 mm (canon Mk 44 ; présence établie par Wikipedia) ; le Viana do Castelo a d'abord reçu un canon de 40 mm plus ancien"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-viana-do-castelo-class"
+note = "deux mitrailleuses M2 Browning de 12,7 mm (séries 1 et 2)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-viana-do-castelo-class"
+note = "deux mitrailleuses MG 3 de 7,62 mm (séries 1 et 2) ; deux lance-mines MK55 Mod 2 et trois canons à eau non saisis"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-viana-do-castelo-class"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Viana do Castelo"
+pennant = "P360"
+commissioned = 2011
+status = "active"
+source = "wikipedia-viana-do-castelo-class"
+note = "mars 2010 selon l'infobox, mars 2011 selon le tableau de la page"
+
+[[ship]]
+name = "Figueira da Foz"
+pennant = "P361"
+commissioned = 2013
+status = "active"
+source = "wikipedia-viana-do-castelo-class"
+note = "affecté aux Açores et à Madère"
+
+[[ship]]
+name = "Sines"
+pennant = "P362"
+commissioned = 2018
+status = "active"
+source = "wikipedia-viana-do-castelo-class"
+
+[[ship]]
+name = "Setúbal"
+pennant = "P363"
+commissioned = 2019
+status = "active"
+source = "wikipedia-viana-do-castelo-class"
+
+[description]
+sources = ["wikipedia-viana-do-castelo-class", "seaforces-marlin-ws"]
+updated = "2026-12-02"
+en = '''The Viana do Castelo class is a series of offshore patrol vessels of the Portuguese Navy, built by Estaleiros Navais de Viana do Castelo and later by West Sea Shipyard. Viana do Castelo was commissioned in March 2010, Figueira da Foz in June 2013, Sines in July 2018 and Setúbal in February 2019. A third series of four ships, the first of them, Porto, planned for 2027, is not entered. Ships are assigned to the Azores and Madeira, among other areas.
+
+Each ship is 83.1 m long, 12.95 m wide with a draught of 3.82 m, and displaces 1 850 t. Two Wärtsilä diesels of 3 900 kW each give 21 knots. The crew is 35, with berths for 32 more people. The helicopter deck takes a Super Lynx Mk 95 but has no hangar, and two rigid inflatable boats are carried. Armament comprises a 30 mm OTO Melara Marlin-WS turret, two 12.7 mm M2 machine guns and two 7.62 mm MG 3 machine guns.
+
+In STORM the Viana do Castelo class is a patrol ship for exclusive economic zone surveillance and policing. Its main limit is its light armament and the lack of a hangar, which restrict it to peacetime tasks.'''
+fr = '''La classe Viana do Castelo est une série de patrouilleurs hauturiers de la marine portugaise, construits par Estaleiros Navais de Viana do Castelo puis par West Sea Shipyard. Le Viana do Castelo a été admis en mars 2010, le Figueira da Foz en juin 2013, le Sines en juillet 2018 et le Setúbal en février 2019. Une troisième série de quatre navires, dont le premier, le Porto, est prévu en 2027, n'est pas saisie. Des navires sont affectés notamment aux Açores et à Madère.
+
+Chaque navire mesure 83,1 m de long, 12,95 m de large pour 3,82 m de tirant d'eau, et déplace 1 850 t. Deux diesels Wärtsilä de 3 900 kW chacun lui donnent 21 nœuds. L'équipage est de 35 personnes, avec des logements pour 32 personnes de plus. La plate-forme d'hélicoptère accueille un Super Lynx Mk 95 mais n'a pas de hangar, et deux canots pneumatiques semi-rigides sont embarqués. L'armement comprend une tourelle OTO Melara Marlin-WS de 30 mm, deux mitrailleuses M2 de 12,7 mm et deux mitrailleuses MG 3 de 7,62 mm.
+
+Dans STORM, la classe Viana do Castelo est un patrouilleur pour la surveillance et la police de la zone économique exclusive. Sa principale limite est son armement léger et l'absence de hangar, qui le limitent aux missions du temps de paix.'''
+
+[image]
+file = "images/surface/viana-do-castelo-class.webp"
+title = "Buque patrullero Setúbal, Troia, Portugal, 2021-09-12, DD 04.jpg"
+author = "Diego Delso"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Buque_patrullero_Set%C3%BAbal,_Troia,_Portugal,_2021-09-12,_DD_04.jpg"
+illustration = true
+note = "NRP Setúbal"

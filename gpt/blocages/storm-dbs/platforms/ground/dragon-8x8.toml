@@ -1,0 +1,193 @@
+key = "dragon-8x8"
+name = "VCR 8x8 Dragón (VCI)"
+category = "infantry-fighting-vehicle"
+nations = ["ES"]
+manufacturer = "Tess Defence (Santa Bárbara Sistemas, Indra, Escribano, Sapa)"
+official = "Vehículo de Combate sobre Ruedas 8x8 Dragón"
+derived_from = "Piranha V"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "defensa-red-dragon-2026"
+note = "40 premiers véhicules remis à l Ejército de Tierra le 16 janvier 2026 à Almería (15 VCI, 5 antichars, 20 génie) ; premiers véhicules de série présentés en usine en décembre 2022 ; 348 en première phase"
+
+[length]
+value = 8.0
+unit = "m"
+class = "P"
+source = "armyrecognition-dragon"
+
+[width]
+value = 3.0
+unit = "m"
+class = "P"
+source = "armyrecognition-dragon"
+
+[height]
+value = 2.34
+unit = "m"
+class = "P"
+source = "armyrecognition-dragon"
+note = "hauteur de caisse, sans tourelle"
+
+[mass_combat]
+value = 30000.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-dragon"
+note = "30 t en ordre de combat"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-dragon"
+note = "pilote, chef et tireur"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "armyrecognition-dragon"
+
+[power]
+value = 462000.0
+unit = "W"
+class = "P"
+source = "armyrecognition-dragon-2025"
+note = "moteur Scania de 620 ch (mars 2025) ; une page plus ancienne d Army Recognition donne un MTU 6V199 TE21 de 550 ch"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "defensa-red-dragon-2026"
+note = "100 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "indra-dragon-blog"
+note = "jusqu à 550 km"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "niveau 4 STANAG 4569, protection contre le 14,5 mm (Army Recognition, 2025) : 14,5 mm B-32, 32 mm à 500 m ; une page plus ancienne d Army Recognition annonce le 30 mm perforant sur l arc frontal de 30°, non retenu"
+
+[threat_hull_side]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "protection contre le 14,5 mm perforant sur 360° (Army Recognition)"
+
+[visual_range]
+value = 4000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side"]
+note = "pénétration de la menace arrêtée"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "armyrecognition-dragon-2025"
+note = "Mk44S Bushmaster II de 30 × 173 mm en tourelle téléopérée Guardian 30 (Escribano) ; dotation non publiée ; la tourelle intègre des missiles antichars (Spike selon Indra), nombre non publié, non modélisés"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "armyrecognition-dragon"
+note = "mitrailleuse coaxiale de 7,62 mm, modèle et dotation non publiés (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["defensa-red-dragon-2026", "armyrecognition-dragon-2025", "indra-dragon-blog", "armyrecognition-dragon"]
+updated = "2026-12-02"
+en = '''The VCR 8x8 Dragón is the Spanish Army's new wheeled combat vehicle, built on the basis of General Dynamics' Piranha V by the Tess Defence consortium: Indra (lead partner since July 2025), GDELS-Santa Bárbara Sistemas, Escribano Mechanical & Engineering and SAPA. The contract signed in August 2020 covers a first phase of 348 vehicles, out of 998 planned in three phases. The programme ran late: seven vehicles went to Almería for trials in December 2024, and the first 40 were formally handed over on 16 January 2026 at the Legion's base in Almería, 15 infantry fighting vehicles, 5 anti-tank and 20 engineer vehicles. The family also covers cavalry reconnaissance, command post, forward observer and recovery versions, and is to replace the BMR, the Lince and the RG-31.
+
+This record describes the infantry fighting vehicle (VCI). It weighs about 30 tonnes, is 8 m long and carries a crew of three plus eight soldiers. A 620 hp Scania engine and hydropneumatic suspension give 100 km/h on road, with a range of up to 550 km. Protection meets STANAG 4569 level 4: 14.5 mm rounds, 155 mm shell splinters at 25 m and a 10 kg charge under a wheel. Escribano's remotely operated Guardian 30 turret carries a 30 mm Mk44S cannon with dual feed, a coaxial machine gun and Spike anti-tank missiles, and Indra's mission system includes 360° vision.
+
+In STORM the Dragón is the modern infantry fighting vehicle of Spanish mechanised units, and its main limitation is that its missile and ammunition loads are not published: STORM models only its 30 mm cannon and coaxial machine gun.'''
+fr = '''Le VCR 8x8 Dragón est le nouveau véhicule de combat à roues de l'Ejército de Tierra, construit sur la base du Piranha V de General Dynamics par le consortium Tess Defence : Indra (chef de file depuis juillet 2025), GDELS-Santa Bárbara Sistemas, Escribano Mechanical & Engineering et SAPA. Le contrat signé en août 2020 couvre une première phase de 348 véhicules, sur 998 prévus en trois phases. Le programme a pris du retard : sept véhicules sont arrivés à Almería pour essais en décembre 2024, et les 40 premiers ont été officiellement remis le 16 janvier 2026 à la base de la Légion à Almería, soit 15 véhicules de combat d'infanterie, 5 antichars et 20 du génie. La famille comprend aussi des versions de reconnaissance de cavalerie, de poste de commandement, d'observation avancée et de dépannage, et doit remplacer le BMR, le Lince et le RG-31.
+
+Cette fiche décrit le véhicule de combat d'infanterie (VCI). Il pèse environ 30 tonnes, mesure 8 m et transporte trois hommes d'équipage et huit fantassins. Un moteur Scania de 620 ch et une suspension hydropneumatique lui donnent 100 km/h sur route, avec une autonomie pouvant atteindre 550 km. La protection répond au niveau 4 du STANAG 4569 : munitions de 14,5 mm, éclats d'obus de 155 mm à 25 m et charge de 10 kg sous une roue. La tourelle téléopérée Guardian 30 d'Escribano porte un canon Mk44S de 30 mm à double alimentation, une mitrailleuse coaxiale et des missiles antichars Spike, et le système de mission d'Indra comprend une vision à 360°.
+
+Dans STORM, le Dragón est le véhicule de combat d'infanterie moderne des unités mécanisées espagnoles, et sa principale limite est que ses dotations en missiles et en munitions ne sont pas publiées : STORM ne modélise que son canon de 30 mm et sa mitrailleuse coaxiale.'''
+
+[image]
+file = "images/ground/dragon-8x8.webp"
+title = "8x8 Dragón.png"
+author = "Caballero7688"
+license = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:8x8_Drag%C3%B3n.png"
+illustration = true
+note = "Exemplaire exposé au salon FEINDEF 2025 (Madrid) ; avant du véhicule légèrement coupé à gauche, écran du stand à droite"

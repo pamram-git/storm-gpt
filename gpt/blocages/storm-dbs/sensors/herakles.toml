@@ -1,0 +1,16 @@
+key = "herakles"
+name = "Thales Héraklès"
+kind = "radar-naval-multifunction"
+manufacturer = "Thales"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-herakles"
+
+[range_max]
+value = 250000.0
+unit = "m"
+class = "P"
+source = "wikipedia-herakles"
+note = "250 km contre les cibles aériennes (300 km pour la version renforcée des FREDA), 80 km contre la surface"

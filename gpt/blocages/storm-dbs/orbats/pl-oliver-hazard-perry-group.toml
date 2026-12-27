@@ -1,0 +1,15 @@
+key = "pl-oliver-hazard-perry-group"
+name = "Dywizjon fregat typu Oliver Hazard Perry"
+nations = ["PL"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:oliver-hazard-perry"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-polish-navy"
+note = "deux frégates en service : ORP Pułaski (272) et Kościuszko (273), 3e flottille"

@@ -1,0 +1,26 @@
+key = "ru-s-300ps-battalion"
+name = "Дивизион ЗРС С-300ПС"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:ground:s-300ps-tel"
+role = "launcher"
+
+[member.count]
+value = 8
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-s-400-battalion"
+why = "effectif S-300PS non publié ; huit lanceurs publiés pour un divizion S-300PM, même gabarit que le S-400"
+
+[[member]]
+key = "dbs:ground:5n63s"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-s-400-battalion"
+why = "un radar d'engagement par divizion, comme le radar multifonction du S-400"

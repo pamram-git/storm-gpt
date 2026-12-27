@@ -1,0 +1,10 @@
+key = "star-safire-380hd"
+name = "FLIR Systems Star Safire 380-HD"
+kind = "electro-optical"
+manufacturer = "FLIR Systems (Teledyne FLIR)"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "leonardo-atr-72mp-brochure"
+note = "caméra couleur HD, imageur infrarouge et caméra bas niveau de lumière ; télémètre et désignateur laser en option"

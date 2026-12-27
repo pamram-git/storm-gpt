@@ -1,0 +1,76 @@
+key = "murmansk-bn"
+name = "Murmansk-BN (brouillage des communications HF à longue distance)"
+category = "ground-electronic-warfare"
+nations = ["RU"]
+manufacturer = "KRET"
+official = "Мурманск-БН"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "armyrecognition-murmansk-bn"
+note = "entré en service dans l armée russe en 2014"
+
+[chassis]
+value = "KamAZ-53501 8x8 avec remorque d antenne (mâts de 32 m)"
+class = "P"
+source = "armyrecognition-murmansk-bn"
+note = "quatre groupes d antennes par complexe, avec véhicules de commandement et de groupe électrogène KamAZ-6350"
+
+[crew]
+value = 3
+unit = "persons"
+class = "E"
+like = "dbs:ground:r-330zh"
+why = "équipage du complexe non publié (la cabine du camion porteur accueille trois personnes) ; station russe de guerre électronique sur camion comparable, modélisée comme un groupe porteur"
+
+[deploy_time]
+value = 2400.0
+unit = "s"
+class = "E"
+like = "dbs:ground:r-330zh"
+why = "délai de mise en œuvre non publié ; station russe de guerre électronique sur camion comparable (mâts de 32 m à dresser, délai probablement plus long)"
+
+[speed_max_road]
+value = 23.61
+unit = "m/s"
+class = "E"
+like = "dbs:ground:r-330zh"
+why = "vitesse du KamAZ-53501 non publiée dans la source retenue ; camion militaire russe comparable"
+
+[[sensor]]
+key = "dbs:sensor:murmansk-bn"
+source = "armyrecognition-murmansk-bn"
+note = "brouilleur de communications en ondes courtes (3-30 MHz) à très longue portée par réflexion ionosphérique"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["armyrecognition-murmansk-bn", "moscowtimes-murmansk-bn"]
+updated = "2026-12-17"
+en = '''Murmansk-BN is a Russian long-range electronic warfare complex designed to jam shortwave radio communications. Developed by KRET, it entered service with the Russian army in 2014. A complex normally has four antenna groups, each on a KamAZ-53501 8x8 truck towing an antenna trailer, with masts that extend to 32 metres, plus KamAZ-6350 command and generator vehicles.
+
+The system works in the shortwave band, from 3 to 30 megahertz, which propagates over very long distances by reflection from the ionosphere. Russian military sources announce a jamming range of 5,000 to 8,000 kilometres, which is a declared figure, not an independently verified one, and the system is said to be able to disrupt military and civilian radio links over an entire region, such as the Arctic, where units were deployed from 2019.
+
+Its radiated power, crew and real effects are not public.
+
+In STORM, Murmansk-BN is a shortwave communications jammer whose announced range is that of a theatre, not that of a battlefield.'''
+fr = '''Le Mourmansk-BN est un complexe russe de guerre électronique à longue portée conçu pour brouiller les communications radio en ondes courtes. Développé par KRET, il est entré en service dans l'armée russe en 2014. Un complexe comprend normalement quatre groupes d'antennes, chacun sur un camion KamAZ-53501 8x8 tractant une remorque d'antenne, avec des mâts qui montent à 32 mètres, plus des véhicules de commandement et des groupes électrogènes KamAZ-6350.
+
+Le système travaille en ondes courtes, de 3 à 30 mégahertz, qui se propagent sur de très longues distances par réflexion sur l'ionosphère. Des sources militaires russes annoncent une portée de brouillage de 5 000 à 8 000 kilomètres, chiffre déclaré et non vérifié de façon indépendante, et le système serait capable de perturber les liaisons radio militaires et civiles d'une région entière, comme l'Arctique, où des unités ont été déployées à partir de 2019.
+
+Sa puissance rayonnée, son équipage et ses effets réels ne sont pas publics.
+
+Dans STORM, le Mourmansk-BN est un brouilleur de communications en ondes courtes dont la portée annoncée est celle d'un théâtre d'opérations et non celle d'un champ de bataille.'''
+
+[image]
+file = "images/ground/murmansk-bn.webp"
+title = "Комплекс РЭБ Мурманск-БН.png"
+author = "Министерство обороны России"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:%D0%9A%D0%BE%D0%BC%D0%BF%D0%BB%D0%B5%D0%BA%D1%81_%D0%A0%D0%AD%D0%91_%D0%9C%D1%83%D1%80%D0%BC%D0%B0%D0%BD%D1%81%D0%BA-%D0%91%D0%9D.png"

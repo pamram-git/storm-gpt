@@ -1,0 +1,166 @@
+key = "orlan-30"
+name = "Orlan-30"
+category = "tactical-drone"
+nations = ["RU"]
+manufacturer = "Special Technology Center (STC) LLC"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "gur-orlan-30"
+note = "drone sans pilote"
+
+[length]
+value = 1.8
+unit = "m"
+class = "P"
+source = "gur-orlan-30"
+
+[span]
+value = 3.1
+unit = "m"
+class = "P"
+source = "gur-orlan-30"
+
+[mass_max]
+value = 30.0
+unit = "kg"
+class = "P"
+source = "edr-orlan-30-adex-2024"
+note = "masse au décollage de 30 kg présentée par Rosoboronexport au salon ADEX 2024"
+
+[payload_max]
+value = 12.0
+unit = "kg"
+class = "P"
+source = "gur-orlan-30"
+note = "charge cible maximale : 12 kg sur la page du GUR (7 kg dans le tableur de P ; 5 kg pour la version présentée par Rosoboronexport, EDR Magazine, 2024)"
+
+[fuel_internal]
+value = 8.9
+unit = "kg"
+class = "E"
+like = "dbs:engine:orlan-30-engine"
+why = "valeur indiquée par P, cohérente avec l'endurance publiée × la consommation du moteur : consommation de 2,4 L/h (estimation de P, non publiée) × endurance de 5 h (tableau des caractéristiques de Wikipédia en russe) × 0,74 kg/L (essence automobile, densité de 0,71 à 0,77 selon Wikipédia), soit 12 L et 8,9 kg ; 1,78 kg/h pour un moteur de 7 ch, soit 340 g/kWh à pleine puissance, ordre de grandeur d'un petit moteur à essence ; écart d'endurance : le GUR donne 8 h (valeur retenue dans cette fiche) et le texte de la même page de Wikipédia 6 à 8 h, ce qui donnerait 10,7 à 14,2 kg avec la même consommation"
+
+[speed_max]
+value = 47.22
+unit = "m/s"
+class = "P"
+source = "gur-orlan-30"
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "gur-orlan-30"
+
+[endurance]
+value = 28800
+unit = "s"
+class = "P"
+source = "gur-orlan-30"
+note = "8 heures"
+
+[range_ferry]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "gur-orlan-30"
+note = "portée de vol déclarée"
+
+[range_combat]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "gur-orlan-30"
+note = "distance de communication déclarée"
+
+[rcs_front]
+value = 0.047
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 0.188
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.0705
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 0.235
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.0000148
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 0.55
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:orlan-30-engine"
+count = 1
+source = "mod-ukraine-dovidka-2025-06"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/orlan-30.webp"
+title = "Orlan-30 UAV Army-2022 2022-08-20 2632.jpg"
+author = "Mike1979 Russia"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Orlan-30_UAV_Army-2022_2022-08-20_2632.jpg"
+
+[description]
+sources = ["gur-orlan-30", "mod-ukraine-dovidka-2025-06", "roe-orlan-30"]
+updated = "2026-12-04"
+en = '''The Orlan-30 is a Russian reconnaissance drone produced by the Special Technology Center (STC) of Saint Petersburg, the maker of the smaller Orlan-10, and offered for export by Rosoboronexport. It is a catapult-launched aircraft 1.8 metres long with a 3.1-metre wingspan, powered by an internal combustion engine. Landing is made under a parachute, which spares the crew a runway.
+
+Ukrainian intelligence lists a flight time of 8 hours, a range of 600 km, a data link reaching 120 km, a ceiling of 6,000 metres and a top speed of 170 km/h. It carries up to 12 kg of target load, enough for a stabilised camera turret and, according to the manufacturer, other payloads for surveillance and artillery adjustment.
+
+Larger and longer-ranged than the Orlan-10, it fills the gap between small battalion drones and the Forpost-class aircraft in Russian reconnaissance units. In STORM the Orlan-30 provides Russian forces with a longer-range tactical reconnaissance drone for artillery observation.'''
+fr = '''L'Orlan-30 est un drone de reconnaissance russe produit par le Centre de technologie spéciale (STC) de Saint-Pétersbourg, constructeur du plus petit Orlan-10, et proposé à l'exportation par Rosoboronexport. C'est un appareil de 1,8 mètre de long et de 3,1 mètres d'envergure, lancé par catapulte et propulsé par un moteur à combustion interne. L'atterrissage se fait sous parachute, ce qui évite une piste à l'équipe.
+
+Le renseignement ukrainien lui attribue 8 heures d'autonomie, 600 km de portée, une liaison de données de 120 km, un plafond de 6 000 mètres et une vitesse maximale de 170 km/h. Il emporte jusqu'à 12 kg de charge cible, assez pour une tourelle de caméras stabilisée et, selon le constructeur, d'autres charges de surveillance et de réglage d'artillerie.
+
+Plus grand et de plus longue portée que l'Orlan-10, il occupe la place intermédiaire entre les petits drones de bataillon et les appareils de classe Forpost dans les unités de reconnaissance russes. Dans STORM, l'Orlan-30 donne aux forces russes un drone tactique de reconnaissance à plus longue portée pour l'observation d'artillerie.'''

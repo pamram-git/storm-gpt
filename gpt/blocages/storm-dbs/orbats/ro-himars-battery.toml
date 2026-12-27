@@ -1,0 +1,16 @@
+key = "ro-himars-battery"
+name = "Baterie HIMARS"
+nations = ["RO"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:m142-himars"
+role = "launcher"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:ee-himars-battery"
+why = "Batterie à 6 lanceurs, cohérente avec les 18 lanceurs publiés par système roumain."
+note = "Un système de 18 lanceurs divisé en trois batteries ; répartition en batteries non publiée."

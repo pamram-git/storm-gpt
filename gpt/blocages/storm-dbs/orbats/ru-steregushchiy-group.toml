@@ -1,0 +1,15 @@
+key = "ru-steregushchiy-group"
+name = "Дивизион корветов проекта 20380"
+nations = ["RU"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:steregushchiy"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-baltic-fleet"
+note = "quatre corvettes 20380 de la flotte de la Baltique (Steregushchiy, Soobrazitelny, Boïki, Stoïki) ; Merkury, rattaché à la mer Noire, non compté"

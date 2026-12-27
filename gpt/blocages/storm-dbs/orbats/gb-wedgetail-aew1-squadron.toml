@@ -1,0 +1,15 @@
+key = "gb-wedgetail-aew1-squadron"
+name = "No. 8 Squadron Wedgetail"
+nations = ["GB"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:wedgetail-aew1"
+role = "line"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-no-8-squadron-raf"
+note = "premier des trois E-7 Wedgetail livré à la RAF le 21 mai 2026, au No. 8 Squadron ; les deux autres non encore signalés"

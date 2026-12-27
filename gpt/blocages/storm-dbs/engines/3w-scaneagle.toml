@@ -1,0 +1,11 @@
+key = "3w-scaneagle"
+name = "Moteur deux temps 3W du ScanEagle"
+kind = "piston"
+manufacturer = "3W International"
+
+[power_max]
+value = 1120.0
+unit = "W"
+class = "P"
+source = "wikipedia-scaneagle"
+note = "monocylindre deux temps de 1,12 kW (1,5 ch) ; la version de la Marine espagnole consomme du carburéacteur JP-5 (armada-scaneagle)"

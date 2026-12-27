@@ -1,0 +1,10 @@
+key = "zala-421-16e-eo"
+name = "Charge optronique du ZALA 421-16E"
+kind = "electro-optical"
+manufacturer = "ZALA AERO"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "odin-zala-421-16e"
+note = "caméra HD Z-16VHD60 ou caméra HD combinée à un imageur thermique Z-16VHD20-IRA selon la variante 421-16E HD"

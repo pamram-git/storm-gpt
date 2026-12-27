@@ -1,0 +1,56 @@
+key = "spike-lr-team"
+name = "Équipe Spike-LR"
+category = "infantry-team"
+nations = ["PL", "DE", "FI", "LT", "EE", "LV", "ES", "IT", "NL", "BE", "CZ", "SK", "HU", "ME"]
+manufacturer = "Rafael ; EuroSpike"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-spike"
+
+[crew]
+value = 1.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 11 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:spike-lr"
+source = "wikipedia-spike"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-spike"
+note = "un missile prêt au tir dans le lanceur ; dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/spike-lr-team.webp"
+title = "Spike-LR (6529403).jpg"
+author = "U.S. Army JMRC by Spc. Uriel Ramirez"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File%3ASpike-LR_%286529403%29.jpg"
+
+[description]
+sources = ["wikipedia-spike"]
+updated = "2026-11-30"
+en = '''This entry is an infantry anti-tank team armed with the Spike-LR missile, developed by the Israeli company Rafael and produced in Europe by EuroSpike, a joint venture with Diehl and Rheinmetall. The Spike family is in service with many European armies, including Poland, Lithuania, Finland, Spain, Italy, the Netherlands and Germany, both in infantry teams and on vehicles.
+
+The Spike-LR offers two modes: fire-and-forget, with its infrared and daylight imaging seeker locked on the target before launch, or fire-observe-update, in which a fibre-optic link lets the gunner see through the missile's eye, change target in flight or strike a target hidden at launch. Its range is about 4 kilometres, 5.5 for the LR2 version, and its tandem warhead can attack from above. A team of two carries the launcher and its missiles.
+
+In STORM the Spike-LR team is an infantry anti-tank team whose missile can be steered in flight onto a target hidden at launch.'''
+fr = '''Cette fiche est une équipe antichar d'infanterie armée du missile Spike-LR, développé par la société israélienne Rafael et produit en Europe par EuroSpike, coentreprise avec Diehl et Rheinmetall. La famille Spike équipe de nombreuses armées européennes, dont la Pologne, la Lituanie, la Finlande, l'Espagne, l'Italie, les Pays-Bas et l'Allemagne, en équipe d'infanterie comme sur véhicule.
+
+Le Spike-LR offre deux modes : le tir et oubli, son autodirecteur imageur infrarouge et visible étant accroché sur la cible avant le tir, ou le tir avec observation et recalage, où une liaison par fibre optique permet au tireur de voir par l'œil du missile, de changer de cible en vol ou de frapper une cible cachée au moment du tir. Sa portée est d'environ 4 kilomètres, 5,5 pour la version LR2, et sa charge tandem peut attaquer par le dessus. Une équipe de deux porte le lanceur et ses missiles.
+
+Dans STORM, l'équipe Spike-LR est une équipe antichar d'infanterie dont le missile peut être dirigé en vol sur une cible cachée au moment du tir.'''

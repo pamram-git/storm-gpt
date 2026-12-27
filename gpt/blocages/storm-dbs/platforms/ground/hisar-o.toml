@@ -1,0 +1,135 @@
+key = "hisar-o"
+name = "Hisar-O (lanceur)"
+official = "HİSAR-O"
+category = "medium-range-air-defence"
+nations = ["TR"]
+manufacturer = "ASELSAN et Roketsan"
+
+[in_service]
+value = 2021
+unit = "year"
+class = "P"
+source = "wikipedia-hisar-missile-family"
+note = "en service depuis 2021 ; livraison à l'armée en février 2022 pour la version O+ ; trois systèmes (21 véhicules) livrés le 27 août 2025"
+
+[chassis]
+value = "Mercedes-Benz Zetros 6×6"
+class = "P"
+source = "armyrecognition-hisar-o"
+
+[length]
+value = 8.9
+unit = "m"
+class = "P"
+source = "armyrecognition-hisar-o"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "armyrecognition-hisar-o"
+
+[height]
+value = 2.8
+unit = "m"
+class = "P"
+source = "armyrecognition-hisar-o"
+
+[speed_max_road]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "armyrecognition-hisar-o"
+note = "90 km/h"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-hisar-o"
+note = "800 km"
+
+[visual_range]
+value = 4800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 391.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 587.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 391.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 587.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[crew]
+value = 4.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 6 véhicule(s) de la même catégorie"
+
+[[store]]
+key = "dbs:munition:hisar-o"
+source = "wikipedia-hisar-missile-family"
+note = "six missiles prêts au tir par lanceur, en deux rangées de trois ; le radar KALKAN est porté par un véhicule distinct, non saisi"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "armyrecognition-hisar-o"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-hisar-missile-family", "armyrecognition-hisar-o"]
+updated = "2026-12-02"
+en = '''The HISAR-O is the medium-altitude air defence missile system developed by ASELSAN and Roketsan for the Turkish armed forces. It has been in service since 2021; the O+ version was delivered to the army in February 2022, and three systems, 21 vehicles in all, were handed over on 27 August 2025.
+
+The launcher is a Mercedes-Benz Zetros 6x6 truck, 8.9 m long, 2.5 m wide and 2.8 m high. It reaches 90 km/h on roads, with a range of 800 km. The crew is estimated at three. The launcher holds six missiles ready to fire, in two rows of three. The KALKAN radar that finds targets is carried by a separate vehicle and is not described here.
+
+In STORM the HISAR-O launcher is the missile battery of a medium-range air defence unit, placing a barrier against aircraft and helicopters beyond the reach of short-range weapons. Its main limit is that it cannot engage without target data from the radar vehicle, and that six missiles are quickly used up against a mass raid.'''
+fr = '''Le HISAR-O est le système de missiles sol-air à moyenne altitude développé par ASELSAN et Roketsan pour les forces armées turques. Il est en service depuis 2021 ; la version O+ a été livrée à l'armée en février 2022, et trois systèmes, soit 21 véhicules, ont été remis le 27 août 2025.
+
+Le lanceur est un camion Mercedes-Benz Zetros 6×6 de 8,9 m de long, 2,5 m de large et 2,8 m de haut. Il atteint 90 km/h sur route, avec une autonomie de 800 km. L'équipage est estimé à trois hommes. Le lanceur porte six missiles prêts au tir, en deux rangées de trois. Le radar KALKAN qui trouve les cibles est porté par un véhicule distinct, non décrit ici.
+
+Dans STORM, le lanceur HISAR-O est la batterie de missiles d'une unité de défense aérienne à moyenne portée, qui dresse une barrière contre les avions et hélicoptères au-delà de l'allonge des armes à courte portée. Sa principale limite est de ne pouvoir tirer sans les données de cibles du véhicule radar, et de ne disposer que de six missiles, vite épuisés face à un raid massif.'''
+
+[image]
+file = "images/ground/hisar-o.webp"
+title = "Silhouette neutre STORM (Hisar-O : pas de photo libre identifiée)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"

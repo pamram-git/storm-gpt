@@ -1,0 +1,66 @@
+key = "mk-45-mod-4"
+name = "Mk 45 Mod 4 127 mm/62"
+kind = "gun"
+manufacturer = "BAE Systems"
+
+[caliber]
+value = 0.127
+unit = "m"
+class = "P"
+source = "usn-mk-45"
+ref = "Caliber"
+
+[rate_of_fire]
+value = 0.333
+unit = "Hz"
+class = "P"
+source = "wikipedia-mk-45"
+ref = "Rate of fire"
+note = "16 à 20 coups par minute, valeur haute"
+
+[range_max]
+value = 37000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mk-45"
+ref = "Effective firing range"
+note = "20 milles nautiques (Mod 4) ; plus de 36 km avec l obus cargo selon bae-mk-45-mod-4"
+
+[ready_rounds]
+value = 20
+unit = "1"
+class = "P"
+source = "usn-mk-45"
+note = "tambour de chargement automatique de 20 coups"
+
+[magazine]
+value = 600
+unit = "1"
+class = "P"
+source = "usn-mk-45"
+ref = "Magazine Capacity"
+note = "destroyers"
+
+[muzzle_velocity]
+value = 823.0
+unit = "m/s"
+class = "P"
+source = "bae-mk-45-mod-4-datasheet"
+ref = "Muzzle velocity"
+note = "2 700 pieds par seconde"
+
+[shell_explosive_mass]
+value = 3.7
+unit = "kg"
+class = "P"
+source = "wikipedia-mk-45"
+ref = "Mark 80 HE-PD"
+note = "8,2 livres de Composition B dans l obus de 30,7 kg"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

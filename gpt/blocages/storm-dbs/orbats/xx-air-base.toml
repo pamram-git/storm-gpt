@@ -1,0 +1,76 @@
+key = "xx-air-base"
+name = "Base aérienne (gabarit)"
+nations = []
+echelon = "site"
+
+[[member]]
+key = "dbs:facility:runway"
+role = "runway"
+
+[member.count]
+value = 1
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:aircraft-shelter"
+role = "shelter"
+
+[member.count]
+value = 12
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:hangar"
+role = "hangar"
+
+[member.count]
+value = 2
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:fuel-tank"
+role = "fuel"
+
+[member.count]
+value = 2
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:warehouse"
+role = "depot"
+
+[member.count]
+value = 2
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:command-bunker"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"

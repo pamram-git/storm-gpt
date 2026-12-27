@@ -1,0 +1,29 @@
+key = "fuel-tank-600gal-a-10"
+name = "Réservoir largable de 600 gallons (A-10)"
+kind = "drop-tank"
+nations = ["US"]
+manufacturer = "Sargent Fletcher"
+
+[fuel_volume]
+value = 2.271
+unit = "m3"
+class = "P"
+source = "wikipedia-a-10"
+ref = "Specifications"
+note = "deux réservoirs Sargent Fletcher de 600 gallons US (2 271 litres) ; emport au combat en cours de qualification en 2013 (dvids-a-10-fuel-tank-2013)"
+
+[fuel_capacity]
+value = 1820.0
+unit = "kg"
+class = "C"
+model = "drop-tank-fuel-v1"
+inputs = ["fuel_volume"]
+note = "2271 l × 0,80 kg/l (carburéacteur)"
+
+[mass]
+value = 218.0
+unit = "kg"
+class = "C"
+model = "drop-tank-mass-v1"
+inputs = ["fuel_capacity"]
+note = "12 % du carburant contenu (rapport du réservoir de 370 gallons du F-16)"

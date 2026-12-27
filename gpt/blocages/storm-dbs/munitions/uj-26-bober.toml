@@ -1,0 +1,76 @@
+key = "uj-26-bober"
+name = "UJ-26 Bober"
+kind = "loitering-munition"
+nations = ["UA"]
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "wikipedia-bober"
+note = "premier emploi déclaré en mai 2023"
+
+[mass]
+value = 150
+unit = "kg"
+class = "P"
+source = "nv-uj-26-bober"
+note = "masse indiquée par NV sans précision de condition"
+
+[length]
+value = 2.5
+unit = "m"
+class = "P"
+source = "nv-uj-26-bober"
+
+[span]
+value = 2.5
+unit = "m"
+class = "P"
+source = "nv-uj-26-bober"
+
+[warhead_mass]
+value = 20
+unit = "kg"
+class = "P"
+source = "nv-uj-26-bober"
+
+[warhead_type]
+value = "shaped charge (KZ-6)"
+class = "P"
+source = "wikipedia-bober"
+
+[range_max]
+value = 1000000
+unit = "m"
+class = "P"
+source = "nv-uj-26-bober"
+note = "jusqu à 1 000 km selon NV ; 600 à 1 000 km selon Wikipedia"
+
+[speed_max]
+value = 55.56
+unit = "m/s"
+class = "P"
+source = "nv-uj-26-bober"
+note = "120 à 200 km/h selon NV, borne haute retenue"
+
+[propulsion]
+value = "piston, pusher propeller"
+class = "P"
+source = "uavs-fyi-uj-26-bober"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 7.57
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

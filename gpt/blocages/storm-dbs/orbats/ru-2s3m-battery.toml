@@ -1,0 +1,15 @@
+key = "ru-2s3m-battery"
+name = "Батарея САУ 2С3М «Акация»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:2s3m"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "batterie de six obusiers pour les pièces de génération ancienne (Grau et Bartles, p. 260, comparaison avec le 2S35)"

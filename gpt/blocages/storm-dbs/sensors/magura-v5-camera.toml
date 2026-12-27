@@ -1,0 +1,10 @@
+key = "magura-v5-camera"
+name = "Caméra du Magura V5"
+kind = "electro-optical"
+manufacturer = "SpetsTechnoExport"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-magura-v5"
+note = "« video subsystems, night vision equipment » : la vision de nuit est rendue par la voie thermique, seule voie de nuit du moteur ; type d'imageur non publié"

@@ -1,0 +1,216 @@
+key = "mi-24"
+name = "Mil Mi-24D / Mi-24V (Mi-35)"
+category = "attack-helicopter"
+nations = ["PL", "BG"]
+manufacturer = "Mil"
+official = "Ми-24Д / Ми-24В"
+nato = "Hind"
+rotor_layout = "single"
+
+[in_service]
+value = 1972
+unit = "year"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Infobox"
+note = "date d admission de la famille (Mi-24A) ; Pologne : Mi-24D et Mi-24W (Mi-24V), environ 16 en 2025 ; Bulgarie : 4 Mi-24V en service et 6 Mi-24D en réserve"
+
+[length]
+value = 17.5
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+note = "fuselage seul ; 19,79 m rotors compris"
+
+[rotor_diameter]
+value = 17.2
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+
+[mass_empty]
+value = 8500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+
+[mass_max]
+value = 12000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+
+[speed_max]
+value = 88.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+note = "320 km/h"
+
+[speed_cruise]
+value = 75.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+note = "270 km/h"
+
+[range_internal]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+
+[ceiling]
+value = 5750.0
+unit = "m"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+
+[climb_rate]
+value = 15.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+note = "pilote et opérateur d armes, plus un technicien facultatif ; huit soldats ou quatre civières en cabine"
+
+[fuel_internal]
+value = 1500.0
+unit = "kg"
+class = "P"
+source = "airforce-technology-mi-24"
+note = "capacité interne de 1 500 kg ; réservoir supplémentaire en cabine ou 1 200 kg dans quatre réservoirs externes, non comptés"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "wikipedia-mil-mi-24"
+ref = "Design"
+note = "dispositifs de dissipation de chaleur posés sur les échappements pour réduire la signature thermique du Mi-24"
+
+[rcs_front]
+value = 2.03
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 4.07
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 2.44
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 6.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 9200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 5.35
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:tv3-117"
+count = 2
+source = "wikipedia-mil-mi-24"
+ref = "Specifications"
+
+[[weapon]]
+key = "dbs:weapon:yakb-12-7"
+source = "defence24-polish-mi-24-modernization-2019"
+note = "mitrailleuse YakB-12.7 en tourelle de nez, seule arme polonaise publiée ; l article de 2019 indique que les missiles antichars Shturm sont épuisés et que la modernisation prévoit un nouveau missile et des roquettes de 70 mm"
+
+[weapon.count]
+value = 1470
+unit = "1"
+class = "P"
+source = "wikipedia-yakb-12-7"
+ref = "Specifications"
+note = "dotation en munitions de la mitrailleuse sur Mi-24"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-mil-mi-24", "defence24-polish-mi-24-modernization-2019", "wikipedia-yakb-12-7"]
+updated = "2026-12-02"
+en = '''The Mi-24 is the Soviet Mil attack helicopter known to NATO as Hind, with the family in service since 1972. STORM models the Mi-24D and the Mi-24V (exported as Mi-35) used by Poland, which had about 16 in 2025, and by Bulgaria, which has four Mi-24V in service and six Mi-24D in reserve. It combines a gunship role with a cabin for eight soldiers or four stretchers.
+
+The fuselage is 17.5 m long (19.79 m with the rotors) and the main rotor is 17.2 m across. Empty mass is 8,500 kg and maximum mass 12,000 kg. Two TV3-117 turboshafts give a maximum speed of 320 km/h, a cruising speed of 270 km/h, a range of 450 km, a ceiling of 5,750 m and a climb rate of 15 m/s. The crew is a pilot and a weapons operator, with an optional technician. The nose turret holds a YakB-12.7 machine gun with 1,470 rounds. According to a 2019 article, the Polish Shturm anti-tank missiles had run out, and the modernisation plan called for a new missile and 70 mm rockets.
+
+In STORM the Mi-24 is an attack and fire-support helicopter. Its main limit is its armament: only the nose gun is modelled for Poland, so it has little anti-armour punch until a new missile is fielded.'''
+fr = '''Le Mi-24 est l'hélicoptère d'attaque soviétique de Mil, désigné Hind par l'OTAN, dont la famille est en service depuis 1972. STORM modélise le Mi-24D et le Mi-24V (exporté sous le nom de Mi-35) employés par la Pologne, qui en avait environ 16 en 2025, et par la Bulgarie, qui compte quatre Mi-24V en service et six Mi-24D en réserve. Il associe le rôle de canonnière à une cabine pour huit soldats ou quatre civières.
+
+Le fuselage mesure 17,5 m de long (19,79 m avec les rotors) et le rotor principal 17,2 m de diamètre. La masse à vide est de 8 500 kg et la masse maximale de 12 000 kg. Deux turbomoteurs TV3-117 lui donnent une vitesse maximale de 320 km/h, une croisière de 270 km/h, un rayon d'action de 450 km, un plafond de 5 750 m et une vitesse ascensionnelle de 15 m/s. L'équipage comprend un pilote et un opérateur d'armes, avec un technicien facultatif. La tourelle de nez porte une mitrailleuse YakB-12,7 avec 1 470 coups. Selon un article de 2019, les missiles antichars Shturm polonais étaient épuisés, et la modernisation prévoyait un nouveau missile et des roquettes de 70 mm.
+
+Dans STORM, le Mi-24 est un hélicoptère d'attaque et d'appui-feu. Sa principale limite est son armement : seule la mitrailleuse de nez est modélisée pour la Pologne, ce qui lui laisse peu de capacité antichar tant qu'un nouveau missile n'est pas en service.'''
+
+[image]
+file = "images/air/mi-24.webp"
+title = "Czech Air Force Mil Mi-24 Hind 3362 - Radom Air Show - 20180825 0926 4675 DxO.jpg"
+author = "Jakub Hałun"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Czech_Air_Force_Mil_Mi-24_Hind_3362_-_Radom_Air_Show_-_20180825_0926_4675_DxO.jpg"
+illustration = true
+note = "Mi-24 tchèque (pays hors fiche), version proche"

@@ -1,0 +1,11 @@
+key = "turmo-ivc"
+name = "Turbomeca Turmo IVC"
+kind = "turboshaft"
+manufacturer = "Safran Helicopter Engines (Turbomeca)"
+
+[power_max]
+value = 1175000.0
+unit = "W"
+class = "P"
+source = "wikipedia-sa330-puma"
+note = "1 175 kW (1 575 ch)"

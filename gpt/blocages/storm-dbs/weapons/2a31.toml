@@ -1,0 +1,55 @@
+key = "2a31"
+name = "2A31 122 mm (2S1 Gvozdika)"
+kind = "howitzer"
+nations = ["PL", "BG", "FI", "RU"]
+
+[caliber]
+value = 0.122
+unit = "m"
+class = "P"
+source = "wikipedia-2s1"
+
+[barrel_length]
+value = 4.27
+unit = "m"
+class = "P"
+source = "wikipedia-2s1"
+note = "35 calibres ; obusier dérivé du D-30"
+
+[range_max]
+value = 15300.0
+unit = "m"
+class = "P"
+source = "wikipedia-2s1"
+note = "obus explosif conventionnel ; 21,9 km avec obus additionné d un propulseur (RAP)"
+
+[rate_of_fire]
+value = 0.025
+unit = "Hz"
+class = "P"
+source = "wikipedia-2s1"
+note = "1 à 2 coups par minute en tir soutenu (1,5 retenu) ; cadence maximale de 5 coups par minute"
+
+[shell_explosive_mass]
+value = 2.64
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 98.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

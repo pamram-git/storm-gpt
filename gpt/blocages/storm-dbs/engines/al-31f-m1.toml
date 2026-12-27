@@ -1,0 +1,36 @@
+key = "al-31f-m1"
+name = "AL-31F-M1"
+kind = "turbofan-afterburning"
+manufacturer = "UEC-Salut"
+
+[thrust_afterburner]
+value = 132389.8
+unit = "N"
+class = "P"
+source = "redstar-su-27sm2"
+ref = "Power-plant"
+note = "13 500 kgf convertis en N"
+
+[sfc_dry]
+value = 0.0000225
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques à sec publiées de 12 turbofans à postcombustion"
+
+[sfc_afterburner]
+value = 0.0000516
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne des consommations spécifiques avec postcombustion publiées de 10 turbofans à postcombustion"
+
+[thrust_dry]
+value = 83000.0
+unit = "N"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind", "thrust_afterburner"]
+note = "poussée avec postcombustion × rapport moyen sec / postcombustion (0.627) de 19 turbofans publiés"

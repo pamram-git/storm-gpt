@@ -1,0 +1,27 @@
+key = "magura-v5-charge"
+name = "Charge militaire du Magura V5"
+kind = "contact-charge"
+nations = ["UA"]
+manufacturer = "SpetsTechnoExport"
+
+[warhead_mass]
+value = 200.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-magura-v5-2024"
+note = "charge de combat jusqu'à 200 kg ; charge utile de 320 kg ; jusqu'à 300 kg selon wikipedia-magura-v5"
+
+[explosive_mass]
+value = 200.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-magura-v5-2024"
+note = "la charge de combat est l'explosif emporté ; type d'explosif non publié (facteur TNT calculé)"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "charge de contact : explosif non publié, compté comme du TNT"

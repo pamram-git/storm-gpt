@@ -1,0 +1,10 @@
+key = "isus-90-20"
+name = "STN Atlas ISUS 90-20"
+kind = "sonar-submarine"
+manufacturer = "Atlas Elektronik"
+
+[arrays]
+value = "suite sonar et système de combat intégrés ISUS 90-20 (détail des antennes non publié)"
+class = "P"
+source = "wikipedia-sauro-class"
+note = "installé lors de la modernisation de 1999 à 2002 (wikipedia-it-sauro)"

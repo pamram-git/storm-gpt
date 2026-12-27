@@ -1,0 +1,15 @@
+key = "ru-btr-80-company"
+name = "Мотострелковая рота на БТР-80"
+nations = ["RU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:btr-80"
+role = "line"
+
+[member.count]
+value = 11
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-btr-82a-company"
+why = "même organisation de compagnie de fusiliers motorisés sur BTR que le BTR-82A (3 sections de 3 véhicules plus 2 au commandement)"

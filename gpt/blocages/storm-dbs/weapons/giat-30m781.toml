@@ -1,0 +1,55 @@
+key = "giat-30m781"
+name = "GIAT 30M781 (30 mm)"
+official = "30M781"
+kind = "gun"
+manufacturer = "Nexter (GIAT Industries)"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-giat-30"
+note = "cartouche 30 × 113 mm B (ADEN/DEFA)"
+
+[mass]
+value = 65.0
+unit = "kg"
+class = "P"
+source = "wikipedia-giat-30"
+note = "système complet"
+
+[rate_of_fire]
+value = 12.5
+unit = "Hz"
+class = "P"
+source = "wikipedia-giat-30"
+note = "750 coups par minute"
+
+[muzzle_velocity]
+value = 810.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-giat-30"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "E"
+like = "dbs:weapon:m230"
+why = "portée non publiée ; canon de 30 mm d hélicoptère de combat de même cartouche courte et de même vitesse initiale (805 m/s) que le M230"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

@@ -1,0 +1,152 @@
+key = "kub"
+name = "Kub (2P25)"
+category = "medium-range-air-defence"
+nations = ["PL", "RO", "BG"]
+official = "2К12 «Куб»"
+nato = "SA-6 Gainful"
+
+[in_service]
+value = 1967
+unit = "year"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "accepté en service le 23 janvier 1967 ; Kub-M1 en 1973, Kub-M3 en 1976, Kub-M4 en 1978 ; Pologne : 20, Roumanie : 32, Bulgarie : nombre inconnu (Wikipedia, 2024)"
+
+[length]
+value = 7.389
+unit = "m"
+class = "P"
+source = "armyrecognition-sa-6"
+note = "véhicule 2P25 avec ses missiles"
+
+[width]
+value = 3.18
+unit = "m"
+class = "P"
+source = "armyrecognition-sa-6"
+
+[height]
+value = 3.45
+unit = "m"
+class = "P"
+source = "armyrecognition-sa-6"
+note = "missiles compris"
+
+[mass_combat]
+value = 19500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "2P25 avec trois missiles"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-2k12-kub"
+
+[chassis]
+value = "GM-578"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "châssis chenillé GM-578 (2P25) ; radar 1S91 sur châssis GM-568 distinct"
+
+[reaction_time]
+value = 24.0
+unit = "s"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "22 à 24 s pour les Kub-M1 et M3, 24 s pour le Kub-M4, 26 à 28 s pour le Kub d origine"
+
+[visual_range]
+value = 5900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 270.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 405.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 270.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 405.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[speed_max_road]
+value = 17.8
+unit = "m/s"
+class = "C"
+model = "gm-chassis-v1"
+inputs = ["chassis"]
+note = "vitesse sur route publiée de 8 autre(s) véhicule(s) sur châssis GM"
+
+[[sensor]]
+key = "dbs:sensor:1s91"
+source = "wikipedia-2k12-kub"
+note = "radar 1S91 sur véhicule séparé, rattaché au lanceur dans ce modèle ; une batterie compte un 1S91 et quatre lanceurs 2P25 à trois missiles"
+
+[[store]]
+key = "dbs:munition:3m9"
+source = "wikipedia-2k12-kub"
+
+[store.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-2k12-kub"
+note = "trois missiles prêts au tir sur la plate-forme tournante"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-2k12-kub", "armyrecognition-sa-6"]
+updated = "2026-12-02"
+en = '''The 2K12 Kub (NATO name SA-6 Gainful) is a Soviet mobile surface-to-air missile system for low and medium altitudes, developed from 1958 and accepted into service on 23 January 1967. It was upgraded to the Kub-M1 (1973), M3 (1976) and M4 (1978). In STORM it is used by Poland (20 systems in 2024), Romania (32) and Bulgaria, which has an unknown number.
+
+A battery has one 1S91 radar vehicle and four 2P25 launchers, each with three missiles, plus transport vehicles with spare missiles. The 2P25 is tracked, on a GM-578 chassis; it measures 7.39 m long, 3.18 m wide and 3.45 m high, weighs 19.5 tonnes with three missiles and has a crew of three. The 1S91 radar acquires targets at up to 75 km and begins illuminating them from about 28 km. The 3M9 missile uses command guidance and semi-active radar homing; its effective range is 4 to 24 km and its altitude 50 to 14 000 m. The reaction time is 24 seconds for the Kub-M4. The 1S91 stands on a separate vehicle, but is tied to the launcher in this model.
+
+In STORM the Kub is a medium-range, mobile air defence battery that can follow ground forces. Its main limitation is its dependence on a single radar that emits a strong signal, which anti-radiation missiles and electronic warfare can attack, and its small stock of ready missiles.'''
+fr = '''Le 2K12 Kub (désignation OTAN SA-6 Gainful) est un système sol-air mobile soviétique pour basse et moyenne altitude, développé à partir de 1958 et accepté en service le 23 janvier 1967. Il a évolué en Kub-M1 (1973), M3 (1976) et M4 (1978). Dans STORM, il est employé par la Pologne (20 systèmes en 2024), la Roumanie (32) et la Bulgarie, qui en a un nombre inconnu.
+
+Une batterie comprend un véhicule radar 1S91 et quatre lanceurs 2P25 de trois missiles chacun, plus des véhicules de transport avec des missiles de rechange. Le 2P25 est chenillé, sur châssis GM-578 ; il mesure 7,39 m de long, 3,18 m de large et 3,45 m de haut, pèse 19,5 tonnes avec ses trois missiles et compte trois hommes d'équipage. Le radar 1S91 acquiert les cibles jusqu'à 75 km et commence l'illumination à partir d'environ 28 km. Le missile 3M9 utilise un guidage par ordres puis un autodirecteur radar semi-actif ; sa portée efficace est de 4 à 24 km et son altitude de 50 à 14 000 m. Le temps de réaction est de 24 secondes pour le Kub-M4. Le 1S91 est sur un véhicule distinct, mais il est rattaché au lanceur dans ce modèle.
+
+Dans STORM, le Kub est une batterie de défense aérienne mobile de moyenne portée, capable de suivre les forces terrestres. Sa principale limite est sa dépendance à un radar unique à forte émission, que les missiles antiradiation et la guerre électronique peuvent attaquer, et son faible stock de missiles prêts.'''
+
+[image]
+file = "images/ground/kub.webp"
+title = "2K12 Kub pic1.JPG"
+author = "Alf van Beem"
+license = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0"
+page = "https://commons.wikimedia.org/wiki/File:2K12_Kub_pic1.JPG"
+illustration = true
+note = "2K12 Kub (musée)"

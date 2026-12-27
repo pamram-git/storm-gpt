@@ -1,0 +1,18 @@
+key = "type-968"
+name = "Marconi Type 968"
+official = "Type 968"
+kind = "radar-naval-volume-search"
+manufacturer = "Marconi Radar"
+
+[band]
+value = "E/F"
+class = "P"
+source = "imarest-sea-wolf"
+note = "indication d objectifs à courte portée et veille surface"
+
+[range_max]
+value = 60000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:furke-2"
+why = "portée non publiée dans une source admise ; radar d indication d objectifs à courte portée en bande E/F, pris égal au Furke-2 de même bande et de même rôle"

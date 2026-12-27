@@ -1,0 +1,10 @@
+key = "s-80-sonar-suite"
+name = "Sonars du S-80 Plus"
+kind = "sonar-submarine"
+manufacturer = "Navantia"
+
+[arrays]
+value = "sonars actifs et passifs (détail non publié), système de combat VC 9.0 SCA"
+class = "P"
+source = "wikipedia-s-80-plus"
+ref = "Sensors"

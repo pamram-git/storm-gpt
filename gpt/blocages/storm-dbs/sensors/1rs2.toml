@@ -1,0 +1,35 @@
+key = "1rs2"
+name = "1RS2 (Pantsir-S1)"
+kind = "radar-ground-air-search"
+manufacturer = "KBP"
+
+[range_max]
+value = 26000.0
+unit = "m"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "Radar"
+note = "poursuite à 24 à 28 km d une cible de 2 m², milieu retenu ; détection à 32 à 36 km"
+
+[range_ref_rcs]
+value = 2.0
+unit = "m2"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "Radar"
+
+[illumination_channels]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-pantsir"
+ref = "Fire control"
+note = "poursuite et guidage contre quatre cibles à la fois"
+
+[range_1m2]
+value = 21900.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"

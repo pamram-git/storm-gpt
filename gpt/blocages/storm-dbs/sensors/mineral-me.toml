@@ -1,0 +1,11 @@
+key = "mineral-me"
+name = "Mineral-ME"
+kind = "radar-naval-surface-targeting"
+manufacturer = "Granit-Elektron"
+
+[range_max]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "roe-22800-catalog"
+note = "cible de surface, jusqu à 450 km (au-delà de l horizon)"

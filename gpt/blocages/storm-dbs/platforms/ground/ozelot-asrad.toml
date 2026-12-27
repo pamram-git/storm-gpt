@@ -1,0 +1,144 @@
+key = "ozelot-asrad"
+name = "Ozelot (Wiesel 2 LeFlaSys, Stinger)"
+category = "short-range-air-defence"
+nations = ["DE"]
+manufacturer = "Rheinmetall Landsysteme (Wiesel 2) ; missiles Raytheon"
+official = "Waffenträger Ozelot, leichtes Flugabwehrsystem (LeFlaSys)"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "bundeswehr-ozelot"
+note = "introduit à partir de 2001 ; Wikipedia donne 2001 pour l ensemble de la famille Wiesel 2"
+
+[chassis]
+value = "Wiesel 2 (chenillé blindé)"
+class = "P"
+source = "bundeswehr-ozelot-aff"
+
+[length]
+value = 3.769
+unit = "m"
+class = "P"
+source = "bundeswehr-ozelot"
+
+[width]
+value = 1.82
+unit = "m"
+class = "P"
+source = "bundeswehr-ozelot"
+
+[height]
+value = 2.55
+unit = "m"
+class = "P"
+source = "bundeswehr-ozelot"
+note = "hauteur maximale"
+
+[mass_combat]
+value = 4300.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-ozelot"
+note = "configuration de combat ; 3,6 t à vide"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "bundeswehr-ozelot"
+
+[power]
+value = 81000.0
+unit = "W"
+class = "P"
+source = "wikipedia-wiesel-2"
+note = "diesel Volkswagen 1,9 L turbocompressé de 81 kW (109 ch) de la famille Wiesel 2, boîte automatique ZF ; puissance propre à l Ozelot non publiée"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "bundeswehr-ozelot"
+note = "70 km/h"
+
+[visual_range]
+value = 4400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 70.1
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 105.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 70.1
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 105.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:fim-92-stinger"
+source = "bundeswehr-ozelot-aff"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "bundeswehr-ozelot-aff"
+note = "quatre Stinger prêts au tir dans le lanceur multiple (deux caissons) ; le tableau de la Bundeswehr indique huit missiles en tout"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["bundeswehr-ozelot", "bundeswehr-ozelot-aff", "wikipedia-wiesel-2"]
+updated = "2026-12-02"
+en = '''The Ozelot is the weapon carrier of the German Army's light air defence system, LeFlaSys (leichtes Flugabwehrsystem). It is built on the Wiesel 2, the stretched airborne tracked vehicle made by Rheinmetall Landsysteme, and was introduced from 2001. Within the system it works alongside reconnaissance and fire control vehicles, which carry the radar and pass target data to the launchers, so that small air defence teams can follow airborne and light forces.
+
+The vehicle is 3.77 m long, 1.82 m wide and 2.55 m high at its tallest point, and weighs about 4.3 tonnes in combat order. A turbocharged 1.9 litre Volkswagen diesel of 81 kW, common to the Wiesel 2 family, gives a road speed of 70 km/h. The crew is two. The turret holds a multiple launcher with two boxes and four FIM-92 Stinger missiles ready to fire; the Bundeswehr lists eight missiles carried in all. A version with vertical cells for the LFK NG missile has been studied but is not represented.
+
+In STORM the Ozelot is a mobile short-range air defence vehicle that can keep pace with light units, and its main limitation is the short reach of the Stinger, which leaves it exposed to aircraft firing from stand-off range.'''
+fr = '''L'Ozelot est le porteur d'armes du système de défense aérienne légère de l'armée de terre allemande, le LeFlaSys (leichtes Flugabwehrsystem). Il repose sur le Wiesel 2, le chenillé aéromobile allongé de Rheinmetall Landsysteme, et a été mis en service à partir de 2001. Dans le système, il travaille avec des véhicules de reconnaissance et de conduite de tir, porteurs du radar, qui transmettent les données de cibles aux lanceurs : de petites équipes de défense aérienne peuvent ainsi suivre les forces aéroportées et légères.
+
+Le véhicule mesure 3,77 m de long, 1,82 m de large et 2,55 m de haut au point le plus élevé, pour une masse d'environ 4,3 tonnes en ordre de combat. Un diesel Volkswagen turbocompressé de 1,9 litre et 81 kW, commun à la famille Wiesel 2, lui donne 70 km/h sur route. L'équipage est de deux hommes. La tourelle porte un lanceur multiple à deux caissons et quatre missiles FIM-92 Stinger prêts au tir ; la Bundeswehr indique huit missiles emportés en tout. Une version à cellules verticales pour le missile LFK NG a été étudiée mais n'est pas représentée.
+
+Dans STORM, l'Ozelot est un véhicule de défense aérienne à courte portée capable de suivre les unités légères, et sa principale limite est la faible allonge du Stinger, qui le laisse exposé aux aéronefs tirant à distance de sécurité.'''
+
+[image]
+file = "images/ground/ozelot-asrad.webp"
+title = "FlaRakWaTrg Ozelot (24383502387).jpg"
+author = "Triple-green"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:FlaRakWaTrg_Ozelot_%2824383502387%29.jpg"
+illustration = true
+note = "Exemplaire du Deutsches Panzermuseum de Munster"

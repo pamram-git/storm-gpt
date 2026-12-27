@@ -1,0 +1,83 @@
+key = "atacms-m39"
+name = "MGM-140A ATACMS Block I (M39)"
+kind = "ballistic-missile"
+nations = ["US", "UA", "PL", "RO"]
+manufacturer = "Lockheed Martin"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "wikipedia-atacms"
+note = "ATACMS en service en 1991"
+
+[mass]
+value = 1667.0
+unit = "kg"
+class = "P"
+source = "wikipedia-atacms"
+
+[length]
+value = 3.975
+unit = "m"
+class = "P"
+source = "wikipedia-atacms"
+
+[diameter]
+value = 0.61
+unit = "m"
+class = "P"
+source = "wikipedia-atacms"
+
+[warhead_mass]
+value = 591.0
+unit = "kg"
+class = "P"
+source = "wikipedia-atacms"
+note = "950 sous-munitions M74"
+
+[warhead_type]
+value = "cluster"
+class = "P"
+source = "wikipedia-atacms"
+
+[guidance]
+value = "inertial"
+class = "P"
+source = "wikipedia-atacms"
+
+[range_max]
+value = 165000.0
+unit = "m"
+class = "P"
+source = "wikipedia-atacms"
+note = "165 km au tableau (100 milles dans le texte)"
+
+[range_min]
+value = 25000.0
+unit = "m"
+class = "P"
+source = "wikipedia-atacms"
+
+[speed_max]
+value = 1000.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-atacms"
+note = "Mach 3 environ"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 224.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

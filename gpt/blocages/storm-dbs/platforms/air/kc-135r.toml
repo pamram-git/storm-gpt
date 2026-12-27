@@ -1,0 +1,240 @@
+key = "kc-135r"
+name = "Boeing KC-135R Stratotanker"
+category = "tanker"
+nations = ["TR"]
+manufacturer = "Boeing"
+official = "KC-135R Stratotanker"
+derived_from = "Boeing 367-80"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "strasam-turkish-air-refuelling"
+note = "escadrille 101 opérationnelle le 24 juillet 1995 avec deux KC-135R prêtés par les États-Unis ; sept KC-135R livrés de décembre 1997 à juillet 1998 à Incirlik ; modernisation Pacer CRAG Block 45 des sept appareils (overtdefense-turkish-kc-135r-2022) ; remplacement par un KC-46A ou un A330 MRTT à l'étude (theaviationist-turkey-tanker-2025)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "pilote, copilote et opérateur de perche ; un navigateur sur certaines missions"
+
+[length]
+value = 41.53
+unit = "m"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+
+[span]
+value = 39.88
+unit = "m"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+
+[height]
+value = 12.7
+unit = "m"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+
+[wing_area]
+value = 226.0
+unit = "m2"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+
+[mass_empty]
+value = 44630.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "98 392 livres ; 56 245 kg à vide en ordre d'exploitation"
+
+[mass_max]
+value = 146284.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "322 500 livres"
+
+[fuel_internal]
+value = 90718.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "200 000 livres (29 850 gallons US), dont une grande part transférable"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-kc-135"
+note = "turboréacteurs à double flux"
+
+[payload_max]
+value = 38000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "83 000 livres de fret, ou 80 passagers, ou six palettes 463L"
+
+[speed_max]
+value = 259.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "933 km/h (Mach 0,9)"
+
+[speed_cruise]
+value = 236.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "850 km/h à 9 100 m"
+
+[range_ferry]
+value = 17727000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "9 572 milles marins ; 2 400 km avec 68 t de carburant transférable"
+
+[ceiling]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "50 000 pieds"
+
+[climb_rate]
+value = 25.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+note = "4 900 pieds par minute"
+
+[rcs_front]
+value = 56.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 168.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 67.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 224.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00512
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 21800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:f108-cf-100"
+count = 4
+source = "wikipedia-kc-135"
+ref = "Specifications (KC-135R)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-kc-135", "strasam-turkish-air-refuelling", "overtdefense-turkish-kc-135r-2022", "theaviationist-turkey-tanker-2025"]
+updated = "2026-12-02"
+en = '''The KC-135R Stratotanker is the four-engine aerial refuelling aircraft built by Boeing from the Boeing 367-80 prototype. The Turkish Air Force's 101 Squadron became operational on 24 July 1995 with two aircraft lent by the United States; seven KC-135R were delivered from December 1997 to July 1998 at Incirlik, and all seven have since received the Pacer CRAG Block 45 upgrade. A KC-46A or an A330 MRTT is under study as a replacement.
+
+The aircraft is 41.53 m long with a span of 39.88 m and a height of 12.7 m. Empty mass is 44 630 kg and maximum mass 146 284 kg. It carries 90 718 kg of fuel, much of it transferable, and has a ferry range of about 17 700 km. Four CFM F108 turbofans give a maximum speed of 259 m/s and a ceiling of 15 000 m. The crew is three: pilot, co-pilot and boom operator.
+
+In STORM the tanker extends the reach of Turkish fighters and surveillance aircraft. Its main limit is that it is large, slow and unarmed, with no self-protection beyond decoys, so it must stay behind the fighter screen.'''
+fr = '''Le KC-135R Stratotanker est l'avion ravitailleur quadrimoteur construit par Boeing à partir du prototype Boeing 367-80. L'escadrille 101 de l'armée de l'air turque est devenue opérationnelle le 24 juillet 1995 avec deux appareils prêtés par les États-Unis ; sept KC-135R ont été livrés de décembre 1997 à juillet 1998 à Incirlik, et les sept ont depuis reçu la modernisation Pacer CRAG Block 45. Un KC-46A ou un A330 MRTT est à l'étude pour le remplacer.
+
+L'avion mesure 41,53 m de long pour 39,88 m d'envergure et 12,7 m de haut. La masse à vide est de 44 630 kg et la masse maximale de 146 284 kg. Il emporte 90 718 kg de carburant, en grande partie transférable, et sa distance de convoyage est d'environ 17 700 km. Quatre turboréacteurs CFM F108 lui donnent une vitesse maximale de 259 m/s et un plafond de 15 000 m. L'équipage compte trois personnes : pilote, copilote et opérateur de perche.
+
+Dans STORM, le ravitailleur prolonge le rayon d'action des chasseurs et des avions de surveillance turcs. Sa principale limite est d'être grand, lent et non armé, sans autoprotection hormis les leurres, et il doit donc rester derrière l'écran de chasseurs.'''
+
+[image]
+file = "images/air/kc-135r.webp"
+title = "KC-135R Stratotanker (62-3567) of the Turkish Air Force arrives 2016 RIAT 7Jul2016 arp.jpg"
+author = "Adrian Pingstone"
+license = "Public domain"
+license_url = "https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain"
+page = "https://commons.wikimedia.org/wiki/File:KC-135R_Stratotanker_(62-3567)_of_the_Turkish_Air_Force_arrives_2016_RIAT_7Jul2016_arp.jpg"
+illustration = true
+note = "KC-135R turc 62-3567"

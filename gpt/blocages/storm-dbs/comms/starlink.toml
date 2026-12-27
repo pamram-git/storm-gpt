@@ -1,0 +1,10 @@
+key = "starlink"
+name = "Starlink (terminal satellite)"
+kind = "satellite-terminal"
+manufacturer = "SpaceX"
+
+[line_of_sight]
+value = "non"
+class = "P"
+source = "janes-magura-eurosatory-2024"
+note = "liaison par satellite, sans limite de distance au sol ; le Magura V5 parcourt jusqu à 450 milles nautiques grâce à elle ou à la radio maillée avec relais aérien"

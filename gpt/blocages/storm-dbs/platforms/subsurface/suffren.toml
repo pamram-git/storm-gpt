@@ -1,0 +1,224 @@
+key = "suffren"
+name = "Suffren (Barracuda)"
+official = "Sous-marin nucléaire d attaque classe Suffren"
+category = "ssn"
+nations = ["FR"]
+manufacturer = "Naval Group"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "wikipedia-suffren"
+note = "Suffren le 6 novembre 2020 ; Duguay-Trouin 2023, Tourville 2024, De Grasse 2026"
+
+[length]
+value = 99.5
+unit = "m"
+class = "P"
+source = "wikipedia-suffren"
+
+[beam]
+value = 8.8
+unit = "m"
+class = "P"
+source = "wikipedia-suffren"
+
+[draught]
+value = 7.3
+unit = "m"
+class = "P"
+source = "wikipedia-suffren"
+
+[displacement_surfaced]
+value = 4765000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-suffren"
+
+[displacement_submerged]
+value = 5300000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-suffren"
+
+[speed_max_surfaced]
+value = 7.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-suffren"
+note = "14 nœuds"
+
+[speed_max_submerged]
+value = 12.86
+unit = "m/s"
+class = "P"
+source = "wikipedia-suffren"
+note = "25 nœuds"
+
+[depth_operational]
+value = 350.0
+unit = "m"
+class = "P"
+source = "wikipedia-suffren"
+note = "immersion d essai supérieure à 350 m"
+
+[power]
+value = 20000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-suffren"
+note = "deux groupes turbo-générateurs de 10 MW (réacteur K15 de 150 MW thermiques), hydrojet électrique"
+
+[crew]
+value = 60
+unit = "persons"
+class = "P"
+source = "wikipedia-suffren"
+note = "12 officiers et 48 officiers mariniers"
+
+[rcs_mean]
+value = 89.2
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 535 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 44.6
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 178.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 53.5
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 89.2
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store_group]]
+key = "tubes-533"
+name = "4 tubes de 533 mm, 20 armes"
+members = ["dbs:munition:f21", "dbs:munition:mdcn", "dbs:munition:exocet-sm39", "dbs:munition:fg29"]
+default = "dbs:munition:f21"
+
+[store_group.capacity]
+value = 20
+unit = "1"
+class = "P"
+source = "wikipedia-suffren"
+note = "20 emplacements : F21, MdCN, Exocet SM39 Mod 2, mines FG29 (mines non modélisées par le moteur)"
+
+[[store]]
+key = "dbs:munition:f21"
+source = "wikipedia-suffren"
+group = "tubes-533"
+
+[[store]]
+key = "dbs:munition:mdcn"
+source = "wikipedia-suffren"
+group = "tubes-533"
+
+[[store]]
+key = "dbs:munition:exocet-sm39"
+source = "wikipedia-suffren"
+group = "tubes-533"
+
+[[store]]
+key = "dbs:munition:fg29"
+source = "wikipedia-suffren"
+group = "tubes-533"
+
+[[sensor]]
+key = "dbs:sensor:ums-3000"
+source = "wikipedia-suffren"
+note = "sonar de coque et de flanc ; antenne remorquée DSUV 62C non saisie à part"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/suffren.webp"
+title = "Suffren at Cape Brun off Toulon on 26 July 2020.jpg"
+author = "Xavier Grolet"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Suffren_at_Cape_Brun_off_Toulon_on_26_July_2020.jpg"
+
+[description]
+sources = ["wikipedia-suffren"]
+updated = "2026-11-30"
+en = '''The Suffren class, developed under the Barracuda programme, is the new generation of French nuclear-powered attack submarines, built by Naval Group at Cherbourg with nuclear propulsion by TechnicAtome. Six boats are to replace the Rubis class; the first, Suffren, was commissioned in 2020.
+
+About 99 metres long and 5,300 tonnes submerged, the Suffren is considerably larger than the Rubis. Its pressurised-water reactor, derived from that of the aircraft carrier Charles de Gaulle, drives a pump-jet propulsor, and the boat combines high speed with very low radiated noise. The UMS 3000 sonar suite, optronic masts and a modern combat system give it a strong capacity for detection and intelligence gathering.
+
+Four 533 mm tubes and a magazine of 20 weapons carry F21 heavyweight torpedoes, SM39 Exocet anti-ship missiles, FG29 mines and, for the first time on a French attack submarine, MdCN naval cruise missiles for land strikes at long range. A dry deck shelter can be fitted behind the sail to deploy special forces and their underwater vehicles. The crew numbers about 60.
+
+In STORM the Suffren is a French nuclear attack submarine, fast, discreet and able to strike far inland with its cruise missiles.'''
+fr = '''La classe Suffren, issue du programme Barracuda, est la nouvelle génération de sous-marins nucléaires d'attaque français, construite par Naval Group à Cherbourg, la propulsion nucléaire étant fournie par TechnicAtome. Six unités doivent remplacer les Rubis ; la première, le Suffren, est entrée en service en 2020.
+
+Long d'environ 99 mètres pour 5 300 tonnes en plongée, le Suffren est bien plus grand que les Rubis. Son réacteur à eau pressurisée, dérivé de celui du porte-avions Charles de Gaulle, entraîne une propulsion par hydrojet, et le sous-marin allie grande vitesse et très faible bruit rayonné. L'ensemble sonar UMS 3000, des mâts optroniques et un système de combat moderne lui donnent une forte capacité de détection et de renseignement.
+
+Quatre tubes de 533 mm et une soute de 20 armes emportent des torpilles lourdes F21, des missiles antinavires Exocet SM39, des mines FG29 et, pour la première fois sur un sous-marin d'attaque français, des missiles de croisière navals MdCN pour frapper la terre à grande distance. Un hangar de pont peut être installé derrière le massif pour déployer des forces spéciales et leurs engins sous-marins. L'équipage compte environ 60 personnes.
+
+Dans STORM, le Suffren est un sous-marin nucléaire d'attaque français, rapide, discret et capable de frapper loin dans les terres avec ses missiles de croisière.'''
+
+[[ship]]
+name = "Suffren"
+pennant = "S635"
+commissioned = 2020
+status = "active"
+source = "wikipedia-suffren"
+
+[[ship]]
+name = "Duguay-Trouin"
+pennant = "S636"
+commissioned = 2023
+status = "active"
+source = "wikipedia-suffren"
+
+[[ship]]
+name = "Tourville"
+pennant = "S637"
+commissioned = 2024
+status = "active"
+source = "wikipedia-suffren"
+
+[[ship]]
+name = "De Grasse"
+pennant = "S638"
+commissioned = 2026
+status = "active"
+source = "wikipedia-suffren"
+note = "livré en juin 2026 ; montée en puissance vers la pleine capacité"

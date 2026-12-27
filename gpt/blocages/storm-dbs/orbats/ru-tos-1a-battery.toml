@@ -1,0 +1,15 @@
+key = "ru-tos-1a-battery"
+name = "Батарея ТОС-1А «Солнцепёк»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:tos-1a"
+role = "launcher"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "batteries généralement de six TOS-1 ou TOS-1A (Grau et Bartles, p. 320) ; véhicules de rechargement TZM non listés"

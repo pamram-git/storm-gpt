@@ -1,0 +1,15 @@
+key = "fi-f-a-18c-squadron"
+name = "Hävittäjälentolaivue F/A-18 Hornet"
+nations = ["FI"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-a-18c"
+role = "line"
+
+[member.count]
+value = 30
+unit = "1"
+class = "P"
+source = "wikipedia-en-finnish-air-force"
+note = "60 Hornet (53 C, 7 D) pour les deux escadrons de chasse 11 et 31 : 30 par escadron, valeur déduite"

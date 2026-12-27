@@ -1,0 +1,78 @@
+key = "geran-2"
+name = "Shahed-136 / Geran-2"
+official = "Герань-2"
+kind = "loitering-munition"
+nations = ["IR", "RU"]
+manufacturer = "Shahed Aviation Industries ; JSC Alabuga (Geran-2)"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "wikipedia-shahed-136"
+note = "premier emploi relevé en septembre 2022"
+
+[mass]
+value = 200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-shahed-136"
+
+[length]
+value = 3.5
+unit = "m"
+class = "P"
+source = "wikipedia-shahed-136"
+
+[span]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-shahed-136"
+
+[warhead_mass]
+value = 50.0
+unit = "kg"
+class = "P"
+source = "wikipedia-shahed-136"
+note = "90 kg pour la version russe postérieure à 2024"
+
+[range_max]
+value = 2500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-shahed-136"
+note = "estimations de 970 à 2 500 km dans le texte"
+
+[speed_cruise]
+value = 51.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-shahed-136"
+note = "environ 185 km/h, vitesse maximale publiée prise comme vitesse de croisière"
+
+[propulsion]
+value = "piston (MD-550)"
+class = "P"
+source = "wikipedia-shahed-136"
+
+[guidance]
+value = "satellite (GNSS) and inertial"
+class = "P"
+source = "wikipedia-shahed-136"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 18.9
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

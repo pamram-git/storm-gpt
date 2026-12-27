@@ -1,0 +1,125 @@
+key = "d-30"
+name = "D-30 122 mm (pièce)"
+category = "towed-artillery"
+nations = ["FI", "RU"]
+official = "122 mm haubitsa 2A18 (D-30) ; 122 H 63 en Finlande"
+
+[in_service]
+value = 1963
+unit = "year"
+class = "P"
+source = "wikipedia-2a18"
+note = "entrée en service soviétique en 1963 (1960 dans l introduction de Wikipedia) ; Finlande : 474 sous la désignation 122 H 63 selon la liste de l armée finlandaise ; non confirmé en Bulgarie dans les sources consultées"
+
+[mass_combat]
+value = 3150.0
+unit = "kg"
+class = "P"
+source = "wikipedia-2a18"
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "globalsecurity-d-30"
+
+[length]
+value = 5.4
+unit = "m"
+class = "P"
+source = "fas-d-30"
+note = "position de route ; Army Recognition donne 5,4 × 2,2 × 1,8 m"
+
+[width]
+value = 1.9
+unit = "m"
+class = "P"
+source = "fas-d-30"
+note = "position de route ; Army Recognition donne 5,4 × 2,2 × 1,8 m"
+
+[height]
+value = 1.6
+unit = "m"
+class = "P"
+source = "fas-d-30"
+note = "position de route ; Army Recognition donne 5,4 × 2,2 × 1,8 m"
+
+[speed_max_road]
+value = 16.67
+unit = "m/s"
+class = "P"
+source = "fas-d-30"
+note = "60 km/h en remorquage ; le texte de la même page dit 80 km/h"
+
+[visual_range]
+value = 2800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 144.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 216.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 144.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 216.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:2a18"
+source = "wikipedia-2a18"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-2a18", "globalsecurity-d-30"]
+updated = "2026-12-02"
+en = '''The D-30 (2A18) is a Soviet 122 mm towed howitzer, designed by the Petrov bureau at Artillery Plant No. 9 in Sverdlovsk in the 1950s to replace the M-30, and entering service in the early 1960s. In STORM it is used by Finland, where it is designated 122 H 63 and nicknamed the "hectare gun" for the area its fragments cover. The army list shows 474 pieces.
+
+The gun weighs 3 150 kg and is operated by eight men. Its main feature is its three-legged mount, which lets it traverse through 360 degrees quickly. It fires separate-loading ammunition with variable charges. The standard shell weighs 21.8 kg; range is about 15.3 km with a conventional high-explosive round and 21.9 km with a rocket-assisted one. The sustained rate is five or six rounds per minute and the maximum six to eight, though the source doubts that rate in indirect fire. It also has a HEAT round capable of piercing 460 mm of steel armour.
+
+In STORM the D-30 is a light, simple divisional howitzer for general support. Its main limitation is its modest range and the absence of any protection for the crew.'''
+fr = '''Le D-30 (2A18) est un obusier tracté soviétique de 122 mm, conçu par le bureau Petrov à l'usine d'artillerie n° 9 de Sverdlovsk dans les années 1950 pour remplacer le M-30, et entré en service au début des années 1960. Dans STORM, il est employé par la Finlande, où il est désigné 122 H 63 et surnommé le « canon hectare » d'après la surface couverte par ses éclats. La liste de l'armée en compte 474 exemplaires.
+
+La pièce pèse 3 150 kg et est servie par huit hommes. Sa caractéristique principale est son affût à trois pieds, qui permet une rotation rapide sur 360 degrés. Elle tire des munitions à chargement séparé avec charges variables. L'obus standard pèse 21,8 kg ; la portée est d'environ 15,3 km avec un obus explosif classique et de 21,9 km avec un obus à propulsion additionnelle. La cadence soutenue est de cinq ou six coups par minute et le maximum de six à huit, bien que la source doute de cette cadence en tir indirect. Un obus à charge creuse peut aussi percer 460 mm d'acier.
+
+Dans STORM, le D-30 est un obusier divisionnaire léger et simple pour l'appui général. Sa principale limite est sa portée modeste et l'absence de toute protection pour les servants.'''
+
+[image]
+file = "images/ground/d-30.webp"
+title = "122 mm howitzer 2A18 (D-30).jpg"
+author = "D'oh Boy (Mark Holloway)"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:122_mm_howitzer_2A18_%28D-30%29.jpg"
+illustration = true
+note = "D-30 (2A18)"

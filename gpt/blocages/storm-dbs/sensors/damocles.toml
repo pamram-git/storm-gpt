@@ -1,0 +1,31 @@
+key = "damocles"
+name = "Thales Damocles"
+official = "Damoclès"
+kind = "targeting-pod"
+manufacturer = "Thales"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "wikipedia-damocles"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "thales-damocles"
+note = "imageur infrarouge 3 à 5 µm à détecteur de troisième génération"
+
+[flir_fov_narrow]
+value = 0.017453
+unit = "rad"
+class = "P"
+source = "thales-damocles"
+note = "champ étroit 1° × 0,75°"
+
+[flir_pixels]
+value = 640
+unit = "1"
+class = "E"
+like = "dbs:sensor:litening-iii"
+why = "format du détecteur non publié ; nacelle de troisième génération de même époque que le Litening III (640 × 480)"

@@ -1,0 +1,15 @@
+key = "ru-2a65-battery"
+name = "Батарея гаубиц 2А65 «Мста-Б»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:2a65"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-2s19m2-battery"
+why = "batterie de six pièces comme dans les groupes d'artillerie russes de pièces de 152 mm ; effectif de la pièce tractée non publié"

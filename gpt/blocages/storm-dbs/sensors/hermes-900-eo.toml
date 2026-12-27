@@ -1,0 +1,10 @@
+key = "hermes-900-eo"
+name = "Charge optronique du Hermes 900"
+kind = "electro-optical"
+manufacturer = "Elbit Systems"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "elbit-hermes-900"
+note = "charge EO/IR avec désignation laser ; radar à synthèse d'ouverture, renseignement électromagnétique et autres charges selon la configuration"

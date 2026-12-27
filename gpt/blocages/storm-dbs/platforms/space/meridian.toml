@@ -1,0 +1,84 @@
+key = "meridian"
+name = "Meridian"
+official = "Меридиан"
+category = "milsatcom-satellite"
+nations = ["RU"]
+manufacturer = "ISS Reshetnev"
+operator = "Forces armées russes"
+
+[count]
+unit = "1"
+class = "I"
+note = "nombre en service non publié ; série Meridian-M lancée en 2019, 2020, 2022 et 2026 (NASASpaceflight, Space.com) ; compté par les éléments publics retenus (Meridian 8, 9, 10 et Meridian-M 21L au 28/11/2026)"
+
+[first_launch]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-meridian"
+note = "24 décembre 2006"
+
+[perigee]
+value = 900000.0
+unit = "m"
+class = "P"
+source = "wikipedia-meridian"
+note = "orbite Molniya"
+
+[apogee]
+value = 39000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-meridian"
+
+[inclination]
+value = 1.0996
+unit = "rad"
+class = "P"
+source = "wikipedia-meridian"
+note = "63°"
+
+[mass]
+value = 2000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-meridian"
+note = "environ 2 000 kg"
+
+[mission]
+value = "satcom"
+class = "P"
+source = "wikipedia-meridian"
+note = "communications des navires, aéronefs et stations dans l'Arctique, la Sibérie et l'Extrême-Orient"
+
+[tle]
+names = ["MERIDIAN 8", "MERIDIAN 9", "MERIDIAN 10", "MERIDIAN-M 21L"]
+
+[image]
+file = "images/space/meridian.webp"
+title = "Silhouette neutre STORM (aucune photo libre trouvée)"
+author = "STORM"
+license = "CC0"
+page = "https://github.com/pamram-git/storm-dbs"
+
+[description]
+sources = ["wikipedia-meridian"]
+updated = "2026-11-30"
+en = '''Meridian is a series of Russian military communications satellites built by ISS Reshetnev, launched from 2006 to replace the Molniya satellites of the Soviet era. A modernised version, Meridian-M, has followed since the early 2020s.
+
+The satellites fly on highly elliptical Molniya-type orbits, with a perigee of about 900 kilometres and an apogee of about 39,000 kilometres over the northern hemisphere, and an orbital period of about twelve hours. Near the apogee, each satellite hangs for hours high above Russia and the Arctic, regions that geostationary satellites cover poorly. Meridian thus links ships of the Northern Fleet, aircraft and ground stations in the far north and Siberia, and relays communications between Arctic outposts and the rest of the country.
+
+In STORM Meridian is a Russian communications satellite on an elliptical orbit that covers the high latitudes, including the Arctic and the northern seas.'''
+fr = '''Meridian est une série de satellites russes de télécommunications militaires construits par ISS Reshetnev, lancés à partir de 2006 pour remplacer les satellites Molnia de l'époque soviétique. Une version modernisée, Meridian-M, a suivi depuis le début des années 2020.
+
+Les satellites suivent des orbites très elliptiques de type Molnia, avec un périgée d'environ 900 kilomètres et un apogée d'environ 39 000 kilomètres au-dessus de l'hémisphère nord, pour une période d'environ douze heures. Près de l'apogée, chaque satellite reste des heures haut au-dessus de la Russie et de l'Arctique, régions que les satellites géostationnaires couvrent mal. Meridian relie ainsi les navires de la flotte du Nord, les aéronefs et les stations au sol du Grand Nord et de Sibérie, et relaie les communications entre les postes arctiques et le reste du pays.
+
+Dans STORM, Meridian est un satellite russe de télécommunications sur orbite elliptique qui couvre les hautes latitudes, Arctique et mers du Nord compris.'''
+
+[period]
+value = 42515.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

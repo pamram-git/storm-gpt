@@ -1,0 +1,15 @@
+key = "bg-iris-t-slm-battery"
+name = "Батарея IRIS-T SLM"
+nations = ["BG"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:iris-t-slm-launcher"
+role = "launcher"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "defence-industry-bulgaria-iris-t-slm-2026"
+note = "Une unité de tir IRIS-T SLM compte 3 lanceurs, 1 poste de commandement et 1 radar TRML-4D (radar absent de la base bulgare)."

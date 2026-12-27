@@ -1,0 +1,12 @@
+key = "tpe331-5"
+name = "Garrett AiResearch TPE331-5"
+kind = "turboprop"
+manufacturer = "Garrett AiResearch (Honeywell)"
+
+[power_max]
+value = 559000.0
+unit = "W"
+class = "P"
+source = "wikipedia-c-212"
+ref = "Variants (fiche de certification FAA du C-212-CB)"
+note = "559 kW (750 ch) au décollage, moteur des C-212 de première série"

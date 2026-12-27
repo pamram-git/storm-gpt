@@ -1,0 +1,15 @@
+key = "ru-mi-35m-squadron"
+name = "Эскадрилья Ми-35М"
+nations = ["RU"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:mi-35m"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-mi-28n-squadron"
+why = "escadrille d'hélicoptères d'attaque de dix appareils, comme celle de Mi-28N ; effectif non publié"

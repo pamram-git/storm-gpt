@@ -1,0 +1,233 @@
+key = "nh90-tth"
+name = "NH90 TTH"
+category = "utility-helicopter"
+nations = ["DE", "FI", "SE", "IT", "FR", "NL", "ES", "GR"]
+manufacturer = "NHIndustries"
+rotor_layout = "single"
+
+[in_service]
+value = 2007
+unit = "year"
+class = "P"
+source = "wikipedia-nh90"
+note = "Allemagne fin 2006, Finlande à partir de mars 2008"
+
+[length]
+value = 16.13
+unit = "m"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 16.3
+unit = "m"
+class = "P"
+source = "airbus-nh90"
+
+[mass_empty]
+value = 6400.0
+unit = "kg"
+class = "P"
+source = "airbus-nh90"
+ref = "Characteristics"
+
+[mass_normal]
+value = 10000.0
+unit = "kg"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+note = "masse de référence des performances publiées"
+
+[mass_max]
+value = 10600.0
+unit = "kg"
+class = "P"
+source = "airbus-nh90"
+ref = "Characteristics"
+
+[fuel_internal]
+value = 2035.0
+unit = "kg"
+class = "P"
+source = "nhi-nh90"
+ref = "Fuel Capacity"
+
+[speed_max]
+value = 83.3
+unit = "m/s"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+note = "croisière maximale 300 km/h à 10 t"
+
+[speed_cruise]
+value = 72.2
+unit = "m/s"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+note = "croisière économique 260 km/h"
+
+[range_internal]
+value = 982000.0
+unit = "m"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+note = "distance maximale de l appareil de base"
+
+[endurance]
+value = 18000.0
+unit = "s"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+note = "5 heures"
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+
+[climb_rate]
+value = 11.2
+unit = "m/s"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+note = "deux pilotes et un chef de soute ; 20 soldats"
+
+[troops]
+value = 20
+unit = "persons"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+note = "20 soldats équipés ou 12 civières"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Design"
+note = "gaz d'échappement des moteurs traités par un système de suppression infrarouge"
+
+[rcs_front]
+value = 2.99
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 5.98
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 3.59
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 8.97
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 8500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 4.94
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:rtm322-01-9"
+count = 2
+source = "airbus-nh90"
+ref = "Engine"
+note = "ou deux GE T700/CT7 selon les pays"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "defense-fiche-lpm-caiman-terre"
+note = "deux mitrailleuses de sabord (« 2 door guns », Wikipedia) ; MAG 58 de 7,62 mm en autoprotection sur le Caïman français, qui peut aussi porter une M3M de 12,7 mm pour l appui au sol"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-nh90"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/nh90-tth.webp"
+title = "NHIndustries NH90 TTH Italian Army MM81540 EI-223 PAS 2013 01.jpg"
+author = "Julian Herzog (Website)"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:NHIndustries_NH90_TTH_Italian_Army_MM81540_EI-223_PAS_2013_01.jpg"
+
+[description]
+sources = ["wikipedia-nh90"]
+updated = "2026-11-30"
+en = '''The NH90 TTH (Tactical Transport Helicopter) is the land version of the NH90, the medium twin-engine helicopter developed in the 1990s by the NHIndustries consortium for the armed forces of several European countries. The first fully fly-by-wire production helicopter, it has a largely composite airframe, a rear ramp and a cabin able to carry about twenty equipped soldiers, a light vehicle or stretchers for medical evacuation.
+
+It entered service in the late 2000s and replaced Puma, Bell UH-1, Super Frelon and other older types in many armies. Depending on the customer it is powered by Rolls-Royce Turbomeca RTM322 or General Electric T700 turboshafts. France calls it the Caïman, and it has been used in Afghanistan, Mali and many humanitarian operations.
+
+The programme suffered from delays, high support costs and low availability, which led some customers, such as Australia, Norway and Sweden, to withdraw it early. It remains in service in Germany, Italy, France, Spain, the Netherlands, Finland and Greece, among others. In STORM the NH90 TTH is the tactical transport helicopter of many European armies, for air assault, logistics and casualty evacuation.'''
+fr = '''Le NH90 TTH (Tactical Transport Helicopter) est la version terrestre du NH90, hélicoptère moyen biturbine développé dans les années 1990 par le consortium NHIndustries pour les armées de plusieurs pays européens. Premier hélicoptère de série à commandes de vol entièrement électriques, il a une cellule largement en composites, une rampe arrière et une cabine pouvant accueillir une vingtaine de soldats équipés, un véhicule léger ou des civières pour l'évacuation sanitaire.
+
+Il entre en service à la fin des années 2000 et remplace Puma, Bell UH-1, Super Frelon et d'autres types anciens dans de nombreuses armées. Selon le client, il est propulsé par des turbomoteurs Rolls-Royce Turbomeca RTM322 ou General Electric T700. La France l'appelle Caïman ; il a été employé en Afghanistan, au Mali et dans de nombreuses opérations humanitaires.
+
+Le programme a souffert de retards, de coûts de soutien élevés et d'une faible disponibilité, qui ont conduit certains clients, comme l'Australie, la Norvège et la Suède, à le retirer de manière anticipée. Il reste en service notamment en Allemagne, en Italie, en France, en Espagne, aux Pays-Bas, en Finlande et en Grèce. Dans STORM, le NH90 TTH est l'hélicoptère de transport tactique de nombreuses armées européennes, pour l'assaut héliporté, la logistique et l'évacuation des blessés.'''

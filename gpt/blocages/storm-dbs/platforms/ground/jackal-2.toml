@@ -1,0 +1,143 @@
+key = "jackal-2"
+name = "Jackal 2"
+category = "reconnaissance-vehicle"
+nations = ["GB"]
+manufacturer = "Supacat"
+official = "Mobility Weapon-Mounted Installation Kit (MWMIK)"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "wikipedia-jackal"
+note = "Jackal en service en avril 2008, Jackal 2 à partir de juillet 2009 ; 480 Jackal de tous modèles dans la British Army au 1er avril 2025"
+
+[length]
+value = 5.39
+unit = "m"
+class = "P"
+source = "army-mod-uk-jackal-2"
+
+[width]
+value = 2.0
+unit = "m"
+class = "P"
+source = "army-mod-uk-jackal-2"
+
+[height]
+value = 1.97
+unit = "m"
+class = "P"
+source = "army-mod-uk-jackal-2"
+note = "sans arme"
+
+[mass_combat]
+value = 6650.0
+unit = "kg"
+class = "P"
+source = "wikipedia-jackal"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "army-mod-uk-jackal-2"
+note = "2 + 1 selon la British Army ; Wikipedia indique que le Jackal 2 passe à quatre places"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "army-mod-uk-jackal-2"
+note = "50 mph (80 km/h) selon la British Army ; Wikipedia donne 130 km/h sur route"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-jackal"
+note = "plus de 800 km"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; Wikipedia mentionne un kit de blindage composite et une protection contre les mines renforcée sur le Jackal 2A : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[visual_range]
+value = 3400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 143.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 215.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 143.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 215.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "army-mod-uk-jackal-2"
+note = "mitrailleuse lourde de 12,7 mm sur affût circulaire (ou lance-grenades automatique de 40 mm, non modélisé)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "army-mod-uk-jackal-2"
+note = "mitrailleuse polyvalente L7 de 7,62 mm"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-jackal", "army-mod-uk-jackal-2"]
+updated = "2026-12-01"
+en = '''The Jackal 2 is a British open-topped four-wheeled patrol and reconnaissance vehicle built by Supacat, known in service as the MWMIK (Mobility Weapon-Mounted Installation Kit). The first Jackal entered service in April 2008 in Afghanistan, and the Jackal 2, with more seats and better protection, followed from July 2009. The British Army had 480 Jackals of all marks in April 2025.
+
+Weighing about 6.6 tonnes, the Jackal 2 is designed for speed and long range: more than 800 kilometres without refuelling. Its ring mount carries a 12.7 mm heavy machine gun or a 40 mm automatic grenade launcher, and the crew also has a 7.62 mm general-purpose machine gun. Protection comes from a composite armour kit and a reinforced floor against mines, but the open crew positions leave its occupants exposed.
+
+In STORM the Jackal 2 is a fast, well-armed light reconnaissance vehicle for long-range patrols, which must avoid well-protected enemies.'''
+fr = '''Le Jackal 2 est un véhicule britannique de patrouille et de reconnaissance à quatre roues et à caisse ouverte, construit par Supacat et connu en service sous le nom de MWMIK (Mobility Weapon-Mounted Installation Kit). Le premier Jackal entre en service en avril 2008 en Afghanistan, et le Jackal 2, avec plus de places et une meilleure protection, le suit à partir de juillet 2009. La British Army compte 480 Jackal de tous modèles en avril 2025.
+
+D'environ 6,6 tonnes, le Jackal 2 est conçu pour la vitesse et l'autonomie : plus de 800 kilomètres sans ravitaillement. Son affût circulaire porte une mitrailleuse lourde de 12,7 mm ou un lance-grenades automatique de 40 mm, et l'équipage dispose aussi d'une mitrailleuse polyvalente de 7,62 mm. La protection vient d'un kit de blindage composite et d'un plancher renforcé contre les mines, mais les postes ouverts laissent l'équipage exposé.
+
+Dans STORM, le Jackal 2 est un véhicule de reconnaissance léger, rapide et bien armé, fait pour les patrouilles lointaines, qui doit éviter les ennemis bien protégés.'''
+
+[image]
+file = "images/ground/jackal-2.webp"
+title = "Jackal HMS Albion 1.jpg"
+author = "Antti Leppänen"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Jackal_HMS_Albion_1.jpg"

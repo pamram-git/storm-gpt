@@ -1,0 +1,279 @@
+key = "gaeta-class"
+name = "Gaeta (chasseur de mines)"
+official = "Cacciamine classe Gaeta (Lerici 2a serie)"
+category = "mine-warfare"
+nations = ["IT"]
+manufacturer = "Intermarine"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-lerici-class"
+note = "Gaeta admis le 3 juillet 1992 ; huit navires de la seconde série (classe Gaeta), coque en plastique renforcé de verre amagnétique, dérivée de la classe Lerici (1985) ; refonte à mi-vie de 2010 à 2018"
+
+[length]
+value = 52.5
+unit = "m"
+class = "P"
+source = "naval-technology-gaeta"
+note = "hors tout ; 52,45 m (Shipping Italy, Viareggio) ; Lerici : 50 m"
+
+[beam]
+value = 9.9
+unit = "m"
+class = "P"
+source = "naval-technology-gaeta"
+note = "9,87 m (Shipping Italy)"
+
+[draught]
+value = 2.6
+unit = "m"
+class = "P"
+source = "naval-technology-gaeta"
+note = "3,2 m selon Shipping Italy (Viareggio, 2025) ; 2,9 m dans le cartouche Wikipedia (Lerici)"
+
+[displacement_full]
+value = 697000.0
+unit = "kg"
+class = "P"
+source = "naval-technology-gaeta"
+note = "697 t en charge (Wikipedia, Naval Technology) ; 670 t selon Shipping Italy ; Lerici : 620 à 635 t"
+
+[power]
+value = 1089000.0
+unit = "W"
+class = "P"
+source = "wikipedia-lerici-class"
+note = "un diesel GMT BL-230.8M de 1 089 kW (1 460 ch) sur une hélice à pas variable ; Shipping Italy donne 1 460 kW ; trois diesels Isotta Fraschini ID-36-SS6V et un moteur électrique pour la chasse (1 985 ch au total selon Wikipedia en italien)"
+
+[speed_max]
+value = 7.2
+unit = "m/s"
+class = "P"
+source = "naval-technology-gaeta"
+note = "14 nœuds (15 nœuds selon Shipping Italy) ; 6 nœuds en chasse aux mines"
+
+[range_cruise]
+value = 2778000.0
+unit = "m"
+class = "P"
+source = "naval-technology-gaeta"
+note = "1 500 milles nautiques à 6 nœuds ; Shipping Italy donne 2 500 milles sans vitesse"
+
+[range_cruise_speed]
+value = 3.09
+unit = "m/s"
+class = "P"
+source = "naval-technology-gaeta"
+note = "6 nœuds"
+
+[crew]
+value = 47
+unit = "persons"
+class = "P"
+source = "naval-technology-gaeta"
+note = "4 officiers, 7 plongeurs-démineurs et 36 officiers mariniers et matelots (Wikipedia) ; 51 sur le Viareggio en 2025 (Shipping Italy) ; caisson hyperbare de 8 places"
+
+[visual_range]
+value = 16000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1660.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 830.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 3320.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 996.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1660.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 119.6
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 9.3
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[sensor]]
+key = "dbs:sensor:sonar-2093"
+source = "naval-technology-gaeta"
+note = "sonar à immersion variable SQQ-14(IT) remplacé par le Thales 2093 Mk2 (immersion jusqu'à 200 m) lors de la refonte des huit Gaeta (contrat de 2009) ; le Vieste (classe Lerici) garde le SQQ-14(IT) amélioré, non modélisé à part ; radars de navigation GEM SPN-753(V)9 et SPN-754 et engins téléopérés Pluto Plus et Pluto Gigas non modélisés"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "shippingitaly-viareggio-2025"
+note = "une mitrailleuse Browning de 12,7 mm (armement du Viareggio en 2025) ; deux canons Oerlikon de 20 mm à l'origine (Naval Technology, Wikipedia)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "shippingitaly-viareggio-2025"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "shippingitaly-viareggio-2025"
+note = "deux mitrailleuses de 7,62 mm, modèle non nommé"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "shippingitaly-viareggio-2025"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Vieste"
+pennant = "M5553"
+commissioned = 1985
+status = "active"
+source = "wikipedia-list-italian-navy-ships"
+note = "dernier navire de la première série (classe Lerici) : 50 m, 620 à 635 t, sonar SQQ-14(IT) ; le Milazzo (M5552) est retiré le 15 octobre 2025 selon Wikipedia, mais Il Foglio (avril 2026) compte encore deux Lerici en service"
+
+[[ship]]
+name = "Gaeta"
+pennant = "M5554"
+commissioned = 1992
+status = "active"
+source = "wikipedia-lerici-class"
+
+[[ship]]
+name = "Termoli"
+pennant = "M5555"
+commissioned = 1992
+status = "active"
+source = "wikipedia-lerici-class"
+
+[[ship]]
+name = "Alghero"
+pennant = "M5556"
+commissioned = 1993
+status = "active"
+source = "wikipedia-lerici-class"
+
+[[ship]]
+name = "Numana"
+pennant = "M5557"
+commissioned = 1993
+status = "active"
+source = "wikipedia-lerici-class"
+
+[[ship]]
+name = "Crotone"
+pennant = "M5558"
+commissioned = 1994
+status = "active"
+source = "wikipedia-lerici-class"
+note = "pressenti avec le Rimini pour le déminage du détroit d'Ormuz (Il Foglio, avril 2026)"
+
+[[ship]]
+name = "Viareggio"
+pennant = "M5559"
+commissioned = 1994
+status = "active"
+source = "wikipedia-lerici-class"
+
+[[ship]]
+name = "Chioggia"
+pennant = "M5560"
+commissioned = 1996
+status = "active"
+source = "wikipedia-lerici-class"
+
+[[ship]]
+name = "Rimini"
+pennant = "M5561"
+commissioned = 1996
+status = "active"
+source = "wikipedia-lerici-class"
+
+[description]
+sources = ["wikipedia-lerici-class", "naval-technology-gaeta", "shippingitaly-viareggio-2025"]
+updated = "2026-12-02"
+en = '''The Gaeta class is the second series of the Lerici-type minehunters of the Italian Navy. Intermarine built all eight ships at its Sarzana yard: six were ordered in April 1988 and two more in 1991, and they entered service between July 1992 (Gaeta) and November 1996 (Rimini). They are almost identical to the four first-series Lerici ships, only slightly longer and heavier, with better sonar and combat systems. A mid-life update by Intermarine began in 2010 and was due to end in 2018, and Thales was contracted in 2009 to fit the Sonar 2093 to all eight. The database also lists Vieste, a first-series ship still in service.
+
+The ships are 52.5 m long and displace 697 t at full load. Their hull is non-magnetic fibreglass, so they can approach mines without setting them off. A single diesel of 1 089 kW drives a variable-pitch propeller, giving 14 knots, or 6 knots while hunting, and a range of 1 500 nautical miles at 6 knots. The crew of 47 includes seven clearance divers, supported by a hyperbaric chamber. Mines are found with the variable-depth sonar and dealt with by Pluto remotely operated vehicles. Besides mine countermeasures, the ships watch over seabed cables and gas pipelines. The original two 20 mm guns have given way to one 12.7 mm and two 7.62 mm machine guns.
+
+In STORM the Gaeta class is the Italian coastal minehunter, and its main limitation is its armament of machine guns only, which leaves it dependent on escorts against any air or surface threat.'''
+fr = '''La classe Gaeta est la seconde série des chasseurs de mines de type Lerici de la marine italienne. Intermarine a construit les huit navires dans son chantier de Sarzana : six ont été commandés en avril 1988 et deux en 1991, et ils sont entrés en service entre juillet 1992 (Gaeta) et novembre 1996 (Rimini). Ils reprennent presque à l'identique les quatre Lerici de la première série, un peu plus longs et plus lourds, avec un sonar et un système de combat améliorés. Une refonte à mi-vie confiée à Intermarine a commencé en 2010 pour s'achever en 2018, et Thales a reçu en 2009 le contrat du sonar 2093 pour les huit navires. La base compte aussi le Vieste, navire de la première série encore en service.
+
+Les navires mesurent 52,5 m et déplacent 697 t en charge. Leur coque en fibre de verre est amagnétique, ce qui leur permet d'approcher les mines sans les déclencher. Un diesel unique de 1 089 kW entraîne une hélice à pas variable : 14 nœuds en route, 6 nœuds en chasse, et 1 500 milles nautiques d'autonomie à 6 nœuds. L'équipage de 47 personnes comprend sept plongeurs-démineurs, qui disposent d'un caisson hyperbare. Les mines sont détectées par le sonar à immersion variable puis traitées par des engins téléopérés Pluto. Outre la lutte contre les mines, les navires surveillent les câbles et gazoducs sous-marins. Les deux canons de 20 mm d'origine ont laissé place à une mitrailleuse de 12,7 mm et deux de 7,62 mm.
+
+Dans STORM, la classe Gaeta est le chasseur de mines côtier italien, et sa principale limite est son armement réduit à des mitrailleuses, qui la rend dépendante d'une escorte face à toute menace aérienne ou de surface.'''
+
+[image]
+file = "images/surface/gaeta-class.webp"
+title = "Italian Navy minehunter “ITS Chioggia” ‘5560’ (M5560) (54232828209).jpg"
+author = "Alan Wilson from Peterborough, Cambs, UK"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Italian_Navy_minehunter_%E2%80%9CITS_Chioggia%E2%80%9D_%E2%80%985560%E2%80%99_(M5560)_(54232828209).jpg"
+illustration = true
+note = "Chioggia (5560), deuxième série de la classe Lerici/Gaeta, de profil en mer"

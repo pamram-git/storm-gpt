@@ -1,0 +1,26 @@
+key = "de-iris-t-slm-battery"
+name = "Flugabwehrraketenstaffel IRIS-T SLM"
+nations = ["DE"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:iris-t-slm-launcher"
+role = "launcher"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-de-iris-t-slm"
+note = "trois lanceurs de huit missiles par unité de tir de la Bundeswehr"
+
+[[member]]
+key = "dbs:ground:trml-4d"
+role = "radar"
+
+[member.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-de-iris-t-slm"
+note = "un radar TRML-4D par unité de tir"

@@ -1,0 +1,15 @@
+key = "hr-uh-60m-squadron"
+name = "194. eskadrila višenamjenskih helikoptera"
+nations = ["HR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:uh-60m"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-croatian-air-force"
+note = "4 UH-60M en service à Lučko, 8 autres commandés ; effectif actuel, non complet"

@@ -1,0 +1,15 @@
+key = "de-eurofighter-typhoon-squadron"
+name = "Eurofighter-Staffel"
+nations = ["DE"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:eurofighter-typhoon"
+role = "line"
+
+[member.count]
+value = 18
+unit = "1"
+class = "E"
+like = "dbs:formation:us-f-16c-block-52-squadron"
+why = "Environ 140 Typhoon répartis en quatre geschwader de une à deux unités ; escadrille estimée au bas de la fourchette USAF (18 à 24)."

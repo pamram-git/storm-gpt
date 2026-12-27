@@ -1,0 +1,115 @@
+key = "cso"
+name = "CSO"
+official = "Composante Spatiale Optique"
+category = "imint-optical-satellite"
+nations = ["FR"]
+manufacturer = "Airbus Defence and Space, Thales Alenia Space (charge utile optique)"
+operator = "CNES / DGA"
+
+[count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-cso"
+note = "CSO-1 (2018), CSO-2 (2020), CSO-3 (2025)"
+
+[first_launch]
+value = 2018
+unit = "year"
+class = "P"
+source = "wikipedia-cso"
+
+[perigee]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cso"
+note = "CSO-1 et CSO-3 ; CSO-2 à 480 km (97,3°)"
+
+[apogee]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cso"
+
+[inclination]
+value = 1.720895
+unit = "rad"
+class = "P"
+source = "wikipedia-cso"
+note = "98,6°, héliosynchrone"
+
+[mass]
+value = 3655.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cso"
+note = "CSO-1 au lancement"
+
+[resolution]
+value = 0.35
+unit = "m"
+class = "P"
+source = "wikipedia-cso"
+note = "environ 35 cm ; environ 20 cm pour CSO-2 sur son orbite basse"
+
+[mission]
+value = "optical"
+class = "P"
+source = "wikipedia-cso"
+
+[night_imaging]
+value = "infrared"
+class = "P"
+source = "drm-capteurs-cso"
+note = "voie infrarouge (signatures thermiques, prises de vue de nuit) ; aussi cnes-satellites-defense"
+
+[tle]
+catnr = [43866, 47305, 63156]
+note = "CelesTrak ne publie aucun élément orbital pour les CSO (téléchargement du 27/11/2026) : orbite de référence de la fiche (P11.2) ; numéros NORAD gardés pour le jour où ils seraient publiés"
+
+[image]
+file = "images/space/cso.webp"
+title = "Maquette Composante Spatiale Optique.jpg"
+author = "Ryse93"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Maquette_Composante_Spatiale_Optique.jpg"
+
+[description]
+sources = ["wikipedia-cso", "drm-capteurs-cso"]
+updated = "2026-11-30"
+en = '''The CSO (Composante spatiale optique) is the French military optical imaging system that replaced the Helios 2 satellites. Built by Airbus Defence and Space with an optical instrument by Thales Alenia Space and operated by the French armed forces with the CNES, it comprises three satellites, launched in 2018, 2020 and 2025.
+
+CSO-1 and CSO-3 fly in a sun-synchronous orbit at about 800 kilometres for wide coverage, while CSO-2 flies much lower, at about 480 kilometres, to obtain extremely high resolution, of the order of 20 centimetres, among the best published in Europe. Each satellite combines a visible channel with an infrared channel that gives images at night, at lower resolution. Very agile, the satellites can point quickly from one target to the next and take stereo images. The programme is shared with partners, including Germany, Belgium, Sweden and Italy, which receive images in exchange for their contributions.
+
+In STORM CSO is a French optical reconnaissance satellite with very high resolution by day, and an infrared channel for the night, but blind under cloud.'''
+fr = '''La CSO (Composante spatiale optique) est le système militaire français d'imagerie optique qui a remplacé les satellites Helios 2. Construite par Airbus Defence and Space, avec un instrument optique de Thales Alenia Space, et mise en œuvre par les armées avec le CNES, elle comprend trois satellites, lancés en 2018, 2020 et 2025.
+
+CSO-1 et CSO-3 volent sur une orbite héliosynchrone à environ 800 kilomètres pour une large couverture, tandis que CSO-2 vole beaucoup plus bas, à environ 480 kilomètres, pour obtenir une résolution extrêmement fine, de l'ordre de 20 centimètres, parmi les meilleures publiées en Europe. Chaque satellite associe une voie visible à une voie infrarouge qui donne des images de nuit, avec une résolution moindre. Très agiles, les satellites pointent rapidement d'une cible à l'autre et prennent des images stéréoscopiques. Le programme est partagé avec des partenaires, dont l'Allemagne, la Belgique, la Suède et l'Italie, qui reçoivent des images en échange de leur contribution.
+
+Dans STORM, la CSO est un satellite français de reconnaissance optique à très haute résolution de jour, avec une voie infrarouge pour la nuit, mais aveugle sous les nuages.'''
+
+[period]
+value = 6052.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"
+
+[swath]
+value = 15700.0
+unit = "m"
+class = "C"
+model = "optical-swath-detector-v1"
+inputs = ["resolution"]
+note = "45 000 pixels en travers de la fauchée (Pléiades Neo, WorldView-3), au nadir"
+
+[night_resolution]
+value = 2.2
+unit = "m"
+class = "C"
+model = "ir-night-resolution-v1"
+inputs = ["resolution", "night_imaging"]
+note = "diffraction : résolution de jour × 4,0 µm / 0,65 µm (infrarouge moyen)"

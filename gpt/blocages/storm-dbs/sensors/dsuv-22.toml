@@ -1,0 +1,10 @@
+key = "dsuv-22"
+name = "Thomson Sintra DSUV 22"
+kind = "sonar-submarine"
+manufacturer = "Thomson Sintra (aujourd hui Thales)"
+
+[arrays]
+value = "sonar passif DSUV 22, sonars actifs DUUA 2D et DUUA 1D, télémètre acoustique DUUX 2 (détail des antennes non publié)"
+class = "P"
+source = "wikipedia-galerna-class"
+note = "équipement de la classe Agosta ; détail des sonars des sous-marins espagnols non publié par la Armada"

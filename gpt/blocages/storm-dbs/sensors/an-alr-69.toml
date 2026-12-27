@@ -1,0 +1,17 @@
+key = "an-alr-69"
+name = "AN/ALR-69"
+kind = "esm-airborne"
+
+[frequency_min]
+value = 2000000000.0
+unit = "Hz"
+class = "E"
+like = "dbs:sensor:an-alr-56"
+why = "bande de fréquence non publiée dans les sources consultées ; reprise du détecteur d alerte radar AN/ALR-56 de même génération (2 à 20 GHz)"
+
+[frequency_max]
+value = 20000000000.0
+unit = "Hz"
+class = "E"
+like = "dbs:sensor:an-alr-56"
+why = "bande de fréquence non publiée dans les sources consultées ; reprise du détecteur d alerte radar AN/ALR-56 de même génération (2 à 20 GHz)"

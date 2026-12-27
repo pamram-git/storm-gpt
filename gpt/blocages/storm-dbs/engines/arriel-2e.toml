@@ -1,0 +1,12 @@
+key = "arriel-2e"
+name = "Safran Arriel 2E"
+kind = "turboshaft"
+manufacturer = "Safran Helicopter Engines"
+
+[power_max]
+value = 667000.0
+unit = "W"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "667 kW (894 ch) au décollage, régulation numérique FADEC"

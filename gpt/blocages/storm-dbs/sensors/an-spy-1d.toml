@@ -1,0 +1,55 @@
+key = "an-spy-1d"
+name = "AN/SPY-1D"
+kind = "radar-naval-multifunction"
+manufacturer = "Lockheed Martin"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-spy-1"
+ref = "Frequency"
+note = "3 à 4 GHz ; quatre faces fixes"
+
+[peak_power]
+value = 6000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-spy-1"
+ref = "Power"
+note = "4 MW selon globalsecurity-spy-1"
+
+[average_power]
+value = 58000.0
+unit = "W"
+class = "P"
+source = "wikipedia-spy-1"
+ref = "Specifications"
+
+[antenna_gain]
+value = 39.7
+unit = "dB"
+class = "P"
+source = "wikipedia-spy-1"
+ref = "Antenna Gain"
+note = "gain 9 300 converti en dB"
+
+[radiating_elements]
+value = 4096
+unit = "1"
+class = "P"
+source = "wikipedia-spy-1"
+note = "par face"
+
+[range_max]
+value = 370000.0
+unit = "m"
+class = "P"
+source = "wikipedia-spy-1"
+ref = "Range"
+
+[targets_tracked]
+value = 100
+unit = "1"
+class = "P"
+source = "globalsecurity-spy-1"
+note = "plus de 100 cibles"

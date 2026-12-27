@@ -1,0 +1,118 @@
+key = "m114"
+name = "M114 155 mm (pièce)"
+category = "towed-artillery"
+nations = ["GR", "TR", "PT"]
+official = "Howitzer, Medium, Towed, 155 mm, M114"
+
+[in_service]
+value = 1942
+unit = "year"
+class = "P"
+source = "wikipedia-m114"
+note = "Grèce : 230, Turquie : 517 M114A1 et M114A2, Portugal : 24 M114A1 (2024) ; la variante à tube long M114/39 n est pas modélisée"
+
+[length]
+value = 7.315
+unit = "m"
+class = "P"
+source = "fas-m114"
+note = "en ordre de route"
+
+[width]
+value = 2.438
+unit = "m"
+class = "P"
+source = "fas-m114"
+
+[height]
+value = 1.8
+unit = "m"
+class = "P"
+source = "fas-m114"
+note = "1,803 m"
+
+[mass_combat]
+value = 5760.0
+unit = "kg"
+class = "P"
+source = "fas-m114"
+note = "en position de tir ; 5 800 kg en ordre de route"
+
+[crew]
+value = 11
+unit = "persons"
+class = "P"
+source = "fas-m114"
+
+[visual_range]
+value = 3100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 264.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 396.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 264.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 396.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:m1-155"
+source = "wikipedia-m114"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-m114", "fas-m114"]
+updated = "2026-12-02"
+en = '''The M114 is the American 155 mm medium towed howitzer, adopted in 1942 and widely exported. It was exported to many armies and still serves in some: Greece has 230, Turkey 517 (M114A1 and M114A2) and Portugal 24 M114A1 (2024). The longer-barrelled M114/39 variant is not modelled.
+
+In travelling order the piece is 7.3 m long, 2.44 m wide and 1.8 m high. It weighs 5 760 kg in firing position (5 800 kg when travelling) and needs a crew of 11. It fires 155 mm separate-loading shells and is a towed piece.
+
+In STORM the M114 is an older medium towed howitzer used in the artillery units of smaller armies. Its main limits are its short range compared with modern 155 mm guns, the large crew and the time taken to deploy, which leave it slow to fire and exposed to counter-battery fire.'''
+fr = '''Le M114 est l'obusier tracté moyen américain de 155 mm, adopté en 1942 et largement exporté. Il a été exporté vers de nombreuses armées et en sert encore quelques-unes : la Grèce en possède 230, la Turquie 517 (M114A1 et M114A2) et le Portugal 24 M114A1 (2024). La variante à tube long M114/39 n'est pas modélisée.
+
+En ordre de route, la pièce mesure 7,3 m de long, 2,44 m de large et 1,8 m de haut. Elle pèse 5 760 kg en position de tir (5 800 kg en route) et demande onze servants. Elle tire des obus de 155 mm à chargement séparé et c'est une pièce tractée.
+
+Dans STORM, le M114 est un obusier tracté moyen ancien, employé dans les unités d'artillerie des armées plus modestes. Ses principales limites sont une portée courte comparée aux canons de 155 mm modernes, un personnel nombreux et un long temps de mise en batterie, qui le rendent lent à tirer et vulnérable à la contrebatterie.'''
+
+[image]
+file = "images/ground/m114.webp"
+title = "M114 155 mm howitzer, Cowansville, Qc (2).JPG"
+author = "UncivilFire"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:M114_155_mm_howitzer%2C_Cowansville%2C_Qc_%282%29.JPG"
+illustration = true
+note = "M114 155 mm (monument)"

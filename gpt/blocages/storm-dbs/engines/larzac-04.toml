@@ -1,0 +1,30 @@
+key = "larzac-04"
+name = "SNECMA Turbomeca Larzac 04"
+kind = "turbofan"
+manufacturer = "SNECMA, Turbomeca"
+
+[thrust_dry]
+value = 13240
+unit = "N"
+class = "P"
+source = "wikipedia-alpha-jet"
+note = "Larzac 04-C5, 2 980 lbf"
+
+[sfc_dry]
+value = 2.03e-05
+unit = "kg/(N.s)"
+class = "P"
+source = "wikipedia-larzac"
+note = "73 kg/(kN.h)"
+
+[mass]
+value = 295.0
+unit = "kg"
+class = "P"
+source = "wikipedia-larzac"
+
+[bypass_ratio]
+value = 1.04
+unit = "1"
+class = "P"
+source = "wikipedia-larzac"

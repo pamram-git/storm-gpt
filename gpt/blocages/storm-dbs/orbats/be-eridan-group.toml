@@ -1,0 +1,15 @@
+key = "be-eridan-group"
+name = "Mijnenjagers Tripartite"
+nations = ["BE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:eridan"
+role = "line"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-en-structure-belgian-forces"
+note = "Page lue : 4 chasseurs de mines Tripartite (Bellis, Crocus, Lobelia, Primula)."

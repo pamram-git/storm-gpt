@@ -1,0 +1,262 @@
+key = "sh-60b"
+name = "Sikorsky SH-60B Seahawk"
+official = "SH-60B Seahawk (S-70B-1, HS.23)"
+category = "naval-helicopter"
+nations = ["ES"]
+manufacturer = "Sikorsky (Lockheed Martin)"
+rotor_layout = "single"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "eldebate-sh-60b-2022"
+note = "premiers appareils reçus en 1988 par la 10ª Escuadrilla de Rota ; 12 en service (6 Block 0 et 6 Block 1 selon Wikipedia en espagnol), remplacés par 8 MH-60R livrés de fin 2026 à 2027 (Helis, 2026)"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "fas-sh-60"
+note = "pilote, officier tactique et opérateur des capteurs ; jusqu à cinq personnes à bord dans l Armada (El Debate)"
+
+[length]
+value = 19.71
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "hors tout, rotors tournants"
+
+[rotor_diameter]
+value = 16.36
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[height]
+value = 5.23
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[mass_empty]
+value = 6895.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[mass_normal]
+value = 8055.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "masse en mission de lutte anti-sous-marine"
+
+[mass_max]
+value = 9926.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[speed_max]
+value = 75.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "146 nœuds (270 km/h) ; vitesse de pointe 160 nœuds selon FAS"
+
+[range_internal]
+value = 830000.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "450 milles nautiques, même valeur chez FAS pour le SH-60B"
+
+[endurance]
+value = 14400.0
+unit = "s"
+class = "P"
+source = "eldebate-sh-60b-2022"
+note = "quatre heures, même valeur chez FAS"
+
+[ceiling]
+value = 3700.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "12 000 pieds ; 13 000 pieds d altitude-densité selon FAS"
+
+[climb_rate]
+value = 8.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[rcs_front]
+value = 6.41
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 12.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.69
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 19.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1485.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[fuel_internal]
+value = 1540.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:t700-ge-401c"
+count = 2
+source = "wikipedia-seahawk"
+note = "deux T700-GE-401C, même moteur chez FAS"
+
+[[sensor]]
+key = "dbs:sensor:an-aps-124"
+source = "wikipedia-seahawk"
+note = "radar de recherche du SH-60B ; détecteur d anomalies magnétiques remorqué, ESM ALQ-142, bouées acoustiques (lanceur de 25 tubes) et boule infrarouge non saisis"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "eldebate-sh-60b-2022"
+note = "mitrailleuse GAU-16 de 12,7 mm en sabord, dérivée de la M2"
+
+[[store]]
+key = "dbs:munition:mk-46"
+source = "eldebate-sh-60b-2022"
+note = "torpilles Mk 46 de l Armada"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "jusqu à deux torpilles"
+
+[[store]]
+key = "dbs:munition:agm-114r"
+source = "eldebate-sh-60b-2022"
+note = "Hellfire AGM-114K et R dans l Armada ; seul l AGM-114R est dans la base"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "quatre Hellfire sur le SH-60B"
+
+[[loadout]]
+key = "asm"
+name = "Lutte anti-sous-marine : 2 torpilles Mk 46"
+items = [{ store = "dbs:munition:mk-46", count = 2 }]
+source = "wikipedia-seahawk"
+ref = "Armament"
+note = "charge maximale publiée"
+
+[[loadout]]
+key = "anti-surface"
+name = "Anti-surface : 4 Hellfire"
+items = [{ store = "dbs:munition:agm-114r", count = 4 }]
+source = "wikipedia-seahawk"
+ref = "Armament"
+note = "version du Hellfire non précisée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées ; liaison de données LAMPS avec le navire non modélisée"
+
+[description]
+sources = ["wikipedia-seahawk", "wikipedia-es-seahawk", "fas-sh-60", "eldebate-sh-60b-2022", "helis-sh-60f-2026"]
+updated = "2026-12-02"
+en = '''The SH-60B Seahawk is the naval derivative of the Sikorsky UH-60 Black Hawk, chosen by the US Navy for its LAMPS Mk III programme to extend the search and attack reach of frigates, destroyers and cruisers. The prototypes first flew on 12 December 1979 and the type entered US service in 1984; 181 were built for the US Navy, which retired it in 2015. Spain bought 12 under the export designation S-70B-1, six Block 0 and six Block 1. The 10th Squadron (10ª Escuadrilla) at Rota received the first in 1988 and deploys them almost permanently aboard Spanish warships, in operations ranging from Sharp Guard over the former Yugoslavia to Iraq, Libya and Atalanta against piracy. Eight MH-60R are to replace them, the first expected before the end of 2026 and the rest during 2027.
+
+For shipboard use the rotor blades and stabilators fold, the tail wheel is moved forward, corrosion protection is added, and two weapon pylons and a 25-tube sonobuoy launcher are fitted. Two T700-GE-401C turboshafts power the 9 926 kg helicopter, which reaches 270 km/h, covers 830 km, stays aloft about four hours and climbs to 3 700 m. The crew of three is a pilot, a tactical officer and a sensor operator, with up to five aboard in Spanish service. The APS-124 search radar is complemented by a towed magnetic anomaly detector, sonobuoys, ESM and an infrared camera, and a data link connects it to its ship. Spanish aircraft carry Mk 46 torpedoes, Hellfire missiles and a 12.7 mm GAU-16 machine gun.
+
+In STORM the SH-60B is the Spanish Navy's ship-based helicopter for anti-submarine and anti-surface warfare, and its main limitation is that only its search radar is modelled: the magnetic anomaly detector, sonobuoys, ESM and ship data link are not.'''
+fr = '''Le SH-60B Seahawk est la version navale du Sikorsky UH-60 Black Hawk, retenue par l'US Navy pour son programme LAMPS Mk III afin d'étendre la portée de recherche et d'attaque des frégates, destroyers et croiseurs. Les prototypes ont volé le 12 décembre 1979 et le type est entré en service américain en 1984 ; 181 exemplaires ont été construits pour l'US Navy, qui l'a retiré en 2015. L'Espagne en a acheté 12 sous la désignation d'exportation S-70B-1, six du Block 0 et six du Block 1. La 10ª Escuadrilla de Rota a reçu les premiers en 1988 et les déploie presque en permanence à bord des bâtiments de l'Armada, de Sharp Guard au-dessus de l'ex-Yougoslavie à l'Irak, la Libye et Atalanta contre la piraterie. Huit MH-60R doivent les remplacer, le premier étant attendu avant la fin de 2026 et les autres au cours de 2027.
+
+Pour l'emploi embarqué, les pales du rotor et les stabilisateurs se replient, la roulette de queue est avancée, la protection anticorrosion est renforcée, et deux pylônes d'armes et un lanceur de bouées acoustiques à 25 tubes sont installés. Deux turbomoteurs T700-GE-401C propulsent cet hélicoptère de 9 926 kg, qui atteint 270 km/h, parcourt 830 km, tient l'air environ quatre heures et monte à 3 700 m. L'équipage de trois comprend un pilote, un officier tactique et un opérateur des capteurs, jusqu'à cinq personnes à bord dans l'Armada. Le radar de recherche APS-124 est complété par un détecteur d'anomalies magnétiques remorqué, des bouées acoustiques, un détecteur ESM et une caméra infrarouge, et une liaison de données le relie à son navire. Les appareils espagnols emportent des torpilles Mk 46, des missiles Hellfire et une mitrailleuse GAU-16 de 12,7 mm.
+
+Dans STORM, le SH-60B est l'hélicoptère embarqué de l'Armada pour la lutte anti-sous-marine et antisurface, et sa principale limite est que seul son radar de recherche est modélisé : détecteur d'anomalies magnétiques, bouées, ESM et liaison avec le navire ne le sont pas.'''
+
+[image]
+file = "images/air/sh-60b.webp"
+title = "Sikorsky SH-60B Seahawk. Día de las Fuerzas Armadas. Gijón. 24-05-2024. (53748655403).jpg"
+author = "David Álvarez López from Gijón, España"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Sikorsky_SH-60B_Seahawk._D%C3%ADa_de_las_Fuerzas_Armadas._Gij%C3%B3n._24-05-2024._%2853748655403%29.jpg"
+illustration = true
+note = "SH-60B de l'Armada en vol au-dessus de la mer, Día de las Fuerzas Armadas, Gijón 2024"

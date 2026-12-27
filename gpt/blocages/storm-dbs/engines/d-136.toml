@@ -1,0 +1,13 @@
+key = "d-136"
+name = "Lotarev D-136"
+kind = "turboshaft"
+manufacturer = "Ivchenko-Progress (ZMKB Progress)"
+official = "Д-136"
+
+[power_max]
+value = 7500000.0
+unit = "W"
+class = "P"
+source = "wikipedia-progress-d-136"
+ref = "Specifications"
+note = "7 500 kW (10 000 ch) au décollage ; 8 500 kW (11 400 ch) en régime de secours ; 8 380 kW selon armyrecognition-mi-26"

@@ -1,0 +1,10 @@
+key = "tirada-2"
+name = "Tirada-2S (brouilleur des communications par satellite)"
+kind = "satcom-jammer"
+
+[range_max]
+value = 25000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:r-330zh"
+why = "aucune portée publiée ; rayon ludique sur les terminaux au sol (règle satcom-jam, P11.6.e) pris égal à celui du R-330Zh, autre station russe de guerre électronique sur camion ; valeur de jeu à valider par P"

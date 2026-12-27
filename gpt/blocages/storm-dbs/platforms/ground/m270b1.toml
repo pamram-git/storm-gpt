@@ -1,0 +1,135 @@
+key = "m270b1"
+name = "M270B1 MLRS"
+category = "rocket-artillery"
+nations = ["GB"]
+manufacturer = "Lockheed Martin ; modernisation BAE Systems"
+
+[length]
+value = 6.97
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+
+[width]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+
+[height]
+value = 2.59
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+note = "lanceur replié"
+
+[mass_combat]
+value = 24040.0
+unit = "kg"
+class = "P"
+source = "wikipedia-m270"
+note = "M270 en ordre de combat avec 12 roquettes ; masse du B1 avec surblindage non publiée"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-m270"
+
+[power]
+value = 373000.0
+unit = "W"
+class = "P"
+source = "wikipedia-m270"
+note = "Cummins VTA-903 de 500 ch"
+
+[speed_max_road]
+value = 17.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-m270"
+note = "64,4 km/h"
+
+[range_road]
+value = 483000.0
+unit = "m"
+class = "P"
+source = "wikipedia-m270"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 240.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 360.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 240.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 360.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:m31-gmlrs"
+source = "wikipedia-m270"
+note = "roquettes guidées M31 de 227 mm, de 15 à plus de 70 km"
+
+[store.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-m270"
+note = "deux conteneurs de six roquettes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-m270"]
+updated = "2026-12-01"
+en = '''The M270B1 is the British version of the American M270 tracked multiple rocket launcher, derived from the European M270A1 with an enhanced armour package to protect the crew against improvised explosive devices. The British Army had 44 launchers in service, three of which were sent to Ukraine in 2022, replaced by launchers given by Norway. A programme launched in March 2022 brings the fleet to the M270A2 standard, with a new fire control system, and the United Kingdom plans an operational fleet of 85 launchers by 2030.
+
+The tracked vehicle, with a crew of three, weighs about 24 tonnes and is driven by a 500 hp engine. It carries twelve 227 mm M31 guided rockets in two pods; guided by GPS and inertial navigation, each carries a high-explosive warhead of about 90 kg and strikes with high precision at more than 70 kilometres. The United Kingdom plans to acquire extended-range rockets and possibly the Precision Strike Missile.
+
+In STORM the M270B1 is a precision long-range artillery system that destroys high-value targets deep behind the front.'''
+fr = '''Le M270B1 est la version britannique du lance-roquettes multiple chenillé américain M270, dérivée du M270A1 européen avec un surblindage qui protège l'équipage contre les engins explosifs improvisés. La British Army compte 44 lanceurs en service, dont trois sont cédés à l'Ukraine en 2022 et remplacés par des lanceurs donnés par la Norvège. Un programme lancé en mars 2022 porte le parc au standard M270A2, avec une nouvelle conduite de tir, et le Royaume-Uni prévoit un parc opérationnel de 85 lanceurs d'ici 2030.
+
+Le véhicule chenillé, avec un équipage de trois, pèse environ 24 tonnes et est propulsé par un moteur de 500 ch. Il emporte douze roquettes guidées M31 de 227 mm en deux conteneurs ; guidée par GPS et navigation inertielle, chacune porte une charge explosive d'environ 90 kg et frappe avec une grande précision à plus de 70 kilomètres. Le Royaume-Uni prévoit d'acquérir des roquettes à portée étendue et peut-être le Precision Strike Missile.
+
+Dans STORM, le M270B1 est un système d'artillerie de précision à longue portée qui détruit des objectifs de grande valeur loin derrière le front.'''
+
+[image]
+file = "images/ground/m270b1.webp"
+title = "UK MLRS participate in DF-22 (7340048).jpg"
+author = "U.S. Army photo by Maj. Joseph Bush"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:UK_MLRS_participate_in_DF-22_(7340048).jpg"

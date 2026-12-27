@@ -1,0 +1,109 @@
+key = "p-800-oniks"
+name = "P-800 Oniks (SS-N-26 Strobile)"
+official = "П-800 «Оникс» (3M55)"
+nato = "SS-N-26 Strobile"
+kind = "anti-ship-missile"
+nations = ["RU"]
+manufacturer = "NPO Mashinostroyeniya"
+
+[in_service]
+value = 2002
+unit = "year"
+class = "P"
+source = "wikipedia-oniks"
+
+[mass]
+value = 3000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-oniks"
+note = "3 000 kg (3 100 kg dans la liste détaillée)"
+
+[length]
+value = 8.9
+unit = "m"
+class = "P"
+source = "wikipedia-oniks"
+
+[diameter]
+value = 0.7
+unit = "m"
+class = "P"
+source = "wikipedia-oniks"
+
+[span]
+value = 1.7
+unit = "m"
+class = "P"
+source = "wikipedia-oniks"
+
+[warhead_mass]
+value = 300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-oniks"
+note = "version russe ; 200 kg pour l exportation"
+
+[warhead_type]
+value = "semi-armour-piercing high explosive"
+class = "P"
+source = "wikipedia-oniks"
+
+[guidance]
+value = "inertial with active-passive radar terminal homing"
+class = "P"
+source = "wikipedia-oniks"
+note = "autodirecteur actif de 50 km"
+
+[range_max]
+value = 300000.0
+unit = "m"
+class = "P"
+source = "wikipedia-oniks"
+note = "trajectoire haute puis basse ; 120 km tout en basse altitude"
+
+[speed_cruise]
+value = 750.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-oniks"
+note = "Mach 2,6 en altitude ; Mach 2 au ras de l eau"
+
+[terminal_altitude]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-oniks"
+note = "peut voler à 10 m"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 83300.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 700 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 114.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

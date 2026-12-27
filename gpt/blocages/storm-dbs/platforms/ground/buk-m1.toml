@@ -1,0 +1,149 @@
+key = "buk-m1"
+name = "Buk-M1 (9A310M1 TELAR)"
+category = "medium-range-air-defence"
+nations = ["UA"]
+manufacturer = "Almaz-Antey (NIIP, Ulyanovsk)"
+official = "9K37M1 Buk-M1"
+nato = "SA-11 Gadfly"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-buk"
+note = "Buk-M1 adopté en 1983 ; 72 systèmes ukrainiens en 2016"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "zr-buk-gm-569"
+note = "équipage du TELAR Buk-M1-2 sur le même châssis GM-569"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "armyrecognition-buk-m1"
+ref = "Mobility"
+note = "65 km/h sur route, châssis GM-569"
+
+[chassis]
+value = "GM-569"
+class = "P"
+source = "ausairpower-buk"
+ref = "9K37M1-2 Battery Components"
+
+[length]
+value = 9.3
+unit = "m"
+class = "P"
+source = "techinsider-buk"
+note = "longueur du 9A310 ; valeur donnée pour le 9A310 de base, sur le même châssis GM-569 que le 9A310M1"
+
+[width]
+value = 3.25
+unit = "m"
+class = "P"
+source = "techinsider-buk"
+note = "largeur en route (9,03 m en position de travail) ; valeur donnée pour le 9A310 de base, sur le même châssis GM-569 que le 9A310M1"
+
+[height]
+value = 3.8
+unit = "m"
+class = "P"
+source = "techinsider-buk"
+note = "hauteur en route (7,72 m en position de travail) ; valeur donnée pour le 9A310 de base, sur le même châssis GM-569 que le 9A310M1"
+
+[visual_range]
+value = 6500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[mass_combat]
+value = 35500.0
+unit = "kg"
+class = "C"
+model = "gm-chassis-v1"
+inputs = ["chassis"]
+note = "châssis GM-569 de la série GM : masse du châssis et charge utile nominale, borne haute d'un véhicule entièrement équipé"
+
+[[store]]
+key = "dbs:munition:9m38m1"
+source = "wikipedia-buk"
+ref = "Composition"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-buk"
+ref = "Composition"
+note = "quatre missiles prêts au tir sur le TELAR"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[[sensor]]
+key = "dbs:sensor:9s35"
+source = "armyrecognition-buk-m1"
+note = "radar de poursuite et d illumination de chaque TELAR"
+
+[image]
+file = "images/ground/buk-m1.webp"
+title = "9A310 self-propelled launch vehicle for Buk-M1-2 Air defence system.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:9A310_self-propelled_launch_vehicle_for_Buk-M1-2_Air_defence_system.jpg"
+
+[description]
+sources = ["wikipedia-buk", "ausairpower-buk", "armyrecognition-buk-m1"]
+updated = "2026-11-30"
+en = '''The Buk-M1 is a Soviet medium-range self-propelled surface-to-air missile system, in service since 1983. Its key vehicle, the 9A310M1 TELAR (transporter, erector, launcher and radar), carries four 9M38M1 missiles and its own fire-control radar, so that each vehicle can engage a target on its own, although a battery normally works with a surveillance radar and a command post.
+
+The 9M38M1 missile, with semi-active radar homing, can engage aircraft, helicopters and cruise missiles at ranges of about 3 to 35 kilometres and altitudes up to about 22 kilometres. Tracked and mobile, the Buk is designed to protect manoeuvring ground forces. A Russian Buk-M1 shot down the airliner MH17 over eastern Ukraine in 2014. Ukraine also operates the Buk-M1, which has been a key part of its air defence since 2022.
+
+In STORM the Buk-M1 is a mobile medium-range surface-to-air system whose launchers carry their own radar.'''
+fr = '''Le Bouk-M1 est un système soviétique de missiles sol-air automoteurs de moyenne portée, en service depuis 1983. Son véhicule clé, le TELAR 9A310M1 (transporteur, érecteur, lanceur et radar), emporte quatre missiles 9M38M1 et son propre radar de conduite de tir, si bien que chaque véhicule peut engager seul une cible, même si une batterie travaille normalement avec un radar de veille et un poste de commandement.
+
+Le missile 9M38M1, à autoguidage radar semi-actif, engage avions, hélicoptères et missiles de croisière entre environ 3 et 35 kilomètres et jusqu'à environ 22 kilomètres d'altitude. Chenillé et mobile, le Bouk est conçu pour protéger les forces terrestres en manœuvre. Un Bouk-M1 russe a abattu l'avion de ligne du vol MH17 au-dessus de l'est de l'Ukraine en 2014. L'Ukraine met aussi en œuvre le Bouk-M1, élément clé de sa défense aérienne depuis 2022.
+
+Dans STORM, le Bouk-M1 est un système sol-air mobile de moyenne portée dont les lanceurs portent leur propre radar.'''

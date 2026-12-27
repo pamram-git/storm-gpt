@@ -1,0 +1,250 @@
+key = "leopard-2a6"
+name = "Leopard 2A6"
+category = "main-battle-tank"
+nations = ["DE", "FI", "PT", "GR", "NL"]
+manufacturer = "Krauss-Maffei Wegmann"
+official = "Kampfpanzer Leopard 2A6"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Leopard 2A6"
+note = "225 chars produits de 2001 à 2005"
+
+[length]
+value = 10.97
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Specifications (2A6)"
+note = "canon vers l avant"
+
+[width]
+value = 3.75
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Specifications (2A6)"
+
+[height]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Specifications (2A6)"
+
+[mass_combat]
+value = 62300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Specifications (2A6)"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-leopard-2"
+
+[power]
+value = 1100000.0
+unit = "W"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Mobility"
+note = "MTU MB 873 Ka-501"
+
+[speed_max_road]
+value = 18.89
+unit = "m/s"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Mobility"
+note = "68 km/h (70 km/h dans l encadré)"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Mobility"
+note = "environ 500 km sur route avec 1 160 l (340 km dans l encadré)"
+
+[armour_turret_front_ke]
+value = 0.93
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "920 à 940 mm contre les flèches (estimation non officielle, source jugée peu sûre par l article)"
+
+[armour_hull_front_ke]
+value = 0.62
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "620 mm contre les flèches (même estimation)"
+
+[armour_turret_front_ce]
+value = 1.45
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "aucune protection contre les charges creuses publiée en source admise pour les Leopard 2 à modules en coin (2A5 et suivants) : rapport charge creuse / flèche du 2A4 (1 000 mm FAS / 640 mm, soit 1,56) appliqué à la protection de tourelle contre les flèches retenue pour cette version (0,93 m), arrondi à 1,45 m"
+
+[armour_hull_front_ce]
+value = 1.03
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "même raisonnement que pour la tourelle : rapport charge creuse / flèche de la caisse du 2A4 (1 000 mm / 600 mm, soit 1,67) appliqué à la protection de caisse contre les flèches retenue pour cette version (0,62 m), arrondi à 1,03 m"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Fire control"
+note = "télémètre laser Nd:YAG du viseur EMES 15, 10 000 m"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "canon entièrement stabilisé"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "deux groupes de quatre lance-pots Wegmann de 76 mm, tir par salve de quatre"
+
+[thermal_generation]
+value = 1
+unit = "1"
+class = "P"
+source = "hensoldt-attica-retrofit"
+note = "caméra WBG-X du viseur EMES 15, première génération ; une partie des 2A6 allemands, danois et canadiens reçoit l ATTICA de troisième génération"
+
+[threat_hull_side]
+value = 0.022
+unit = "m"
+class = "P"
+source = "arsenal-30x165-ap"
+ref = "Technical data"
+note = "flancs et arrière du Leopard 2 arrêtant les obus de moyen calibre (Wikipedia Leopard 2) : obus perforant de 30 mm à 500 m, 22 mm à 60°"
+
+[threat_angle_hull_side]
+value = 1.0472
+unit = "rad"
+class = "P"
+source = "arsenal-30x165-ap"
+ref = "Technical data"
+note = "60°"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 594.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 891.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 594.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 891.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.044
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_side", "threat_angle_hull_side"]
+note = "pénétration de la menace arrêtée, 22 mm à 60°"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l55"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "L/55 introduit avec le 2A6"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "27 coups dans la caisse, 15 dans la nuque de tourelle"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-leopard-2"
+note = "deux MG 3 (coaxiale et antiaérienne)"
+
+[weapon.count]
+value = 4750
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "4 750 coups en tout, dont 2 000 pour la coaxiale"
+
+[[comm]]
+key = "dbs:comm:sem-80-90"
+source = "tonline-sem-80-90-2021"
+note = "radio standard des forces terrestres, montée dans la plupart des véhicules de la Bundeswehr"
+
+[image]
+file = "images/ground/leopard-2a6.webp"
+title = "UA Leopard 2A6 01.jpg"
+author = "ArmyInform"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AUA_Leopard_2A6_01.jpg"
+
+[description]
+sources = ["wikipedia-leopard-2", "hensoldt-attica-retrofit"]
+updated = "2026-11-30"
+en = '''The Leopard 2A6 is a version of the German Leopard 2 main battle tank introduced in 2001, developed from the Leopard 2A5 by Krauss-Maffei Wegmann. Its main change is the longer Rheinmetall 120 mm L55 smoothbore gun, whose higher muzzle velocity gives greater penetration and range than the L44 of earlier versions.
+
+Like the 2A5, the 2A6 has wedge-shaped add-on armour on the turret front, an independent thermal sight for the commander and electric turret drives; some received extra mine protection. Weighing about 60 tonnes, it is one of the best-protected and most powerful versions of the Leopard 2. It serves in the German, Dutch, Portuguese, Spanish and other armies, and Germany and Portugal sent 2A6s to Ukraine in 2023.
+
+In STORM the Leopard 2A6 is a well-protected German tank whose long gun outranges and outperforms most opponents.'''
+fr = '''Le Leopard 2A6 est une version du char de combat allemand Leopard 2 introduite en 2001, développée à partir du Leopard 2A5 par Krauss-Maffei Wegmann. Sa principale nouveauté est le canon lisse Rheinmetall de 120 mm L55, plus long, dont la vitesse initiale supérieure donne plus de pénétration et de portée que le L44 des versions précédentes.
+
+Comme le 2A5, le 2A6 a un blindage additionnel en coin à l'avant de la tourelle, un viseur thermique indépendant pour le chef et des entraînements de tourelle électriques ; certains ont reçu une protection renforcée contre les mines. D'environ 60 tonnes, c'est l'une des versions les mieux protégées et les plus puissantes du Leopard 2. Il sert dans les armées allemande, néerlandaise, portugaise, espagnole et d'autres, et l'Allemagne et le Portugal ont envoyé des 2A6 à l'Ukraine en 2023.
+
+Dans STORM, le Leopard 2A6 est un char allemand bien protégé dont le canon long surclasse la plupart des adversaires en portée et en puissance.'''

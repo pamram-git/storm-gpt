@@ -1,0 +1,78 @@
+key = "9m728"
+name = "9M728 (Iskander-K, R-500)"
+official = "9М728"
+nato = "SSC-7"
+kind = "land-attack-cruise-missile"
+nations = ["RU"]
+manufacturer = "Novator"
+
+[length]
+value = 6.47
+unit = "m"
+class = "E"
+like = "dbs:munition:9m729"
+why = "conteneur de la 9M728 plus court de 53 cm que celui de la 9M729 (globalsecurity-ssc-8) ; longueur du missile déduite"
+
+[diameter]
+value = 0.514
+unit = "m"
+class = "E"
+like = "dbs:munition:9m729"
+why = "diamètre inchangé entre la 9M728 et la 9M729 (globalsecurity-ssc-8)"
+
+[mass]
+value = 1770.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:3m-14"
+why = "même moteur et même masse de carburant que la 9M729 ; dérivé du Kalibr 3M-14"
+
+[warhead_mass]
+value = 450.0
+unit = "kg"
+class = "E"
+like = "dbs:munition:3m-14"
+why = "la 9M729 reçoit une charge plus puissante que la 9M728 (globalsecurity-ssc-8) ; charge de 400 à 500 kg publiée pour les deux, valeur du Kalibr 3M-14"
+
+[range_max]
+value = 490000.0
+unit = "m"
+class = "P"
+source = "globalsecurity-ssc-8"
+note = "490 km, soit 10 km de plus que la 9M729 selon la source ; la Russie déclare moins de 500 km"
+
+[speed_cruise]
+value = 240.0
+unit = "m/s"
+class = "E"
+like = "dbs:munition:3m-14"
+why = "sub-sonique comme le Kalibr dont elle est dérivée"
+
+[terminal_altitude]
+value = 100.0
+unit = "m"
+class = "E"
+like = "dbs:munition:3m-14"
+why = "vol rasant comme le Kalibr 3M-14"
+
+[guidance]
+value = "inertial, GLONASS/GPS satellite"
+class = "P"
+source = "globalsecurity-ssc-8"
+note = "navigation inertielle et GLONASS/GPS ; autodirecteur radar final présumé mais non confirmé, non saisi"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 170.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

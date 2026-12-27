@@ -1,0 +1,75 @@
+key = "a244-s"
+name = "A244/S"
+kind = "lightweight-torpedo"
+nations = ["IT", "BG"]
+manufacturer = "Leonardo (WASS)"
+
+[in_service]
+value = 1984
+unit = "year"
+class = "P"
+source = "wikipedia-a244"
+note = "A244/S en 1984 ; Mod.3 annoncée en 1998 ; Mod.4 (Black Arrow) choisie par un premier client en 2021"
+
+[mass]
+value = 235.0
+unit = "kg"
+class = "P"
+source = "navweaps-italian-torpedoes"
+note = "A244/S Mod 1 ; masse des Mod.3 et Mod.4 non publiée dans une source admise"
+
+[length]
+value = 2.75
+unit = "m"
+class = "P"
+source = "navweaps-italian-torpedoes"
+note = "A244/S Mod 1"
+
+[diameter]
+value = 0.324
+unit = "m"
+class = "P"
+source = "navweaps-italian-torpedoes"
+
+[warhead_mass]
+value = 34.0
+unit = "kg"
+class = "P"
+source = "navweaps-italian-torpedoes"
+note = "charge explosive de 34 kg (Mod 1)"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "navweaps-italian-torpedoes"
+note = "30 nœuds (Mod 1) ; vitesse plus élevée annoncée pour la Mod.4, non chiffrée"
+
+[range_max]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "navweaps-italian-torpedoes"
+note = "6 000 m à 30 nœuds (Mod 1)"
+
+[guidance]
+value = "active/passive acoustic homing"
+class = "P"
+source = "wikipedia-a244"
+note = "autodirecteur CIACIO-S (Mod.3), modes actif, passif ou mixte"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"
+
+[explosive_mass]
+value = 34.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "100 % de la charge, moyenne des charges publiées de la même famille : 53-65k, dm2a3, dm2a4, mk-46, mk-48-adcap, mk-54, set-65, sting-ray"

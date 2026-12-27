@@ -1,0 +1,144 @@
+key = "t-122-sakarya"
+name = "T-122 Sakarya (lance-roquettes multiple de 122 mm)"
+official = "T-122 Sakarya"
+category = "rocket-artillery"
+nations = ["TR"]
+manufacturer = "Roketsan et MKE"
+
+[in_service]
+value = 1997
+unit = "year"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+note = "service depuis 1997, prototypes dévoilés en 1995 ; plus de 140 en service en Turquie selon la page (chiffre non référencé)"
+
+[chassis]
+value = "MAN 26.281 6×6 (MAN 26.372 sur la version améliorée de 2005)"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+note = "châssis 6×6 ou 8×8 selon la page"
+
+[length]
+value = 9.2
+unit = "m"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+
+[width]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+
+[height]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+
+[mass_combat]
+value = 22200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+
+[speed_max_road]
+value = 20.83
+unit = "m/s"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+note = "75 km/h"
+
+[range_road]
+value = 970000.0
+unit = "m"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+note = "970 km"
+
+[visual_range]
+value = 5300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 418.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 627.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 418.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 627.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:tr-122"
+source = "wikipedia-t-122-sakarya"
+note = "roquette non guidée de 122 mm ; les roquettes TRB-122, guidées TRG-122 et TRLG-122 ne sont pas saisies"
+
+[store.count]
+value = 40
+unit = "1"
+class = "P"
+source = "wikipedia-t-122-sakarya"
+note = "40 tubes en deux conteneurs ; salve complète en moins de 80 s ; rechargement en cinq minutes avec la grue hydraulique des versions récentes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-t-122-sakarya"]
+updated = "2026-12-02"
+en = '''The T-122 Sakarya is a 122 mm multiple rocket launcher developed by Roketsan and MKE for the Turkish Land Forces. It has been in service since 1997, after prototypes were shown in 1995; the article reports more than 140 in Turkish service, a figure it does not reference.
+
+The launcher is mounted on a MAN 26.281 6x6 truck (a MAN 26.372 on the improved 2005 version). It is 9.2 m long, 2.5 m wide and 3.1 m high, with a combat mass of 22 200 kg and a crew of five. It reaches 75 km/h on roads, with a range of 970 km. Forty tubes in two containers fire unguided 122 mm rockets; a full salvo takes under 80 seconds, and reloading takes about five minutes with the hydraulic crane fitted to recent versions.
+
+In STORM the T-122 is an area-fire rocket artillery system that can saturate a target zone within a minute and then relocate. Its main limit is the accuracy of the unguided rocket, and the guided rocket variants are not modelled.'''
+fr = '''Le T-122 Sakarya est un lance-roquettes multiple de 122 mm développé par Roketsan et MKE pour les forces terrestres turques. Il est en service depuis 1997, après la présentation de prototypes en 1995 ; l'article cite plus de 140 exemplaires en service en Turquie, chiffre qu'il ne référence pas.
+
+Le lanceur est monté sur un camion MAN 26.281 6×6 (un MAN 26.372 sur la version améliorée de 2005). Il mesure 9,2 m de long, 2,5 m de large et 3,1 m de haut, pour une masse en ordre de combat de 22 200 kg et un équipage de cinq hommes. Il atteint 75 km/h sur route, avec une autonomie de 970 km. Quarante tubes répartis en deux conteneurs tirent des roquettes non guidées de 122 mm ; une salve complète dure moins de 80 secondes, et le rechargement prend environ cinq minutes avec la grue hydraulique des versions récentes.
+
+Dans STORM, le T-122 est un système d'artillerie à roquettes à tir de zone, capable de saturer une zone cible en moins d'une minute puis de se déplacer. Sa principale limite est la précision de la roquette non guidée, et les variantes de roquettes guidées ne sont pas modélisées.'''
+
+[image]
+file = "images/ground/t-122-sakarya.webp"
+title = "1630576346 t-122-3.jpg"
+author = "GlobalDefense"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:1630576346_t-122-3.jpg"
+illustration = true
+note = "T-122 Sakarya"

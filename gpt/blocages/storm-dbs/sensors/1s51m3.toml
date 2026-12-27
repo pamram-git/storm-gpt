@@ -1,0 +1,10 @@
+key = "1s51m3"
+name = "1S51M3 (Osa-AKM, Land Roll)"
+kind = "radar-ground-air-search"
+
+[range_max]
+value = 35000.0
+unit = "m"
+class = "P"
+source = "wikipedia-9k33-osa"
+note = "acquisition à 35 km, poursuite à 30 km et guidage à 25 km ; 30 km d acquisition et 20 km de poursuite dans une autre section de la même page"

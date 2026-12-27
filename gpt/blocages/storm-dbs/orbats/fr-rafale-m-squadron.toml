@@ -1,0 +1,15 @@
+key = "fr-rafale-m-squadron"
+name = "Flottille Rafale Marine"
+nations = ["FR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:rafale-m"
+role = "line"
+
+[member.count]
+value = 15
+unit = "1"
+class = "P"
+source = "wikipedia-en-charles-de-gaulle-r91"
+note = "Le groupe aérien compte trois escadrilles de Rafale M de 15 appareils (valeur ancienne de l'article, effectif réel variable)."

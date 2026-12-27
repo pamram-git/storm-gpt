@@ -1,0 +1,251 @@
+key = "musca-class"
+name = "Dragueur de mines Musca (DM24)"
+category = "mine-warfare"
+nations = ["RO"]
+manufacturer = "Șantierul Naval 2 Mai (Mangalia)"
+official = "Clasa Musca (dragor de mare)"
+
+[in_service]
+value = 1987
+unit = "year"
+class = "P"
+source = "navypedia-dm24"
+note = "Locotenent Remus Lepri achevé le 23 avril 1987 (1986 selon la liste des navires actifs), les trois autres en 1989"
+
+[length]
+value = 60.8
+unit = "m"
+class = "P"
+source = "navypedia-dm24"
+note = "hors tout ; 56,7 m entre perpendiculaires"
+
+[beam]
+value = 9.5
+unit = "m"
+class = "P"
+source = "navypedia-dm24"
+
+[draught]
+value = 2.8
+unit = "m"
+class = "P"
+source = "navypedia-dm24"
+
+[displacement_full]
+value = 790000.0
+unit = "kg"
+class = "P"
+source = "navypedia-dm24"
+note = "790 t en charge, 660 t standard"
+
+[power]
+value = 3579360.0
+unit = "W"
+class = "P"
+source = "navypedia-dm24"
+note = "deux diesels, 4 800 ch"
+
+[speed_max]
+value = 8.75
+unit = "m/s"
+class = "P"
+source = "navypedia-dm24"
+note = "17 nœuds"
+
+[range_cruise]
+value = 2963000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:alexandrit"
+why = "distance franchissable non publiée (champ vide chez Navypedia) ; dragueur de mines de la mer Noire de déplacement et de vitesse voisins (890 t contre 790 t, 16,5 nœuds contre 17) : distance publiée (1 600 milles) reprise"
+
+[range_cruise_speed]
+value = 5.14
+unit = "m/s"
+class = "E"
+like = "dbs:surface:alexandrit"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée de l'Alexandrit (10 nœuds) reprise"
+
+[crew]
+value = 67
+unit = "persons"
+class = "P"
+source = "navypedia-dm24"
+
+[visual_range]
+value = 18500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 2000.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 1000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 4000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 2000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 120.1
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 10.77
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-230"
+source = "navypedia-dm24"
+note = "deux affûts doubles de 30 mm AK-230"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "navypedia-dm24"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+source = "navypedia-dm24"
+note = "quatre affûts quadruples de 14,5 mm (4 × 4)"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "navypedia-dm24"
+
+[[store]]
+key = "dbs:munition:9m32m-strela-2m"
+source = "navypedia-dm24"
+note = "deux lanceurs quadruples SA-N-5 ; lance-roquettes RBU-1200 (2 × 5), matériel de dragage et 50 mines non saisis"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "navypedia-dm24"
+note = "2 × 4 lanceurs, 16 missiles"
+
+[[sensor]]
+key = "dbs:sensor:mr-104-rys"
+source = "navypedia-dm24"
+note = "radar MR-104 Rys ; radars de navigation Kivach et Nayada non saisis"
+
+[[sensor]]
+key = "dbs:sensor:tamir-11"
+source = "navypedia-dm24"
+note = "sonar Tamir-11"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Locotenent Remus Lepri"
+pennant = "DM-24"
+commissioned = 1987
+status = "active"
+source = "wikipedia-active-romanian-navy-ships"
+note = "cédé à l'école de formation des forces navales à Mangalia le 1er juin 2023"
+
+[[ship]]
+name = "Locotenent Lupu Dinescu"
+pennant = "DM-25"
+commissioned = 1989
+status = "active"
+source = "wikipedia-active-romanian-navy-ships"
+
+[[ship]]
+name = "Locotenent Dimitrie Nicolescu"
+pennant = "DM-29"
+commissioned = 1989
+status = "active"
+source = "wikipedia-active-romanian-navy-ships"
+
+[[ship]]
+name = "Sublocotenent Alexandru Axente"
+pennant = "DM-30"
+commissioned = 1989
+status = "active"
+source = "wikipedia-active-romanian-navy-ships"
+
+[description]
+sources = ["navypedia-dm24", "wikipedia-active-romanian-navy-ships"]
+updated = "2026-12-02"
+en = '''The Musca class (DM24) comprises four Romanian sea-going minesweepers built by the 2 Mai shipyard in Mangalia. Locotenent Remus Lepri was completed on 23 April 1987 and the other three, Locotenent Lupu Dinescu, Locotenent Dimitrie Nicolescu and Sublocotenent Alexandru Axente, in 1989. The lead ship was transferred to the naval training school at Mangalia on 1 June 2023.
+
+Each ship is 60.8 m long overall, 9.5 m wide and 2.8 m in draught, and displaces 790 tonnes full load. Two diesels totalling 4 800 hp give a top speed of 17 knots. The crew is 67. Self-defence rests on two twin 30 mm AK-230 mounts, four quadruple 14.5 mm machine-gun mounts and two quadruple SA-N-5 launchers with 16 missiles. Sensors are an MR-104 Rys radar and a Tamir-11 sonar. The minesweeping gear, the RBU-1200 rocket launchers and the 50 mines that can be carried are not modelled.
+
+In STORM the Musca is a coastal mine countermeasures and patrol ship for the Romanian Navy. Its main limit is that mine clearing is not simulated in detail here, and its light guns leave it defenceless against missiles and aircraft.'''
+fr = '''La classe Musca (DM24) comprend quatre dragueurs de mines de haute mer roumains construits par le chantier 2 Mai de Mangalia. Le Locotenent Remus Lepri a été achevé le 23 avril 1987 et les trois autres, Locotenent Lupu Dinescu, Locotenent Dimitrie Nicolescu et Sublocotenent Alexandru Axente, en 1989. Le navire de tête a été remis à l'école de formation navale de Mangalia le 1er juin 2023.
+
+Chaque navire mesure 60,8 m hors tout, 9,5 m de large pour 2,8 m de tirant d'eau, et déplace 790 tonnes en charge. Deux diesels totalisant 4 800 ch donnent 17 nœuds au maximum. L'équipage est de 67 personnes. L'autodéfense repose sur deux affûts doubles de 30 mm AK-230, quatre affûts quadruples de mitrailleuses de 14,5 mm et deux lanceurs quadruples SA-N-5 avec 16 missiles. Les capteurs sont un radar MR-104 Rys et un sonar Tamir-11. Le matériel de dragage, les lance-roquettes RBU-1200 et les 50 mines emportables ne sont pas modélisés.
+
+Dans STORM, le Musca est un bâtiment côtier de guerre des mines et de patrouille de la marine roumaine. Sa principale limite est que le déminage n'est pas simulé en détail ici, et que ses canons légers le laissent sans défense contre missiles et avions.'''
+
+[image]
+file = "images/surface/musca-class.webp"
+title = "Lt Remus Lepri 7267661-1.jpg"
+author = "unknown"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Lt_Remus_Lepri_7267661-1.jpg"
+illustration = true
+note = "Locotenent Remus Lepri au port de Constanța"

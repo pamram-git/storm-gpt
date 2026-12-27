@@ -1,0 +1,11 @@
+key = "blue-kestrel"
+name = "Blue Kestrel"
+kind = "radar-airborne-maritime"
+manufacturer = "Selex (Leonardo)"
+
+[range_max]
+value = 92600.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:seaspray-7400e"
+why = "radar de veille maritime sur 360° du Merlin, portée non publiée ; radar de surface d hélicoptère de même rôle"

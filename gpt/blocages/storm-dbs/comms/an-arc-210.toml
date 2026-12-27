@@ -1,0 +1,45 @@
+key = "an-arc-210"
+name = "AN/ARC-210 (radio V/UHF d aéronef)"
+kind = "vuhf-radio"
+nations = ["US"]
+manufacturer = "Collins Aerospace (Rockwell Collins)"
+
+[frequency_min]
+value = 30000000.0
+unit = "Hz"
+class = "P"
+source = "collins-arc-210-gen5"
+ref = "Technical specifications"
+note = "génération 5 (RT-1939A) : 30 à 941 MHz"
+
+[frequency_max]
+value = 941000000.0
+unit = "Hz"
+class = "P"
+source = "collins-arc-210-gen5"
+ref = "Technical specifications"
+
+[power]
+value = 23.0
+unit = "W"
+class = "P"
+source = "wikipedia-an-arc-210"
+note = "5 à 23 W selon la fréquence et le mode"
+
+[data_rate]
+value = "voix et données"
+class = "P"
+source = "wikipedia-an-arc-210"
+note = "communications voix et données multimodes"
+
+[frequency_hopping]
+value = "oui"
+class = "P"
+source = "wikipedia-an-arc-210"
+note = "formes d onde anti-brouillage Have Quick et SINCGARS"
+
+[line_of_sight]
+value = "oui"
+class = "P"
+source = "wikipedia-an-arc-210"
+note = "propagation en visibilité directe (bandes VHF et UHF)"

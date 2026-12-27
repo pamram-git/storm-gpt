@@ -1,0 +1,16 @@
+key = "us-m1a2-sepv3-company"
+name = "Tank company M1A2 SEPv3"
+nations = ["US"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:m1a2-sepv3"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "globalsecurity-fm-71-1"
+ref = "Figure 1-1"
+note = "3 sections de 4 chars plus 2 chars au commandement ; 14 M1A2 SEPv3 rattachés à un bataillon en 2025 (army-mil-stryker-tanks-2025)"

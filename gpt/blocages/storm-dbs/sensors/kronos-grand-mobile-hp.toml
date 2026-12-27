@@ -1,0 +1,36 @@
+key = "kronos-grand-mobile-hp"
+name = "Leonardo Kronos Grand Mobile High Power"
+kind = "radar-ground-air-search"
+manufacturer = "Leonardo"
+
+[band]
+value = "C"
+class = "P"
+source = "leonardo-kronos-gm-hp"
+
+[technology]
+value = "AESA"
+class = "P"
+source = "leonardo-kronos-gm-hp"
+note = "antenne active à modules d émission-réception au nitrure de gallium ; site couvert jusqu à 90° ; fonction anti-roquettes et mode fixe contre les missiles balistiques tactiques"
+
+[range_max]
+value = 300000.0
+unit = "m"
+class = "P"
+source = "leonardo-kronos-gm-hp"
+note = "portée instrumentée d au moins 300 km en surveillance aérienne, 250 km en défense ; détection au-delà de 350 km selon la presse (EDR)"
+
+[rotation_rate]
+value = 6.283
+unit = "rad/s"
+class = "P"
+source = "leonardo-kronos-gm-hp"
+note = "60 tours par minute"
+
+[tracks_max]
+value = 500
+unit = "1"
+class = "P"
+source = "leonardo-kronos-gm-hp"
+note = "au moins 500 pistes, plus de 30 cibles prioritaires engagées simultanément"

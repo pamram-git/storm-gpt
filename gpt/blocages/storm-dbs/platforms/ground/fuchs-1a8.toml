@@ -1,0 +1,168 @@
+key = "fuchs-1a8"
+name = "TPz Fuchs 1A8"
+category = "armoured-personnel-carrier"
+nations = ["DE"]
+manufacturer = "Rheinmetall (Thyssen-Henschel)"
+official = "Transportpanzer Fuchs 1 A8"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-tpz-fuchs"
+ref = "Development"
+note = "premières livraisons de la version A8 en mars 2008 ; 168 Fuchs modernisés au standard A8 selon Wikipedia, jusqu à 728 prévus ; environ 40 variantes en service (Bundeswehr)"
+
+[length]
+value = 6.8
+unit = "m"
+class = "P"
+source = "wikipedia-tpz-fuchs"
+ref = "Specifications (TPz 1A8)"
+
+[width]
+value = 2.98
+unit = "m"
+class = "P"
+source = "wikipedia-tpz-fuchs"
+ref = "Specifications (TPz 1A8)"
+
+[height]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-tpz-fuchs"
+ref = "Specifications (TPz 1A8)"
+
+[mass_combat]
+value = 23500.0
+unit = "kg"
+class = "P"
+source = "bundeswehr-transportpanzer-fuchs"
+ref = "Technische Daten"
+note = "poids au combat jusqu à 23,5 t ; charge utile de 3 t"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-tpz-fuchs"
+ref = "Specifications (TPz 1A8)"
+note = "pilote et chef"
+
+[troops]
+value = 10
+unit = "persons"
+class = "P"
+source = "wikipedia-tpz-fuchs"
+ref = "Specifications (TPz 1A8)"
+
+[power]
+value = 235000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-transportpanzer-fuchs"
+ref = "Technische Daten"
+note = "320 ch"
+
+[speed_max_road]
+value = 29.17
+unit = "m/s"
+class = "P"
+source = "bundeswehr-transportpanzer-fuchs"
+ref = "Technische Daten"
+note = "105 km/h"
+
+[range_road]
+value = 800000.0
+unit = "m"
+class = "P"
+source = "bundeswehr-transportpanzer-fuchs"
+ref = "Technische Daten"
+note = "800 km"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié en valeur ; caisse en acier blindé protégeant contre les armes légères et les éclats, avec protection additionnelle contre les mines et engins explosifs sur la version A8 (Bundeswehr, Wikipedia) : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[armour_hull_side]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "même raisonnement que pour l avant"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 228.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 342.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 228.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 342.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-tpz-fuchs"
+note = "MG 3 de 7,62 mm au-dessus du poste du chef ; certains véhicules déployés en Afghanistan portaient un lance-grenades ou une M2 de 12,7 mm à la place"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-tpz-fuchs", "bundeswehr-transportpanzer-fuchs"]
+updated = "2026-12-02"
+en = '''The Transportpanzer Fuchs is a six-wheeled armoured personnel carrier designed by Daimler-Benz and built by Rheinstahl, later Henschel and today Rheinmetall. The army ordered 996 in 1977, the first was handed over in December 1979, and about 1 236 Fuchs 1 were built. It exists in some forty versions, from troop carrier and command post to NBC reconnaissance and electronic warfare. The 1A8 standard, delivered from March 2008, was created for Afghanistan: it adds protection against mines and improvised explosive devices but gives up the original amphibious capability, keeping a fording depth of 1.3 m. 168 vehicles were brought to this standard, and up to 728 were planned. Its replacement is being studied, with the Patria 6x6 among the candidates.
+
+The 1A8 is 6.8 m long, 2.98 m wide and 2.5 m high, with a combat mass of up to 23.5 tonnes including 3 tonnes of payload. A 235 kW (320 hp) engine gives 105 km/h on road and a range of 800 km. Two crew, driver and commander, carry up to ten passengers. Armament is a 7.62 mm MG3 above the commander's position; some vehicles in Afghanistan carried a grenade launcher or a 12.7 mm machine gun instead. The steel hull protects against small arms and fragments; its armour values are not published.
+
+In STORM the Fuchs 1A8 is a fast wheeled carrier with long range and good mine protection, and its main limitation is its light armour and armament, which keep it out of direct combat.'''
+fr = '''Le Transportpanzer Fuchs est un transport de troupes blindé à six roues conçu par Daimler-Benz et construit par Rheinstahl, puis Henschel et aujourd'hui Rheinmetall. L'armée en commande 996 en 1977, le premier est remis en décembre 1979, et environ 1 236 Fuchs 1 sont construits. Il existe en une quarantaine de versions, du transport de troupes au poste de commandement en passant par la reconnaissance NRBC et la guerre électronique. Le standard 1A8, livré à partir de mars 2008, est né de l'Afghanistan : il ajoute une protection contre les mines et les engins explosifs improvisés mais renonce à la capacité amphibie d'origine, avec un passage à gué de 1,3 m. 168 véhicules ont reçu ce standard, et jusqu'à 728 étaient prévus. Son remplacement est à l'étude, le Patria 6x6 figurant parmi les candidats.
+
+Le 1A8 mesure 6,8 m de long, 2,98 m de large et 2,5 m de haut, pour une masse au combat allant jusqu'à 23,5 tonnes dont 3 tonnes de charge utile. Un moteur de 235 kW (320 ch) lui donne 105 km/h sur route et une autonomie de 800 km. Deux membres d'équipage, pilote et chef, transportent jusqu'à dix passagers. L'armement est une mitrailleuse MG3 de 7,62 mm au-dessus du poste du chef ; certains véhicules en Afghanistan portaient à la place un lance-grenades ou une mitrailleuse de 12,7 mm. La caisse en acier protège contre les armes légères et les éclats ; ses valeurs de blindage ne sont pas publiées.
+
+Dans STORM, le Fuchs 1A8 est un transport à roues rapide, de grande autonomie et bien protégé contre les mines, et sa principale limite est son blindage et son armement légers, qui le tiennent à l'écart du combat direct.'''
+
+[image]
+file = "images/ground/fuchs-1a8.webp"
+title = "TPz Fuchs 1A8 Havelbiwak 2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:TPz_Fuchs_1A8_Havelbiwak_2022.jpg"

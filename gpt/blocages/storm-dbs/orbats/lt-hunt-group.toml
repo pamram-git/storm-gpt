@@ -1,0 +1,15 @@
+key = "lt-hunt-group"
+name = "Minu kovos laivu eskadrile (Hunt)"
+nations = ["LT"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:hunt-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-lithuanian-naval-force"
+note = "Skalvis et Kuršis en service, un troisième en modernisation (non compté)"

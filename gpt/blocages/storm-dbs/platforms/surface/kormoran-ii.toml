@@ -1,0 +1,221 @@
+key = "kormoran-ii"
+name = "Kormoran II (chasseur de mines)"
+category = "mine-warfare"
+nations = ["PL"]
+manufacturer = "Remontowa Shipbuilding"
+official = "Niszczyciel min projektu 258"
+
+[in_service]
+value = 2017
+unit = "year"
+class = "P"
+source = "deagel-kormoran-ii"
+note = "capacité opérationnelle initiale le 28 novembre 2017 (ORP Kormoran)"
+
+[length]
+value = 58.5
+unit = "m"
+class = "P"
+source = "wikipedia-kormoran-ii"
+
+[beam]
+value = 10.3
+unit = "m"
+class = "P"
+source = "wikipedia-kormoran-ii"
+
+[draught]
+value = 2.7
+unit = "m"
+class = "P"
+source = "wikipedia-kormoran-ii"
+
+[displacement_full]
+value = 850000.0
+unit = "kg"
+class = "P"
+source = "navypedia-kormoran"
+note = "850 t en charge, 830 t standard chez Wikipedia ; coque amagnétique en acier austénitique"
+
+[power]
+value = 2000000.0
+unit = "W"
+class = "P"
+source = "navypedia-kormoran"
+note = "2 720 ch, deux diesels MTU 8V369 TE74L, deux propulseurs cycloïdaux Voith-Schneider"
+
+[speed_max]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-kormoran-ii"
+note = "15 nœuds"
+
+[range_cruise]
+value = 4630000.0
+unit = "m"
+class = "P"
+source = "deagel-kormoran-ii"
+note = "2 500 milles nautiques"
+
+[range_cruise_speed]
+value = 5.14
+unit = "m/s"
+class = "E"
+like = "dbs:surface:alexandrit"
+why = "vitesse de la distance franchissable non publiée ; 10 nœuds comme pour le chasseur de mines russe de même taille (61 m, 890 t)"
+
+[crew]
+value = 45
+unit = "persons"
+class = "P"
+source = "wikipedia-kormoran-ii"
+
+[visual_range]
+value = 17800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 2230.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 1120.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 4460.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 1340.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 2230.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 120.4
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 10.36
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[sensor]]
+key = "dbs:sensor:shl-101-tm"
+source = "wikipedia-kormoran-ii"
+ref = "Sensors"
+note = "sonar de quille SHL-101/TM ; sonar autopropulsé SHL-300, robots Double Eagle Mk III, Hugin 1000MR et Morświn, charges Toczek non saisis séparément (neutralisation : règle du moteur) ; canon ZU-23-2MR Wróbel II et Grom non saisis"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "wikipedia-kormoran-ii"
+note = "trois WKM-Bm de 12,7 mm (calibre d après la classe Orkan), caractéristiques non publiées"
+
+[weapon.mounts]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-kormoran-ii"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/kormoran-ii.webp"
+title = "Próby morskie ORP „Kormoran”.jpg"
+author = "Tomasz Grotnik (Ministerstwo Obrony Narodowej)"
+license = "Attribution (Polish Ministry of National Defence)"
+page = "https://commons.wikimedia.org/wiki/File:Pr%C3%B3by_morskie_ORP_%E2%80%9EKormoran%E2%80%9D.jpg"
+
+[description]
+sources = ["wikipedia-kormoran-ii"]
+updated = "2026-11-30"
+en = '''The Kormoran II class, or Project 258, are Polish minehunters built by the Remontowa Shipbuilding yard in Gdańsk to replace the Polish Navy's Soviet-era minesweepers. The lead ship, ORP Kormoran, was commissioned in 2017, followed by Albatros and Mewa; three more ships were ordered in 2022 in view of the growing threat in the Baltic Sea, a shallow sea where mines have always been a major weapon.
+
+With a displacement of about 830 tonnes, the ships have a hull built of non-magnetic austenitic steel, which reduces the magnetic signature that triggers mines while being more durable than wood or composite. They rely mainly on modern mine hunting rather than sweeping: hull-mounted and towed sonars detect mines on the sea bed, and remotely operated and autonomous underwater vehicles, as well as divers, identify and neutralise them. Much of the equipment, including the sonars, the combat system and the underwater vehicles, was developed by Polish industry.
+
+The Kormoran II minehunters take part in NATO standing mine countermeasures groups. In STORM they keep Polish ports and Baltic sea lanes open by clearing mines.'''
+fr = '''La classe Kormoran II, ou projet 258, regroupe des chasseurs de mines polonais construits par le chantier Remontowa Shipbuilding de Gdańsk pour remplacer les dragueurs d'époque soviétique de la marine polonaise. Le navire de tête, l'ORP Kormoran, entre en service en 2017, suivi de l'Albatros et du Mewa ; trois navires supplémentaires sont commandés en 2022 face à la menace croissante en Baltique, mer peu profonde où les mines ont toujours été une arme majeure.
+
+D'un déplacement d'environ 830 tonnes, ces navires ont une coque en acier austénitique amagnétique, qui réduit la signature magnétique déclenchant les mines tout en étant plus durable que le bois ou les composites. Ils misent surtout sur la chasse aux mines moderne plutôt que sur le dragage : sonars de coque et remorqués détectent les mines posées sur le fond, et des véhicules sous-marins téléopérés et autonomes, ainsi que des plongeurs, les identifient et les neutralisent. Une grande partie des équipements, dont les sonars, le système de combat et les véhicules sous-marins, a été développée par l'industrie polonaise.
+
+Les chasseurs de mines Kormoran II participent aux groupes permanents de lutte contre les mines de l'OTAN. Dans STORM, ils maintiennent ouverts les ports polonais et les routes maritimes de la Baltique en neutralisant les mines.'''
+
+[[ship]]
+name = "Kormoran"
+pennant = "601"
+commissioned = 2017
+status = "active"
+source = "wikipedia-kormoran-ii"
+
+[[ship]]
+name = "Albatros"
+pennant = "602"
+commissioned = 2022
+status = "active"
+source = "wikipedia-kormoran-ii"
+
+[[ship]]
+name = "Mewa"
+pennant = "603"
+commissioned = 2023
+status = "active"
+source = "wikipedia-kormoran-ii"
+note = "le texte de la page donne une entrée en service en décembre 2022"
+
+[[ship]]
+name = "Jaskółka"
+pennant = "604"
+status = "trials"
+source = "polandatsea-jaskolka-trials-2026"
+note = "essais à la mer de recette commencés le 2 mars 2026 ; entrée en service prévue dans les premiers mois de 2027 (Defence24, novembre 2026) ; Rybitwa et Czajka encore en armement"

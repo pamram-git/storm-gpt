@@ -1,0 +1,188 @@
+key = "pd-2"
+name = "PD-2 (Ukrspecsystems)"
+category = "tactical-drone"
+nations = ["UA"]
+manufacturer = "Ukrspecsystems"
+official = "PD-2 UAS"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "drone sans pilote"
+
+[length]
+value = 2.85
+unit = "m"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "configuration VTOL publiée"
+
+[span]
+value = 5.0
+unit = "m"
+class = "P"
+source = "ukrspecsystems-pd-2"
+
+[height]
+value = 1.02
+unit = "m"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "configuration VTOL publiée"
+
+[mass_max]
+value = 55.0
+unit = "kg"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "masse maximale au décollage en configuration VTOL ; 45 kg pour la version à train d'atterrissage"
+
+[payload_max]
+value = 11.0
+unit = "kg"
+class = "P"
+source = "ukrspecsystems-pd-2"
+
+[fuel_volume]
+value = 0.011
+unit = "m3"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "réservoir de 11 litres"
+
+[fuel_type]
+value = "gasoline"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "essence ordinaire A95, moteur à 4 temps de 100 cm³ ; mélange avec de l'huile selon Army Technology"
+
+[speed_max]
+value = 38.89
+unit = "m/s"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "vitesse maximale publiée pour la configuration VTOL"
+
+[speed_cruise]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "ukrspecsystems-pd-2"
+
+[ceiling]
+value = 3800.0
+unit = "m"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "3 800 m en VTOL ; 4 700 m avec train d'atterrissage"
+
+[endurance]
+value = 28800
+unit = "s"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "plus de 8 h en VTOL, plus de 10 h avec train d'atterrissage, avec charge utile complète"
+
+[range_ferry]
+value = 1300000.0
+unit = "m"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "distance de vol maximale publiée, à ne pas confondre avec la portée de la liaison de données"
+
+[range_combat]
+value = 180000.0
+unit = "m"
+class = "P"
+source = "ukrspecsystems-pd-2"
+note = "liaison principale de plus de 180 km ; liaison de secours de plus de 150 km"
+
+[rcs_front]
+value = 0.118
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 0.472
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.177
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 0.59
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.00000609
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 1800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 7.92
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (essence, 0,72 kg/L)"
+
+[[engine]]
+key = "dbs:engine:pd-2-engine"
+count = 1
+source = "ukrspecsystems-pd-2"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/pd-2.webp"
+title = "PD-2 UAV, Kyiv 2021, 01.jpg"
+author = "VoidWanderer"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:PD-2_UAV,_Kyiv_2021,_01.jpg"
+
+[description]
+sources = ["ukrspecsystems-pd-2"]
+updated = "2026-12-04"
+en = '''The PD-2 is a medium-sized reconnaissance drone made by the Ukrainian company Ukrspecsystems. Its configuration with vertical take-off has a 5-metre wingspan and a maximum take-off mass of 55 kg, with a combustion engine and a payload of up to 11 kg; a version with landing gear weighs 45 kg.
+
+The manufacturer announces more than eight hours of flight in vertical take-off configuration (more than ten with landing gear), a ceiling of 3,800 metres, a cruise speed of 100 km/h, a maximum distance of 1,300 km and a main data link of over 180 km. The sensor head is changed to suit the mission.
+
+The PD-2 fills the gap between small battalion drones and large drones. In STORM it gives a Ukrainian brigade or a Western user a long-endurance tactical reconnaissance drone that needs no runway.'''
+fr = '''Le PD-2 est un drone de reconnaissance de taille moyenne fabriqué par la société ukrainienne Ukrspecsystems. Sa configuration à décollage vertical a 5 mètres d'envergure et une masse maximale au décollage de 55 kg, avec un moteur thermique et une charge utile allant jusqu'à 11 kg ; une version à train d'atterrissage pèse 45 kg.
+
+Le constructeur annonce plus de huit heures de vol en configuration à décollage vertical (plus de dix avec le train d'atterrissage), un plafond de 3 800 mètres, une vitesse de croisière de 100 km/h, une distance maximale de 1 300 km et une liaison de données principale de plus de 180 km. La tête de capteurs se change selon la mission.
+
+Le PD-2 occupe la place intermédiaire entre les petits drones de bataillon et les grands drones. Dans STORM, il donne à une brigade ukrainienne un drone tactique de reconnaissance à longue endurance qui n'a besoin d'aucune piste.'''

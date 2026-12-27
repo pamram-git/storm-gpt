@@ -1,0 +1,15 @@
+key = "ro-patriot-battery"
+name = "Baterie Patriot"
+nations = ["RO"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:patriot-m903-mse"
+role = "launcher"
+
+[member.count]
+value = 4
+unit = "1"
+class = "P"
+source = "calibredefence-romania-patriot"
+note = "Chaque batterie roumaine compte 4 lanceurs et 1 radar ; 7 batteries dans la première commande."

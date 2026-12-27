@@ -1,0 +1,20 @@
+key = "v2500-e5"
+name = "IAE V2500-E5"
+kind = "turbofan"
+manufacturer = "International Aero Engines"
+
+[thrust_dry]
+value = 139400.0
+unit = "N"
+class = "P"
+source = "wikipedia-iae-v2500"
+ref = "V2500-E5"
+note = "31 330 lbf au décollage ; moteur de l'Embraer C-390"
+
+[sfc_dry]
+value = 0.0000158
+unit = "kg/(N.s)"
+class = "C"
+model = "turbofan-family-v1"
+inputs = ["kind"]
+note = "moyenne géométrique des consommations spécifiques à sec publiées de 13 turbofans sans postcombustion"

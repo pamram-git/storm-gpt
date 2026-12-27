@@ -1,0 +1,181 @@
+key = "as365-dauphin"
+name = "Eurocopter AS365 Dauphin Pedro"
+category = "utility-helicopter"
+nations = ["FR", "LT"]
+manufacturer = "Eurocopter (Airbus Helicopters)"
+rotor_layout = "single"
+
+[in_service]
+value = 1991
+unit = "year"
+class = "P"
+source = "wikipedia-as365"
+note = "SA 365 F en service depuis 1991 ; « Dauphin Pedro » de la flottille 35F depuis 1999 : hélicoptère de sauvetage toujours en vol pendant les opérations aériennes du porte-avions"
+
+[length]
+value = 13.73
+unit = "m"
+class = "P"
+source = "wikipedia-as365"
+
+[height]
+value = 4.06
+unit = "m"
+class = "P"
+source = "wikipedia-as365"
+
+[rotor_diameter]
+value = 11.94
+unit = "m"
+class = "P"
+source = "wikipedia-as365"
+
+[mass_empty]
+value = 2389.0
+unit = "kg"
+class = "P"
+source = "wikipedia-as365"
+
+[mass_max]
+value = 4300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-as365"
+
+[speed_max]
+value = 85.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-as365"
+note = "306 km/h"
+
+[range_internal]
+value = 827000.0
+unit = "m"
+class = "P"
+source = "wikipedia-as365"
+note = "distance de convoyage (N3) ; 11 ou 12 passagers"
+
+[ceiling]
+value = 5865.0
+unit = "m"
+class = "P"
+source = "wikipedia-as365"
+
+[climb_rate]
+value = 8.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-as365"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-as365"
+note = "un ou deux pilotes"
+
+[troops]
+value = 11
+unit = "persons"
+class = "P"
+source = "wikipedia-as365"
+ref = "Specifications"
+note = "11 ou 12 passagers selon la fiche ; valeur basse retenue"
+
+[rcs_front]
+value = 1.87
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 3.74
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.24
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 5.61
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 7000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 670.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:arriel-2c"
+count = 2
+source = "wikipedia-as365"
+note = "valeurs de la version N3 ; la Marine nationale emploie le SA 365 F (Arriel antérieurs), valeurs propres non publiées"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/as365-dauphin.webp"
+title = "MARINE NATIONALE 14 JUILLET 2018 (41686208380).jpg"
+author = "ERIC SALARD from PARIS, FRANCE"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:MARINE_NATIONALE_14_JUILLET_2018_(41686208380).jpg"
+
+[description]
+sources = ["wikipedia-as365"]
+updated = "2026-11-30"
+en = '''The AS365 Dauphin, originally the Aérospatiale SA 365 Dauphin 2 and now built by Airbus Helicopters, is a medium twin-engine multipurpose helicopter recognisable by its shrouded fenestron tail rotor. Widely used for search and rescue, medical evacuation and offshore transport, it also gave rise to military derivatives such as the AS565 Panther and the American HH-65 Dolphin.
+
+In the French Navy, the Dauphin flies with Flottille 35F, based at Hyères with coastal detachments. Since 1990, three SA 365F Dauphins have held the 'Pedro' plane-guard role aboard aircraft carriers: during flight operations of the Charles de Gaulle, a Dauphin stands ready near the ship to rescue the crew of an aircraft that ditches or ejects. The name, inherited from the Korean War, refers to the first American helicopter rescue of a carrier pilot. Later Dauphin N, N2 and N3 versions are used for search and rescue from the coast and, since 2020, from frigates.
+
+In STORM, the Dauphin Pedro is a light, unarmed rescue and liaison helicopter embarked on the French carrier.'''
+fr = '''L'AS365 Dauphin, d'abord Aérospatiale SA 365 Dauphin 2 et aujourd'hui construit par Airbus Helicopters, est un hélicoptère biturbine polyvalent de la classe moyenne, reconnaissable à son rotor de queue caréné de type fenestron. Très employé pour le sauvetage, l'évacuation sanitaire et le transport offshore, il a donné naissance à des dérivés militaires comme l'AS565 Panther et le HH-65 Dolphin américain.
+
+Dans la Marine nationale, le Dauphin vole au sein de la flottille 35F, basée à Hyères avec des détachements sur le littoral. Depuis 1990, trois SA 365F assurent la mission « Pedro » à bord des porte-avions : pendant les opérations aériennes du Charles de Gaulle, un Dauphin se tient prêt près du navire pour récupérer l'équipage d'un appareil qui amerrit ou s'éjecte. Le nom, hérité de la guerre de Corée, rappelle le premier sauvetage par hélicoptère américain d'un pilote embarqué. Les versions Dauphin N, N2 et N3 assurent le sauvetage depuis la côte et, depuis 2020, depuis les frégates.
+
+Dans STORM, le Dauphin Pedro est un hélicoptère léger de sauvetage et de liaison, non armé, embarqué sur le porte-avions français.'''

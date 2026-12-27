@@ -1,0 +1,17 @@
+key = "el-w-2085"
+name = "EL/W-2085"
+kind = "radar-airborne-early-warning"
+manufacturer = "IAI Elta"
+
+[band]
+value = "L"
+class = "P"
+source = "wikipedia-el-w-2085"
+note = "radar actif à balayage électronique bibande : antennes en bande L sur les flancs du fuselage, en bande S dans le nez et la queue ; couverture sur 360° (iai-el-w-2085-caew)"
+
+[range_max]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "wikipedia-el-w-2085"
+note = "portée de poursuite de 243 milles nautiques ; cible de référence non publiée ; jusqu à 1 000 pistes simultanées"

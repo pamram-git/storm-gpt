@@ -1,0 +1,69 @@
+key = "crotale-ng"
+name = "Crotale NG (unité de tir)"
+category = "short-range-air-defence"
+nations = ["FR", "FI", "GR", "UA"]
+manufacturer = "Thales"
+
+[in_service]
+value = 1994
+unit = "year"
+class = "P"
+source = "defense-gouv-crotale-ng-25-ans"
+note = "premier Crotale NG de l armée de l Air en mai 1994 ; douze systèmes en service en 2019, remplacés par le VL MICA d ici 2035"
+
+[chassis]
+value = "shelter"
+class = "P"
+source = "army-technology-crotale"
+note = "douze systèmes sur abri dans l armée de l Air"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 18 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:crotale-ng-radar"
+source = "wikipedia-crotale"
+
+[[store]]
+key = "dbs:munition:vt1"
+source = "armyrecognition-crotale-ng"
+note = "huit missiles VT1 en conteneurs sur la station de tir"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "armyrecognition-crotale-ng"
+note = "huit missiles prêts au tir"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/crotale-ng.webp"
+title = "Crotale NG P1220851.jpg"
+author = "David Monniaux"
+license = "CC BY-SA 3.0"
+license_url = "http://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:Crotale_NG_P1220851.jpg"
+
+[description]
+sources = ["wikipedia-crotale", "defense-gouv-crotale-ng-25-ans", "army-technology-crotale"]
+updated = "2026-12-01"
+en = '''The Crotale NG (nouvelle génération) is a French short-range surface-to-air missile system built by Thales, a successor to the Crotale of the 1970s. Unlike its predecessor, which split detection and firing between separate vehicles, the NG gathers on a single fire unit a surveillance radar, a tracking radar, a thermal camera, a television camera and eight ready-to-fire missiles. The French Air Force received its first system in May 1994 and operated twelve, mounted on shelters, to protect air bases and sensitive sites; Finland and Greece also adopted it, and naval versions armed French frigates.
+
+Its S-band pulse Doppler radar detects aircraft at about 20 kilometres, and the fire unit guides the VT1 missile by command to line of sight, tracking target and missile by radar or infrared. The VT1, about 76 kilograms, flies at Mach 3.5 and engages targets up to 11 kilometres and 6,000 metres altitude, with an infrared proximity fuze triggering its fragmentation warhead. Its very high speed and manoeuvrability make it effective against aircraft, helicopters and cruise missiles.
+
+Several systems were transferred to Ukraine. In France the Crotale NG is being replaced by the VL MICA. In STORM it is a short-range point defence system, quick to react but limited in range and in the number of targets engaged.'''
+fr = '''Le Crotale NG (nouvelle génération) est un système français de missiles sol-air à courte portée construit par Thales, successeur du Crotale des années 1970. Contrairement à son prédécesseur, qui répartissait détection et tir entre plusieurs véhicules, le NG réunit sur une même unité de tir un radar de veille, un radar de poursuite, une caméra thermique, une caméra de télévision et huit missiles prêts au tir. L'armée de l'Air reçoit son premier système en mai 1994 et en met en œuvre douze, montés sur abri, pour protéger bases aériennes et sites sensibles ; la Finlande et la Grèce l'adoptent aussi, et des versions navales arment des frégates françaises.
+
+Son radar Doppler à impulsions en bande S détecte les avions à environ 20 kilomètres, et l'unité de tir guide le missile VT1 par télécommande sur l'axe de visée, en suivant cible et missile au radar ou à l'infrarouge. Le VT1, d'environ 76 kilogrammes, vole à Mach 3,5 et engage les cibles jusqu'à 11 kilomètres et 6 000 mètres d'altitude, une fusée de proximité infrarouge déclenchant sa charge à fragmentation. Sa très grande vitesse et sa manœuvrabilité le rendent efficace contre avions, hélicoptères et missiles de croisière.
+
+Plusieurs systèmes sont cédés à l'Ukraine. En France, le Crotale NG est remplacé par le VL MICA. Dans STORM, c'est un système de défense ponctuelle à courte portée, rapide à réagir mais limité en portée et en nombre de cibles traitées.'''

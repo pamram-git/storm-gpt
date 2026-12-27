@@ -1,0 +1,330 @@
+key = "project-877"
+name = "Project 877 Paltus (Kilo)"
+category = "ssk"
+nations = ["RU", "PL", "RO"]
+manufacturer = "Krasnoye Sormovo / Komsomolsk / Admiralty (design Rubin)"
+official = "Projet 877 Paltus"
+nato = "Kilo"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "wikipedia-kilo"
+note = "entrée en service opérationnel en 1980"
+
+[length]
+value = 72.6
+unit = "m"
+class = "P"
+source = "nti-877em"
+ref = "Dimensions"
+
+[beam]
+value = 9.9
+unit = "m"
+class = "P"
+source = "nti-877em"
+ref = "Dimensions"
+
+[draught]
+value = 6.6
+unit = "m"
+class = "P"
+source = "nti-877em"
+ref = "Dimensions"
+
+[displacement_surfaced]
+value = 2325000.0
+unit = "kg"
+class = "P"
+source = "nti-877k"
+ref = "Displacement"
+
+[displacement_submerged]
+value = 3076000.0
+unit = "kg"
+class = "P"
+source = "nti-877k"
+ref = "Displacement"
+
+[speed_max_surfaced]
+value = 5.14
+unit = "m/s"
+class = "P"
+source = "nti-877k"
+ref = "Speed"
+note = "10 nœuds"
+
+[speed_max_submerged]
+value = 8.75
+unit = "m/s"
+class = "P"
+source = "nti-877k"
+ref = "Speed"
+note = "17 nœuds"
+
+[speed_snorkel]
+value = 4.63
+unit = "m/s"
+class = "P"
+source = "nti-877k"
+ref = "Speed"
+note = "9 nœuds au schnorchel"
+
+[range_snorkel]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "nti-877k"
+ref = "Range"
+note = "6 000 milles à 7 nœuds"
+
+[range_submerged]
+value = 740800.0
+unit = "m"
+class = "P"
+source = "nti-877k"
+ref = "Range"
+note = "400 milles à 3 nœuds"
+
+[power]
+value = 4340000.0
+unit = "W"
+class = "P"
+source = "nti-877k"
+ref = "Main machinery"
+note = "moteur de propulsion 5 900 ch (4,34 MW)"
+
+[depth_max]
+value = 300.0
+unit = "m"
+class = "P"
+source = "nti-877em"
+ref = "Diving depth"
+
+[endurance]
+value = 3888000
+unit = "s"
+class = "P"
+source = "nti-877em"
+ref = "Endurance"
+note = "45 jours"
+
+[crew]
+value = 52
+unit = "persons"
+class = "P"
+source = "nti-877k"
+ref = "Complement"
+note = "dont 13 officiers"
+
+[rcs_mean]
+value = 148.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 751 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 74.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 296.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 88.8
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 148.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store_group]]
+key = "tubes-533"
+name = "6 tubes de 533 mm et soute"
+members = ["dbs:munition:53-65k", "dbs:munition:test-71"]
+default = "dbs:munition:test-71"
+
+[store_group.capacity]
+value = 18
+unit = "1"
+class = "P"
+source = "wikipedia-kilo"
+ref = "18 torpilles 53-65 ou TEST-71/76"
+note = "18 armes au total ; répartition non publiée, donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:53-65k"
+group = "tubes-533"
+source = "wikipedia-kilo"
+ref = "18 torpilles 53-65 ou TEST-71/76"
+
+[[store]]
+key = "dbs:munition:test-71"
+group = "tubes-533"
+source = "wikipedia-kilo"
+ref = "18 torpilles 53-65 ou TEST-71/76"
+
+[[store]]
+key = "dbs:munition:mdm-1"
+source = "wikipedia-kilo"
+ref = "Armament"
+note = "24 mines DM-1 à la place des torpilles : configuration « Pose de mines » ; aucune mine dans la dotation par défaut"
+
+[[loadout]]
+key = "mines"
+name = "Pose de mines"
+items = [{ store = "dbs:munition:mdm-1", count = 24 }]
+source = "wikipedia-kilo"
+note = "six tubes de 533 mm : 18 torpilles ou 24 mines DM-1 (MDM-1)"
+
+[[sensor]]
+key = "dbs:sensor:mgk-400"
+source = "wikipedia-kilo"
+ref = "Sonar"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/project-877.webp"
+title = "Submarine Kilo class.jpg"
+author = "Unknown author Unknown author"
+license = "Public domain"
+license_url = "https://creativecommons.org/publicdomain/mark/1.0/"
+page = "https://commons.wikimedia.org/wiki/File%3ASubmarine_Kilo_class.jpg"
+
+[description]
+sources = ["wikipedia-kilo", "nti-877em", "nti-877k"]
+updated = "2026-11-30"
+en = '''Project 877 Paltus, known to NATO as the Kilo class, is a Soviet diesel-electric attack submarine designed by the Rubin bureau and built from the early 1980s at several shipyards. Robust and simple, it was produced in large numbers for the Soviet and then Russian navies and widely exported, notably to China, India, Iran, Algeria and Poland.
+
+The boat is about 73 metres long and displaces about 3,000 tonnes submerged. Its broad, rounded hull is covered with anechoic tiles, and on batteries it is notably quiet for its generation, which earned the class the nickname "black hole" in the West. Like all conventional submarines without air-independent propulsion, it must regularly come to periscope depth to run its diesels and recharge its batteries, the moment when it is most exposed. Submerged endurance at low speed is of the order of a few days, and a full patrol lasts about 45 days for a crew of 52.
+
+Six 533 mm bow tubes fire wire-guided anti-ship torpedoes, homing anti-submarine torpedoes, or lay mines; some export versions were later modernised to fire anti-ship missiles.
+
+In STORM the Project 877 is an older Russian conventional submarine, quiet on batteries but dependent on its snorkel.'''
+fr = '''Le projet 877 Paltus, connu à l'OTAN sous le nom de classe Kilo, est un sous-marin d'attaque diesel-électrique soviétique conçu par le bureau Rubine et construit dès le début des années 1980 dans plusieurs chantiers. Robuste et simple, il a été produit en grand nombre pour les marines soviétique puis russe et largement exporté, notamment vers la Chine, l'Inde, l'Iran, l'Algérie et la Pologne.
+
+Le bâtiment mesure environ 73 mètres pour quelque 3 000 tonnes en plongée. Sa coque large et arrondie est couverte de tuiles anéchoïques, et sur batteries il est remarquablement silencieux pour sa génération, ce qui a valu à la classe le surnom de « trou noir » en Occident. Comme tout sous-marin classique sans propulsion anaérobie, il doit remonter régulièrement à l'immersion périscopique pour faire tourner ses diesels et recharger ses batteries, moment où il est le plus exposé. L'autonomie en plongée à petite vitesse est de quelques jours, et une patrouille complète dure environ 45 jours pour un équipage de 52 personnes.
+
+Six tubes avant de 533 mm tirent des torpilles antinavires filoguidées, des torpilles anti-sous-marines autoguidées, ou posent des mines ; certaines versions exportées ont ensuite été modernisées pour tirer des missiles antinavires.
+
+Dans STORM, le projet 877 est un sous-marin classique russe plus ancien, discret sur batteries mais dépendant de son schnorchel.'''
+
+[[ship]]
+name = "Dmitrov"
+pennant = "B-806"
+commissioned = 1986
+status = "active"
+source = "wikipedia-kilo"
+
+[[ship]]
+name = "Svyatoi Nikolai Chudotvorets"
+pennant = "B-445"
+commissioned = 1988
+status = "active"
+source = "wikipedia-kilo"
+note = "état non confirmé ; peut-être retiré du service en 2020"
+
+[[ship]]
+name = "Nurlat"
+pennant = "B-394"
+commissioned = 1988
+status = "active"
+source = "wikipedia-kilo"
+note = "état non confirmé ; dernière activité confirmée en 2018"
+
+[[ship]]
+name = "Kaluga"
+pennant = "B-800"
+commissioned = 1989
+status = "active"
+source = "wikipedia-russian-navy-active"
+note = "refondu de 2009 à 2012 ; en service en 2025 selon la liste des navires actifs de la marine russe ; état en 2026 non confirmé"
+
+[[ship]]
+name = "Ust'-Kamchatsk"
+pennant = "B-464"
+commissioned = 1990
+status = "active"
+source = "wikipedia-kilo"
+note = "état non confirmé ; dernière activité confirmée en 2018"
+
+[[ship]]
+name = "Vladikavkaz"
+pennant = "B-459"
+commissioned = 1990
+status = "active"
+source = "wikipedia-kilo"
+note = "refondu de 2011 à 2015"
+
+[[ship]]
+name = "Alrosa"
+pennant = "B-871"
+commissioned = 1990
+status = "active"
+source = "wikipedia-kilo"
+note = "propulseur à pompe ; refondu de 2014 à 2022"
+
+[[ship]]
+name = "Magnitogorsk"
+pennant = "B-471"
+commissioned = 1990
+status = "active"
+source = "wikipedia-kilo"
+note = "état non confirmé depuis 2025"
+
+[[ship]]
+name = "Komsomolsk-on-Amur"
+pennant = "B-187"
+commissioned = 1991
+status = "active"
+source = "wikipedia-russian-navy-active"
+note = "en service, maintien envisagé jusqu'en 2030 selon la liste des navires actifs de la marine russe"
+
+[[ship]]
+name = "Lipetsk"
+pennant = "B-177"
+commissioned = 1991
+status = "active"
+source = "wikipedia-kilo"
+note = "état non confirmé depuis 2025"
+
+[[ship]]
+name = "Orzeł"
+pennant = "291"
+commissioned = 1986
+status = "active"
+source = "wikipedia-kilo"
+note = "marine polonaise, ex-B-351 ; retour au service en 2024"

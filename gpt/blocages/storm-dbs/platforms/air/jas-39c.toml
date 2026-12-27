@@ -1,0 +1,320 @@
+key = "jas-39c"
+name = "JAS 39C Gripen"
+official = "JAS 39C Gripen"
+category = "fighter"
+nations = ["SE", "CZ", "HU", "TH", "ZA"]
+manufacturer = "Saab"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "bundeswehr-jas39cd"
+note = "JAS 39 C/D en service dans l armée de l air suédoise depuis 2005"
+
+[length]
+value = 14.1
+unit = "m"
+class = "P"
+source = "saab-gripen-c-foldout"
+ref = "Dimensions"
+note = "14,9 m hors tout dans la fiche technique"
+
+[span]
+value = 8.4
+unit = "m"
+class = "P"
+source = "saab-gripen-c-foldout"
+ref = "Dimensions"
+
+[height]
+value = 4.5
+unit = "m"
+class = "P"
+source = "saab-gripen-c-foldout"
+ref = "Dimensions"
+
+[mass_empty]
+value = 6800.0
+unit = "kg"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "Basic mass empty"
+
+[mass_max]
+value = 14000.0
+unit = "kg"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "Max takeoff weight"
+
+[fuel_internal]
+value = 2400.0
+unit = "kg"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "Internal fuel"
+note = "publié comme supérieur à 2 400 kg"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "bundeswehr-jas39cd"
+note = "monoplace : les versions B et D sont les biplaces"
+
+[speed_max_sea_level]
+value = 388.89
+unit = "m/s"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "Max speed at sea level"
+note = "publié comme supérieur à 1 400 km/h"
+
+[speed_max_altitude]
+value = 590.1
+unit = "m/s"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "Max speed at high altitude"
+note = "Mach 2, converti à 11 km (atmosphère type)"
+
+[ceiling]
+value = 16002.0
+unit = "m"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "Max service altitude"
+note = "publié comme supérieur à 52 500 ft, converti en m"
+
+[range_ferry]
+value = 3000000.0
+unit = "m"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "Ferry range"
+
+[g_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "G-limits"
+
+[g_min]
+value = -3.0
+unit = "1"
+class = "P"
+source = "saab-gripen-c-factsheet"
+ref = "G-limits"
+
+[wing_area]
+value = 30.0
+unit = "m2"
+class = "P"
+source = "wikipedia-gripen"
+ref = "Specifications"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-gripen"
+ref = "Specifications"
+
+[payload_max]
+value = 5300.0
+unit = "kg"
+class = "P"
+source = "wikipedia-gripen"
+ref = "Specifications"
+note = "JAS 39C/D : 8 points d'emport, 5 300 kg"
+
+[rcs_front]
+value = 1.93
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 9.66
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 2.9
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 11.6
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.0008
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 7700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:rm12"
+count = 1
+
+[[store]]
+key = "dbs:munition:meteor"
+source = "airforce-technology-meteor"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "defense-update-gripen-2016"
+note = "configuration photographiée : 2 Meteor, 2 IRIS-T, 8 GBU-39"
+
+[[weapon]]
+key = "dbs:weapon:bk-27"
+source = "wikipedia-gripen"
+note = "canon BK 27 interne des monoplaces (absent des biplaces)"
+
+[weapon.count]
+value = 120
+unit = "1"
+class = "P"
+source = "coletti-gripen"
+
+[[sensor]]
+key = "dbs:sensor:litening-iii"
+source = "wikipedia-litening"
+ref = "Gripen tchèques, hongrois, sud-africains, suédois et thaïlandais : Litening III"
+
+[[sensor]]
+key = "dbs:sensor:ps-05a"
+source = "wikipedia-ps-05a"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "defensemirror-gripen-2024"
+note = "armement des Gripen C/D suédois"
+
+[[store]]
+key = "dbs:munition:iris-t"
+source = "defensemirror-gripen-2024"
+note = "armement des Gripen C/D suédois"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "defense-update-gripen-2016"
+note = "configuration photographiée : 2 Meteor, 2 IRIS-T, 8 GBU-39"
+
+[[store]]
+key = "dbs:munition:rbs-15-mk3"
+source = "defensemirror-gripen-2024"
+note = "armement des Gripen C/D suédois"
+
+[[sensor]]
+key = "dbs:sensor:ews-39"
+source = "saab-ews-39-1999"
+
+[[store]]
+key = "dbs:munition:gbu-31"
+source = "wikipedia-jdam"
+ref = "Specifications"
+note = "Gripen, plateformes de la famille JDAM"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "wikipedia-jdam"
+ref = "Specifications"
+note = "Gripen, plateformes de la famille JDAM"
+
+[[store]]
+key = "dbs:munition:gbu-39"
+source = "wikipedia-sdb"
+note = "JAS-39 Gripen"
+
+[[loadout]]
+key = "swing-role-sdb"
+name = "Polyvalente, bombes de petit diamètre"
+items = [{ store = "dbs:munition:gbu-39", count = 8 }, { store = "dbs:munition:meteor", count = 2 }, { store = "dbs:munition:iris-t", count = 2 }]
+source = "defense-update-gripen-2016"
+note = "configuration photographiée par Saab : huit GBU-39, deux Meteor et deux IRIS-T (plus un réservoir central et une nacelle Litening)"
+
+[[store]]
+key = "dbs:munition:agm-65g"
+nations = ["HU", "TH"]
+source = "wikipedia-agm-65"
+ref = "Export"
+note = "JAS 39 hongrois et thaïlandais ; la Suède a retiré le Rb 75 ; AGM-65G retenu, version non publiée"
+
+[[store]]
+key = "dbs:munition:fuel-tank-1000l-gripen"
+source = "fmv-jas-39"
+ref = "Bränsle (JAS 39C/D)"
+note = "réservoirs largables de 1 000 litres ; emport choisi par le scénario"
+
+[image]
+file = "images/air/jas-39c.webp"
+title = "Saab JAS-39C Gripen 39280.jpg"
+author = "WikiEdvard"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Saab_JAS-39C_Gripen_39280.jpg"
+
+[description]
+sources = ["wikipedia-gripen"]
+updated = "2026-11-30"
+en = '''The Saab JAS 39 Gripen is a Swedish single-engine multirole fighter, light and agile, with a delta wing and close-coupled canards. Its designation sums up its roles: Jakt (fighter), Attack and Spaning (reconnaissance). It first flew in 1988 and entered service in the late 1990s. It was designed for the Swedish dispersed basing concept: operating from stretches of road, it can be refuelled and rearmed in minutes by a small team of conscripts with simple equipment.
+
+The JAS 39C and its two-seat counterpart D, introduced in the 2000s, made the Gripen compatible with NATO operations: aerial refuelling, Link 16, colour cockpit displays and English-language systems. It uses the Volvo RM12, a derivative of the General Electric F404, and the Ericsson PS-05/A radar, and carries Meteor, AMRAAM and IRIS-T missiles, guided bombs and RBS 15 anti-ship missiles.
+
+Besides Sweden, the Gripen C/D serves in the Czech Republic, Hungary, Thailand and South Africa. In STORM it is a cost-effective multirole fighter, suited to dispersed operations and to anti-ship strike in the Baltic.'''
+fr = '''Le Saab JAS 39 Gripen est un chasseur multirôle suédois monoréacteur, léger et agile, à aile delta et plans canard rapprochés. Sa désignation résume ses missions : Jakt (chasse), Attack et Spaning (reconnaissance). Il vole pour la première fois en 1988 et entre en service à la fin des années 1990. Il est conçu pour le concept suédois de bases dispersées : opérant depuis des tronçons de route, il peut être ravitaillé et réarmé en quelques minutes par une petite équipe d'appelés avec des moyens simples.
+
+Le JAS 39C et sa version biplace D, apparus dans les années 2000, rendent le Gripen compatible avec les opérations de l'OTAN : ravitaillement en vol, liaison 16, écrans couleur, systèmes en anglais. Il utilise le Volvo RM12, dérivé du General Electric F404, et le radar Ericsson PS-05/A, et emporte les missiles Meteor, AMRAAM et IRIS-T, des bombes guidées et le missile antinavire RBS 15.
+
+Outre la Suède, le Gripen C/D sert en République tchèque, en Hongrie, en Thaïlande et en Afrique du Sud. Dans STORM, c'est un chasseur multirôle économique, adapté aux opérations dispersées et à la frappe antinavire en Baltique.'''

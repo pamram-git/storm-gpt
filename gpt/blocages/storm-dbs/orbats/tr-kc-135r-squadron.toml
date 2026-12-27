@@ -1,0 +1,15 @@
+key = "tr-kc-135r-squadron"
+name = "101. Filo (KC-135R)"
+nations = ["TR"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:kc-135r"
+role = "line"
+
+[member.count]
+value = 7
+unit = "1"
+class = "P"
+source = "wikipedia-turkish-air-force"
+note = "Flotte de 7 KC-135R exploitée par le seul escadron de ravitaillement (101 Filo, Incirlik) ; flotte divisée par un escadron unique."

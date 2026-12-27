@@ -1,0 +1,28 @@
+key = "gb-challenger-3-regiment"
+name = "Challenger 3 armoured regiment"
+nations = ["GB"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:gb-challenger-3-squadron"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:gb-challenger-2-regiment"
+why = "Même structure de régiment que sous Challenger 2."
+note = "trois escadrons, comme le régiment Challenger 2"
+
+[[member]]
+key = "dbs:ground:challenger-3"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:formation:gb-challenger-2-regiment"
+why = "Même dotation de commandement que sous Challenger 2."
+note = "2 chars du régiment, comme sous Challenger 2"

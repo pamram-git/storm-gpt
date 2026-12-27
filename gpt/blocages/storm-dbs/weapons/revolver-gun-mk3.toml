@@ -1,0 +1,62 @@
+key = "revolver-gun-mk3"
+name = "Oerlikon Revolver Gun Mk3 de 35 mm"
+kind = "gun"
+nations = ["IT", "DE"]
+manufacturer = "Rheinmetall Air Defence"
+
+[caliber]
+value = 0.035
+unit = "m"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+note = "35 × 228 mm"
+
+[rate_of_fire]
+value = 16.67
+unit = "Hz"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+note = "1 000 coups par minute ; 200 en coup par coup rapide"
+
+[muzzle_velocity]
+value = 1050.0
+unit = "m/s"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+note = "munition AHEAD ; 1 075 m/s en plein calibre"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+note = "portée efficace"
+
+[ready_rounds]
+value = 252
+unit = "1"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+
+[mass]
+value = 4650.0
+unit = "kg"
+class = "P"
+source = "rheinmetall-revolver-gun-mk3"
+note = "tourelle sans munitions"
+
+[shell_explosive_mass]
+value = 0.0623
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

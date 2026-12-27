@@ -1,0 +1,93 @@
+key = "9m112"
+name = "9M112 Kobra (AT-8 Songster)"
+official = "9М112"
+nato = "AT-8 Songster"
+kind = "anti-tank-missile"
+nations = ["UA", "RU"]
+manufacturer = "KB Tochmash"
+
+[in_service]
+value = 1976
+unit = "year"
+class = "P"
+source = "wikipedia-9k112"
+note = "9M112 en service sur le T-64B en 1976"
+
+[mass]
+value = 23.2
+unit = "kg"
+class = "P"
+source = "wikipedia-9k112"
+note = "24 kg en vol sans palette selon missilery-kobra"
+
+[length]
+value = 0.968
+unit = "m"
+class = "P"
+source = "missilery-kobra"
+note = "longueur en vol ; 1 000 mm avec la charge propulsive"
+
+[diameter]
+value = 0.125
+unit = "m"
+class = "P"
+source = "missilery-kobra"
+note = "tiré par le canon de 125 mm"
+
+[warhead_mass]
+value = 4.5
+unit = "kg"
+class = "P"
+source = "wikipedia-9k112"
+
+[warhead_type]
+value = "shaped charge"
+class = "P"
+source = "wikipedia-9k112"
+
+[guidance]
+value = "semi-automatic command to line of sight (SACLOS), radio link"
+class = "P"
+source = "wikipedia-9k112"
+
+[range_max]
+value = 4000.0
+unit = "m"
+class = "P"
+source = "wikipedia-9k112"
+
+[range_min]
+value = 100.0
+unit = "m"
+class = "P"
+source = "wikipedia-9k112"
+
+[speed_max]
+value = 800.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-9k112"
+note = "pointe ; 125 m/s en sortie de tube, 350 à 400 m/s en moyenne (4 000 m en 9 à 10 s)"
+
+[penetration_shaped]
+value = 0.6
+unit = "m"
+class = "P"
+source = "wikipedia-9k112"
+note = "600 mm RHA ; 600 à 700 mm selon missilery-kobra"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 1.7
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

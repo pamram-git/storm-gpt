@@ -1,0 +1,266 @@
+key = "su-57"
+name = "Su-57 (Felon)"
+official = "Су-57"
+category = "fighter"
+nations = ["RU"]
+manufacturer = "Sukhoi (UAC)"
+
+[in_service]
+value = 2020
+unit = "year"
+class = "P"
+source = "wikipedia-su-57"
+ref = "History"
+note = "entrée en service annoncée le 25 décembre 2020 (forces aérospatiales russes, Lipetsk) ; 21 appareils de série et 10 prototypes en service en décembre 2023, commande de 76 appareils ; livraison d'au moins deux exemplaires à l'Algérie (Su-57E) en 2025"
+
+[length]
+value = 20.1
+unit = "m"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+
+[span]
+value = 14.1
+unit = "m"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+
+[height]
+value = 4.6
+unit = "m"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+
+[wing_area]
+value = 78.8
+unit = "m2"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+
+[mass_empty]
+value = 18500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+
+[mass_max]
+value = 34000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+
+[mass_normal]
+value = 26700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+note = "masse normale au décollage ; 29 800 kg à pleine charge"
+
+[fuel_internal]
+value = 9700.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+note = "12 900 kg avec deux réservoirs largables PTB-2000"
+
+[payload_max]
+value = 7500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-su-57"
+ref = "Armament"
+note = "douze points d'emport dont six internes"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-su-57"
+ref = "General characteristics"
+
+[speed_max_altitude]
+value = 593.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-57"
+ref = "Performance"
+note = "Mach 2,0, 2 135 km/h en haute altitude"
+
+[speed_max_sea_level]
+value = 375.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-su-57"
+ref = "Performance"
+note = "1 350 km/h au niveau de la mer"
+
+[ceiling]
+value = 18800.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-57"
+ref = "Performance"
+
+[range_internal_altitude]
+value = 3500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-57"
+ref = "Performance"
+note = "3 500 km en subsonique ; 1 500 km en supersonique"
+
+[range_ferry]
+value = 4500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-su-57"
+ref = "Performance"
+note = "avec deux réservoirs largables extérieurs"
+
+[g_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-57"
+ref = "Performance"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-su-57"
+ref = "Performance"
+
+[rcs_front]
+value = 6.96
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 34.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 10.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 41.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.00216
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 7900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:al-41f1"
+count = 2
+
+[[sensor]]
+key = "dbs:sensor:n036-byelka"
+source = "wikipedia-su-57"
+ref = "Avionics"
+
+[[weapon]]
+key = "dbs:weapon:gsh-30-1"
+source = "wikipedia-su-57"
+ref = "un canon GSh-30-1 de 30 mm, 150 coups"
+
+[[store]]
+key = "dbs:munition:r-37m"
+source = "wikipedia-su-57"
+ref = "Armament"
+note = "deux R-37M par soute principale (famille izdeliye 810) ; les R-77M, R-74M2, Kh-38M, Kh-58UShK, Kh-69, KAB-250/500 ne sont pas encore dans la base"
+
+[[store]]
+key = "dbs:munition:kh-35u"
+source = "wikipedia-su-57"
+ref = "Armament"
+note = "missile antinavire Kh-35U cité parmi les armes de l'avion"
+
+[[loadout]]
+key = "longue-portee"
+name = "Longue portée : 4 R-37M"
+items = [{ store = "dbs:munition:r-37m", count = 4 }]
+source = "wikipedia-su-57"
+ref = "Armament"
+note = "la source vise le dérivé « produit 810 » du R-37M, 2 par soute principale (2 soutes)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+
+[image]
+file = "images/air/su-57.webp"
+title = "Sukhoi Su-57 RF-81775 Army-2022.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:Sukhoi_Su-57_RF-81775_Army-2022.jpg"
+illustration = true
+note = "Su-57 de série RF-81775, Army-2022"
+
+[description]
+sources = ["wikipedia-su-57"]
+updated = "2026-12-03"
+en = '''The Su-57 (NATO name Felon) is the Russian fifth-generation fighter built by Sukhoi, part of UAC. Its entry into service with the Russian Aerospace Forces was announced on 25 December 2020. In December 2023 there were 21 series aircraft and 10 prototypes in service, with 76 aircraft on order. At least two Su-57E were delivered to Algeria in 2025.
+
+The aircraft is 20.1 m long, 14.1 m in span and 4.6 m high, with a wing area of 78.8 m2. Empty mass is 18 500 kg, normal take-off mass 26 700 kg and maximum mass 34 000 kg. It carries 9 700 kg of internal fuel, or 12 900 kg with two PTB-2000 drop tanks. Two AL-41F1 engines give Mach 2.0, about 2 135 km/h at altitude and 1 350 km/h at sea level, with a ceiling of 18 800 m and a limit of 9 g. Range is 3 500 km at subsonic speed and 1 500 km at supersonic speed, with a ferry range of 4 500 km on external tanks. Twelve hardpoints, six of them internal, carry up to 7 500 kg, with a 30 mm gun, R-37M and Kh-35U missiles. The radar is the N036 Byelka.
+
+In STORM the Su-57 is a heavy fighter with a long reach, and its main limit is its small fleet, which is still being built up.'''
+fr = '''Le Su-57 (désignation OTAN Felon) est le chasseur russe de cinquième génération construit par Soukhoï, au sein d'UAC. Son entrée en service dans les forces aérospatiales russes a été annoncée le 25 décembre 2020. En décembre 2023, 21 appareils de série et 10 prototypes étaient en service, avec 76 appareils commandés. Au moins deux Su-57E ont été livrés à l'Algérie en 2025.
+
+L'avion mesure 20,1 m de long, 14,1 m d'envergure et 4,6 m de haut, pour 78,8 m2 de surface alaire. La masse à vide est de 18 500 kg, la masse normale au décollage de 26 700 kg et la masse maximale de 34 000 kg. Il emporte 9 700 kg de carburant interne, ou 12 900 kg avec deux réservoirs largables PTB-2000. Deux moteurs AL-41F1 lui donnent Mach 2,0, soit environ 2 135 km/h en altitude et 1 350 km/h au niveau de la mer, pour un plafond de 18 800 m et une limite de 9 g. La portée est de 3 500 km en subsonique et de 1 500 km en supersonique, avec 4 500 km en convoyage sur réservoirs externes. Douze points d'emport, dont six internes, reçoivent jusqu'à 7 500 kg, avec un canon de 30 mm et des missiles R-37M et Kh-35U. Le radar est le N036 Byelka.
+
+Dans STORM, le Su-57 est un chasseur lourd à grand rayon d'action, et sa principale limite est sa flotte réduite, encore en cours de constitution.'''

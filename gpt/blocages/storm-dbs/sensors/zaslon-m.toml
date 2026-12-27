@@ -1,0 +1,62 @@
+key = "zaslon-m"
+name = "N007M Zaslon-M"
+kind = "radar-airborne-fire-control"
+manufacturer = "Tikhomirov NIIP"
+
+[antenna_diameter]
+value = 1.4
+unit = "m"
+class = "P"
+source = "wikipedia-zaslon"
+
+[range_ref_rcs]
+value = 20.0
+unit = "m2"
+class = "P"
+source = "wikipedia-zaslon"
+note = "cible de référence de la portée suivante"
+
+[range_max]
+value = 400000.0
+unit = "m"
+class = "P"
+source = "wikipedia-zaslon"
+note = "cible de 20 m2"
+
+[range_5m2]
+value = 282000.0
+unit = "m"
+class = "P"
+source = "wikipedia-zaslon"
+note = "cible de 5 m2"
+
+[targets_tracked]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-zaslon"
+ref = "Zaslon-M"
+note = "24 cibles suivies à la fois"
+
+[targets_engaged]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-zaslon"
+ref = "Zaslon-M"
+note = "6 cibles engagées à la fois"
+
+[range_1m2]
+value = 189100.0
+unit = "m"
+class = "C"
+model = "radar-range-norm-v1"
+inputs = ["range_max", "range_ref_rcs"]
+note = "portée contre 1 m2 déduite de la portée publiée et de sa cible de référence, arrondie à 100 m"
+
+[band]
+value = "X"
+class = "C"
+model = "radar-family-v1"
+inputs = ["kind"]
+note = "bande publiée la plus fréquente (18 sur 18) des radars de conduite de tir aéroportés"

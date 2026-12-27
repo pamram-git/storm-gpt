@@ -1,0 +1,133 @@
+key = "geran-2-launcher"
+name = "Lanceur de Geran-2 sur KamAZ-6350"
+category = "drone-launcher"
+nations = ["RU"]
+manufacturer = "KamAZ (châssis)"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "armyrecognition-geran-2-launcher"
+note = "montré à la répétition du défilé de la Victoire 2025"
+
+[power]
+value = 264800.0
+unit = "W"
+class = "P"
+source = "www1-kamaz-6350"
+note = "KamAZ-740.50-360, 360 ch"
+
+[speed_max_road]
+value = 26.39
+unit = "m/s"
+class = "P"
+source = "www1-kamaz-6350"
+note = "95 km/h"
+
+[length]
+value = 9.83
+unit = "m"
+class = "E"
+like = "dbs:ground:krasukha-4"
+why = "valeur du camion KamAZ-6350, non publiée pour le lanceur ; camion porteur KamAZ-6350, sans la rampe (KamAZ-6350)"
+
+[width]
+value = 2.55
+unit = "m"
+class = "E"
+like = "dbs:ground:krasukha-4"
+why = "valeur du camion KamAZ-6350, non publiée pour le lanceur ; camion porteur KamAZ-6350, sans la rampe (KamAZ-6350)"
+
+[height]
+value = 3.26
+unit = "m"
+class = "E"
+like = "dbs:ground:krasukha-4"
+why = "valeur du camion KamAZ-6350, non publiée pour le lanceur ; camion porteur KamAZ-6350, sans la rampe (KamAZ-6350)"
+
+[mass_combat]
+value = 22600.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:krasukha-4"
+why = "valeur du camion KamAZ-6350, non publiée pour le lanceur ; camion porteur KamAZ-6350, sans la rampe (KamAZ-6350)"
+
+[visual_range]
+value = 5600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 477.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 716.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 477.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 716.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:geran-2"
+source = "armyrecognition-geran-2-launcher"
+note = "une rampe unique à l arrière du camion"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "armyrecognition-geran-2-launcher"
+note = "un drone sur la rampe et un second porté derrière, prêt au rechargement"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/geran-2-launcher.webp"
+title = "Military equipment displayed for the 44th Iranian revolution anniversary rally - Shahed 136.jpg"
+author = "Meghdad Madadi"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Military_equipment_displayed_for_the_44th_Iranian_revolution_anniversary_rally_-_Shahed_136.jpg"
+
+[description]
+sources = ["armyrecognition-geran-2-launcher"]
+updated = "2026-11-30"
+en = '''This entry is a ground launcher for the Geran-2 one-way attack drone, the Russian version of the Iranian Shahed-136, mounted on a KamAZ-6350 truck. Russia has launched thousands of these drones against Ukraine since 2022, and now produces them in large numbers itself.
+
+The Geran-2 is a delta-wing drone about 3.5 metres long, powered by a small piston engine that gives it a characteristic moped-like sound. Launched from a rail with a booster rocket, it flies a pre-programmed route to its target at about 180 kilometres per hour, guided by satellite and inertial navigation, and dives onto it with a warhead of about 50 kilograms. Its range of more than 1,500 kilometres lets it strike deep. Slow and noisy, it is relatively easy to shoot down individually, but it is cheap and launched in large salvoes to saturate air defences.
+
+In STORM the Geran-2 launcher fires slow, long-range one-way attack drones that strike fixed coordinates.'''
+fr = '''Cette fiche est un lanceur terrestre du drone d'attaque à sens unique Geran-2, version russe du Shahed-136 iranien, monté sur camion KamAZ-6350. La Russie a lancé des milliers de ces drones contre l'Ukraine depuis 2022, et les produit désormais elle-même en grand nombre.
+
+Le Geran-2 est un drone à aile delta d'environ 3,5 mètres de long, propulsé par un petit moteur à pistons qui lui donne un bruit caractéristique de mobylette. Lancé depuis un rail avec une fusée d'appoint, il suit une route préprogrammée vers sa cible à environ 180 kilomètres à l'heure, guidé par satellite et par navigation inertielle, et plonge sur elle avec une charge d'environ 50 kilogrammes. Sa portée de plus de 1 500 kilomètres lui permet de frapper loin. Lent et bruyant, il est assez facile à abattre isolément, mais il est bon marché et lancé en grandes salves pour saturer les défenses aériennes.
+
+Dans STORM, le lanceur de Geran-2 tire des drones d'attaque lents et à longue portée qui frappent des coordonnées fixes.'''

@@ -1,0 +1,214 @@
+key = "leopard-2a8"
+name = "Leopard 2A8"
+category = "main-battle-tank"
+nations = ["NO"]
+manufacturer = "KNDS Deutschland (Krauss-Maffei Wegmann)"
+official = "Kampfpanzer Leopard 2 A8"
+derived_from = "dbs:ground:leopard-2a7v"
+
+[in_service]
+value = 2026
+unit = "year"
+class = "P"
+source = "army-technology-norway-leopard-2a8"
+ref = "Norway"
+note = "premiers chars livrés à la Norvège fin avril 2026 ; 54 commandés, dont 37 assemblés en Norvège (Levanger) ; livraisons suédoises (2028-2031), tchèques (2028), lituaniennes (2030) et croates postérieures à 2027, donc hors fiche ; Allemagne (123) et Pays-Bas à partir de 2027"
+
+[length]
+value = 10.97
+unit = "m"
+class = "P"
+source = "wikipedia-de-leopard-2"
+ref = "Infobox"
+note = "valeur générale du Leopard 2 (canon vers l'avant) donnée par l'encadré, non propre au 2A8 ; Army Recognition donne 7,7 m, longueur de caisse sans doute"
+
+[width]
+value = 3.76
+unit = "m"
+class = "P"
+source = "wikipedia-de-leopard-2"
+ref = "Infobox"
+note = "valeur générale du Leopard 2 (encadré) ; Army Recognition donne 4,0 m avec blindage additionnel"
+
+[height]
+value = 3.03
+unit = "m"
+class = "P"
+source = "wikipedia-de-leopard-2"
+ref = "Infobox"
+note = "valeur générale du Leopard 2 (encadré) ; Army Recognition donne 3,0 m"
+
+[mass_combat]
+value = 70000.0
+unit = "kg"
+class = "P"
+source = "defensenews-leopard-2a8-2025"
+note = "« près de 70 tonnes » (Defense News) ; un peu moins de 70 t selon Wikipédia en allemand ; 65 à 67 t selon Army Recognition"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "armyrecognition-leopard-2a8"
+ref = "Technical data"
+note = "chef de char, tireur, chargeur, pilote"
+
+[power]
+value = 1177000.0
+unit = "W"
+class = "P"
+source = "wikipedia-de-leopard-2"
+ref = "Leopard 2 A8"
+note = "1 600 ch (PS) prévus, soit environ 1 177 kW ; 1 600 hp selon Army Recognition"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "armyrecognition-leopard-2a8"
+ref = "Mobility"
+note = "70 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-leopard-2a8"
+ref = "Mobility"
+note = "450 km, estimation de la source"
+
+[armour_turret_front_ke]
+class = "E"
+value = 0.93
+unit = "m"
+like = "dbs:ground:leopard-2a7v"
+why = "blindage du 2A8 non publié (« nouvelle génération » de blindage passif et actif, sans valeur) ; protection du 2A7V reprise, sans gain supposé."
+
+[armour_hull_front_ke]
+class = "E"
+value = 0.62
+unit = "m"
+like = "dbs:ground:leopard-2a7v"
+why = "même raisonnement que pour la tourelle : protection de caisse du 2A7V reprise"
+
+[armour_turret_front_ce]
+value = 1.45
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "aucune protection contre les charges creuses publiée en source admise pour les Leopard 2 à modules en coin (2A5 et suivants) : rapport charge creuse / flèche du 2A4 (1 000 mm FAS / 640 mm, soit 1,56) appliqué à la protection de tourelle contre les flèches retenue pour cette version (0,93 m), arrondi à 1,45 m"
+
+[armour_hull_front_ce]
+value = 1.03
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a4"
+why = "même raisonnement que pour la tourelle : rapport charge creuse / flèche de la caisse du 2A4 (1 000 mm / 600 mm, soit 1,67) appliqué à la protection de caisse contre les flèches retenue pour cette version (0,62 m), arrondi à 1,03 m"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "armyrecognition-leopard-2a8"
+ref = "Technical data"
+note = "télémètre laser, modules thermiques de troisième génération pour le chef de char et le tireur"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "canon entièrement stabilisé (Leopard 2 en général)"
+
+[aps]
+value = "hard"
+class = "P"
+source = "wikipedia-trophy"
+note = "système de protection active Trophy (Rafael), à destruction de la menace ; commande allemande de 123 Leopard 2A8 équipés (EuroTrophy, décembre 2024)"
+
+[visual_range]
+value = 5200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 594.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 891.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 594.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 891.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l55"
+source = "wikipedia-de-leopard-2"
+note = "canon lisse de 120 mm L/55A1 pour munitions programmables ; dotation en coups non publiée pour le 2A8"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "armyrecognition-leopard-2a8"
+note = "mitrailleuse coaxiale de 7,62 mm (modèle non nommé par la source, MG 3 sur les Leopard 2) ; dotation non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["army-technology-norway-leopard-2a8", "wikipedia-de-leopard-2", "defensenews-leopard-2a8-2025", "armyrecognition-leopard-2a8"]
+updated = "2026-12-02"
+en = '''The Leopard 2 A8 is a recent standard of the Leopard 2 main battle tank, built by KNDS Deutschland (Krauss-Maffei Wegmann). Norway received its first tanks at the end of April 2026 and has ordered 54, of which 37 are assembled in Norway at Levanger. Germany has ordered 123 and the Netherlands will follow from 2027; Sweden, the Czech Republic, Lithuania and Croatia have also chosen the type, with later deliveries.
+
+The tank weighs close to 70 tonnes and has a crew of four: commander, gunner, loader and driver. A planned 1 600 hp engine, about 1 177 kW, gives a road speed of 70 km/h and a road range of about 450 km. The main gun is the 120 mm smoothbore L/55A1, firing programmable ammunition, with a coaxial 7.62 mm machine gun. Commander and gunner use third-generation thermal modules and a laser rangefinder. The fire-control system keeps the gun fully stabilised, and the vehicle also has a Trophy active protection system. The length given, 10.97 m, is the general Leopard 2 figure with the gun forward.
+
+In STORM the Leopard 2 A8 is a heavy tank for the Nordic and Central European order of battle. Its armour thickness is not published, so the model reuses the protection of the Leopard 2 A7V. Its Trophy system intercepts anti-tank missiles fired at it, as long as countermeasures remain.'''
+fr = '''Le Leopard 2 A8 est un standard récent du char de combat Leopard 2, construit par KNDS Deutschland (Krauss-Maffei Wegmann). La Norvège a reçu ses premiers chars fin avril 2026 et en a commandé 54, dont 37 assemblés en Norvège à Levanger. L'Allemagne en a commandé 123 et les Pays-Bas suivront à partir de 2027 ; la Suède, la République tchèque, la Lituanie et la Croatie ont aussi choisi ce char, avec des livraisons plus tardives.
+
+Le char pèse près de 70 tonnes et son équipage compte quatre hommes : chef de char, tireur, chargeur et pilote. Un moteur de 1 600 ch prévu, soit environ 1 177 kW, lui donne 70 km/h sur route et une autonomie routière d'environ 450 km. L'arme principale est le canon lisse de 120 mm L/55A1, qui tire des munitions programmables, avec une mitrailleuse coaxiale de 7,62 mm. Le chef de char et le tireur disposent de modules thermiques de troisième génération et d'un télémètre laser. Le canon est entièrement stabilisé et le char reçoit aussi le système de protection active Trophy. La longueur de 10,97 m est la valeur générale du Leopard 2, canon vers l'avant.
+
+Dans STORM, le Leopard 2 A8 est un char lourd de l'ordre de bataille nordique et d'Europe centrale. L'épaisseur de son blindage n'est pas publiée : le modèle reprend la protection du Leopard 2 A7V; son système Trophy intercepte les missiles antichars tirés sur lui tant qu'il lui reste des contre-mesures.'''
+
+[image]
+file = "images/ground/leopard-2a8.webp"
+title = "LEOPARD 2A8.jpg"
+author = "Meumeu03"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:LEOPARD_2A8.jpg"
+illustration = true
+note = "Leopard 2A8 (salon)"

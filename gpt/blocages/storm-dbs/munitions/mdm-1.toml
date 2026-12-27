@@ -1,0 +1,60 @@
+key = "mdm-1"
+name = "MDM-1 (mine de fond à influences)"
+kind = "naval-mine"
+nations = ["RU"]
+manufacturer = "Dvigatel"
+official = "MDM-1 mod. 1 (ex-DM-1)"
+
+[mass]
+value = 960.0
+unit = "kg"
+class = "P"
+source = "roe-mdm-1"
+note = "1 070 kg pour la version mouillée par les tubes lance-torpilles à commande hydraulique"
+
+[explosive_mass]
+value = 1120.0
+unit = "kg"
+class = "P"
+source = "militaryperiscope-mdm-1"
+note = "charge publiée en équivalent TNT"
+
+[tnt_factor]
+value = 1.0
+unit = "1"
+class = "P"
+source = "militaryperiscope-mdm-1"
+note = "la charge est publiée directement en équivalent TNT"
+
+[depth_min]
+value = 12.0
+unit = "m"
+class = "P"
+source = "militaryperiscope-mdm-1"
+note = "fonds de 12 à 120 m"
+
+[depth_max]
+value = 120.0
+unit = "m"
+class = "P"
+source = "militaryperiscope-mdm-1"
+
+[lay_speed_ship]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "roe-mdm-1"
+note = "mouillage par bâtiment de surface jusqu'à 15 nœuds"
+
+[lay_speed_submarine]
+value = 4.12
+unit = "m/s"
+class = "P"
+source = "roe-mdm-1"
+note = "mouillage par sous-marin jusqu'à 8 nœuds"
+
+[guidance]
+value = "acoustic and electromagnetic influence"
+class = "P"
+source = "militaryperiscope-mdm-1"
+note = "exploseur à deux ou trois canaux (acoustique, électromagnétique, hydrodynamique), compteur de navires, autodestruction"

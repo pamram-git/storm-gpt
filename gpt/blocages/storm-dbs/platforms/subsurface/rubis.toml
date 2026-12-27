@@ -1,0 +1,191 @@
+key = "rubis"
+name = "Améthyste (Rubis)"
+official = "Sous-marin nucléaire d attaque classe Rubis"
+category = "ssn"
+nations = ["FR"]
+manufacturer = "DCN"
+
+[in_service]
+value = 1983
+unit = "year"
+class = "P"
+source = "wikipedia-rubis"
+note = "Rubis 1983 ; Améthyste, admis en 1992, seul en service en 2026 (Perle retiré en juin 2026)"
+
+[length]
+value = 73.6
+unit = "m"
+class = "P"
+source = "wikipedia-rubis"
+
+[beam]
+value = 7.6
+unit = "m"
+class = "P"
+source = "wikipedia-rubis"
+
+[draught]
+value = 6.4
+unit = "m"
+class = "P"
+source = "wikipedia-rubis"
+
+[displacement_surfaced]
+value = 2400000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rubis"
+
+[displacement_submerged]
+value = 2600000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-rubis"
+
+[speed_max_submerged]
+value = 12.86
+unit = "m/s"
+class = "P"
+source = "wikipedia-rubis"
+note = "25 nœuds"
+
+[depth_operational]
+value = 300.0
+unit = "m"
+class = "P"
+source = "wikipedia-rubis"
+note = "immersion d essai supérieure à 300 m"
+
+[power]
+value = 6300000.0
+unit = "W"
+class = "P"
+source = "wikipedia-rubis"
+note = "réacteur CAS-48 de 48 MW, moteur électrique de 8 448 ch"
+
+[crew]
+value = 70
+unit = "persons"
+class = "P"
+source = "wikipedia-rubis"
+note = "10 officiers, 52 officiers mariniers, 8 quartiers-maîtres et matelots"
+
+[rcs_mean]
+value = 20.4
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 200 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 10.2
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 40.8
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 12.2
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 20.4
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store_group]]
+key = "tubes-533"
+name = "4 tubes de 533 mm, 14 armes"
+members = ["dbs:munition:f21", "dbs:munition:exocet-sm39", "dbs:munition:fg29"]
+default = "dbs:munition:f21"
+
+[store_group.capacity]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-rubis"
+note = "14 armes : torpilles F17 Mod 2 et F21, Exocet SM39, mines"
+
+[[store]]
+key = "dbs:munition:f21"
+source = "wikipedia-rubis"
+group = "tubes-533"
+
+[[store]]
+key = "dbs:munition:exocet-sm39"
+source = "wikipedia-rubis"
+group = "tubes-533"
+
+[[store]]
+key = "dbs:munition:fg29"
+source = "wikipedia-rubis"
+group = "tubes-533"
+
+[[sensor]]
+key = "dbs:sensor:dmux-20"
+source = "wikipedia-rubis"
+note = "sonar actif et passif ; DSUV 22 et radar DRUA 33 non saisis"
+
+[[sensor]]
+key = "dbs:sensor:dsuv-62c"
+source = "wikipedia-rubis"
+note = "antenne remorquée passive ETBF"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/rubis.webp"
+title = "FNS Amethyste (S605) visits Naval Submarine Base New London 210901-N-GR655-126.jpg"
+author = "Photo by Petty Officer 3rd Class Christian Bianchi, Submarine Readiness Squadron (SRS) 32"
+license = "Public domain"
+license_url = ""
+page = "https://commons.wikimedia.org/wiki/File:FNS_Amethyste_(S605)_visits_Naval_Submarine_Base_New_London_210901-N-GR655-126.jpg"
+
+[description]
+sources = ["wikipedia-rubis"]
+updated = "2026-12-01"
+en = '''The Rubis class are French nuclear-powered attack submarines, built at Cherbourg and commissioned from 1983 to 1993. They were the smallest operational nuclear attack submarines in the world, about 74 metres long and 2,600 tonnes submerged, thanks to a compact reactor integrated with its steam generator. The last two boats were built to an improved design, later applied to the whole class, with better acoustic discretion.
+
+The Rubis carry fourteen weapons for four 533 mm tubes: heavyweight torpedoes, SM39 Exocet anti-ship missiles fired submerged, and mines. Their sonar suite includes a towed passive array. With a crew of about 70, they escorted the aircraft carrier, protected the ballistic missile submarines leaving port and gathered intelligence far from home waters.
+
+They are being replaced by the Suffren class: Rubis, Saphir, Casabianca and Émeraude have been retired, Perle left service in June 2026 and Améthyste is the last in service. In STORM the Améthyste is an older but still capable nuclear attack submarine, fast and with unlimited endurance, but noisier than the Suffren and without land-attack missiles.'''
+fr = '''La classe Rubis regroupe des sous-marins nucléaires d'attaque français, construits à Cherbourg et admis au service de 1983 à 1993. Ce sont les plus petits sous-marins nucléaires d'attaque opérationnels au monde, avec environ 74 mètres et 2 600 tonnes en plongée, grâce à un réacteur compact intégré à son générateur de vapeur. Les deux derniers bâtiments sont construits selon un dessin amélioré, ensuite appliqué à toute la classe, avec une meilleure discrétion acoustique.
+
+Les Rubis emportent quatorze armes pour quatre tubes de 533 mm : torpilles lourdes, missiles antinavires Exocet SM39 tirés en plongée et mines. Leur ensemble sonar comprend une antenne passive remorquée. Avec un équipage d'environ 70 marins, ils escortent le porte-avions, protègent la sortie des sous-marins lanceurs d'engins et recueillent du renseignement loin des eaux françaises.
+
+Ils sont remplacés par la classe Suffren : Rubis, Saphir, Casabianca et Émeraude sont retirés, la Perle quitte le service en juin 2026 et l'Améthyste est le dernier en service. Dans STORM, l'Améthyste est un sous-marin nucléaire d'attaque ancien mais encore capable, rapide et à l'endurance illimitée, plus bruyant que le Suffren et sans missile de croisière.'''
+
+[[ship]]
+name = "Améthyste"
+pennant = "S605"
+commissioned = 1992
+status = "active"
+source = "wikipedia-rubis"

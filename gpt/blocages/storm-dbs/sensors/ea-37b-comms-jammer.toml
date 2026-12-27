@@ -1,0 +1,32 @@
+key = "ea-37b-comms-jammer"
+name = "Brouilleur de communications de l'EA-37B Compass Call"
+kind = "comms-jammer"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:ea-37b-radar-jammer"
+why = "aucune portée publiée ; l'EA-37B brouille les communications adverses à distance de sécurité (globalsecurity-ea-37b) ; portée prise égale à celle de son brouilleur de radars (150 km) ; valeur de jeu validée par P le 22/12/2026"
+
+[frequency_min]
+value = 20.0e6
+unit = "Hz"
+class = "E"
+like = "dbs:sensor:borisoglebsk-2"
+why = "bandes non publiées ; l'EA-37B brouille les communications adverses (globalsecurity-ea-37b) : brouillage des radios VHF et UHF retenu, borne basse de 20 MHz qui couvre avec marge toutes les radios V/UHF de la base (30 MHz et plus) ; ondes courtes non retenues"
+
+[frequency_max]
+value = 3.0e9
+unit = "Hz"
+class = "E"
+like = "dbs:sensor:borisoglebsk-2"
+why = "bandes non publiées ; borne haute de la bande UHF (3 GHz, définition UIT), comme le Borisoglebsk-2"
+
+[jam_erp]
+value = 11250.0
+unit = "W"
+class = "C"
+model = "ecm-v1"
+inputs = ["kind", "range_max"]
+note = "puissance apparente rayonnée du modèle ecm-v1 : radio V/UHF de référence de 50 W sur une liaison de 10 km, coupée à la portée du brouilleur, 50 × (150 km / 10 km)² = 11 250 W"

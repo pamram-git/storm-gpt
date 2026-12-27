@@ -1,0 +1,15 @@
+key = "de-puma-company"
+name = "Panzergrenadierkompanie Puma"
+nations = ["DE"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:puma"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "P"
+source = "wikipedia-de-panzergrenadiertruppe"
+note = "14 Puma prévus par compagnie de combat du Panzergrenadierbataillon"

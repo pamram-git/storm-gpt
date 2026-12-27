@@ -1,0 +1,11 @@
+key = "pozitiv-me12"
+name = "Pozitiv-ME1.2"
+kind = "radar-naval-volume-search"
+manufacturer = "Fazotron-NIIR"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "P"
+source = "roe-22800-catalog"
+note = "cible aérienne, version d exportation du projet 22800E"

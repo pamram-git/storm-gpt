@@ -1,0 +1,28 @@
+key = "de-marder-1a5-battalion"
+name = "Panzergrenadierbataillon Marder 1A5"
+nations = ["DE"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:de-marder-1a5-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:de-puma-battalion"
+why = "Le bataillon Marder suit la même organisation que le bataillon Puma (trois compagnies de combat)."
+note = "trois compagnies, comme le bataillon Puma"
+
+[[member]]
+key = "dbs:ground:marder-1a5"
+role = "command"
+
+[member.count]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:formation:de-puma-battalion"
+why = "Deux véhicules du chef de corps, comme dans le bataillon Puma."
+note = "par analogie avec le bataillon Puma"

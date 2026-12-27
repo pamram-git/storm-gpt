@@ -1,0 +1,144 @@
+key = "buk-m1-2"
+name = "Buk-M1-2 (9A310M1-2 TELAR)"
+category = "medium-range-air-defence"
+nations = ["RU", "BY"]
+manufacturer = "Almaz-Antey (NIIP, Ulyanovsk)"
+official = "9K37M1-2 Buk-M1-2"
+nato = "SA-17 Grizzly"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-buk"
+note = "Buk-M1-2 en service en 1998"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "zr-buk-gm-569"
+note = "équipage de la plateforme sur châssis GM-569"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "armyrecognition-buk-m1"
+ref = "Mobility"
+note = "65 km/h sur route, châssis GM-569"
+
+[chassis]
+value = "GM-569"
+class = "P"
+source = "ausairpower-buk"
+ref = "9K37M1-2 Battery Components"
+
+[length]
+value = 9.3
+unit = "m"
+class = "P"
+source = "techinsider-buk"
+note = "longueur du 9A310 ; valeur donnée pour le 9A310 de base, sur le même châssis GM-569 que le 9A310M1-2"
+
+[width]
+value = 3.25
+unit = "m"
+class = "P"
+source = "techinsider-buk"
+note = "largeur en route (9,03 m en position de travail) ; valeur donnée pour le 9A310 de base, sur le même châssis GM-569 que le 9A310M1-2"
+
+[height]
+value = 3.8
+unit = "m"
+class = "P"
+source = "techinsider-buk"
+note = "hauteur en route (7,72 m en position de travail) ; valeur donnée pour le 9A310 de base, sur le même châssis GM-569 que le 9A310M1-2"
+
+[visual_range]
+value = 6500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[mass_combat]
+value = 35500.0
+unit = "kg"
+class = "C"
+model = "gm-chassis-v1"
+inputs = ["chassis"]
+note = "châssis GM-569 de la série GM : masse du châssis et charge utile nominale, borne haute d'un véhicule entièrement équipé"
+
+[[store]]
+key = "dbs:munition:9m317"
+source = "missilery-buk-m1-2"
+ref = "Composition"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-buk"
+ref = "Composition"
+note = "quatre missiles prêts au tir sur le TELAR"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/buk-m1-2.webp"
+title = "Buk-M1-2 air defence system in 2010.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ABuk-M1-2_air_defence_system_in_2010.jpg"
+
+[description]
+sources = ["wikipedia-buk", "missilery-buk-m1-2", "ausairpower-buk"]
+updated = "2026-11-30"
+en = '''The Buk-M1-2 is a modernised version of the Russian Buk medium-range surface-to-air missile system, in service since 1998. It introduced the 9M317 missile, with a longer range and a better ability to engage small and fast targets, including tactical ballistic missiles, cruise missiles and precision-guided munitions.
+
+Its 9A310M1-2 TELAR carries four 9M317 missiles and an improved radar, and the system can engage targets at ranges of about 3 to 45 kilometres and altitudes up to about 25 kilometres. The battery's 9S18M1 surveillance radar detects targets at longer range and cues the launchers. Newer versions, the Buk-M2 and M3, have followed, but the Buk-M1-2 remains widespread in the Russian army and abroad.
+
+In STORM the Buk-M1-2 is a modernised Russian medium-range surface-to-air system, able to engage aircraft, helicopters and cruise missiles.'''
+fr = '''Le Bouk-M1-2 est une version modernisée du système russe de missiles sol-air de moyenne portée Bouk, en service depuis 1998. Il a introduit le missile 9M317, d'une portée accrue et plus apte à engager des cibles petites et rapides, dont les missiles balistiques tactiques, les missiles de croisière et les munitions guidées.
+
+Son TELAR 9A310M1-2 emporte quatre missiles 9M317 et un radar amélioré, et le système engage des cibles entre environ 3 et 45 kilomètres et jusqu'à environ 25 kilomètres d'altitude. Le radar de veille 9S18M1 de la batterie détecte les cibles plus loin et oriente les lanceurs. Des versions plus récentes, les Bouk-M2 et M3, ont suivi, mais le Bouk-M1-2 reste répandu dans l'armée russe et à l'étranger.
+
+Dans STORM, le Bouk-M1-2 est un système sol-air russe modernisé de moyenne portée, capable d'engager avions, hélicoptères et missiles de croisière.'''

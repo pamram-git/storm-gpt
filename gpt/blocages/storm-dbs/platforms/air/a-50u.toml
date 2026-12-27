@@ -1,0 +1,207 @@
+key = "a-50u"
+name = "A-50U (Mainstay)"
+category = "aew"
+nations = ["RU"]
+manufacturer = "Beriev (UAC), Vega"
+official = "A-50U"
+nato = "Mainstay"
+
+[length]
+value = 46.5
+unit = "m"
+class = "P"
+source = "airforce-technology-a-50u-dims"
+
+[span]
+value = 50.5
+unit = "m"
+class = "P"
+source = "airforce-technology-a-50u-dims"
+
+[height]
+value = 14.7
+unit = "m"
+class = "P"
+source = "airforce-technology-a-50u-dims"
+
+[mass_max]
+value = 190000.0
+unit = "kg"
+class = "P"
+source = "airforce-technology-a-50u"
+ref = "MTOW"
+note = "190 t"
+
+[speed_max_altitude]
+value = 222.22
+unit = "m/s"
+class = "P"
+source = "airforce-technology-a-50u"
+note = "800 km/h"
+
+[range_ferry]
+value = 9000000.0
+unit = "m"
+class = "P"
+source = "airforce-technology-a-50u"
+note = "jusqu à 9 000 km"
+
+[endurance]
+value = 39600.0
+unit = "s"
+class = "P"
+source = "airforce-technology-a-50u"
+note = "endurance maximale d environ 11 heures"
+
+[crew]
+value = 15
+unit = "persons"
+class = "P"
+source = "airforce-technology-a-50"
+note = "5 navigants et 10 opérateurs de mission"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-a-50"
+note = "premier A-50U remis le 31 octobre 2011"
+
+[ceiling]
+value = 15500.0
+unit = "m"
+class = "P"
+source = "wikipedia-a-50"
+ref = "Specifications"
+note = "plafond pratique de la cellule A-50"
+
+[wing_area]
+value = 300.0
+unit = "m2"
+class = "P"
+source = "wikipedia-a-50"
+ref = "Specifications"
+note = "cellule A-50"
+
+[mass_empty]
+value = 61000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-a-50"
+ref = "Specifications"
+note = "cellule A-50"
+
+[fuel_internal]
+value = 64820.0
+unit = "kg"
+class = "P"
+source = "aerospaceweb-a-50"
+ref = "Weights"
+note = "142 905 lb ; cellule A-50 (Il-76MD)"
+
+[rcs_front]
+value = 63.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 190.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 76.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 253.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.0072
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 25300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:d-30kp"
+count = 4
+
+[[sensor]]
+key = "dbs:sensor:shmel-m"
+source = "nationalinterest-a-50u"
+
+[[comm]]
+key = "dbs:comm:tks-2m"
+source = "armada-russian-iads-4-2023"
+note = "la TKS-2M peut aussi relier les chasseurs à l A-50U"
+
+[image]
+file = "images/air/a-50u.webp"
+title = "Beriev A-50U RF-94268 Zhukowsky 2012.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Beriev_A-50U_RF-94268_Zhukowsky_2012.jpg"
+
+[description]
+sources = ["wikipedia-a-50"]
+updated = "2026-11-30"
+en = '''The A-50 (NATO name Mainstay) is the Soviet airborne early warning and control aircraft built by Beriev on the airframe of the Ilyushin Il-76 transport, with its radar under a rotating dome above the fuselage. Developed to replace the Tu-126, it first flew in December 1978 and entered service in the mid-1980s; about forty were produced by the early 1990s.
+
+The A-50U is the modernised version developed by Beriev with the Vega radio engineering concern. Work began in 2003, state tests started in 2008 and the first upgraded aircraft entered service with the Russian Air Force in 2011. The modernised Shmel radar complex is lighter and more capable than the original: it tracks more targets at longer range, controls more fighters and leaves weight for longer missions. Further aircraft were upgraded through the 2010s, the seventh being handed over in 2021, and the A-50U served as the basis for the future A-100.
+
+In a theatre, the A-50U watches the air and sea picture far beyond the horizon of ground radars and directs interceptors; its radar emissions also make it conspicuous to enemy listening sensors.'''
+fr = '''L'A-50 (nom OTAN Mainstay) est l'avion soviétique de guet aérien et de contrôle construit par Beriev sur la cellule du transport Iliouchine Il-76, son radar logé sous un radôme tournant au-dessus du fuselage. Conçu pour remplacer le Tu-126, il vole pour la première fois en décembre 1978 et entre en service au milieu des années 1980 ; une quarantaine d'exemplaires sont produits jusqu'au début des années 1990.
+
+L'A-50U est la version modernisée par Beriev avec le concern Vega. Les travaux commencent en 2003, les essais d'État en 2008, et le premier appareil modernisé entre en service dans l'armée de l'air russe en 2011. Le complexe radar Shmel modernisé, plus léger et plus performant que l'original, suit davantage de cibles à plus grande distance, guide plus de chasseurs et libère de la masse pour des missions plus longues. D'autres appareils sont modernisés au fil des années 2010, le septième étant livré en 2021, et l'A-50U sert de base au futur A-100.
+
+Sur un théâtre, l'A-50U surveille l'espace aérien et maritime bien au-delà de l'horizon des radars au sol et guide les intercepteurs ; ses émissions radar le rendent aussi très visible des capteurs d'écoute adverses.'''

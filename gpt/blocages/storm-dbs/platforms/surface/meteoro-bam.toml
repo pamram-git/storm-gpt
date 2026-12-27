@@ -1,0 +1,276 @@
+key = "meteoro-bam"
+name = "Patrouilleur hauturier BAM Meteoro"
+official = "Buques de Acción Marítima (BAM) clase Meteoro"
+category = "patrol-vessel"
+nations = ["ES"]
+manufacturer = "Navantia (San Fernando – Puerto Real)"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-meteoro"
+note = "Meteoro (P41) admis le 28 juillet 2011 (2012 selon la liste Wikipedia des navires espagnols) ; six patrouilleurs ; les BAM-IS Poseidón (A21, lancé en septembre 2026) et les BAM suivants ne sont pas livrés et ne sont pas listés"
+
+[length]
+value = 93.9
+unit = "m"
+class = "P"
+source = "ingenieria-naval-bam-2011"
+note = "hors tout ; 83 m entre perpendiculaires ; 94 m selon la Armada"
+
+[beam]
+value = 14.2
+unit = "m"
+class = "P"
+source = "ingenieria-naval-bam-2011"
+note = "14,3 m selon la Armada"
+
+[draught]
+value = 4.2
+unit = "m"
+class = "P"
+source = "ingenieria-naval-bam-2011"
+note = "à pleine charge ; 4,25 m selon la Armada"
+
+[displacement_full]
+value = 2575000.0
+unit = "kg"
+class = "P"
+source = "ingenieria-naval-bam-2011"
+note = "2 575 t à pleine charge avec marge ; 2 500 t selon la Armada, 2 860 t selon Wikipedia"
+
+[power]
+value = 9000000.0
+unit = "W"
+class = "P"
+source = "armada-meteoro-p41"
+note = "CODOE : deux diesels MTU 16V 1163 de 12 000 ch (9 MW) au total et deux moteurs électriques de 750 kW, deux hélices à pas variable ; 2 × 4 500 kW (naval-technology-bam), 2 × 4 960 kW ou 2 × 5 200 kW (ingenieria-naval-bam-2011)"
+
+[speed_max]
+value = 11.32
+unit = "m/s"
+class = "P"
+source = "armada-meteoro-p41"
+note = "22 nœuds ; plus de 20,5 nœuds selon Ingeniería Naval, 20 nœuds selon Wikipedia ; 19 nœuds soutenus"
+
+[range_cruise]
+value = 6482000.0
+unit = "m"
+class = "P"
+source = "naval-technology-bam"
+note = "3 500 milles nautiques à 15 nœuds ; 12 jours à 6 nœuds ; Ingeniería Naval indique aussi 8 000 milles à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "naval-technology-bam"
+note = "15 nœuds"
+
+[crew]
+value = 52
+unit = "persons"
+class = "P"
+source = "armada-meteoro-p41"
+note = "9 officiers, 12 sous-officiers et 31 marins ; 35 en dotation de base selon Ingeniería Naval"
+
+[troops]
+value = 35
+unit = "persons"
+class = "P"
+source = "ingenieria-naval-bam-2011"
+note = "35 personnes transportées (forces spéciales, fusiliers marins) ; 80 pendant 48 heures pour une évacuation"
+
+[helicopters]
+value = "1 NH90, 1 SH-60B ou 1 AB-212 (hangar)"
+class = "P"
+source = "armada-meteoro-p41"
+
+[visual_range]
+value = 28600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 11800.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 5900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 23600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 7080.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 11800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 124.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 16.63
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "armada-meteoro-p41"
+note = "OTO Melara 76/62 (version non précisée) ; l OTO 76/62 Super Rapid de la base retenu ; conduite de tir radar et optronique"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "armada-meteoro-p41"
+
+[[weapon]]
+key = "dbs:weapon:m242"
+source = "naval-technology-bam"
+note = "deux affûts Mk 38 de 25 mm, armés du canon M242 Bushmaster"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "naval-technology-bam"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "naval-technology-bam"
+note = "deux mitrailleuses de 12,7 mm (modèle non précisé, M2 de la base retenue) ; quatre lance-leurres ; radar de surface LPI d Indra, radar de navigation et guerre électronique non saisis"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "naval-technology-bam"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Meteoro"
+pennant = "P41"
+commissioned = 2011
+status = "active"
+source = "wikipedia-meteoro"
+
+[[ship]]
+name = "Rayo"
+pennant = "P42"
+commissioned = 2011
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+
+[[ship]]
+name = "Relámpago"
+pennant = "P43"
+commissioned = 2012
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+
+[[ship]]
+name = "Tornado"
+pennant = "P44"
+commissioned = 2012
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+
+[[ship]]
+name = "Audaz"
+pennant = "P45"
+commissioned = 2018
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+note = "deuxième série, base de Carthagène"
+
+[[ship]]
+name = "Furor"
+pennant = "P46"
+commissioned = 2019
+status = "active"
+source = "wikipedia-list-spanish-navy-ships"
+note = "deuxième série, base de Carthagène"
+
+[description]
+sources = ["wikipedia-meteoro", "armada-meteoro-p41", "naval-technology-bam", "ingenieria-naval-bam-2011", "wikipedia-list-spanish-navy-ships"]
+updated = "2026-12-02"
+en = '''The Meteoro class is the first series of the Spanish Navy's Buques de Acción Marítima (BAM), maritime action ships built by Navantia at San Fernando - Puerto Real to replace several older classes of patrol vessels. The first contract was signed in July 2006; Meteoro (P41) was launched in October 2009 and handed over at Rota on 28 July 2011. Six were built: Meteoro, Rayo, Relámpago and Tornado entered service in 2011-2012, followed by Audaz and Furor in 2018-2019. Their main mission is maritime security operations, together with maritime policing, surveillance, rescue and pollution control. Meteoro, based at Las Palmas, has served in Operation Atalanta and was sent to the Black Sea in 2022 to reinforce NATO forces.
+
+The ships are 93.9 m long and displace about 2 600 t at full load. A combined diesel or electric plant, with two MTU diesels and two electric motors on two controllable-pitch propellers, gives up to 22 knots, and the range is 3 500 nautical miles at 15 knots. Heavy automation keeps the crew to 52, and 35 more people, such as special forces or marines, can be embarked. The armament is a 76/62 mm gun, two Mk 38 25 mm mounts and two 12.7 mm machine guns. A flight deck and hangar take one NH90, SH-60B or AB-212 helicopter, and the modular design allows containers for drones or anti-pollution equipment.
+
+In STORM the Meteoro is an ocean patrol vessel for presence, surveillance and maritime security, and its main limitation is the absence of missiles and anti-submarine weapons, which keeps it out of combat against modern warships. Its Indra radar and electronic warfare equipment are not modelled.'''
+fr = '''La classe Meteoro est la première série des Buques de Acción Marítima (BAM) de la marine espagnole, des patrouilleurs hauturiers construits par Navantia à San Fernando - Puerto Real pour remplacer plusieurs classes de patrouilleurs plus anciennes. Le premier contrat a été signé en juillet 2006 ; le Meteoro (P41) a été lancé en octobre 2009 et remis à la marine à Rota le 28 juillet 2011. Six navires ont été construits : Meteoro, Rayo, Relámpago et Tornado sont entrés en service en 2011-2012, puis Audaz et Furor en 2018-2019. Leur mission principale est la sûreté maritime, avec la police en mer, la surveillance, le sauvetage et la lutte contre la pollution. Le Meteoro, basé à Las Palmas, a participé à l'opération Atalanta et a été envoyé en mer Noire en 2022 pour renforcer les forces de l'OTAN.
+
+Les navires mesurent 93,9 m et déplacent environ 2 600 t en charge. Une propulsion combinée diesel ou électrique, avec deux diesels MTU et deux moteurs électriques sur deux hélices à pas variable, donne jusqu'à 22 nœuds, et le rayon d'action est de 3 500 milles nautiques à 15 nœuds. Une forte automatisation limite l'équipage à 52 marins, et 35 personnes de plus, forces spéciales ou fusiliers marins, peuvent être embarquées. L'armement comprend un canon de 76/62 mm, deux affûts Mk 38 de 25 mm et deux mitrailleuses de 12,7 mm. Un pont d'envol et un hangar reçoivent un hélicoptère NH90, SH-60B ou AB-212, et la conception modulaire admet des conteneurs pour drones ou matériel antipollution.
+
+Dans STORM, le Meteoro est un patrouilleur hauturier de présence, de surveillance et de sûreté maritime, et sa principale limite est l'absence de missiles et d'armes anti-sous-marines, qui l'écarte du combat contre des bâtiments de guerre modernes. Son radar Indra et sa guerre électronique ne sont pas modélisés.'''
+
+[image]
+file = "images/surface/meteoro-bam.webp"
+title = "Tornado P44.jpg"
+author = "Sergio Acosta"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Tornado_P44.jpg"
+illustration = true
+note = "BAM Tornado (P44) en route, trois quarts avant bâbord ; original 1 200 px"

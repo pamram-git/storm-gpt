@@ -1,0 +1,269 @@
+key = "wielingen-class"
+name = "Frégate Wielingen (classe Drazki, Bulgarie)"
+category = "frigate"
+nations = ["BG"]
+manufacturer = "Boelwerf (Temse) ; Cockerill (Hoboken)"
+official = "Дръзки (ex-Wielingen-class)"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "navypedia-druzki"
+note = "Drazki (ex-Wandelaar) admise dans la marine bulgare le 21 octobre 2005, Verni le 22 août 2008, Gordi le 9 février 2009 ; frégates belges admises en 1978"
+
+[length]
+value = 106.4
+unit = "m"
+class = "P"
+source = "wikipedia-wielingen-class"
+ref = "General"
+note = "hors tout ; 103,0 m entre perpendiculaires"
+
+[beam]
+value = 12.3
+unit = "m"
+class = "P"
+source = "wikipedia-wielingen-class"
+ref = "General"
+
+[draught]
+value = 5.58
+unit = "m"
+class = "P"
+source = "navypedia-druzki"
+note = "5,58 m avec le sonar, 3,90 m pour la coque ; 5,6 m selon Wikipedia"
+
+[displacement_full]
+value = 2430000.0
+unit = "kg"
+class = "P"
+source = "navypedia-druzki"
+note = "2 430 t en charge (1 940 t standard) ; 2 283 t selon Wikipedia"
+
+[power]
+value = 21000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-wielingen-class"
+ref = "Propulsion"
+note = "turbine à gaz Rolls-Royce Olympus TM3B de 21 MW (CODOG) ; deux diesels Cockerill CO 240 de 4,5 MW au total ; Navypedia donne 27 200 ch"
+
+[speed_max]
+value = 13.38
+unit = "m/s"
+class = "P"
+source = "navypedia-druzki"
+note = "26 nœuds en service bulgare (28 nœuds en service belge, valeur de Wikipedia)"
+
+[range_cruise]
+value = 11112000.0
+unit = "m"
+class = "P"
+source = "navypedia-druzki"
+note = "6 000 milles marins à 16 nœuds ; Wikipedia donne 4 500 milles à 18 nœuds"
+
+[range_cruise_speed]
+value = 8.23
+unit = "m/s"
+class = "P"
+source = "navypedia-druzki"
+note = "16 nœuds"
+
+[crew]
+value = 159
+unit = "persons"
+class = "P"
+source = "navypedia-druzki"
+note = "159 ; 160 selon Wikipedia"
+
+[visual_range]
+value = 32400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 10800.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 5400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 21600.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 6480.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 10800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 124.5
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 18.84
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:creusot-100-mle-68"
+source = "navypedia-druzki"
+note = "un canon de 100/55 modèle 68"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "navypedia-druzki"
+note = "six mitrailleuses de 12,7 mm, modèle non précisé"
+
+[weapon.mounts]
+value = 6
+unit = "1"
+class = "P"
+source = "navypedia-druzki"
+
+[[store]]
+key = "dbs:munition:rim-7-sea-sparrow"
+source = "navypedia-druzki"
+note = "lanceur octuple Mk 29 pour RIM-7P ; les quatre missiles MM38 Exocet figurent à l'armement mais « ne sont pas embarqués » selon Navypedia (non saisis) ; lance-roquettes Bofors de 375 mm non saisi"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "navypedia-druzki"
+note = "lanceur de 8 missiles"
+
+[[store]]
+key = "dbs:munition:l5-mod4"
+source = "wikipedia-wielingen-class"
+ref = "Armament"
+note = "deux tubes lance-torpilles ECAN L5 de 533 mm (Navypedia)"
+
+[store.count]
+value = 10
+unit = "1"
+class = "P"
+source = "wikipedia-wielingen-class"
+note = "10 torpilles pour les deux tubes d'après Wikipedia"
+
+[[sensor]]
+key = "dbs:sensor:da-05"
+source = "navypedia-druzki"
+note = "radar de veille DA-05"
+
+[[sensor]]
+key = "dbs:sensor:wm-25"
+source = "navypedia-druzki"
+note = "radar WM-25 de conduite de tir ; radar Scout et deux systèmes optroniques Vigy-EOMS non saisis"
+
+[[sensor]]
+key = "dbs:sensor:an-sqs-510"
+source = "navypedia-druzki"
+note = "sonar de coque SQS-510"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Drazki"
+pennant = "41"
+commissioned = 2005
+status = "active"
+source = "navypedia-druzki"
+note = "ex-Wandelaar (F912)"
+
+[[ship]]
+name = "Verni"
+pennant = "42"
+commissioned = 2008
+status = "active"
+source = "navypedia-druzki"
+note = "ex-Wielingen (F910) ; parti de Zeebrugge en février 2009 selon Wikipedia"
+
+[[ship]]
+name = "Gordi"
+pennant = "43"
+commissioned = 2009
+status = "active"
+source = "navypedia-druzki"
+note = "ex-Westdiep (F911) ; Seaforces la note « pour pièces détachées », Wikipedia (Bulgarian Navy) la compte en service"
+
+[description]
+sources = ["navypedia-druzki", "wikipedia-wielingen-class"]
+updated = "2026-12-02"
+en = '''The Wielingen class are former Belgian frigates, commissioned in 1978 and sold to Bulgaria, where they are known as the Drazki class. Drazki (ex-Wandelaar) joined the Bulgarian Navy on 21 October 2005, Verni (ex-Wielingen) on 22 August 2008 and Gordi (ex-Westdiep) on 9 February 2009. They were built by Boelwerf in Temse and Cockerill in Hoboken. Seaforces notes Gordi as kept for spare parts, while Wikipedia counts her in service.
+
+Each ship is 106.4 m long overall, 12.3 m wide and displaces 2 430 tonnes full load (Navypedia). A CODOG plant of one Rolls-Royce Olympus TM3B gas turbine of 21 MW and two Cockerill diesels gives a top speed of 26 knots in Bulgarian service. The range is 6 000 nautical miles at 16 knots. The crew is 159. Armament is a 100 mm Creusot-Loire model 68 gun, an eight-cell Mk 29 launcher for RIM-7P Sea Sparrow missiles, two ECAN L5 torpedo tubes for 533 mm torpedoes and six 12.7 mm machine guns. The Exocet missiles listed in the armament are not embarked, according to Navypedia.
+
+In STORM the Wielingen is Bulgaria's main blue-water escort, with a useful air and anti-submarine capability. Its main limit is age: the Sea Sparrow has short range and only eight missiles, and there is no anti-ship missile on board.'''
+fr = '''La classe Wielingen regroupe d'anciennes frégates belges, admises en 1978 et vendues à la Bulgarie, où elles forment la classe Drazki. Le Drazki (ex-Wandelaar) a rejoint la marine bulgare le 21 octobre 2005, le Verni (ex-Wielingen) le 22 août 2008 et le Gordi (ex-Westdiep) le 9 février 2009. Elles ont été construites par Boelwerf à Temse et Cockerill à Hoboken. Seaforces note le Gordi comme conservé pour pièces détachées, alors que Wikipedia le compte en service.
+
+Chaque navire mesure 106,4 m hors tout, 12,3 m de large et déplace 2 430 tonnes en charge (Navypedia). Une propulsion CODOG, avec une turbine à gaz Rolls-Royce Olympus TM3B de 21 MW et deux diesels Cockerill, donne 26 nœuds au maximum en service bulgare. Le rayon d'action est de 6 000 milles marins à 16 nœuds. L'équipage est de 159 personnes. L'armement comprend un canon Creusot-Loire de 100 mm modèle 68, un lanceur octuple Mk 29 pour missiles RIM-7P Sea Sparrow, deux tubes lance-torpilles ECAN L5 de 533 mm et six mitrailleuses de 12,7 mm. Les missiles Exocet cités à l'armement ne sont pas embarqués, selon Navypedia.
+
+Dans STORM, le Wielingen est la principale escorte hauturière de la Bulgarie, avec une capacité antiaérienne et antisous-marine utile. Sa principale limite est l'âge : le Sea Sparrow a une portée courte et seulement huit missiles, et aucun missile antinavire n'est à bord.'''
+
+[image]
+file = "images/surface/wielingen-class.webp"
+title = "41daring.JPG"
+author = "Dmytro Sergienko"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:41daring.JPG"
+illustration = true
+note = "Drazki, frégate type Wielingen"

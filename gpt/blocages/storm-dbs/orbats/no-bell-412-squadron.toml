@@ -1,0 +1,15 @@
+key = "no-bell-412-squadron"
+name = "339 skvadron Bell 412"
+nations = ["NO"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:bell-412"
+role = "line"
+
+[member.count]
+value = 18
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-norwegian-af"
+note = "18 Bell 412SP au 339e escadron (la source cite aussi 18 412HP, non retenus)."

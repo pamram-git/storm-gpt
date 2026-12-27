@@ -1,0 +1,15 @@
+key = "pl-orkan-group"
+name = "Dywizjon okrętów Orkan (projekt 660)"
+nations = ["PL"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:orkan"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "wikipedia-en-orkan-class"
+note = "trois corvettes ex-Sassnitz : Orkan, Piorun, Grom"

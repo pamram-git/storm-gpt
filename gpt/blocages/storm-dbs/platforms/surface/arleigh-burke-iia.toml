@@ -1,0 +1,599 @@
+key = "arleigh-burke-iia"
+name = "Arleigh Burke class Flight IIA"
+category = "destroyer"
+nations = ["US"]
+manufacturer = "Bath Iron Works / Huntington Ingalls Industries"
+official = "DDG 79 and follow (Flight IIA)"
+
+[in_service]
+value = 2000
+unit = "year"
+class = "P"
+source = "seaforces-ddg-51"
+ref = "Ships"
+note = "DDG 79 Oscar Austin, 2000"
+
+[length]
+value = 155.29
+unit = "m"
+class = "P"
+source = "usn-ddg-51"
+ref = "Length"
+note = "509,5 ft (DDG 79 et suivants)"
+
+[beam]
+value = 18.0
+unit = "m"
+class = "P"
+source = "usn-ddg-51"
+ref = "Beam"
+
+[draught]
+value = 9.3
+unit = "m"
+class = "P"
+source = "seaforces-ddg-51"
+ref = "Draught"
+
+[displacement_full]
+value = 9650000.0
+unit = "kg"
+class = "P"
+source = "seaforces-ddg-51"
+ref = "Displacement"
+note = "9 496 t longues (9 650 t) à partir du DDG 79 ; le fact file donne 8 230 à 9 700 t longues pour la classe"
+
+[power]
+value = 74570000.0
+unit = "W"
+class = "P"
+source = "usn-ddg-51"
+ref = "Propulsion"
+note = "quatre LM2500-30, 100 000 ch sur l arbre"
+
+[speed_max]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "usn-ddg-51"
+ref = "Speed"
+note = "plus de 30 nœuds, valeur basse"
+
+[crew]
+value = 329
+unit = "persons"
+class = "P"
+source = "usn-ddg-51"
+ref = "Crew"
+note = "Flight IIA : 32 officiers, 27 officiers mariniers, 270 matelots"
+
+[helicopters]
+value = 2
+unit = "1"
+class = "P"
+source = "usn-ddg-51"
+ref = "Aircraft"
+note = "deux MH-60R"
+
+[range_cruise]
+value = 8148800
+unit = "m"
+class = "P"
+source = "wikipedia-arleigh-burke"
+ref = "Range"
+note = "4 400 milles nautiques à 20 nœuds"
+
+[range_cruise_speed]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-arleigh-burke"
+ref = "Range"
+note = "20 nœuds"
+
+[visual_range]
+value = 47300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 85400.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 42700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 171000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 51200.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 85400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 129.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 27.5
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[[sensor]]
+key = "dbs:sensor:an-spy-1d"
+source = "wikipedia-spy-1"
+ref = "Variants"
+
+[[weapon]]
+key = "dbs:weapon:mk-45-mod-4"
+source = "usn-mk-45"
+ref = "Mod 4 sur les DDG 81 et suivants"
+
+[weapon.arc]
+value = "bow"
+class = "P"
+source = "wikipedia-arleigh-burke"
+ref = "Armament"
+note = "canon de 127 mm Mark 45 sur le pont avant"
+
+[[store]]
+key = "dbs:munition:sm-2-block-3a"
+source = "usn-ddg"
+ref = "Armament"
+note = "Mk 41 de 96 cellules partagées : répartition donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:essm"
+source = "usn-ddg"
+ref = "Armament"
+note = "Mk 41 de 96 cellules partagées : répartition donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:tomahawk-block-4"
+source = "usn-ddg"
+ref = "Armament"
+note = "Mk 41 de 96 cellules partagées : répartition donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:mk-182-chaff"
+source = "wikipedia-srboc"
+ref = "Mark 36 SRBOC"
+
+[store.count]
+value = 36
+unit = "1"
+class = "P"
+source = "wikipedia-srboc"
+ref = "Variants, Mod 12"
+note = "Mk 36 Mod 12 (wikipedia-arleigh-burke) : 36 munitions dans 6 lanceurs, 210 en soute de service"
+
+[[sensor]]
+key = "dbs:sensor:an-spg-62"
+count = 3
+source = "wikipedia-an-spg-62"
+ref = "Ships"
+note = "trois illuminateurs par destroyer"
+
+[[sensor]]
+key = "dbs:sensor:an-slq-32"
+source = "wikipedia-an-slq-32"
+ref = "Variants"
+
+[[sensor]]
+key = "dbs:sensor:an-sqs-53c"
+source = "wikipedia-an-sqs-53"
+ref = "AN/SQS-53C"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-arleigh-burke"
+note = "4 M2 Browning"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-arleigh-burke"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "US Navy : tous les bâtiments de combat de surface"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/arleigh-burke-iia.webp"
+title = "USS Arleigh Burke (DDG 51) steams through the Mediterranean Sea.jpg"
+author = "U.S. Navy photo by Journalist 2nd Class Patrick Reilly"
+license = "Public domain"
+license_url = "https://creativecommons.org/publicdomain/mark/1.0/"
+page = "https://commons.wikimedia.org/wiki/File%3AUSS_Arleigh_Burke_%28DDG_51%29_steams_through_the_Mediterranean_Sea.jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-arleigh-burke", "wikipedia-spy-1"]
+updated = "2026-11-30"
+en = '''The Arleigh Burke class is the backbone of the US Navy's surface fleet and the largest class of destroyers built since the Second World War. The lead ship was commissioned in 1991; the class was designed around the Aegis combat system and its SPY-1D phased-array radar, which watches the whole sky and guides missiles against many targets simultaneously. Four gas turbines give a speed of over 30 knots, and the steel hull and superstructure were shaped to reduce radar signature.
+
+The Flight IIA version, commissioned from 2000, added two hangars for MH-60R helicopters, a longer-barrelled 127 mm gun and 96 vertical launch cells. These Mk 41 cells can hold SM-2 and SM-6 air defence missiles, SM-3 interceptors against ballistic missiles, ESSM short-range missiles, Tomahawk cruise missiles and anti-submarine rockets, in combinations adapted to each mission. The ships also carry torpedoes, a towed sonar and close-in weapons.
+
+More than seventy ships have been built, and production continues with Flight III. The class was heavily engaged in the Red Sea from 2023 against missiles and drones. In STORM the Arleigh Burke IIA is the reference Western air defence and strike destroyer.'''
+fr = '''La classe Arleigh Burke est la colonne vertébrale de la flotte de surface de l'US Navy et la plus nombreuse classe de destroyers construite depuis la Seconde Guerre mondiale. Le navire de tête entre en service en 1991 ; la classe est conçue autour du système de combat Aegis et de son radar à antennes réseau SPY-1D, qui surveille tout le ciel et guide les missiles contre de nombreuses cibles à la fois. Quatre turbines à gaz donnent une vitesse supérieure à 30 nœuds, et la coque et les superstructures en acier sont dessinées pour réduire la signature radar.
+
+La version Flight IIA, mise en service à partir de 2000, ajoute deux hangars pour hélicoptères MH-60R, un canon de 127 mm à tube plus long et 96 cellules de lancement vertical. Ces cellules Mk 41 peuvent recevoir des missiles de défense aérienne SM-2 et SM-6, des intercepteurs SM-3 contre les missiles balistiques, des missiles courte portée ESSM, des missiles de croisière Tomahawk et des roquettes anti-sous-marines, dans des combinaisons adaptées à chaque mission. Les navires portent aussi torpilles, sonar remorqué et armes de défense rapprochée.
+
+Plus de soixante-dix navires ont été construits, et la production se poursuit avec le Flight III. La classe a été fortement engagée en mer Rouge à partir de 2023 contre missiles et drones. Dans STORM, l'Arleigh Burke IIA est le destroyer occidental de référence pour la défense aérienne et la frappe.'''
+
+[[ship]]
+name = "Oscar Austin"
+pennant = "DDG-79"
+commissioned = 2000
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Roosevelt"
+pennant = "DDG-80"
+commissioned = 2000
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+note = "port d attache Rota (Espagne)"
+
+[[ship]]
+name = "Winston S. Churchill"
+pennant = "DDG-81"
+commissioned = 2001
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Lassen"
+pennant = "DDG-82"
+commissioned = 2001
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Howard"
+pennant = "DDG-83"
+commissioned = 2001
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Bulkeley"
+pennant = "DDG-84"
+commissioned = 2001
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+note = "port d attache Rota (Espagne)"
+
+[[ship]]
+name = "McCampbell"
+pennant = "DDG-85"
+commissioned = 2002
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Shoup"
+pennant = "DDG-86"
+commissioned = 2002
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Mason"
+pennant = "DDG-87"
+commissioned = 2003
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Preble"
+pennant = "DDG-88"
+commissioned = 2002
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Mustin"
+pennant = "DDG-89"
+commissioned = 2003
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Chafee"
+pennant = "DDG-90"
+commissioned = 2003
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Pinckney"
+pennant = "DDG-91"
+commissioned = 2004
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Momsen"
+pennant = "DDG-92"
+commissioned = 2004
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Chung-Hoon"
+pennant = "DDG-93"
+commissioned = 2004
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Nitze"
+pennant = "DDG-94"
+commissioned = 2005
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "James E. Williams"
+pennant = "DDG-95"
+commissioned = 2004
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Bainbridge"
+pennant = "DDG-96"
+commissioned = 2005
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Halsey"
+pennant = "DDG-97"
+commissioned = 2005
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Forrest Sherman"
+pennant = "DDG-98"
+commissioned = 2006
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Farragut"
+pennant = "DDG-99"
+commissioned = 2006
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Kidd"
+pennant = "DDG-100"
+commissioned = 2007
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Gridley"
+pennant = "DDG-101"
+commissioned = 2007
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Sampson"
+pennant = "DDG-102"
+commissioned = 2007
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Truxtun"
+pennant = "DDG-103"
+commissioned = 2009
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Sterett"
+pennant = "DDG-104"
+commissioned = 2008
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Dewey"
+pennant = "DDG-105"
+commissioned = 2010
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Stockdale"
+pennant = "DDG-106"
+commissioned = 2009
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Gravely"
+pennant = "DDG-107"
+commissioned = 2010
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Wayne E. Meyer"
+pennant = "DDG-108"
+commissioned = 2009
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Jason Dunham"
+pennant = "DDG-109"
+commissioned = 2010
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "William P. Lawrence"
+pennant = "DDG-110"
+commissioned = 2011
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Spruance"
+pennant = "DDG-111"
+commissioned = 2011
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Michael Murphy"
+pennant = "DDG-112"
+commissioned = 2012
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "John Finn"
+pennant = "DDG-113"
+commissioned = 2017
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Ralph Johnson"
+pennant = "DDG-114"
+commissioned = 2018
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Rafael Peralta"
+pennant = "DDG-115"
+commissioned = 2017
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Thomas Hudner"
+pennant = "DDG-116"
+commissioned = 2018
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Paul Ignatius"
+pennant = "DDG-117"
+commissioned = 2019
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+note = "port d attache Rota (Espagne)"
+
+[[ship]]
+name = "Daniel Inouye"
+pennant = "DDG-118"
+commissioned = 2021
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Delbert D. Black"
+pennant = "DDG-119"
+commissioned = 2020
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Carl M. Levin"
+pennant = "DDG-120"
+commissioned = 2023
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Frank E. Petersen Jr."
+pennant = "DDG-121"
+commissioned = 2022
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "John Basilone"
+pennant = "DDG-122"
+commissioned = 2024
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Lenah Sutcliffe Higbee"
+pennant = "DDG-123"
+commissioned = 2023
+status = "active"
+source = "wikipedia-arleigh-burke-list"
+
+[[ship]]
+name = "Harvey C. Barnum Jr."
+pennant = "DDG-124"
+commissioned = 2026
+status = "active"
+source = "wikipedia-arleigh-burke-list"

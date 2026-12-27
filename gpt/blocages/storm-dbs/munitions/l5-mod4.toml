@@ -1,0 +1,71 @@
+key = "l5-mod4"
+name = "L5 Mod 4 (torpille de 533 mm)"
+official = "ECAN L5 Mod 4"
+kind = "heavyweight-torpedo"
+nations = ["BG"]
+manufacturer = "ECAN (DCN)"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "navweaps-french-torpedoes"
+ref = "L5 Mod 4"
+
+[diameter]
+value = 0.533
+unit = "m"
+class = "P"
+source = "navweaps-french-torpedoes"
+note = "53,3 cm"
+
+[length]
+value = 4.32
+unit = "m"
+class = "P"
+source = "navweaps-french-torpedoes"
+note = "170,1 in"
+
+[mass]
+value = 935.0
+unit = "kg"
+class = "P"
+source = "navweaps-french-torpedoes"
+note = "2 061 lb"
+
+[warhead_mass]
+value = 200.0
+unit = "kg"
+class = "P"
+source = "navweaps-french-torpedoes"
+note = "440 lb, HBX-3 ou TNT"
+
+[speed_max]
+value = 18.0
+unit = "m/s"
+class = "P"
+source = "navweaps-french-torpedoes"
+note = "35 nœuds"
+
+[range_max]
+value = 9500.0
+unit = "m"
+class = "P"
+source = "navweaps-french-torpedoes"
+note = "10 000 yd à 35 nœuds (Mod 4)"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"
+
+[explosive_mass]
+value = 200.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "100 % de la charge, moyenne des charges publiées de la même famille : 53-65k, dm2a3, dm2a4, mk-46, mk-48-adcap, mk-54, set-65, sting-ray"

@@ -1,0 +1,302 @@
+key = "kilic-class"
+name = "Vedette lance-missiles Kılıç"
+official = "Kılıç sınıfı füze botu"
+category = "fast-attack-craft"
+nations = ["TR"]
+manufacturer = "Lürssen Werft et chantier naval de Gölcük"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+note = "TCG Kılıç admise au service le 24 juillet 1998 (Militarnyi) ; neuf bâtiments, Kılıç I (trois) et Kılıç II (six)"
+
+[length]
+value = 62.4
+unit = "m"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+
+[beam]
+value = 8.6
+unit = "m"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+
+[draught]
+value = 2.82
+unit = "m"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+
+[displacement_full]
+value = 552000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+note = "552 t ; Militarnyi : 552 t (Kılıç I) et 548 t (Kılıç II)"
+
+[power]
+value = 11270000.0
+unit = "W"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+note = "quatre diesels MTU, 15 120 ch, quatre arbres"
+
+[speed_max]
+value = 20.58
+unit = "m/s"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+note = "40 nœuds ; Militarnyi : 38 nœuds (Kılıç I) et 39,7 nœuds (Kılıç II)"
+
+[range_cruise]
+value = 1944600.0
+unit = "m"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+note = "1 050 milles marins à 30 nœuds ; Militarnyi : 3 300 milles à 16 nœuds"
+
+[range_cruise_speed]
+value = 15.43
+unit = "m/s"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+note = "30 nœuds"
+
+[crew]
+value = 45
+unit = "persons"
+class = "P"
+source = "wikipedia-kilic-class-fast-attack-craft"
+note = "7 officiers et 38 sous-officiers et matelots"
+
+[visual_range]
+value = 19000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 1170.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 585.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 2340.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 702.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 1170.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 118.7
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 11.05
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-compact"
+source = "wikipedia-kilic-class-fast-attack-craft"
+note = "canon OTO Melara de 76 mm Compact (Militarnyi)"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:bofors-40-mk4"
+source = "militarnyi-kilic-2019"
+note = "affût double OTO Melara de 40 mm Compact (canons Bofors L/70), rattaché au Bofors 40 de la base"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "militarnyi-kilic-2019"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "militarnyi-kilic-2019"
+note = "deux mitrailleuses de 12,7 mm selon Militarnyi (7,62 mm selon Wikipedia)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "militarnyi-kilic-2019"
+
+[[store]]
+key = "dbs:munition:harpoon-block-2"
+source = "militarnyi-kilic-2019"
+note = "RGM-84C ; Militarnyi : jusqu'à huit, deux à quatre embarqués en pratique ; Wikipedia : deux"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "militarnyi-kilic-2019"
+note = "capacité maximale publiée ; dotation réelle de deux à quatre missiles selon la même source"
+
+[[sensor]]
+key = "dbs:sensor:mw08"
+source = "militarnyi-kilic-2019"
+note = "radar 3D de veille air et surface MW08 ; radar Scout et radar de tir (STING-EO sur Kılıç I, LIROD sur Kılıç II) non saisis"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Kılıç"
+pennant = "P330"
+commissioned = 1998
+status = "active"
+source = "militarnyi-kilic-2019"
+note = "Kılıç I ; construite par Lürssen Werft ; la liste Wikipedia des navires turcs donne P348 pour Kılıç et d'autres numéros"
+
+[[ship]]
+name = "Kalkan"
+pennant = "P331"
+commissioned = 1999
+status = "active"
+source = "militarnyi-kilic-2019"
+note = "Kılıç I ; la liste Wikipedia des navires turcs donne P348 pour Kılıç et d'autres numéros"
+
+[[ship]]
+name = "Mızrak"
+pennant = "P332"
+commissioned = 2000
+status = "active"
+source = "militarnyi-kilic-2019"
+note = "Kılıç I ; la liste Wikipedia des navires turcs donne P348 pour Kılıç et d'autres numéros"
+
+[[ship]]
+name = "Tufan"
+pennant = "P333"
+commissioned = 2005
+status = "active"
+source = "militarnyi-kilic-2019"
+note = "Kılıç II ; construite par Lürssen Werft ; la liste Wikipedia des navires turcs donne P348 pour Kılıç et d'autres numéros"
+
+[[ship]]
+name = "Meltem"
+pennant = "P334"
+commissioned = 2005
+status = "active"
+source = "militarnyi-kilic-2019"
+note = "Kılıç II ; la liste Wikipedia des navires turcs donne P348 pour Kılıç et d'autres numéros"
+
+[[ship]]
+name = "İmbat"
+pennant = "P335"
+commissioned = 2007
+status = "active"
+source = "militarnyi-kilic-2019"
+note = "Kılıç II ; la liste Wikipedia des navires turcs donne P348 pour Kılıç et d'autres numéros"
+
+[[ship]]
+name = "Zıpkın"
+pennant = "P336"
+commissioned = 2007
+status = "active"
+source = "militarnyi-kilic-2019"
+note = "Kılıç II ; la liste Wikipedia des navires turcs donne P348 pour Kılıç et d'autres numéros"
+
+[[ship]]
+name = "Atak"
+pennant = "P337"
+commissioned = 2009
+status = "active"
+source = "militarnyi-kilic-2019"
+note = "Kılıç II ; la liste Wikipedia des navires turcs donne P348 pour Kılıç et d'autres numéros"
+
+[[ship]]
+name = "Bora"
+pennant = "P338"
+commissioned = 2010
+status = "active"
+source = "militarnyi-kilic-2019"
+note = "Kılıç II ; la liste Wikipedia des navires turcs donne P348 pour Kılıç et d'autres numéros"
+
+[description]
+sources = ["wikipedia-kilic-class-fast-attack-craft", "militarnyi-kilic-2019"]
+updated = "2026-12-02"
+en = '''The Kilic class is a group of nine fast attack craft armed with anti-ship missiles, built for the Turkish Navy by Lurssen Werft and the Golcuk shipyard: three of the Kilic I type and six of the Kilic II. TCG Kilic was commissioned on 24 July 1998.
+
+A craft is 62.4 m long, 8.6 m in beam, with a draught of 2.82 m and a full-load displacement of 552 tonnes. Four MTU diesels of 15 120 hp drive four shafts for a top speed of about 40 knots, and the range is 1 050 nautical miles at 30 knots. The crew is 45. Armament is an OTO Melara 76 mm Compact gun, a double OTO Melara 40 mm Compact mount with Bofors L/70 guns, two 12.7 mm machine guns and up to eight Harpoon missiles, of which two to four are carried in practice. The MW08 three-dimensional radar provides air and surface surveillance.
+
+In STORM the Kilic class is a fast coastal strike craft. Its main limit is its small size and short anti-ship load, which keep it dependent on shore or air cover.'''
+fr = '''La classe Kılıç est un groupe de neuf vedettes lance-missiles antinavires, construites pour la marine turque par Lürssen Werft et le chantier naval de Gölcük : trois du type Kılıç I et six du type Kılıç II. Le TCG Kılıç a été admis au service le 24 juillet 1998.
+
+Une vedette mesure 62,4 m de long, 8,6 m de large, avec un tirant d'eau de 2,82 m et un déplacement en charge de 552 tonnes. Quatre diesels MTU de 15 120 ch entraînent quatre arbres pour une vitesse maximale d'environ 40 nœuds, et l'autonomie est de 1 050 milles marins à 30 nœuds. L'équipage est de 45 hommes. L'armement comprend un canon OTO Melara de 76 mm Compact, un affût double OTO Melara de 40 mm Compact avec des canons Bofors L/70, deux mitrailleuses de 12,7 mm et jusqu'à huit missiles Harpoon, dont deux à quatre sont embarqués en pratique. Le radar 3D MW08 assure la veille air et surface.
+
+Dans STORM, la classe Kılıç est une vedette de frappe côtière rapide. Sa principale limite est sa petite taille et sa faible dotation antinavire, qui la rendent dépendante d'une couverture terrestre ou aérienne.'''
+
+[image]
+file = "images/surface/kilic-class.webp"
+title = "TCG P-336 Zıpkın 20171029 (1).jpg"
+author = "Sakhalinio"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:TCG_P-336_Z%C4%B1pk%C4%B1n_20171029_(1).jpg"
+illustration = true
+note = "TCG Zıpkın P-336 (classe Kılıç II)"

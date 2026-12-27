@@ -1,0 +1,15 @@
+key = "sk-cv90-mkiv-company"
+name = "Mechanizovaná rota CV90"
+nations = ["SK"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:cv90-mkiv"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:ee-cv9035nl-company"
+why = "même famille CV90 et même organisation otanienne à 14 véhicules que la compagnie estonienne"

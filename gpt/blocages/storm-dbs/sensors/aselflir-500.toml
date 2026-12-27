@@ -1,0 +1,11 @@
+key = "aselflir-500"
+name = "ASELFLIR 500"
+kind = "electro-optical"
+manufacturer = "Aselsan"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-tb2"
+ref = "Specifications"
+note = "tourelle EO/IR du TB2 (option 1)"

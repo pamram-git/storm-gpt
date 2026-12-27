@@ -1,0 +1,15 @@
+key = "us-himars-battery"
+name = "HIMARS firing battery"
+nations = ["US"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:m142-himars"
+role = "line"
+
+[member.count]
+value = 9
+unit = "1"
+class = "P"
+source = "dvids-himars-3x9-2021"
+note = "structure 3x9 des bataillons HIMARS d active (27 lanceurs, unités de neuf lanceurs) ; 2x8 auparavant"

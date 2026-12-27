@@ -1,0 +1,95 @@
+key = "kh-101"
+name = "Kh-101"
+official = "Х-101"
+nato = "AS-23A Kodiak"
+kind = "land-attack-cruise-missile"
+nations = ["RU"]
+manufacturer = "MKB Raduga"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-kh-101"
+note = "admis au service en 2012"
+
+[mass]
+value = 2400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kh-101"
+note = "2 200 à 2 400 kg au lancement"
+
+[length]
+value = 7.45
+unit = "m"
+class = "P"
+source = "wikipedia-kh-101"
+
+[warhead_mass]
+value = 400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kh-101"
+note = "explosive, pénétrante ou à sous-munitions ; version plus récente à charge d environ 800 kg et portée réduite non saisie"
+
+[warhead_type]
+value = "high explosive fragmentation"
+class = "P"
+source = "wikipedia-kh-101"
+
+[range_max]
+value = 3500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kh-101"
+note = "environ 3 500 km"
+
+[speed_cruise]
+value = 197.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-kh-101"
+note = "710 km/h (700 à 720 km/h) ; 970 km/h au plus"
+
+[cruise_altitude]
+value = 50.0
+unit = "m"
+class = "P"
+source = "wikipedia-kh-101"
+note = "vol à 30 à 70 m du sol"
+
+[guidance]
+value = "inertial, GLONASS and terrain contour matching"
+class = "P"
+source = "wikipedia-kh-101"
+note = "autodirecteur terminal électro-optique ou infrarouge imageur pour les cibles mobiles, non modélisé : frappe sur coordonnées"
+
+[cep]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-kh-101"
+note = "précision annoncée de 6 à 10 m"
+
+[propulsion]
+value = "turbofan"
+class = "P"
+source = "wikipedia-kh-101"
+note = "TRDD-50A de 450 kgf"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 151.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

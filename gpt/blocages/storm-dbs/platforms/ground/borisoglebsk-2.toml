@@ -1,0 +1,144 @@
+key = "borisoglebsk-2"
+name = "Borisoglebsk-2 (RB-301B, complexe de brouillage des communications)"
+category = "ground-electronic-warfare"
+nations = ["RU"]
+manufacturer = "Sozvezdie (groupe KRET) ; production UIMC"
+official = "Борисоглебск-2 (РБ-301Б)"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "armyrecognition-borisoglebsk-2"
+note = "entré en service dans l armée russe en 2014 ; mise en service initiale en 2010 et livraisons à partir de février 2015 selon Wikipédia (wikipedia-borisoglebsk-2) : dates discordantes selon les sources"
+
+[chassis]
+value = "MT-LB (neuf véhicules)"
+class = "P"
+source = "armyrecognition-borisoglebsk-2"
+note = "un poste de commandement R-330KMV, deux R-325UMV (dont un sur camion Ural), deux R-378BMV, deux R-330BMV, deux R-934BMV"
+
+[crew]
+value = 4
+unit = "persons"
+class = "E"
+like = "dbs:ground:r-330zh"
+why = "équipage du complexe non publié ; station russe de guerre électronique sur véhicule comparable, modélisée comme un véhicule de brouillage"
+
+[deploy_time]
+value = 900.0
+unit = "s"
+class = "P"
+source = "kyivpost-russian-ew"
+note = "mise en œuvre en une quinzaine de minutes (Kyiv Post)"
+
+[speed_max_road]
+value = 16.94
+unit = "m/s"
+class = "P"
+source = "wikipedia-mt-lb"
+note = "vitesse du porteur MT-LB (fiche dbs:ground:mt-lb)"
+
+[length]
+value = 6.45
+unit = "m"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "châssis MT-LB des véhicules du complexe ; MT-LB de base, sans antennes (MT-LB)"
+
+[width]
+value = 2.86
+unit = "m"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "châssis MT-LB des véhicules du complexe ; MT-LB de base, sans antennes (MT-LB)"
+
+[height]
+value = 1.86
+unit = "m"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "châssis MT-LB des véhicules du complexe ; MT-LB de base, sans antennes (MT-LB)"
+
+[mass_combat]
+value = 11900.0
+unit = "kg"
+class = "E"
+like = "dbs:ground:mt-lb"
+why = "châssis MT-LB des véhicules du complexe ; MT-LB de base, sans antennes (MT-LB)"
+
+[visual_range]
+value = 3200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 205.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 205.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 308.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[sensor]]
+key = "dbs:sensor:borisoglebsk-2"
+source = "armyrecognition-borisoglebsk-2"
+note = "renseignement d origine électromagnétique tactique, goniométrie et brouillage des radios HF, VHF et UHF, des communications et de la navigation par satellite"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["armyrecognition-borisoglebsk-2", "wikipedia-borisoglebsk-2", "kyivpost-russian-ew"]
+updated = "2026-12-17"
+en = '''Borisoglebsk-2 (RB-301B) is a Russian tactical electronic warfare complex developed by Sozvezdie, a KRET company, from 2004. Testing ended in December 2010, the army began receiving series units in 2014 and 2015, and an upgrade began in 2016. It comprises nine MT-LB tracked vehicles: a command station, jamming stations for HF, VHF and UHF radio and for aircraft communications, and a station that jams satellite signals.
+
+The complex gathers radio intelligence, finds the direction of emitters and jams them, covering HF, VHF and UHF ground and airborne radio, satellite communications and satellite navigation. It can be set up in about fifteen minutes and is controlled from a single point. It has been used in Ukraine, where several complexes were destroyed or captured, since an emitting station can be located.
+
+The frequency bands and the jamming range of the complex are not published in the sources consulted.
+
+In STORM, Borisoglebsk-2 is a group of tracked vehicles that jams tactical radio and satellite communications around it.'''
+fr = '''Le Borisoglebsk-2 (RB-301B) est un complexe russe de guerre électronique tactique développé à partir de 2004 par Sozvezdie, société de KRET. Les essais se sont achevés en décembre 2010, l'armée a reçu des exemplaires de série en 2014 et 2015, et une modernisation a commencé en 2016. Il comprend neuf véhicules chenillés MT-LB : un poste de commandement, des stations de brouillage des radios HF, VHF et UHF et des communications des aéronefs, et une station qui brouille les signaux satellites.
+
+Le complexe recueille du renseignement radioélectrique, fait la goniométrie des émetteurs et les brouille, sur les radios HF, VHF et UHF au sol et en vol, les télécommunications par satellite et la navigation par satellite. Il se met en œuvre en une quinzaine de minutes et se commande d'un seul point. Il a été employé en Ukraine, où plusieurs complexes ont été détruits ou capturés, car une station qui émet peut être localisée.
+
+Les bandes de fréquences et la portée de brouillage du complexe ne sont pas publiées dans les sources consultées.
+
+Dans STORM, le Borisoglebsk-2 est un groupe de véhicules chenillés qui brouille les communications radio tactiques et par satellite autour de lui.'''
+
+[image]
+file = "images/ground/borisoglebsk-2.webp"
+title = "Borisoglebsk-2.jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Borisoglebsk-2.jpg"

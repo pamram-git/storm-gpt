@@ -1,0 +1,67 @@
+key = "9s18m1"
+name = "9S18M1 Kupol-M1 (Snow Drift)"
+category = "ground-radar"
+nations = ["RU", "BY", "UA"]
+manufacturer = "NIIIP (Tikhomirov)"
+official = "9S18M1 Kupol-M1"
+nato = "Snow Drift"
+
+[chassis]
+value = "GM-569"
+class = "P"
+source = "ausairpower-buk"
+ref = "9K37M1-2 Battery Components"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[mass_combat]
+value = 35500.0
+unit = "kg"
+class = "C"
+model = "gm-chassis-v1"
+inputs = ["chassis"]
+note = "châssis GM-569 de la série GM : masse du châssis et charge utile nominale, borne haute d'un véhicule entièrement équipé"
+
+[speed_max_road]
+value = 17.8
+unit = "m/s"
+class = "C"
+model = "gm-chassis-v1"
+inputs = ["chassis"]
+note = "vitesse sur route publiée de 8 autre(s) véhicule(s) sur châssis GM"
+
+[[sensor]]
+key = "dbs:sensor:9s18m1"
+source = "armyrecognition-buk-m1"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/9s18m1.webp"
+title = "Buk-M1-2 9S18M1-1.JPG"
+author = ".:Ajvol:."
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Buk-M1-2_9S18M1-1.JPG"
+
+[description]
+sources = ["armyrecognition-buk-m1", "ausairpower-buk"]
+updated = "2026-11-30"
+en = '''The 9S18M1 Kupol-M1, known to NATO as Snow Drift, is the target acquisition radar of the Russian Buk medium-range surface-to-air missile system, built by the NIIIP (Tikhomirov) institute. Mounted on a tracked chassis like the rest of the battery, it can move with the launchers and set up quickly.
+
+The radar provides the battery's command post with an air picture out to about 120 to 160 kilometres, detecting aircraft, helicopters and cruise missiles and passing their tracks to the 9A310 launchers, which then engage them with their own fire-control radars. Thanks to the 9S18M1, the launchers can stay silent until the last moment, which makes them harder to detect, but the acquisition radar itself is a target for anti-radiation missiles.
+
+In STORM the 9S18M1 is the surveillance radar of the Buk battery, which detects targets at long range and cues the launchers.'''
+fr = '''Le 9S18M1 Koupol-M1, connu à l'OTAN sous le nom de Snow Drift, est le radar d'acquisition du système russe de missiles sol-air de moyenne portée Bouk, construit par l'institut NIIIP (Tikhomirov). Monté sur un châssis chenillé comme le reste de la batterie, il peut suivre les lanceurs et se mettre en œuvre rapidement.
+
+Le radar fournit au poste de commandement de la batterie une situation aérienne jusqu'à environ 120 à 160 kilomètres, détecte avions, hélicoptères et missiles de croisière et transmet leurs pistes aux lanceurs 9A310, qui les engagent ensuite avec leurs propres radars de conduite de tir. Grâce au 9S18M1, les lanceurs peuvent rester silencieux jusqu'au dernier moment, ce qui les rend plus difficiles à détecter, mais le radar d'acquisition est lui-même une cible pour les missiles antiradars.
+
+Dans STORM, le 9S18M1 est le radar de veille de la batterie de Bouk, qui détecte les cibles à grande distance et oriente les lanceurs.'''

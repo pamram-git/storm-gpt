@@ -1,0 +1,11 @@
+key = "pt6c-67c"
+name = "Pratt & Whitney Canada PT6C-67C"
+kind = "turboshaft"
+manufacturer = "Pratt & Whitney Canada"
+
+[power_max]
+value = 1252000.0
+unit = "W"
+class = "P"
+source = "leonardo-aw139m-brochure"
+note = "puissance de décollage (5 min) de 1 252 kW (1 679 ch) ; 1 142 kW en continu (valeur donnée par wikipedia-aw139) ; régulation numérique FADEC"

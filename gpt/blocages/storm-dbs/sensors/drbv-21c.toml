@@ -1,0 +1,4 @@
+key = "drbv-21c"
+name = "DRBV 21C (Mars)"
+kind = "radar-naval-volume-search"
+manufacturer = "Thomson-CSF"

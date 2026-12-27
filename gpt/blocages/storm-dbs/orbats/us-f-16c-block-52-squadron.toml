@@ -1,0 +1,15 @@
+key = "us-f-16c-block-52-squadron"
+name = "Fighter Squadron F-16C"
+nations = ["US"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:f-16c-block-52"
+role = "line"
+
+[member.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-fighter-squadron"
+note = "fourchette publiée de 18 à 24 appareils par escadron de chasse de l'USAF ; haut de fourchette retenu"

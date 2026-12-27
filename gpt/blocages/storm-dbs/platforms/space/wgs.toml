@@ -1,0 +1,88 @@
+key = "wgs"
+name = "Wideband Global SATCOM"
+official = "WGS"
+category = "milsatcom-satellite"
+nations = ["US"]
+manufacturer = "Boeing"
+operator = "United States Space Force"
+
+[count]
+value = 10
+unit = "1"
+class = "P"
+source = "airandspaceforces-wgs"
+note = "WGS-1 à WGS-10 (2007-2019) ; WGS-11 prévu, lancement à vérifier"
+
+[first_launch]
+value = 2007
+unit = "year"
+class = "P"
+source = "wikipedia-wgs"
+note = "WGS-1, 11 octobre 2007"
+
+[perigee]
+value = 35786000.0
+unit = "m"
+class = "P"
+source = "wikipedia-geostationary-orbit"
+note = "orbite géostationnaire"
+
+[apogee]
+value = 35786000.0
+unit = "m"
+class = "P"
+source = "wikipedia-geostationary-orbit"
+
+[inclination]
+value = 0.0
+unit = "rad"
+class = "P"
+source = "wikipedia-geostationary-orbit"
+
+[mass]
+value = 3400.0
+unit = "kg"
+class = "P"
+source = "wikipedia-wgs"
+note = "valeur de Wikipedia ; WGS-11 (Block II Follow-On) donné à 5 987 kg au lancement"
+
+[mission]
+value = "satcom"
+class = "P"
+source = "wikipedia-wgs"
+note = "bandes X et Ka"
+
+[tle]
+names = ["WGS F"]
+catnr = [44071]
+
+[image]
+file = "images/space/wgs.webp"
+title = "Wideband Global SATCOM.png"
+author = "U.S Strategic Command"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:Wideband_Global_SATCOM.png"
+illustration = true
+note = "vue d'artiste d'un satellite WGS"
+
+[description]
+sources = ["wikipedia-wgs", "airandspaceforces-wgs", "wikipedia-geostationary-orbit"]
+updated = "2026-11-30"
+en = '''Wideband Global SATCOM (WGS) is the backbone of American military satellite communications, operated by the United States Space Force. Its satellites, built by Boeing on its 702 platform, have been launched since 2007, and the constellation counts about ten satellites in geostationary orbit, with more planned.
+
+Each WGS satellite offers far more capacity than the older Defense Satellite Communications System it replaced, in X band and Ka band, and can connect users in either band through its on-board processor. It carries high-throughput traffic such as video from drones, imagery, data and voice between theatres, headquarters and the United States. Several allied countries, including Australia, Canada, Denmark, Luxembourg, the Netherlands and New Zealand, financed part of the programme in exchange for access to its capacity.
+
+In STORM WGS is the American geostationary military communications satellite that carries high-throughput links, including drone video, for American and allied forces.'''
+fr = '''Le Wideband Global SATCOM (WGS) est l'épine dorsale des télécommunications militaires américaines par satellite, mis en œuvre par l'US Space Force. Ses satellites, construits par Boeing sur sa plateforme 702, sont lancés depuis 2007, et la constellation compte une dizaine de satellites en orbite géostationnaire, d'autres étant prévus.
+
+Chaque satellite WGS offre bien plus de capacité que l'ancien Defense Satellite Communications System qu'il remplace, en bande X et en bande Ka, et peut relier des utilisateurs de l'une ou l'autre bande grâce à son processeur embarqué. Il porte des flux à haut débit comme la vidéo des drones, l'imagerie, les données et la voix entre les théâtres, les états-majors et les États-Unis. Plusieurs pays alliés, dont l'Australie, le Canada, le Danemark, le Luxembourg, les Pays-Bas et la Nouvelle-Zélande, ont financé une part du programme en échange d'un accès à sa capacité.
+
+Dans STORM, le WGS est le satellite géostationnaire américain de télécommunications militaires qui porte les liaisons à haut débit, vidéo des drones comprise, des forces américaines et alliées.'''
+
+[period]
+value = 86164.0
+unit = "s"
+class = "C"
+model = "orbit-period-kepler-v1"
+inputs = ["perigee", "apogee"]
+note = "troisième loi de Kepler, sans J2 ni freinage"

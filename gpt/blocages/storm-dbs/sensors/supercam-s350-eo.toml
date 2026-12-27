@@ -1,0 +1,10 @@
+key = "supercam-s350-eo"
+name = "Charge optronique du Supercam S350"
+kind = "electro-optical"
+manufacturer = "Unmanned Systems (Supercam)"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "supercam-s350"
+note = "caméras photo 20 à 60 MP, vidéo HD à zoom optique et caméra thermique proposées ; pas nécessairement montées ensemble"

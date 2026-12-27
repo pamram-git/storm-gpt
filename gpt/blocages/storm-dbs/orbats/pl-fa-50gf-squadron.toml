@@ -1,0 +1,15 @@
+key = "pl-fa-50gf-squadron"
+name = "Eskadra FA-50GF"
+nations = ["PL"]
+echelon = "squadron"
+
+[[member]]
+key = "dbs:aircraft:fa-50gf"
+role = "line"
+
+[member.count]
+value = 12
+unit = "1"
+class = "P"
+source = "wikipedia-en-polish-air-force"
+note = "12 FA-50GF livrés, tous à la 23e base de Mińsk Mazowiecki : un escadron de 12 (déduit)."

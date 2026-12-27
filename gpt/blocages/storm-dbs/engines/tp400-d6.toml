@@ -1,0 +1,17 @@
+key = "tp400-d6"
+name = "Europrop TP400-D6"
+kind = "turboprop"
+manufacturer = "Europrop International"
+
+[power_max]
+value = 8200000.0
+unit = "W"
+class = "P"
+source = "mtu-tp400"
+note = "8 200 kW au niveau de la mer (11 000 ch)"
+
+[mass]
+value = 1900.0
+unit = "kg"
+class = "P"
+source = "mtu-tp400"

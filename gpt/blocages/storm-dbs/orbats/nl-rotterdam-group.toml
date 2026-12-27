@@ -1,0 +1,15 @@
+key = "nl-rotterdam-group"
+name = "Amfibische transportschepen Rotterdam-klasse"
+nations = ["NL"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:surface:rotterdam-class"
+role = "line"
+
+[member.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-en-royal-netherlands-navy"
+note = "Page lue : 2 LPD de classe Rotterdam."

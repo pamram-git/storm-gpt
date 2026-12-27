@@ -1,0 +1,181 @@
+key = "mq-4c"
+name = "MQ-4C Triton"
+category = "male-drone"
+nations = ["US"]
+manufacturer = "Northrop Grumman"
+official = "MQ-4C Triton"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "navair-mq-4c"
+note = "déploiements opérationnels depuis 2018 ; troisième orbite opérationnelle activée en 2024"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "navair-mq-4c"
+note = "aéronef piloté à distance"
+
+[length]
+value = 14.5
+unit = "m"
+class = "P"
+source = "navair-mq-4c"
+
+[span]
+value = 39.9
+unit = "m"
+class = "P"
+source = "navair-mq-4c"
+
+[height]
+value = 4.7
+unit = "m"
+class = "P"
+source = "navair-mq-4c"
+
+[mass_max]
+value = 14628.4
+unit = "kg"
+class = "P"
+source = "navair-mq-4c"
+note = "masse maximale au décollage ; masse à vide non publiée sur la fiche NAVAIR"
+
+[mass_empty]
+value = 6781.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mq-4c"
+note = "14 945 livres"
+
+[payload_max]
+value = 1452.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-mq-4c"
+note = "charge interne maximale, 3 200 livres ; la charge externe publiée (2 400 livres, 1 089 kg) n'est pas ajoutée, l'appareil n'étant pas armé"
+
+[speed_max]
+value = 164.72
+unit = "m/s"
+class = "P"
+source = "navy-mq-4c-fact-file"
+note = "320 nœuds, soit environ 593 km/h"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "navair-mq-4c"
+note = "plus de 50 000 pieds ; 50 000 pieds retenus"
+
+[endurance]
+value = 86400
+unit = "s"
+class = "P"
+source = "navair-mq-4c"
+note = "plus de 24 heures ; 24 h retenues"
+
+[range_ferry]
+value = 13705000.0
+unit = "m"
+class = "P"
+source = "navair-mq-4c"
+note = "7 400 milles nautiques annoncés par NAVAIR"
+
+[fuel_internal]
+value = 7847.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:rq-4b"
+why = "carburant interne du Triton non publié ; cellule dérivée du RQ-4B (17 300 livres publiées par l US Air Force)"
+
+[wing_area]
+value = 50.17
+unit = "m2"
+class = "E"
+like = "dbs:aircraft:rq-4b"
+why = "surface alaire du Triton non publiée ; voilure du RQ-4B, de même envergure (540 pieds carrés publiés pour le Global Hawk)"
+
+[rcs_front]
+value = 2.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 8.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 3.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 10.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000573
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[[engine]]
+key = "dbs:engine:f137-rr-100"
+count = 1
+source = "navair-mq-4c"
+note = "turboréacteur double flux Rolls-Royce AE3007H ; poussée de la version du Triton non publiée, valeur du F137-RR-100 du RQ-4B rattachée"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[image]
+file = "images/air/mq-4c.webp"
+title = "MQ-4C Triton flight testing (cropped).jpg"
+author = "Alex Evers"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:MQ-4C_Triton_flight_testing_(cropped).jpg"
+
+[description]
+sources = ["navair-mq-4c", "navy-mq-4c-fact-file"]
+updated = "2026-12-04"
+en = '''The MQ-4C Triton is a large maritime surveillance drone built by Northrop Grumman for the United States Navy. It derives from the Global Hawk airframe, with a wingspan of 39.9 metres and a maximum take-off mass of about 14.6 tonnes, and takes off and lands conventionally from air bases.
+
+Navy and NAVAIR sheets give a ceiling above 50,000 feet, more than 24 hours of flight, a maximum speed of 320 knots and a distance of 7,400 nautical miles. It carries a multi-sensor maritime surveillance suite whose details are not published on those sheets.
+
+The Triton has been deployed operationally since 2018 and a third operational orbit was activated in 2024. It is unarmed. In STORM it provides persistent maritime surveillance over very wide ocean areas.'''
+fr = '''Le MQ-4C Triton est un grand drone de surveillance maritime construit par Northrop Grumman pour l'US Navy. Il dérive de la cellule du Global Hawk, avec 39,9 mètres d'envergure et une masse maximale au décollage d'environ 14,6 tonnes, et décolle et atterrit de façon classique depuis des bases aériennes.
+
+Les fiches de l'US Navy et du NAVAIR donnent un plafond de plus de 50 000 pieds, plus de 24 heures de vol, une vitesse maximale de 320 nœuds et une distance de 7 400 milles nautiques. Il emporte une suite de surveillance maritime multicapteurs dont le détail n'est pas publié sur ces fiches.
+
+Le Triton est déployé en opérations depuis 2018 et une troisième orbite opérationnelle a été activée en 2024. Il est non armé. Dans STORM, il assure une surveillance maritime persistante sur de très vastes zones océaniques.'''

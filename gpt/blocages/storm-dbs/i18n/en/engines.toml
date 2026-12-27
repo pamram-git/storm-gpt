@@ -1,0 +1,59 @@
+# English names of storm-dbs objects (lot ML1.4). Reference names stay in the data files.
+
+["dbs:engine:al-31f"]
+name = "AL-31F (Su-34 standard)"
+
+["dbs:engine:f110-ge-129"]
+name = "F110-GE-129 / F100-PW-229 class"
+
+["dbs:engine:arriel-2c"]
+name = "Turbomeca Arriel 2C"
+
+["dbs:engine:rotax-912-is"]
+name = "Rotax 912 iS (or Baykar TM100)"
+
+["dbs:engine:3w-scaneagle"]
+name = "ScanEagle 3W two-stroke engine"
+
+["dbs:engine:al-31f-3"]
+name = "AL-31F series 3 (Su-33)"
+
+["dbs:engine:rd-33-ser3"]
+name = "RD-33 series 3"
+
+
+
+
+["dbs:engine:orlan-30-engine"]
+name = "Orlan-30 internal combustion engine (model not published)"
+
+["dbs:engine:tekever-ar3-engine"]
+name = "AR3 piston engine (model not published)"
+
+["dbs:engine:apd-115t"]
+name = "APD-115T"
+
+["dbs:engine:rotax-912-mohajer-6"]
+name = "Rotax 912 of the Mohajer-6 (115 hp reported)"
+
+
+
+
+
+["dbs:engine:pd-2-engine"]
+name = "PD-2 100 cc four-stroke engine (Ukrspecsystems)"
+
+["dbs:engine:camcopter-s100-engine"]
+name = "Camcopter S-100 rotary engine"
+
+
+
+
+["dbs:engine:f137-rr-100"]
+name = "Rolls-Royce F137-RR-100 (AE3007H)"
+
+["dbs:engine:hermes-900-engine"]
+name = "Rotax 914 of the Hermes 900 (100 hp)"
+
+["dbs:engine:baykar-tb3-engine"]
+name = "Bayraktar TB3 turbodiesel (170 hp)"

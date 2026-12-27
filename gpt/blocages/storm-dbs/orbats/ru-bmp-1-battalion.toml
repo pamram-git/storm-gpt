@@ -1,0 +1,26 @@
+key = "ru-bmp-1-battalion"
+name = "Мотострелковый батальон на БМП-1"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-bmp-1-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "battleorder-rus-bmp-platoon"
+note = "un bataillon motorisé compte trois compagnies de fusiliers motorisés de 11 véhicules"
+
+[[member]]
+key = "dbs:ground:bmp-1"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-bmp-2-company"
+why = "véhicule du commandant de bataillon non publié ; un véhicule supposé, par analogie avec le bataillon sur BMP-2 déjà décrit ; mortiers et peloton antichar omis"

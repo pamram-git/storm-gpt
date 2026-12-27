@@ -1,0 +1,73 @@
+key = "mk-48-adcap"
+name = "Mk 48 ADCAP"
+kind = "heavyweight-torpedo"
+nations = ["US", "AU", "NL", "CA"]
+manufacturer = "Lockheed Martin"
+
+[in_service]
+value = 1988
+unit = "year"
+class = "P"
+source = "ran-mk-48"
+
+[diameter]
+value = 0.5334
+unit = "m"
+class = "P"
+source = "fas-mk-48"
+
+[length]
+value = 5.79
+unit = "m"
+class = "P"
+source = "ran-mk-48"
+
+[mass]
+value = 1662.75
+unit = "kg"
+class = "P"
+source = "ran-mk-48"
+
+[range_max]
+value = 38000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mk-48"
+ref = "Specifications"
+note = "38 km à 55 nœuds (estimation publiée) ; officiellement plus de 8 km seulement"
+
+[speed_max]
+value = 28.3
+unit = "m/s"
+class = "P"
+source = "wikipedia-mk-48"
+ref = "Specifications"
+note = "55 nœuds, vitesse de la portée de 38 km (65 nœuds au plus, estimés) ; officiellement plus de 28 nœuds"
+
+[guidance]
+value = "wire guidance, active and passive acoustic homing"
+class = "P"
+source = "ran-mk-48"
+
+[warhead_mass]
+value = 293.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mk-48"
+note = "647 lb, charge de la famille Mk 48"
+
+[explosive_mass]
+value = 292.5
+unit = "kg"
+class = "P"
+source = "fas-mk-48"
+ref = "Warhead"
+note = "650 livres (292,5 kg) d explosif"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"

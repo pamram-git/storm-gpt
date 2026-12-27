@@ -1,0 +1,64 @@
+key = "giat-20f2"
+name = "Canon de 20 mm modèle F2"
+official = "20 F2"
+kind = "gun"
+nations = ["FR"]
+manufacturer = "GIAT Industries, DCN"
+
+[caliber]
+value = 0.02
+unit = "m"
+class = "P"
+source = "defense-gouv-m693"
+note = "cartouche 20 × 139 mm du canon M693"
+
+[rate_of_fire]
+value = 11.67
+unit = "Hz"
+class = "P"
+source = "defense-gouv-m693"
+note = "700 coups par minute"
+
+[muzzle_velocity]
+value = 1050.0
+unit = "m/s"
+class = "P"
+source = "defense-gouv-m693"
+note = "obus explosif ; 1 300 m/s pour l obus perforant"
+
+[range_max]
+value = 1500.0
+unit = "m"
+class = "P"
+source = "defense-gouv-m693"
+note = "portée utile en tir antiaérien ; neutralisation jusqu à 2 000 m en tir à terre"
+
+[mass]
+value = 332.0
+unit = "kg"
+class = "P"
+source = "wikipedia-20-f2"
+note = "affût naval sans munitions"
+
+[ready_rounds]
+value = 300
+unit = "1"
+class = "P"
+source = "wikipedia-20-f2"
+note = "deux caisses de 150 cartouches"
+
+[shell_explosive_mass]
+value = 0.0116
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

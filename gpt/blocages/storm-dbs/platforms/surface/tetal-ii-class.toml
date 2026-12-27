@@ -1,0 +1,259 @@
+key = "tetal-ii-class"
+name = "Corvette Tetal II (classe Contraamiral Eustațiu Sebastian)"
+category = "corvette"
+nations = ["RO"]
+manufacturer = "Șantierul Naval 2 Mai (Mangalia)"
+official = "Clasa Contraamiral Eustațiu Sebastian (Tetal-II)"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-tetal-ii"
+ref = "Ships"
+note = "Contraamiral Eustațiu Sebastian en service depuis 1989, Contraamiral Horia Macellariu depuis 1996 ; deux coques inachevées à Mangalia"
+
+[length]
+value = 93.0
+unit = "m"
+class = "P"
+source = "wikipedia-tetal-ii"
+ref = "General characteristics"
+note = "hors tout ; 89,4 m entre perpendiculaires"
+
+[beam]
+value = 11.5
+unit = "m"
+class = "P"
+source = "wikipedia-tetal-ii"
+ref = "General characteristics"
+
+[draught]
+value = 3.0
+unit = "m"
+class = "P"
+source = "wikipedia-tetal-ii"
+ref = "General characteristics"
+
+[displacement_full]
+value = 1626000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tetal-ii"
+ref = "General characteristics"
+note = "1 600 tonnes longues (1 626 t) en charge, 1 504 t standard ; le texte d'introduction donne 1 385 t"
+
+[power]
+value = 12000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-tetal-ii"
+ref = "General characteristics"
+note = "quatre diesels sur quatre lignes d'arbres, 16 000 ch (12 MW)"
+
+[speed_max]
+value = 12.35
+unit = "m/s"
+class = "P"
+source = "wikipedia-tetal-ii"
+ref = "General characteristics"
+note = "24 nœuds"
+
+[range_cruise]
+value = 5556000.0
+unit = "m"
+class = "E"
+like = "dbs:surface:hrabri-class"
+why = "distance franchissable non publiée dans une source admise ; bâtiment d'escorte à diesels de la mer Noire de même vitesse maximale (24 nœuds) : distance publiée (3 000 milles) reprise"
+
+[range_cruise_speed]
+value = 7.2
+unit = "m/s"
+class = "E"
+like = "dbs:surface:hrabri-class"
+why = "vitesse de la distance franchissable non publiée ; vitesse publiée du Hrabri (14 nœuds) reprise"
+
+[crew]
+value = 77
+unit = "persons"
+class = "P"
+source = "wikipedia-tetal-ii"
+ref = "General characteristics"
+
+[visual_range]
+value = 28300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 5910.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence ; déplacement hors du domaine d'ajustement (2 à 17 kt)"
+
+[rcs_front]
+value = 2960.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 11800.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 3550.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 5910.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 122.9
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 16.47
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 12.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-176ma"
+source = "wikipedia-tetal-ii"
+note = "un canon de 76 mm AK-176 ; le fichier d'arme porte l'AK-176MA"
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "wikipedia-tetal-ii"
+note = "quatre canons de 30 mm AK-630 (CIWS)"
+
+[weapon.mounts]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-tetal-ii"
+
+[[store]]
+key = "dbs:munition:53-65k"
+source = "wikipedia-tetal-i"
+note = "quatre tubes de 533 mm ; type de torpille non précisé pour les Tetal II : 53-65K retenue comme pour les Tetal I (Wikipedia)"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-tetal-ii"
+note = "4 tubes chargés ; rechargements non publiés"
+
+[[store]]
+key = "dbs:munition:rgb-60"
+source = "wikipedia-tetal-ii"
+note = "deux lanceurs RBU-6000 de 12 tubes (nombre de tubes non précisé par cette page, valeur du RBU-6000 standard)"
+
+[store.count]
+value = 24
+unit = "1"
+class = "P"
+source = "wikipedia-tetal-ii"
+note = "2 lanceurs de 12 tubes chargés ; rechargements non publiés"
+
+[[sensor]]
+key = "dbs:sensor:mr-302-rubka"
+source = "wikipedia-tetal-ii"
+note = "radar de veille de surface et aérienne Strut Curve"
+
+[[sensor]]
+key = "dbs:sensor:mr-123-vympel"
+source = "wikipedia-tetal-ii"
+note = "radar de conduite de tir Bass Tilt"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Contraamiral Eustațiu Sebastian"
+pennant = "264"
+commissioned = 1989
+status = "active"
+source = "wikipedia-active-romanian-navy-ships"
+note = "Cvt 264"
+
+[[ship]]
+name = "Contraamiral Horia Macellariu"
+pennant = "265"
+commissioned = 1996
+status = "active"
+source = "wikipedia-active-romanian-navy-ships"
+note = "Cvt 265"
+
+[description]
+sources = ["wikipedia-tetal-ii", "wikipedia-tetal-i", "wikipedia-active-romanian-navy-ships"]
+updated = "2026-12-02"
+en = '''The Tetal II class, named for Rear Admiral Eustatiu Sebastian, is a pair of Romanian corvettes built by the 2 Mai shipyard in Mangalia, with a different armament from the Tetal I. Contraamiral Eustatiu Sebastian (264) has served since 1989 and Contraamiral Horia Macellariu (265) since 1996. Two further hulls were left unfinished at Mangalia.
+
+Each ship is 93.0 m long overall, 11.5 m wide and 3.0 m in draught, and displaces about 1 626 tonnes full load. Four diesels on four shafts, 16 000 hp (12 MW), give a top speed of 24 knots. The crew is 77. Armament is a single 76 mm AK-176 gun, four 30 mm AK-630 close-in guns, four 533 mm torpedo tubes and two 12-tube RBU-6000 anti-submarine rocket launchers. Sensors include a Strut Curve air and surface search radar and a Bass Tilt fire control radar. The torpedo type is not stated for this class, and the 53-65K used for the Tetal I is assumed.
+
+In STORM the Tetal II is a coastal anti-submarine and escort corvette, better armed against aircraft than the Tetal I. Its main limit is that it has no missile of any kind, so its reach is limited to its guns, rockets and torpedoes.'''
+fr = '''La classe Tetal II, dite Contraamiral Eustatiu Sebastian, est une paire de corvettes roumaines construites par le chantier 2 Mai de Mangalia, d'armement différent de celui des Tetal I. Le Contraamiral Eustatiu Sebastian (264) sert depuis 1989 et le Contraamiral Horia Macellariu (265) depuis 1996. Deux autres coques sont restées inachevées à Mangalia.
+
+Chaque navire mesure 93,0 m hors tout, 11,5 m de large pour 3,0 m de tirant d'eau, et déplace environ 1 626 tonnes en charge. Quatre diesels sur quatre lignes d'arbres, 16 000 ch (12 MW), donnent 24 nœuds au maximum. L'équipage est de 77 personnes. L'armement comprend un canon unique de 76 mm AK-176, quatre canons de 30 mm AK-630 de défense rapprochée, quatre tubes lance-torpilles de 533 mm et deux lance-roquettes antisous-marins RBU-6000 de 12 tubes. Les capteurs comprennent un radar de veille air et surface Strut Curve et un radar de conduite de tir Bass Tilt. Le type de torpille n'est pas précisé pour cette classe, et la 53-65K des Tetal I est retenue par hypothèse.
+
+Dans STORM, le Tetal II est une corvette côtière de lutte antisous-marine et d'escorte, mieux armée contre les aéronefs que le Tetal I. Sa principale limite est de n'avoir aucun missile : sa portée se limite à ses canons, roquettes et torpilles.'''
+
+[image]
+file = "images/surface/tetal-ii-class.webp"
+title = "ContraamiralEustaţiuSebastian2007Bosphorus.jpg"
+author = "Georges Jansoone (JoJan)"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:ContraamiralEusta%C5%A3iuSebastian2007Bosphorus.jpg"
+illustration = true
+note = "Contraamiral Eustațiu Sebastian, Bosphore 2007"

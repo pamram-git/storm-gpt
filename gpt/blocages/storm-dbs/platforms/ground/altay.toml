@@ -1,0 +1,158 @@
+key = "altay"
+name = "Char Altay (T1)"
+official = "Altay"
+category = "main-battle-tank"
+nations = ["TR"]
+manufacturer = "BMC"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "wikipedia-altay"
+note = "production en série lancée le 5 septembre 2025 ; usine dédiée inaugurée et entrée en service dans l'armée de terre turque le 28 octobre 2025 ; cinq exemplaires en service selon la page, 250 commandés (85 T1 et 165 T2)"
+
+[length]
+value = 7.3
+unit = "m"
+class = "P"
+source = "wikipedia-altay"
+note = "caisse ; 10,3 m canon vers l'avant"
+
+[width]
+value = 3.9
+unit = "m"
+class = "P"
+source = "wikipedia-altay"
+
+[height]
+value = 2.6
+unit = "m"
+class = "P"
+source = "wikipedia-altay"
+
+[mass_combat]
+value = 65000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-altay"
+note = "65 t"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-altay"
+
+[power]
+value = 1110000.0
+unit = "W"
+class = "P"
+source = "wikipedia-altay"
+note = "T1 : diesel HD Hyundai Infracore DV27K de 1 500 ch (1 110 kW) ; T2 : BMC Power BATU V12 de même puissance (1 100 kW)"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-altay"
+note = "65 km/h sur route, 45 km/h en tout-terrain (version T1)"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "wikipedia-altay"
+note = "450 km (version T1)"
+
+[visual_range]
+value = 4500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 263.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 395.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 263.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 395.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mke-120-l55"
+source = "wikipedia-altay"
+note = "canon MKE à âme lisse de 120 mm de 55 calibres"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-altay"
+note = "mitrailleuse coaxiale de 7,62 mm, modèle et dotation non publiés (mg-load-v1)"
+
+[[weapon]]
+key = "dbs:weapon:mg-12-7-average"
+source = "wikipedia-altay"
+note = "poste de tir télécommandé de 12,7 mm ou de 7,62 mm ; modèle et dotation non publiés (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-altay"]
+updated = "2026-12-02"
+en = '''The Altay is the Turkish main battle tank developed and built by BMC for the Turkish Land Forces. Series production was launched on 5 September 2025, and the dedicated factory was inaugurated on 28 October 2025, when the tank entered army service. A total of 250 are on order, 85 of the T1 version and 165 of the T2.
+
+The T1 weighs 65 tonnes and measures 7.3 m in hull length (10.3 m with the gun forward), 3.9 m in width and 2.6 m in height. The crew is four. A 1 500 hp (1 110 kW) Hyundai Infracore diesel gives 65 km/h on roads and 45 km/h across country, with a road range of 450 km; the T2 is to use a BMC Power V12 of equal output. The main gun is a 55-calibre 120 mm smoothbore built by MKE, backed by a coaxial 7.62 mm machine gun and a remotely operated 12.7 mm or 7.62 mm mount.
+
+In STORM the Altay is a heavy main battle tank for Turkish armoured units. Its main limit is its very small fleet: only a handful were in service at the time of the source, and the armour value is a computed estimate, since the protection is not published.'''
+fr = '''L'Altay est le char de combat principal turc, conçu et construit par BMC pour les forces terrestres turques. La production en série a été lancée le 5 septembre 2025 et l'usine dédiée a été inaugurée le 28 octobre 2025, date de l'entrée du char en service dans l'armée. Au total, 250 chars sont commandés, dont 85 de version T1 et 165 de version T2.
+
+Le T1 pèse 65 tonnes et mesure 7,3 m de longueur de caisse (10,3 m canon vers l'avant), 3,9 m de large et 2,6 m de haut. L'équipage est de quatre hommes. Un diesel Hyundai Infracore de 1 500 ch (1 110 kW) donne 65 km/h sur route et 45 km/h en tout-terrain, avec une autonomie de 450 km sur route ; le T2 doit recevoir un V12 BMC Power de même puissance. L'armement principal est un canon MKE à âme lisse de 120 mm de 55 calibres, avec une mitrailleuse coaxiale de 7,62 mm et un poste télécommandé de 12,7 mm ou de 7,62 mm.
+
+Dans STORM, l'Altay est un char lourd pour les unités blindées turques. Sa principale limite est son parc très réduit : seuls quelques exemplaires étaient en service à la date de la source, et la valeur de blindage est une estimation calculée, la protection n'étant pas publiée.'''
+
+[image]
+file = "images/ground/altay.webp"
+title = "Altay Tank.jpg"
+author = "Emir GEÇİR"
+license = "CC0"
+license_url = "https://creativecommons.org/publicdomain/zero/1.0/"
+page = "https://commons.wikimedia.org/wiki/File:Altay_Tank.jpg"
+illustration = true
+note = "Char Altay (cadrage non vérifié)"

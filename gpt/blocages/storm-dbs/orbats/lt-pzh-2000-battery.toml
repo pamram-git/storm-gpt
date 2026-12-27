@@ -1,0 +1,15 @@
+key = "lt-pzh-2000-battery"
+name = "Savaeigių haubicų baterija PzH 2000"
+nations = ["LT"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:pzh-2000"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:de-pzh-2000-battery"
+why = "Même matériel qu'en Allemagne mais 21 pièces au total (3 batteries), donc 6 par batterie plutôt que 8."

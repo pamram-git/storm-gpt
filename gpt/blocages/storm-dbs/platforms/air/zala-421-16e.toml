@@ -1,0 +1,158 @@
+key = "zala-421-16e"
+name = "ZALA 421-16E"
+category = "tactical-drone"
+nations = ["RU"]
+manufacturer = "ZALA AERO JSC"
+official = "ZALA 421-16E / ZALA 421-16Е HD"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "odin-zala-421-16e"
+note = "date d'introduction et pays d'origine donnés par ODIN pour la variante 421-16E HD"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "gur-zala-421-16e"
+note = "drone sans pilote"
+
+[length]
+value = 1.18
+unit = "m"
+class = "P"
+source = "armada-uav-directory-2021"
+note = "longueur publiée par un répertoire spécialisé ; la fiche du GUR ne la donne pas"
+
+[span]
+value = 2.815
+unit = "m"
+class = "P"
+source = "gur-zala-421-16e"
+
+[mass_max]
+value = 10.5
+unit = "kg"
+class = "P"
+source = "gur-zala-421-16e"
+
+[payload_max]
+value = 1.8
+unit = "kg"
+class = "P"
+source = "gur-zala-421-16e"
+note = "charge utile maximale (charge cible)"
+
+[speed_max]
+value = 30.56
+unit = "m/s"
+class = "P"
+source = "gur-zala-421-16e"
+note = "110 km/h, haut de la plage annoncée (65 à 110 km/h)"
+
+[ceiling]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "gur-zala-421-16e"
+note = "altitude maximale ; altitude d'emploi annoncée de 200 à 5 000 m"
+
+[endurance]
+value = 14400
+unit = "s"
+class = "P"
+source = "gur-zala-421-16e"
+note = "au moins 4 heures"
+
+[range_combat]
+value = 75000.0
+unit = "m"
+class = "P"
+source = "gur-zala-421-16e"
+note = "portée de la liaison de données, au moins 75 km"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "gur-zala-421-16e"
+note = "moteur « Electro »"
+
+[speed_cruise]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "gur-zala-421-16e"
+note = "65 km/h, bas de la plage publiée de 65 à 110 km/h"
+
+[rcs_front]
+value = 0.0357
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["span", "mass_max"]
+note = "voilure fixe de 25 kg au plus : 0,0045 × envergure², calée sur le Pelikan Gama 2100 mesuré en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[battery_energy]
+value = 3430000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "952 Wh : 238 W à la vitesse d'attente de 50 km/h pendant l'endurance publiée (finesse 10, rendement 0,7 × 0,85), soit 3,8 kg d'éléments à 250 Wh/kg (36 % de la masse au décollage)"
+
+[visual_range]
+value = 600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 260000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 0.36
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[sensor]]
+key = "dbs:sensor:zala-421-16e-eo"
+source = "odin-zala-421-16e"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/zala-421-16e.webp"
+title = "ZALA 421-16E Army-2022 2022-08-20 2390.jpg"
+author = "Mike1979 Russia"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:ZALA_421-16E_Army-2022_2022-08-20_2390.jpg"
+
+[description]
+sources = ["gur-zala-421-16e", "odin-zala-421-16e"]
+updated = "2026-12-04"
+en = '''The ZALA 421-16E is a small electric reconnaissance drone made by the Russian company ZALA Aero. With a wingspan of 2.8 metres and a maximum take-off mass of about 10 kg, it is launched from a pneumatic launcher and lands under a parachute, with a pneumatic shock absorber cushioning the touchdown, so that a small crew can operate it from almost any clearing. The version described by the US Army ODIN guide, the 421-16E HD, dates from about 2018.
+
+It stays in the air for at least four hours and is controlled over a data link of 75 km or more. Depending on the variant it carries a high-definition camera or a camera combined with a thermal imager, which lets it watch targets by day and night and send the pictures to artillery, infantry and command posts in real time.
+
+The ZALA family has been used by Russian forces in Syria and in the war in Ukraine, where small drones of this kind are lost in large numbers and replaced as quickly. In STORM the ZALA 421-16E gives a Russian tactical unit short-range reconnaissance and target observation.'''
+fr = '''Le ZALA 421-16E est un petit drone électrique de reconnaissance fabriqué par la société russe ZALA Aero. Avec 2,8 mètres d'envergure et une masse maximale au décollage d'environ 10 kg, il est lancé depuis un lanceur pneumatique et se pose sous parachute, un amortisseur pneumatique absorbant l'impact, si bien qu'une petite équipe peut le mettre en œuvre depuis presque n'importe quelle clairière. La version décrite par le guide ODIN de l'armée américaine, le 421-16E HD, date d'environ 2018.
+
+Il reste en l'air au moins quatre heures et se commande par une liaison de données de 75 km ou plus. Selon la variante, il emporte une caméra haute définition ou une caméra associée à un imageur thermique, ce qui lui permet d'observer les objectifs de jour comme de nuit et de transmettre les images en temps réel à l'artillerie, à l'infanterie et aux postes de commandement.
+
+La famille ZALA a été employée par les forces russes en Syrie et pendant la guerre en Ukraine, où les petits drones de ce type sont perdus en grand nombre et remplacés aussi vite. Dans STORM, le ZALA 421-16E donne à une unité tactique russe une reconnaissance à courte portée et l'observation des objectifs.'''

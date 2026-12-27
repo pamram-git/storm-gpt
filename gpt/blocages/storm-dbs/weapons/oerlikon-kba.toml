@@ -1,0 +1,91 @@
+key = "oerlikon-kba"
+name = "Oerlikon KBA 25 mm"
+kind = "gun"
+manufacturer = "Oerlikon Contraves (Rheinmetall)"
+
+[caliber]
+value = 0.025
+unit = "m"
+class = "P"
+source = "wikipedia-oerlikon-kba"
+note = "25 × 137 mm OTAN"
+
+[barrel_length]
+value = 2.173
+unit = "m"
+class = "P"
+source = "wikipedia-oerlikon-kba"
+
+[mass]
+value = 112.0
+unit = "kg"
+class = "P"
+source = "wikipedia-oerlikon-kba"
+
+[rate_of_fire]
+value = 10.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-oerlikon-kba"
+note = "rafale à 600 coups par minute (coup par coup rapide programmable à 175 coups par minute)"
+
+[muzzle_velocity]
+value = 1400.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-oerlikon-kba"
+note = "1 100 et 1 400 m/s selon la munition, valeur haute retenue pour la flèche"
+
+[range_max]
+value = 2700.0
+unit = "m"
+class = "P"
+source = "wikipedia-oerlikon-kba"
+note = "portée efficace (5 850 m au maximum)"
+
+[penetration_oblique]
+value = 0.031
+unit = "m"
+class = "P"
+source = "gdots-canada-25x137"
+ref = "C137 APFSDS-T"
+note = "même cartouche de 25 × 137 mm : 31 mm à 60° à 2 000 m"
+
+[penetration_angle]
+value = 1.0472
+unit = "rad"
+class = "P"
+source = "gdots-canada-25x137"
+ref = "C137 APFSDS-T"
+note = "60°"
+
+[penetration_range]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "gdots-canada-25x137"
+ref = "C137 APFSDS-T"
+
+[shell_explosive_mass]
+value = 0.0227
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[penetration_kinetic]
+value = 0.062
+unit = "m"
+class = "C"
+model = "obliquity-v1"
+inputs = ["penetration_oblique", "penetration_angle"]
+note = "31 mm / cos 60°"

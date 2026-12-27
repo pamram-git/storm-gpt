@@ -1,0 +1,327 @@
+key = "eurofighter-typhoon"
+name = "Eurofighter Typhoon"
+category = "fighter"
+nations = ["DE", "GB", "IT", "ES", "AT"]
+manufacturer = "Eurofighter GmbH"
+official = "Eurofighter EF2000 Typhoon"
+
+[length]
+value = 15.96
+unit = "m"
+class = "P"
+source = "eurofighter-tecguide-2013"
+
+[height]
+value = 5.28
+unit = "m"
+class = "P"
+source = "eurofighter-tecguide-2013"
+
+[span]
+value = 10.95
+unit = "m"
+class = "P"
+source = "eurofighter-tecguide-2013"
+
+[mass_empty]
+value = 11000.0
+unit = "kg"
+class = "P"
+source = "eurofighter-tecguide-2013"
+ref = "Basic mass empty"
+
+[mass_max]
+value = 23500.0
+unit = "kg"
+class = "P"
+source = "eurofighter-tecguide-2013"
+ref = "Maximum take-off"
+note = "publié comme supérieur à 23 500 kg"
+
+[payload_max]
+value = 7500.0
+unit = "kg"
+class = "P"
+source = "eurofighter-tecguide-2013"
+ref = "Maximum external load"
+note = "publié comme supérieur à 7 500 kg"
+
+[speed_max_altitude]
+value = 590.1
+unit = "m/s"
+class = "P"
+source = "eurofighter-tecguide-2013"
+ref = "Maximum speed"
+note = "Mach 2,0, converti à 11 km"
+
+[ceiling]
+value = 16764.0
+unit = "m"
+class = "P"
+source = "eurofighter-tecguide-2013"
+ref = "Ceiling"
+note = "publié comme supérieur à 55 000 ft"
+
+[g_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "eurofighter-tecguide-2013"
+
+[g_min]
+value = -3.0
+unit = "1"
+class = "P"
+source = "eurofighter-tecguide-2013"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "eurofighter-tecguide-2013"
+ref = "Design characteristics"
+note = "monoplace, variante biplace"
+
+[fuel_internal]
+value = 4996.0
+unit = "kg"
+class = "P"
+source = "colettis-typhoon"
+ref = "Fuel capacity"
+
+[in_service]
+value = 2003
+unit = "year"
+class = "P"
+source = "wikipedia-eurofighter"
+ref = "Introduction"
+note = "4 août 2003"
+
+[wing_area]
+value = 51.2
+unit = "m2"
+class = "P"
+source = "wikipedia-eurofighter"
+ref = "Specifications"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "wikipedia-eurofighter"
+ref = "Specifications"
+
+[rcs_front]
+value = 2.87
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 14.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 4.31
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 17.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[visual_range]
+value = 9100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:ej200"
+count = 2
+
+[[weapon]]
+key = "dbs:weapon:bk-27"
+source = "wikipedia-eurofighter"
+note = "canon BK 27 interne (variante à alimentation sans maillons), conservé par la RAF"
+
+[weapon.count]
+value = 150
+unit = "1"
+class = "P"
+source = "wikipedia-eurofighter"
+
+[[sensor]]
+key = "dbs:sensor:litening-iii"
+source = "wikipedia-litening"
+ref = "Typhoon italiens, britanniques et espagnols : Litening III"
+
+[[sensor]]
+key = "dbs:sensor:captor-m"
+source = "wikipedia-captor"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "thales-mids-lvt"
+ref = "terminaux EuroMIDS en service sur Eurofighter"
+
+[[store]]
+key = "dbs:munition:meteor"
+source = "defensenews-luftwaffe-meteor-2021"
+note = "dotation Luftwaffe : 4 Meteor, 2 AMRAAM, 2 IRIS-T"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "defensenews-luftwaffe-meteor-2021"
+note = "configuration de la Luftwaffe"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "defensenews-luftwaffe-meteor-2021"
+note = "dotation Luftwaffe : 4 Meteor, 2 AMRAAM, 2 IRIS-T"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "defensenews-luftwaffe-meteor-2021"
+note = "configuration de la Luftwaffe"
+
+[[store]]
+key = "dbs:munition:iris-t"
+source = "defensenews-luftwaffe-meteor-2021"
+nations = ["DE", "IT", "ES", "AT"]
+note = "dotation Luftwaffe : 4 Meteor, 2 AMRAAM, 2 IRIS-T ; IRIS-T en Allemagne, Espagne, Italie et Autriche, ASRAAM au Royaume-Uni (Wikipedia, Eurofighter Typhoon, armement)"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "defensenews-luftwaffe-meteor-2021"
+note = "configuration de la Luftwaffe"
+
+[[sensor]]
+key = "dbs:sensor:pirate"
+source = "wikipedia-irst"
+ref = "Performance"
+
+[[sensor]]
+key = "dbs:sensor:praetorian-dass"
+source = "wikipedia-eurofighter"
+ref = "Countermeasures"
+
+[[store]]
+key = "dbs:munition:storm-shadow"
+source = "wikipedia-storm-shadow"
+ref = "Platforms"
+nations = ["GB", "IT"]
+note = "intégré au Typhoon en 2015 (phase 2) ; Typhoon britanniques et italiens (Wikipedia, Eurofighter Typhoon, armement)"
+
+[[store]]
+key = "dbs:munition:asraam"
+source = "wikipedia-eurofighter"
+ref = "Armament"
+nations = ["GB"]
+note = "missile air-air à courte portée des Typhoon britanniques, à la place de l IRIS-T"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "bae-brimstone-typhoon-trials"
+note = "configuration d essai : quatre AMRAAM, deux ASRAAM, deux Paveway IV et six Brimstone"
+
+[[store]]
+key = "dbs:munition:brimstone-2"
+source = "raf-typhoon-fgr4"
+nations = ["GB", "DE"]
+note = "Brimstone 2 des Typhoon britanniques ; aussi en Allemagne (Wikipedia, Eurofighter Typhoon, armement)"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "raf-typhoon-fgr4"
+note = "six Brimstone 2 en reconnaissance armée et appui aérien rapproché"
+
+[[store]]
+key = "dbs:munition:paveway-iv"
+source = "raf-typhoon-fgr4"
+nations = ["GB"]
+note = "bombe guidée GPS et laser des Typhoon britanniques"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "raf-typhoon-fgr4"
+note = "quatre Paveway IV en reconnaissance armée et appui aérien rapproché"
+
+[[loadout]]
+key = "cas-raf"
+name = "Appui aérien rapproché RAF : 4 Paveway IV, 6 Brimstone 2"
+items = [{ store = "dbs:munition:paveway-iv", count = 4 }, { store = "dbs:munition:brimstone-2", count = 6 }]
+source = "raf-typhoon-fgr4"
+nations = ["GB"]
+note = "armement normal de la RAF en reconnaissance armée et appui aérien rapproché, avec la nacelle Litening V et le canon Mauser"
+
+[[store]]
+key = "dbs:munition:fuel-tank-1000l-eurofighter"
+source = "wikipedia-eurofighter"
+ref = "Upgrades"
+note = "réservoirs largables de 1 000 litres ; nombre emporté choisi par le scénario"
+
+[image]
+file = "images/air/eurofighter-typhoon.webp"
+title = "30+68 German Air Force Eurofighter Typhoon EF2000 ILA Berlin 2016 06.jpg"
+author = "Julian Herzog (Website)"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:30%2B68_German_Air_Force_Eurofighter_Typhoon_EF2000_ILA_Berlin_2016_06.jpg"
+
+[description]
+sources = ["wikipedia-eurofighter"]
+updated = "2026-11-30"
+en = '''The Eurofighter Typhoon is a twin-engine, canard-delta multirole fighter developed by a consortium of the United Kingdom, Germany, Italy and Spain. Born of a 1980s requirement for an agile air superiority fighter, it first flew in 1994 and entered service in 2003. Its two Eurojet EJ200 turbofans allow supersonic cruise without afterburner, and its unstable aerodynamic layout with fly-by-wire controls gives it high agility at medium and high altitude.
+
+Initially optimised for air combat, with the Meteor and AMRAAM beyond-visual-range missiles and IRIS-T or ASRAAM for close combat, it gained ground attack capability through successive tranches and upgrades, with laser- and GPS-guided bombs and cruise missiles such as Storm Shadow and Taurus. The Captor radar is being replaced by electronically scanned versions.
+
+More than 600 have been built. Besides the four partner nations it serves with Austria, Saudi Arabia, Oman, Kuwait and Qatar. In STORM the Typhoon is a front-line air superiority and multirole fighter of the European air forces.'''
+fr = '''L'Eurofighter Typhoon est un chasseur multirôle biréacteur à aile delta et plans canard, développé par un consortium réunissant le Royaume-Uni, l'Allemagne, l'Italie et l'Espagne. Issu d'un besoin des années 1980 en chasseur de supériorité aérienne agile, il vole pour la première fois en 1994 et entre en service en 2003. Ses deux turboréacteurs Eurojet EJ200 lui permettent de tenir le supersonique sans postcombustion, et sa formule aérodynamique instable pilotée par commandes de vol électriques lui donne une grande agilité à moyenne et haute altitude.
+
+Optimisé au départ pour le combat aérien, avec les missiles à longue portée Meteor et AMRAAM et l'IRIS-T ou l'ASRAAM pour le combat rapproché, il acquiert au fil des tranches et des modernisations une capacité d'attaque au sol : bombes guidées laser et GPS, missiles de croisière Storm Shadow et Taurus. Le radar Captor est remplacé par des versions à balayage électronique.
+
+Plus de 600 exemplaires ont été construits. Outre les quatre pays partenaires, il sert en Autriche, en Arabie saoudite, à Oman, au Koweït et au Qatar. Dans STORM, le Typhoon est un chasseur de supériorité aérienne et multirôle de premier rang des forces aériennes européennes.'''

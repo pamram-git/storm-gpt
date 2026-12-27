@@ -1,0 +1,227 @@
+key = "leopard-2a4"
+name = "Leopard 2A4"
+category = "main-battle-tank"
+nations = ["TR", "GR", "ES", "NO", "PL", "FI", "CZ", "SK"]
+manufacturer = "Krauss-Maffei"
+official = "Leopard 2A4"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "production du 2A4 de 1985 à 1992"
+
+[length]
+value = 9.97
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "canon vers l avant"
+
+[width]
+value = 3.7
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+
+[height]
+value = 2.8
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "hors tout"
+
+[mass_combat]
+value = 55150.0
+unit = "kg"
+class = "P"
+source = "wikipedia-leopard-2"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-leopard-2"
+
+[power]
+value = 1100000.0
+unit = "W"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "MTU MB 873 Ka-501, 1 500 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "70 km/h"
+
+[range_road]
+value = 340000.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "340 km dans l encadré, environ 500 km dans le texte"
+
+[armour_turret_front_ke]
+value = 0.64
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "estimation de 590 à 690 mm contre les flèches (source jugée peu sûre par l article), valeur médiane"
+
+[armour_hull_front_ke]
+value = 0.6
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "estimation 600 mm"
+
+[armour_turret_front_ce]
+value = 1.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "environ 1 000 mm contre les charges creuses (FAS)"
+
+[armour_hull_front_ce]
+value = 1.0
+unit = "m"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "environ 1 000 mm contre les charges creuses (FAS)"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Fire control"
+note = "télémètre laser du viseur EMES 15"
+
+[thermal_generation]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Fire control"
+note = "caméra thermique Zeiss de l EMES 15 (première génération)"
+
+[stabiliser_axes]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+note = "canon entièrement stabilisé"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+ref = "Protection"
+note = "deux groupes de quatre lance-pots de 76 mm"
+
+[visual_range]
+value = 4800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 491.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 737.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 491.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 737.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:rh-120-l44"
+source = "wikipedia-leopard-2"
+ref = "Armament"
+
+[weapon.count]
+value = 42
+unit = "1"
+class = "P"
+source = "armyrecognition-leopard-2a4"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "wikipedia-leopard-2"
+note = "deux MG 3 (coaxiale et antiaérienne)"
+
+[weapon.count]
+value = 4750
+unit = "1"
+class = "P"
+source = "wikipedia-leopard-2"
+note = "4 750 coups en tout, dont 2 000 pour la coaxiale"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/leopard-2a4.webp"
+title = "Leopard 2A4.jpg"
+author = "Ctirad13"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Leopard_2A4.jpg"
+
+[description]
+sources = ["wikipedia-leopard-2", "armyrecognition-leopard-2a4"]
+updated = "2026-11-30"
+en = '''The Leopard 2A4 is the most widely produced version of the German Leopard 2 main battle tank, built by Krauss-Maffei from 1985 and exported to many European armies, including Poland, Spain, Finland, Norway, Greece and Turkey. It is armed with the Rheinmetall 120 mm smoothbore gun of 44 calibres and has a digital fire-control system and a thermal sight.
+
+Weighing about 55 tonnes, the 2A4 is fast and well armed, but its turret has the original vertical-faced armour, without the wedge-shaped add-on armour of later versions, and its protection is now considered modest against modern anti-tank missiles. Turkish 2A4s suffered losses in Syria in 2016 and 2017, and several countries delivered this version to Ukraine in 2023. Many 2A4s have been upgraded, such as the Polish Leopard 2PL.
+
+In STORM the Leopard 2A4 is a widespread and capable tank, but its protection lags behind that of the latest versions.'''
+fr = '''Le Leopard 2A4 est la version la plus produite du char de combat allemand Leopard 2, construite par Krauss-Maffei à partir de 1985 et exportée dans de nombreuses armées européennes, dont la Pologne, l'Espagne, la Finlande, la Norvège, la Grèce et la Turquie. Il est armé du canon lisse Rheinmetall de 120 mm de 44 calibres et dispose d'une conduite de tir numérique et d'une caméra thermique.
+
+D'environ 55 tonnes, le 2A4 est rapide et bien armé, mais sa tourelle garde le blindage d'origine à faces verticales, sans le blindage additionnel en coin des versions suivantes, et sa protection est aujourd'hui jugée modeste face aux missiles antichars modernes. Des 2A4 turcs ont subi des pertes en Syrie en 2016 et 2017, et plusieurs pays ont livré cette version à l'Ukraine en 2023. Beaucoup de 2A4 ont été modernisés, comme le Leopard 2PL polonais.
+
+Dans STORM, le Leopard 2A4 est un char répandu et performant, mais sa protection est en retrait sur celle des versions récentes.'''

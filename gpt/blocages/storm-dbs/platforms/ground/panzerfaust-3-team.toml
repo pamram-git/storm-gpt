@@ -1,0 +1,59 @@
+key = "panzerfaust-3-team"
+name = "Équipe Panzerfaust 3"
+category = "infantry-team"
+nations = ["DE", "IT"]
+manufacturer = "Dynamit Nobel Defence"
+
+[in_service]
+value = 1992
+unit = "year"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "première livraison à la Bundeswehr en 1987, adoption officielle en 1992 ; l Italie en reçoit depuis le milieu des années 1990"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "un tireur et un pourvoyeur ; l arme peut aussi être portée et tirée par un seul soldat"
+
+[[store]]
+key = "dbs:munition:panzerfaust-3"
+source = "wikipedia-panzerfaust-3"
+
+[store.count]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-panzerfaust-3"
+note = "une arme prête au tir ; le tireur emporte au moins deux projectiles et le pourvoyeur trois autres, dotation de l équipe non publiée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-panzerfaust-3"]
+updated = "2026-12-02"
+en = '''The Panzerfaust 3 is a shoulder-fired anti-tank weapon developed by Dynamit Nobel (today Dynamit Nobel Defence) to replace the older Panzerfaust 44. First deliveries to the Bundeswehr were made in 1987 and the weapon was formally adopted in 1992. It became the standard light anti-armour weapon of German infantry and has been bought by several other armies, Italy among them from the mid-1990s; it has also been supplied in large numbers to Ukraine.
+
+The system has a reusable firing and sighting unit and a disposable 60 mm tube holding a 110 mm calibre projectile. Ready to fire it weighs about 15.6 kg. The tandem shaped-charge round, introduced in the late 1990s to defeat reactive armour, pierces about 900 mm of steel armour. The rocket leaves the tube at about 160 m/s; with the IS2000 computing sight of the 3-IT600 version the effective range is 600 m against a moving target, against 400 m for a fixed target without it, and the minimum range is 20 m. The weapon is unguided. The team modelled here is two soldiers, a gunner and a loader carrying further rounds.
+
+In STORM the Panzerfaust 3 team is the infantry's close-range answer to armoured vehicles, and its main limitation is its short reach, which forces the team to get very close to its target.'''
+fr = '''Le Panzerfaust 3 est une arme antichar tirée à l'épaule, mise au point par Dynamit Nobel (aujourd'hui Dynamit Nobel Defence) pour remplacer l'ancien Panzerfaust 44. Les premières livraisons à la Bundeswehr ont eu lieu en 1987 et l'adoption officielle date de 1992. Il est devenu l'arme antichar légère de référence de l'infanterie allemande et a été acheté par plusieurs autres armées, dont l'Italie à partir du milieu des années 1990 ; il a aussi été livré en grand nombre à l'Ukraine.
+
+Le système comprend un poste de tir et de visée réutilisable et un tube jetable de 60 mm contenant un projectile de 110 mm de calibre. Prêt au tir, il pèse environ 15,6 kg. La charge creuse en tandem, introduite à la fin des années 1990 contre les blindages réactifs, perce environ 900 mm d'acier de blindage. La roquette quitte le tube à environ 160 m/s ; avec le viseur calculateur IS2000 de la version 3-IT600, la portée efficace est de 600 m contre une cible mobile, contre 400 m sur cible fixe sans ce viseur, et la portée minimale est de 20 m. L'arme n'est pas guidée. L'équipe représentée compte deux soldats, un tireur et un pourvoyeur qui porte d'autres munitions.
+
+Dans STORM, l'équipe Panzerfaust 3 est la réponse de l'infanterie aux blindés à courte distance, et sa principale limite est sa faible portée, qui oblige l'équipe à s'approcher très près de sa cible.'''
+
+[image]
+file = "images/ground/panzerfaust-3-team.webp"
+title = "Bundeswehr-Soldat der Zukunft mit Panzerfaust (49919120808).jpg"
+author = "Dirk Vorderstraße from Hamm, Deutschland"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Bundeswehr-Soldat_der_Zukunft_mit_Panzerfaust_(49919120808).jpg"
+illustration = true
+note = "Soldat de la Bundeswehr (équipement IdZ-ES) portant un Panzerfaust 3 avec viseur Dynarange ; le haut du casque est près du bord supérieur"

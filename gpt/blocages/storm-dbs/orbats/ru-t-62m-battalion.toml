@@ -1,0 +1,15 @@
+key = "ru-t-62m-battalion"
+name = "Танковый батальон Т-62М"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-t-62m-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "battleorder-ussr-tanks-1980s"
+note = "trois compagnies de 13 chars, soit environ 39 chars par bataillon (organisation soviétique des années 1980 ; effectif 2026 non publié)"

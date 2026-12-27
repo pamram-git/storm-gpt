@@ -1,0 +1,78 @@
+key = "48n6dm"
+name = "48N6DM (S-400)"
+official = "48Н6ДМ"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "Fakel (Almaz-Antey)"
+
+[mass]
+value = 1835.0
+unit = "kg"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+
+[warhead_mass]
+value = 180.0
+unit = "kg"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+
+[guidance]
+value = "semi-active radar"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+
+[range_max]
+value = 240000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+
+[range_min]
+value = 2000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+note = "minimum du système contre cibles aérodynamiques (5 km contre missiles balistiques)"
+
+[altitude_max]
+value = 27000.0
+unit = "m"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+
+[speed_max]
+value = 2000.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+
+[target_speed_max]
+value = 4800.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-s-400"
+ref = "Missiles"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 63.2
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

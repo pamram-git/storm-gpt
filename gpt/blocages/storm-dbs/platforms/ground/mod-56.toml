@@ -1,0 +1,119 @@
+key = "mod-56"
+name = "OTO Melara Mod 56 105 mm (pièce)"
+category = "towed-artillery"
+nations = ["IT", "ES"]
+manufacturer = "OTO Melara"
+official = "Obice da 105/14 Mod. 56"
+
+[in_service]
+value = 1957
+unit = "year"
+class = "P"
+source = "wikipedia-oto-melara-mod-56"
+note = "en service depuis 1957 ; Espagne : 148 dans l armée de Terre et 24 dans l infanterie de marine, Italie : 18 (IISS 2024 cité par Wikipedia) ; munitions encore achetées en 2026 pour les 105/14 M-56 de l armée de Terre espagnole (defensa-com-obuses-105-2026)"
+
+[mass_combat]
+value = 1290.0
+unit = "kg"
+class = "P"
+source = "wikipedia-oto-melara-mod-56"
+
+[crew]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-oto-melara-mod-56"
+
+[length]
+value = 3.65
+unit = "m"
+class = "P"
+source = "weaponsystems-mod-56"
+note = "position de route (hauteur normale : 1,55 m en position basse)"
+
+[width]
+value = 1.5
+unit = "m"
+class = "P"
+source = "weaponsystems-mod-56"
+note = "position de route (hauteur normale : 1,55 m en position basse)"
+
+[height]
+value = 1.93
+unit = "m"
+class = "P"
+source = "weaponsystems-mod-56"
+note = "position de route (hauteur normale : 1,55 m en position basse)"
+
+[visual_range]
+value = 3300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 65.8
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 98.7
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 65.8
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 98.7
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:mod-56"
+source = "wikipedia-oto-melara-mod-56"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-oto-melara-mod-56"]
+updated = "2026-12-02"
+en = '''The OTO Melara Mod 56 is a 105 mm pack howitzer designed by OTO Melara in 1955 and 1956 for the mountain artillery of Italy's Alpini, and in service since 1957. More than 2 500 have been built. Spain has 148 in the Army and 24 in the Naval Infantry, while Italy keeps 18.
+
+The piece weighs 1 290 kg and has a barrel of 1.47 m, or 14 calibres. It is served by seven men and fires standard US 105 mm M1 ammunition, a semi-fixed round with a 14.9 kg shell, at 416 m/s to a maximum range of 10 000 m. It can fire eight rounds a minute for short periods and four a minute for half an hour. The barrel elevates from −7° to +65° and traverses 56°. Designed for mule transport, it breaks down into 12 parts; it can also be towed by a light vehicle, lifted in one piece by helicopter or, without its shield, carried inside an M113.
+
+In STORM the Mod 56 is a light howitzer for mountain, amphibious and airmobile units, and its main limitation is its short range and light shell compared with 155 mm artillery.'''
+fr = '''L'OTO Melara Mod 56 est un obusier démontable de 105 mm conçu par OTO Melara en 1955 et 1956 pour l'artillerie de montagne des Alpini italiens, et en service depuis 1957. Plus de 2 500 exemplaires ont été construits. L'Espagne en a 148 pièces dans l'armée de Terre et 24 dans l'infanterie de marine, tandis que l'Italie en conserve 18.
+
+La pièce pèse 1 290 kg et a un tube de 1,47 m, soit 14 calibres. Servie par sept hommes, elle tire la munition américaine standard de 105 mm M1, une munition semi-encartouchée avec un obus de 14,9 kg, à 416 m/s et jusqu'à 10 000 m. Elle tire huit coups par minute pendant de courtes périodes et quatre par minute pendant une demi-heure. Le tube pointe de −7° à +65° en site et sur 56° en direction. Conçue pour le transport à dos de mulet, elle se démonte en 12 fardeaux ; elle peut aussi être tractée par un véhicule léger, héliportée d'un seul tenant ou, sans son bouclier, transportée dans un M113.
+
+Dans STORM, le Mod 56 est un obusier léger pour les unités de montagne, amphibies et aéromobiles, et sa principale limite est sa faible portée et son obus léger par rapport à l'artillerie de 155 mm.'''
+
+[image]
+file = "images/ground/mod-56.webp"
+title = "Oto Melara Model 56 105 mm Pack Howitzer.jpg"
+author = "Rhk111"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Oto_Melara_Model_56_105_mm_Pack_Howitzer.jpg"
+illustration = true
+note = "Exemplaire du musée de l'armée philippine (Fort Bonifacio) ; pas de photo nette d'un Mod 56 italien trouvée"

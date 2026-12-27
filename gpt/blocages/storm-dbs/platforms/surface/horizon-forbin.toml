@@ -1,0 +1,291 @@
+key = "horizon-forbin"
+name = "Frégate Horizon Forbin (défense aérienne)"
+official = "Frégate de défense aérienne type Horizon (FDA)"
+category = "destroyer"
+nations = ["FR"]
+manufacturer = "Naval Group et Fincantieri (Orizzonte Sistemi Navali)"
+
+[in_service]
+value = 2008
+unit = "year"
+class = "P"
+source = "wikipedia-horizon"
+note = "Forbin (D620) en décembre 2008, Chevalier Paul (D621) en juin 2009 ; refonte prévue de fin 2027 à 2030"
+
+[length]
+value = 152.87
+unit = "m"
+class = "P"
+source = "wikipedia-horizon"
+
+[beam]
+value = 20.3
+unit = "m"
+class = "P"
+source = "wikipedia-horizon"
+
+[draught]
+value = 5.4
+unit = "m"
+class = "P"
+source = "wikipedia-horizon"
+
+[displacement_full]
+value = 7050000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-horizon"
+note = "7 050 t en charge, 5 290 t lège"
+
+[power]
+value = 41000000.0
+unit = "W"
+class = "P"
+source = "wikipedia-horizon"
+note = "CODOG : deux turbines LM2500+ de 20,5 MW ; deux diesels Pielstick 12PA6 STC de 4,32 MW pour la croisière"
+
+[speed_max]
+value = 14.92
+unit = "m/s"
+class = "P"
+source = "wikipedia-horizon"
+note = "plus de 29 nœuds"
+
+[range_cruise]
+value = 11297000.0
+unit = "m"
+class = "P"
+source = "wikipedia-horizon"
+note = "6 100 milles nautiques à 18 nœuds ; 3 500 milles à 25 nœuds"
+
+[range_cruise_speed]
+value = 9.26
+unit = "m/s"
+class = "P"
+source = "wikipedia-horizon"
+
+[crew]
+value = 174
+unit = "persons"
+class = "P"
+source = "wikipedia-forbin"
+note = "26 officiers, 110 officiers mariniers et 38 quartiers-maîtres et matelots"
+
+[helicopters]
+value = "1 NH90"
+class = "P"
+source = "wikipedia-fr-horizon"
+
+[visual_range]
+value = 46500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 53300.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 26700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 107000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 32000.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 53300.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 128.6
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 27.07
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[store]]
+key = "dbs:munition:aster-30"
+source = "wikipedia-fr-horizon"
+note = "système PAAMS"
+
+[store.count]
+value = 32
+unit = "1"
+class = "P"
+source = "wikipedia-fr-horizon"
+
+[[store]]
+key = "dbs:munition:aster-15"
+source = "wikipedia-fr-horizon"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-fr-horizon"
+
+[[store]]
+key = "dbs:munition:exocet-mm40-b3"
+source = "wikipedia-fr-horizon"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-fr-horizon"
+
+[[store]]
+key = "dbs:munition:mu90"
+source = "wikipedia-fr-horizon"
+note = "deux tubes ; rechargements non publiés"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fr-horizon"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-fr-horizon"
+note = "deux 76 mm Super Rapide sur les unités françaises, à capacité antimissile"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fr-horizon"
+
+[[weapon]]
+key = "dbs:weapon:narwhal-20b"
+source = "wikipedia-fr-horizon"
+note = "deux tourelleaux Narwhal de 20 mm"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-fr-horizon"
+
+[[sensor]]
+key = "dbs:sensor:s1850m"
+source = "wikipedia-fr-horizon"
+[sensor.place]
+value = "machinery"
+class = "P"
+source = "naval-technology-horizon"
+note = "radar de veille lointaine au sommet du mât arrière, au-dessus de la tranche des machines"
+
+[[sensor]]
+key = "dbs:sensor:empar"
+source = "wikipedia-fr-horizon"
+[sensor.place]
+value = "centre"
+class = "P"
+source = "naval-technology-horizon"
+note = "radôme du radar multifonction au sommet du mât avant (tranche centrale)"
+
+[[sensor]]
+key = "dbs:sensor:ums-4110-cl"
+source = "wikipedia-fr-horizon"
+note = "sonar de coque TUS 4110 CL (même sonar Thales, nom antérieur)"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+note = "frégates françaises (frégate de défense aérienne)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/surface/horizon-forbin.webp"
+title = "French destroyer Forbin (D620) underway in the Indian Ocean on 21 May 2019 (190521-N-VA840-0040).jpg"
+author = "U.S. Navy photo by Mass Communication Specialist 1st Class Leonard Adams"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:French_destroyer_Forbin_(D620)_underway_in_the_Indian_Ocean_on_21_May_2019_(190521-N-VA840-0040).jpg"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[description]
+sources = ["wikipedia-forbin", "wikipedia-horizon", "wikipedia-aster"]
+updated = "2026-11-30"
+en = '''The Forbin and the Chevalier Paul are the two French air defence frigates of the Horizon programme, launched in the 1990s by France, Italy and the United Kingdom; the British withdrew in 1999 to build the Type 45, while Italy built two ships of its own, Andrea Doria and Caio Duilio. Commissioned in 2010 and 2011, the French ships carry destroyer pennant numbers and are the main air shield of the French carrier group.
+
+With a displacement of about 7,000 tonnes, they are built around the PAAMS anti-air missile system: the EMPAR multifunction radar and the S1850M long-range surveillance radar control 48 Sylver vertical launch cells for Aster 15 and Aster 30 missiles, able to engage aircraft and sea-skimming missiles at long range. They also carry Exocet anti-ship missiles, two 76 mm guns, torpedo tubes and a hangar for an NH90 helicopter, and their command facilities allow them to coordinate the air defence of a naval force.
+
+In December 2023 the Chevalier Paul shot down drones launched by the Houthis in the Red Sea. A mid-life upgrade is under way to extend their capability against new threats. In STORM the Horizon is the French area air defence frigate.'''
+fr = '''Le Forbin et le Chevalier Paul sont les deux frégates françaises de défense aérienne du programme Horizon, lancé dans les années 1990 par la France, l'Italie et le Royaume-Uni ; les Britanniques se retirent en 1999 pour construire le Type 45, tandis que l'Italie construit ses deux propres navires, l'Andrea Doria et le Caio Duilio. Mis en service en 2010 et 2011, les navires français portent des numéros de coque de destroyers et constituent le principal bouclier aérien du groupe aéronaval français.
+
+D'un déplacement d'environ 7 000 tonnes, ils sont conçus autour du système de missiles antiaériens PAAMS : le radar multifonction EMPAR et le radar de veille à longue portée S1850M contrôlent 48 cellules de lancement vertical Sylver pour missiles Aster 15 et Aster 30, capables d'engager avions et missiles rasants à longue distance. Ils emportent aussi des missiles antinavires Exocet, deux canons de 76 mm, des tubes lance-torpilles et un hangar pour un hélicoptère NH90, et leurs installations de commandement leur permettent de coordonner la défense aérienne d'une force navale.
+
+En décembre 2023, le Chevalier Paul abat des drones lancés par les Houthis en mer Rouge. Une rénovation à mi-vie est en cours pour étendre leurs capacités face aux nouvelles menaces. Dans STORM, l'Horizon est la frégate française de défense aérienne de zone.'''
+
+[[ship]]
+name = "Forbin"
+pennant = "D620"
+commissioned = 2008
+status = "active"
+source = "wikipedia-horizon"
+
+[[ship]]
+name = "Chevalier Paul"
+pennant = "D621"
+commissioned = 2009
+status = "active"
+source = "wikipedia-horizon"

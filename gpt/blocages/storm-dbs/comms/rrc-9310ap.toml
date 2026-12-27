@@ -1,0 +1,48 @@
+key = "rrc-9310ap"
+name = "Radmor RRC 9310AP (PR4G F@stnet)"
+kind = "combat-net-radio"
+nations = ["PL"]
+manufacturer = "Radmor (WB Group)"
+
+[frequency_min]
+value = 30000000.0
+unit = "Hz"
+class = "P"
+source = "wbgroup-rrc-9310"
+ref = "Frequency band"
+note = "30 à 87,975 MHz, 2 320 canaux de 25 kHz"
+
+[frequency_max]
+value = 87975000.0
+unit = "Hz"
+class = "P"
+source = "wbgroup-rrc-9310"
+ref = "Frequency band"
+
+[power]
+value = 50.0
+unit = "W"
+class = "P"
+source = "wbgroup-rrc-9310"
+ref = "Transmitter power"
+note = "0,25 ; 5 ; 50 W"
+
+[data_rate]
+value = "42,66 kbit/s"
+class = "P"
+source = "armytech-radmor"
+note = "débit de l émetteur-récepteur RRC 9210, cœur de la RRC 9310AP"
+
+[frequency_hopping]
+value = "oui"
+class = "P"
+source = "wbgroup-fastnet"
+note = "saut de fréquence rapide, 300 sauts par seconde"
+
+[range_max]
+value = 39200.0
+unit = "m"
+class = "C"
+model = "cnr-range-power-v1"
+inputs = ["power"]
+note = "portée ∝ puissance^1/4 (propagation à deux rayons), coefficient moyen des radios r-168-25u-2, sem-80-90, sincgars-vehicular"

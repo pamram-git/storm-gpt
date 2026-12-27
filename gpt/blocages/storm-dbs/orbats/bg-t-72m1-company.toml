@@ -1,0 +1,16 @@
+key = "bg-t-72m1-company"
+name = "Танкова рота Т-72М1"
+nations = ["BG"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:t-72m1"
+role = "line"
+
+[member.count]
+value = 10
+unit = "1"
+class = "E"
+like = "dbs:formation:by-t-72b3-company"
+why = "Compagnie de chars de tradition soviétique à 10 chars, même doctrine que l'armée bulgare du Pacte de Varsovie."
+note = "Effectif bulgare non publié ; 3 pelotons de 3 plus 1 char de commandement."

@@ -1,0 +1,61 @@
+key = "dm2a3"
+name = "DM2A3 Seehecht (version initiale)"
+kind = "heavyweight-torpedo"
+nations = ["DE", "NO"]
+manufacturer = "Atlas Elektronik"
+
+[mass]
+value = 1370.0
+unit = "kg"
+class = "P"
+source = "navweaps-german-torpedoes"
+note = "3 020 lb"
+
+[length]
+value = 6.6
+unit = "m"
+class = "P"
+source = "navweaps-german-torpedoes"
+
+[diameter]
+value = 0.533
+unit = "m"
+class = "P"
+source = "navweaps-german-torpedoes"
+note = "calibre de 53,3 cm (21 pouces)"
+
+[warhead_mass]
+value = 260.0
+unit = "kg"
+class = "P"
+source = "navweaps-german-torpedoes"
+note = "charge explosive de 260 kg"
+
+[explosive_mass]
+value = 260.0
+unit = "kg"
+class = "P"
+source = "navweaps-german-torpedoes"
+note = "charge explosive de 260 kg"
+
+[speed_max]
+value = 18.01
+unit = "m/s"
+class = "P"
+source = "navweaps-german-torpedoes"
+note = "35 nœuds ; vitesse réduite possible pour augmenter la portée"
+
+[range_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "navweaps-german-torpedoes"
+note = "22 000 yards à 35 nœuds ; 28 000 m selon Naval Technology (conflit)"
+
+[tnt_factor]
+value = 1.3
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "torpille : explosif aluminisé usuel (type Torpex, HBX)"

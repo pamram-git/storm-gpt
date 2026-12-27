@@ -1,0 +1,32 @@
+key = "shmel-m"
+name = "Shmel-M"
+kind = "radar-airborne-early-warning"
+manufacturer = "Vega"
+
+[antenna_diameter]
+value = 9.0
+unit = "m"
+class = "P"
+source = "wikipedia-a-50"
+note = "diamètre du radôme tournant"
+
+[range_max]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "nationalinterest-a-50u"
+note = "poursuite de cibles aériennes"
+
+[range_ground]
+value = 300000.0
+unit = "m"
+class = "P"
+source = "nationalinterest-a-50u"
+note = "cibles terrestres"
+
+[targets_tracked]
+value = 300
+unit = "1"
+class = "P"
+source = "nationalinterest-a-50u"
+note = "300 cibles terrestres ou 40 aériennes"

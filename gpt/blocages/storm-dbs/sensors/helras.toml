@@ -1,0 +1,11 @@
+key = "helras"
+name = "HELRAS DS-100"
+kind = "sonar-dipping"
+manufacturer = "L3Harris (Bendix, FIAR)"
+
+[immersion_max]
+value = 500.0
+unit = "m"
+class = "P"
+source = "militaryperiscope-helras"
+note = "1 600 pieds (500 m) ; sonar actif basse fréquence, fréquence nominale 1,38 kHz (L3Harris)"

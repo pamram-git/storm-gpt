@@ -1,0 +1,69 @@
+key = "trg-300"
+name = "Roquette guidée TRG-300 Tiger (Kasırga)"
+official = "TRG-300"
+kind = "guided-rocket"
+nations = ["TR"]
+manufacturer = "Roketsan"
+
+[mass]
+value = 585.0
+unit = "kg"
+class = "P"
+source = "roketsan-trg-300"
+note = "Block-III ; Block-II : 660 kg"
+
+[diameter]
+value = 0.3
+unit = "m"
+class = "P"
+source = "roketsan-trg-300"
+
+[warhead_mass]
+value = 105.0
+unit = "kg"
+class = "P"
+source = "roketsan-trg-300"
+note = "Block-III, explosif à fragmentation avec billes d'acier, fusée de proximité et à impact ; Block-II : 180 kg"
+
+[range_max]
+value = 120000.0
+unit = "m"
+class = "P"
+source = "roketsan-trg-300"
+note = "Block-III, 30 à 120 km ; Block-II : 20 à 90 km"
+
+[range_min]
+value = 30000.0
+unit = "m"
+class = "P"
+source = "roketsan-trg-300"
+note = "Block-III ; 20 km pour le Block-II"
+
+[cep]
+value = 10.0
+unit = "m"
+class = "P"
+source = "roketsan-trg-300"
+note = "écart circulaire probable de 10 m au plus"
+
+[guidance]
+value = "inertial, GPS and GLONASS"
+class = "P"
+source = "roketsan-trg-300"
+note = "navigation inertielle recalée par GPS et GLONASS, résistante au brouillage ; commande aérodynamique à servocommandes électromécaniques"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 39.8
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

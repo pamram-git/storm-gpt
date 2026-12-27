@@ -1,0 +1,151 @@
+key = "bm-27"
+name = "BM-27 Uragan (9P140)"
+category = "rocket-artillery"
+nations = ["RU"]
+official = "9К57 «Ураган» (9П140)"
+manufacturer = "NPO Splav"
+
+[in_service]
+value = 1975
+unit = "year"
+class = "P"
+source = "wikipedia-bm-27"
+note = "fin des années 1970 dans le texte de l'article ; Biélorussie : 36 en 2024 (même matériel, à confirmer pour l'ouverture) ; version modernisée Uragan-1M livrée à l'armée russe depuis 2016"
+
+[chassis]
+value = "ZIL-135 8×8"
+class = "P"
+source = "wikipedia-bm-27"
+
+[length]
+value = 9.3
+unit = "m"
+class = "P"
+source = "armyrecognition-bm-27"
+note = "longueur du camion"
+
+[width]
+value = 2.8
+unit = "m"
+class = "P"
+source = "armyrecognition-bm-27"
+
+[height]
+value = 3.2
+unit = "m"
+class = "P"
+source = "armyrecognition-bm-27"
+
+[mass_combat]
+value = 20000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bm-27"
+note = "20 t en ordre de combat ; 20,2 t selon Army Guide ; 15,1 t à vide selon Army Recognition"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "armyrecognition-bm-27"
+note = "4 selon Army Recognition, FAS et Army Guide ; 6 selon Wikipedia"
+
+[power]
+value = 260000.0
+unit = "W"
+class = "P"
+source = "armyrecognition-bm-27"
+note = "deux moteurs de 177 ch (130 kW chacun), un par côté ; Army Recognition les dit diesel, FAS et Wikipedia à essence"
+
+[speed_max_road]
+value = 18.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-bm-27"
+note = "65 km/h"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bm-27"
+note = "500 km ; 570 km selon Army Recognition"
+
+[visual_range]
+value = 5500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 427.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 641.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[store]]
+key = "dbs:munition:9m27f"
+source = "wikipedia-bm-27"
+note = "roquette explosive à fragmentation de 220 mm ; les roquettes à sous-munitions et à mines (9M27K1, 9M27K2, 9M27K3, 9M59) ne sont pas saisies"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "wikipedia-bm-27"
+note = "16 tubes ; salve complète en 20 s ; rechargement en environ 20 minutes"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/bm-27.webp"
+title = "BM-27 Uragan MLRS.jpg"
+author = "Vitaly Kuzmin"
+license = "CC BY-SA 3.0"
+license_url = "https://creativecommons.org/licenses/by-sa/3.0/"
+page = "https://commons.wikimedia.org/wiki/File:BM-27_Uragan_MLRS.jpg"
+
+[description]
+sources = ["wikipedia-bm-27", "armyrecognition-bm-27"]
+updated = "2026-12-03"
+en = '''The BM-27 Uragan (9K57, launcher 9P140) is a Soviet 220 mm multiple rocket launcher built by NPO Splav on a ZIL-135 8x8 truck. It entered service around 1975 and the Russian army still fields it, with a modernised Uragan-1M delivered since 2016. Belarus is also credited with 36 in 2024.
+
+The truck is 9.3 m long, 2.8 m wide and 3.2 m high, and weighs about 20 tonnes in combat order, with a crew of four according to most sources. Two engines of about 130 kW each, one per side, give 65 km/h on roads and a range of about 500 km. The launcher has 16 tubes and empties them in about 20 seconds; reloading takes about 20 minutes. The 9M27F rocket carries a 100 kg high-explosive fragmentation warhead and reaches 35 km, with a minimum range of 10 km. Cluster and mine-laying rockets exist but are not entered here.
+
+In STORM the BM-27 is an area-fire rocket system that saturates a target zone with a single salvo, and its main limitation is that the rockets are unguided and slow to replace: once the 16 tubes are empty the vehicle is out of action for some twenty minutes.'''
+fr = '''Le BM-27 Uragan (9K57, lanceur 9P140) est un lance-roquettes multiple soviétique de 220 mm, produit par NPO Splav sur un camion ZIL-135 8x8. Il est entré en service vers 1975 et l'armée russe l'emploie toujours, avec une version modernisée Uragan-1M livrée depuis 2016. La Biélorussie en aurait aussi 36 en 2024.
+
+Le camion mesure 9,3 m de long, 2,8 m de large et 3,2 m de haut, pour environ 20 tonnes en ordre de combat, avec un équipage de quatre hommes selon la plupart des sources. Deux moteurs d'environ 130 kW chacun, un par côté, donnent 65 km/h sur route et une autonomie d'environ 500 km. Le lanceur compte 16 tubes et les vide en une vingtaine de secondes ; le rechargement demande environ 20 minutes. La roquette 9M27F emporte une tête explosive à fragmentation de 100 kg et porte à 35 km, pour une portée minimale de 10 km. Il existe des roquettes à sous-munitions et à mines, qui ne sont pas saisies ici.
+
+Dans STORM, le BM-27 est un système de roquettes à tir de zone qui sature une zone d'une seule salve, et sa principale limite est que les roquettes ne sont pas guidées et longues à remplacer : une fois les 16 tubes vides, le véhicule est hors de combat pendant une vingtaine de minutes.'''

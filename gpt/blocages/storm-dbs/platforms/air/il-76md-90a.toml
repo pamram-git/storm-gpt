@@ -1,0 +1,244 @@
+key = "il-76md-90a"
+name = "Ilyushin Il-76MD-90A"
+category = "transport"
+nations = ["RU"]
+manufacturer = "Ilyushin"
+
+[in_service]
+value = 2019
+unit = "year"
+class = "P"
+source = "wikipedia-il-76"
+note = "premier avion de série livré le 2 avril 2019"
+
+[crew]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[transport_mass]
+value = 60000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+note = "identique à payload_max"
+
+[length]
+value = 46.6
+unit = "m"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[span]
+value = 50.5
+unit = "m"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[height]
+value = 14.42
+unit = "m"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[wing_area]
+value = 300.0
+unit = "m2"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[mass_empty]
+value = 89000.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:il-76md"
+why = "même cellule ; masse à vide non publiée"
+
+[mass_max]
+value = 210000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[fuel_internal]
+value = 87600.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:il-76md"
+why = "mêmes réservoirs (109 500 L, kérosène à 0,80 kg/L), capacité non publiée"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "wikipedia-il-76"
+note = "turbofans PS-90A-76"
+
+[payload_max]
+value = 60000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[speed_max_altitude]
+value = 236.1
+unit = "m/s"
+class = "E"
+like = "dbs:aircraft:il-76md"
+why = "même voilure ; vitesse maximale non publiée"
+
+[speed_cruise]
+value = 216.7
+unit = "m/s"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+note = "750 à 800 km/h"
+
+[range_ferry]
+value = 9700000.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[range_max_payload]
+value = 5000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+note = "avec 52 t"
+
+[ceiling]
+value = 12200.0
+unit = "m"
+class = "P"
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[rcs_front]
+value = 63.5
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille cellule de type transport (facteur de forme 1)"
+
+[rcs_side]
+value = 190.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 3 (famille cellule de type transport)"
+
+[rcs_rear]
+value = 76.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille cellule de type transport)"
+
+[rcs_top]
+value = 254.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 4 (famille cellule de type transport)"
+
+[fuel_per_distance]
+value = 0.00903
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 24800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[load_factor_max]
+value = 2.5
+unit = "1"
+class = "C"
+model = "load-factor-category-v1"
+inputs = ["category", "mass_max"]
+note = "facteur de charge limite de manœuvre de la catégorie transport (FAR/CS 25.337), cellule dérivée d'un avion de ligne ou d'affaires"
+
+[endurance]
+value = 44800.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:ps-90a-76"
+count = 4
+source = "wikipedia-il-76"
+ref = "Specifications"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/il-76md-90a.webp"
+title = "Il-76MD-90A maneuvering.jpg"
+author = "Ministry of Defence (Russia)"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Il-76MD-90A_maneuvering.jpg"
+
+[description]
+sources = ["wikipedia-il-76", "wikipedia-ps-90"]
+updated = "2026-11-30"
+en = '''The Ilyushin Il-76MD-90A, also known as Il-476, is the modernised Il-76 heavy transport built in Russia after the collapse of the Soviet Union left the original production line in Tashkent, Uzbekistan. Production was transferred to the Aviastar-SP plant in Ulyanovsk; the first aircraft flew in 2012 and series deliveries to the Russian Aerospace Forces began at the end of the 2010s.
+
+While it keeps the general shape of its predecessor, almost everything has changed: a new wing built in one piece, four Aviadvigatel PS-90A-76 turbofans that are more powerful, quieter and more economical than the old D-30, a glass cockpit with a reduced crew, and modern navigation and self-protection systems. Its maximum payload rises to about 60 tonnes and its range with a given load increases.
+
+The airframe is also the basis of the Il-78M-90A tanker and the A-100 early warning aircraft. Production rates have remained modest, and the type complements the large fleet of older Il-76MDs. In STORM the Il-76MD-90A is the most capable Russian heavy transport, able to carry munitions between air bases.'''
+fr = '''L'Iliouchine Il-76MD-90A, aussi appelé Il-476, est l'Il-76 de transport lourd modernisé et construit en Russie après que l'effondrement de l'Union soviétique a laissé la chaîne d'origine à Tachkent, en Ouzbékistan. La production est transférée à l'usine Aviastar-SP d'Oulianovsk ; le premier appareil vole en 2012 et les livraisons en série aux forces aérospatiales russes commencent à la fin des années 2010.
+
+S'il garde la silhouette de son prédécesseur, presque tout a changé : une nouvelle aile d'une seule pièce, quatre turboréacteurs Aviadvigatel PS-90A-76 plus puissants, plus silencieux et plus économes que les anciens D-30, un poste de pilotage numérique à équipage réduit, des systèmes modernes de navigation et d'autoprotection. Sa charge utile maximale atteint environ 60 tonnes et son rayon d'action à charge égale augmente.
+
+La cellule sert aussi de base au ravitailleur Il-78M-90A et à l'avion de guet A-100. Les cadences de production restent modestes, et le type complète la nombreuse flotte d'Il-76MD plus anciens. Dans STORM, l'Il-76MD-90A est le transport lourd russe le plus performant, capable d'acheminer des munitions entre bases aériennes.'''

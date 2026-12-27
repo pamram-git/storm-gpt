@@ -1,0 +1,10 @@
+key = "shark-eo"
+name = "Charge optronique du Shark"
+kind = "electro-optical"
+manufacturer = "Ukrspecsystems"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "ukrspecsystems-shark"
+note = "charges EO/IR stabilisées : caméra de jour Full HD à zoom optique, caméra thermique en option"

@@ -1,0 +1,62 @@
+key = "pkm"
+name = "PKM 7,62 mm (mitrailleuse d'infanterie)"
+kind = "gun"
+nations = ["RU", "UA", "FI", "PL"]
+manufacturer = "Degtyarev Plant"
+official = "ПКМ"
+
+[in_service]
+value = 1969
+unit = "year"
+class = "P"
+source = "wikipedia-pk"
+note = "PKM adoptée en 1969 ; la PK d'origine date de 1961"
+
+[caliber]
+value = 0.00762
+unit = "m"
+class = "P"
+source = "wikipedia-pk"
+note = "cartouche 7,62 × 54 mm R"
+
+[rate_of_fire]
+value = 13.33
+unit = "Hz"
+class = "P"
+source = "wikipedia-pk"
+note = "600 à 800 coups par minute, valeur haute"
+
+[muzzle_velocity]
+value = 825
+unit = "m/s"
+class = "P"
+source = "wikipedia-pk"
+
+[range_max]
+value = 1000
+unit = "m"
+class = "P"
+source = "wikipedia-pk"
+note = "portée efficace ; 3 800 m au maximum"
+
+[mass]
+value = 9.0
+unit = "kg"
+class = "P"
+source = "wikipedia-pk"
+note = "9 kg avec bipied intégré (famille PK) ; 12 kg pour la PKMS sur trépied 6T5"
+
+[bullet_mass]
+value = 0.0096
+unit = "kg"
+class = "P"
+source = "wikipedia-7-62x54r"
+note = "balle 57-N-323S, la même que celle de la PKT"
+
+[round_energy_tnt]
+value = 0.000781
+unit = "kg"
+class = "C"
+model = "small-arms-kinetic-v1"
+inputs = ["bullet_mass", "muzzle_velocity"]
+note = "balle sans charge : énergie à la bouche 3,3 kJ comptée en équivalent TNT (4,184 MJ/kg)"

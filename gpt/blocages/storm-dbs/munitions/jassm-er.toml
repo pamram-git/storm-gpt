@@ -1,0 +1,90 @@
+key = "jassm-er"
+name = "JASSM-ER (AGM-158B)"
+official = "AGM-158B"
+kind = "land-attack-cruise-missile"
+nations = ["US", "PL", "FI", "AU"]
+manufacturer = "Lockheed Martin"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "wikipedia-jassm"
+ref = "JASSM-ER"
+note = "en service à l US Air Force en avril 2014"
+
+[mass]
+value = 1020.6
+unit = "kg"
+class = "P"
+source = "militaryaerospace-jassm-er"
+note = "missile de croisière de 2 250 livres"
+
+[length]
+value = 4.267
+unit = "m"
+class = "P"
+source = "wikipedia-jassm"
+ref = "Specifications"
+note = "14 pieds 1 pouce, dimensions extérieures identiques au JASSM"
+
+[diameter]
+value = 0.55
+unit = "m"
+class = "P"
+source = "wikipedia-jassm"
+ref = "Specifications"
+note = "largeur du fuselage de 22 pouces (hauteur 18 pouces)"
+
+[warhead_mass]
+value = 450.0
+unit = "kg"
+class = "P"
+source = "wikipedia-jassm"
+ref = "Specifications"
+note = "charge perforante de 1 000 livres"
+
+[range_max]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "csis-jassm"
+ref = "Range"
+note = "environ 1 000 km ; plus de 500 milles nautiques selon le rapport d acquisition du Pentagone"
+
+[speed_cruise]
+value = 272.0
+unit = "m/s"
+class = "E"
+like = "dbs:munition:storm-shadow"
+why = "missile de croisière furtif subsonique de la même classe (masse, charge de 450 kg) ; vitesse non chiffrée, seulement « subsonique » (Air & Space Forces)"
+
+[guidance]
+value = "GPS/INS and imaging infrared terminal seeker"
+class = "P"
+source = "airandspace-jassm"
+ref = "Guidance"
+note = "navigation GPS et inertielle, autodirecteur terminal infrarouge à imagerie"
+
+[propulsion]
+value = "turbofan"
+class = "P"
+source = "airandspace-jassm"
+ref = "Power Plant"
+note = "Williams F107-WR-105"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 170.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

@@ -1,0 +1,157 @@
+key = "wiesel-2"
+name = "Wiesel 2"
+category = "armoured-personnel-carrier"
+nations = ["DE"]
+manufacturer = "Rheinmetall Landsysteme"
+official = "Wiesel 2 (Waffenträger, Plattform du Leichtes Waffenträgersystem)"
+
+[in_service]
+value = 2001
+unit = "year"
+class = "P"
+source = "wikipedia-wiesel-2"
+note = "179 commandés et 148 livrés selon Wikipedia (le texte donne 178 commandés) ; version à cinq galets plus longue que le Wiesel 1"
+
+[length]
+value = 4.2
+unit = "m"
+class = "P"
+source = "armyrecognition-wiesel-2"
+note = "Wikipedia : 4,78 m ; version ambulance de l'armée : 4,315 m"
+
+[width]
+value = 1.85
+unit = "m"
+class = "P"
+source = "armyrecognition-wiesel-2"
+note = "Wikipedia : 1,87 m"
+
+[height]
+value = 2.11
+unit = "m"
+class = "P"
+source = "armyrecognition-wiesel-2"
+note = "selon la version ; Wikipedia : 2,17 m ; ambulance de l'armée : 1,79 m"
+
+[mass_combat]
+value = 4100.0
+unit = "kg"
+class = "P"
+source = "armyrecognition-wiesel-2"
+note = "masse au combat ; ambulance de l'armée : 3,861 t à vide ; Wikipedia : environ 4,78 t dans la version la plus lourde"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "armyrecognition-wiesel-2"
+note = "version poste de commandement de bataillon ; l'ambulance de l'armée a aussi trois hommes"
+
+[power]
+value = 81000.0
+unit = "W"
+class = "P"
+source = "bundeswehr-wiesel-2-sanitaetstrupp"
+note = "diesel turbocompressé de 1,9 L, 110 ch, boîte automatique ZF"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "armyrecognition-wiesel-2"
+note = "70 km/h ; l'armée donne 50 km/h pour l'ambulance"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-wiesel-2"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié en acier équivalent ; coque soudée protégée contre les balles de 7,62 mm et les éclats d'obus (Army Recognition) : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[visual_range]
+value = 3600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 87.1
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 131.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 87.1
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 131.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:mg3"
+source = "armyrecognition-wiesel-2"
+note = "une mitrailleuse MG3 de 7,62 mm sous coupole KMW sur la version poste de commandement ; autres versions (mortier de 120 mm, Ozelot avec Stinger ou LFK NG, HOT) non modélisées sur cette fiche de base"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-wiesel-2", "armyrecognition-wiesel-2", "bundeswehr-wiesel-2-sanitaetstrupp"]
+updated = "2026-12-02"
+en = '''The Wiesel 2 is a light armoured tracked vehicle built by Rheinmetall Landsysteme for the German Army's airborne forces. It is a longer development of the Wiesel 1, with five road wheels instead of four, which gives room for a third crew member or more equipment. It entered service in 2001; 179 vehicles of several types were ordered and about 148 delivered. Like the Wiesel 1 it is small enough to be carried by a CH-53 helicopter. The chassis serves as a family: command posts, ambulances, a 120 mm mortar carrier, engineer vehicles and the Ozelot air defence system.
+
+The command post version described here is about 4.2 m long, 1.85 m wide and 2.11 m high, with a combat mass of about 4.1 tonnes. A turbocharged 1.9 litre diesel of 81 kW (110 hp) with a ZF automatic gearbox gives 70 km/h on roads and a range of about 550 km. The crew is three. The welded hull protects against 7.62 mm bullets and shell fragments, and a 7.62 mm MG3 machine gun is mounted under a KMW cupola. The other versions of the family, with their own weapons, are not covered by this sheet.
+
+In STORM the Wiesel 2 is the light, air-portable tracked vehicle of the airborne brigades, used here for command and liaison, and its main limitation is its thin armour and light armament, which keep it away from the front line.'''
+fr = '''Le Wiesel 2 est un véhicule chenillé blindé léger construit par Rheinmetall Landsysteme pour les forces aéroportées de l'armée de terre allemande. C'est une version allongée du Wiesel 1, avec cinq galets au lieu de quatre, ce qui libère la place d'un troisième membre d'équipage ou de davantage d'équipements. Il est entré en service en 2001 ; 179 véhicules de plusieurs types ont été commandés et environ 148 livrés. Comme le Wiesel 1, il est assez petit pour être transporté par un hélicoptère CH-53. Le châssis sert de base à une famille : postes de commandement, ambulances, porte-mortier de 120 mm, véhicules du génie et système de défense aérienne Ozelot.
+
+La version poste de commandement décrite ici mesure environ 4,2 m de long, 1,85 m de large et 2,11 m de haut, pour une masse au combat d'environ 4,1 tonnes. Un diesel turbocompressé de 1,9 litre et 81 kW (110 ch), avec une boîte automatique ZF, lui donne 70 km/h sur route et environ 550 km d'autonomie. L'équipage est de trois hommes. La caisse soudée protège contre les balles de 7,62 mm et les éclats d'obus, et une mitrailleuse MG3 de 7,62 mm est montée sous une coupole KMW. Les autres versions de la famille, avec leurs propres armes, ne sont pas couvertes par cette fiche.
+
+Dans STORM, le Wiesel 2 est le chenillé léger et aérotransportable des brigades aéroportées, employé ici pour le commandement et la liaison, et sa principale limite est son blindage mince et son armement léger, qui le tiennent à l'écart de la ligne de contact.'''
+
+[image]
+file = "images/ground/wiesel-2.webp"
+title = "Sanitätsfahrzeug Wiesel 2.jpg"
+author = "Bundeswehr-Fotos"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Sanit%C3%A4tsfahrzeug_Wiesel_2.jpg"
+illustration = true
+note = "Wiesel 2 du groupe sanitaire légèrement blindé (photo Bundeswehr/Mandt)"

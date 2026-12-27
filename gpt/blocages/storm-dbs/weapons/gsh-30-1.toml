@@ -1,0 +1,59 @@
+key = "gsh-30-1"
+name = "GSh-30-1 30 mm"
+kind = "gun"
+manufacturer = "KBP Instrument Design Bureau"
+
+[caliber]
+value = 0.03
+unit = "m"
+class = "P"
+source = "wikipedia-gsh-30-1"
+
+[rate_of_fire]
+value = 25.0
+unit = "Hz"
+class = "P"
+source = "wikipedia-gsh-30-1"
+note = "1 500 à 1 800 coups par minute, valeur basse"
+
+[muzzle_velocity]
+value = 900.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-gsh-30-1"
+note = "860 m/s selon weaponsystems-gsh-301"
+
+[range_max]
+value = 1800.0
+unit = "m"
+class = "P"
+source = "wikipedia-gsh-30-1"
+
+[mass]
+value = 46.0
+unit = "kg"
+class = "P"
+source = "weaponsystems-gsh-301"
+
+[magazine]
+value = 150
+unit = "1"
+class = "P"
+source = "wikipedia-gsh-30-1"
+note = "Su-27 et dérivés"
+
+[shell_explosive_mass]
+value = 0.0392
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

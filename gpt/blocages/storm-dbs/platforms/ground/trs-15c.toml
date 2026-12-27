@@ -1,0 +1,52 @@
+key = "trs-15c"
+name = "TRS-15C (radar de la division NSM côtière)"
+category = "ground-radar"
+nations = ["PL"]
+manufacturer = "PIT-RADWAR"
+official = "TRS-15C Odra"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-nsm"
+note = "deux TRS-15C dans la division côtière complète en juin 2013"
+
+[crew]
+value = 3.0
+unit = "persons"
+class = "C"
+model = "crew-category-v1"
+inputs = ["category"]
+note = "médiane des équipages publiés de 4 véhicule(s) de la même catégorie"
+
+[[sensor]]
+key = "dbs:sensor:trs-15c"
+source = "wikipedia-nsm"
+
+[[comm]]
+key = "dbs:comm:rrc-9310ap"
+source = "altair-radmor-2010"
+note = "radios PR4G F@stnet des véhicules polonais (constructeur Radmor) ; radio du radar non publiée"
+
+[image]
+file = "images/ground/trs-15c.webp"
+title = "TRS-15 3D mobile radar.jpg"
+author = "Boevaya mashina"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:TRS-15_3D_mobile_radar.jpg"
+
+[description]
+sources = ["wikipedia-nsm"]
+updated = "2026-11-30"
+en = '''The TRS-15C is a Polish coastal surveillance radar developed by PIT-RADWAR, used by the Polish Navy's coastal missile division armed with the Norwegian NSM anti-ship missile. Mounted on a vehicle with a raised antenna, it searches the sea for ship targets and passes them to the division's command post.
+
+Derived from the TRS-15 air surveillance radar family, the C version is adapted to detect surface targets at sea, out to the radar horizon, which its raised antenna extends. It allows the coastal division to build its own maritime picture without radiating from the launchers, which stay hidden inland until they fire. Since it radiates, the radar itself can be located and targeted.
+
+In STORM the TRS-15C is the surveillance radar of the Polish coastal NSM division, which detects ships for its launchers.'''
+fr = '''Le TRS-15C est un radar polonais de surveillance côtière développé par PIT-RADWAR, employé par la division côtière de missiles de la marine polonaise armée du missile antinavire norvégien NSM. Monté sur véhicule avec une antenne élevée, il surveille la mer à la recherche de navires et les transmet au poste de commandement de la division.
+
+Dérivé de la famille de radars de veille aérienne TRS-15, la version C est adaptée à la détection des cibles de surface en mer, jusqu'à l'horizon radar, que son antenne élevée repousse. Il permet à la division côtière d'établir sa propre situation maritime sans faire émettre les lanceurs, qui restent cachés à l'intérieur des terres jusqu'au tir. Comme il émet, le radar lui-même peut être localisé et frappé.
+
+Dans STORM, le TRS-15C est le radar de surveillance de la division côtière polonaise de NSM, qui détecte les navires pour ses lanceurs.'''

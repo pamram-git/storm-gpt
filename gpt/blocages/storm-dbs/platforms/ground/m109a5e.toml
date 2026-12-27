@@ -1,0 +1,151 @@
+key = "m109a5e"
+name = "M109A5E"
+category = "self-propelled-artillery"
+nations = ["ES", "LV", "GR"]
+manufacturer = "BAE Systems (United Defense)"
+official = "Obús autopropulsado M109 A5E"
+
+[length]
+value = 9.75
+unit = "m"
+class = "P"
+source = "wikipedia-m109"
+note = "canon vers l avant (32 pieds) ; caisse 6,19 m"
+
+[width]
+value = 3.15
+unit = "m"
+class = "P"
+source = "wikipedia-m109"
+
+[height]
+value = 3.25
+unit = "m"
+class = "P"
+source = "wikipedia-m109"
+
+[mass_combat]
+value = 24500.0
+unit = "kg"
+class = "P"
+source = "ejercito-m109a5e"
+note = "24,5 t selon l Ejército de Tierra ; 24,95 t pour le M109A5 selon Wikipedia"
+
+[crew]
+value = 6
+unit = "persons"
+class = "P"
+source = "ejercito-m109a5e"
+
+[power]
+value = 328000.0
+unit = "W"
+class = "P"
+source = "wikipedia-m109"
+note = "Detroit Diesel 8V71T de 440 ch (M109A5)"
+
+[speed_max_road]
+value = 15.56
+unit = "m/s"
+class = "P"
+source = "ejercito-m109a5e"
+note = "56 km/h"
+
+[range_road]
+value = 345000.0
+unit = "m"
+class = "P"
+source = "ejercito-m109a5e"
+note = "345 km (350 km selon Wikipedia)"
+
+[visual_range]
+value = 5600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 469.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 704.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 469.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 704.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.015
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 7 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m284"
+source = "wikipedia-m109"
+note = "M284 de 155 mm L39 du M109A5 (tube de 6,045 m selon l Ejército de Tierra) ; portée de tir de 30 km et cadence maximale de 6 coups par minute selon l Ejército de Tierra"
+
+[weapon.count]
+value = 36
+unit = "1"
+class = "P"
+source = "wikipedia-m109"
+note = "36 coups pour le M109A5"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-m109"
+note = "M2 de 12,7 mm ; dotation non publiée (mg-load-v1)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-m109", "ejercito-m109a5e", "wikipedia-sbt-155-52"]
+updated = "2026-12-02"
+en = '''The M109A5E is the Spanish version of the American M109A5 tracked self-propelled howitzer. The M109 family, designed in the 1950s and in service since 1963, has been built by a succession of American manufacturers, latterly United Defense and BAE Systems, and is used by many armies. According to IISS figures quoted by Wikipedia, Spain had 95 M109A5 in 2024, plus six older M109A2 with the marines. The Spanish Army uses the howitzer to give field artillery support to its heavy brigades.
+
+The M109A5E has a 155 mm M284 gun with a 39-calibre barrel 6.045 m long. It reaches about 21 km with standard shells and 30 km with rocket-assisted rounds, and fires up to six rounds per minute; 36 rounds are carried. The Army gives a mass of 24.5 tonnes, a crew of six, 56 km/h on road and a range of 345 km, and the tracks are driven by a 440 hp Detroit Diesel 8V71T engine. A 12.7 mm M2 machine gun provides self-defence. Spanish M109A5Es use the DINAPS fire-control system, which combines inertial navigation, GPS and a muzzle velocity radar.
+
+In STORM the M109A5E is the self-propelled howitzer of Spanish heavy brigades, and its main limitation is a shorter reach than modern 52-calibre guns and only light protection, which leaves it exposed to counter-battery fire.'''
+fr = '''Le M109A5E est la version espagnole de l'obusier automoteur chenillé américain M109A5. La famille M109, conçue dans les années 1950 et en service depuis 1963, a été construite par plusieurs industriels américains successifs, en dernier lieu United Defense et BAE Systems, et équipe de nombreuses armées. D'après les chiffres de l'IISS repris par Wikipedia, l'Espagne comptait 95 M109A5 en 2024, plus six M109A2 plus anciens dans l'infanterie de marine. L'Ejército de Tierra emploie l'obusier pour l'appui d'artillerie de campagne de ses brigades lourdes.
+
+Le M109A5E porte un canon M284 de 155 mm à tube de 39 calibres, long de 6,045 m. Il tire à environ 21 km avec des obus classiques et à 30 km avec des obus à propulsion additionnelle, à une cadence maximale de six coups par minute ; 36 coups sont embarqués. L'armée indique une masse de 24,5 tonnes, six servants, 56 km/h sur route et une autonomie de 345 km, et les chenilles sont entraînées par un moteur Detroit Diesel 8V71T de 440 ch. Une mitrailleuse M2 de 12,7 mm assure l'autodéfense. Les M109A5E espagnols utilisent la conduite de tir DINAPS, qui associe navigation inertielle, GPS et radar de vitesse initiale.
+
+Dans STORM, le M109A5E est l'obusier automoteur des brigades lourdes espagnoles, et sa principale limite est une portée inférieure à celle des canons modernes de 52 calibres et une protection seulement légère, qui l'expose à la contre-batterie.'''
+
+[image]
+file = "images/ground/m109a5e.webp"
+title = "M-109A5E.jpg"
+author = "Outisnn"
+license = "Attribution"
+license_url = "https://commons.wikimedia.org/wiki/Template:Attribution"
+page = "https://commons.wikimedia.org/wiki/File:M-109A5E.jpg"

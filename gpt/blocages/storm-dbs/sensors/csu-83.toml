@@ -1,0 +1,10 @@
+key = "csu-83"
+name = "Atlas Elektronik CSU 83"
+kind = "sonar-submarine"
+manufacturer = "Atlas Elektronik (Krupp Atlas)"
+
+[arrays]
+value = "sonar actif et passif à antennes conformes (CSU 83, CSU 90 sur les versions modernisées)"
+class = "P"
+source = "globalsecurity-preveze"
+note = "suite des Type 209/1400 turcs"

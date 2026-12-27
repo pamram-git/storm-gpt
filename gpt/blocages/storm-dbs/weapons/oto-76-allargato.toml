@@ -1,0 +1,47 @@
+key = "oto-76-allargato"
+name = "OTO Melara 76/62 Allargato (MMI)"
+kind = "gun"
+manufacturer = "OTO Melara"
+
+[caliber]
+value = 0.0762
+unit = "m"
+class = "P"
+source = "wikipedia-76-allargato"
+note = "76,2 mm, tube de 62 calibres, munition 76 × 636 mmR"
+
+[rate_of_fire]
+value = 1.0
+unit = "Hz"
+class = "P"
+source = "navweaps-76-62-mmi"
+note = "60 coups par minute (55 à 60, valeur théorique selon Wikipedia)"
+
+[muzzle_velocity]
+value = 850.0
+unit = "m/s"
+class = "P"
+source = "navweaps-76-62-mmi"
+note = "900 m/s selon Wikipedia"
+
+[range_max]
+value = 16000.0
+unit = "m"
+class = "P"
+source = "wikipedia-76-allargato"
+note = "obus explosif tiré à 45° ; NavWeaps donne 18 400 m ; plafond antiaérien 4 000 m à 85° (NavWeaps)"
+
+[shell_explosive_mass]
+value = 0.56
+unit = "kg"
+class = "E"
+like = "dbs:weapon:oto-76-sr"
+why = "charge de l'obus explosif non publiée ; même munition de 76 × 636 mmR et obus explosif de même masse (6,3 kg, NavWeaps) que le 76/62 Super Rapido : charge publiée de celui-ci reprise"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"

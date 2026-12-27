@@ -1,0 +1,15 @@
+key = "ru-bm-21-battery"
+name = "Батарея РСЗО БМ-21 «Град»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:bm-21"
+role = "launcher"
+
+[member.count]
+value = 6
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-bm-21-battalion"
+why = "groupe de 18 lanceurs divisé en trois batteries de six, comme les groupes d'automoteurs ; batterie non publiée"

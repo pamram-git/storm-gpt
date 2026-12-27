@@ -1,0 +1,79 @@
+key = "kh-29l"
+name = "Kh-29L"
+official = "Х-29Л"
+kind = "air-to-surface-missile"
+nations = ["RU"]
+manufacturer = "Vympel"
+
+[in_service]
+value = 1980
+unit = "year"
+class = "P"
+source = "wikipedia-kh-29"
+
+[mass]
+value = 660.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kh-29"
+ref = "Specifications"
+
+[length]
+value = 3.9
+unit = "m"
+class = "P"
+source = "wikipedia-kh-29"
+ref = "Specifications"
+
+[diameter]
+value = 0.38
+unit = "m"
+class = "P"
+source = "wikipedia-kh-29"
+ref = "Specifications"
+
+[warhead_mass]
+value = 320.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kh-29"
+ref = "Specifications"
+note = "charge explosive perforante"
+
+[range_max]
+value = 10000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kh-29"
+ref = "Specifications"
+
+[speed_max]
+value = 611.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-kh-29"
+ref = "Specifications"
+note = "2 200 km/h"
+
+[guidance]
+value = "laser designation homing"
+class = "P"
+source = "wikipedia-kh-29"
+ref = "Specifications"
+note = "autodirecteur laser semi-actif"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 121.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

@@ -1,0 +1,344 @@
+key = "project-636-3"
+name = "Project 636.3 (Improved Kilo)"
+official = "Projet 636.3 Varchavianka"
+nato = "Improved Kilo"
+category = "ssk"
+nations = ["RU"]
+manufacturer = "Admiralty Shipyards (design Rubin)"
+
+[in_service]
+value = 2014
+unit = "year"
+class = "P"
+source = "globalsecurity-636"
+note = "trois premiers livrés à la flotte de la mer Noire en 2014"
+
+[length]
+value = 73.8
+unit = "m"
+class = "P"
+source = "wikipedia-kilo"
+ref = "General characteristics (Project 636.3)"
+
+[beam]
+value = 9.9
+unit = "m"
+class = "P"
+source = "wikipedia-kilo"
+ref = "General characteristics"
+
+[draught]
+value = 6.2
+unit = "m"
+class = "P"
+source = "wikipedia-kilo"
+ref = "General characteristics"
+
+[displacement_surfaced]
+value = 2350000.0
+unit = "kg"
+class = "P"
+source = "ato-636-2016"
+note = "2 350 t convertis en kg"
+
+[displacement_submerged]
+value = 3950000.0
+unit = "kg"
+class = "P"
+source = "ato-636-2016"
+note = "3 950 t ; usni-kilo-2023 donne 3 100 t et signale des valeurs jusqu à 3 950 t"
+
+[speed_max_surfaced]
+value = 8.75
+unit = "m/s"
+class = "P"
+source = "ato-636-2016"
+note = "17 nœuds"
+
+[speed_max_submerged]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "ato-636-2016"
+note = "20 nœuds"
+
+[depth_max]
+value = 300.0
+unit = "m"
+class = "P"
+source = "ato-636-2016"
+
+[depth_operational]
+value = 240.0
+unit = "m"
+class = "P"
+source = "ato-636-2016"
+
+[range_snorkel]
+value = 13890000.0
+unit = "m"
+class = "P"
+source = "naval-technology-kilo"
+note = "7 500 milles au schnorchel à 7 nœuds"
+
+[range_snorkel_speed]
+value = 3.6
+unit = "m/s"
+class = "P"
+source = "naval-technology-kilo"
+
+[range_submerged]
+value = 740800.0
+unit = "m"
+class = "P"
+source = "naval-technology-kilo"
+note = "400 milles en plongée à 3 nœuds"
+
+[range_submerged_speed]
+value = 1.54
+unit = "m/s"
+class = "P"
+source = "naval-technology-kilo"
+
+[endurance]
+value = 3888000.0
+unit = "s"
+class = "P"
+source = "usni-kilo-2023"
+note = "45 jours"
+
+[crew]
+value = 52
+unit = "persons"
+class = "P"
+source = "usni-kilo-2023"
+
+[power]
+value = 4400000.0
+unit = "W"
+class = "P"
+source = "wikipedia-kilo"
+ref = "Propulsion"
+note = "moteur de propulsion 5 900 ch (4 400 kW), valeur de la classe Kilo ; 5 500 à 6 800 ch selon les versions"
+
+[rcs_mean]
+value = 461.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 1600 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 231.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 922.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 277.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 461.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[store_group]]
+key = "tubes-533"
+name = "6 tubes de 533 mm et soute"
+members = ["dbs:munition:3m-54", "dbs:munition:3m-14", "dbs:munition:53-65k", "dbs:munition:test-71"]
+default = "dbs:munition:test-71"
+
+[store_group.capacity]
+value = 18
+unit = "1"
+class = "P"
+source = "wikipedia-kilo"
+ref = "18 torpilles 53-65 ou TEST-71/76"
+note = "18 armes au total, missiles de croisière tirés par les tubes à la place de torpilles ; répartition non publiée, donnée par le scénario"
+
+[[store]]
+key = "dbs:munition:3m-54"
+group = "tubes-533"
+source = "wikipedia-kilo"
+ref = "torpilles et missiles de croisière depuis les six tubes de 533 mm"
+
+[[store]]
+key = "dbs:munition:3m-14"
+group = "tubes-533"
+source = "wikipedia-kilo"
+
+[[store]]
+key = "dbs:munition:53-65k"
+group = "tubes-533"
+source = "wikipedia-kilo"
+ref = "18 torpilles 53-65 ou TEST-71/76"
+
+[[store]]
+key = "dbs:munition:test-71"
+group = "tubes-533"
+source = "wikipedia-kilo"
+ref = "18 torpilles 53-65 ou TEST-71/76"
+
+[[store]]
+key = "dbs:munition:mdm-1"
+source = "wikipedia-kilo"
+ref = "Armament"
+note = "24 mines DM-1 à la place des torpilles : configuration « Pose de mines » ; aucune mine dans la dotation par défaut"
+
+[[loadout]]
+key = "mines"
+name = "Pose de mines"
+items = [{ store = "dbs:munition:mdm-1", count = 24 }]
+source = "wikipedia-kilo"
+note = "six tubes de 533 mm : 18 torpilles ou 24 mines DM-1 (MDM-1)"
+
+[[sensor]]
+key = "dbs:sensor:mgk-400em"
+source = "wikipedia-kilo"
+ref = "Sonar"
+note = "MGK-400EM des Project 636"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/project-636-3.webp"
+title = "B-261 Novorossiysk, 2020.jpg"
+author = "Unknown author Unknown author"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AB-261_Novorossiysk%2C_2020.jpg"
+
+[description]
+sources = ["wikipedia-kilo", "naval-technology-kilo", "usni-kilo-2023", "globalsecurity-636"]
+updated = "2026-11-30"
+en = '''Project 636.3 Varshavyanka, called Improved Kilo by NATO, is the latest Russian development of the Kilo diesel-electric submarine. Designed by the Rubin bureau and built by the Admiralty Shipyards in Saint Petersburg, it has been delivered since 2014 to the Black Sea and Pacific fleets, and has also been exported.
+
+About 74 metres long and displacing some 3,950 tonnes submerged, it has no air-independent propulsion: it must recharge its batteries with the snorkel every few days, but on batteries alone it is very quiet, which earned the Kilo family its reputation. Compared with the original Kilo it has more powerful diesel generators, better sonar and combat systems and a new automation.
+
+Its main novelty is the ability to fire Kalibr missiles from its six 533 mm bow tubes: 3M-14 cruise missiles against land targets at long range and 3M-54 anti-ship missiles. Since 2015 Russian boats of this class have fired cruise missiles at targets in Syria and, since 2022, in Ukraine from the Black Sea. The magazine also carries wire-guided and homing torpedoes and mines. The crew numbers about 52.
+
+In STORM the Project 636.3 is a quiet Russian diesel-electric submarine that can strike land targets with Kalibr cruise missiles as well as attack ships.'''
+fr = '''Le projet 636.3 Varchavianka, appelé Improved Kilo par l'OTAN, est la dernière évolution russe du sous-marin diesel-électrique Kilo. Conçu par le bureau Rubine et construit par les chantiers de l'Amirauté à Saint-Pétersbourg, il est livré depuis 2014 aux flottes de la mer Noire et du Pacifique, et a aussi été exporté.
+
+Long d'environ 74 mètres pour quelque 3 950 tonnes en plongée, il n'a pas de propulsion anaérobie : il doit recharger ses batteries au schnorchel tous les quelques jours, mais sur batteries il est très silencieux, ce qui a fait la réputation de la famille Kilo. Par rapport au Kilo d'origine, il reçoit des groupes électrogènes plus puissants, un sonar et un système de combat améliorés et une nouvelle automatisation.
+
+Sa principale nouveauté est de pouvoir tirer des missiles Kalibr depuis ses six tubes avant de 533 mm : missiles de croisière 3M-14 contre la terre à grande distance et missiles antinavires 3M-54. Depuis 2015, des sous-marins russes de cette classe ont tiré des missiles de croisière sur des cibles en Syrie puis, depuis 2022, en Ukraine depuis la mer Noire. La soute emporte aussi des torpilles filoguidées et autoguidées et des mines. L'équipage compte environ 52 personnes.
+
+Dans STORM, le projet 636.3 est un sous-marin diesel-électrique russe discret, capable de frapper la terre avec des missiles de croisière Kalibr autant que d'attaquer les navires.'''
+
+[[ship]]
+name = "Novorossiysk"
+pennant = "B-261"
+commissioned = 2014
+status = "active"
+source = "wikipedia-kilo"
+note = "grave avarie du circuit de carburant signalée en septembre 2025"
+
+[[ship]]
+name = "Rostov-na-Donu"
+pennant = "B-237"
+commissioned = 2014
+status = "active"
+source = "wikipedia-kilo"
+note = "endommagé par une frappe en 2023 ; l Ukraine l a dit coulé en 2024, d autres sources seulement touché ; état non confirmé"
+
+[[ship]]
+name = "Stary Oskol"
+pennant = "B-262"
+commissioned = 2015
+status = "active"
+source = "wikipedia-kilo"
+
+[[ship]]
+name = "Krasnodar"
+pennant = "B-265"
+commissioned = 2015
+status = "active"
+source = "wikipedia-kilo"
+
+[[ship]]
+name = "Veliky Novgorod"
+pennant = "B-268"
+commissioned = 2016
+status = "active"
+source = "wikipedia-kilo"
+
+[[ship]]
+name = "Kolpino"
+pennant = "B-271"
+commissioned = 2016
+status = "active"
+source = "wikipedia-kilo"
+note = "probablement très endommagé à Novorossiïsk en décembre 2025, incapable de naviguer par ses moyens ; état non confirmé"
+
+[[ship]]
+name = "Petropavlovsk-Kamchatsky"
+pennant = "B-274"
+commissioned = 2019
+status = "active"
+source = "wikipedia-kilo"
+
+[[ship]]
+name = "Volkhov"
+pennant = "B-603"
+commissioned = 2020
+status = "active"
+source = "wikipedia-kilo"
+
+[[ship]]
+name = "Magadan"
+pennant = "B-602"
+commissioned = 2021
+status = "active"
+source = "wikipedia-kilo"
+
+[[ship]]
+name = "Ufa"
+pennant = "B-588"
+commissioned = 2022
+status = "active"
+source = "wikipedia-kilo"
+
+[[ship]]
+name = "Mozhaysk"
+pennant = "B-608"
+commissioned = 2023
+status = "active"
+source = "wikipedia-kilo"
+
+[[ship]]
+name = "Yakutsk"
+pennant = ""
+commissioned = 2025
+status = "active"
+source = "wikipedia-kilo"

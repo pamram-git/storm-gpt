@@ -1,0 +1,88 @@
+key = "9m336-verba"
+name = "9M336 (Verba)"
+official = "9М336"
+kind = "surface-to-air-missile"
+nations = ["RU"]
+manufacturer = "KBM"
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-verba"
+note = "adopté officiellement en 2015"
+
+[mass]
+value = 10.8
+unit = "kg"
+class = "E"
+like = "dbs:munition:9m342-igla-s"
+why = "masse du missile seul non publiée (17,25 kg avec le lanceur, la batterie et le missile) ; même calibre de 72 mm et même constructeur que l Igla-S"
+
+[diameter]
+value = 0.072
+unit = "m"
+class = "P"
+source = "fsvts-verba"
+ref = "Main performance specifications"
+
+[warhead_mass]
+value = 1.5
+unit = "kg"
+class = "P"
+source = "wikipedia-verba"
+
+[range_max]
+value = 6500.0
+unit = "m"
+class = "P"
+source = "armyrecognition-verba"
+note = "6 000 m selon le service fédéral russe"
+
+[range_min]
+value = 500.0
+unit = "m"
+class = "P"
+source = "fsvts-verba"
+ref = "Main performance specifications"
+
+[altitude_max]
+value = 4500.0
+unit = "m"
+class = "P"
+source = "wikipedia-verba"
+note = "3 500 m selon le service fédéral russe"
+
+[altitude_min]
+value = 10.0
+unit = "m"
+class = "P"
+source = "fsvts-verba"
+ref = "Main performance specifications"
+
+[speed_max]
+value = 500.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-verba"
+
+[guidance]
+value = "three-band optical homing (ultraviolet, near and mid infrared)"
+class = "P"
+source = "wikipedia-verba"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 0.526
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

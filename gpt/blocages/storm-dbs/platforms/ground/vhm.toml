@@ -1,0 +1,161 @@
+key = "vhm"
+name = "VHM (BvS10 Mk II)"
+category = "armoured-personnel-carrier"
+nations = ["FR", "GB", "NL", "SE", "AT", "UA"]
+manufacturer = "BAE Systems Hägglunds"
+official = "Véhicule à haute mobilité"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-bvs10"
+note = "53 commandés en décembre 2009, premières livraisons en novembre 2011"
+
+[length]
+value = 8.0
+unit = "m"
+class = "P"
+source = "wikipedia-bvs10"
+note = "deux caisses articulées"
+
+[width]
+value = 2.25
+unit = "m"
+class = "P"
+source = "wikipedia-bvs10"
+
+[height]
+value = 2.45
+unit = "m"
+class = "P"
+source = "wikipedia-bvs10"
+note = "caisse avant ; 2,1 m pour la caisse arrière"
+
+[mass_combat]
+value = 8500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bvs10"
+note = "5,0 t pour la caisse avant et 3,5 t pour la caisse arrière"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "wikipedia-bvs10"
+note = "pilote"
+
+[troops]
+value = 12
+unit = "persons"
+class = "P"
+source = "wikipedia-bvs10"
+note = "4 dans la caisse avant, 8 dans la caisse arrière"
+
+[power]
+value = 213000.0
+unit = "W"
+class = "P"
+source = "wikipedia-bvs10"
+note = "diesel Cummins de 285 ch"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "P"
+source = "wikipedia-bvs10"
+note = "70 km/h sur route ; 5 km/h dans l eau"
+
+[range_road]
+value = 500000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bvs10"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; protection de base au niveau 2 STANAG 4569 (Wikipedia, BvS10), contre les balles perforantes de fusil, comme le M113 protégé contre le 7,62 mm : équivalent acier calculé du M113 repris ; surblindage de niveau 4 en option non compté"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 316.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 474.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-bvs10"
+note = "tourelleau téléopéré Protector M151 avec mitrailleuse M2 depuis 2018"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/vhm.webp"
+title = "Véhicule haute mobilité (VHM) opération LYNX.jpg"
+author = "Ministère des armées et des anciens combattants"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:V%C3%A9hicule_haute_mobilit%C3%A9_(VHM)_op%C3%A9ration_LYNX.jpg"
+
+[description]
+sources = ["wikipedia-bvs10"]
+updated = "2026-12-01"
+en = '''The VHM (véhicule à haute mobilité) is the French version of the Swedish BvS10, an articulated tracked all-terrain vehicle built by BAE Systems Hägglunds. France ordered 53 in December 2009 and received the first in November 2011. The BvS10 also serves with the British Royal Marines and the Dutch, Swedish and Austrian armies.
+
+The vehicle consists of two tracked cars joined by a steering articulation: the front car carries the driver and four soldiers, the rear car eight more. Its wide tracks give very low ground pressure, letting it cross snow, mud and swamps where wheeled vehicles get stuck, and it can swim at about 5 km/h. A 285 hp diesel gives it 70 km/h on roads and a range of about 500 kilometres. Its basic armour meets STANAG 4569 level 2 and can be reinforced to level 4. The French vehicles carry a Protector remote weapon station with a 12.7 mm machine gun.
+
+In STORM the VHM is an armoured carrier for difficult terrain, mountains, snow and marshes, lightly protected and armed only with a machine gun.'''
+fr = '''Le VHM (véhicule à haute mobilité) est la version française du BvS10 suédois, un véhicule tout-terrain chenillé articulé construit par BAE Systems Hägglunds. La France en commande 53 en décembre 2009 et reçoit le premier en novembre 2011. Le BvS10 sert aussi chez les Royal Marines britanniques et dans les armées néerlandaise, suédoise et autrichienne.
+
+Le véhicule est formé de deux caisses chenillées reliées par une articulation de direction : la caisse avant porte le pilote et quatre soldats, la caisse arrière huit autres. Ses larges chenilles lui donnent une très faible pression au sol, qui lui permet de franchir neige, boue et marais où les véhicules à roues s'enlisent, et il peut nager à environ 5 km/h. Un diesel de 285 ch lui donne 70 km/h sur route et une autonomie d'environ 500 kilomètres. Son blindage de base atteint le niveau 2 de la norme STANAG 4569 et peut être porté au niveau 4. Les véhicules français portent un tourelleau téléopéré Protector avec une mitrailleuse de 12,7 mm.
+
+Dans STORM, le VHM est un véhicule de transport blindé pour terrain difficile, montagne, neige et marais, peu protégé et armé seulement d'une mitrailleuse.'''

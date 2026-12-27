@@ -1,0 +1,350 @@
+key = "type-212a"
+name = "Type 212A (U-31)"
+category = "ssk"
+nations = ["DE", "IT"]
+manufacturer = "TKMS (HDW)"
+official = "U-Boot-Klasse 212 A"
+
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-type-212"
+note = "U-31 admis au service le 19 octobre 2005"
+
+[length]
+value = 56.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-212"
+note = "57,2 m pour la deuxième série"
+
+[beam]
+value = 6.8
+unit = "m"
+class = "P"
+source = "wikipedia-type-212"
+
+[draught]
+value = 6.4
+unit = "m"
+class = "P"
+source = "wikipedia-type-212"
+
+[displacement_surfaced]
+value = 1524000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-type-212"
+
+[displacement_submerged]
+value = 1830000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-type-212"
+
+[speed_max_surfaced]
+value = 6.17
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-212"
+note = "12 nœuds"
+
+[speed_max_submerged]
+value = 10.29
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-212"
+note = "20 nœuds"
+
+[depth_operational]
+value = 250.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-212"
+note = "profondeur d essai"
+
+[range_snorkel]
+value = 14816000.0
+unit = "m"
+class = "P"
+source = "wikipedia-type-212"
+note = "8 000 milles nautiques à 8 nœuds"
+
+[range_snorkel_speed]
+value = 4.12
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-212"
+
+[range_submerged]
+value = 5333760
+unit = "m"
+class = "P"
+source = "wikipedia-type-212"
+note = "8 nœuds pendant 15 jours sur piles à combustible"
+
+[range_submerged_speed]
+value = 4.12
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-212"
+
+[endurance]
+value = 7257600
+unit = "s"
+class = "P"
+source = "wikipedia-type-212"
+note = "12 semaines ; 3 semaines sans schnorchel"
+
+[aip_type]
+value = "fuel-cell"
+class = "P"
+source = "wikipedia-type-212"
+note = "piles à combustible PEM ; hydrogène stocké dans des hydrures métalliques et oxygène liquide"
+
+[aip_power]
+value = 240000.0
+unit = "W"
+class = "P"
+source = "wikipedia-type-212"
+note = "deux piles à combustible PEM de 120 kW (U-32 à U-34) ; le premier bâtiment (U-31) a neuf piles de 30 à 40 kW"
+
+[aip_endurance]
+value = 1296000.0
+unit = "s"
+class = "P"
+source = "wikipedia-type-212"
+note = "15 jours à 8 nœuds sur piles à combustible ; trois semaines sans schnorchel selon la même source"
+
+[aip_speed]
+value = 4.12
+unit = "m/s"
+class = "P"
+source = "wikipedia-type-212"
+note = "8 nœuds sur piles à combustible"
+
+[range_battery]
+value = 777840.0
+unit = "m"
+class = "E"
+like = "dbs:subsurface:type-214"
+why = "sous-marin anaérobie : la distance sur batterie seule n'est pas publiée (recherche du 08/12/2026 : Wikipedia, Naval Technology, fiche de la marine norvégienne, NTI) ; Type 214, sous-marin HDW de la même génération, à piles à combustible et de déplacement voisin, dont la distance sur batterie est publiée (420 milles à 8 nœuds)"
+
+[range_battery_speed]
+value = 4.12
+unit = "m/s"
+class = "E"
+like = "dbs:subsurface:type-214"
+why = "vitesse de la distance sur batterie du Type 214 (8 nœuds)"
+
+[crew]
+value = 27
+unit = "persons"
+class = "P"
+source = "wikipedia-type-212"
+note = "5 officiers et 22 hommes"
+
+[power]
+value = 2850000.0
+unit = "W"
+class = "P"
+source = "wikipedia-type-212"
+note = "moteur Siemens Permasyn (1 700 kW dans la liste de propulsion) ; diesel MTU 16V 396 de 2 150 kW ; piles à combustible PEM"
+
+[rcs_mean]
+value = 38.6
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 306 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 19.3
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 77.2
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 23.2
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 38.6
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[aip_energy]
+value = 237000000000.0
+unit = "J"
+class = "C"
+model = "aip-reserve-v1"
+inputs = ["power", "speed_max_submerged", "aip_speed", "aip_endurance"]
+note = "puissance de propulsion à la vitesse sous AIP par la loi du cube (183 kW) × endurance sous AIP (15,0 jours) ; réserve du modèle, pas l'énergie de l'oxygène et du combustible emportés"
+
+[[store]]
+key = "dbs:munition:dm2a4"
+source = "wikipedia-type-212"
+nations = ["DE"]
+
+[store.count]
+value = 13
+unit = "1"
+class = "P"
+source = "wikipedia-type-212"
+note = "six tubes de 533 mm ; ou 24 mines"
+
+[[store]]
+key = "dbs:munition:black-shark-advanced"
+source = "leonardo-bsa-italian-navy-2018"
+nations = ["IT"]
+note = "la Marina Militare arme ses U212A (classe Todaro) de la Black Shark Advanced, qui remplace l A184 ; commande de juin 2018 pour la 2e série, environ 80 torpilles prévues pour les quatre sous-marins (Wikipedia)"
+
+[store.count]
+value = 13
+unit = "1"
+class = "P"
+source = "wikipedia-type-212"
+note = "même dotation de 13 torpilles lourdes pour six tubes de 533 mm"
+
+[[sensor]]
+key = "dbs:sensor:dbqs-40"
+source = "wikipedia-type-212"
+ref = "Sensors"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/subsurface/type-212a.webp"
+title = "U 34 in Fahrt (cropped).jpg"
+author = "Bundeswehr-Fotos"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File%3AU_34_in_Fahrt_%28cropped%29.jpg"
+
+[description]
+sources = ["wikipedia-type-212"]
+updated = "2026-11-30"
+en = '''The Type 212A is a German-Italian diesel-electric submarine designed by HDW, now part of TKMS, and built for the German Navy and the Italian Navy, where the class is named after its first boat, Salvatore Todaro. The German lead boat, U-31, was commissioned in 2005.
+
+Its main innovation is air-independent propulsion by hydrogen fuel cells: the boat carries hydrogen stored in metal hydrides and liquid oxygen, and its fuel cells produce electricity silently, with no moving parts and no exhaust. This allows it to remain submerged for weeks at low speed; in 2006 a German boat made a transit of about two weeks without snorkelling. The pressure hull, about 56 metres long, is built of non-magnetic steel, which reduces the risk from magnetic mines and magnetic anomaly detectors, a real asset in the shallow Baltic and North Sea.
+
+Six 533 mm tubes, which eject weapons with water pressure to reduce noise, fire DM2A4 heavyweight wire-guided torpedoes; the boat can also lay mines. The crew numbers only about 27.
+
+In STORM the Type 212A is a small, extremely quiet German submarine with fuel-cell air-independent propulsion, very hard to detect in coastal waters.'''
+fr = '''Le Type 212A est un sous-marin diesel-électrique germano-italien conçu par HDW, aujourd'hui intégré à TKMS, et construit pour la marine allemande et la marine italienne, où la classe porte le nom de sa première unité, le Salvatore Todaro. La tête de série allemande, l'U-31, est entrée en service en 2005.
+
+Sa principale innovation est une propulsion anaérobie par piles à combustible à hydrogène : le sous-marin emporte de l'hydrogène stocké dans des hydrures métalliques et de l'oxygène liquide, et ses piles produisent l'électricité en silence, sans pièce mobile ni rejet. Il peut ainsi rester en plongée des semaines à petite vitesse ; en 2006, une unité allemande a effectué un transit d'environ deux semaines sans schnorchel. La coque épaisse, longue d'environ 56 mètres, est en acier amagnétique, ce qui réduit le danger des mines magnétiques et des détecteurs d'anomalie magnétique, un vrai atout dans la Baltique et la mer du Nord peu profondes.
+
+Six tubes de 533 mm, qui éjectent les armes par pression d'eau pour limiter le bruit, tirent des torpilles lourdes filoguidées DM2A4 ; le sous-marin peut aussi poser des mines. L'équipage ne compte qu'environ 27 personnes.
+
+Dans STORM, le Type 212A est un petit sous-marin allemand extrêmement silencieux, à propulsion anaérobie par piles à combustible, très difficile à détecter près des côtes.'''
+
+[[ship]]
+name = "U 31"
+pennant = "S181"
+commissioned = 2005
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"
+
+[[ship]]
+name = "U 32"
+pennant = "S182"
+commissioned = 2005
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"
+
+[[ship]]
+name = "U 33"
+pennant = "S183"
+commissioned = 2006
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"
+
+[[ship]]
+name = "U 34"
+pennant = "S184"
+commissioned = 2007
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"
+
+[[ship]]
+name = "U 35"
+pennant = "S185"
+commissioned = 2015
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"
+
+[[ship]]
+name = "U 36"
+pennant = "S186"
+commissioned = 2016
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"
+
+[[ship]]
+name = "Salvatore Todaro"
+pennant = "S526"
+commissioned = 2006
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"
+
+[[ship]]
+name = "Scirè"
+pennant = "S527"
+commissioned = 2007
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"
+
+[[ship]]
+name = "Pietro Venuti"
+pennant = "S528"
+commissioned = 2016
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"
+
+[[ship]]
+name = "Romeo Romei"
+pennant = "S529"
+commissioned = 2017
+status = "active"
+source = "wikipedia-type-212"
+note = "état non confirmé"

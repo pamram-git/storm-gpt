@@ -1,0 +1,204 @@
+key = "challenger-2"
+name = "Challenger 2"
+category = "main-battle-tank"
+nations = ["GB"]
+manufacturer = "BAE Systems (Vickers Defence Systems)"
+official = "Challenger 2"
+
+[in_service]
+value = 1998
+unit = "year"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "213 en service en 2025 ; 148 portés au standard Challenger 3, première capacité attendue en 2027"
+
+[length]
+value = 8.3
+unit = "m"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "caisse ; 13,5 m canon vers l avant"
+
+[width]
+value = 3.5
+unit = "m"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "4,2 m avec surblindage"
+
+[height]
+value = 2.49
+unit = "m"
+class = "P"
+source = "wikipedia-challenger-2"
+
+[mass_combat]
+value = 64000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "75 t avec les modules de surblindage"
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-challenger-2"
+
+[power]
+value = 895000.0
+unit = "W"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "Perkins CV12-6A, 1 200 ch (jusqu à 1 500 ch selon les versions)"
+
+[speed_max_road]
+value = 16.39
+unit = "m/s"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "59 km/h"
+
+[range_road]
+value = 550000.0
+unit = "m"
+class = "P"
+source = "wikipedia-challenger-2"
+
+[armour_turret_front_ke]
+value = 0.93
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "blindage Chobham / Dorchester de niveau 2, classifié ; char occidental de même génération et de même masse que le Leopard 2A6, dont la protection publiée est reprise"
+
+[armour_hull_front_ke]
+value = 0.62
+unit = "m"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "même raisonnement que pour la tourelle : protection classifiée, analogie avec le Leopard 2A6"
+
+[rangefinder]
+value = "laser"
+class = "E"
+like = "dbs:ground:leopard-2a6"
+why = "télémètre laser des chars occidentaux de cette génération ; non précisé par la source"
+
+[smoke_salvos]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "cinq lance-grenades fumigènes L8 de chaque côté de la tourelle"
+
+[visual_range]
+value = 4300.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 340.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 510.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 340.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 510.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_side]
+value = 0.0795
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 8 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:l30a1"
+source = "wikipedia-challenger-2"
+note = "mitrailleuses de 7,62 mm L94A1 et L37A2 saisies à part"
+
+[weapon.count]
+value = 47
+unit = "1"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "47 obus selon le tableau des caractéristiques (49 ou 50 dans le texte)"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-challenger-2"
+note = "L37A2 (GPMG, famille FN MAG) sur l anneau du chargeur"
+
+[weapon.count]
+value = 2100
+unit = "1"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "4 200 coups de 7,62 mm publiés pour les deux armes, partagés à parts égales avec la coaxiale"
+
+[[weapon]]
+key = "dbs:weapon:mg-7-62-average"
+source = "wikipedia-challenger-2"
+note = "chaîne L94A1 EX-34 de 7,62 mm coaxiale à gauche du canon (caractéristiques non publiées)"
+
+[weapon.count]
+value = 2100
+unit = "1"
+class = "P"
+source = "wikipedia-challenger-2"
+note = "4 200 coups de 7,62 mm publiés pour les deux armes, partagés à parts égales avec la L37A2"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/challenger-2.webp"
+title = "Challenger 2 MBT in Estonia-902250.jpeg"
+author = "Andrii Nikolaienko"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:Challenger_2_MBT_in_Estonia-902250.jpeg"
+
+[description]
+sources = ["wikipedia-challenger-2"]
+updated = "2026-11-30"
+en = '''The Challenger 2 is the main battle tank of the British Army, built by Vickers Defence Systems and in service since 1998. Weighing about 62 tonnes, it is protected by second-generation Chobham armour known as Dorchester, and is the only NATO tank still armed with a rifled 120 mm gun, the L30A1, which fires armour-piercing and high-explosive squash-head rounds with separate charges.
+
+The tank fought in Iraq in 2003, where it showed excellent protection, and the United Kingdom supplied fourteen of them to Ukraine in 2023. Its main weaknesses are a relatively low speed and an ageing fire-control system. About 148 tanks are being rebuilt by Rheinmetall BAE Systems Land into the Challenger 3, with a new turret and a smoothbore 120 mm gun.
+
+In STORM the Challenger 2 is a heavily protected British tank, whose rifled gun is less powerful against modern armour than the smoothbore guns of its contemporaries.'''
+fr = '''Le Challenger 2 est le char de combat de la British Army, construit par Vickers Defence Systems et en service depuis 1998. D'environ 62 tonnes, il est protégé par un blindage Chobham de deuxième génération appelé Dorchester, et reste le seul char de l'OTAN armé d'un canon rayé de 120 mm, le L30A1, qui tire des obus perforants et des obus explosifs à tête écrasable avec charges séparées.
+
+Le char a combattu en Irak en 2003, où il a montré une excellente protection, et le Royaume-Uni en a fourni quatorze à l'Ukraine en 2023. Ses principales faiblesses sont une vitesse assez faible et une conduite de tir vieillissante. Environ 148 chars sont reconstruits par Rheinmetall BAE Systems Land en Challenger 3, avec une nouvelle tourelle et un canon lisse de 120 mm.
+
+Dans STORM, le Challenger 2 est un char britannique très protégé, dont le canon rayé est moins puissant contre les blindages modernes que les canons lisses de ses contemporains.'''

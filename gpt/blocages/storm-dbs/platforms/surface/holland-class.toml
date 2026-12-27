@@ -1,0 +1,287 @@
+key = "holland-class"
+name = "Patrouilleur hauturier Holland"
+official = "Holland-class offshore patrol vessel (Oceangaand Patrouilleschip, OPV)"
+category = "patrol-vessel"
+nations = ["NL"]
+manufacturer = "Damen Schelde Naval Shipbuilding (Vlissingen) ; Damen Shipyards Galati"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-hnlms-holland"
+ref = "Infobox"
+note = "Holland admis le 6 juillet 2012 (admission du 12 mai 2011 selon la page de la classe, remise en 2011) ; quatre navires admis de 2012 à 2013"
+
+[length]
+value = 108.4
+unit = "m"
+class = "P"
+source = "wikipedia-holland-class-opv"
+ref = "Infobox"
+
+[beam]
+value = 16.0
+unit = "m"
+class = "P"
+source = "wikipedia-holland-class-opv"
+ref = "Infobox"
+
+[draught]
+value = 4.55
+unit = "m"
+class = "P"
+source = "wikipedia-holland-class-opv"
+ref = "Infobox"
+
+[displacement_full]
+value = 3750000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-holland-class-opv"
+ref = "Infobox"
+note = "3 750 t (tonnage de l'encadré, déplacement en charge présumé)"
+
+[power]
+value = 10920000.0
+unit = "W"
+class = "P"
+source = "wikipedia-holland-class-opv"
+ref = "Infobox"
+note = "deux diesels MAN 12V28/33D de 5 460 kW chacun (CODELOD) ; plus deux moteurs électriques de 400 kW par arbre pour les basses vitesses, non comptés"
+
+[speed_max]
+value = 11.06
+unit = "m/s"
+class = "P"
+source = "wikipedia-holland-class-opv"
+ref = "Infobox"
+note = "21,5 nœuds"
+
+[range_cruise]
+value = 9260000.0
+unit = "m"
+class = "P"
+source = "wikipedia-holland-class-opv"
+ref = "Infobox"
+note = "5 000 milles marins à 15 nœuds"
+
+[range_cruise_speed]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-holland-class-opv"
+ref = "Infobox"
+note = "15 nœuds"
+
+[crew]
+value = 52
+unit = "persons"
+class = "P"
+source = "wikipedia-holland-class-opv"
+ref = "Infobox"
+note = "plus jusqu'à 39 personnes embarquées (équipage d'hélicoptère, détachement médical)"
+
+[helicopters]
+value = "1 NH90 NFH"
+class = "P"
+source = "wikipedia-holland-class-opv"
+note = "hangar et plate-forme pour un NH90 NFH ; deux embarcations rapides FRISC (une sous bossoir, une en radier arrière) et un canot de sauvetage rapide"
+
+[visual_range]
+value = 33000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_mean]
+value = 20700.0
+unit = "m2"
+class = "C"
+model = "rcs-ship-skolnik-v1"
+inputs = ["displacement_full"]
+note = "médiane à incidence rasante, à 3 GHz ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 10400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 41400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 12400.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 20700.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[noise_spectrum_1khz]
+value = 126.2
+unit = "dB"
+class = "C"
+model = "noise-ross-v1"
+inputs = ["displacement_full"]
+note = "niveau spectral re 1 µPa²/Hz à 1 m, à 1 kHz et 10 nœuds ; varie en +60 log(V/10 nœuds) et −20 log f ; hélice cavitante"
+
+[height]
+value = 19.19
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.177) de 2 plateforme(s) du même milieu"
+
+[chaff_load]
+value = 24.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["displacement_full"]
+note = "navire de 2 000 t ou plus : quatre lanceurs, 24 munitions"
+
+[[weapon]]
+key = "dbs:weapon:oto-76-sr"
+source = "wikipedia-holland-class-opv"
+note = "un canon OTO Melara 76/62 Super Rapid, 120 coups par minute, portée 16 km selon la page"
+
+[weapon.arc]
+value = "bow"
+class = "C"
+model = "main-gun-bow-v1"
+inputs = ["weapon"]
+note = "canon principal unique, place non publiée : plage avant (règle STORM validée par P, reclassée en modèle le 26/11/2026)"
+
+[[weapon]]
+key = "dbs:weapon:mk44"
+source = "seaforces-marlin-ws"
+note = "une tourelle OTO Melara Marlin-WS de 30 mm (canon Mk 44 de 30 x 173 mm, voir la fiche du Marlin-WS de Seaforces ; ensemble établi par Wikipedia)"
+
+[weapon.mounts]
+value = 1
+unit = "1"
+class = "P"
+source = "wikipedia-holland-class-opv"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-holland-class-opv"
+note = "deux tourelleaux téléopérés OTO Melara Hitrole NT de 12,7 mm (encadré ; le corps de la page mentionne aussi deux mitrailleuses M2HB)"
+
+[weapon.mounts]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-holland-class-opv"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-holland-class-opv"
+note = "six postes de mitrailleuse FN MAG de 7,62 mm à main"
+
+[weapon.mounts]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-holland-class-opv"
+
+[[sensor]]
+key = "dbs:sensor:seamaster-400"
+source = "wikipedia-holland-class-opv"
+note = "Thales Integrated Mast (I-Mast 400) à deux réseaux à quatre faces ; radar de veille aérienne SeaMaster 400 (SMILE) fixe, détection annoncée jusqu'à 250 km (aéronefs, missiles, drones) ; GateKeeper optronique 360°, sonar de détection de mines et liaisons 11 et 16 non saisis"
+
+[[sensor]]
+key = "dbs:sensor:seawatcher-100"
+source = "wikipedia-holland-class-opv"
+note = "radar de détection et de poursuite en surface à réseau actif ; objets de petite taille (mines, périscopes) annoncés jusqu'à 40 km, cibles de surface jusqu'à 70 km"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:milsatcom-terminal"
+model = "milsatcom-fit-v1"
+note = "terminal satellite militaire non publié dans une source admise : terminal générique en bande X (règle STORM)"
+
+[[ship]]
+name = "Holland"
+pennant = "P840"
+commissioned = 2012
+status = "refit"
+source = "wikipedia-hnlms-holland"
+note = "en entretien à mi-vie à Royal IHC depuis le 8 septembre 2025, retour en service attendu en 2027 ; admission du 6 juillet 2012 selon la page du navire"
+
+[[ship]]
+name = "Zeeland"
+pennant = "P841"
+commissioned = 2013
+status = "reserve"
+source = "wikipedia-hnlms-zeeland"
+note = "inactif depuis l'incendie du 4 juillet 2022 en cale sèche, en attente de réparation ; réparation non confirmée en 2026"
+
+[[ship]]
+name = "Friesland"
+pennant = "P842"
+commissioned = 2013
+status = "active"
+source = "wikipedia-hnlms-friesland"
+note = "admis le 22 janvier 2013"
+
+[[ship]]
+name = "Groningen"
+pennant = "P843"
+commissioned = 2013
+status = "active"
+source = "wikipedia-hnlms-groningen"
+note = "admis le 29 novembre 2013"
+
+[description]
+sources = ["wikipedia-holland-class-opv", "wikipedia-hnlms-holland", "wikipedia-hnlms-zeeland", "wikipedia-hnlms-friesland", "wikipedia-hnlms-groningen", "seaforces-marlin-ws"]
+updated = "2026-12-02"
+en = '''The Holland class is a series of four offshore patrol vessels built for the Royal Netherlands Navy by Damen Schelde Naval Shipbuilding at Vlissingen, with hulls from Damen Shipyards Galati. They were accepted from 2012 to 2013: Holland on 6 July 2012, Friesland on 22 January 2013 and Groningen on 29 November 2013. Holland has been in mid-life maintenance since 8 September 2025, with a return expected in 2027, and Zeeland has been inactive since a dry-dock fire on 4 July 2022.
+
+Each ship is 108.4 m long, 16 m wide with a draught of 4.55 m, and displaces about 3 750 t. Two MAN diesels of 5 460 kW each give 21.5 knots, and the range is 5 000 nautical miles at 15 knots. The crew is 52, with up to 39 more people embarked. The hangar and deck take one NH90 NFH helicopter. Armament comprises a 76 mm OTO Melara gun, a 30 mm Marlin-WS turret and two remote 12.7 mm turrets. The Thales I-Mast 400 carries the SeaMaster 400 air-search radar and the SeaWatcher 100 surface radar.
+
+In STORM the Holland class is a patrol ship with good sensors for presence and surveillance. Its main limit is that no anti-ship or air-defence missiles are entered, so it cannot counter a modern warship.'''
+fr = '''La classe Holland est une série de quatre patrouilleurs hauturiers construite pour la marine royale néerlandaise par Damen Schelde Naval Shipbuilding à Vlissingen, avec des coques de Damen Shipyards Galati. Ils ont été admis de 2012 à 2013 : le Holland le 6 juillet 2012, le Friesland le 22 janvier 2013 et le Groningen le 29 novembre 2013. Le Holland est en entretien à mi-vie depuis le 8 septembre 2025, avec un retour attendu en 2027, et le Zeeland est inactif depuis un incendie en cale sèche le 4 juillet 2022.
+
+Chaque navire mesure 108,4 m de long, 16 m de large pour 4,55 m de tirant d'eau, et déplace environ 3 750 t. Deux diesels MAN de 5 460 kW chacun lui donnent 21,5 nœuds, et l'autonomie est de 5 000 milles marins à 15 nœuds. L'équipage est de 52 personnes, avec jusqu'à 39 personnes embarquées de plus. Le hangar et la plate-forme accueillent un hélicoptère NH90 NFH. L'armement comprend un canon OTO Melara de 76 mm, une tourelle Marlin-WS de 30 mm et deux tourelleaux téléopérés de 12,7 mm. Le mât Thales I-Mast 400 porte le radar de veille aérienne SeaMaster 400 et le radar de surface SeaWatcher 100.
+
+Dans STORM, la classe Holland est un patrouilleur bien doté en capteurs pour la présence et la surveillance. Sa principale limite est qu'aucun missile antinavire ou de défense aérienne n'est saisi : il ne peut pas contrer un navire de guerre moderne.'''
+
+[image]
+file = "images/surface/holland-class.webp"
+title = "Holland class P 840 Holland (1).jpg"
+author = "Joost J. Bakker from IJmuiden"
+license = "CC BY 2.0"
+license_url = "https://creativecommons.org/licenses/by/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Holland_class_P_840_Holland_(1).jpg"
+illustration = true
+note = "HNLMS Holland P840"

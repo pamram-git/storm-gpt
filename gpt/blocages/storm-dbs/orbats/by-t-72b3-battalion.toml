@@ -1,0 +1,26 @@
+key = "by-t-72b3-battalion"
+name = "Танкавы батальён Т-72Б3"
+nations = ["BY"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:by-t-72b3-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-t-72b3-battalion"
+why = "bataillon de chars de brigade mécanisée de même structure que le russe (31 chars)"
+
+[[member]]
+key = "dbs:ground:t-72b3"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-t-72b3-battalion"
+why = "char du commandant de bataillon comme dans le bataillon russe"

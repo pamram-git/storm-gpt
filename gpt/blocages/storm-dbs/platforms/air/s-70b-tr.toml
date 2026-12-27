@@ -1,0 +1,206 @@
+key = "s-70b-tr"
+name = "Sikorsky S-70B-28 Seahawk"
+category = "naval-helicopter"
+nations = ["TR"]
+manufacturer = "Sikorsky"
+official = "S-70B-28 Seahawk"
+rotor_layout = "single"
+derived_from = "SH-60B Seahawk"
+
+[length]
+value = 19.71
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "famille SH-60"
+
+[rotor_diameter]
+value = 16.36
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[height]
+value = 5.23
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[mass_empty]
+value = 6895.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "15 200 livres, famille SH-60"
+
+[mass_max]
+value = 9926.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "21 884 livres, famille SH-60"
+
+[speed_max]
+value = 75.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "146 nœuds (270 km/h), famille SH-60"
+
+[range_internal]
+value = 830000.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "450 milles nautiques, famille SH-60"
+
+[ceiling]
+value = 3700.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "12 000 ft, famille SH-60"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "3 ou 4, famille SH-60"
+
+[rcs_front]
+value = 6.41
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 12.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.69
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 19.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1485.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[fuel_internal]
+value = 1540.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:t700-ge-401c"
+count = 2
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "deux T700-GE-401C de 1 890 ch au décollage (famille SH-60)"
+
+[[store]]
+key = "dbs:munition:agm-119-penguin"
+source = "defencetalk-turkey-s-70b-2005"
+note = "missiles Penguin cités pour l S-70B turc ; version Mk 2 Mod 7 selon la liste d équipement de la marine turque (wikipedia-turkish-naval-equipment)"
+
+[[store]]
+key = "dbs:munition:agm-114r"
+source = "wikipedia-turkish-naval-equipment"
+note = "Hellfire AGM-114K II de la marine turque employé par l S-70 ; seul l AGM-114R est dans la base"
+
+[[store]]
+key = "dbs:munition:umtas"
+source = "wikipedia-turkish-naval-equipment"
+note = "UMTAS et L-UMTAS turcs cités comme intégrés sur l S-70 Seahawk"
+
+[[store]]
+key = "dbs:munition:mk-54"
+source = "wikipedia-turkish-naval-equipment"
+note = "torpille légère Mk 54 citée pour l emploi par hélicoptère ; la marine turque aligne aussi la Mk 46"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[description]
+sources = ["defencetalk-turkey-s-70b-2005", "wikipedia-seahawk", "wikipedia-turkish-naval-equipment"]
+updated = "2026-12-02"
+en = '''The S-70B-28 Seahawk is the Turkish Navy version of the Sikorsky S-70B, derived from the US Navy SH-60B Seahawk. Turkey agreed in 2005 to buy twelve, with an option for five more, for anti-submarine and anti-surface warfare as well as search and rescue, medical evacuation and utility tasks. It operates from Turkish frigates.
+
+The values come from the SH-60 family. The helicopter is 19.71 m long with a 16.36 m rotor, empty mass about 6.9 t, maximum mass about 9.9 t, top speed 270 km/h, range about 830 km and ceiling 3 700 m, with a crew of three or four. The Turkish fleet is listed with Penguin and Hellfire missiles, the domestic UMTAS and L-UMTAS missiles, and Mk 54 lightweight torpedoes, the Mk 46 also being in Turkish use. Its sensors include a dipping sonar, a multi-mode radar, an electronic support system and an infrared camera; none of them is entered separately here.
+
+In STORM the S-70B-28 is a ship-borne anti-submarine and anti-surface helicopter that extends a frigate's reach beyond the horizon. Its main limit is its small weapon load and its dependence on a ship or base within a few hundred kilometres, which keeps its radius of action short.'''
+fr = '''Le S-70B-28 Seahawk est la version de la marine turque du Sikorsky S-70B, dérivé du SH-60B Seahawk de l'US Navy. La Turquie a convenu en 2005 d'en acheter douze, avec une option pour cinq autres, pour la lutte anti-sous-marine et antisurface ainsi que pour la recherche et le sauvetage, l'évacuation sanitaire et les tâches utilitaires. Il opère depuis les frégates turques.
+
+Les valeurs sont celles de la famille SH-60. L'hélicoptère mesure 19,71 m de long pour un rotor de 16,36 m, une masse à vide d'environ 6,9 t, une masse maximale d'environ 9,9 t, une vitesse maximale de 270 km/h, un rayon d'action d'environ 830 km et un plafond de 3 700 m, avec trois ou quatre hommes d'équipage. La flotte turque est citée avec des missiles Penguin et Hellfire, les missiles nationaux UMTAS et L-UMTAS, et des torpilles légères Mk 54, la Mk 46 restant aussi en usage en Turquie. Ses capteurs comprennent un sonar trempé, un radar multimode, un système de soutien électronique et une caméra infrarouge ; aucun n'est saisi séparément ici.
+
+Dans STORM, le S-70B-28 est un hélicoptère embarqué de lutte anti-sous-marine et antisurface qui étend la portée d'une frégate au-delà de l'horizon. Sa principale limite est sa faible charge d'armes et sa dépendance à un navire ou une base à quelques centaines de kilomètres, qui borne son rayon d'action.'''
+
+[image]
+file = "images/air/s-70b-tr.webp"
+title = "Sikorsky S-70B-2 Seahawk (Turkish Navy).jpg"
+author = "Ata Barış"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Sikorsky_S-70B-2_Seahawk_%28Turkish_Navy%29.jpg"
+illustration = true
+note = "S-70B Seahawk de la marine turque ; version S-70B-2 (proche de S-70B-28)"

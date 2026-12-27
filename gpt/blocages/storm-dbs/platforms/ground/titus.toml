@@ -1,0 +1,148 @@
+key = "titus"
+name = "Titus 6×6 (armée tchèque)"
+category = "command-vehicle"
+nations = ["CZ"]
+manufacturer = "Tatra Defence Vehicle (Nexter Systems, KNDS France)"
+official = "Titus (KOVS, MKPP, KOVVŠ)"
+
+[in_service]
+value = 2023
+unit = "year"
+class = "P"
+source = "armyrecognition-titus-czech-2024"
+ref = "Livraisons"
+note = "contrat de juin 2019 pour 62 véhicules en trois versions : 20 MKPP de coordination des appuis feu (terminés en août 2023), 36 KOVS de transmissions, 6 KOVVŠ de commandement et d'état-major ; dernière livraison le 26 juin 2024"
+
+[chassis]
+value = "Tatra 6×6"
+class = "P"
+source = "armyrecognition-titus-czech-2024"
+note = "châssis Tatra, intégration par Tatra Defence Vehicle avec Nexter, électronique de Retia"
+
+[length]
+value = 7.72
+unit = "m"
+class = "P"
+source = "tatra-titus"
+ref = "Technické údaje"
+
+[width]
+value = 2.55
+unit = "m"
+class = "P"
+source = "tatra-titus"
+ref = "Technické údaje"
+
+[height]
+value = 2.73
+unit = "m"
+class = "P"
+source = "tatra-titus"
+ref = "Technické údaje"
+note = "au toit"
+
+[mass_combat]
+value = 23000.0
+unit = "kg"
+class = "P"
+source = "tatra-titus"
+ref = "Technické údaje"
+note = "masse en configuration de combat ; 17 t à vide et 27 t en charge ; Wikipedia donne 17 t"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "tatra-titus"
+ref = "Technické údaje"
+note = "équipage de 3 plus 10 passagers en version standard ; l'équipage des versions tchèques de commandement et de transmissions n'est pas publié"
+
+[power]
+value = 368000.0
+unit = "W"
+class = "P"
+source = "tatra-titus"
+ref = "Technické údaje"
+note = "500 ch, boîte automatique 6+1 ; Wikipedia donne 400 ch (Cummins)"
+
+[speed_max_road]
+value = 30.56
+unit = "m/s"
+class = "P"
+source = "tatra-titus"
+ref = "Technické údaje"
+note = "110 km/h"
+
+[range_road]
+value = 700000.0
+unit = "m"
+class = "P"
+source = "tatra-titus"
+ref = "Technické údaje"
+
+[visual_range]
+value = 4700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 294.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 441.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 294.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 441.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["armyrecognition-titus-czech-2024", "tatra-titus"]
+updated = "2026-12-02"
+en = '''The Titus is a six-wheel-drive vehicle on a Tatra chassis, integrated by Tatra Defence Vehicle with Nexter Systems (KNDS France), with electronics from Retia. The Czech Army ordered 62 in June 2019 in three versions: 20 MKPP for fire support coordination, completed in August 2023, 36 KOVS signals vehicles and six KOVVŠ command and staff vehicles. The last delivery took place on 26 June 2024.
+
+The vehicle is 7.72 m long, 2.55 m wide and 2.73 m high at the roof. Combat weight is 23 t, with 17 t empty and 27 t loaded. A 500 horsepower engine with an automatic gearbox gives 110 km/h on the road and a range of 700 km. The standard version has a crew of three plus ten passengers; the crew of the Czech command and signals versions is not published.
+
+In STORM the Titus is a mobile command and communications vehicle that supports Czech manoeuvre units. Its main limit is that it carries no weapons in the model and has little protection, so it must be kept behind combat vehicles.'''
+fr = '''Le Titus est un véhicule à six roues motrices sur châssis Tatra, intégré par Tatra Defence Vehicle avec Nexter Systems (KNDS France), avec l'électronique de Retia. L'armée de terre tchèque en a commandé 62 en juin 2019, en trois versions : 20 MKPP de coordination des appuis feu, terminés en août 2023, 36 KOVS de transmissions et six KOVVŠ de commandement et d'état-major. La dernière livraison a eu lieu le 26 juin 2024.
+
+Le véhicule mesure 7,72 m de long, 2,55 m de large et 2,73 m de haut au toit. La masse en combat est de 23 t, avec 17 t à vide et 27 t en charge. Un moteur de 500 ch à boîte automatique lui donne 110 km/h sur route et un rayon de 700 km. La version standard a un équipage de trois hommes plus dix passagers ; l'équipage des versions tchèques de commandement et de transmissions n'est pas publié.
+
+Dans STORM, le Titus est un véhicule mobile de commandement et de transmissions qui soutient les unités de manœuvre tchèques. Sa principale limite est qu'il ne porte aucune arme dans le modèle et offre peu de protection : il doit rester derrière les véhicules de combat.'''
+
+[image]
+file = "images/ground/titus.webp"
+title = "TITUS 6x6 KOVVS M2 at NATO Days 2026, Ostrava, 20260919 0933 0512.jpg"
+author = "Jakub Hałun"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ATITUS_6x6_KOVVS_M2_at_NATO_Days_2026%2C_Ostrava%2C_20260919_0933_0512.jpg"

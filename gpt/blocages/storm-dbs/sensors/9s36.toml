@@ -1,0 +1,13 @@
+key = "9s36"
+name = "9S36 (radar du TELAR Buk-M3)"
+official = "9С36"
+kind = "radar-ground-air-search"
+manufacturer = "NIIP Tikhomirov"
+
+[range_max]
+value = 35000.0
+unit = "m"
+class = "P"
+source = "wikipedia-buk"
+ref = "Buk-M3"
+note = "détection d'une cible volant à 7 à 10 m d'altitude jusqu'à 35 km ; secteur de ±60° ; la source ne rattache pas explicitement ce chiffre au TELAR 9A317M"

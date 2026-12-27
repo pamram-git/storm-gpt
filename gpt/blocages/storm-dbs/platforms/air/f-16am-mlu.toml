@@ -1,0 +1,272 @@
+key = "f-16am-mlu"
+name = "F-16AM Block 15/20 MLU Fighting Falcon"
+category = "fighter"
+nations = ["UA", "RO", "BE", "PT"]
+manufacturer = "General Dynamics (Lockheed Martin)"
+official = "F-16AM MLU"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "usaf-f-16"
+
+[length]
+value = 14.8
+unit = "m"
+class = "P"
+source = "usaf-f-16"
+note = "cellule F-16 commune"
+
+[span]
+value = 9.45
+unit = "m"
+class = "P"
+source = "navy-f-16ab"
+note = "F-16A/B"
+
+[height]
+value = 5.01
+unit = "m"
+class = "P"
+source = "navy-f-16ab"
+note = "F-16A/B"
+
+[wing_area]
+value = 27.88
+unit = "m2"
+class = "P"
+source = "aerospaceweb-f-16"
+
+[mass_empty]
+value = 7070.0
+unit = "kg"
+class = "P"
+source = "aerospaceweb-f-16"
+ref = "Weights"
+note = "F-16A"
+
+[mass_max]
+value = 16055.0
+unit = "kg"
+class = "P"
+source = "aerospaceweb-f-16"
+ref = "Weights"
+note = "F-16A"
+
+[fuel_internal]
+value = 3160.0
+unit = "kg"
+class = "P"
+source = "aerospaceweb-f-16"
+ref = "Fuel"
+note = "F-16A"
+
+[speed_max_altitude]
+value = 589.7
+unit = "m/s"
+class = "P"
+source = "navy-f-16ab"
+note = "2 123 km/h à 12 000 m"
+
+[speed_max_sea_level]
+value = 405.6
+unit = "m/s"
+class = "P"
+source = "aerospaceweb-f-16"
+ref = "Performance"
+note = "1 460 km/h (Mach 1,2), F-16 sans distinction de version"
+
+[ceiling]
+value = 15240.0
+unit = "m"
+class = "P"
+source = "navy-f-16ab"
+note = "50 000 ft"
+
+[range_ferry]
+value = 3222480.0
+unit = "m"
+class = "P"
+source = "usaf-f-16"
+ref = "Range"
+note = "plus de 1 740 milles nautiques en convoyage, comme sur le F-16C"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "aerospaceweb-f-16"
+note = "+9 / -3 g"
+
+[rcs_front]
+value = 2.16
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 10.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.24
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 13.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000981
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8600.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 4401.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:f100-pw-220"
+source = "wikipedia-f-16-variants"
+note = "Block 15 OCU et 20 : F100-PW-220"
+
+[[weapon]]
+key = "dbs:weapon:m61a1"
+source = "aerospaceweb-f-16"
+note = "canon M61A1 de 20 mm, 511 coups"
+
+[weapon.count]
+value = 500
+unit = "1"
+class = "P"
+source = "usaf-f-16"
+
+[[sensor]]
+key = "dbs:sensor:apg-66v2"
+source = "kyivpost-f-16-2024"
+note = "radar AN/APG-66(V)2 modifié des F-16AM ukrainiens"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "kyivpost-f-16-2024"
+note = "deux AIM-120 et deux AIM-9 en emport air-air habituel"
+
+[[store]]
+key = "dbs:munition:aim-9m"
+source = "kyivpost-f-16-2024"
+note = "deux AIM-120 et deux AIM-9 en emport air-air habituel"
+
+[[store]]
+key = "dbs:munition:agm-88-harm"
+source = "dengi-f-16-mlu"
+note = "APG-66(V)2A compatible AIM-120, JDAM/GBU et AGM-88 HARM"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+source = "dengi-f-16-mlu"
+note = "APG-66(V)2A compatible AIM-120, JDAM/GBU et AGM-88 HARM"
+
+[[loadout]]
+key = "defense-aerienne"
+name = "Défense aérienne : 2 AIM-120, 2 AIM-9, 2 réservoirs"
+items = [{ store = "dbs:munition:aim-120c", count = 2 }, { store = "dbs:munition:aim-9m", count = 2 }, { store = "dbs:munition:fuel-tank-370gal", count = 2 }]
+source = "kyivpost-f-16-2024"
+ref = "photo analysis"
+note = "F-16 ukrainien vu en photo. GBU-39 (probables) et nacelle ALQ-131 omises. Versions AIM-120B/C et AIM-9 ramenées aux clés de la liste"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[store]]
+key = "dbs:munition:agm-65g"
+nations = ["RO", "BE", "PT"]
+source = "wikipedia-agm-65"
+ref = "Export"
+note = "F-16 roumains, belges et portugais ; AGM-65G retenu (version des F-16 danois et néerlandais), version de ces pays non publiée ; Ukraine absente de la liste"
+
+[[store]]
+key = "dbs:munition:fuel-tank-370gal"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "deux réservoirs de 370 gallons sous les ailes ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-300gal"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "un réservoir de 300 gallons sous le fuselage ; emport choisi par le scénario"
+
+[image]
+file = "images/air/f-16am-mlu.webp"
+title = "RDAF General Dynamics F-16AM Fighting Falcon E-006 Royal International Air Tattoo 2024 01.jpg"
+author = "Julian Herzog (Website)"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:RDAF_General_Dynamics_F-16AM_Fighting_Falcon_E-006_Royal_International_Air_Tattoo_2024_01.jpg"
+
+[description]
+sources = ["wikipedia-f-16", "wikipedia-f-16-variants"]
+updated = "2026-11-30"
+en = '''The F-16AM is the modernised version of the early General Dynamics F-16A Fighting Falcon, the single-engine lightweight fighter that Belgium, Denmark, the Netherlands and Norway selected in 1975 in the so-called deal of the century and built under licence in Europe. In the 1990s these countries launched with the United States a Mid-Life Update (MLU) programme to bring their Block 15 and 20 aircraft close to the standard of the later F-16C: new mission computer, upgraded APG-66(V)2 radar, colour cockpit displays, compatibility with night vision goggles, a helmet sight and the AIM-120 AMRAAM missile.
+
+Later software updates added GPS navigation, Link 16 and modern precision-guided weapons. As the original operators move to the F-35, their F-16AMs find a second life: Portugal and Romania operate them, and Ukraine has received aircraft from Denmark, Norway, the Netherlands and Belgium since 2024.
+
+In STORM the F-16AM is a light multirole fighter, cheaper and less capable than the most recent versions, but still effective for air defence and strike missions.'''
+fr = '''Le F-16AM est la version modernisée des premiers General Dynamics F-16A Fighting Falcon, chasseur léger monoréacteur que la Belgique, le Danemark, les Pays-Bas et la Norvège choisissent en 1975 lors du « marché du siècle » et construisent sous licence en Europe. Dans les années 1990, ces pays lancent avec les États-Unis un programme de mise à niveau à mi-vie (MLU) pour rapprocher leurs appareils Block 15 et 20 du standard des F-16C plus récents : nouveau calculateur de mission, radar APG-66(V)2 amélioré, écrans couleur, compatibilité avec les jumelles de vision nocturne, viseur de casque et missile AIM-120 AMRAAM.
+
+Des mises à jour logicielles ajoutent ensuite la navigation GPS, la liaison 16 et des armements de précision modernes. À mesure que les utilisateurs d'origine passent au F-35, leurs F-16AM connaissent une seconde vie : le Portugal et la Roumanie les emploient, et l'Ukraine en reçoit du Danemark, de la Norvège, des Pays-Bas et de la Belgique depuis 2024.
+
+Dans STORM, le F-16AM est un chasseur multirôle léger, moins coûteux et moins performant que les versions récentes, mais encore efficace en défense aérienne comme en frappe.'''

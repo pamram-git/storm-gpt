@@ -1,0 +1,250 @@
+key = "tu-95ms"
+name = "Tu-95MS (Bear-H)"
+category = "bomber"
+nations = ["RU"]
+manufacturer = "Tupolev"
+official = "Ту-95МС"
+nato = "Bear-H"
+
+[in_service]
+value = 1981
+unit = "year"
+class = "P"
+source = "wikipedia-tu-95"
+note = "production en série du Tu-95MS à partir de 1981"
+
+[crew]
+value = 7
+unit = "persons"
+class = "P"
+source = "wikipedia-tu-95"
+note = "6 à 7"
+
+[length]
+value = 46.2
+unit = "m"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+
+[span]
+value = 50.1
+unit = "m"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+
+[height]
+value = 12.12
+unit = "m"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+
+[wing_area]
+value = 310.0
+unit = "m2"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+
+[mass_empty]
+value = 90000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+
+[mass_max]
+value = 188000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+
+[fuel_internal]
+value = 67200.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+
+[speed_max]
+value = 256.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+note = "925 km/h"
+
+[speed_cruise]
+value = 197.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+note = "710 km/h"
+
+[ceiling]
+value = 13716.0
+unit = "m"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+
+[range_ferry]
+value = 15000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+note = "15 000 km"
+
+[payload_max]
+value = 15000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-tu-95"
+ref = "Specifications"
+note = "jusqu à 15 000 kg d armement"
+
+[rcs_front]
+value = 94.3
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille bombardier (facteur de forme 1,5)"
+
+[rcs_side]
+value = 377.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille bombardier)"
+
+[rcs_rear]
+value = 142.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille bombardier)"
+
+[rcs_top]
+value = 472.0
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille bombardier)"
+
+[fuel_per_distance]
+value = 0.00448
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 20800.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[endurance]
+value = 76100.0
+unit = "s"
+class = "C"
+model = "endurance-from-range-v1"
+inputs = ["range_ferry", "speed_cruise"]
+note = "distance de convoyage / vitesse de croisière (débit d attente pris égal au débit de croisière)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[engine]]
+key = "dbs:engine:nk-12mp"
+count = 4
+source = "wikipedia-tu-95"
+note = "quatre turbopropulseurs NK-12, hélices contrarotatives à huit pales"
+
+[[store]]
+key = "dbs:munition:kh-101"
+source = "wikipedia-tu-95"
+note = "huit Kh-101/102 sur quatre pylônes doubles sous voilure"
+
+[store.count]
+value = 8
+unit = "1"
+class = "P"
+source = "wikipedia-tu-95"
+
+[[store]]
+key = "dbs:munition:kh-555"
+source = "wikipedia-kh-55"
+note = "lanceur rotatif MKU-5-6 en soute"
+
+[store.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-kh-55"
+note = "Tu-95MS16 : 6 Kh-55 sur le lanceur rotatif, 10 sous voilure (version Kh-55)"
+
+[[loadout]]
+key = "croisiere-kh555"
+name = "Soute : 6 Kh-555"
+items = [{ store = "dbs:munition:kh-555", count = 6 }]
+source = "wikipedia-tu-95"
+ref = "Modernisation"
+note = "charge interne maximale publiée. Les 8 Kh-101 sous voilure dépassent la charge utile indiquée : écartés"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[image]
+file = "images/air/tu-95ms.webp"
+title = "Tupolev Tu-95MS (4321423677).jpg"
+author = "Dmitry Terekhov from Odintsovo, Russian Federation"
+license = "CC BY-SA 2.0"
+license_url = "https://creativecommons.org/licenses/by-sa/2.0"
+page = "https://commons.wikimedia.org/wiki/File:Tupolev_Tu-95MS_(4321423677).jpg"
+
+[description]
+sources = ["wikipedia-tu-95", "wikipedia-nk-12", "wikipedia-kh-101"]
+updated = "2026-11-30"
+en = '''The Tupolev Tu-95 is a Soviet strategic bomber whose first flight dates back to 1952, making it one of the longest-serving combat aircraft in history. Four Kuznetsov NK-12 turboprops, the most powerful ever built, drive large contra-rotating propellers that give it a characteristic sound and make it the fastest propeller-driven aircraft in service, with an intercontinental range further extended by in-flight refuelling. Its swept wings and tall fin make its silhouette, nicknamed the Bear by NATO, instantly recognisable.
+
+The Tu-95MS, built in the 1980s on the airframe of the Tu-142 maritime patrol aircraft, is the cruise missile carrier version. It launches long-range Kh-55 cruise missiles from an internal rotary launcher and, on the modernised Tu-95MSM, conventional Kh-101 missiles carried under the wings, allowing it to strike from far beyond the reach of enemy air defences. It regularly flies long patrols near the airspace of NATO countries and Japan.
+
+Russia has used it since 2015 to fire cruise missiles at targets in Syria and, on a large scale, in Ukraine. In STORM the Tu-95MS is the main Russian strategic missile carrier, slow but with very long range.'''
+fr = '''Le Tupolev Tu-95 est un bombardier stratégique soviétique dont le premier vol remonte à 1952, ce qui en fait l'un des avions de combat à la plus longue carrière de l'histoire. Quatre turbopropulseurs Kouznetsov NK-12, les plus puissants jamais construits, entraînent de grandes hélices contrarotatives qui lui donnent un bruit caractéristique et en font l'avion à hélices le plus rapide en service, avec une autonomie intercontinentale encore prolongée par le ravitaillement en vol. Ses ailes en flèche et sa haute dérive rendent immédiatement reconnaissable sa silhouette, surnommée Bear par l'OTAN.
+
+Le Tu-95MS, construit dans les années 1980 sur la cellule de l'avion de patrouille maritime Tu-142, est la version porteuse de missiles de croisière. Il lance des missiles de croisière à longue portée Kh-55 depuis un lanceur rotatif interne et, sur le Tu-95MSM modernisé, des missiles conventionnels Kh-101 emportés sous les ailes, ce qui lui permet de frapper bien au-delà de la portée des défenses aériennes ennemies. Il effectue régulièrement de longues patrouilles près de l'espace aérien des pays de l'OTAN et du Japon.
+
+La Russie l'emploie depuis 2015 pour tirer des missiles de croisière sur des objectifs en Syrie et, massivement, en Ukraine. Dans STORM, le Tu-95MS est le principal porteur stratégique de missiles russe, lent mais à très long rayon d'action.'''

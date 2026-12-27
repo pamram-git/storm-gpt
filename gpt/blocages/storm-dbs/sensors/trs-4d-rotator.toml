@@ -1,0 +1,19 @@
+key = "trs-4d-rotator"
+name = "Hensoldt TRS-4D Rotator"
+kind = "radar-naval-volume-search"
+manufacturer = "Hensoldt"
+
+[range_max]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "hensoldt-trs-4d-rotator"
+ref = "Features"
+note = "poursuite d un avion de chasse au-delà de 100 km ; portée instrumentée 250 km"
+
+[tracks_max]
+value = 1000
+unit = "1"
+class = "P"
+source = "hensoldt-trs-4d-rotator"
+ref = "Features"

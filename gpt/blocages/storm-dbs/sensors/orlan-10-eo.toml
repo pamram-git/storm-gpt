@@ -1,0 +1,10 @@
+key = "orlan-10-eo"
+name = "Charge optronique de l'Orlan-10"
+kind = "electro-optical"
+manufacturer = "STC"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "wikipedia-orlan-10"
+note = "caméra de jour (appareil photo numérique reflex) et caméra thermique sur la charge utile de 6 kg"

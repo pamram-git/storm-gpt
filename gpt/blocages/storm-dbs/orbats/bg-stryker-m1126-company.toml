@@ -1,0 +1,16 @@
+key = "bg-stryker-m1126-company"
+name = "Рота на Stryker M1126"
+nations = ["BG"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:stryker-m1126"
+role = "line"
+
+[member.count]
+value = 14
+unit = "1"
+class = "E"
+like = "dbs:formation:us-stryker-m1126-company"
+why = "Même véhicule ; compagnie américaine à 14 Stryker M1126."
+note = "Bulgarie reçoit 183 Stryker ; organisation bulgare de la compagnie non publiée."

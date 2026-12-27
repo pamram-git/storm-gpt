@@ -1,0 +1,288 @@
+key = "bmp-3k"
+name = "BMP-3K (command)"
+category = "infantry-fighting-vehicle"
+nations = ["RU"]
+manufacturer = "Kurganmashzavod"
+official = "BMP-3K"
+derived_from = "dbs:ground:bmp-3"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "redstar-bmp-3k"
+note = "chef de véhicule, tireur, pilote"
+
+[troops]
+value = 3
+unit = "persons"
+class = "P"
+source = "redstar-bmp-3k"
+note = "trois postes de travail pour officiers, plus 2 sièges de réserve"
+
+[hull]
+value = "dbs:ground:bmp-3"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Variants : BMP-3K, variante de commandement tactique (radio, interphone et groupe électrogène supplémentaires, sans mitrailleuses de caisse)"
+
+[thermal_generation]
+value = 2
+unit = "1"
+class = "E"
+like = "dbs:ground:bmp-3"
+why = "même conduite de tir"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-bmp-3"
+ref = "Fire control"
+note = "même conduite de tir que le BMP-3"
+
+[visual_range]
+value = 4100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 252.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 378.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 252.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 378.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.0426
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "22 mm d'acier et 60 mm d'aluminium × 0,344"
+
+[armour_hull_front_ce]
+value = 0.0426
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "22 mm d'acier et 60 mm d'aluminium × 0,344"
+
+[armour_turret_front_ke]
+value = 0.0332
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front", "aluminium_turret_front"]
+note = "16 mm d'acier et 50 mm d'aluminium × 0,344"
+
+[armour_turret_front_ce]
+value = 0.0332
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front", "aluminium_turret_front"]
+note = "16 mm d'acier et 50 mm d'aluminium × 0,344"
+
+[armour_hull_side]
+value = 0.0148
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side", "aluminium_hull_side"]
+note = "0 mm d'acier et 43 mm d'aluminium × 0,344"
+
+[armour_top]
+value = 0.0052
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_top", "aluminium_top"]
+note = "0 mm d'acier et 15 mm d'aluminium × 0,344"
+
+[length]
+value = 7.14
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[width]
+value = 3.2
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[height]
+value = 2.4
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[mass_combat]
+value = 18700.0
+unit = "kg"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[power]
+value = 372850.0
+unit = "W"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[speed_max_road]
+value = 19.44
+unit = "m/s"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[speed_max_water]
+value = 2.78
+unit = "m/s"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[steel_hull_front]
+value = 0.022
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[aluminium_hull_front]
+value = 0.06
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[steel_turret_front]
+value = 0.016
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[aluminium_turret_front]
+value = 0.05
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[aluminium_hull_side]
+value = 0.043
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[aluminium_top]
+value = 0.015
+unit = "m"
+class = "C"
+model = "variant-structure-v1"
+inputs = ["hull"]
+note = "structure inchangée par rapport à dbs:ground:bmp-3 : valeur publiée de l'original"
+
+[[weapon]]
+key = "dbs:weapon:2a70"
+source = "redstar-bmp-3k"
+
+[[weapon]]
+key = "dbs:weapon:2a72"
+source = "redstar-bmp-3k"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-bmp-3"
+note = "PKT coaxiale seule (le BMP-3K n a pas les mitrailleuses de caisse)"
+
+[weapon.count]
+value = 2000
+unit = "1"
+class = "P"
+source = "wikipedia-bmp-3"
+note = "2 000 coups de la coaxiale du BMP-3"
+
+[[comm]]
+key = "dbs:comm:r-168-25u-2"
+source = "mirea-svyaz-tactical-2-3"
+note = "radio de véhicule du complexe R-168, qui arme les réseaux du bataillon motorisé, du bataillon de chars et du groupe d artillerie"
+
+[image]
+file = "images/ground/bmp-3k.webp"
+title = "BMP-3 (3).jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3ABMP-3_%283%29.jpg"
+
+[description]
+sources = ["wikipedia-bmp-3", "redstar-bmp-3k"]
+updated = "2026-11-30"
+en = '''The BMP-3K is the command version of the Russian BMP-3 infantry fighting vehicle, used by company and battalion commanders of motor rifle units. It keeps the turret and armament of the BMP-3, with the 100 mm gun-launcher and the 30 mm coaxial cannon, so that it can fight like the other vehicles of its unit.
+
+In place of most of the infantry compartment, the BMP-3K carries additional radios, navigation equipment and a generator, allowing the commander to stay in contact with his subordinates and with higher headquarters while on the move. Weighing about 19 tonnes, it is amphibious like the BMP-3. Its extra antennas can make it easier to identify, and therefore a priority target.
+
+In STORM the BMP-3K is a Russian command vehicle based on the BMP-3, which links its unit to the command network while keeping a full armament.'''
+fr = '''Le BMP-3K est la version de commandement du véhicule de combat d'infanterie russe BMP-3, utilisée par les commandants de compagnie et de bataillon des unités de fusiliers motorisés. Il garde la tourelle et l'armement du BMP-3, avec le canon-lanceur de 100 mm et le canon coaxial de 30 mm, afin de pouvoir combattre comme les autres véhicules de son unité.
+
+À la place de l'essentiel du compartiment des fantassins, le BMP-3K emporte des radios supplémentaires, des équipements de navigation et un groupe électrogène, ce qui permet au chef de rester en liaison avec ses subordonnés et l'échelon supérieur en roulant. D'environ 19 tonnes, il est amphibie comme le BMP-3. Ses antennes supplémentaires peuvent le rendre plus facile à identifier, et donc en faire une cible prioritaire.
+
+Dans STORM, le BMP-3K est un véhicule de commandement russe dérivé du BMP-3, qui relie son unité au réseau de commandement tout en gardant un armement complet.'''

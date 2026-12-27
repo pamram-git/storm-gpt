@@ -1,0 +1,15 @@
+key = "pl-k9-battalion"
+name = "Dywizjon artylerii samobieżnej K9"
+nations = ["PL"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:pl-k9-battery"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "E"
+like = "dbs:formation:pl-krab-battalion"
+why = "Même structure de dywizjon à trois batteries que le dywizjon Krab polonais."

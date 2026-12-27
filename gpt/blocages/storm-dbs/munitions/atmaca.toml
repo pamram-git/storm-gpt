@@ -1,0 +1,93 @@
+key = "atmaca"
+name = "Atmaca"
+kind = "anti-ship-missile"
+nations = ["TR"]
+manufacturer = "Roketsan"
+
+[mass]
+value = 750.0
+unit = "kg"
+class = "P"
+source = "roketsan-atmaca"
+note = "moins de 750 kg, valeur haute"
+
+[length]
+value = 5.2
+unit = "m"
+class = "P"
+source = "roketsan-atmaca-2024"
+note = "4,3 à 5,2 m selon roketsan-atmaca"
+
+[diameter]
+value = 0.37
+unit = "m"
+class = "P"
+source = "roketsan-atmaca-2024"
+note = "350 mm selon wikipedia-atmaca"
+
+[span]
+value = 1.4
+unit = "m"
+class = "P"
+source = "wikipedia-atmaca"
+
+[warhead_mass]
+value = 220.0
+unit = "kg"
+class = "P"
+source = "roketsan-atmaca"
+
+[warhead_type]
+value = "high explosive fragmentation with penetration"
+class = "P"
+source = "roketsan-atmaca"
+
+[guidance]
+value = "inertial and GPS midcourse with barometric and radar altimeters, active radar (RF) terminal seeker"
+class = "P"
+source = "roketsan-atmaca"
+
+[range_max]
+value = 250000.0
+unit = "m"
+class = "P"
+source = "roketsan-atmaca"
+
+[speed_cruise]
+value = 289.2
+unit = "m/s"
+class = "P"
+source = "janes-atmaca-2019"
+note = "vitesse d engagement subsonique de Mach 0,85 (340,3 m/s au niveau de la mer)"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 44000.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 370 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 83.3
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

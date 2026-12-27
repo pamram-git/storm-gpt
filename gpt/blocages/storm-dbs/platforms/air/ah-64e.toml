@@ -1,0 +1,286 @@
+key = "ah-64e"
+name = "AH-64E Apache Guardian"
+category = "attack-helicopter"
+nations = ["US", "GB", "NL", "PL"]
+manufacturer = "Boeing"
+rotor_layout = "single"
+
+[in_service]
+value = 2013
+unit = "year"
+class = "P"
+source = "wikipedia-ah-64"
+note = "première unité en février 2013"
+
+[length]
+value = 14.68
+unit = "m"
+class = "P"
+source = "des-ah-64e"
+ref = "Specifications"
+note = "fuselage ; 17,73 m rotors compris"
+
+[height]
+value = 4.72
+unit = "m"
+class = "P"
+source = "des-ah-64e"
+ref = "Specifications"
+
+[rotor_diameter]
+value = 14.63
+unit = "m"
+class = "P"
+source = "des-ah-64e"
+ref = "Specifications"
+
+[mass_empty]
+value = 5165.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+
+[mass_normal]
+value = 8006.0
+unit = "kg"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "masse brute"
+
+[mass_max]
+value = 10433.0
+unit = "kg"
+class = "P"
+source = "army-ah-64e"
+note = "23 000 livres"
+
+[fuel_internal]
+value = 1141.7
+unit = "kg"
+class = "P"
+source = "mod-uk-701-ah-64e"
+ref = "Fuel Tank Capacities"
+note = "2 517 livres (réservoirs avant et arrière)"
+
+[speed_max]
+value = 84.4
+unit = "m/s"
+class = "P"
+source = "army-ah-64e"
+note = "164 nœuds"
+
+[speed_cruise]
+value = 73.6
+unit = "m/s"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "143 nœuds"
+
+[range_internal]
+value = 476000.0
+unit = "m"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "avec le mât du radar Longbow"
+
+[ceiling]
+value = 6100.0
+unit = "m"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+note = "6 400 m selon la section performances"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-ah-64"
+ref = "Specifications"
+
+[rangefinder]
+value = "laser"
+class = "P"
+source = "wikipedia-tads-pnvs"
+note = "TADS : télémètre et désignateur laser"
+
+[thermal_generation]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-arrowhead"
+note = "M-TADS (Arrowhead) : caméras infrarouges à ondes longues de deuxième génération"
+
+[ir_suppressor]
+value = "fitted"
+class = "P"
+source = "armyrecognition-ah-64e"
+ref = "Survivability"
+note = "réduction de la signature infrarouge citée parmi les moyens de survie de l'AH-64E"
+
+[rcs_front]
+value = 1.05
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 2.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 1.26
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 3.14
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[visual_range]
+value = 8100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 2581.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:t700-ge-701d"
+count = 2
+source = "des-ah-64e"
+
+[[store]]
+key = "dbs:munition:agm-114r"
+source = "des-ah-64e"
+
+[store.count]
+value = 16
+unit = "1"
+class = "P"
+source = "des-ah-64e"
+note = "16 Hellfire, 70 roquettes Hydra-70 et 1 200 obus de 30 mm"
+
+[[weapon]]
+key = "dbs:weapon:m230"
+source = "des-ah-64e"
+
+[weapon.count]
+value = 1200
+unit = "1"
+class = "P"
+source = "des-ah-64e"
+
+[[sensor]]
+key = "dbs:sensor:an-apg-78"
+source = "northrop-longbow"
+note = "radar de conduite de tir monté au-dessus du rotor de l AH-64E"
+
+[[store]]
+key = "dbs:munition:hydra-70-m151"
+source = "wikipedia-hydra-70"
+note = "lance-roquettes M261 de 19 tubes sur les pylônes de l AH-64E"
+
+[store.count]
+value = 19
+unit = "1"
+class = "P"
+source = "wikipedia-hydra-70"
+note = "un lance-roquettes M261 de 19 tubes (dotation par défaut)"
+
+[[loadout]]
+key = "anti-armor"
+name = "Antichar"
+items = [{ store = "dbs:munition:agm-114r", count = 16 }]
+source = "wikipedia-ah-64"
+ref = "Mission loadouts"
+note = "configuration de mission publiée pour l'Apache : 16 Hellfire, 1 200 obus de 30 mm"
+
+[[loadout]]
+key = "covering-force"
+name = "Couverture"
+items = [{ store = "dbs:munition:agm-114r", count = 8 }, { store = "dbs:munition:hydra-70-m151", count = 38 }]
+source = "wikipedia-ah-64"
+ref = "Mission loadouts"
+note = "8 Hellfire et 38 roquettes Hydra 70, 1 200 obus de 30 mm"
+
+[[loadout]]
+key = "escort"
+name = "Escorte"
+items = [{ store = "dbs:munition:hydra-70-m151", count = 76 }]
+source = "wikipedia-ah-64"
+ref = "Mission loadouts"
+note = "76 roquettes Hydra 70, 1 200 obus de 30 mm"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "wikipedia-link-16"
+ref = "Some examples of platforms currently using the Link 16 capability"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/ah-64e.webp"
+title = "A Boeing AH-64E Apache Guardian (V6).jpg"
+author = "Phấn Nguyễn Thị"
+license = "CC0"
+license_url = "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
+page = "https://commons.wikimedia.org/wiki/File:A_Boeing_AH-64E_Apache_Guardian_(V6).jpg"
+
+[description]
+sources = ["wikipedia-ah-64"]
+updated = "2026-11-30"
+en = '''The AH-64E Apache Guardian is the latest production model of Boeing's AH-64 attack helicopter, whose first version flew in 1975 and reached US Army units in 1984. Developed as the AH-64D Block III and renamed in 2012, the E model began reaching the US Army in 2011–2013, the first unit to field it being at Joint Base Lewis-McChord.
+
+Compared with earlier Apaches it has more powerful engines and a new transmission, composite rotor blades, improved avionics and an open system architecture. Its crew of two can take control of the flight path, sensors and weapons of an unmanned aircraft. The mast-mounted Longbow radar finds and classifies targets while the helicopter hides behind cover, and the nose turret carries the TADS/PNVS sights. Armament combines Hellfire missiles, 70 mm rockets and a 30 mm M230 chain gun under the nose.
+
+Software versions followed: Version 6 entered US service in 2021 and Version 6.5 first flew in 2023. In Europe the AH-64E serves with the United Kingdom and the Netherlands, and Poland has ordered 96 of them. In STORM it is a heavy attack helicopter against armour and light vessels.'''
+fr = '''L'AH-64E Apache Guardian est le dernier modèle de série de l'hélicoptère d'attaque AH-64 de Boeing, dont la première version a volé en 1975 et rejoint les unités de l'US Army en 1984. Développé sous le nom d'AH-64D Block III puis rebaptisé en 2012, le modèle E est livré à l'US Army à partir de 2011-2013, la première unité équipée étant basée à Joint Base Lewis-McChord.
+
+Par rapport aux Apache précédents, il reçoit des moteurs plus puissants et une nouvelle transmission, des pales composites, une avionique améliorée et une architecture ouverte. Son équipage de deux peut prendre le contrôle de la trajectoire, des capteurs et des armes d'un drone. Le radar Longbow, placé au-dessus du rotor, détecte et classe les cibles pendant que l'hélicoptère reste caché derrière un couvert, et la tourelle avant porte les viseurs TADS/PNVS. L'armement associe missiles Hellfire, roquettes de 70 mm et canon M230 de 30 mm sous le nez.
+
+Des versions logicielles se succèdent : la version 6 entre en service aux États-Unis en 2021 et la version 6.5 vole en 2023. En Europe, l'AH-64E sert au Royaume-Uni et aux Pays-Bas, et la Pologne en a commandé 96. Dans STORM, c'est un hélicoptère d'attaque lourd contre les blindés et les petits navires.'''

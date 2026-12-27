@@ -1,0 +1,185 @@
+key = "project-955"
+name = "Project 955 Borei (Dolgorukiy)"
+official = "Проект 955 «Борей»"
+nato = "Borei"
+category = "ssbn"
+nations = ["RU"]
+manufacturer = "Sevmash (bureau d'études Rubin)"
+
+[in_service]
+value = 2012
+unit = "year"
+class = "P"
+source = "wikipedia-borei-class"
+note = "Yury Dolgorukiy admis fin 2012 (tableau de Wikipedia ; le texte donne le 10 janvier 2013), Alexander Nevsky 2013, Vladimir Monomakh 2014"
+
+[length]
+value = 170.0
+unit = "m"
+class = "P"
+source = "wikipedia-borei-class"
+
+[beam]
+value = 13.5
+unit = "m"
+class = "P"
+source = "wikipedia-borei-class"
+
+[draught]
+value = 10.0
+unit = "m"
+class = "P"
+source = "wikipedia-borei-class"
+
+[displacement_surfaced]
+value = 14720000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-borei-class"
+note = "14 720 t"
+
+[displacement_submerged]
+value = 24000000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-borei-class"
+note = "24 000 t"
+
+[speed_max_surfaced]
+value = 7.72
+unit = "m/s"
+class = "P"
+source = "wikipedia-borei-class"
+note = "15 nœuds"
+
+[speed_max_submerged]
+value = 14.92
+unit = "m/s"
+class = "P"
+source = "wikipedia-borei-class"
+note = "29 nœuds"
+
+[depth_operational]
+value = 400.0
+unit = "m"
+class = "P"
+source = "wikipedia-borei-class"
+note = "immersion d essai de 400 m"
+
+[power]
+value = 37285000.0
+unit = "W"
+class = "P"
+source = "wikipedia-borei-class"
+note = "turbine à vapeur de 50 000 ch (SHP) sur un réacteur OK-650V ; une pompe-hélice"
+
+[crew]
+value = 107
+unit = "persons"
+class = "P"
+source = "wikipedia-borei-class"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "wikipedia-borei-class"
+note = "un réacteur nucléaire OK-650V"
+
+[rcs_mean]
+value = 6440.0
+unit = "m2"
+class = "C"
+model = "rcs-sub-surfaced-v1"
+inputs = ["displacement_submerged", "displacement_surfaced"]
+note = "médiane à incidence rasante, à 3 GHz, sous-marin en surface : formule de Skolnik appliquée au volume émergé (déplacement en plongée − en surface = 9280 t), × 0,08 (recalage sur la mesure NRL de 1966, DTIC AD0829538 : 23 dBsm par le travers) ; varie comme la racine de la fréquence"
+
+[rcs_front]
+value = 3220.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER de face : SER médiane × 0,5"
+
+[rcs_side]
+value = 12900.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le travers : SER médiane × 2"
+
+[rcs_rear]
+value = 3860.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par l'arrière : SER médiane × 0,6"
+
+[rcs_top]
+value = 6440.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_mean"]
+note = "SER par le dessus : SER médiane × 1"
+
+[target_strength]
+value = 25.0
+unit = "dB"
+class = "C"
+model = "sonar-ts-v1"
+inputs = ["category"]
+note = "indice de cible typique d'un sous-marin par le travers, même valeur pour tous les aspects (version 1)"
+
+[[ship]]
+name = "Yury Dolgorukiy"
+pennant = "K-535"
+commissioned = 2012
+status = "active"
+source = "wikipedia-borei-class"
+note = "flotte du Nord"
+
+[[ship]]
+name = "Alexander Nevsky"
+pennant = "K-550"
+commissioned = 2013
+status = "active"
+source = "wikipedia-borei-class"
+note = "flotte du Pacifique"
+
+[[ship]]
+name = "Vladimir Monomakh"
+pennant = "K-551"
+commissioned = 2014
+status = "active"
+source = "wikipedia-borei-class"
+note = "flotte du Pacifique"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-borei-class"]
+updated = "2026-12-17"
+en = '''The Borei class (Project 955) is the Russian Navy's current generation of nuclear-powered ballistic missile submarines, designed by the Rubin bureau and built by Sevmash at Severodvinsk to replace the Soviet Delta and Typhoon classes. The lead boat, Yury Dolgorukiy, entered service at the turn of 2012-2013, followed by Alexander Nevsky (2013) and Vladimir Monomakh (2014). The three original boats are shared between the Northern and Pacific fleets and form part of Russia's sea-based nuclear deterrent.
+
+Each boat is about 170 metres long, displaces some 24,000 tonnes submerged and has a crew of about 107. A single OK-650V reactor drives a pump-jet, giving a published speed of about 29 knots submerged and a test depth of 400 metres. Sources describe 16 RSM-56 Bulava ballistic missiles, plus torpedo tubes in the bow; the published count of tubes differs between variants and sources. The improved Project 955A (Borei-A) followed from 2020.
+
+In STORM the Project 955 is a large, quiet strategic submarine. Its ballistic missiles are not modelled, as nuclear warfare is outside the scope of the simulation, and the boat has no modelled weapons: it is a high-value target to protect or to hunt.'''
+fr = '''La classe Borei (projet 955) est la génération actuelle de sous-marins nucléaires lanceurs d'engins de la marine russe, conçue par le bureau Roubine et construite par Sevmash à Severodvinsk pour remplacer les classes soviétiques Delta et Typhoon. Le chef de file, le Iouri Dolgorouki, est entré en service à la charnière de 2012 et 2013, suivi de l'Alexandre Nevski (2013) et du Vladimir Monomakh (2014). Les trois bâtiments d'origine sont répartis entre les flottes du Nord et du Pacifique et font partie de la dissuasion nucléaire océanique de la Russie.
+
+Chaque bâtiment mesure environ 170 mètres, déplace quelque 24 000 tonnes en plongée et compte environ 107 hommes d'équipage. Un seul réacteur OK-650V entraîne une pompe-hélice, pour une vitesse publiée d'environ 29 nœuds en plongée et une immersion d'essai de 400 mètres. Les sources décrivent 16 missiles balistiques RSM-56 Boulava et des tubes lance-torpilles à l'avant ; le nombre de tubes publié diffère selon les variantes et les sources. Le projet 955A (Borei-A), amélioré, a suivi à partir de 2020.
+
+Dans STORM, le projet 955 est un grand sous-marin stratégique très discret. Ses missiles balistiques ne sont pas modélisés, la guerre nucléaire étant hors du champ de la simulation, et le bâtiment n'a aucune arme modélisée : c'est une cible de grande valeur à protéger ou à traquer.'''
+
+[image]
+file = "images/subsurface/project-955.webp"
+title = "A Borei class submarine at sea.jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:A_Borei_class_submarine_at_sea.jpg"

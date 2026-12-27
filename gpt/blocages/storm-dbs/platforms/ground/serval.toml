@@ -1,0 +1,177 @@
+key = "serval"
+name = "VBMR-L Serval"
+category = "armoured-personnel-carrier"
+nations = ["FR"]
+manufacturer = "KNDS France, Texelis"
+official = "Véhicule blindé multi-rôles léger Serval"
+
+[in_service]
+value = 2022
+unit = "year"
+class = "P"
+source = "wikipedia-serval"
+note = "premières livraisons en mai 2022 ; 978 commandés pour Scorpion"
+
+[length]
+value = 6.5
+unit = "m"
+class = "P"
+source = "wikipedia-serval"
+
+[width]
+value = 2.53
+unit = "m"
+class = "P"
+source = "wikipedia-serval"
+
+[height]
+value = 2.46
+unit = "m"
+class = "P"
+source = "wikipedia-serval"
+note = "au toit ; 3,5 m au tourelleau"
+
+[mass_combat]
+value = 17000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-serval"
+note = "15 à 17 t"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-serval"
+note = "2 ou 3"
+
+[troops]
+value = 8
+unit = "persons"
+class = "P"
+source = "wikipedia-serval"
+note = "jusqu à 8"
+
+[power]
+value = 280000.0
+unit = "W"
+class = "P"
+source = "wikipedia-serval"
+note = "diesel Cummins ISLe375-30 de 375 ch"
+
+[speed_max_road]
+value = 27.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-serval"
+note = "100 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-serval"
+
+[threat_hull_front]
+value = 0.032
+unit = "m"
+class = "P"
+source = "wikipedia-14-5x114"
+ref = "Cartridge types"
+note = "niveau 4 STANAG 4569 de série (Wikipedia, Serval), kits de surblindage en option : 14,5 mm B-32, 32 mm à 500 m"
+
+[visual_range]
+value = 4200.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 209.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 314.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 209.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 314.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_front_ce]
+value = 0.032
+unit = "m"
+class = "C"
+model = "threat-rha-v1"
+inputs = ["threat_hull_front"]
+note = "pénétration de la menace arrêtée"
+
+[armour_hull_side]
+value = 0.01
+unit = "m"
+class = "C"
+model = "side-category-v1"
+inputs = ["category"]
+note = "médiane des protections latérales publiées de 5 véhicule(s) de la même catégorie"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "wikipedia-serval"
+note = "tourelleau téléopéré, mitrailleuse de 12,7 mm (ou 7,62 mm, ou lance-grenades de 40 mm)"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-serval"]
+updated = "2026-12-01"
+en = '''The VBMR-L Serval (véhicule blindé multi-rôles léger) is the French four-wheeled light armoured vehicle of the Scorpion programme, designed by KNDS France and Texelis. Lighter and more compact than the Griffon, it was delivered from May 2022 and is ordered in large numbers to replace part of the VAB and VBL fleets; Belgium, Croatia and Luxembourg have also chosen it.
+
+Weighing 15 to 17 tonnes, the Serval carries two or three crew and up to eight soldiers. Its armour meets STANAG 4569 level 4 as standard and can be reinforced. Its remote weapon station carries a 7.62 mm or 12.7 mm machine gun or a 40 mm grenade launcher. Many versions are planned: reconnaissance, command, electronic warfare, mortar carrier, anti-tank with Akeron MP missiles, and air defence versions with Mistral 3 missiles or a 30 mm counter-drone turret. Like the Griffon, it shares the Scorpion digital system.
+
+In STORM the Serval is a light, fast armoured vehicle for transport, liaison and support, better protected than older light vehicles but lightly armed in its basic version.'''
+fr = '''Le VBMR-L Serval (véhicule blindé multi-rôles léger) est le véhicule blindé léger français à quatre roues du programme Scorpion, conçu par KNDS France et Texelis. Plus léger et plus compact que le Griffon, il est livré à partir de mai 2022 et commandé en grand nombre pour remplacer une partie des parcs de VAB et de VBL ; la Belgique, la Croatie et le Luxembourg l'ont aussi choisi.
+
+De 15 à 17 tonnes, le Serval emporte deux ou trois membres d'équipage et jusqu'à huit soldats. Son blindage atteint de série le niveau 4 de la norme STANAG 4569 et peut être renforcé. Son tourelleau téléopéré porte une mitrailleuse de 7,62 mm ou de 12,7 mm ou un lance-grenades de 40 mm. De nombreuses versions sont prévues : reconnaissance, commandement, guerre électronique, porte-mortier, antichar avec missiles Akeron MP, et versions de défense sol-air avec missiles Mistral 3 ou tourelle anti-drones de 30 mm. Comme le Griffon, il partage le système numérique Scorpion.
+
+Dans STORM, le Serval est un blindé léger et rapide de transport, de liaison et d'appui, mieux protégé que les anciens véhicules légers mais faiblement armé dans sa version de base.'''
+
+[image]
+file = "images/ground/serval.webp"
+title = "Armée de terre - VBMR-L Serval (14 juillet 2023).jpg"
+author = "Kevin.B"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Arm%C3%A9e_de_terre_-_VBMR-L_Serval_(14_juillet_2023).jpg"

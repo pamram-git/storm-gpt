@@ -1,0 +1,262 @@
+key = "mh-60r"
+name = "MH-60R Seahawk"
+category = "naval-helicopter"
+nations = ["US", "NO", "DK", "ES", "GR"]
+manufacturer = "Sikorsky (Lockheed Martin)"
+official = "MH-60R"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-seahawk"
+note = "déployé par l US Navy en 2006"
+
+[length]
+value = 19.71
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "famille SH-60"
+
+[rotor_diameter]
+value = 16.36
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[height]
+value = 5.23
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[mass_empty]
+value = 6895.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[mass_max]
+value = 9926.0
+unit = "kg"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[fuel_volume]
+value = 2.23
+unit = "m3"
+class = "P"
+source = "airforce-technology-mh-60r"
+note = "réservoirs autoobturants de 2 230 litres"
+
+[fuel_type]
+value = "kerosene"
+class = "P"
+source = "airforce-technology-mh-60r"
+
+[speed_max]
+value = 75.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "270 km/h"
+
+[speed_cruise]
+value = 46.67
+unit = "m/s"
+class = "P"
+source = "airforce-technology-mh-60r"
+note = "168 km/h"
+
+[range_internal]
+value = 830000.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "450 milles nautiques"
+
+[ceiling]
+value = 3700.0
+unit = "m"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-seahawk"
+ref = "Specifications"
+note = "3 ou 4"
+
+[rcs_front]
+value = 6.41
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 12.8
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 7.69
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 19.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 9000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 1780.0
+unit = "kg"
+class = "C"
+model = "fuel-volume-v1"
+inputs = ["fuel_volume", "fuel_type"]
+note = "volume publié × masse volumique usuelle (kérosène, 0,80 kg/L)"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 1485.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:t700-ge-401c"
+count = 2
+source = "wikipedia-seahawk"
+
+[[sensor]]
+key = "dbs:sensor:aps-153"
+source = "telephonics-aps-153"
+
+[[sensor]]
+key = "dbs:sensor:aqs-22"
+source = "wikipedia-seahawk"
+note = "bouées acoustiques et boule optronique non saisies"
+
+[[store]]
+key = "dbs:munition:mk-54"
+source = "wikipedia-seahawk"
+note = "jusqu à deux torpilles légères"
+
+[store.count]
+value = 2
+unit = "1"
+class = "P"
+source = "wikipedia-seahawk"
+
+[[store]]
+key = "dbs:munition:agm-114r"
+source = "wikipedia-seahawk"
+note = "quatre Hellfire sur le MH-60R"
+
+[store.count]
+value = 4
+unit = "1"
+class = "P"
+source = "wikipedia-seahawk"
+
+[[weapon]]
+key = "dbs:weapon:m2hb"
+source = "navy-au-gau-21"
+note = "mitrailleuse GAU-21 de 12,7 mm (famille M3M) employée sur les MH-60R australiens ; le DOT&E (rapport 2015) cite des mitrailleuses de bord sans les nommer ; nombre d affûts non publié"
+
+[[loadout]]
+key = "asm"
+name = "Lutte anti-sous-marine : 2 torpilles Mk 54"
+items = [{ store = "dbs:munition:mk-54", count = 2 }]
+source = "wikipedia-seahawk"
+ref = "Armament"
+note = "charge maximale publiée"
+
+[[loadout]]
+key = "anti-surface"
+name = "Anti-surface : 4 Hellfire"
+items = [{ store = "dbs:munition:agm-114r", count = 4 }]
+source = "wikipedia-seahawk"
+ref = "Armament"
+note = "version du Hellfire non précisée"
+
+[[loadout]]
+key = "anti-surface-renforcee"
+name = "Anti-surface renforcée : 8 Hellfire"
+items = [{ store = "dbs:munition:agm-114r", count = 8 }]
+source = "naval-technology-mh-60r"
+ref = "Armament"
+note = "version du Hellfire non précisée"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[image]
+file = "images/air/mh-60r.webp"
+title = "HSM-37 MH-60R approaches INS Visakhapatnam (D66).jpg"
+author = "Lt. j.g. Alexandra Morris (U.S. Navy)"
+license = "Public domain"
+page = "https://commons.wikimedia.org/wiki/File:HSM-37_MH-60R_approaches_INS_Visakhapatnam_(D66).jpg"
+
+[description]
+sources = ["wikipedia-seahawk"]
+updated = "2026-11-30"
+en = '''The Sikorsky MH-60R Seahawk is the multi-mission naval helicopter of the US Navy and of a growing number of allied navies. It belongs to the family derived from the UH-60 Black Hawk army helicopter, adapted for ship operations with folding rotor blades and tail, a deck-landing system, corrosion protection and twin General Electric T700 turboshafts. The MH-60R first flew in 2001 and entered service in the mid-2000s, replacing the SH-60B and SH-60F.
+
+Its mission system combines a multi-mode search radar, a low-frequency active dipping sonar, sonobuoys, an electro-optical and infrared turret and an electronic support measures suite, all networked with its ship through a data link. It hunts submarines with Mk 54 torpedoes and engages small surface vessels with Hellfire missiles and machine guns, while also performing search and rescue and logistic tasks.
+
+Besides the United States it serves with Australia, Denmark, Spain, Greece, Norway, India, South Korea and Saudi Arabia. In STORM the MH-60R is the anti-submarine and anti-surface helicopter of many Western frigates and destroyers.'''
+fr = '''Le Sikorsky MH-60R Seahawk est l'hélicoptère naval multimission de l'US Navy et d'un nombre croissant de marines alliées. Il appartient à la famille dérivée de l'hélicoptère de l'armée de terre UH-60 Black Hawk, adaptée à l'emploi embarqué avec pales et poutre de queue repliables, système d'appontage, protection contre la corrosion et deux turbomoteurs General Electric T700. Le MH-60R vole pour la première fois en 2001 et entre en service au milieu des années 2000, en remplacement des SH-60B et SH-60F.
+
+Son système de mission associe un radar de recherche multimode, un sonar trempé actif basse fréquence, des bouées acoustiques, une tourelle électro-optique et infrarouge et une suite d'écoute électronique, le tout relié à son navire par liaison de données. Il chasse les sous-marins avec des torpilles Mk 54 et engage les petites embarcations avec des missiles Hellfire et des mitrailleuses, tout en assurant recherche et sauvetage et missions logistiques.
+
+Outre les États-Unis, il sert en Australie, au Danemark, en Espagne, en Grèce, en Norvège, en Inde, en Corée du Sud et en Arabie saoudite. Dans STORM, le MH-60R est l'hélicoptère anti-sous-marin et antisurface de nombreuses frégates et destroyers occidentaux.'''

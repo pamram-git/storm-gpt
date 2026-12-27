@@ -1,0 +1,100 @@
+key = "kh-32"
+name = "Kh-32"
+official = "Х-32"
+nato = "AS-4 Kitchen"
+kind = "anti-ship-missile"
+nations = ["RU"]
+manufacturer = "Raduga"
+
+[in_service]
+value = 2016
+unit = "year"
+class = "P"
+source = "wikipedia-kh-32"
+note = "admis au service en 2016 selon le texte de l encyclopédie (l encadré indique une production dans les années 1990)"
+
+[mass]
+class = "E"
+value = 5820.0
+unit = "kg"
+like = "dbs:munition:kh-22"
+why = "masse non publiée dans une source admise ; le Kh-32 reprend la cellule du Kh-22 aux dimensions externes identiques, avec un moteur plus puissant et un réservoir agrandi ; masse du Kh-22 retenue"
+
+[length]
+value = 11.65
+unit = "m"
+class = "P"
+source = "wikipedia-kh-32"
+note = "même corps que le Kh-22, dimensions externes identiques"
+
+[diameter]
+value = 0.92
+unit = "m"
+class = "P"
+source = "wikipedia-kh-32"
+note = "même corps que le Kh-22, dimensions externes identiques"
+
+[warhead_mass]
+value = 500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-kh-32"
+note = "charge réduite à 500 kg pour gagner en portée (1 000 kg pour le Kh-22) ; non publiée officiellement"
+
+[range_max]
+value = 1000000.0
+unit = "m"
+class = "P"
+source = "wikipedia-kh-32"
+note = "estimation de 600 à 1 000 km, haut de fourchette retenu (Army Recognition : environ 1 000 km, présumés) ; aucune portée officielle publiée"
+
+[speed_max]
+value = 1556.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-kh-32"
+note = "Mach 3,5 à 4,6 selon l encadré, haut de fourchette (Mach 4,6) retenu ; Defence Express estime Mach 4 à 5 selon le profil ; estimations, pas de valeur officielle"
+
+[cruise_altitude]
+value = 40000.0
+unit = "m"
+class = "P"
+source = "armyrecognition-kh-32"
+note = "monte à environ 40 km puis plonge sur la cible sous un angle fort"
+
+[guidance]
+value = "inertial, active radar terminal"
+class = "P"
+source = "wikipedia-kh-32"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[seeker_range]
+value = 109500.0
+unit = "m"
+class = "C"
+model = "seeker-aperture-v1"
+inputs = ["diameter", "guidance"]
+note = "diamètre 920 mm × 119.0 km par mètre, moyenne des autodirecteurs radar actifs publiés (kh-35u) contre un navire"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 189.0
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

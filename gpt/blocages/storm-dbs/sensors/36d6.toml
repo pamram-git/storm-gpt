@@ -1,0 +1,24 @@
+key = "36d6"
+name = "36D6 Tin Shield (veille du S-300PS)"
+official = "36Д6 (ST-68U)"
+kind = "radar-ground-air-search"
+manufacturer = "Iskra (Zaporijjia)"
+
+[band]
+value = "S"
+class = "P"
+source = "ausairpower-acquisition-gci"
+note = "famille ST-68U"
+
+[range_max]
+value = 150000.0
+unit = "m"
+class = "P"
+source = "aviationweek-russian-radars"
+note = "détection jusqu à 150 km"
+
+[tracks_max]
+value = 100
+unit = "1"
+class = "P"
+source = "aviationweek-russian-radars"

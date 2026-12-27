@@ -1,0 +1,40 @@
+key = "xx-industrial-site"
+name = "Site industriel (gabarit)"
+nations = []
+echelon = "site"
+
+[[member]]
+key = "dbs:facility:industrial-building"
+role = "plant"
+
+[member.count]
+value = 4
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:warehouse"
+role = "depot"
+
+[member.count]
+value = 2
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"
+
+[[member]]
+key = "dbs:facility:fuel-tank"
+role = "fuel"
+
+[member.count]
+value = 2
+unit = "1"
+class = "C"
+model = "facility-template-v1"
+inputs = ["echelon"]
+note = "gabarit de jeu, sans référence à une installation réelle"

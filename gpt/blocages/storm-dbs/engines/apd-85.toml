@@ -1,0 +1,11 @@
+key = "apd-85"
+name = "APD-85"
+kind = "piston"
+manufacturer = "inconnu"
+
+[power_max]
+value = 63400.0
+unit = "W"
+class = "P"
+source = "unian-forpost-r"
+note = "85 ch, moteur russe du Forpost-R (Interfax le nomme)"

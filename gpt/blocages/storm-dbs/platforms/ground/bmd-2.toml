@@ -1,0 +1,257 @@
+key = "bmd-2"
+name = "BMD-2"
+category = "infantry-fighting-vehicle"
+nations = ["RU"]
+manufacturer = "Volgograd Tractor Plant"
+official = "БМД-2"
+
+[in_service]
+value = 1985
+unit = "year"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Introduction"
+note = "entré en service aéroporté en 1985 ; employé par les troupes aéroportées russes, en Ukraine depuis 2022 ; 410 BMD-2 russes perdus au 05/11/2025 (Oryx) ; premier lot de BMD-2M livré en mai 2026, fiche du BMD-2 d origine"
+
+[mass_combat]
+value = 11500.0
+unit = "kg"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+
+[length]
+value = 5.91
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+note = "canon vers l avant ; 5,40 m pour la caisse"
+
+[width]
+value = 2.63
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+
+[height]
+value = 1.97
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+note = "suspension relevée ; 1,62 m suspension abaissée"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+note = "pilote et tireur"
+
+[troops]
+value = 5
+unit = "persons"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+note = "cinq fantassins dont le chef de groupe et le mitrailleur de caisse (texte) ; 6 dans le tableau de l article"
+
+[power]
+value = 180000.0
+unit = "W"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+note = "diesel 5D-20 de 241 ch (180 kW)"
+
+[speed_max_road]
+value = 22.22
+unit = "m/s"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+note = "80 km/h ; 40 km/h en tout-terrain"
+
+[speed_max_water]
+value = 2.78
+unit = "m/s"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+note = "10 km/h"
+
+[range_road]
+value = 450000.0
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Specifications"
+
+[aluminium_turret_front]
+value = 0.007
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Armour"
+note = "tourelle en alliage d aluminium soudé de 7 mm"
+
+[aluminium_hull_front]
+value = 0.015
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Armour"
+note = "avant de caisse de 15 mm"
+
+[aluminium_hull_side]
+value = 0.01
+unit = "m"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Armour"
+note = "reste de la caisse : 10 mm"
+
+[rangefinder]
+value = "optical"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Sights and vision"
+note = "viseur de tireur de même type que celui du BMP-2, sans télémètre laser cité"
+
+[visual_range]
+value = 3400.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 172.0
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 258.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 172.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 258.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[armour_hull_front_ke]
+value = 0.0052
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 15 mm d'aluminium × 0,344"
+
+[armour_hull_front_ce]
+value = 0.0052
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_front", "aluminium_hull_front"]
+note = "0 mm d'acier et 15 mm d'aluminium × 0,344"
+
+[armour_turret_front_ke]
+value = 0.0024
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front", "aluminium_turret_front"]
+note = "0 mm d'acier et 7 mm d'aluminium × 0,344"
+
+[armour_turret_front_ce]
+value = 0.0024
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_turret_front", "aluminium_turret_front"]
+note = "0 mm d'acier et 7 mm d'aluminium × 0,344"
+
+[armour_hull_side]
+value = 0.0034
+unit = "m"
+class = "C"
+model = "aluminium-rha-v1"
+inputs = ["steel_hull_side", "aluminium_hull_side"]
+note = "0 mm d'acier et 10 mm d'aluminium × 0,344"
+
+[[weapon]]
+key = "dbs:weapon:2a42"
+source = "wikipedia-bmd-2"
+ref = "Armament"
+note = "canon de 30 mm 2A42 ; lanceur pivotant 9P135M facultatif pour missiles 9M113 Konkurs ou 9M111 Fagot, nombre de missiles non publié, non modélisé"
+
+[weapon.count]
+value = 300
+unit = "1"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Armament"
+note = "300 coups : 180 perforants et 120 explosifs"
+
+[[weapon]]
+key = "dbs:weapon:pkt"
+source = "wikipedia-bmd-2"
+ref = "Armament"
+note = "PKT coaxiale de 7,62 mm ; une seconde PKT de caisse, dotation non séparée"
+
+[weapon.count]
+value = 2940
+unit = "1"
+class = "P"
+source = "wikipedia-bmd-2"
+ref = "Armament"
+note = "2 940 coups pour la PKT coaxiale"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio du chef de groupe R-123M (Wikipedia) non saisie dans la base : radio moyenne des radios publiées"
+
+[image]
+file = "images/ground/bmd-2.webp"
+title = "BMD-2 - 137AirborneRegiment01.jpg"
+author = "Vitaly V. Kuzmin"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0/"
+page = "https://commons.wikimedia.org/wiki/File:BMD-2_-_137AirborneRegiment01.jpg"
+
+[description]
+sources = ["wikipedia-bmd-2"]
+updated = "2026-12-03"
+en = '''The BMD-2 is a Soviet airborne infantry fighting vehicle built by the Volgograd Tractor Plant. It entered service with the airborne forces in 1985 and is used by the Russian airborne troops, including in Ukraine since 2022. This entry covers the original BMD-2, not the modernised BMD-2M, whose first batch was delivered in May 2026.
+
+The vehicle is an airborne design: it weighs 11.5 tonnes, measures 5.91 m long with the gun forward, 2.63 m wide and 1.97 m high with the suspension raised. A 180 kW diesel gives 80 km/h on roads and 10 km/h afloat, with a road range of 450 km. Two crew, driver and gunner, carry five infantrymen. The armour is welded aluminium alloy, 15 mm on the hull front, 10 mm elsewhere on the hull and 7 mm on the turret. The turret mounts a 30 mm 2A42 cannon with 300 rounds and a coaxial 7.62 mm PKT with 2 940 rounds. An optional launcher can fire Konkurs or Fagot anti-tank missiles; it is not modelled.
+
+In STORM the BMD-2 is a light airborne vehicle for paratroop units, and its main limitation is its thin aluminium armour, only 7 to 15 mm thick.'''
+fr = '''Le BMD-2 est un véhicule de combat d'infanterie aéroporté soviétique, construit par l'usine de tracteurs de Volgograd. Il est entré en service dans les troupes aéroportées en 1985 et est employé par les troupes aéroportées russes, y compris en Ukraine depuis 2022. Cette fiche décrit le BMD-2 d'origine, non le BMD-2M modernisé, dont le premier lot a été livré en mai 2026.
+
+Le véhicule est conçu pour l'aéroportage : il pèse 11,5 tonnes et mesure 5,91 m de long canon en avant, 2,63 m de large et 1,97 m de haut suspension relevée. Un diesel de 180 kW donne 80 km/h sur route et 10 km/h en flottaison, avec 450 km d'autonomie sur route. Deux hommes d'équipage, pilote et tireur, emmènent cinq fantassins. Le blindage est en alliage d'aluminium soudé : 15 mm à l'avant de la caisse, 10 mm sur le reste de la caisse et 7 mm sur la tourelle. La tourelle porte un canon de 30 mm 2A42 avec 300 coups et une PKT coaxiale de 7,62 mm avec 2 940 coups. Un lanceur facultatif peut tirer des missiles antichars Konkurs ou Fagot ; il n'est pas modélisé.
+
+Dans STORM, le BMD-2 est un véhicule aéroporté léger pour les unités parachutistes, et sa principale limite est son mince blindage en aluminium, de 7 à 15 mm d'épaisseur seulement.'''

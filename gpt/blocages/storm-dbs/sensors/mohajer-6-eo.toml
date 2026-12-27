@@ -1,0 +1,10 @@
+key = "mohajer-6-eo"
+name = "Tourelle optronique du Mohajer-6"
+kind = "electro-optical"
+manufacturer = "inconnu"
+
+[thermal]
+value = "yes"
+class = "P"
+source = "odin-mohajer-6"
+note = "tourelle électro-optique et infrarouge multispectrale avec télémètre et désignateur laser ; caméra frontale de navigation"

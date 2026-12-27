@@ -1,0 +1,11 @@
+key = "pw210a"
+name = "Pratt & Whitney Canada PW210A"
+kind = "turboshaft"
+manufacturer = "Pratt & Whitney Canada"
+
+[power_max]
+value = 876000.0
+unit = "W"
+class = "P"
+source = "leonardo-aw169m-brochure"
+note = "puissance de décollage (30 min) de 876 kW (1 175 ch) ; 686 kW en continu ; 735 kW (classe 1 000 ch) selon wikipedia-aw169 ; régulation numérique FADEC"

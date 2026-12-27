@@ -1,0 +1,197 @@
+key = "as532-cougar"
+name = "Eurocopter AS532 UL Cougar"
+category = "utility-helicopter"
+nations = ["FR", "NL", "CH", "ES", "TR", "RO", "BG", "SI", "AL"]
+manufacturer = "Eurocopter (Airbus Helicopters)"
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "wikipedia-cougar"
+note = "modernisation de 23 Cougar de l armée de Terre et 3 de l armée de l Air lancée en 2012"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-cougar"
+note = "jusqu à 29 soldats selon la version"
+
+[troops]
+value = 29
+unit = "persons"
+class = "P"
+source = "wikipedia-cougar"
+note = "jusqu à 29 soldats selon la version"
+
+[transport_mass]
+value = 4650.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cougar"
+note = "charge utile maximale publiée, identique à payload_max"
+
+[length]
+value = 15.53
+unit = "m"
+class = "P"
+source = "wikipedia-cougar"
+
+[height]
+value = 4.92
+unit = "m"
+class = "P"
+source = "wikipedia-cougar"
+
+[rotor_diameter]
+value = 15.6
+unit = "m"
+class = "P"
+source = "wikipedia-cougar"
+
+[mass_empty]
+value = 4350.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cougar"
+
+[mass_max]
+value = 9000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cougar"
+
+[payload_max]
+value = 4650.0
+unit = "kg"
+class = "P"
+source = "wikipedia-cougar"
+
+[speed_max]
+value = 69.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-cougar"
+note = "249 km/h"
+
+[speed_cruise]
+value = 66.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-cougar"
+note = "239 km/h"
+
+[range_internal]
+value = 573000.0
+unit = "m"
+class = "P"
+source = "wikipedia-cougar"
+
+[ceiling]
+value = 3450.0
+unit = "m"
+class = "P"
+source = "wikipedia-cougar"
+
+[rcs_front]
+value = 2.59
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 5.18
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 3.11
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 7.77
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 8500.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_internal]
+value = 1400.0
+unit = "kg"
+class = "C"
+model = "fuel-fraction-rotorcraft-v1"
+inputs = ["mass_max"]
+note = "masse maximale × rapport carburant / masse maximale médian (0.155) de 10 hélicoptère(s) publiés"
+
+[[engine]]
+key = "dbs:engine:makila-1a1"
+count = 2
+source = "wikipedia-cougar"
+note = "deux Makila 1A1"
+
+[[weapon]]
+key = "dbs:weapon:fn-mag"
+source = "wikipedia-cougar"
+note = "mitrailleuses de sabord ; canons de 20 mm et roquettes de 68 mm en option sur la version armée"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[image]
+file = "images/air/as532-cougar.webp"
+title = "Eurocopter AS-532UL Cougar, France - Army (cropped).jpg"
+author = "Mike Freer"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Eurocopter_AS-532UL_Cougar,_France_-_Army_(cropped).jpg"
+
+[description]
+sources = ["wikipedia-cougar"]
+updated = "2026-12-01"
+en = '''The Eurocopter AS532 Cougar is the military version of the AS332 Super Puma, a twin-engine medium transport helicopter that first flew in 1978 and has been widely exported. The French Army light aviation (ALAT) uses the long-fuselage UL version for troop transport, logistics and the deployment of special forces; a modernisation of 23 Army Cougars and 3 Air Force Cougars was launched in 2012.
+
+The Cougar has a crew of two and carries about twenty soldiers, up to 29 depending on the configuration, or about 4.5 tonnes as an underslung load. Two Makila turboshafts of 1,357 kW each give it a speed of about 250 km/h and a range of nearly 600 kilometres. It can be fitted with door-mounted machine guns, and armed versions carry 20 mm cannon pods and rockets.
+
+In STORM the Cougar is a medium transport helicopter that moves troops and supplies across the battlefield, but is vulnerable to air defences.'''
+fr = '''L'Eurocopter AS532 Cougar est la version militaire de l'AS332 Super Puma, hélicoptère de transport moyen biturbine qui vole pour la première fois en 1978 et est largement exporté. L'aviation légère de l'armée de Terre (ALAT) emploie la version UL à fuselage long pour le transport de troupes, la logistique et la mise en place des forces spéciales ; une modernisation de 23 Cougar de l'armée de Terre et de 3 de l'armée de l'Air est lancée en 2012.
+
+Le Cougar a un équipage de deux et emporte une vingtaine de soldats, jusqu'à 29 selon l'aménagement, ou environ 4,5 tonnes sous élingue. Deux turbomoteurs Makila de 1 357 kW chacun lui donnent une vitesse d'environ 250 km/h et un rayon d'action de près de 600 kilomètres. Il peut recevoir des mitrailleuses de sabord, et des versions armées portent des nacelles de canons de 20 mm et des roquettes.
+
+Dans STORM, le Cougar est un hélicoptère de transport moyen qui déplace troupes et ravitaillement sur le champ de bataille, mais reste vulnérable aux défenses sol-air.'''

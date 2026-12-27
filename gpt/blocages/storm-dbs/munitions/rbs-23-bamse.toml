@@ -1,0 +1,65 @@
+key = "rbs-23-bamse"
+name = "Missile RBS 23 BAMSE"
+official = "Robot 23 (BAMSE)"
+kind = "surface-to-air-missile"
+nations = ["SE"]
+manufacturer = "Saab Bofors Dynamics"
+
+[length]
+value = 2.6
+unit = "m"
+class = "P"
+source = "army-technology-bamse"
+
+[diameter]
+value = 0.108
+unit = "m"
+class = "P"
+source = "army-technology-bamse"
+note = "corps du missile ; propulseur d accélération de 210 mm"
+
+[span]
+value = 0.6
+unit = "m"
+class = "P"
+source = "army-technology-bamse"
+
+[guidance]
+value = "radar command to line of sight"
+class = "P"
+source = "army-technology-bamse"
+note = "guidage par radar de conduite de tir en bande Ka qui suit le missile et la cible jusqu à l impact"
+
+[range_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "forsvarsmakten-fire-unit-23-2008"
+note = "cibles de 1 à 15 km (Försvarsmakten) ; 20 km selon Saab et Wikipedia"
+
+[range_min]
+value = 1000.0
+unit = "m"
+class = "P"
+source = "forsvarsmakten-fire-unit-23-2008"
+
+[altitude_max]
+value = 15000.0
+unit = "m"
+class = "P"
+source = "forsvarsmakten-fire-unit-23-2008"
+
+[speed_max]
+value = 833.0
+unit = "m/s"
+class = "P"
+source = "forsvarsmakten-fire-unit-23-2008"
+note = "3 000 km/h atteints en une seconde ; Mach 3 selon une autre source"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"

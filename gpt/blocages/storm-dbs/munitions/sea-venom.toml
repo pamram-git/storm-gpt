@@ -1,0 +1,85 @@
+key = "sea-venom"
+name = "Sea Venom"
+kind = "anti-ship-missile"
+nations = ["GB"]
+manufacturer = "MBDA"
+
+[in_service]
+value = 2025
+unit = "year"
+class = "P"
+source = "wikipedia-sea-venom"
+note = "capacité opérationnelle initiale en octobre 2025 selon l encadré, pleine capacité prévue en 2026 (le texte de l article indique mai 2021) ; essais dans la Marine nationale sous le nom d ANL"
+
+[mass]
+value = 120.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sea-venom"
+
+[length]
+value = 2.5
+unit = "m"
+class = "P"
+source = "wikipedia-sea-venom"
+
+[diameter]
+value = 0.2
+unit = "m"
+class = "P"
+source = "wikipedia-sea-venom"
+
+[warhead_mass]
+value = 30.0
+unit = "kg"
+class = "P"
+source = "wikipedia-sea-venom"
+
+[warhead_type]
+value = "semi-armour-piercing blast fragmentation"
+class = "P"
+source = "wikipedia-sea-venom"
+note = "fusée à impact et à retard"
+
+[range_max]
+value = 20000.0
+unit = "m"
+class = "P"
+source = "wikipedia-sea-venom"
+note = "plus de 20 km"
+
+[speed_max]
+value = 289.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-sea-venom"
+note = "Mach 0,85"
+
+[guidance]
+value = "inertial, imaging infrared with operator in the loop"
+class = "P"
+source = "wikipedia-sea-venom"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[range_min]
+value = 7300.0
+unit = "m"
+class = "C"
+model = "asm-min-range-v1"
+inputs = ["kind"]
+note = "médiane des portées minimales publiées de 4 missile(s) antinavire(s) (3m-54, kh-31a, kh-35u, r-360-neptune)"
+
+[explosive_mass]
+value = 11.4
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "37,9 % de la charge, moyenne des charges publiées de la même famille : 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a"

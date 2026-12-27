@@ -1,0 +1,15 @@
+key = "de-type-212a-group"
+name = "1. Ubootgeschwader (Typ 212A)"
+nations = ["DE"]
+echelon = "naval-group"
+
+[[member]]
+key = "dbs:subsurface:type-212a"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-en-type-212a"
+note = "six sous-marins U31 à U36, Eckernförde"

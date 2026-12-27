@@ -1,0 +1,289 @@
+key = "f-16-block-70"
+name = "F-16C/D Block 70/72 Viper"
+category = "fighter"
+nations = ["BG", "SK"]
+manufacturer = "Lockheed Martin"
+official = "F-16C/D Block 70/72 (F-16V)"
+derived_from = "F-16C Block 50/52"
+
+[in_service]
+value = 2024
+unit = "year"
+class = "P"
+source = "wikipedia-f-16-variants"
+ref = "F-16V"
+note = "deux premiers appareils livrés à la Slovaquie le 22 juillet 2024 ; premier appareil remis à la Bulgarie à Greenville en janvier 2025 (lockheed-bulgaria-f-16-2025), arrivé en Bulgarie en avril 2025"
+
+[crew]
+value = 1
+unit = "persons"
+class = "P"
+source = "armyrecognition-f-16-block-70"
+note = "F-16C monoplace ; le F-16D Block 72 est biplace (2 personnes)"
+
+[length]
+value = 15.027
+unit = "m"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "49,3 pieds"
+
+[height]
+value = 5.09
+unit = "m"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "16,7 pieds"
+
+[span]
+value = 9.449
+unit = "m"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "31 pieds, sans missiles de bout d'aile (9,96 m avec, selon armyrecognition-f-16-block-70)"
+
+[wing_area]
+value = 28.0
+unit = "m2"
+class = "P"
+source = "wikipedia-f-16"
+note = "300 pieds carrés, voilure de la série de production F-16"
+
+[mass_empty]
+value = 9207.0
+unit = "kg"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "20 300 livres ; Army Recognition donne environ 8 570 kg (18 900 livres)"
+
+[mass_max]
+value = 21772.0
+unit = "kg"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "48 000 livres ; Army Recognition donne aussi 19 200 kg dans son tableau"
+
+[fuel_internal]
+class = "E"
+value = 3175.0
+unit = "kg"
+like = "dbs:aircraft:f-16c-block-52"
+why = "même cellule et mêmes réservoirs internes que le F-16C Block 50/52 ; la capacité interne du Block 70 n'est pas publiée (les réservoirs conformes en ajoutent)"
+
+[speed_max_altitude]
+value = 590.1
+unit = "m/s"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "Mach 2 et plus, converti à 11 km (célérité du son 295,1 m/s)"
+
+[ceiling]
+class = "E"
+value = 15240.0
+unit = "m"
+like = "dbs:aircraft:f-16c-block-52"
+why = "même cellule et même classe de poussée que le F-16C Block 50/52 ; plafond du Block 70 non publié dans une source fiable (Army Recognition donne 50 000 pieds)"
+
+[range_ferry]
+class = "E"
+value = 3222480.0
+unit = "m"
+like = "dbs:aircraft:f-16c-block-52"
+why = "même cellule et mêmes réservoirs externes que le F-16C Block 50/52 ; distance du Block 70 sans réservoirs conformes non publiée (Army Recognition donne 4 220 km avec réservoirs externes)"
+
+[load_factor_max]
+value = 9.0
+unit = "1"
+class = "P"
+source = "lockheed-f-16-block-70-card"
+note = "facteur de charge de calcul de 9 g, durée de vie structurale de 12 000 heures"
+
+[rcs_front]
+value = 2.29
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille avion de combat (facteur de forme 1)"
+
+[rcs_side]
+value = 11.4
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 5 (famille avion de combat)"
+
+[rcs_rear]
+value = 3.43
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille avion de combat)"
+
+[rcs_top]
+value = 13.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 6 (famille avion de combat)"
+
+[fuel_per_distance]
+value = 0.000985
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 8700.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[chaff_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[flare_load]
+value = 60.0
+unit = "1"
+class = "C"
+model = "decoy-load-v1"
+inputs = ["crew"]
+note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[payload_max]
+value = 6155.0
+unit = "kg"
+class = "C"
+model = "payload-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "(masse maximale − masse à vide) × rapport charge / charge utile médian (0.490) de 66 aéronef(s) publiés ; borne des emports du scénario"
+
+[[engine]]
+key = "dbs:engine:f110-ge-129"
+count = 1
+source = "dsca-bulgaria-f-16-2019"
+ref = "Aircraft and engines"
+note = "dix moteurs F110 pour huit appareils bulgares ; la Slovaquie a prévu des F110 ou des F100 (dsca-slovakia-f-16-2018), F110-GE-129 retenu"
+
+[[sensor]]
+key = "dbs:sensor:apg-83"
+source = "dsca-slovakia-f-16-2018"
+ref = "16 APG-83 AESA radars"
+note = "radar à antenne active AN/APG-83 SABR ; la Bulgarie reçoit aussi un radar AESA, modèle non précisé par la notification de 2019 mais standard du Block 70/72 (lockheed-f-16-block-70-card)"
+
+[[sensor]]
+key = "dbs:sensor:sniper-atp"
+source = "dsca-slovakia-f-16-2018"
+ref = "6 AN/AAQ-33 Sniper Pods"
+note = "quatre nacelles Sniper pour la Bulgarie (dsca-bulgaria-f-16-2019)"
+
+[[loadout]]
+key = "appui-jdam"
+name = "Appui : 2 AIM-120, 1 AIM-9X, 2 GBU-38, 2 réservoirs"
+items = [{ store = "dbs:munition:aim-120c", count = 2 }, { store = "dbs:munition:aim-9x", count = 1 }, { store = "dbs:munition:gbu-38", count = 2 }, { store = "dbs:munition:fuel-tank-370gal", count = 2 }]
+source = "twz-f-16-block-70-arme"
+ref = "photo description"
+nations = ["SK"]
+note = "F-16D Block 70 bahreïni, munitions d'exercice. 2 GBU-54 et une nacelle d'essai omises. Version de l'AIM-120 et volume des réservoirs non précisés"
+
+[[comm]]
+key = "dbs:comm:link-16"
+source = "dsca-slovakia-f-16-2018"
+ref = "14 LINK-16 (MIDS-JTRS)"
+note = "terminal MIDS-JTRS ; dix unités Link 16 pour la Bulgarie (dsca-bulgaria-f-16-2019)"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radios UHF/VHF de modèle non publié (18 pour la Bulgarie) : radio V/UHF moyenne des radios publiées"
+
+[[weapon]]
+key = "dbs:weapon:m61a1"
+source = "dsca-slovakia-f-16-2018"
+ref = "15 M61A1 Vulcan 20mm guns"
+
+[weapon.count]
+value = 500
+unit = "1"
+class = "P"
+source = "usaf-f-16"
+
+[[store]]
+key = "dbs:munition:aim-120c"
+source = "dsca-slovakia-f-16-2018"
+ref = "AIM-120C7"
+note = "AIM-120C7 pour la Slovaquie et la Bulgarie (dsca-bulgaria-f-16-2019)"
+
+[[store]]
+key = "dbs:munition:aim-9x"
+source = "dsca-slovakia-f-16-2018"
+ref = "AIM-9X"
+note = "AIM-9X pour la Slovaquie (100 missiles) et la Bulgarie (24 missiles, dsca-bulgaria-f-16-2019) ; version Block II selon wikipedia-aim-9"
+
+[[store]]
+key = "dbs:munition:gbu-12"
+nations = ["SK"]
+source = "dsca-slovakia-f-16-2018"
+ref = "Computer Control Groups and Airfoil Groups for GBU-12 Paveway II kits"
+note = "kits Paveway II de la Slovaquie ; la Bulgarie reçoit des kits GBU-49 et GBU-54, non modélisés"
+
+[[store]]
+key = "dbs:munition:gbu-38"
+nations = ["SK"]
+source = "dsca-slovakia-f-16-2018"
+ref = "KMU-572F/B guidance kits for JDAM"
+note = "kits JDAM KMU-572 (GBU-38) de la Slovaquie"
+
+[[store]]
+key = "dbs:munition:gbu-39"
+nations = ["BG"]
+source = "dsca-bulgaria-f-16-2019"
+ref = "28 GBU-39 small diameter bombs"
+
+[[store]]
+key = "dbs:munition:fuel-tank-370gal"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "deux réservoirs de 370 gallons sous les ailes ; emport choisi par le scénario"
+
+[[store]]
+key = "dbs:munition:fuel-tank-300gal"
+source = "aerospaceweb-f-16"
+ref = "External Fuel Capacity"
+note = "un réservoir de 300 gallons sous le fuselage ; emport choisi par le scénario"
+
+[description]
+sources = ["lockheed-f-16-block-70-card", "wikipedia-f-16-variants", "dsca-bulgaria-f-16-2019", "dsca-slovakia-f-16-2018", "lockheed-bulgaria-f-16-2025"]
+updated = "2026-12-02"
+en = '''The F-16C/D Block 70/72, also called F-16V, is the latest production standard of the Lockheed Martin Fighting Falcon, derived from the Block 50/52. It adds an active electronically scanned array radar and a modern avionics suite to the single-engine fighter. Slovakia received its first two aircraft on 22 July 2024, and Bulgaria took its first at Greenville in January 2025, with arrival in the country in April 2025.
+
+The aircraft is 15.03 m long, 5.09 m high and 9.45 m across the wings without wingtip missiles, with a wing area of 28 m2. Empty mass is about 9,200 kg and maximum mass 21,772 kg. One General Electric F110-GE-129 gives a speed above Mach 2 at altitude, and the design load factor is 9 g. Bulgaria orders AIM-120C7 and AIM-9X missiles, Sniper pods and Link 16 terminals; Slovakia orders AIM-120C7, AIM-9X, Paveway II and JDAM kits. The F-16C has one seat and the F-16D two.
+
+In STORM the Block 70/72 is a multirole fighter for the Bulgarian and Slovak air forces. Its main limit is data: the internal fuel, ceiling and ferry range are not published for this version and are estimated by analogy with the Block 50/52, so its endurance remains approximate.'''
+fr = '''Le F-16C/D Block 70/72, aussi appelé F-16V, est le dernier standard de série du Fighting Falcon de Lockheed Martin, dérivé du Block 50/52. Il ajoute un radar à antenne active et une avionique modernisée au chasseur monomoteur. La Slovaquie a reçu ses deux premiers appareils le 22 juillet 2024, et la Bulgarie a pris le sien à Greenville en janvier 2025, pour une arrivée dans le pays en avril 2025.
+
+L'appareil mesure 15,03 m de long, 5,09 m de haut et 9,45 m d'envergure sans missiles de bout d'aile, pour une surface alaire de 28 m2. La masse à vide est d'environ 9 200 kg et la masse maximale de 21 772 kg. Un General Electric F110-GE-129 lui donne une vitesse supérieure à Mach 2 en altitude, et le facteur de charge de calcul est de 9 g. La Bulgarie commande des missiles AIM-120C7 et AIM-9X, des nacelles Sniper et des terminaux Link 16 ; la Slovaquie, des AIM-120C7, des AIM-9X, des kits Paveway II et des kits JDAM. Le F-16C est monoplace et le F-16D biplace.
+
+Dans STORM, le Block 70/72 est un chasseur polyvalent des forces aériennes bulgare et slovaque. Sa principale limite tient aux données : le carburant interne, le plafond et la distance de convoyage ne sont pas publiés pour cette version et sont estimés par analogie avec le Block 50/52 ; son autonomie reste donc approximative.'''
+
+[image]
+file = "images/air/f-16-block-70.webp"
+title = "122nd Fighter Wing pilot delivers Slovakia's first F-16s (8549602).jpg"
+author = "U.S. Air National Guard photo by Tech. Sgt. David Sherman"
+license = "Public domain"
+license_url = "https://commons.wikimedia.org/wiki/Commons:Licensing#Material_in_the_public_domain"
+page = "https://commons.wikimedia.org/wiki/File:122nd_Fighter_Wing_pilot_delivers_Slovakia's_first_F-16s_(8549602).jpg"
+illustration = true
+note = "F-16 Block 70 destiné à la Slovaquie (livraison), photo USANG ; vérifier le cadrage"

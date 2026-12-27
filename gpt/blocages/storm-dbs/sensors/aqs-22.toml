@@ -1,0 +1,11 @@
+key = "aqs-22"
+name = "AN/AQS-22 ALFS (sonar trempé)"
+kind = "sonar-dipping"
+manufacturer = "Raytheon - Thales"
+
+[immersion_max]
+value = 500.0
+unit = "m"
+class = "E"
+like = "dbs:sensor:flash"
+why = "sonar trempé basse fréquence ALFS dérivé du FLASH de Thales ; immersion maximale non publiée dans une source admise"

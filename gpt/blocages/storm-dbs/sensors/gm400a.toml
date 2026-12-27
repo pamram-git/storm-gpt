@@ -1,0 +1,17 @@
+key = "gm400a"
+name = "Thales Ground Master 400 Alpha"
+kind = "radar-ground-air-search"
+manufacturer = "Thales"
+
+[band]
+value = "S"
+class = "P"
+source = "wikipedia-ground-master-400"
+note = "radar 3D à antenne active en bande S haute (2,9 à 3,3 GHz)"
+
+[range_max]
+value = 515000.0
+unit = "m"
+class = "P"
+source = "defence-industry-gm400a-albania-2025"
+note = "portée de poursuite des menaces aériennes ; plafond de 30,5 km (GM400)"

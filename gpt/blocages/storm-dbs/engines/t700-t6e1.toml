@@ -1,0 +1,11 @@
+key = "t700-t6e1"
+name = "General Electric T700-T6E1"
+kind = "turboshaft"
+manufacturer = "General Electric / Avio"
+
+[power_max]
+value = 1577000.0
+unit = "W"
+class = "P"
+source = "wikipedia-it-nh90"
+note = "1 577 kW (2 115 shp) par moteur ; GE le classe « dans la catégorie des 2 500 shp » (communiqué de 2004) ; moteur des NH90 italiens (60 de l Esercito, 56 de la Marine)"

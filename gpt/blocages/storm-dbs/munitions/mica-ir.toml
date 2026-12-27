@@ -1,0 +1,81 @@
+key = "mica-ir"
+name = "MICA IR"
+official = "MICA IR"
+kind = "air-to-air-missile"
+nations = ["FR", "UA"]
+manufacturer = "MBDA"
+
+[in_service]
+value = 1996
+unit = "year"
+class = "P"
+source = "wikipedia-mica"
+ref = "Specifications"
+
+[mass]
+value = 112.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mica"
+ref = "Specifications"
+note = "même masse pour les versions EM et IR"
+
+[length]
+value = 3.1
+unit = "m"
+class = "P"
+source = "wikipedia-mica"
+ref = "Specifications"
+
+[diameter]
+value = 0.16
+unit = "m"
+class = "P"
+source = "wikipedia-mica"
+ref = "Specifications"
+
+[warhead_mass]
+value = 12.0
+unit = "kg"
+class = "P"
+source = "wikipedia-mica"
+ref = "Specifications"
+note = "fusée de proximité ou d impact"
+
+[guidance]
+value = "inertial with datalink midcourse, imaging infrared homing terminal"
+class = "P"
+source = "wikipedia-mica"
+ref = "Specifications"
+
+[range_max]
+value = 60000.0
+unit = "m"
+class = "P"
+source = "wikipedia-mica"
+ref = "Specifications"
+note = "60 à 80 km tiré d avion ; borne basse retenue"
+
+[speed_max]
+value = 1361.2
+unit = "m/s"
+class = "P"
+source = "wikipedia-mica"
+ref = "Specifications"
+note = "Mach 4, converti à 340,3 m/s"
+
+[tnt_factor]
+value = 1.17
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["kind"]
+note = "missile : explosif à liant polymère RDX et aluminium usuel (type PBXN-109)"
+
+[explosive_mass]
+value = 4.21
+unit = "kg"
+class = "C"
+model = "explosive-fraction-v1"
+inputs = ["warhead_mass"]
+note = "35,1 % de la charge, moyenne des charges publiées de la même famille : 57e6, 9m342-igla-s, fim-92-stinger, r-73, starstreak"

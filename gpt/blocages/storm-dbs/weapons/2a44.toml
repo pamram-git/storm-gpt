@@ -1,0 +1,62 @@
+key = "2a44"
+name = "2A44 203 mm (canon du 2S7M)"
+kind = "howitzer"
+nations = ["RU"]
+
+[caliber]
+value = 0.203
+unit = "m"
+class = "P"
+source = "wikipedia-2s7"
+note = "203 mm"
+
+[barrel_length]
+value = 12.0
+unit = "m"
+class = "P"
+source = "wikipedia-2s7"
+note = "longueur du canon"
+
+[muzzle_velocity]
+value = 960.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-2s7"
+
+[range_max]
+value = 37500.0
+unit = "m"
+class = "P"
+source = "wikipedia-2s7"
+note = "sans assistance ; 47,5 km avec obus à propulsion additionnelle"
+
+[rate_of_fire]
+value = 0.0417
+unit = "Hz"
+class = "P"
+source = "wikipedia-2s7"
+note = "2,5 coups par minute pour le 2S7M (1,5 pour le Pion d origine)"
+
+[shell_explosive_mass]
+value = 12.2
+unit = "kg"
+class = "C"
+model = "shell-fill-v1"
+inputs = ["caliber"]
+note = "obus explosif : k d³, k = 1453 kg/m³ tiré des charges publiées de 2a46m-5, m230, mk-45-mod-4, mk8-114, oto-76-sr"
+
+[tnt_factor]
+value = 1.33
+unit = "1"
+class = "C"
+model = "tnt-equivalence-v1"
+inputs = ["shell_explosive_mass"]
+note = "obus explosif : chargement usuel en composition B"
+
+[cep]
+value = 240.0
+unit = "m"
+class = "C"
+model = "artillery-dispersion-v1"
+inputs = ["range_max"]
+note = "0,64 % de la portée maximale (obus de 155 mm M107 : 95,9 m à 15 km, tir non réglé, NPS 2016)"

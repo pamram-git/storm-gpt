@@ -1,0 +1,26 @@
+key = "ru-bmp-2-battalion"
+name = "Мотострелковый батальон на БМП-2"
+nations = ["RU"]
+echelon = "battalion"
+
+[[member]]
+key = "dbs:formation:ru-bmp-2-company"
+role = "line"
+
+[member.count]
+value = 3
+unit = "1"
+class = "P"
+source = "fmso-russian-way-of-war"
+note = "trois compagnies de fusiliers sur BMP ; 22 BMP pour deux compagnies, soit 11 par compagnie (p. 162-164, estimation de l'auteur)"
+
+[[member]]
+key = "dbs:ground:bmp-2"
+role = "command"
+
+[member.count]
+value = 1
+unit = "1"
+class = "E"
+like = "dbs:formation:ru-bmp-2-company"
+why = "effectif du véhicule du commandant de bataillon non publié ; un BMP-2 supposé, par analogie avec la compagnie"

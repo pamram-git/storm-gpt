@@ -1,0 +1,148 @@
+key = "vbl"
+name = "Panhard VBL"
+category = "reconnaissance-vehicle"
+nations = ["FR"]
+manufacturer = "Panhard (Arquus)"
+official = "Véhicule blindé léger"
+
+[in_service]
+value = 1990
+unit = "year"
+class = "P"
+source = "wikipedia-vbl"
+note = "2 600 construits de 1985 à 2010 ; version VBL Ultima à moteur de 130 ch depuis 2018"
+
+[mass_combat]
+value = 4000.0
+unit = "kg"
+class = "P"
+source = "wikipedia-vbl"
+note = "environ 4 t"
+
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-vbl"
+note = "3 dans les versions antichars"
+
+[power]
+value = 97000.0
+unit = "W"
+class = "P"
+source = "wikipedia-vbl"
+note = "diesel DW10FC de 130 ch du VBL Ultima"
+
+[speed_max_road]
+value = 26.39
+unit = "m/s"
+class = "P"
+source = "wikipedia-vbl"
+note = "95 km/h"
+
+[range_road]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-vbl"
+note = "800 km avec deux réservoirs extérieurs"
+
+[armour_hull_front_ke]
+value = 0.0096
+unit = "m"
+class = "E"
+like = "dbs:ground:m113a2"
+why = "blindage non publié ; Wikipedia le donne protégé contre les armes légères et les éclats : équivalent acier calculé du M113, protégé contre le 7,62 mm, repris"
+
+[length]
+value = 3.8
+unit = "m"
+class = "P"
+source = "wikipedia-vehicule-blinde-leger"
+note = "version courte (4,00 m pour la version longue)"
+
+[width]
+value = 2.02
+unit = "m"
+class = "P"
+source = "wikipedia-vehicule-blinde-leger"
+note = "version courte"
+
+[height]
+value = 1.7
+unit = "m"
+class = "P"
+source = "wikipedia-vehicule-blinde-leger"
+note = "version courte"
+
+[visual_range]
+value = 2900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[rcs_front]
+value = 71.3
+unit = "m2"
+class = "C"
+model = "rcs-ground-size-v1"
+inputs = ["length"]
+note = "SER de face d'un véhicule terrestre d'après sa longueur (automobile : 100 m2 pour 4,5 m)"
+
+[rcs_side]
+value = 107.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le travers : SER de face × 1,5"
+
+[rcs_rear]
+value = 71.3
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par l'arrière : SER de face × 1"
+
+[rcs_top]
+value = 107.0
+unit = "m2"
+class = "C"
+model = "rcs-aspect-v1"
+inputs = ["rcs_front"]
+note = "SER par le dessus : SER de face × 1,5"
+
+[[weapon]]
+key = "dbs:weapon:aa-52"
+source = "wikipedia-vbl"
+note = "mitrailleuse de 7,62 mm"
+
+[[comm]]
+key = "dbs:comm:cnr-average"
+model = "cnr-average-v1"
+note = "radio de combat non publiée dans une source admise : radio moyenne des radios publiées"
+
+[description]
+sources = ["wikipedia-vbl"]
+updated = "2026-12-01"
+en = '''The Panhard VBL (véhicule blindé léger) is a French four-wheeled light armoured vehicle produced from 1985 to 2010 and in French Army service since 1990; about 2,600 were built for France and some fifteen other countries. Compact, light and originally amphibious, it was designed for reconnaissance, liaison and anti-tank missions.
+
+Weighing about 4 tonnes, the VBL carries two crew in the reconnaissance version and three in the anti-tank versions. Its armour protects against small arms fire, shell splinters and mines, and it is sealed against chemical and biological agents. The standard version carries a 7.62 mm machine gun; anti-tank versions have carried the MILAN missile with a thermal camera, or the Eryx short-range missile. The VBL Ultima upgrade, from 2018, brings a 130 hp engine and new communications, but removes the amphibious capability. Its small size and speed make it hard to detect.
+
+The VBL has served in the Gulf War, the Balkans, Afghanistan and the Sahel. In STORM the VBL is a light reconnaissance vehicle: discreet and fast, it observes and reports, but must avoid any serious combat.'''
+fr = '''Le Panhard VBL (véhicule blindé léger) est un véhicule blindé léger français à quatre roues produit de 1985 à 2010 et en service dans l'armée de Terre depuis 1990 ; environ 2 600 exemplaires sont construits pour la France et une quinzaine d'autres pays. Compact, léger et à l'origine amphibie, il est conçu pour la reconnaissance, la liaison et la lutte antichar.
+
+D'environ 4 tonnes, le VBL emporte deux membres d'équipage en version de reconnaissance et trois dans les versions antichars. Son blindage protège contre les armes légères, les éclats d'obus et les mines, et il est étanche aux agents chimiques et biologiques. La version de base porte une mitrailleuse de 7,62 mm ; les versions antichars ont emporté le missile MILAN avec caméra thermique, ou le missile courte portée Eryx. La rénovation VBL Ultima, à partir de 2018, apporte un moteur de 130 ch et de nouvelles transmissions, mais supprime la capacité amphibie. Sa petite taille et sa vitesse le rendent difficile à détecter.
+
+Le VBL sert pendant la guerre du Golfe, dans les Balkans, en Afghanistan et au Sahel. Dans STORM, le VBL est un véhicule de reconnaissance léger : discret et rapide, il observe et rend compte, mais doit éviter tout combat sérieux.'''
+
+[image]
+file = "images/ground/vbl.webp"
+title = "Panhard VBL..JPG"
+author = "Arnaud Lambert"
+license = "CC BY 3.0"
+license_url = "https://creativecommons.org/licenses/by/3.0"
+page = "https://commons.wikimedia.org/wiki/File:Panhard_VBL..JPG"

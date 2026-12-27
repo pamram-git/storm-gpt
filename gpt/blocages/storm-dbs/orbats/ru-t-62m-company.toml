@@ -1,0 +1,15 @@
+key = "ru-t-62m-company"
+name = "Танковая рота Т-62М"
+nations = ["RU"]
+echelon = "company"
+
+[[member]]
+key = "dbs:ground:t-62m"
+role = "line"
+
+[member.count]
+value = 13
+unit = "1"
+class = "P"
+source = "battleorder-ussr-tanks-1980s"
+note = "3 sections de 4 chars plus le char du commandant ; organisation des bataillons de chars T-62 des régiments motorisés soviétiques (années 1980)"

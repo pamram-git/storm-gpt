@@ -1,0 +1,143 @@
+key = "supercam-s350"
+name = "Supercam S350"
+category = "tactical-drone"
+nations = ["RU"]
+manufacturer = "Unmanned Systems / Supercam"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "supercam-s350"
+note = "drone sans pilote"
+
+[length]
+value = 2.06
+unit = "m"
+class = "E"
+like = "dbs:aircraft:orlan-10"
+why = "longueur non publiée ; rapport longueur / envergure de l'Orlan-10 (2,0 m pour 3,1 m, soit 0,645), drone russe de cellule classique lancé à la catapulte et récupéré au parachute, appliqué à l'envergure de 3,2 m"
+
+[span]
+value = 3.2
+unit = "m"
+class = "P"
+source = "supercam-s350"
+
+[mass_max]
+value = 11.5
+unit = "kg"
+class = "P"
+source = "supercam-s350"
+note = "fiche constructeur ; la fiche du GUR indique 15,5 kg pour une configuration répertoriée, configuration exacte à vérifier"
+
+[payload_max]
+value = 2.5
+unit = "kg"
+class = "P"
+source = "gur-supercam-s350"
+note = "jusqu'à 2,5 kg selon le GUR ; non précisé sur la page du constructeur"
+
+[speed_max]
+value = 33.33
+unit = "m/s"
+class = "P"
+source = "supercam-s350"
+note = "120 km/h, haut de la plage constructeur (65 à 120 km/h)"
+
+[ceiling]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "supercam-s350"
+note = "hauteur opérationnelle maximale, plage de 150 à 5 000 m"
+
+[endurance]
+value = 16200
+unit = "s"
+class = "P"
+source = "supercam-s350"
+note = "jusqu'à 4,5 heures"
+
+[range_ferry]
+value = 240000.0
+unit = "m"
+class = "P"
+source = "supercam-s350"
+note = "distance de vol maximale du constructeur"
+
+[range_combat]
+value = 100000.0
+unit = "m"
+class = "P"
+source = "supercam-s350"
+note = "portée de la liaison radio, 70 à 100 km selon la configuration"
+
+[propulsion]
+value = "electric"
+class = "P"
+source = "gur-supercam-s350"
+note = "moteur « Electro »"
+
+[rcs_front]
+value = 0.0461
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["span", "mass_max"]
+note = "voilure fixe de 25 kg au plus : 0,0045 × envergure², calée sur le Pelikan Gama 2100 mesuré en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[battery_energy]
+value = 4610000.0
+unit = "J"
+class = "C"
+model = "air-battery-v1"
+inputs = ["mass_max", "speed_max", "endurance"]
+note = "1279 Wh : 284 W à la vitesse d'attente de 54 km/h pendant l'endurance publiée (finesse 10, rendement 0,7 × 0,85), soit 5,1 kg d'éléments à 250 Wh/kg (44 % de la masse au décollage)"
+
+[visual_range]
+value = 1100.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[height]
+value = 0.63
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[sensor]]
+key = "dbs:sensor:supercam-s350-eo"
+source = "supercam-s350"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/supercam-s350.webp"
+title = "БВС Supercam S350.jpg"
+author = "Supercamaero"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File:%D0%91%D0%92%D0%A1_Supercam_S350.jpg"
+
+[description]
+sources = ["supercam-s350", "gur-supercam-s350"]
+updated = "2026-12-04"
+en = '''The Supercam S350 is a small electric reconnaissance drone developed by the Russian company Unmanned Systems, whose Supercam family also includes smaller aircraft. It has a wingspan of 3.2 metres and a take-off mass of about 11.5 kg according to the manufacturer, and is launched from an elastic or pneumatic catapult before landing under a parachute.
+
+The manufacturer announces an endurance of up to four and a half hours, a flight distance of up to 240 km and a radio link of 70 to 100 km. The payload options include cameras of 20 to 60 megapixels, high-definition video with optical zoom, a thermal camera and multispectral sensors. Ukrainian intelligence lists a higher mass for one recorded configuration, a reminder that the aircraft exists in several versions.
+
+The S350 is used by Russian army and naval infantry units in Ukraine, and civilian operators have employed it for tasks such as ice reconnaissance in the Arctic. In STORM it gives Russian tactical units a short-range reconnaissance drone.'''
+fr = '''Le Supercam S350 est un petit drone électrique de reconnaissance développé par la société russe Unmanned Systems, dont la famille Supercam compte aussi des appareils plus petits. Il a 3,2 mètres d'envergure et une masse au décollage d'environ 11,5 kg selon le constructeur ; il est lancé depuis une catapulte élastique ou pneumatique puis se pose sous parachute.
+
+Le constructeur annonce jusqu'à quatre heures et demie d'endurance, une distance de vol allant jusqu'à 240 km et une liaison radio de 70 à 100 km. Les charges proposées comprennent des appareils photo de 20 à 60 mégapixels, de la vidéo haute définition à zoom optique, une caméra thermique et des capteurs multispectraux. Le renseignement ukrainien indique une masse plus élevée pour une configuration recensée, signe que l'appareil existe en plusieurs versions.
+
+Le S350 est employé par des unités de l'armée de terre et de l'infanterie de marine russes en Ukraine, et des opérateurs civils l'ont utilisé pour des tâches comme la reconnaissance des glaces en Arctique. Dans STORM, il donne aux unités tactiques russes un drone de reconnaissance à courte portée.'''

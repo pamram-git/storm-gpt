@@ -1,0 +1,13 @@
+key = "tv3-117v"
+name = "Isotov TV3-117V"
+kind = "turboshaft"
+manufacturer = "Klimov"
+official = "ТВ3-117В"
+
+[power_max]
+value = 1660000.0
+unit = "W"
+class = "P"
+source = "wikipedia-ka-27"
+ref = "Specifications"
+note = "1 660 kW (2 230 ch) au décollage"

@@ -1,0 +1,11 @@
+key = "ols-27"
+name = "OLS-27"
+kind = "irst"
+manufacturer = "Geofizika"
+
+[range_rear]
+value = 50000.0
+unit = "m"
+class = "P"
+source = "militarywatch-su-35-irst-2022"
+note = "avion de combat vu de l arrière"

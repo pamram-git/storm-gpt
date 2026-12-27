@@ -1,0 +1,15 @@
+key = "ru-tunguska-m1-battery"
+name = "Батарея ЗПРК «Тунгуска-М1»"
+nations = ["RU"]
+echelon = "battery"
+
+[[member]]
+key = "dbs:ground:tunguska-m1"
+role = "line"
+
+[member.count]
+value = 6
+unit = "1"
+class = "P"
+source = "wikipedia-tunguska"
+note = "une batterie complète compte six véhicules 2S6 ; confirmé par Grau et Bartles, p. 270 (six lanceurs par batterie de brigade)"

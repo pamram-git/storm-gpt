@@ -1,0 +1,34 @@
+key = "satellite-ground-station"
+name = "Station sol de satellites"
+category = "satellite-ground-station"
+nations = []
+manufacturer = "générique"
+template = "satellite-ground-station"
+
+[description]
+sources = ["wikipedia-ground-station"]
+updated = "2026-11-30"
+en = '''A satellite ground station is a terrestrial installation that communicates with satellites: large parabolic antennas, transmitters and receivers, and the equipment that controls the satellites, downloads their data and links them to terrestrial networks. Military ground stations control reconnaissance and communications satellites, receive their imagery and signals intelligence, and connect headquarters to satellite networks.
+
+Ground stations are the most accessible part of a space system: a satellite in orbit is hard to reach, but its antennas on the ground are fixed, visible and relatively fragile. Damaging them, by strikes, sabotage or jamming, can deprive an adversary of the use of its satellites without touching them, which is why militaries spread their stations over several sites and abroad, and protect their links. The ground station is thus a target of counter-space operations as much as the satellites themselves.
+
+This entry is a generic satellite ground station, not a particular site.
+
+In STORM a satellite ground station is a fragile installation; it can be struck and put out of action like the other installations of a base.'''
+fr = '''Une station sol de satellites est une installation terrestre qui communique avec les satellites : grandes antennes paraboliques, émetteurs et récepteurs, et les équipements qui commandent les satellites, téléchargent leurs données et les relient aux réseaux terrestres. Les stations sol militaires commandent les satellites de reconnaissance et de télécommunications, reçoivent leurs images et leur renseignement électromagnétique, et relient les états-majors aux réseaux satellitaires.
+
+La station sol est la partie la plus accessible d'un système spatial : un satellite en orbite est difficile à atteindre, mais ses antennes au sol sont fixes, visibles et relativement fragiles. Les endommager, par des frappes, du sabotage ou du brouillage, peut priver un adversaire de l'usage de ses satellites sans les toucher, c'est pourquoi les armées répartissent leurs stations sur plusieurs sites et à l'étranger, et protègent leurs liaisons. La station sol est ainsi une cible des opérations de contre-espace autant que les satellites eux-mêmes.
+
+Cette fiche est une station sol de satellites générique, et non un site particulier.
+
+Dans STORM, une station sol de satellites est une installation fragile ; elle peut être frappée et mise hors service comme les autres installations d'une base.'''
+
+[image]
+file = "images/facility/satellite-ground-station.webp"
+title = "Erdfunkstelle Raisting 05.jpg"
+author = "SimonWaldherr"
+license = "CC BY-SA 4.0"
+license_url = "https://creativecommons.org/licenses/by-sa/4.0"
+page = "https://commons.wikimedia.org/wiki/File%3AErdfunkstelle_Raisting_05.jpg"
+illustration = true
+note = "photo d'un exemple réel du type, à titre d'illustration"

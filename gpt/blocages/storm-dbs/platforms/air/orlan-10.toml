@@ -1,0 +1,155 @@
+key = "orlan-10"
+name = "Orlan-10"
+category = "tactical-drone"
+nations = ["RU"]
+manufacturer = "Special Technology Center (STC)"
+official = "Orlan-10"
+
+[in_service]
+value = 2011
+unit = "year"
+class = "P"
+source = "wikipedia-orlan-10"
+ref = "Introduction"
+
+[length]
+value = 2.0
+unit = "m"
+class = "P"
+source = "airforce-technology-orlan-10"
+
+[span]
+value = 3.1
+unit = "m"
+class = "P"
+source = "airforce-technology-orlan-10"
+
+[mass_empty]
+value = 12.5
+unit = "kg"
+class = "P"
+source = "airforce-technology-orlan-10"
+
+[mass_max]
+value = 16.5
+unit = "kg"
+class = "P"
+source = "airforce-technology-orlan-10"
+note = "15 kg selon wikipedia-orlan-10"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "wikipedia-orlan-10"
+note = "drone sans pilote"
+
+[speed_max]
+value = 41.67
+unit = "m/s"
+class = "P"
+source = "wikipedia-orlan-10"
+ref = "Performance"
+note = "150 km/h"
+
+[ceiling]
+value = 5000.0
+unit = "m"
+class = "P"
+source = "wikipedia-orlan-10"
+ref = "Performance"
+
+[range_combat]
+value = 110000.0
+unit = "m"
+class = "P"
+source = "wikipedia-orlan-10"
+ref = "Performance"
+note = "rayon de liaison 110 km"
+
+[range_ferry]
+value = 600000.0
+unit = "m"
+class = "P"
+source = "wikipedia-orlan-10"
+ref = "Performance"
+
+[endurance]
+value = 57600
+unit = "s"
+class = "P"
+source = "wikipedia-orlan-10"
+ref = "Performance"
+note = "16 heures"
+
+[rcs_front]
+value = 0.0432
+unit = "m2"
+class = "C"
+model = "rcs-small-uav-v1"
+inputs = ["span", "mass_max"]
+note = "voilure fixe de 25 kg au plus : 0,0045 × envergure², calée sur le Pelikan Gama 2100 mesuré en bande X (Sedivy et Nemec, OTAN STO-MP-MSG-SET-183)"
+
+[fuel_per_distance]
+value = 0.00000667
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 1000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[fuel_internal]
+value = 4.0
+unit = "kg"
+class = "C"
+model = "fuel-useful-load-v1"
+inputs = ["mass_max", "mass_empty"]
+note = "charge utile entière, configuration de convoyage sans charge"
+
+[height]
+value = 0.61
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[sensor]]
+key = "dbs:sensor:orlan-10-eo"
+source = "wikipedia-orlan-10"
+
+[[engine]]
+key = "dbs:engine:saito-fa-62b"
+count = 1
+source = "wikipedia-orlan-10"
+ref = "Specifications"
+
+[image]
+file = "images/air/orlan-10.webp"
+title = "Orlan-10 (2).jpg"
+author = "Ministry of Defence of the Russian Federation"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Orlan-10_(2).jpg"
+
+[description]
+sources = ["wikipedia-orlan-10"]
+updated = "2026-11-30"
+en = '''The Orlan-10 is a small Russian reconnaissance drone produced by the Special Technology Centre in Saint Petersburg and in service since the early 2010s. Weighing only a few tens of kilograms, it is launched from a folding catapult and recovered by parachute, which lets small army teams operate it from almost anywhere. A small piston engine gives it an endurance of many hours, and its modular payload bay can receive day or thermal cameras, a signals relay or electronic warfare equipment.
+
+It has become one of the most common drones of the Russian army, used in Syria and on a massive scale in the war in Ukraine, where it spots targets for artillery and rocket launchers, adjusts their fire in real time and observes the results. Several Orlan-10s can work together with a ground station as an electronic warfare system that jams or imitates mobile phone networks. Its design relies heavily on commercial components, such as consumer cameras.
+
+Cheap and produced in large numbers, it is often shot down but quickly replaced. In STORM the Orlan-10 provides Russian ground units with tactical reconnaissance and artillery observation.'''
+fr = '''L'Orlan-10 est un petit drone de reconnaissance russe produit par le Centre de technologie spéciale de Saint-Pétersbourg et en service depuis le début des années 2010. Ne pesant que quelques dizaines de kilogrammes, il est lancé depuis une catapulte repliable et récupéré par parachute, ce qui permet à de petites équipes de l'armée de terre de le mettre en œuvre presque partout. Un petit moteur à pistons lui donne une endurance de plusieurs heures, et sa baie modulaire peut recevoir des caméras de jour ou thermiques, un relais de transmissions ou des équipements de guerre électronique.
+
+Il est devenu l'un des drones les plus répandus de l'armée russe, employé en Syrie et massivement pendant la guerre en Ukraine, où il repère les objectifs de l'artillerie et des lance-roquettes, règle leurs tirs en temps réel et observe les résultats. Plusieurs Orlan-10 associés à une station au sol forment un système de guerre électronique qui brouille ou imite les réseaux de téléphonie mobile. Sa conception repose largement sur des composants du commerce, comme des appareils photo grand public.
+
+Peu coûteux et produit en grand nombre, il est souvent abattu mais vite remplacé. Dans STORM, l'Orlan-10 apporte aux unités terrestres russes reconnaissance tactique et observation d'artillerie.'''

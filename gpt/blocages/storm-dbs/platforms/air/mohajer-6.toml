@@ -1,0 +1,195 @@
+key = "mohajer-6"
+name = "Mohajer-6"
+category = "tactical-drone"
+nations = ["IR", "RU"]
+manufacturer = "Qods Aviation Industries (Iran)"
+official = "Mohajer-6"
+
+[in_service]
+value = 2018
+unit = "year"
+class = "P"
+source = "odin-mohajer-6"
+note = "dévoilé en avril 2017 ; production en série signalée à partir de février 2018"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "odin-mohajer-6"
+note = "drone sans pilote"
+
+[length]
+value = 5.67
+unit = "m"
+class = "P"
+source = "odin-mohajer-6"
+
+[span]
+value = 10.0
+unit = "m"
+class = "P"
+source = "odin-mohajer-6"
+
+[mass_max]
+value = 600.0
+unit = "kg"
+class = "P"
+source = "iran-drones-brochure"
+ref = "p. 2"
+note = "masse donnée par la brochure iranienne ; certaines sources secondaires donnent une valeur différente"
+
+[payload_max]
+value = 100.0
+unit = "kg"
+class = "P"
+source = "iran-drones-brochure"
+ref = "p. 2"
+note = "charge utile annoncée ; certaines sources secondaires évoquent jusqu'à 150 kg selon la configuration"
+
+[fuel_internal]
+value = 199.0
+unit = "kg"
+class = "E"
+like = "dbs:aircraft:bayraktar-tb2"
+why = "carburant non publié ; même motorisation (Rotax 912) et même classe de masse que le TB2 (216 kg sur 650 kg, 33 %), part du TB2 appliquée à la masse maximale de 600 kg"
+
+[speed_max]
+value = 55.56
+unit = "m/s"
+class = "P"
+source = "iran-drones-brochure"
+ref = "p. 2"
+
+[speed_cruise]
+value = 41.67
+unit = "m/s"
+class = "P"
+source = "inss-uav-2025-11"
+ref = "p. 11"
+note = "vitesse de croisière donnée par une source technique secondaire ; d'autres fiches ne donnent que la vitesse maximale"
+
+[ceiling]
+value = 5486.0
+unit = "m"
+class = "P"
+source = "inss-uav-2025-11"
+ref = "p. 11"
+note = "autres sources : environ 5 400 à 7 300 m"
+
+[endurance]
+value = 43200
+unit = "s"
+class = "P"
+source = "iran-drones-brochure"
+ref = "p. 2"
+note = "12 heures"
+
+[range_combat]
+value = 200000.0
+unit = "m"
+class = "P"
+source = "iran-drones-brochure"
+ref = "p. 2"
+note = "portée opérationnelle de la brochure ; des sources secondaires annoncent un rayon d'action bien plus grand, notions non équivalentes et chiffres non harmonisés"
+
+[rcs_front]
+value = 0.467
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille drone (facteur de forme 1)"
+
+[rcs_side]
+value = 1.87
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 4 (famille drone)"
+
+[rcs_rear]
+value = 0.7
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,5 (famille drone)"
+
+[rcs_top]
+value = 2.33
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 5 (famille drone)"
+
+[fuel_per_distance]
+value = 0.000111
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 3000.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[range_ferry]
+value = 1800000.0
+unit = "m"
+class = "C"
+model = "endurance-range-v1"
+inputs = ["endurance", "speed_cruise"]
+note = "endurance × vitesse de croisière publiées, sans montée ni réserve"
+
+[height]
+value = 1.73
+unit = "m"
+class = "C"
+model = "height-length-v1"
+inputs = ["length"]
+note = "longueur × rapport hauteur / longueur médian (0.306) de 140 plateforme(s) du même milieu"
+
+[[engine]]
+key = "dbs:engine:rotax-912-mohajer-6"
+count = 1
+source = "inss-uav-2025-11"
+ref = "p. 11"
+
+[[sensor]]
+key = "dbs:sensor:mohajer-6-eo"
+source = "odin-mohajer-6"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"
+
+[image]
+file = "images/air/mohajer-6.webp"
+title = "Mohajer-6 (2).JPG"
+author = "Hamid Vakili"
+license = "CC BY 4.0"
+license_url = "https://creativecommons.org/licenses/by/4.0"
+page = "https://commons.wikimedia.org/wiki/File:Mohajer-6_(2).JPG"
+
+[description]
+sources = ["odin-mohajer-6", "iran-drones-brochure", "inss-uav-2025-11", "militarnyi-mohajer-6-2022", "pravda-uk-di-mohajer-6-2024"]
+updated = "2026-12-04"
+en = '''The Mohajer-6 is an Iranian tactical armed drone made by Qods Aviation Industries, an aircraft manufacturer of the Iranian defence industry. It was unveiled in April 2017 and series production was reported from February 2018. It is a 5.7-metre aircraft with a 10-metre wingspan and a fixed tricycle undercarriage, taking off and landing on a runway, and powered by a single piston engine driving a three-bladed propeller.
+
+According to an Iranian brochure it weighs 600 kg at take-off, can carry about 100 kg of payload, flies at up to 200 km/h for 12 hours, and has an operational range of 200 km. It carries a multispectral electro-optical and infrared turret with a laser rangefinder and designator, and can launch small guided bombs such as the Qaem from underwing pylons.
+
+Iran has used it for surveillance over the Gulf and the Iraqi border. Russia uses it as well: Ukrainian air defences shot one down for the first time in September 2022, and in March 2024 British military intelligence reported Mohajer-6 drones over the Black Sea, kept in Crimea to watch for threats to Russian ports and ships. In STORM the Mohajer-6 gives Iranian and Russian forces a tactical reconnaissance drone able to strike small targets.'''
+fr = '''Le Mohajer-6 est un drone tactique armé iranien fabriqué par Qods Aviation Industries, constructeur aéronautique de l'industrie de défense iranienne. Il a été dévoilé en avril 2017 et la production en série est signalée à partir de février 2018. C'est un appareil de 5,7 mètres de long et de 10 mètres d'envergure, à train tricycle fixe, qui décolle et atterrit sur une piste, et qui est propulsé par un seul moteur à pistons entraînant une hélice tripale.
+
+Selon une brochure iranienne, il pèse 600 kg au décollage, peut emporter environ 100 kg de charge utile, vole jusqu'à 200 km/h pendant 12 heures et a une portée opérationnelle de 200 km. Il porte une tourelle électro-optique et infrarouge multispectrale avec télémètre et désignateur laser, et peut lancer de petites bombes guidées comme la Qaem depuis des pylônes sous les ailes.
+
+L'Iran l'a employé pour la surveillance du Golfe et de la frontière irakienne. La Russie l'utilise aussi : la défense aérienne ukrainienne en a abattu un pour la première fois en septembre 2022, et le renseignement militaire britannique a signalé en mars 2024 des Mohajer-6 au-dessus de la mer Noire, maintenus en Crimée pour surveiller les menaces contre les ports et navires russes. Dans STORM, le Mohajer-6 donne aux forces iraniennes et russes un drone tactique de reconnaissance capable de frapper de petits objectifs.'''
