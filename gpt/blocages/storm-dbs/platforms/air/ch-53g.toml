@@ -1,0 +1,18 @@
+key = "ch-53g"
+name = "CH-53G"
+category = "utility-helicopter"
+nations = ["DE"]
+manufacturer = "Sikorsky"
+
+[length]
+value = 27.0
+unit = "m"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten, longueur hors tout approximative"
+
+[description]
+sources = ["wikipedia-ch-53-de"]
+updated = "2026-12-27"
+en = "The CH-53G is the German basic transport variant of the Sea Stallion. The GS and GA designations refer to later modernisations within the German fleet. This entry represents the G airframe."
+fr = "Le CH-53G est la version allemande de transport de base du Sea Stallion. Les désignations GS et GA correspondent à des modernisations ultérieures du parc allemand. La fiche décrit la version G."

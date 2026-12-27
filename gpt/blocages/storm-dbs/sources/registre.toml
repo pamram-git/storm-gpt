@@ -22383,3 +22383,21 @@ url = "https://en.wikipedia.org/wiki/IAI_Eitan"
 kind = "encyclopedia"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "airbus-h145m-lkh-first-delivery"
+title = "Airbus delivers first of up to 82 H145M helicopters to the German Armed Forces"
+publisher = "Airbus"
+url = "https://www.airbus.com/en/newsroom/press-releases/2024-11-airbus-delivers-first-of-up-to-82-h145m-helicopters-to-the-german"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-ch-53-de"
+title = "Sikorsky CH-53"
+publisher = "Wikipedia"
+url = "https://de.wikipedia.org/wiki/Sikorsky_CH-53"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "de"

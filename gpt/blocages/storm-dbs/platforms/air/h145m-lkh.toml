@@ -1,0 +1,16 @@
+key = "h145m-lkh"
+name = "H145M LKH"
+category = "attack-helicopter"
+nations = ["DE"]
+manufacturer = "Airbus Helicopters"
+
+[[engine]]
+key = "dbs:engine:arriel-2e"
+count = 2
+source = "airbus-h145m-lkh-first-delivery"
+
+[description]
+sources = ["airbus-h145m-lkh-first-delivery", "wikipedia-h145"]
+updated = "2026-12-27"
+en = "The LKH is Germany’s later H145M programme. It covers training, reconnaissance and light combat roles on the H145M airframe. Airbus handed over the first aircraft, assigned to training, in November 2024."
+fr = "L’appellation LKH désigne le programme allemand le plus récent sur la cellule H145M. On y retrouve des fonctions d’instruction, de reconnaissance et de combat léger. Airbus a livré le premier appareil en novembre 2024, pour l’instruction."

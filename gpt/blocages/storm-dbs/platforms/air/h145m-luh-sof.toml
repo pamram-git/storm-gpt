@@ -1,0 +1,16 @@
+key = "h145m-luh-sof"
+name = "H145M LUH SOF"
+category = "utility-helicopter"
+nations = ["DE"]
+manufacturer = "Airbus Helicopters"
+
+[[engine]]
+key = "dbs:engine:arriel-2e"
+count = 2
+source = "airbus-h145m-lkh-first-delivery"
+
+[description]
+sources = ["wikipedia-h145", "airbus-h145m-lkh-first-delivery"]
+updated = "2026-12-27"
+en = "The LUH SOF is the light utility H145M ordered for German special-operations support in the earlier acquisition programme. The first examples were delivered in 2015. The LUH SOF and the later LKH share an aircraft family but have separate designations and procurement histories."
+fr = "Le LUH SOF est la version utilitaire légère du H145M commandée par l’Allemagne pour l’appui de ses forces spéciales. Les premiers exemplaires ont été livrés en 2015. Le LUH SOF et le LKH qui lui a succédé dans les commandes appartiennent à la même famille, avec des appellations et des programmes distincts."

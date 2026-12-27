@@ -1217,3 +1217,15 @@ name = "Tarantul III corvette"
 
 ["dbs:surface:nanuchka-iii"]
 name = "Nanuchka III corvette"
+
+["dbs:aircraft:nh90-sea-lion"]
+name = "NH90 Sea Lion"
+
+["dbs:aircraft:h145m-lkh"]
+name = "H145M LKH"
+
+["dbs:aircraft:h145m-luh-sof"]
+name = "H145M LUH SOF"
+
+["dbs:aircraft:ch-53g"]
+name = "CH-53G"
