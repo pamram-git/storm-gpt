@@ -298,6 +298,7 @@
 "wk.other" = "other"
 "wk.indirect" = "indirect fire"
 "wk.contact" = "contact charge"
+"wk.fpv" = "single-use FPV drone"
 "wk.mine" = "mine"
 "wk.droptank" = "drop tank"
 "dmg.immobilised" = "immobilised"
