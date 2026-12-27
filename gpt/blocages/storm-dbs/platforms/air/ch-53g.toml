@@ -111,6 +111,13 @@ source = "wikipedia-ch-53-de"
 ref = "Technische Daten — Besatzung"
 note = "Borne basse de la fourchette publiée de quatre à sept personnes."
 
+[in_service]
+value = 1972
+unit = "year"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Bundeswehr — erste Übergabe"
+
 [description]
 sources = ["wikipedia-ch-53-de"]
 updated = "2026-12-27"

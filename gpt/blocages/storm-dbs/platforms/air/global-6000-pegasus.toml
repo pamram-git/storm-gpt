@@ -166,3 +166,8 @@ fr = "PEGASUS est un programme allemand de reconnaissance aéroportée sur cellu
 [[sensor]]
 key = "dbs:sensor:pegasus-kalaetron-integral"
 source = "hensoldt-pegasus-programme"
+
+[[engine]]
+key = "dbs:engine:br710-a2-20"
+source = "wikipedia-bombardier-global-6000"
+count = 2

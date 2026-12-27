@@ -20035,6 +20035,8 @@
 "crew" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
 "rotor_diameter" = { note = "Published family value; the source does not give a separate value for this variant.", note_fr = "974ceee8a7a91a29" }
 "comm[dbs:comm:vuhf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+"mass_empty" = { note = "Published Super Lynx Series 100 family value; the table gives no separate Mk 88A figure.", note_fr = "a6bf9d704443c2a8" }
+"mass_max" = { note = "Published Super Lynx Series 100 family value; the table gives no separate Mk 88A figure.", note_fr = "a6bf9d704443c2a8" }
 
 ["dbs:aircraft:heron-tp"]
 "rcs_front" = { note = "head-on RCS from the length and the shape of the drone family (shape factor 1)", note_fr = "9ab09b51a4351022" }
@@ -20341,6 +20343,7 @@
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
 "comm[dbs:comm:vuhf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
 "speed_cruise" = { note = "Published speed in reconnaissance flight.", note_fr = "17aa2c15582b4b28" }
+"payload_max" = { note = "The source gives more than 30 kg; the entry records the lower bound.", note_fr = "cd402d8adedf3f8b" }
 
 ["dbs:ground:m72-team"]
 "crew" = { why = "Crew size matches the comparable infantry team.", why_fr = "20c5d8c2f3689208" }

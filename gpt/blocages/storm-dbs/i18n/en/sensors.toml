@@ -295,3 +295,6 @@ name = "NH90 Sea Tiger electro-optical system"
 
 ["dbs:sensor:lira-677"]
 name = "Lira (Project 677)"
+
+["dbs:sensor:luna-ng-eo-ir"]
+name = "LUNA NG electro-optical/infrared sensor"

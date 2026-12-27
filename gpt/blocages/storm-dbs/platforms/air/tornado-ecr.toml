@@ -52,8 +52,8 @@ ref = "Bundeswehr — Auslieferung"
 [description]
 sources = ["wikipedia-panavia-tornado", "wikipedia-panavia-tornado-de"]
 updated = "2026-12-27"
-en = "The ECR is the electronic combat and reconnaissance derivative of the Tornado IDS. The German aircraft was built around the same variable-sweep airframe for a different mission."
-fr = "L’ECR est la variante de combat électronique et de reconnaissance dérivée du Tornado IDS. Les exemplaires allemands reprennent sa cellule à voilure variable pour une mission différente."
+en = "The ECR is the electronic combat and reconnaissance derivative of the Tornado IDS. This entry represents the German airframe. The separate Italian EA-200 configuration was withdrawn in December 2026."
+fr = "L’ECR est la variante de combat électronique et de reconnaissance dérivée du Tornado IDS. La fiche décrit l’appareil allemand. La configuration italienne EA-200, distincte, a été retirée en décembre 2026."
 
 [visual_range]
 value = 10200.0

@@ -108,6 +108,14 @@ model = "visual-johnson-v1"
 inputs = ["height"]
 note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
 
+[payload_max]
+value = 30
+unit = "kg"
+class = "P"
+source = "army-technology-luna-ng"
+ref = "Design and features"
+note = "La source donne plus de 30 kg ; valeur renseignée comme borne inférieure."
+
 [[engine]]
 key = "dbs:engine:luna-ng-piston"
 count = 1
@@ -122,3 +130,7 @@ sources = ["army-technology-luna-ng", "esut-luna-ng-trials-2026"]
 updated = "2026-12-27"
 en = "LUNA NG is a German uncrewed reconnaissance aircraft. The HUSAR programme and Bundeswehr trials distinguish it from the LUNA X-2000. It is still described as a trial aircraft here."
 fr = "LUNA NG est un drone allemand de reconnaissance sans équipage à bord. Le programme HUSAR et les essais de la Bundeswehr distinguent ce modèle du LUNA X-2000. La fiche décrit l’appareil au stade des essais."
+
+[[sensor]]
+key = "dbs:sensor:luna-ng-eo-ir"
+source = "army-technology-luna-ng"

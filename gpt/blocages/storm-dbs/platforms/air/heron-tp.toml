@@ -1,7 +1,7 @@
 key = "heron-tp"
 name = "Heron TP"
 category = "male-drone"
-nations = ["DE", "IL"]
+nations = ["DE", "IL", "IN"]
 manufacturer = "Israel Aerospace Industries"
 
 [crew]
@@ -62,11 +62,18 @@ source = "wikipedia-heron-tp-de"
 ref = "Technische Daten"
 note = "Le tableau propre au Heron TP donne 5 670 kg ; la fiche anglaise donne 5 400 kg."
 
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-heron-tp-de"
+ref = "Indienststellung"
+
 [description]
 sources = ["wikipedia-heron-tp-de"]
 updated = "2026-12-27"
-en = "The Heron TP, also known as Eitan, is a larger turboprop development of the Heron family. It uses a twin-boom tail and a pusher propeller and is operated by Israel and Germany."
-fr = "Le Heron TP, aussi appelé Eitan, est un dérivé agrandi de la famille Heron à turbopropulseur. Il adopte un empennage bipoutre et une hélice propulsive. Israël et l’Allemagne l’utilisent."
+en = "The Heron TP, also known as Eitan, is a larger turboprop development of the Heron family. It uses a twin-boom tail and a pusher propeller. Israel, Germany and India operate the aircraft."
+fr = "Le Heron TP, aussi appelé Eitan, est un dérivé agrandi de la famille Heron à turbopropulseur. Il adopte un empennage bipoutre et une hélice propulsive. Israël, l’Allemagne et l’Inde utilisent l’appareil."
 
 [rcs_front]
 value = 1.91

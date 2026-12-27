@@ -1,7 +1,7 @@
 key = "tornado-ids"
 name = "Tornado IDS"
 category = "attack"
-nations = ["DE"]
+nations = ["DE", "IT", "SA"]
 manufacturer = "Panavia Aircraft"
 
 [span]
@@ -77,8 +77,8 @@ ref = "Technische Daten — IDS"
 [description]
 sources = ["wikipedia-panavia-tornado", "wikipedia-panavia-tornado-de"]
 updated = "2026-12-27"
-en = "The Tornado IDS is the strike member of the Panavia family. The aircraft emerged from a joint British, German and Italian programme and combines a tandem cockpit with variable-sweep wings."
-fr = "Le Tornado IDS est la version de frappe de la famille Panavia. Issu d’un programme britannique, allemand et italien, il associe un cockpit en tandem à une voilure à géométrie variable."
+en = "The Tornado IDS is the strike member of the Panavia family. It originated in a joint British, German and Italian programme and combines a tandem cockpit with variable-sweep wings. Germany, Italy and Saudi Arabia were still listed as operators of the IDS in 2026."
+fr = "Le Tornado IDS est la version de frappe de la famille Panavia. Issu d’un programme britannique, allemand et italien, il associe un cockpit en tandem à une voilure à géométrie variable. L’Allemagne, l’Italie et l’Arabie saoudite figurent encore parmi les utilisateurs de l’IDS en 2026."
 
 [rcs_front]
 value = 3.83
@@ -145,3 +145,7 @@ count = 2
 key = "dbs:comm:vuhf-average"
 model = "radio-average-v1"
 note = "nouvelles radios UHF/VHF publiées (19fortyfive-f-4e-2020-terminator-2026), modèle non publié : radio V/UHF moyenne des radios publiées"
+
+[[weapon]]
+key = "dbs:weapon:bk-27"
+source = "wikipedia-panavia-tornado-de"

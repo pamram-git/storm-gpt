@@ -20,6 +20,22 @@ source = "wikipedia-westland-lynx"
 ref = "Specifications (Super Lynx)"
 note = "Valeur de la famille publiée dans le tableau ; la variante ne possède pas de valeur séparée dans cette source."
 
+[mass_empty]
+value = 3277
+unit = "kg"
+class = "P"
+source = "wikipedia-westland-lynx"
+ref = "Specifications — Super Lynx Series 100"
+note = "Valeur de famille Super Lynx Series 100, publiée sans chiffre séparé pour le Mk 88A dans ce tableau."
+
+[mass_max]
+value = 5330
+unit = "kg"
+class = "P"
+source = "wikipedia-westland-lynx"
+ref = "Specifications — Super Lynx Series 100"
+note = "Valeur de famille Super Lynx Series 100, publiée sans chiffre séparé pour le Mk 88A dans ce tableau."
+
 [description]
 sources = ["wikipedia-westland-lynx", "airbus-first-nh90-sea-tiger"]
 updated = "2026-12-27"

@@ -176,3 +176,39 @@ note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne de
 key = "dbs:comm:hf-average"
 model = "radio-average-v1"
 note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Urengoy"
+commissioned = 1986
+status = "active"
+source = "wikipedia-parchim"
+
+[[ship]]
+name = "Kazanets"
+commissioned = 1986
+status = "active"
+source = "wikipedia-parchim"
+
+[[ship]]
+name = "Zelenodolsk"
+commissioned = 1987
+status = "active"
+source = "wikipedia-parchim"
+
+[[ship]]
+name = "Aleksin"
+commissioned = 1989
+status = "active"
+source = "wikipedia-parchim"
+
+[[ship]]
+name = "Kabardino-Balkariya"
+commissioned = 1989
+status = "active"
+source = "wikipedia-parchim"
+
+[[ship]]
+name = "Kalmykia"
+commissioned = 1990
+status = "active"
+source = "wikipedia-parchim"

@@ -2,6 +2,7 @@ key = "nanuchka-iii"
 name = "Corvette Nanuchka III"
 category = "corvette"
 nations = ["RU"]
+manufacturer = "Almaz, Vostochnaya Verf"
 
 [length]
 value = 59.3
@@ -176,3 +177,33 @@ note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne de
 key = "dbs:comm:hf-average"
 model = "radio-average-v1"
 note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Rassvyet"
+commissioned = 1988
+status = "active"
+source = "wikipedia-nanuchka"
+
+[[ship]]
+name = "Zyb"
+commissioned = 1989
+status = "active"
+source = "wikipedia-nanuchka"
+
+[[ship]]
+name = "Geyzer"
+commissioned = 1989
+status = "active"
+source = "wikipedia-nanuchka"
+
+[[ship]]
+name = "Passat"
+commissioned = 1990
+status = "active"
+source = "wikipedia-nanuchka"
+
+[[ship]]
+name = "Smerch"
+commissioned = 1984
+status = "active"
+source = "wikipedia-nanuchka"
