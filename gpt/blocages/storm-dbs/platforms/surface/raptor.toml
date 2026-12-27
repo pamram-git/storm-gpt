@@ -34,6 +34,55 @@ class = "P"
 source = "russianships-project-03160"
 ref = "General characteristics – Project 03160"
 
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "russianships-project-03160"
+ref = "Project 03160"
+
+[power]
+value = 1715109.7046392215
+unit = "W"
+class = "P"
+source = "russianships-project-03160"
+ref = "Project 03160"
+
+[speed_max]
+value = 24.693333333333335
+unit = "m/s"
+class = "P"
+source = "russianships-project-03160"
+ref = "Project 03160"
+
+[range_cruise]
+value = 555600
+unit = "m"
+class = "P"
+source = "russianships-project-03160"
+ref = "Project 03160"
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "russianships-project-03160"
+ref = "Project 03160"
+
+[troops]
+value = 20
+unit = "persons"
+class = "P"
+source = "russianships-project-03160"
+ref = "Project 03160"
+
+[endurance]
+value = 86400
+unit = "s"
+class = "P"
+source = "russianships-project-03160"
+ref = "Project 03160"
+
 [description]
 sources = ["russianships-project-03160", "naval-technology-raptor"]
 updated = "2026-12-27"
@@ -111,3 +160,13 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["displacement_full"]
 note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "hf-average-v1"
+note = "Radio générique de la simulation."

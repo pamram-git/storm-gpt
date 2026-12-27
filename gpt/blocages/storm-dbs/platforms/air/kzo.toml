@@ -32,6 +32,41 @@ class = "P"
 source = "wikipedia-kzo-de"
 ref = "Technische Daten et introduction"
 
+[in_service]
+value = 2005
+unit = "year"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technische Daten"
+
+[mass_max]
+value = 168
+unit = "kg"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technische Daten"
+
+[speed_max]
+value = 60.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technische Daten"
+
+[endurance]
+value = 14400
+unit = "s"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technische Daten"
+
+[ceiling]
+value = 4000
+unit = "m"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technische Daten"
+
 [description]
 sources = ["airbus-kzo", "wikipedia-kzo-de"]
 updated = "2026-12-27"
@@ -77,3 +112,17 @@ class = "C"
 model = "visual-johnson-v1"
 inputs = ["height"]
 note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
+[[engine]]
+key = "dbs:engine:kzo-zf-sachs"
+source = "wikipedia-kzo-de"
+count = 1
+
+[[sensor]]
+key = "dbs:sensor:zeiss-ophelios"
+source = "wikipedia-kzo-de"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "liaison de données non publiée : radio V/UHF moyenne"

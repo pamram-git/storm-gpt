@@ -1,0 +1,10 @@
+key = "kzo-zf-sachs"
+name = "ZF Sachs (KZO)"
+kind = "piston"
+
+[power_max]
+value = 24000
+unit = "W"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technical specifications"

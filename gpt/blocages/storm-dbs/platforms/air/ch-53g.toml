@@ -11,6 +11,106 @@ class = "P"
 source = "wikipedia-ch-53-de"
 ref = "Technische Daten, longueur hors tout approximative"
 
+[mass_empty]
+value = 12650
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[mass_max]
+value = 19050
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[payload_max]
+value = 7255
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[fuel_volume]
+value = 2.384
+unit = "m3"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[fuel_internal]
+value = 1855
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[speed_max]
+value = 81.94444444444444
+unit = "m/s"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[speed_cruise]
+value = 59.72222222222222
+unit = "m/s"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[range_internal]
+value = 400000
+unit = "m"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[ceiling]
+value = 2750
+unit = "m"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[climb_rate]
+value = 11.0
+unit = "m/s"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[troops]
+value = 36
+unit = "persons"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[transport_mass]
+value = 5500
+unit = "kg"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — CH-53G"
+
+[range_ferry]
+value = 1200000
+unit = "m"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — Überführungsreichweite"
+note = "La source donne plus de 1 200 km, renseignés comme borne inférieure."
+
+[crew]
+value = 4
+unit = "persons"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technische Daten — Besatzung"
+note = "Borne basse de la fourchette publiée de quatre à sept personnes."
+
 [description]
 sources = ["wikipedia-ch-53-de"]
 updated = "2026-12-27"
@@ -58,12 +158,12 @@ inputs = ["height"]
 note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
 
 [height]
-value = 8.26
+value = 8.27
 unit = "m"
 class = "C"
 model = "height-length-v1"
 inputs = ["length"]
-note = "longueur × rapport hauteur / longueur médian (0.306) de 143 plateforme(s) du même milieu"
+note = "longueur × rapport hauteur / longueur médian (0.306) de 148 plateforme(s) du même milieu"
 
 [chaff_load]
 value = 60.0
@@ -80,3 +180,21 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["crew"]
 note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[fuel_per_distance]
+value = 0.00155
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[[engine]]
+key = "dbs:engine:t64-ge-7"
+source = "wikipedia-ch-53-de"
+count = 2
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées ; communications sécurisées et liaison de données sur l ICH-47F (theaviationist-ich-47f-2014)"

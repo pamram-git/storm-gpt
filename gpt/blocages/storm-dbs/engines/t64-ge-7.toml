@@ -1,0 +1,10 @@
+key = "t64-ge-7"
+name = "General Electric T64-GE-7"
+kind = "turboshaft"
+
+[power_max]
+value = 2890000
+unit = "W"
+class = "P"
+source = "wikipedia-ch-53-de"
+ref = "Technical specifications"

@@ -20,6 +20,126 @@ model = "decoy-load-v1"
 inputs = ["crew"]
 note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
 
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[troops]
+value = 10
+unit = "persons"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[length]
+value = 13.54
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[height]
+value = 3.45
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[fuel_internal]
+value = 723.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[speed_max]
+value = 74.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[speed_cruise]
+value = 66.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[ceiling]
+value = 6096.0
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[climb_rate]
+value = 8.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[in_service]
+value = 2015
+unit = "year"
+class = "P"
+source = "wikipedia-h145"
+ref = "Military operators — Germany"
+note = "Première livraison du LUH SOF à la Bundeswehr, en décembre 2015."
+
+[rcs_front]
+value = 1.84
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère (facteur de forme 1)"
+
+[rcs_side]
+value = 3.67
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère)"
+
+[rcs_rear]
+value = 2.2
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère)"
+
+[rcs_top]
+value = 5.51
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère)"
+
+[visual_range]
+value = 5900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
 [[engine]]
 key = "dbs:engine:arriel-2e"
 count = 2
@@ -30,3 +150,8 @@ sources = ["wikipedia-h145", "airbus-h145m-lkh-first-delivery"]
 updated = "2026-12-27"
 en = "The LUH SOF is the light utility H145M ordered for German special-operations support in the earlier acquisition programme. The first examples were delivered in 2015. The LUH SOF and the later LKH share an aircraft family but have separate designations and procurement histories."
 fr = "Le LUH SOF est la version utilitaire légère du H145M commandée par l’Allemagne pour l’appui de ses forces spéciales. Les premiers exemplaires ont été livrés en 2015. Le LUH SOF et le LKH qui lui a succédé dans les commandes appartiennent à la même famille, avec des appellations et des programmes distincts."
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"

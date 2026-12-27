@@ -27,6 +27,166 @@ class = "P"
 source = "airbus-h145m-technical"
 ref = "Characteristics, published MTOW for the current H145M"
 
+[crew]
+value = 2
+unit = "persons"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[troops]
+value = 10
+unit = "persons"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[length]
+value = 13.54
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[height]
+value = 3.45
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[rotor_diameter]
+value = 10.8
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[mass_empty]
+value = 1895.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[fuel_internal]
+value = 723.0
+unit = "kg"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[speed_max]
+value = 74.4
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[speed_cruise]
+value = 66.9
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[range_internal]
+value = 650000.0
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[range_ferry]
+value = 855000.0
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[endurance]
+value = 12900.0
+unit = "s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[ceiling]
+value = 6096.0
+unit = "m"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[climb_rate]
+value = 8.1
+unit = "m/s"
+class = "P"
+source = "wikipedia-h145"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[rcs_front]
+value = 0.918
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER de face d'après la longueur et la forme de la famille hélicoptère d'attaque (facteur de forme 0,5)"
+
+[rcs_side]
+value = 1.84
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le travers : SER de face classique × 2 (famille hélicoptère d'attaque)"
+
+[rcs_rear]
+value = 1.1
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par l'arrière : SER de face classique × 1,2 (famille hélicoptère d'attaque)"
+
+[rcs_top]
+value = 2.76
+unit = "m2"
+class = "C"
+model = "rcs-air-shape-v1"
+inputs = ["length", "category"]
+note = "SER par le dessus : SER de face classique × 3 (famille hélicoptère d'attaque)"
+
+[fuel_per_distance]
+value = 0.000846
+unit = "kg/m"
+class = "C"
+model = "fuel-per-distance-v1"
+inputs = ["fuel_internal", "range_ferry"]
+note = "consommation moyenne sur range_ferry"
+
+[visual_range]
+value = 5900.0
+unit = "m"
+class = "C"
+model = "visual-johnson-v1"
+inputs = ["height"]
+note = "portée maximale de détection à l'œil nu, temps clair et bon contraste, arrondie à 100 m"
+
 [[engine]]
 key = "dbs:engine:arriel-2e"
 count = 2
@@ -37,3 +197,8 @@ sources = ["airbus-h145m-lkh-first-delivery", "wikipedia-h145"]
 updated = "2026-12-27"
 en = "The LKH is Germany’s later H145M programme. It covers training, reconnaissance and light combat roles on the H145M airframe. Airbus handed over the first aircraft, assigned to training, in November 2024."
 fr = "L’appellation LKH désigne le programme allemand le plus récent sur la cellule H145M. On y retrouve des fonctions d’instruction, de reconnaissance et de combat léger. Airbus a livré le premier appareil en novembre 2024, pour l’instruction."
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"

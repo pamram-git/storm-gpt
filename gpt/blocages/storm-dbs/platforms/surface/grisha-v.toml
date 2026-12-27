@@ -2,6 +2,7 @@ key = "grisha-v"
 name = "Corvette Grisha V"
 category = "corvette"
 nations = ["RU"]
+manufacturer = "Zelenodolsk, Khabarovsk, Kuznya na Rybalskomu"
 
 [length]
 value = 71.07
@@ -31,6 +32,48 @@ class = "P"
 source = "russianships-project-1124"
 ref = "General characteristics – Project 1124M"
 note = "Le tableau de variante donne 1 055 t à pleine charge ; Wikipédia donne 980 t pour plusieurs variantes regroupées."
+
+[power]
+value = 27948952.5
+unit = "W"
+class = "P"
+source = "russianships-project-1124"
+ref = "Project 1124M"
+
+[speed_max]
+value = 16.29245555555556
+unit = "m/s"
+class = "P"
+source = "russianships-project-1124"
+ref = "Project 1124M"
+
+[range_cruise]
+value = 5050404
+unit = "m"
+class = "P"
+source = "russianships-project-1124"
+ref = "Project 1124M"
+
+[range_cruise_speed]
+value = 7.490311111111112
+unit = "m/s"
+class = "P"
+source = "russianships-project-1124"
+ref = "Project 1124M"
+
+[crew]
+value = 90
+unit = "persons"
+class = "P"
+source = "russianships-project-1124"
+ref = "Project 1124M"
+
+[endurance]
+value = 864000
+unit = "s"
+class = "P"
+source = "russianships-project-1124"
+ref = "Project 1124M"
 
 [description]
 sources = ["russianships-project-1124", "wikipedia-grisha-class"]
@@ -109,3 +152,51 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["displacement_full"]
 note = "navire de moins de 2 000 t : deux lanceurs, 12 munitions"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "russianships-project-1124"
+
+[[sensor]]
+key = "dbs:sensor:mr-123-vympel"
+source = "russianships-project-1124"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
+
+[[comm]]
+key = "dbs:comm:hf-average"
+model = "radio-average-v1"
+note = "radio HF non publiée dans une source admise : radio HF moyenne des radios publiées"
+
+[[ship]]
+name = "Yunga"
+commissioned = 1989
+status = "active"
+source = "wikipedia-grisha-class"
+
+[[ship]]
+name = "Onega"
+commissioned = 1990
+status = "active"
+source = "wikipedia-grisha-class"
+
+[[ship]]
+name = "Monchegorsk"
+commissioned = 1993
+status = "active"
+source = "wikipedia-grisha-class"
+
+[[ship]]
+name = "Snezhnogorsk"
+commissioned = 1994
+status = "active"
+source = "wikipedia-grisha-class"
+
+[[ship]]
+name = "Ust-Ilimsk"
+commissioned = 1991
+status = "active"
+source = "wikipedia-grisha-class"

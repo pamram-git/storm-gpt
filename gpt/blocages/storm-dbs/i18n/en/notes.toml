@@ -20102,17 +20102,58 @@
 "rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.2 (helicopter family)", note_fr = "be51ad71a28c95ca" }
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
-"height" = { note = "length × the median height-to-length ratio (0.306) of 143 platforms in the same domain", note_fr = "0f6f93bc4f218eaf" }
+"height" = { note = "length × the median height-to-length ratio (0.306) of 148 platforms in the same domain", note_fr = "b206eaddf59b363a" }
 "chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
 "flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"range_ferry" = { note = "The source gives more than 1,200 km, entered as a lower bound.", note_fr = "9c09ef11d6d269c7" }
+"crew" = { note = "Lower bound of the published four-to-seven-person range.", note_fr = "e6cbdf2c2de16ac4" }
+"fuel_per_distance" = { note = "average consumption over range_ferry", note_fr = "2dce9731b61fc509" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios; secure communications and data link on the ICH-47F (theaviationist-ich-47f-2014)", note_fr = "01df0c066a1a07a3" }
 
 ["dbs:aircraft:h145m-lkh"]
 "chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
 "flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"crew" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"troops" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"length" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"height" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"rotor_diameter" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"mass_empty" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"fuel_internal" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"speed_max" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"speed_cruise" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"range_internal" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"range_ferry" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"endurance" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"ceiling" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"climb_rate" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"rcs_front" = { note = "head-on RCS from the length and the shape of the attack helicopter family (shape factor 0.5)", note_fr = "b9a463cf606f6dd9" }
+"rcs_side" = { note = "beam RCS: conventional head-on RCS × 2 (attack helicopter family)", note_fr = "ad6f10cae7cab40e" }
+"rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.2 (attack helicopter family)", note_fr = "b429cfdd775b3dae" }
+"rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (attack helicopter family)", note_fr = "13f108226fb26e75" }
+"fuel_per_distance" = { note = "average consumption over range_ferry", note_fr = "2dce9731b61fc509" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
 
 ["dbs:aircraft:h145m-luh-sof"]
 "chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
 "flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"crew" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"troops" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"length" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"height" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"fuel_internal" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"speed_max" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"speed_cruise" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"ceiling" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"climb_rate" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"in_service" = { note = "First LUH SOF delivery to the Bundeswehr, in December 2015.", note_fr = "228f69452381986f" }
+"rcs_front" = { note = "head-on RCS from the length and the shape of the helicopter family (shape factor 1)", note_fr = "7581f897619f8659" }
+"rcs_side" = { note = "beam RCS: conventional head-on RCS × 2 (helicopter family)", note_fr = "d055a975aacc392a" }
+"rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.2 (helicopter family)", note_fr = "be51ad71a28c95ca" }
+"rcs_top" = { note = "top RCS: conventional head-on RCS × 3 (helicopter family)", note_fr = "8c4eb549bbed422d" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
 
 ["dbs:aircraft:kzo"]
 "rcs_front" = { note = "head-on RCS from the length and the shape of the drone family (shape factor 1)", note_fr = "9ab09b51a4351022" }
@@ -20120,6 +20161,7 @@
 "rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.5 (drone family)", note_fr = "9fa6afd7ba702250" }
 "rcs_top" = { note = "top RCS: conventional head-on RCS × 5 (drone family)", note_fr = "ed0d4fa1142f5248" }
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"comm[dbs:comm:vuhf-average]" = { note = "data link not published: average V/UHF radio", note_fr = "e46ce097e0c05982" }
 
 ["dbs:aircraft:nh90-sea-lion"]
 "rcs_front" = { note = "head-on RCS from the length and the shape of the helicopter family (shape factor 1)", note_fr = "7581f897619f8659" }
@@ -20129,6 +20171,18 @@
 "visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
 "chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
 "flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"rotor_diameter" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"mass_empty" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"mass_max" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"fuel_internal" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"speed_max" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"speed_cruise" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"endurance" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"ceiling" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"climb_rate" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"troops" = { note = "Family data taken from the source cited in the model entry; that source does not give a variant-specific value.", note_fr = "2f32de0584f13cd5" }
+"crew" = { note = "Typical family crew: two pilots and one cabin operator.", note_fr = "6e0a08ac59014d48" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
 
 ["dbs:surface:grisha-v"]
 "displacement_full" = { note = "The variant table lists 1,055 t at full load. Wikipedia gives 980 t for several variants grouped together.", note_fr = "a9ca392f7f0c397d" }
@@ -20141,6 +20195,8 @@
 "noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
 "height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
 "chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
+"comm[dbs:comm:hf-average]" = { note = "HF radio not published in an accepted source: average HF radio of the published radios", note_fr = "c3cb70bfd7cff67a" }
 
 ["dbs:surface:raptor"]
 "length" = { note = "Naval Technology gives an overall length of 17 m.", note_fr = "e8993fefb2502cb8" }
@@ -20154,6 +20210,8 @@
 "noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
 "height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
 "chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+"comm[dbs:comm:vuhf-average]" = { note = "V/UHF radio not published in an accepted source: average V/UHF radio of the published radios", note_fr = "a37fb95215fd3cb4" }
+"comm[dbs:comm:hf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
 
 ["dbs:munition:9m111"]
 "range_max" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }

@@ -11,19 +11,100 @@ class = "P"
 source = "wikipedia-fr-nh90"
 ref = "Caractéristiques, dimensions de famille rotor tournant"
 
-[span]
-value = 16.3
-unit = "m"
-class = "P"
-source = "wikipedia-fr-nh90"
-ref = "Caractéristiques, dimensions de famille rotor tournant"
-
 [height]
 value = 5.31
 unit = "m"
 class = "P"
 source = "wikipedia-fr-nh90"
 ref = "Caractéristiques, dimensions de famille rotor tournant"
+
+[rotor_diameter]
+value = 16.3
+unit = "m"
+class = "P"
+source = "airbus-nh90"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[mass_empty]
+value = 6400.0
+unit = "kg"
+class = "P"
+source = "airbus-nh90"
+ref = "Characteristics"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[mass_max]
+value = 10600.0
+unit = "kg"
+class = "P"
+source = "airbus-nh90"
+ref = "Characteristics"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[fuel_internal]
+value = 2035.0
+unit = "kg"
+class = "P"
+source = "nhi-nh90"
+ref = "Fuel Capacity"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[speed_max]
+value = 83.3
+unit = "m/s"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[speed_cruise]
+value = 72.2
+unit = "m/s"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[endurance]
+value = 18000.0
+unit = "s"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[ceiling]
+value = 6000.0
+unit = "m"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[climb_rate]
+value = 11.2
+unit = "m/s"
+class = "P"
+source = "nhi-nh90"
+ref = "General Performance"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[troops]
+value = 20
+unit = "persons"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+note = "Donnée de famille, reprise de la source citée par la fiche modèle ; aucune valeur spécifique dans cette source."
+
+[crew]
+value = 3
+unit = "persons"
+class = "P"
+source = "wikipedia-nh90"
+ref = "Specifications"
+note = "Équipage type de la famille : deux pilotes et un opérateur en cabine."
 
 [description]
 sources = ["airbus-first-nh90-sea-tiger", "wikipedia-fr-nh90"]
@@ -86,3 +167,8 @@ class = "C"
 model = "decoy-load-v1"
 inputs = ["crew"]
 note = "avion habité : quatre distributeurs de 30 cartouches, moitié paillettes et moitié leurres infrarouges"
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+model = "radio-average-v1"
+note = "radio V/UHF non publiée dans une source admise : radio V/UHF moyenne des radios publiées"
