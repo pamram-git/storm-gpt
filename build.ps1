@@ -232,7 +232,9 @@ $BenchHash = '212722c3450212c3'
 # P, 21/12/2026 (TA-04): a strike's 5 min without a shot count from its zone's edge, not from its departure (it went home as it entered its zone after a long transit): ia-kaliningrad, tempete-baltique (with and without space), crise-baltique and geo-demo change (read on P's Mac); bench, intel, the other demos and the demo unchanged.
 # storm-dbs 26/12/2026 (missing data, packet 1): size, mass, road speed and RCS of 50 ground vehicles, stores of the Bayraktar TB3 and Aksungur: every scenario with one of these vehicles changes (espace, ia-kaliningrad, raid-sebastopol, suwalki, test-ia, tempete, crise; also with space), intel, space-demo, geo-demo and the demo (read on P's Mac); bench, the 7 other scenarios and the other demos unchanged.
 # storm-dbs 26/12/2026 (computed values brought up to date, dbs-compute --all): specific consumption of 10 turbofans, payload bounds, heights and drop tanks of 44 files, 3.7 % at most: the demo changes (read on P's Mac; same program with the former base: 322ce9bb409361b3); bench, scenarios and the other demos unchanged.
-$DemoHash = '68eade3651483131'
+# Lot P39 (27/12/2026, v0.0.227): base recompiled for point 44.2 (9M729 range, 9M96E2, Pyotr Velikiy in reserve):
+# the demo changes (same value with the code of v0.0.226 and the new base, checked in the container); the rest unchanged.
+$DemoHash = '91020d9331065156'
 # Built-in scenarios at 5 min of simulated time (storm scenario <base> <file> 5).
 # 12/12/2026 (point 25.9, decision of P): an aircraft held on the ground and assigned to a mission
 # scrambles within 10 min (SCRAMBLE_S, was 15). Changed: tempete-baltique, crise-baltique, geo-demo
