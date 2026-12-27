@@ -149,18 +149,12 @@ Une issue qui change du tout au tout d'une graine à l'autre signale un scénari
 
 ## 1.3 Éditeur ou fichier ?
 
-L'éditeur couvre presque tout : en-tête, météo, fronts et leurs étapes, espace, fin, unités et formations, bases et stocks, itinéraires, champs de mines et chenaux, zones de brouillage, objectifs, missions, leurs liens et leurs plans de vol, groupes de coordination, cibles planifiées, batteries, commandement des camps et renseignement de l'IA, délais d'ordres, logistique aérienne, emploi des armes, tactiques aériennes, réflexe de plongée, géopolitique, événements du scénario. Il vérifie, mesure et teste.
+L'éditeur couvre presque tout : en-tête et briefings des camps, météo, fronts et leurs étapes, espace, fin, unités et formations, troupes à bord et alerte au sol, bases et stocks (munitions et carburant), itinéraires, champs de mines et chenaux, zones de brouillage, objectifs, missions, leurs liens et leurs plans de vol, avions voulus en station, axe d'un soutien électronique, ligne de largage stricte d'une frappe, groupes de coordination, cibles planifiées, batteries, commandement des camps et renseignement de l'IA, délais d'ordres, logistique aérienne, emploi des armes, tactiques aériennes, réflexe de plongée, géopolitique, événements du scénario. Il vérifie, mesure et teste.
 
 Quelques réglages n'ont pas de champ. Ils s'écrivent dans le fichier, ou dans les **Sections avancées** de l'onglet Fichier (2.11), qui présentent une table en texte TOML. L'éditeur les **conserve** quand il ouvre puis réenregistre un fichier (il ne perd que les commentaires) :
 
 | Réglage | Table ou clé | Chapitre | Sections avancées |
 |---|---|---|---|
-| Briefings des camps | `[briefing]` | 4 | non (STORM Editor les règle, 13.3) |
-| Troupes à bord au départ, dépose, alerte au sol | `[[unit]]` : `embarked_in`, `disembark_at`, `airdrop_at`, `alert` | 5 | non (STORM Editor règle les trois premières, 13.4.6) |
-| Avions voulus en station | `[[mission]]` : `on_station` | 6 | non (STORM Editor, 13.5.4) |
-| Axe d'un soutien électronique | `[[mission]]` : `axis` | 6 | non |
-| Ligne de largage stricte d'une frappe | `[[mission]]` : `standoff`, `release_distance_km`, `release_policy`, `munition_transit_min` | 6 | non |
-| Stock de carburant d'une base | `[[base]]` : `fuel_kg` | 5 | non (STORM Editor, 13.4.1) |
 | Règles de jeu aériennes | `[[air_tactics]]` : `radar_battery`, `plan_first` | 7 | oui |
 | Zones d'engagement | `[[roe_zone]]` | 7 | oui |
 | Réserve de feu, économie des munitions | `[[fire_reserve]]`, `[[ammo_economy]]` | 7 | oui |

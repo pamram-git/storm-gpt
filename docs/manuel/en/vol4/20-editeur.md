@@ -96,6 +96,7 @@ Create the scenario builds the header (with a randomly drawn seed), the theatre'
 - **Name** and **Description**: shown on the home screen, at the briefing and in the exercise banner. Two or three sentences of situation are enough for the description.
 - **Date** and **Time (UTC)**: start of the simulated clock. The position of the sun and moon, night, the season and the sea temperature follow from it.
 - **Random seed**: two simulations launched with the same seed and the same orders unfold in exactly the same way. Change it to get other draws (detections, hits) without changing anything else. An emptied field goes back to the value 1.
+- **Sides' briefings**: four text boxes, **Blue — French**, **Blue — English**, **Red — French**, **Red — English** (keys `fr` and `en` of `[briefing.blue]` and `[briefing.red]`, 4.4.1). STORM shows the player the briefing of their side in the language of the interface, else in the other one, else the description. The text may carry **bold** (`**like this**`). An emptied box takes the key off; two empty boxes take the side's table off.
 
 ### 2.4.2 Starting weather
 
@@ -218,6 +219,10 @@ The card only shows what applies to the platform type:
 | Facing (°) | direction the unit faces at the start | ships, submarines, vehicles | `heading` |
 | Carrier | surface ship of the side, written before the unit in the file, on board which the aircraft starts | aircraft | `ship` |
 | Carrier ship | surface ship of the side, written before the unit, that carries the underwater drone at the start | submarines | `ship` |
+| On ground alert | the aircraft waits armed at its base for an order of the player or of the AI and takes off at once; ticking the box removes position, patrol, route and destination | aircraft with a home base | `alert` |
+| Aboard | carrier at the start: a single unit of the same side (vehicle, ship, aircraft); “— not embarked —” takes the key off; choosing a carrier puts the unit at its position | single ground unit | `embarked_in` |
+| Set down at | point where the carrier halts and sets its units down (On the map; the cross clears it) | carrier with units on board (not a fixed-wing aircraft) | `disembark_at` |
+| Drop at | point over which the aircraft drops its units (On the map; the cross clears it) | carrier aircraft | `airdrop_at` |
 | Nation | nation of the unit, among those that operate the platform; “— from the side —”: chosen at loading | platforms of several nations | `nation` |
 | Published configuration | published loadout configuration of the platform (for example a fighter's air superiority configuration) | platforms that have them | `loadout` |
 | Stores | number of each compatible weapon; **Base default** goes back to the default numbers | all | `stores` |
@@ -225,6 +230,8 @@ The card only shows what applies to the platform type:
 | Magazine | munitions carried for the aircraft on board: **Add a munition**, then the number | single surface ship | `stock` |
 
 Patrol, route and destination are mutually exclusive: choosing one removes the others.
+
+**Transport.** The **Transport** section appears on a carrier's card as soon as a unit is on board: it recalls the units embarked (“Aboard at the start: …”) and offers **Set down at** and, for an aircraft, **Drop at**. The two are mutually exclusive: placing one removes the other. The carrier must pass through the point: without a destination or a route, the card says so. The loader checks the room on board and the kind of carrier; its refusals show in the live checks (2.12). The rules are in chapter 5 (5.2.9).
 
 **Stores.** By default, a unit receives the load that the equipment database gives its platform. Changing a number writes the unit's complete list of stores in the file; choosing a published configuration sets all the numbers in one go, and then changing a single number leaves the configuration. Stores that share a launcher or a magazine carry the mention “· group ≤ capacity”: the editor does not let the shared capacity be exceeded. Stores and configurations reserved to certain nations follow the unit's **Nation**; as long as the nation is “from the side”, they are all offered, followed in brackets by the nations that use them. Changing the nation restores the default load.
 
@@ -271,7 +278,7 @@ For a **squadron** (formation of aircraft), the card also offers a **Home base**
 
 ### 2.5.8 Air bases
 
-**Air bases** section, Add button. A base has a **Name**, a **Position** (On the map), a **Field elevation (m)** and a **Munition stock**: in **Add a munition**, type the weapon's name, choose it (it arrives with 10 rounds), then set the number. Aircraft attached to the base rearm there from this stock; resupply missions carry it from base to base.
+**Air bases** section, Add button. A base has a **Name**, a **Position** (On the map), a **Field elevation (m)**, a **Fuel stock (kg)** (`fuel_kg`; empty: default loads if the base has a munition stock, free refuelling otherwise, 5.5) and a **Munition stock**: in **Add a munition**, type the weapon's name, choose it (it arrives with 10 rounds), then set the number. Aircraft attached to the base rearm there from this stock; resupply missions carry it from base to base.
 
 A base is only an attachment point: it cannot be struck. For it to be strikable, place the air base template on it (a formation, above): runway, shelters, hangars, tanks, depots and command post become targets, and serve aircraft within 3 km.
 
@@ -322,13 +329,14 @@ A mission is a standing order given from the start, or after a delay, to named u
 
 | Kind | Specific fields |
 |---|---|
-| combat air patrol, fighter sweep, airborne early warning, air-to-air refuelling | zone, Altitude (m) |
-| strike | zone, Altitude (m), Domains (air, surface, subsurface, land) |
+| combat air patrol, airborne early warning, air-to-air refuelling | zone, Altitude (m), Aircraft wanted on station |
+| fighter sweep | zone, Altitude (m) |
+| strike | zone, Altitude (m), Domains (air, surface, subsurface, land), Strict release line |
 | suppression of air defences | zone, Altitude (m) |
 | escort | Escorted mission (no zone) |
 | surface patrol, anti-submarine patrol, attack, defence, reconnaissance | zone |
 | delaying action | zone, Fallback zone |
-| electronic support | zone, Altitude (m), Speed (kt), Jammers on at (min), End at (min); an axis written in the file is recalled |
+| electronic support | zone or Racetrack axis (drawn on the map), Altitude (m), Speed (kt), Jammers on at (min), End at (min) |
 | mine laying | zone, Mines, Spacing (m) |
 | mine clearance | zone or Channel (drawn on the map) and Channel width (m), Sweeping (instead of hunting) |
 | convoy | Gathering point, destination, Itinerary, Speed (kt), Loss threshold (%), Escorts (no zone) |
@@ -341,6 +349,12 @@ All missions also have a **Starts after (min)**: the mission is only given to it
 **Resupply.** The load per rotation is chosen weapon by weapon, within the limit of the stock of the base of departure, shown next to each weapon (“aim-120c (≤ 60)”); a base of departure with no stock says so. Changing the base of departure empties the load.
 
 **Escort.** The **Escort jamming** box makes the escort's aircraft switch their jammers on when the escorted package enters a known air defence (`escort_jam`, 6.3).
+
+**Aircraft wanted on station.** For a combat air patrol, an airborne early warning or an air-to-air refuelling mission, the number of aircraft the designer wants on station at a time, from 1 to 12 (`on_station`, 6.8); empty, the key is taken off. STORM shows it in the Missions window; it orders nothing: the number of aircraft assigned decides.
+
+**Axis of an electronic support.** **Racetrack axis**, then **Draw on the map**: click the points, double-click or Enter to finish; the first and the last point make the axis (`axis`, 6.3.4), shown with its length, which must reach 10 km. The axis replaces the zone: drawing it takes the zone off, drawing a zone takes the axis off; the cross clears it.
+
+**Strict release line.** For a strike, ticking **Strict release line** (`standoff`, 6.3.2) shows **Release distance (km)** (`release_distance_km`, required), **Munition flight (min)** (`munition_transit_min`, 0 to 600, empty: 0) and **Release policy** (`release_policy`, strict only). Unticking the box takes the four keys off; so does changing the mission's kind.
 
 **Flight plan.** For air missions and reconnaissance, **Waypoints**, then **On the map**, draws the points flown in order, each with its kind (transit, initial point, racetrack, egress), its altitude (m) and its speed (kt); the departure, the target (centre of the zone) and the return remain the engine's (6.4). Without points, the engine computes the flight plan.
 
@@ -517,7 +531,7 @@ The history keeps the last 200 changes since the scenario was opened; it starts 
 
 ## 2.16 What is set in the file
 
-The editor keeps everything it does not set itself. The table in paragraph 1.3 lists these settings; chapters 4 to 11 describe them. A few cases are worth remembering:
+The editor keeps everything it does not set itself. The table in paragraph 1.3 lists the settings that have no field; chapters 4 to 11 describe them. A few cases are worth remembering:
 
 - the **fire reserve** (`[[fire_reserve]]`, 7.8), the **ammunition economy** (`[[ammo_economy]]`, 7.9), the air game rules (`radar_battery`, `plan_first`) and the random time of an event (`jitter_min`) have no field: they are set in the Advanced sections (2.11), each in its section (the air rules with the air tactics, the random time with the events);
 - **engagement zones** (`[[roe_zone]]`) are set in the Advanced sections;

@@ -149,18 +149,12 @@ An outcome that changes completely from one seed to another signals a fragile sc
 
 ## 1.3 Editor or file?
 
-The editor covers nearly everything: header, weather, fronts and their steps, space, end, units and formations, bases and stocks, routes, minefields and channels, jamming zones, objectives, missions, their links and their flight plans, coordination groups, planned targets, batteries, command of the sides and AI intelligence, order delays, air logistics, weapon employment, air tactics, dive reflex, geopolitics, scenario events. It checks, measures and tests.
+The editor covers nearly everything: header and briefings of the sides, weather, fronts and their steps, space, end, units and formations, troops on board and ground alert, bases and stocks (munitions and fuel), routes, minefields and channels, jamming zones, objectives, missions, their links and their flight plans, aircraft wanted on station, axis of an electronic support, strict release line of a strike, coordination groups, planned targets, batteries, command of the sides and AI intelligence, order delays, air logistics, weapon employment, air tactics, dive reflex, geopolitics, scenario events. It checks, measures and tests.
 
 A few settings have no field. They are written in the file, or in the **Advanced sections** of the File tab (2.11), which show a table as TOML text. The editor **keeps** them when it opens and then resaves a file (it only loses the comments):
 
 | Setting | Table or key | Chapter | Advanced sections |
 |---|---|---|---|
-| Briefings of the sides | `[briefing]` | 4 | no (STORM Editor sets them, 13.3) |
-| Troops on board at the start, set-down, ground alert | `[[unit]]`: `embarked_in`, `disembark_at`, `airdrop_at`, `alert` | 5 | no (STORM Editor sets the first three, 13.4.6) |
-| Aircraft wanted on station | `[[mission]]`: `on_station` | 6 | no (STORM Editor, 13.5.4) |
-| Axis of an electronic support | `[[mission]]`: `axis` | 6 | no |
-| Strict release line of a strike | `[[mission]]`: `standoff`, `release_distance_km`, `release_policy`, `munition_transit_min` | 6 | no |
-| Fuel stock of a base | `[[base]]`: `fuel_kg` | 5 | no (STORM Editor, 13.4.1) |
 | Air game rules | `[[air_tactics]]`: `radar_battery`, `plan_first` | 7 | yes |
 | Zones of engagement | `[[roe_zone]]` | 7 | yes |
 | Fire reserve, ammunition economy | `[[fire_reserve]]`, `[[ammo_economy]]` | 7 | yes |

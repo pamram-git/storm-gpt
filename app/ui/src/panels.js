@@ -2739,6 +2739,35 @@ function edEvents(d, change, ctx) {
 /** Point 27.48: waypoints of an air mission's flight plan ([[mission.waypoints]]), drawn on the
  *  map as a line, then each given its kind, altitude and speed (empty: the engine's). */
 const ED_WP_KINDS = ['transit', 'ip', 'station', 'egress'];
+/** Lot P42: the axis of an electronic support (`axis`, two [lat, lon] points, 10 km at least),
+ *  drawn on the map as a line (its first and last points are kept); it replaces the zone. */
+function edAxis(m, i, change, pick) {
+  const a = m.axis || [];
+  const ok = a.length === 2;
+  const km = ok ? distKm(a[0][0], a[0][1], a[1][0], a[1][1]) : 0;
+  return html`<span class="f pos wide" title=${t('ed.ews_axis_tip')}><span>${t('ed.ews_axis')}</span>
+    <button onClick=${() => pick(`mission:${i}:axis`, 'line')}>${t('ed.ews_axis_draw')}</button>
+    <small class=${ok && km < 10 ? 'warn' : ''}>${ok ? `${fmtNum(a[0][0], 3)}° ${fmtNum(a[0][1], 3)}° → ${fmtNum(a[1][0], 3)}° ${fmtNum(a[1][1], 3)}° · ${fmtNum(km, 1)} km` : a.length ? t('ed.ews_axis_bad', a.length) : t('ed.none')}</small>
+    ${a.length ? html`<button class="mini del" title=${t('ed.clear_pos')} onClick=${() => change((x) => { delete x.mission[i].axis; })}>✕</button>` : null}</span>`;
+}
+
+/** Lot P42: stand-off release of a strike (`standoff`, `release_distance_km`, `release_policy`,
+ *  `munition_transit_min`): the fields show when the box is ticked; unticking takes all off. */
+const ED_STANDOFF_KEYS = ['standoff', 'release_distance_km', 'release_policy', 'munition_transit_min'];
+const ED_STANDING = ['patrouille-aerienne', 'guet-aerien', 'ravitailleur'];
+function edStandoff(m, i, change, nbrTip, sel) {
+  const on = m.standoff === true;
+  const set = (k, v) => change((x) => { if (v == null || v === '') delete x.mission[i][k]; else x.mission[i][k] = v; });
+  const pol = m.release_policy || '';
+  return html`<label class="ck wide" title=${t('ed.standoff_tip')}><input type="checkbox" checked=${on} onChange=${(e) => change((x) => {
+      const y = x.mission[i];
+      if (e.target.checked) y.standoff = true; else for (const k of ED_STANDOFF_KEYS) delete y[k];
+    })} /> ${t('ed.standoff')}</label>
+    ${on ? html`${nbrTip('ed.release_km', 'ed.release_km_tip', m.release_distance_km, (v) => set('release_distance_km', v != null && v > 0 ? v : null), { step: 5, min: 0, ph: 'ed.required' })}
+      ${nbrTip('ed.munition_transit', 'ed.munition_transit_tip', m.munition_transit_min, (v) => set('munition_transit_min', v != null && v > 0 ? Math.min(600, v) : null), { step: 1, min: 0, max: 600, ph: 'ed.zero' })}
+      ${sel('ed.release_policy', pol, [['', t('ed.release_strict_default')], ['strict', t('ed.release_strict')], ...(pol && pol !== 'strict' ? [[pol, `${pol} ?`]] : [])], (v) => set('release_policy', v))}` : null}`;
+}
+
 function edWaypoints(m, i, change, pick) {
   const wps = m.waypoints || [];
   const setW = (k, f, v) => change((x) => { const w = x.mission[i].waypoints[k]; if (v == null || v === '' || (f === 'kind' && v === 'transit')) delete w[f]; else w[f] = v; });
@@ -3011,6 +3040,7 @@ function editorOverlay(d, sel) {
   for (const m of d.mission || []) {
     zone(m.zone, { k: 'mission', t: m.name, s: sideOf(m.side) });
     // Point 27.48: the waypoints of its flight plan.
+    if ((m.axis || []).length === 2) f.push({ type: 'Feature', properties: { k: 'path', t: `${m.name} · ${t('ed.ews_axis')}`, s: sideOf(m.side) }, geometry: { type: 'LineString', coordinates: m.axis.map(([la, lo]) => [lo, la]) } });
     if ((m.waypoints || []).length >= 2) f.push({ type: 'Feature', properties: { k: 'path', t: `${m.name} · ${t('ed.waypoints')}`, s: sideOf(m.side) }, geometry: { type: 'LineString', coordinates: m.waypoints.map((w) => [w.lon, w.lat]) } });
   }
   // Weather (lot P15.3b): fronts as lines, zones as outlines, at their place at the start.
@@ -3300,10 +3330,19 @@ function Editor() {
           const la = pts.reduce((a, q) => a + q[0], 0) / pts.length, lo = pts.reduce((a, q) => a + q[1], 0) / pts.length;
           const rad = Math.max(...pts.map((q) => distKm(la, lo, q[0], q[1])));
           it[field === 'zpoly' ? 'zone' : 'fallback'] = { lat: r4(la), lon: r4(lo), radius_km: Math.round(rad * 10) / 10, polygon: pts };
+          if (field === 'zpoly' && arr === 'mission') delete it.axis;
           return c;
         }
         // Point 27.48: waypoints of a mission's flight plan, drawn as a line; what was set on the
         // points already there (kind, altitude, speed) stays with them in order.
+        // Lot P42: the axis of an electronic support, its first and last points; it replaces the zone.
+        if (p.points && field === 'axis') {
+          if (p.points.length < 2) return x;
+          const q = [p.points[0], p.points[p.points.length - 1]];
+          it.axis = q.map(([la, lo]) => [r4(la), r4(lo)]);
+          delete it.zone;
+          return c;
+        }
         if (p.points && field === 'wps') {
           const old = it.waypoints || [];
           it.waypoints = p.points.map(([la, lo], k) => ({ ...(old[k] || {}), lat: r4(la), lon: r4(lo) }));
@@ -3318,7 +3357,9 @@ function Editor() {
           it.lat = r4(p.lat); it.lon = r4(p.lon);
         }
         else if (field === 'goto') it.goto = [r4(p.lat), r4(p.lon)];
-        else if (field === 'zone' || field === 'fallback') it[field] = { lat: r4(p.lat), lon: r4(p.lon), radius_km: Math.round((p.radius_km || 20) * 10) / 10 };
+        else if (field === 'zone' || field === 'fallback') { it[field] = { lat: r4(p.lat), lon: r4(p.lon), radius_km: Math.round((p.radius_km || 20) * 10) / 10 }; if (field === 'zone' && arr === 'mission') delete it.axis; }
+        // Lot P42: the set-down or drop point of a carrier, one or the other.
+        else if (field === 'disembark_at' || field === 'airdrop_at') { it[field] = [r4(p.lat), r4(p.lon)]; delete it[field === 'disembark_at' ? 'airdrop_at' : 'disembark_at']; }
         // Requirement F-30: the two ends of a convoy (points).
         else if (field === 'start' || field === 'destination') it[field] = { lat: r4(p.lat), lon: r4(p.lon) };
         else if (field === 'disc') {
@@ -3395,12 +3436,14 @@ function Editor() {
   const txt = (label, v, set, wide) => html`<label class=${wide ? 'f wide' : 'f'}><span>${t(label)}</span><input value=${v ?? ''} onChange=${(e) => set(e.target.value)} /></label>`;
   const nbr = (label, v, set, step = 1) => html`<label class="f"><span>${t(label)}</span><input type="number" step=${step} value=${v ?? ''} onChange=${(e) => set(num(e.target.value))} /></label>`;
   const sel = (label, v, opts, set) => html`<label class="f"><span>${t(label)}</span><select value=${v ?? ''} onChange=${(e) => set(e.target.value || null)}>${opts.map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select></label>`;
+  // Lot P42: a number with a tooltip, bounds and a placeholder (empty: the key is taken off).
+  const nbrTip = (label, tip, v, set, { step = 1, min, max, ph } = {}) => html`<label class="f" title=${tip ? t(tip) : ''}><span>${t(label)}</span><input type="number" step=${step} min=${min} max=${max} placeholder=${ph ? t(ph) : ''} value=${v ?? ''} onChange=${(e) => set(num(e.target.value))} /></label>`;
   const sideSel = (v, set) => sel('ed.side', sideOf(v) ? 'red' : 'blue', [['blue', t('side.blue')], ['red', t('side.red')]], set);
   // Defect D9 of the manual: the radius field keeps its place before the zone is drawn (greyed out).
   const radius = (zone, set) => (zone ? nbr('ed.radius', zone.radius_km, set)
     : html`<label class="f"><span>${t('ed.radius')}</span><input type="number" disabled value="" placeholder="—" /></label>`);
   // Point 27.32: a position or a destination can be taken off (`onClear`).
-  const posBtn = (tag, lat, lon, mode = 'point', label, onClear) => html`<span class="f pos"><span>${t(label || (mode === 'point' ? 'ed.position' : 'ed.zone'))}</span>
+  const posBtn = (tag, lat, lon, mode = 'point', label, onClear, tip) => html`<span class="f pos" title=${tip ? t(tip) : ''}><span>${t(label || (mode === 'point' ? 'ed.position' : 'ed.zone'))}</span>
     <button onClick=${() => pick(tag, mode)}>${t('ed.pick')}</button><small>${lat != null ? `${fmtNum(lat, 3)}° ${fmtNum(lon, 3)}°` : t('ed.none')}</small>
     ${onClear && lat != null ? html`<button class="mini del" title=${t('ed.clear_pos')} onClick=${onClear}>✕</button>` : null}</span>`;
   // Lot ED3 bis: a zone drawn as a circle (click, drag for the radius) or as a polygon (points,
@@ -3449,6 +3492,18 @@ function Editor() {
       <label class="f"><span>${t('ed.time_utc')}</span><input type="time" step="60" value=${time.slice(0, 5)} onChange=${(e) => change((x) => { x.scenario.start = `${day}T${e.target.value}:00Z`; })} /></label>
       ${nbr('ed.seed', sc.seed, (v) => change((x) => { x.scenario.seed = v ?? 1; }))}
     </div>
+    <div class="lab sect">${t('ed.briefing_h')}</div>
+    <div class="grid">
+      ${[['blue', 'fr'], ['blue', 'en'], ['red', 'fr'], ['red', 'en']].map(([s, l]) => html`<label class="f wide" title=${t('ed.briefing_tip')}><span>${t(`ed.briefing_${s}_${l}`)}</span>
+        <textarea rows="4" value=${((d.briefing || {})[s] || {})[l] || ''} onChange=${(e) => change((x) => {
+          // Lot P42: [briefing.blue] / [briefing.red], keys fr and en; empty texts and tables are taken off.
+          const v = e.target.value, b = (x.briefing ||= {}), y = (b[s] ||= {});
+          if (v.trim()) y[l] = v; else delete y[l];
+          if (!Object.keys(y).length) delete b[s];
+          if (!Object.keys(b).length) delete x.briefing;
+        })}></textarea></label>`)}
+    </div>
+    <p class="note">${t('ed.briefing_note')}</p>
     <div class="lab sect">${t('home.weather_h')}</div>
     <div class="grid">
       ${nbr('ed.wind_from', w.wind_from, (v) => change((x) => { (x.weather ||= {}).wind_from = v; }))}
@@ -3551,6 +3606,36 @@ function Editor() {
     ${found.what === 'weapon' && found.list.length && open === `${arr}:${i}` ? html`<div class="found wide">${found.list.map((w) => html`<button onClick=${() => { change((x) => { const s2 = (x[arr][i].stock ||= []); if (!s2.some((y) => y.weapon === w.key)) s2.push({ weapon: w.key, count: 10 }); }); setFound({ what: null, list: [] }); }}><b>${w.name}</b><small>${w.detail} · ${w.key}</small></button>`)}</div>` : null}`;
   // Surface ships given before unit i in the file (the loader needs the carrier first).
   const carriers = (i) => (d.unit || []).slice(0, i).filter((y) => edDomain(y.platform) === 'surface' && (y.count || 1) === 1 && sideOf(y.side) === sideOf(d.unit[i].side)).map((y) => [y.name, y.name]);
+  // Lot P42: troops aboard at the start (`embarked_in`, on a single ground unit: carriers are the
+  // single ground, surface or air units of its side), and the carrier's set-down point
+  // (`disembark_at`) or drop point (`airdrop_at`, an aircraft), one or the other.
+  const transportRows = (u, i, dk) => {
+    const single = (u.count || 1) === 1;
+    const units = d.unit || [];
+    let embark = null;
+    if (dk === 'ground' && (single || u.embarked_in)) {
+      const porters = units.filter((y, k) => k !== i && (y.count || 1) === 1 && ['ground', 'surface', 'aircraft'].includes(edDomain(y.platform))
+        && sideOf(y.side) === sideOf(u.side) && y.embarked_in !== u.name).map((y) => [y.name, y.name]);
+      if (u.embarked_in && !porters.some(([n]) => n === u.embarked_in)) porters.push([u.embarked_in, `${u.embarked_in} ?`]);
+      embark = porters.length ? html`<label class="f" title=${t('ed.embarked_in_tip')}><span>${t('ed.embarked_in')}</span><select value=${u.embarked_in || ''} onChange=${(e) => change((x) => {
+        const y = x.unit[i], v = e.target.value;
+        if (!v) { delete y.embarked_in; return; }
+        y.embarked_in = v;
+        // Its position is its carrier's: the editor puts it there (as STORM Editor does).
+        const k = (x.unit || []).find((z) => z.name === v);
+        if (k && k.lat != null) { y.lat = k.lat; y.lon = k.lon; }
+      })}>${[['', t('ed.not_embarked')], ...porters].map(([k, l]) => html`<option value=${k}>${l}</option>`)}</select></label>` : null;
+    }
+    const aboard = units.filter((y) => y.embarked_in === u.name).map((y) => y.name);
+    if (!aboard.length && !u.disembark_at && !u.airdrop_at) return embark;
+    const air = dk === 'aircraft';
+    const pt = (k, label, tip) => posBtn(`unit:${i}:${k}`, u[k] ? u[k][0] : null, u[k] ? u[k][1] : null, 'point', label, () => change((x) => { delete x.unit[i][k]; }), tip);
+    return html`${embark}<div class="lab sect wide">${t('ed.transport_h')}</div>
+      <p class="note wide">${aboard.length ? t('ed.aboard', aboard.join(', ')) : t('ed.aboard_none')}</p>
+      ${pt('disembark_at', 'ed.disembark_at', air ? 'ed.disembark_at_air_tip' : 'ed.disembark_at_tip')}
+      ${air ? pt('airdrop_at', 'ed.airdrop_at', 'ed.airdrop_at_tip') : null}
+      ${!u.goto && !u.route && !u.patrol && (u.disembark_at || u.airdrop_at) ? html`<p class="note wide">${t('ed.drop_needs_way')}</p>` : null}`;
+  };
   const unitFields = (u, i) => {
     const dk = edDomain(u.platform);
     if (!u.platform) return html`<p class="note wide">${t('ed.choose_platform')}</p>`;
@@ -3585,6 +3670,12 @@ function Editor() {
       ${sel('ed.roe', u.roe || '', [['', t('ed.default')], ['libres', t('btn.roe_free')], ['restreintes', t('btn.roe_tight')], ['tenues', t('btn.roe_hold')]], (v) => change((x) => { x.unit[i].roe = v; }))}
       ${sel('ed.emcon', u.emcon || '', [['', t('ed.default')], ['silence', 'silence'], ['navigation', 'navigation'], ['radars', 'radars'], ['actif', 'actif']], (v) => change((x) => { x.unit[i].emcon = v; }))}
       ${fixed || air ? null : nbr('ed.heading', u.heading, (v) => change((x) => { if (v == null) delete x.unit[i].heading; else x.unit[i].heading = ((v % 360) + 360) % 360; }))}
+      ${air && (u.base || u.alert) ? html`<label class="ck wide" title=${t('ed.alert_tip')}><input type="checkbox" checked=${!!u.alert} onChange=${(e) => change((x) => {
+        // Lot P42: ground alert at the base (`alert`): no position, patrol, route or destination.
+        const y = x.unit[i];
+        if (e.target.checked) { y.alert = true; for (const k of ['lat', 'lon', 'patrol', 'route', 'goto']) delete y[k]; } else delete y.alert;
+      })} /> ${t('ed.alert')}</label>` : null}
+      ${transportRows(u, i, dk)}
       ${storeRows(u, i)}
       ${dk === 'surface' && (u.count || 1) === 1 ? stockRows(u, i, 'unit', 'ed.deck_stock') : null}`;
   };
@@ -3706,6 +3797,7 @@ function Editor() {
       return html`<div class=${`oob-u ${chosen.has(`b:${i}`) ? 'sel' : ''}`}>${selCk(`b:${i}`)}${head(key, b.name, `${fmtNum(b.lat, 3)}° ${fmtNum(b.lon, 3)}°`, () => { change((x) => { x.base.splice(i, 1); }); setSel(new Set()); })}</div>
         ${open === key ? html`<div class="grid body">${txt('ed.name', b.name, (v) => change((x) => { x.base[i].name = v; }))}${posBtn(`base:${i}:pos`, b.lat, b.lon)}
           ${nbr('ed.elevation', b.elevation_m, (v) => change((x) => { x.base[i].elevation_m = v ?? 0; }))}
+          ${nbrTip('ed.fuel_kg', 'ed.fuel_kg_tip', b.fuel_kg, (v) => change((x) => { if (v == null || v < 0) delete x.base[i].fuel_kg; else x.base[i].fuel_kg = v; }), { step: 1000, min: 0, ph: 'ed.fuel_kg_default' })}
           ${stockRows(b, i)}</div>` : null}`;
     });
     const add = (arr, item) => change((x) => { (x[arr] ||= []).push(item); setOpen(`${arr}:${x[arr].length - 1}`); });
@@ -3850,14 +3942,22 @@ function Editor() {
             x.mission[i].name = v;
           }))}
           ${sideSel(m.side, (v) => change((x) => { x.mission[i].side = v; }))}
-          ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => { x.mission[i].kind = v; if (MIS_LAND.includes(v)) delete x.mission[i].zone; }))}
+          ${sel('ed.kind', m.kind, MIS_KINDS.map((k) => [k, t(`ed.mis_${k}`)]), (v) => change((x) => {
+            const y = x.mission[i];
+            y.kind = v; if (MIS_LAND.includes(v)) delete y.zone;
+            // Lot P42: keys the loader refuses on another kind go with the old one.
+            if (v !== 'frappe') for (const k of ED_STANDOFF_KEYS) delete y[k];
+            if (v !== 'soutien-electronique') delete y.axis;
+          }))}
           ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind === 'convoi' ? null : MIS_LAND.includes(m.kind) ? edLand(m, i, change, nbr, posBtn, pick, sel, others, fallbackBtns) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
           ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' && m.kind !== 'convoi' && !MIS_LAND.includes(m.kind) && m.zone ? radius(circleOf(m.zone), (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
           ${edNaval(m, i, change, nbr, posBtn, pick)}
           ${m.kind === 'escorte' ? html`<label class="ck" title=${t('fp.escort_jam_hint')}><input type="checkbox" checked=${!!m.escort_jam} onChange=${(e) => change((x) => { if (e.target.checked) x.mission[i].escort_jam = true; else delete x.mission[i].escort_jam; })} /> ${t('fp.escort_jam')}</label>` : null}
           ${MIS_AIR.includes(m.kind) ? nbr('ed.alt', m.alt, (v) => change((x) => { x.mission[i].alt = v; }), 100) : null}
           ${m.kind === 'soutien-electronique' ? html`${[['ews.speed', 'speed_kt', 10], ['ews.ed_start', 'start_min', 5], ['ews.ed_end', 'end_min', 15]].map(([l, k, st]) => nbr(l, m[k], (v) => change((x) => { if (v == null) delete x.mission[i][k]; else x.mission[i][k] = v; }), st))}
-            ${(m.axis || []).length === 2 ? html`<span class="hint wide">${t('ews.ed_axis', m.axis.map((p) => `${p[0]}, ${p[1]}`).join(' → '))}</span>` : null}` : null}
+            ${edAxis(m, i, change, pick)}` : null}
+          ${ED_STANDING.includes(m.kind) || m.on_station != null ? nbrTip('ed.on_station', 'ed.on_station_tip', m.on_station, (v) => change((x) => { if (v == null || v < 1) delete x.mission[i].on_station; else x.mission[i].on_station = Math.min(12, Math.round(v)); }), { min: 1, max: 12 }) : null}
+          ${m.kind === 'frappe' || m.standoff != null ? edStandoff(m, i, change, nbrTip, sel) : null}
           ${m.kind === 'frappe' ? html`<span class="f wide" title=${t('ed.strike_domains_hint')}><span>${t('ed.domains')}</span><span class="row">${DOMS.map((k) => html`<label class="ck"><input type="checkbox" checked=${(m.domains || []).includes(k)} onChange=${(e) => change((x) => { const l = new Set(x.mission[i].domains || []); if (e.target.checked) l.add(k); else l.delete(k); x.mission[i].domains = [...l]; })} />${t(`ed.dom_${k}`)}</label>`)}</span></span>` : null}
           ${MIS_AIR.includes(m.kind) || m.kind === 'reconnaissance' || (m.waypoints || []).length ? edWaypoints(m, i, change, pick) : null}
           ${m.kind === 'freinage' ? fallbackBtns(i, m.fallback) : null}

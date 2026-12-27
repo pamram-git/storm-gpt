@@ -586,7 +586,7 @@ relief_pool = false
 
 Le volume 2 (2.6) décrit ces comportements en détail.
 
-**Avions voulus en station** : la clé `on_station` (entier, `en_station` accepté) dit combien d'avions le concepteur veut en station à la fois pour une mission à station (patrouille, guet aérien, ravitaillement en vol). STORM Editor la règle avec les boutons − et + de la rubrique « On station » et en déduit le nombre d'avions à affecter ; STORM l'affiche dans la fenêtre Missions, à côté du nombre que la simulation tient réellement en station (la moitié des avions avec la patrouille continue, tous sans). Elle n'ordonne rien : c'est le nombre d'avions affectés, avec ou sans patrouille continue, qui décide.
+**Avions voulus en station** : la clé `on_station` (entier, `en_station` accepté) dit combien d'avions le concepteur veut en station à la fois pour une mission à station (patrouille, guet aérien, ravitaillement en vol). STORM Editor la règle avec les boutons − et + de la rubrique « On station » et en déduit le nombre d'avions à affecter ; l'éditeur intégré la règle dans le champ **Avions voulus en station** de la mission (2.8) ; STORM l'affiche dans la fenêtre Missions, à côté du nombre que la simulation tient réellement en station (la moitié des avions avec la patrouille continue, tous sans). Elle n'ordonne rien : c'est le nombre d'avions affectés, avec ou sans patrouille continue, qui décide.
 
 ```toml
 # (extrait)

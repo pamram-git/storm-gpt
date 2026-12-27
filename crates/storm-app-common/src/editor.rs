@@ -816,6 +816,53 @@ mod trial_tests {
         assert!(storm_scenario::file::load(&storm_scenario::file::to_toml(&f).unwrap(), &base()).is_err());
     }
 
+    /// Lot P42: the settings the built-in editor got fields for (briefings, troops aboard and
+    /// their set-down point, ground alert, aircraft on station, axis of an electronic support,
+    /// strict release line of a strike, fuel stock of a base) go from the editor's data to the
+    /// file and back unchanged, and the editor's check builds the world with them.
+    #[test]
+    fn p42_fields_round_trip() {
+        let data = serde_json::json!({
+            "scenario": { "name": "p42", "start": "2027-06-15T12:00:00Z", "seed": 3 },
+            "briefing": { "blue": { "fr": "Tenez **l'axe**.", "en": "Hold **the axis**." }, "red": { "fr": "Percez." } },
+            "base": [{ "name": "Powidz", "lat": 52.379, "lon": 17.854, "elevation_m": 0, "fuel_kg": 250000.0 }],
+            "route": [{ "name": "Axe Nord", "points": [[54.10, 22.90], [54.18, 23.05], [54.25, 23.20]] }],
+            "unit": [
+                { "name": "Stryker 1", "platform": "dbs:ground:stryker-m1126", "side": "blue", "count": 1, "lat": 54.10, "lon": 22.90, "route": "Axe Nord", "disembark_at": [54.18, 23.05] },
+                { "name": "Javelin 1", "platform": "dbs:ground:javelin-team", "side": "blue", "count": 1, "lat": 54.10, "lon": 22.90, "embarked_in": "Stryker 1" },
+                { "name": "Hawk", "platform": "dbs:aircraft:eurofighter-typhoon", "side": "blue", "count": 4, "base": "Powidz", "nation": "GB", "alert": true },
+                { "name": "Axis", "platform": "dbs:aircraft:ea-37b", "side": "blue", "count": 1, "base": "Powidz", "nation": "US" }
+            ],
+            "mission": [
+                { "side": "blue", "name": "CAP", "kind": "patrouille-aerienne", "zone": { "lat": 54.0, "lon": 19.0, "radius_km": 30 }, "units": ["Hawk 1", "Hawk 2"], "domains": [], "on_station": 2 },
+                { "side": "blue", "name": "Brouillage", "kind": "soutien-electronique", "axis": [[54.0, 19.5], [54.3, 19.9]], "units": ["Axis"], "domains": [] },
+                { "side": "blue", "name": "Frappe", "kind": "frappe", "zone": { "lat": 54.93, "lon": 20.47, "radius_km": 3 }, "units": ["Hawk 3", "Hawk 4"], "domains": ["terre"],
+                  "standoff": true, "release_distance_km": 65.0, "release_policy": "strict", "munition_transit_min": 5.0 }
+            ]
+        });
+        let f: storm_scenario::file::ScenarioFile = serde_json::from_value(data.clone()).unwrap();
+        let text = storm_scenario::file::to_toml(&f).unwrap();
+        for k in ["[briefing.blue]", "[briefing.red]", "fuel_kg = 250000", "embarked_in = \"Stryker 1\"", "disembark_at = [", "alert = true", "on_station = 2",
+                  "axis = [", "standoff = true", "release_distance_km = 65", "release_policy = \"strict\"", "munition_transit_min = 5"] {
+            assert!(text.contains(k), "{k} missing in\n{text}");
+        }
+        let back = storm_scenario::file::parse(&text).unwrap();
+        assert_eq!(storm_scenario::file::to_toml(&back).unwrap(), text);
+        let v = serde_json::to_value(&back).unwrap();
+        for k in ["briefing", "base", "unit", "mission"] { assert_eq!(v[k], serde_json::to_value(&f).unwrap()[k], "{k}"); }
+        let (_, c) = super::checked_with(&base(), data.clone()).unwrap();
+        assert!(c.ok, "{}", c.message);
+        // What the editor writes on a wrong value comes back from the check with the loader's reason.
+        let mut bad = data.clone();
+        bad["mission"][2].as_object_mut().unwrap().remove("release_distance_km");
+        let (_, c) = super::checked_with(&base(), bad).unwrap();
+        assert!(!c.ok && c.message.contains("release_distance_km"), "{}", c.message);
+        let mut bad = data;
+        bad["unit"][0]["airdrop_at"] = serde_json::json!([54.2, 23.1]);
+        let (_, c) = super::checked_with(&base(), bad).unwrap();
+        assert!(!c.ok && c.message.contains("not both"), "{}", c.message);
+    }
+
     /// Point 27.31: the editor's check reads `[space]` and `[geopolitics]`, so that their errors
     /// show before the trial or the start.
     #[test]

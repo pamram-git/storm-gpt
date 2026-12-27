@@ -96,6 +96,7 @@ Créer le scénario construit l'en-tête (avec une graine tirée au hasard), la 
 - **Nom** et **Description** : affichés à l'accueil, au briefing et dans le bandeau d'exercice. Deux ou trois phrases de situation suffisent à la description.
 - **Date** et **Heure (UTC)** : début de l'horloge simulée. La position du soleil et de la lune, la nuit, la saison et la température de la mer en découlent.
 - **Graine du hasard** : deux simulations lancées avec la même graine et les mêmes ordres se déroulent exactement de la même façon. Changez-la pour obtenir d'autres tirages (détections, coups au but) sans rien changer d'autre. Un champ vidé reprend la valeur 1.
+- **Briefing des camps** : quatre zones de texte, **Bleu — français**, **Bleu — anglais**, **Rouge — français**, **Rouge — anglais** (clés `fr` et `en` de `[briefing.blue]` et `[briefing.red]`, 4.4.1). STORM montre au joueur le briefing de son camp dans la langue de l'interface, sinon dans l'autre, sinon la description. Le texte peut porter du **gras** (`**ainsi**`). Une zone vidée retire la clé ; deux zones vides retirent la table du camp.
 
 ### 2.4.2 Météo de départ
 
@@ -218,6 +219,10 @@ La fiche ne montre que ce qui s'applique au type de plateforme :
 | Orientation (°) | direction vers laquelle l'unité est tournée au départ | navires, sous-marins, véhicules | `heading` |
 | Porte-avions | navire de surface du camp, écrit avant l'unité dans le fichier, à bord duquel l'aéronef commence | aéronefs | `ship` |
 | Navire porteur | navire de surface du camp, écrit avant l'unité, qui porte le drone sous-marin au départ | sous-marins | `ship` |
+| En alerte au sol | l'aéronef attend armé à sa base un ordre du joueur ou de l'IA et décolle aussitôt ; cocher la case retire position, patrouille, itinéraire et destination | aéronefs qui ont une base de départ | `alert` |
+| À bord de | porteur au départ : unité unique du même camp (véhicule, navire, aéronef) ; « — non embarquée — » retire la clé ; choisir un porteur place l'unité à sa position | unité terrestre unique | `embarked_in` |
+| Dépose en | point où le porteur s'arrête et dépose ses unités (Sur la carte ; la croix l'efface) | porteur qui a des unités à bord (pas un avion à voilure fixe) | `disembark_at` |
+| Largage en | point au-dessus duquel l'aéronef largue ses unités (Sur la carte ; la croix l'efface) | aéronef porteur | `airdrop_at` |
 | Pays | pays de l'unité, parmi ceux qui emploient la plateforme ; « — selon le camp — » : choisi au chargement | plateformes de plusieurs pays | `nation` |
 | Configuration publiée | configuration d'emport publiée de la plateforme (par exemple la configuration de supériorité aérienne d'un chasseur) | plateformes qui en ont | `loadout` |
 | Emports | nombre de chaque arme compatible ; **Dotation de la base** revient aux nombres par défaut | tous | `stores` |
@@ -225,6 +230,8 @@ La fiche ne montre que ce qui s'applique au type de plateforme :
 | Soute à munitions | munitions embarquées pour les aéronefs du bord : **Ajouter une munition**, puis le nombre | navire de surface unique | `stock` |
 
 Patrouille, itinéraire et destination s'excluent : en choisir un retire les autres.
+
+**Transport.** La rubrique **Transport** apparaît sur la fiche d'un porteur dès qu'une unité est à bord : elle rappelle les unités embarquées (« À bord au départ : … ») et propose **Dépose en** et, pour un aéronef, **Largage en**. Les deux s'excluent : placer l'un retire l'autre. Le porteur doit passer par le point : sans destination ni itinéraire, la fiche le rappelle. Le chargeur contrôle la place à bord et le type de porteur ; ses refus s'affichent dans les contrôles en direct (2.12). Les règles sont au chapitre 5 (5.2.9).
 
 **Emports.** Par défaut, une unité reçoit la dotation que la base de matériels donne à sa plateforme. Changer un nombre écrit la liste complète des emports de l'unité dans le fichier ; choisir une configuration publiée fixe tous les nombres d'un coup, et changer ensuite un seul nombre quitte la configuration. Les emports qui partagent un lanceur ou un magasin portent la mention « · groupe ≤ capacité » : l'éditeur ne laisse pas dépasser la capacité commune. Les emports et configurations réservés à certaines nations suivent le **Pays** de l'unité ; tant que le pays est « selon le camp », ils sont tous proposés, suivis entre parenthèses des pays qui les emploient. Changer de pays remet la dotation par défaut.
 
@@ -271,7 +278,7 @@ Pour un **escadron** (formation d'aéronefs), la fiche propose aussi une **Base 
 
 ### 2.5.8 Les bases aériennes
 
-Section **Bases aériennes**, bouton Ajouter. Une base a un **Nom**, une **Position** (Sur la carte), une **Altitude du terrain (m)** et un **Stock de munitions** : dans **Ajouter une munition**, tapez le nom de l'arme, choisissez-la (elle arrive avec 10 coups), puis réglez le nombre. Les avions rattachés à la base y réarment sur ce stock ; les missions de ravitaillement le transportent de base en base.
+Section **Bases aériennes**, bouton Ajouter. Une base a un **Nom**, une **Position** (Sur la carte), une **Altitude du terrain (m)**, un **Stock de carburant (kg)** (`fuel_kg` ; vide : chargements par défaut si la base a un stock de munitions, ravitaillement gratuit sinon, 5.5) et un **Stock de munitions** : dans **Ajouter une munition**, tapez le nom de l'arme, choisissez-la (elle arrive avec 10 coups), puis réglez le nombre. Les avions rattachés à la base y réarment sur ce stock ; les missions de ravitaillement le transportent de base en base.
 
 Une base n'est qu'un point de rattachement : elle ne peut pas être frappée. Pour qu'elle puisse l'être, posez dessus le gabarit de base aérienne (une formation, ci-dessus) : piste, abris, hangars, cuves, dépôts et poste de commandement deviennent des cibles, et servent les avions à moins de 3 km.
 
@@ -322,13 +329,14 @@ Une mission est un ordre permanent donné dès le départ, ou après un délai, 
 
 | Type | Champs propres |
 |---|---|
-| patrouille aérienne, balayage, guet aérien, ravitaillement en vol | zone, Altitude (m) |
-| frappe | zone, Altitude (m), Milieux (air, surface, sous-marin, terre) |
+| patrouille aérienne, guet aérien, ravitaillement en vol | zone, Altitude (m), Avions voulus en station |
+| balayage | zone, Altitude (m) |
+| frappe | zone, Altitude (m), Milieux (air, surface, sous-marin, terre), Ligne de largage stricte |
 | suppression des défenses | zone, Altitude (m) |
 | escorte | Mission escortée (pas de zone) |
 | patrouille de surface, anti-sous-marine, attaque, défense, reconnaissance | zone |
 | freinage | zone, Zone de repli |
-| soutien électronique | zone, Altitude (m), Vitesse (kt), Brouilleurs en marche à (min), Fin à (min) ; un axe écrit dans le fichier est rappelé |
+| soutien électronique | zone ou Axe de l'hippodrome (tracé sur la carte), Altitude (m), Vitesse (kt), Brouilleurs en marche à (min), Fin à (min) |
 | minage | zone, Mines, Espacement (m) |
 | déminage | zone ou Chenal (tracé sur la carte) et Largeur du chenal (m), Dragage (au lieu de la chasse) |
 | convoyage | Point de rassemblement, destination, Itinéraire, Vitesse (nœuds), Seuil de pertes (%), Escorteurs (pas de zone) |
@@ -341,6 +349,12 @@ Toutes les missions ont en outre un **Départ après (min)** : la mission n'est 
 **Ravitaillement.** Le chargement par rotation se choisit arme par arme, dans la limite du stock de la base de départ, rappelée à côté de chaque arme (« aim-120c (≤ 60) ») ; une base de départ sans stock le signale. Changer de base de départ vide le chargement.
 
 **Escorte.** La case **Brouillage d'accompagnement** fait allumer leurs brouilleurs aux avions de l'escorte quand le dispositif escorté entre dans une défense aérienne connue (`escort_jam`, 6.3).
+
+**Avions voulus en station.** Pour une patrouille aérienne, un guet aérien ou un ravitaillement en vol, nombre d'avions que le concepteur veut en station à la fois, de 1 à 12 (`on_station`, 6.8) ; vide, la clé est retirée. STORM l'affiche dans la fenêtre Missions ; il n'ordonne rien : c'est le nombre d'avions affectés qui décide.
+
+**Axe d'un soutien électronique.** **Axe de l'hippodrome**, puis **Tracer sur la carte** : cliquez les points, double-clic ou Entrée pour finir ; le premier et le dernier point forment l'axe (`axis`, 6.3.4), affiché avec sa longueur, qui doit atteindre 10 km. L'axe remplace la zone : le tracer retire la zone, tracer une zone retire l'axe ; la croix l'efface.
+
+**Ligne de largage stricte.** Pour une frappe, cocher **Ligne de largage stricte** (`standoff`, 6.3.2) fait apparaître **Distance de largage (km)** (`release_distance_km`, obligatoire), **Vol des munitions (min)** (`munition_transit_min`, 0 à 600, vide : 0) et **Règle de largage** (`release_policy`, stricte seulement). Décocher la case retire les quatre clés ; changer le type de la mission aussi.
 
 **Plan de vol.** Pour les missions aériennes et la reconnaissance, **Points de passage**, puis **Sur la carte**, trace les points volés dans l'ordre, chacun avec son type (transit, point initial, hippodrome, dégagement), son altitude (m) et sa vitesse (nd) ; le départ, l'objectif (centre de la zone) et le retour restent ceux du moteur (6.4). Sans point, le moteur calcule le plan de vol.
 
@@ -517,7 +531,7 @@ L'historique garde les 200 dernières modifications depuis l'ouverture du scéna
 
 ## 2.16 Ce qui se règle dans le fichier
 
-L'éditeur conserve tout ce qu'il ne règle pas lui-même. Le tableau du paragraphe 1.3 liste ces réglages ; les chapitres 4 à 11 les décrivent. Quelques cas méritent d'être retenus :
+L'éditeur conserve tout ce qu'il ne règle pas lui-même. Le tableau du paragraphe 1.3 liste les réglages qui n'ont pas de champ ; les chapitres 4 à 11 les décrivent. Quelques cas méritent d'être retenus :
 
 - la **réserve de feu** (`[[fire_reserve]]`, 7.8), l'**économie des munitions** (`[[ammo_economy]]`, 7.9), les règles de jeu aériennes (`radar_battery`, `plan_first`) et l'heure aléatoire d'un événement (`jitter_min`) n'ont pas de champ : elles se règlent dans les Sections avancées (2.11), chacune dans sa section (les règles aériennes avec les tactiques aériennes, l'heure aléatoire avec les événements) ;
 - les **zones d'engagement** (`[[roe_zone]]`) se règlent dans les Sections avancées ;

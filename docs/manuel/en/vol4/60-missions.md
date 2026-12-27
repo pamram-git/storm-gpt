@@ -586,7 +586,7 @@ relief_pool = false
 
 Volume 2 (2.6) describes these behaviours in detail.
 
-**Aircraft wanted on station**: the key `on_station` (integer, `en_station` accepted) says how many aircraft the designer wants on station at a time for a mission with a station (combat air patrol, airborne early warning, air-to-air refuelling). STORM Editor sets it with the − and + buttons of its "On station" section and works out from it the number of aircraft to assign; STORM shows it in the Missions window, next to the number the simulation actually keeps on station (half of the aircraft with the continuous patrol, all of them without). It orders nothing: the number of aircraft assigned, with or without continuous patrol, decides.
+**Aircraft wanted on station**: the key `on_station` (integer, `en_station` accepted) says how many aircraft the designer wants on station at a time for a mission with a station (combat air patrol, airborne early warning, air-to-air refuelling). STORM Editor sets it with the − and + buttons of its "On station" section and works out from it the number of aircraft to assign; the built-in editor sets it in the mission's **Aircraft wanted on station** field (2.8); STORM shows it in the Missions window, next to the number the simulation actually keeps on station (half of the aircraft with the continuous patrol, all of them without). It orders nothing: the number of aircraft assigned, with or without continuous patrol, decides.
 
 ```toml
 # (excerpt)
