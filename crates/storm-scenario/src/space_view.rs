@@ -88,12 +88,29 @@ pub struct RegionView { pub name: String, pub lat: f64, pub lon: f64 }
 pub fn regions(e: &Engine, viewer: Option<u8>) -> Vec<RegionView> {
     let mut out: Vec<RegionView> = Vec::new();
     for o in e.objectives().iter().filter(|o| viewer.is_none_or(|v| o.side == v)) {
-        use storm_core::engine::missions::ObjectiveKind as K;
-        let z = match &o.kind { K::Hold { zone } | K::Take { zone } | K::Deny { zone, .. } | K::DenyAtMost { zone, .. } | K::Destroy { zone, .. } | K::Neutralize { zone, .. } => *zone, K::Protect { .. } | K::Endure { .. } => continue };
+        let Some(z) = o.kind.zone() else { continue };
         if out.iter().any(|r| r.name == o.name) { continue; }
         out.push(RegionView { name: o.name.clone(), lat: z.lat / DEG, lon: z.lon / DEG });
     }
     out
+}
+
+/// Registry 54.5: the region named `name` among the regions of `viewer` (its index), none when
+/// no name is given or no objective of the viewer bears it any more.
+pub fn region_named(e: &Engine, viewer: Option<u8>, name: Option<&str>) -> Option<usize> {
+    let name = name.filter(|n| !n.is_empty())?;
+    regions(e, viewer).iter().position(|r| r.name == name)
+}
+
+/// Registry 54.5: the passes the alerts of the player's side follow (banner of the Space window,
+/// log lines and automatic stop ten minutes ahead, sounds): over the region chosen in « Passages
+/// sur » (by name; the adverse imaging and listening satellites, the only ones alerted), else over
+/// the theatre's reference point.
+pub fn alert_passes(e: &Engine, viewer: Option<u8>, region: Option<&str>) -> Vec<storm_core::engine::space::Pass> {
+    match region.and_then(|n| regions(e, viewer).into_iter().find(|r| r.name == n)) {
+        Some(r) => e.isr_passes_over(r.lat * DEG, r.lon * DEG, viewer),
+        None => e.known_passes(viewer),
+    }
 }
 
 /// An anti-satellite launcher of the viewer's side (lot P11.8).
@@ -145,6 +162,11 @@ pub fn horizon_angle(h: f64) -> f64 {
 /// tracks when `tracks`, footprints of `selected`.
 pub fn view(e: &Engine, base: &Base, viewer: Option<u8>, families: &[String], tracks: bool, selected: Option<u32>) -> SpaceView {
     view_region(e, base, viewer, families, tracks, selected, None)
+}
+
+/// Registry 54.5: same, the region given by its name (`region_named`).
+pub fn view_named(e: &Engine, base: &Base, viewer: Option<u8>, families: &[String], tracks: bool, selected: Option<u32>, region: Option<&str>) -> SpaceView {
+    view_region(e, base, viewer, families, tracks, selected, region_named(e, viewer, region))
 }
 
 /// Same, the passes over region `region` of `regions` (registry 26.44) when given.
@@ -244,7 +266,12 @@ pub fn view_region(e: &Engine, base: &Base, viewer: Option<u8>, families: &[Stri
         v.passes = list.into_iter().filter(|p| p.los >= now - 3600.0 && p.aos <= now + 86_400.0)
             .map(|p| PassView { sat: p.sat, aos: p.aos, los: p.los, max_elev: p.max_elev / DEG, open: p.open }).collect();
     }
-    v.upcoming = known.iter().filter(|p| {
+    // Registry 54.5: the banner follows the region chosen, as the log, the stop and the sounds.
+    let alert = match v.region.and_then(|i| v.regions.get(i)) {
+        Some(r) => e.isr_passes_over(r.lat * DEG, r.lon * DEG, viewer),
+        None => known,
+    };
+    v.upcoming = alert.iter().filter(|p| {
         let s = &sp.sats[p.sat as usize];
         s.family() == "isr" && s.side.is_some() && s.side != viewer && viewer.is_some()
             && p.aos - crate::log::SPACE_LEAD_S <= now && p.los >= now

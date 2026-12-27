@@ -22,7 +22,7 @@ L'IA de STORM se sert de l'espace avec les mêmes moyens et les mêmes informati
 ### 7.6.2 La discrétion pendant les passages
 
 :::fiche Discrétion pendant un passage adverse (IA)
-**Déclenchement** : un passage au-dessus du théâtre d'un satellite de **renseignement** adverse connu de l'IA (optique, radar, écoute ou surveillance océanique) commence dans moins d'une minute, ou est en cours. La décision est prise une seule fois par passage :
+**Déclenchement** : un passage d'un satellite de **renseignement** adverse connu de l'IA (optique, radar, écoute ou surveillance océanique) au-dessus du point de référence du théâtre ou de la zone d'un des objectifs de son camp commence dans moins d'une minute, ou est en cours. La décision est prise une seule fois par passage :
 - en **Expert**, à chaque passage ;
 - en **Vétéran**, un passage sur deux (le choix dépend du satellite et de l'heure du passage, sans hasard) ;
 - en **Recrue**, jamais.
@@ -37,7 +37,7 @@ Elle reste ainsi jusqu'à 30 s après la fin du passage. Elle reprend plus tôt 
 **Journal** (Décisions de l'IA, niveau opérationnel) :
 - « Passage d'un satellite d'observation adverse : {0} unités terrestres s'arrêtent et se taisent (environ {1} min) » — {1} est le temps restant jusqu'à la fin du passage ;
 - « Fin du passage : {0} unités reprennent leur route et leurs émissions ».
-**Limites** : seules les unités terrestres se cachent : les navires, les aéronefs et les unités engagées dans une mission continuent. L'IA ne cherche pas de couvert (forêt, relief) : elle s'arrête sur place. Elle ne se cache pas des satellites qu'elle ne connaît pas. Le passage est celui du point de référence du théâtre, pas celui de chaque unité. Le journal parle de « satellite d'observation » même pour un satellite d'écoute.
+**Limites** : seules les unités terrestres se cachent : les navires, les aéronefs et les unités engagées dans une mission continuent. L'IA ne cherche pas de couvert (forêt, relief) : elle s'arrête sur place. Elle ne se cache pas des satellites qu'elle ne connaît pas. Les passages sont ceux du point de référence et des zones des objectifs de l'IA (un même survol vu des deux ne compte qu'une fois), pas ceux de chaque unité. Le journal parle de « satellite d'observation » même pour un satellite d'écoute.
 :::
 
 :::conseil
@@ -141,7 +141,7 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 
 :::fiche Tir antisatellite (IA)
 **Déclenchement** : chaque minute, en difficulté **Expert** seulement, si le scénario donne au camp de l'IA la règle « armes spatiales » **Tout** (l'IA ne la relève jamais d'elle-même) et, avec la géopolitique active, si le niveau d'escalade autorisé est au moins **4**.
-**Ce que fait l'unité** : chaque lanceur antisatellite de l'IA qui a un missile, aucun ordre en cours et que son réseau peut joindre reçoit pour cible le satellite de **renseignement** adverse connu, non détruit, qui passera sous le plafond du missile dans les 6 heures et qui passe **le plus souvent** au-dessus du théâtre dans les 24 heures. Le tir suit ensuite les règles de 7.5.2.
+**Ce que fait l'unité** : chaque lanceur antisatellite de l'IA qui a un missile, aucun ordre en cours et que son réseau peut joindre reçoit pour cible le satellite de **renseignement** adverse connu, non détruit, qui passera sous le plafond du missile dans les 6 heures et qui passe **le plus souvent** au-dessus du théâtre (point de référence et zones de ses objectifs) dans les 24 heures. Le tir suit ensuite les règles de 7.5.2.
 **Valeurs** : horizon de 6 h pour le plafond, de 24 h pour le compte des passages (hypothèses STORM).
 **Réglage** : difficulté Expert ; règle « Tout » dans le scénario.
 **IA** : sans objet.

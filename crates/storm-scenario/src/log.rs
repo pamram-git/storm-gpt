@@ -83,6 +83,12 @@ pub struct Line {
 
 /// The engagement log seen by `viewer`, oldest first (at most `max` lines, the latest).
 pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u32) -> String, viewer: Option<u8>, max: usize, lang: Lang) -> Vec<Line> {
+    lines_over(e, names, platform_name, viewer, None, max, lang)
+}
+
+/// Same, the adverse passes announced over the region `region` of the Space window (registry
+/// 54.5, by name; `space_view::alert_passes`), over the theatre's reference point without one.
+pub fn lines_over(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u32) -> String, viewer: Option<u8>, region: Option<&str>, max: usize, lang: Lang) -> Vec<Line> {
     let t = |k: &str, a: &[&str]| tr(lang, k, a);
     let log = e.engagements();
     // Munition → (shooter, weapon), from the launches.
@@ -340,11 +346,12 @@ pub fn lines(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn Fn(u
     }
     // Lot P11.3: adverse intelligence satellites over the theatre, ten minutes ahead of each
     // pass the viewer can foresee (the public catalogue and nothing else); the arbiter sees both.
+    // Registry 54.5: over the region chosen in the Space window, if any.
     if e.space_enabled() {
         let sp = e.space();
         let (start, now) = (e.start(), e.now_unix());
         let hm = |u: f64| { let s = u.rem_euclid(86_400.0); format!("{:02}:{:02}", (s / 3600.0) as u32, ((s % 3600.0) / 60.0) as u32) };
-        for p in e.known_passes(viewer) {
+        for p in crate::space_view::alert_passes(e, viewer, region) {
             let sat = &sp.sats[p.sat as usize];
             let Some(side) = sat.side else { continue };
             if sat.family() != "isr" || viewer == Some(side) { continue; }

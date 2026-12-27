@@ -128,7 +128,7 @@ Les heures de la fenêtre Espace, de la fiche d'un satellite et des produits de 
 
 
 :::conseil
-Le menu **Passages sur** de l'onglet Satellites calcule les passages sur la zone d'un de vos objectifs au lieu du point de référence du théâtre : utile sur un grand théâtre, où un satellite peut passer sur un secteur sans passer sur un autre.
+Le menu **Passages sur** de l'onglet Satellites calcule les passages sur la zone d'un de vos objectifs au lieu du point de référence du théâtre : utile sur un grand théâtre, où un satellite peut passer sur un secteur sans passer sur un autre. Le bandeau d'alerte, l'alerte de passage du journal, l'arrêt automatique « Satellite adverse » et les sons suivent alors cette zone. Le choix est retenu, même après le chargement d'une sauvegarde ; une nouvelle partie repart du point de référence.
 :::
 
 ## 14.4 Le renseignement spatial

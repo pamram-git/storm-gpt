@@ -128,7 +128,7 @@ Times in the Space window, in a satellite's card and in intelligence products ar
 
 
 :::conseil
-The **Passes over** menu of the Satellites tab computes the passes over the zone of one of your objectives instead of the theatre's reference point: useful on a large theatre, where a satellite may pass over one sector and not over another.
+The **Passes over** menu of the Satellites tab computes the passes over the zone of one of your objectives instead of the theatre's reference point: useful on a large theatre, where a satellite may pass over one sector and not over another. The warning banner, the pass alert in the log, the “Hostile satellite” automatic stop and the sounds then follow that zone. The choice is kept, even after loading a save; a new game starts again from the reference point.
 :::
 
 ## 14.4 Space intelligence

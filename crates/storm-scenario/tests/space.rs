@@ -1063,3 +1063,104 @@ fn saves_carry_the_orbits_without_the_orbit_file() {
     run(&mut none, 36_000);
     assert_ne!(none.fingerprint(), e.fingerprint());
 }
+
+/// Registry 54.5: a small world with blue imaging satellites passing, a red truck and a blue tank,
+/// and a red objective far from the theatre's reference point ("Loin", 45° N 5° E); red AI when
+/// `ai`.
+fn zone_world(ai: bool) -> Engine {
+    let t = format!("[scenario]\nname = \"zone passes\"\nstart = \"2027-06-15T06:00:00Z\"\nseed = 4\n{}\
+        [[unit]]\nname = \"Truck\"\nplatform = \"dbs:ground:9p78-1\"\nside = \"red\"\nlat = 54.70\nlon = 20.50\n\
+        [[unit]]\nname = \"Leopard\"\nplatform = \"dbs:ground:leopard-2a6\"\nside = \"blue\"\nlat = 53.0\nlon = 23.0\n",
+        if ai { "[[ai]]\nside = \"red\"\ndoctrine = \"russie\"\nprofile = \"methodique\"\ndifficulty = \"expert\"\n" } else { "" });
+    let mut e = load_with(&t, &base(), LoadOptions { space: true, geopolitics: true }).unwrap().engine;
+    let d = storm_core::math::DEG;
+    let zone = storm_core::engine::missions::Zone { lat: 45.0 * d, lon: 5.0 * d, radius: 5_000.0 };
+    e.add_objective(storm_core::engine::missions::Objective { id: 951, side: 1, name: "Loin".into(), kind: storm_core::engine::missions::ObjectiveKind::Hold { zone }, value: 1.0, phase: 0 }).unwrap();
+    e
+}
+
+/// The first pass of `list` starting more than `after` seconds from now that no pass of `other`
+/// of the same satellite overlaps.
+fn own_pass(e: &Engine, list: &[storm_core::engine::space::Pass], other: &[storm_core::engine::space::Pass], after: f64) -> storm_core::engine::space::Pass {
+    let now = e.now_unix();
+    *list.iter().find(|p| p.aos > now + after && !other.iter().any(|q| q.sat == p.sat && q.aos <= p.los && q.los >= p.aos)).expect("a pass of the region alone")
+}
+
+/// Registry 54.5: with a region chosen in « Passages sur », the banner, the log lines (and the
+/// automatic stop), and the sounds follow the passes over it; without one, the reference point.
+#[test]
+fn the_alerts_follow_the_region_chosen_for_the_passes() {
+    use storm_scenario::space_view::{alert_passes, region_named, view, view_named};
+    let b = base();
+    let mut e = zone_world(false);
+    let red = Some(1);
+    let sp = e.space().clone();
+    let enemy_isr = |p: &storm_core::engine::space::Pass| { let s = &sp.sats[p.sat as usize]; s.family() == "isr" && s.side == Some(0) };
+    let ref_all = alert_passes(&e, red, None);
+    assert_eq!(ref_all, e.known_passes(red));
+    // An objective that does not exist (any more): the reference point.
+    assert_eq!(region_named(&e, red, Some("Nope")), None);
+    assert_eq!(alert_passes(&e, red, Some("Nope")), ref_all);
+    let reg = alert_passes(&e, red, Some("Loin"));
+    assert!(!reg.is_empty() && reg.iter().all(enemy_isr), "only the adverse imaging and listening passes");
+    assert!(reg.windows(2).all(|w| w[0].aos <= w[1].aos));
+    let refs: Vec<_> = ref_all.iter().filter(|p| enemy_isr(p)).copied().collect();
+    let p = own_pass(&e, &reg, &refs, storm_scenario::log::SPACE_LEAD_S + 60.0);
+    // Just after the alert time of that pass.
+    let start = e.start();
+    let at = p.aos - storm_scenario::log::SPACE_LEAD_S;
+    let tick = ((at - start) / storm_core::time::TICK_S).round() as u64;
+    e.run_until(storm_core::time::Tick(tick + 100));
+    let name = sp.sats[p.sat as usize].name.clone();
+    let names = std::collections::BTreeMap::new();
+    let lines = |region: Option<&str>| storm_scenario::log::lines_over(&e, &names, &|_| String::new(), red, region, 10_000, storm_scenario::i18n::Lang::Fr)
+        .into_iter().filter(|l| l.kind == "espace" && l.tick == tick && l.text.contains(&name)).count();
+    assert_eq!(lines(Some("Loin")), 1, "log line of the region's pass");
+    assert_eq!(lines(None), 0, "not over the reference point");
+    let sounds = |region: Option<&str>| storm_scenario::sound::events_over(&e, &|_| None, red, region, 0)
+        .into_iter().filter(|s| s.id == "espace/satellite-ennemi" && s.tick == tick).count();
+    assert!(sounds(Some("Loin")) >= 1, "sound (and automatic stop) of the region's pass");
+    assert_eq!(sounds(None), 0);
+    let fams: Vec<String> = vec!["isr".into()];
+    let banner = view_named(&e, &b, red, &fams, false, None, Some("Loin"));
+    assert_eq!(banner.region, region_named(&e, red, Some("Loin")));
+    assert!(banner.upcoming.iter().any(|q| q.sat == p.sat), "banner of the region's pass");
+    assert!(!view(&e, &b, red, &fams, false, None).upcoming.iter().any(|q| q.sat == p.sat && q.aos <= p.los && q.los >= p.aos));
+}
+
+/// Registry 54.5: the AI watches the passes over its reference point and over its own objective
+/// zones, as one list without duplicates; the same on a continuous run and after a load.
+#[test]
+fn the_ai_watches_the_passes_over_its_objective_zones() {
+    use storm_core::engine::space::Pass;
+    let e = zone_world(false);
+    let sp = e.space().clone();
+    let isr = |p: &Pass| { let s = &sp.sats[p.sat as usize]; s.family() == "isr" && s.side == Some(0) };
+    let refs: Vec<Pass> = e.known_passes(Some(1)).into_iter().filter(isr).collect();
+    let w = e.watched_isr_passes(1);
+    // Every reference pass is in, within a merged pass of the same satellite.
+    assert!(refs.iter().all(|r| w.iter().any(|q| q.sat == r.sat && q.aos <= r.aos && q.los >= r.los)));
+    // No two passes of one satellite overlap; sorted by entry.
+    for (i, a) in w.iter().enumerate() {
+        assert!(w[i + 1..].iter().all(|b| b.sat != a.sat || b.aos > a.los), "duplicate pass {a:?}");
+    }
+    assert!(w.windows(2).all(|x| x[0].aos <= x[1].aos));
+    // A pass over the zone alone, seen by the AI's view at its lead.
+    let reg = e.isr_passes_over(45.0 * storm_core::math::DEG, 5.0 * storm_core::math::DEG, Some(1));
+    let p = own_pass(&e, &reg, &refs, 600.0);
+    assert!(w.iter().any(|q| q.sat == p.sat && q.aos <= p.aos && q.los >= p.los));
+    // The blue side has no objective zone: its reference passes alone, as before.
+    let blue: Vec<Pass> = e.known_passes(Some(0)).into_iter().filter(|p| sp.sats[p.sat as usize].family() == "isr" && sp.sats[p.sat as usize].side == Some(1)).collect();
+    assert_eq!(e.watched_isr_passes(0), blue);
+    // With the red AI: a continuous run and a run resumed from a save at 40 min are the same at 3 h.
+    let mut a = zone_world(true);
+    let mid = storm_core::time::Tick(100 * 2400);
+    let end = storm_core::time::Tick(100 * 3 * 3600);
+    a.run_until(mid);
+    let snap = a.snapshot();
+    a.run_until(end);
+    let mut c = Engine::from_snapshot(&snap).unwrap();
+    c.run_until(end);
+    assert_eq!(a.fingerprint(), c.fingerprint());
+    assert_eq!(a.watched_isr_passes(1), c.watched_isr_passes(1));
+}

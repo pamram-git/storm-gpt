@@ -58,6 +58,12 @@ fn own_hit(d: Domain) -> Option<&'static str> {
 /// The losses of the viewer's units are left to the pictures of the world (one sound per unit,
 /// with its domain), except those of units carried aboard another.
 pub fn events(e: &Engine, domain_of: &dyn Fn(UnitId) -> Option<Domain>, viewer: Option<u8>, since: u64) -> Vec<SoundEvent> {
+    events_over(e, domain_of, viewer, None, since)
+}
+
+/// Same, the adverse passes alerted over the region `region` of the Space window (registry 54.5,
+/// by name; `space_view::alert_passes`), over the theatre's reference point without one.
+pub fn events_over(e: &Engine, domain_of: &dyn Fn(UnitId) -> Option<Domain>, viewer: Option<u8>, region: Option<&str>, since: u64) -> Vec<SoundEvent> {
     let side_of = |id: UnitId| e.unit(id).map(|u| u.side);
     let mine = |id: UnitId| viewer.is_none_or(|v| side_of(id) == Some(v));
     let pic = viewer.map(|v| e.picture(v));
@@ -197,7 +203,7 @@ pub fn events(e: &Engine, domain_of: &dyn Fn(UnitId) -> Option<Domain>, viewer: 
         let sp = e.space();
         let (start, now) = (e.start(), e.now_unix());
         let tick_of = |u: f64| ((u - start).max(0.0) / storm_core::time::TICK_S).round() as u64;
-        for p in e.known_passes(viewer) {
+        for p in crate::space_view::alert_passes(e, viewer, region) {
             let sat = &sp.sats[p.sat as usize];
             let Some(side) = sat.side else { continue };
             if sat.family() != "isr" || viewer == Some(side) { continue; }

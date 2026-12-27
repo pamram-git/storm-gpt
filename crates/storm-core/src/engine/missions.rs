@@ -68,6 +68,17 @@ pub enum ObjectiveKind {
     DenyAtMost { zone: Zone, domains: u8, allowed: u32 },
 }
 
+impl ObjectiveKind {
+    /// The zone of the objective, if it has one.
+    pub fn zone(&self) -> Option<Zone> {
+        match self {
+            ObjectiveKind::Hold { zone } | ObjectiveKind::Take { zone } | ObjectiveKind::Deny { zone, .. } | ObjectiveKind::DenyAtMost { zone, .. }
+            | ObjectiveKind::Destroy { zone, .. } | ObjectiveKind::Neutralize { zone, .. } => Some(*zone),
+            ObjectiveKind::Protect { .. } | ObjectiveKind::Endure { .. } => None,
+        }
+    }
+}
+
 /// Objective the player defines during the simulation (lot P9.4), carried by an order (hence
 /// plain data: one unit to protect, any platform to destroy).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]

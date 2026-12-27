@@ -1725,14 +1725,15 @@ function CounterSpace({ v }) {
     ${v.destroyed.length ? html`<div class="warn">${t('cs.destroyed', v.destroyed.join(', '))}</div>` : ''}</div>`;
 }
 
-/** Registry 26.44: region of the passes chosen in the Space window (read by its poll). */
-const SP_REGION = { i: null };
+/** Registry 26.44: region of the passes chosen in the Space window, by the name of the objective
+ * (registry 54.5: kept in the options, '' for the reference point; the main window passes it on
+ * to the engine for the log, the automatic stop and the sounds). */
 function SatsTab() {
   useTick(2000);
   // Registry 26.44: the passes over a region of the theatre (an objective's zone) or its reference point.
-  const [region, setRegionS] = useState(SP_REGION.i);
-  const setRegion = (i) => { SP_REGION.i = i; setRegionS(i); };
-  const v = usePoll('sim_space', () => ({ god: ST.ui.ares, families: [], tracks: false, selected: null, region: SP_REGION.i }), 2000);
+  const [region, setRegionS] = useState(() => OPTS.read('space_region', ''));
+  const setRegion = (name) => { OPTS.write('space_region', name); setRegionS(name); invoke('sim_space_region', { name: name || null }).catch(() => {}); };
+  const v = usePoll('sim_space', () => ({ god: ST.ui.ares, families: [], tracks: false, selected: null, region: OPTS.read('space_region', '') || null }), 2000);
   const [fams, setFams] = useState(spFams());
   const [sideF, setSideF] = useState('all');
   const [open, setOpen] = useState(false);
@@ -1779,9 +1780,9 @@ function SatsTab() {
     <div class="tools"><span class="seg">${SP_FAMS.map((f) => html`<button class=${fams.includes(f) ? 'on' : ''} onClick=${() => toggle(f)}>${t(`space.fam.${f}`)}</button>`)}</span>
       <span class="seg">${[['all', 'space.side_all'], ['0', 'side.blue'], ['1', 'side.red']].map(([k, l]) => html`<button class=${sideF === k ? 'on' : ''} onClick=${() => setSideF(k)}>${t(l)}</button>`)}</span>
       <label title=${t('space.onmap_tip')}><input type="checkbox" checked=${onMap} onChange=${(e) => setMapOnly(e.target.checked)} /> ${t('space.onmap')}</label>
-      ${v.regions && v.regions.length ? html`<label title=${t('space.region_tip')}>${t('space.region')} <select onChange=${(e) => setRegion(e.target.value === '' ? null : Number(e.target.value))}>
-        <option value="" selected=${region == null}>${t('space.region_theatre')}</option>
-        ${v.regions.map((r, i) => html`<option value=${i} selected=${region === i}>${r.name}</option>`)}</select></label>` : ''}
+      ${v.regions && v.regions.length ? html`<label title=${t('space.region_tip')}>${t('space.region')} <select onChange=${(e) => setRegion(e.target.value)}>
+        <option value="" selected=${!v.regions.some((r) => r.name === region)}>${t('space.region_theatre')}</option>
+        ${v.regions.map((r) => html`<option value=${r.name} selected=${region === r.name}>${r.name}</option>`)}</select></label>` : ''}
       <button class="mini" onClick=${help}>?</button></div>
     ${up ? html`<div class="warn">${t('space.upcoming', up)}</div>` : ''}
     <${CounterSpace} v=${v} />

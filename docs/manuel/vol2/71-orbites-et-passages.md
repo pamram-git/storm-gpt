@@ -34,7 +34,7 @@ Un satellite est **au-dessus du théâtre** quand il est à plus de **10°** au-
 **Réglage** : automatique.
 **IA** : l'IA lit les mêmes passages, limités à ce que son camp connaît (7.0.4).
 **Journal** : aucun directement ; voir l'alerte de passage (7.1.5).
-**Limites** : un passage est défini pour le point de référence seul. Sur un théâtre très étendu, un satellite peut voir une unité éloignée de ce point sans être « au-dessus du théâtre », et inversement. Les fonctions qui visent un point précis (une prise de vue, l'écoute d'un émetteur, l'alerte avancée, la couverture d'un terminal) calculent, elles, la géométrie au point concerné. Le menu **Passages sur** de la fenêtre Espace (7.1.4) recalcule pour l'affichage les passages sur la zone d'un objectif, sans changer les alertes ni le comportement de l'IA. L'élévation est calculée pour un observateur au niveau de la mer, sans masque du relief.
+**Limites** : un passage est défini pour le point de référence seul. Sur un théâtre très étendu, un satellite peut voir une unité éloignée de ce point sans être « au-dessus du théâtre », et inversement. Les fonctions qui visent un point précis (une prise de vue, l'écoute d'un émetteur, l'alerte avancée, la couverture d'un terminal) calculent, elles, la géométrie au point concerné. Le menu **Passages sur** de la fenêtre Espace (7.1.4) recalcule les passages sur la zone d'un objectif ; les alertes de votre camp suivent alors cette zone (7.1.5). L'IA surveille, en plus du point de référence, les zones de ses propres objectifs (7.6.2). L'élévation est calculée pour un observateur au niveau de la mer, sans masque du relief.
 :::
 
 :::attention
@@ -54,7 +54,7 @@ Menu **Fenêtres › Espace (satellites)**.
 
 - **Familles** : Renseignement (optique, radar, écoute, surveillance océanique), Alerte avancée, Navigation, Télécoms (militaires et constellations commerciales), Autres. Par défaut, renseignement et alerte seulement ; ce choix vaut aussi pour la carte.
 - **Camp** : tous, bleu ou rouge.
-- **Passages sur** (seulement si votre camp a des objectifs à zone) : « le point de référence du théâtre » par défaut, ou la zone d'un de vos objectifs. La frise et la liste montrent alors les passages au-dessus de 10° vus depuis le centre de cette zone ; le bandeau d'alerte et l'arrêt automatique restent calculés au point de référence.
+- **Passages sur** (seulement si votre camp a des objectifs à zone) : « le point de référence du théâtre » par défaut, ou la zone d'un de vos objectifs. La frise et la liste montrent alors les passages au-dessus de 10° vus depuis le centre de cette zone ; le bandeau d'alerte, l'alerte de passage du journal, l'arrêt automatique et les sons suivent aussi cette zone (7.1.5). Le choix est retenu, même après le chargement d'une sauvegarde ; une nouvelle partie repart du point de référence.
 - **Seulement sur la carte** (coché par défaut) : ne garder que les satellites dont la zone vue à plus de 10° touche la partie de la Terre affichée, ou dont la trace la traverse.
 - **Frise** : une ligne par satellite, une barre par passage au-dessus du théâtre, d'une heure en arrière à 24 h devant ; le trait blanc est l'heure actuelle. Survolez une barre pour ses heures.
 - **Liste** : satellite, système, camp, altitude, prochain passage, élévation maximale. « en permanence » désigne un satellite géostationnaire toujours visible ; ◆ marque un satellite sans élément public, inconnu de l'adversaire.
@@ -66,16 +66,16 @@ La **fiche d'un satellite** donne son système (nombre en service, nombre à él
 ### 7.1.5 L'alerte de passage
 
 :::fiche Alerte de passage d'un satellite adverse
-**Déclenchement** : un passage au-dessus du théâtre d'un satellite de **renseignement** (optique, radar, écoute électronique ou surveillance océanique) d'un autre camp, connu de votre camp, commence dans 10 minutes.
+**Déclenchement** : un passage au-dessus du théâtre d'un satellite de **renseignement** (optique, radar, écoute électronique ou surveillance océanique) d'un autre camp, connu de votre camp, commence dans 10 minutes. Le passage est celui du point de référence ou, si vous avez choisi une zone dans **Passages sur** (7.1.4), celui de cette zone.
 **Ce que fait l'unité** : rien par elle-même ; le journal l'annonce et, si vous l'avez demandé, la simulation se met en pause. Un passage qui commence moins de 10 minutes après le début de la simulation est annoncé dès le début.
 **Valeurs** : préavis de 10 minutes (hypothèse STORM).
 **Réglage** : **Temps › Arrêts automatiques › Satellite adverse** met la simulation en pause à chaque alerte. Désactivé par défaut : il y a plusieurs dizaines de passages par jour.
-**IA** : l'IA se cache pendant ces mêmes passages, avec un préavis plus court (7.6.2).
+**IA** : l'IA se cache pendant les passages sur le point de référence et sur les zones de ses objectifs, avec un préavis plus court (7.6.2).
 **Journal** :
 - Journal des engagements, filtre Espace : « Satellite adverse {0} ({1}) au-dessus du théâtre de {2} à {3} UTC, élévation max. {4}° » — {1} est la catégorie (satellite optique, satellite radar, satellite d'écoute électronique, satellite de surveillance océanique) ;
 - arrêt automatique : « Satellite adverse {0} au-dessus du théâtre dans {1} min » ;
 - en mode Ares, le journal écrit « Satellite bleu … » ou « Satellite rouge … » au lieu de « Satellite adverse … ».
-**Limites** : aucune alerte pour les satellites adverses sans élément public. Les satellites d'alerte avancée, de navigation et de télécommunications ne sont jamais annoncés.
+**Limites** : aucune alerte pour les satellites adverses sans élément public. Les satellites d'alerte avancée, de navigation et de télécommunications ne sont jamais annoncés. Avec une zone choisie, les passages sur le point de référence qui ne survolent pas cette zone ne sont plus annoncés ; le journal garde le texte « au-dessus du théâtre ».
 :::
 
 :::conseil

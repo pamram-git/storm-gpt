@@ -34,7 +34,7 @@ A satellite is **over the theater** when it is more than **10°** above the hori
 **Adjustment**: Automatic.
 **AI**: The AI reads the same passes, limited to what its faction knows (7.0.4).
 **Log**: None directly; see pass alert (7.1.5).
-**Limits**: A pass is defined only for the reference point. On a very large theater, a satellite might see a unit far from this point without being “over the theater”, and vice versa. Functions targeting a specific point (an image task, listening to a transmitter, early warning, terminal coverage) calculate geometry at the relevant point instead. The **Passes over** menu of the Space window (7.1.4) recomputes, for display only, the passes over the zone of an objective, without changing the alerts or the AI's behavior. Elevation is calculated for an observer at sea level, with no terrain masking.
+**Limits**: A pass is defined only for the reference point. On a very large theater, a satellite might see a unit far from this point without being “over the theater”, and vice versa. Functions targeting a specific point (an image task, listening to a transmitter, early warning, terminal coverage) calculate geometry at the relevant point instead. The **Passes over** menu of the Space window (7.1.4) recomputes the passes over the zone of an objective; your side's alerts then follow that zone (7.1.5). The AI watches, besides the reference point, the zones of its own objectives (7.6.2). Elevation is calculated for an observer at sea level, with no terrain masking.
 :::
 
 :::attention
@@ -54,7 +54,7 @@ Menu **Windows › Space (satellites)**.
 
 - **Families**: Intelligence (optical, radar, electronic listening, ocean surveillance), Early warning, Navigation, Communications (military and commercial constellations), Others. By default, intelligence and early warning only; this choice also applies to the map.
 - **Faction**: All, blue or red.
-- **Passes over** (only if your side has objectives with a zone): “the theatre's reference point” by default, or the zone of one of your objectives. The timeline and the list then show the passes above 10° seen from the center of that zone; the warning banner and the automatic stop are still computed at the reference point.
+- **Passes over** (only if your side has objectives with a zone): “the theatre's reference point” by default, or the zone of one of your objectives. The timeline and the list then show the passes above 10° seen from the center of that zone; the warning banner, the pass alert in the log, the automatic stop and the sounds follow that zone too (7.1.5). The choice is kept, even after loading a save; a new game starts again from the reference point.
 - **Only on map** (checked by default): Keep only satellites whose >10° viewing zone touches the displayed portion of Earth, or whose track crosses it.
 - **Timeline**: One line per satellite, one bar per pass over the theater, spanning one hour back to 24 hours ahead; the white line marks current time. Hover over a bar to see hours.
 - **List**: Satellite, system, faction, altitude, next pass, maximum elevation. “Permanently” denotes a geostationary satellite always visible; ◆ marks a satellite without public elements, unknown to the adversary.
@@ -66,16 +66,16 @@ The **satellite data card** gives its system (number in service, number with pub
 ### 7.1.5 Pass Alert
 
 :::fiche Hostile Satellite Pass Alert
-**Trigger**: A pass over the theater of an **intelligence** (optical, radar, electronic listening, or ocean surveillance) satellite from another faction, known to your faction, begins within 10 minutes.
+**Trigger**: A pass over the theater of an **intelligence** (optical, radar, electronic listening, or ocean surveillance) satellite from another faction, known to your faction, begins within 10 minutes. The pass is the one over the reference point or, if you chose a zone in **Passes over** (7.1.4), the one over that zone.
 **What the unit does**: Nothing automatically; the log announces it, and if requested, the simulation pauses. A pass beginning less than 10 minutes after the start of the simulation is announced immediately.
 **Values**: 10-minute warning (STORM assumption).
 **Adjustment**: **Time › Auto-stops › Hostile satellite** pauses the simulation on each alert. Disabled by default: there are dozens of passes per day.
-**AI**: The AI hides during these same passes, with a shorter warning (7.6.2).
+**AI**: The AI hides during the passes over the reference point and over the zones of its objectives, with a shorter warning (7.6.2).
 **Log**:
 - Engagement Log, Space filter: “Hostile satellite {0} ({1}) over theater of {2} from {3} UTC, max elev. {4}°” — {1} is category (optical satellite, radar satellite, electronic listening satellite, ocean surveillance satellite);
 - auto-stop: “Hostile satellite {0} over theater in {1} min”;
 - in Ares mode, the log writes “Blue satellite …” or “Red satellite …” instead of “Hostile satellite …”.
-**Limits**: No alerts for adversary satellites without public elements. Early warning, navigation, and communications satellites are never announced.
+**Limits**: No alerts for adversary satellites without public elements. Early warning, navigation, and communications satellites are never announced. With a zone chosen, the passes over the reference point that do not fly over that zone are no longer announced; the log keeps the wording “over theater”.
 :::
 
 :::conseil

@@ -3760,11 +3760,20 @@ function startAlerts() {
     if (m !== sent) tauri.core.invoke('sim_autosave', { minutes: m }).then(() => { sent = m; }).catch((e) => report('autosave', e));
   };
   period();
+  // Registry 54.5: the region of the passes chosen in the Space window (« Passages sur »), kept
+  // in the options, followed by the log, the automatic stop and the sounds.
+  let regionSent = null;
+  const region = () => {
+    const r = OPTS.read('space_region', '');
+    if (r !== regionSent) tauri.core.invoke('sim_space_region', { name: r || null }).then(() => { regionSent = r; }).catch((e) => report('space region', e));
+  };
+  region();
   // Registry 26.61: an automatic save is told once per session in the time bar; the later ones
   // (very frequent at high compression) only in the tooltip of the Save button and the log.
   let autoTold = false;
   setInterval(() => {
     period();
+    region();
     tauri.core.invoke('sim_alerts').then((list) => {
       for (const a of list) {
         if (a.kind === 'autosave') {
@@ -5400,6 +5409,9 @@ const HOME = {
     try {
       // Realism chosen in the options (lot P9.9), fixed for the whole simulation.
       const delays = OPTS.read('realism.delays', 'scenario');
+      // Registry 54.5: a new game starts with the passes over the theatre's reference point (the
+      // region chosen in the Space window is kept across the loads of saves, not between games).
+      OPTS.write('space_region', '');
       LOADER.begin(entry.summary.name);
       this.hide();
       loadingWorld(true);

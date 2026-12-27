@@ -2161,7 +2161,7 @@
 "space.onmap_tip" = "Only the satellites whose ground seen above 10° meets the map in view, or whose track crosses it"
 "space.region" = "Passes over"
 "space.region_theatre" = "the theatre's reference point"
-"space.region_tip" = "Passes computed over the zone of an objective (above 10° elevation) instead of the theatre's reference point."
+"space.region_tip" = "Passes computed over the zone of an objective (above 10° elevation) instead of the theatre's reference point; the warning banner, the log alerts, the automatic stop and the sounds follow it."
 "sat.unknown" = "Satellite unknown to your side."
 "sat.system" = "System"
 "sat.count" = "{0} in service, {1} with public elements"

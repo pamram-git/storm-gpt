@@ -137,6 +137,41 @@ pub struct Space {
 #[derive(Clone, Debug, Default, Resource)]
 pub struct SpaceCache(pub Vec<Satrec>);
 
+/// Registry 54.5: passes of the adverse imaging and listening satellites over other points of
+/// the theatre (the zones of the objectives), by (latitude, longitude, viewer). Computed on demand
+/// in one-hour windows aligned on the start of the scenario, so that a continuous run and a run
+/// resumed from a save hold the same passes; not saved (rebuilt from the orbits).
+#[derive(Debug, Default, Resource)]
+pub struct ZonePasses(std::sync::Mutex<std::collections::BTreeMap<ZoneKey, ZoneList>>);
+
+/// Point of the zone passes (latitude and longitude bits, rad) and viewer.
+type ZoneKey = (u64, u64, Option<u8>);
+
+/// Passes over one point, computed up to `to` (Unix s).
+#[derive(Clone, Debug, Default)]
+struct ZoneList { to: f64, passes: Vec<Pass> }
+
+/// Window of the zone passes (s).
+const ZONE_CHUNK_S: f64 = 3600.0;
+
+/// Registry 54.5: passes of several lists as one, in (entry, satellite) order: the passes of the
+/// same satellite that overlap in time (the same overflight seen from two points) are one, from
+/// the first entry to the last exit.
+pub fn merge_passes(mut all: Vec<Pass>) -> Vec<Pass> {
+    all.sort_by(|a, b| a.aos.total_cmp(&b.aos).then(a.sat.cmp(&b.sat)).then(a.los.total_cmp(&b.los)));
+    let mut out: Vec<Pass> = Vec::with_capacity(all.len());
+    for p in all {
+        if let Some(q) = out.iter_mut().rev().find(|q| q.sat == p.sat) && q.los >= p.aos {
+            q.los = q.los.max(p.los);
+            q.max_elev = q.max_elev.max(p.max_elev);
+            q.open |= p.open;
+            continue;
+        }
+        out.push(p);
+    }
+    out
+}
+
 /// Where a satellite is: geodetic latitude and longitude (rad), height (m).
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct SatPosition {
@@ -298,6 +333,8 @@ impl Engine {
             let mut sp = self.world.resource_mut::<Space>();
             *sp = Space { enabled: true, sats, lat, lon, passes: Vec::new(), computed_to: now, elements_date: elements_date.to_string(), notes };
         }
+        // Registry 54.5: the zone passes of former orbits are dropped.
+        if let Some(z) = self.world.get_resource::<ZonePasses>() { z.0.lock().unwrap_or_else(|p| p.into_inner()).clear(); }
         self.world.resource_mut::<SpaceCache>().0 = recs;
         self.extend_passes(now + HORIZON_S);
         Ok(())
@@ -359,6 +396,70 @@ impl Engine {
             .flat_map_iter(|(i, r)| passes_of(r, i as u32, lat, lon, t0, t1)).collect();
         out.sort_by(|a, b| a.aos.total_cmp(&b.aos).then(a.sat.cmp(&b.sat)));
         out
+    }
+
+    /// Registry 54.5: passes over the point (lat, lon) (rad) of the adverse imaging and listening
+    /// satellites known to `viewer` (every satellite of a side for the arbiter, `None`), from the
+    /// start of the scenario (the last 48 hours) to 24 hours ahead, in (entry, satellite) order.
+    /// Kept in the engine between calls (`ZonePasses`), extended by the hour; a destroyed
+    /// satellite has no pass from its loss on. Not part of the simulated state.
+    pub fn isr_passes_over(&self, lat: f64, lon: f64, viewer: Option<u8>) -> Vec<Pass> {
+        let sp = self.world.resource::<Space>();
+        if !sp.enabled { return Vec::new(); }
+        let sats: Vec<u32> = sp.sats.iter().enumerate()
+            .filter(|(_, s)| s.family() == "isr" && s.side.is_some() && s.side != viewer && s.known_to(viewer)).map(|(i, _)| i as u32).collect();
+        if sats.is_empty() { return Vec::new(); }
+        let (start, now) = (self.start(), self.now_unix());
+        let target = now + HORIZON_S;
+        let recs = &self.world.resource::<SpaceCache>().0;
+        let extend = |l: &mut ZoneList| {
+            if l.to < target {
+                while l.to < target {
+                    let (from, to) = (l.to, l.to + ZONE_CHUNK_S);
+                    let new: Vec<Vec<Pass>> = sats.par_iter().map(|&i| recs.get(i as usize).map(|r| passes_of(r, i, lat, lon, from, to)).unwrap_or_default()).collect();
+                    for p in new.into_iter().flatten() {
+                        // A pass open at the end of the previous window continues.
+                        if p.aos == from && let Some(q) = l.passes.iter_mut().find(|q| q.sat == p.sat && q.open) {
+                            q.los = p.los;
+                            q.open = p.open;
+                            q.max_elev = q.max_elev.max(p.max_elev);
+                            continue;
+                        }
+                        l.passes.push(p);
+                    }
+                    l.to = to;
+                }
+                l.passes.retain(|p| p.open || p.los >= now - PAST_S);
+                l.passes.sort_by(|a, b| a.aos.total_cmp(&b.aos).then(a.sat.cmp(&b.sat)));
+            }
+        };
+        let destroyed = &self.world.resource::<super::counterspace::CounterSpace>().destroyed;
+        let keep = |l: &ZoneList| -> Vec<Pass> { l.passes.iter().filter(|p| !(p.los >= now && destroyed.contains(&p.sat))).copied().collect() };
+        let fresh = || ZoneList { to: start, passes: Vec::new() };
+        match self.world.get_resource::<ZonePasses>() {
+            Some(c) => {
+                let mut m = c.0.lock().unwrap_or_else(|p| p.into_inner());
+                let l = m.entry((lat.to_bits(), lon.to_bits(), viewer)).or_insert_with(fresh);
+                extend(l);
+                keep(l)
+            }
+            None => { let mut l = fresh(); extend(&mut l); keep(&l) }
+        }
+    }
+
+    /// Registry 54.5: the adverse imaging and listening passes a side watches: over the theatre's
+    /// reference point and over the zones of its own objectives, as one list (`merge_passes`).
+    /// Without objective zones, the reference passes alone, as before.
+    pub fn watched_isr_passes(&self, side: u8) -> Vec<Pass> {
+        let sp = self.world.resource::<Space>();
+        let isr = |p: &Pass| sp.sats.get(p.sat as usize).is_some_and(|s| s.family() == "isr" && s.side.is_some_and(|x| x != side));
+        let mut all: Vec<Pass> = self.known_passes(Some(side)).into_iter().filter(isr).collect();
+        let mut zones: Vec<(u64, u64)> = self.objectives().iter().filter(|o| o.side == side).filter_map(|o| o.kind.zone()).map(|z| (z.lat.to_bits(), z.lon.to_bits())).collect();
+        zones.sort_unstable();
+        zones.dedup();
+        if zones.is_empty() || !sp.enabled { return all; }
+        for (la, lo) in zones { all.extend(self.isr_passes_over(f64::from_bits(la), f64::from_bits(lo), Some(side))); }
+        merge_passes(all)
     }
 
     /// Passes of the satellites serving a side (or all, `None`) still to end, from now.

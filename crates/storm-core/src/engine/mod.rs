@@ -666,6 +666,7 @@ impl Engine {
         world.insert_resource(Epoch::default());
         world.insert_resource(space::Space::default());
         world.insert_resource(space::SpaceCache::default());
+        world.insert_resource(space::ZonePasses::default());
         world.insert_resource(gnss::GnssGrid::default());
         world.insert_resource(gnss::GnssJam::default());
         world.insert_resource(satcom::SatcomJam::default());

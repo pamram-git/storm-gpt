@@ -2125,10 +2125,30 @@ pub struct NetView { links: Vec<NetLink>, roots: Vec<[f64; 2]>, isolated: Vec<[f
 /// Space (lot P11.3): satellites known to the player (or all in Ares), their positions, the
 /// tracks of the chosen families, the footprints of the selected one, the passes over the theatre.
 #[tauri::command(async)]
-pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, tracks: bool, selected: Option<u32>, region: Option<usize>) -> Result<storm_scenario::space_view::SpaceView, String> {
+pub fn sim_space(sim: tauri::State<'_, Sim>, god: bool, families: Vec<String>, tracks: bool, selected: Option<u32>, region: Option<String>) -> Result<storm_scenario::space_view::SpaceView, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
-    // Registry 26.44: `region`, passes over a region of the theatre (Space window).
-    sim.inspect(move |e| storm_scenario::space_view::view_region(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected, region))
+    // Registry 26.44: `region`, passes over a region of the theatre (Space window), by the name of
+    // the objective; registry 54.5: kept for the log, the automatic stop and the sounds.
+    sim_space_region(region.clone());
+    sim.inspect(move |e| storm_scenario::space_view::view_named(e, &base, if god { None } else { Some(PLAYER_SIDE) }, &families, tracks, selected, region.as_deref()))
+}
+
+/// Registry 54.5: region of the passes chosen in the Space window (« Passages sur »), by the name
+/// of the objective: a view option of the player, not simulated state. The interface keeps it in
+/// its options (it survives loads and restarts) and passes it on; an objective that no longer
+/// exists brings the alerts back to the theatre's reference point.
+static SPACE_REGION: Mutex<Option<String>> = Mutex::new(None);
+fn space_region() -> Option<String> { SPACE_REGION.lock().ok().and_then(|r| r.clone()) }
+
+/// Sets the region of the passes followed by the alerts (registry 54.5); none or empty: the
+/// theatre's reference point.
+#[tauri::command]
+pub fn sim_space_region(name: Option<String>) {
+    let name = name.filter(|n| !n.is_empty());
+    if let Ok(mut r) = SPACE_REGION.lock() && *r != name {
+        crate::diag::log("space", &format!("passes followed over {}", name.as_deref().unwrap_or("the reference point")));
+        *r = name;
+    }
 }
 
 /// Early warnings given to the player's side (lot P11.7), the last 200: munition, contact of the
@@ -2145,9 +2165,11 @@ pub fn sim_warnings(sim: tauri::State<'_, Sim>) -> Result<Vec<WarningRow>, Strin
 #[tauri::command(async)]
 pub fn sim_sounds(sim: tauri::State<'_, Sim>, god: bool, since: u64) -> Result<Vec<storm_scenario::sound::SoundEvent>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
+    let region = space_region();
     sim.inspect(move |e| {
         let domain_of = |id: UnitId| e.unit(id).and_then(|u| base.platforms.get(u.platform as usize)).map(|p| p.domain);
-        storm_scenario::sound::events(e, &domain_of, if god { None } else { Some(PLAYER_SIDE) }, since)
+        // Registry 54.5: the enemy passes over the region chosen in the Space window.
+        storm_scenario::sound::events_over(e, &domain_of, if god { None } else { Some(PLAYER_SIDE) }, region.as_deref(), since)
     })
 }
 
@@ -2676,10 +2698,12 @@ fn unit_airlog(e: &storm_core::engine::Engine, id: UnitId, names: &std::collecti
 pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Result<Vec<storm_scenario::log::Line>, String> {
     let base = sim.base.clone().ok_or("engine not running")?;
     let names = sim.names();
+    let region = space_region();
     sim.inspect(move |e| {
         let pname = |i: u32| base.platforms.get(i as usize).map(|p| crate::names::tx(&p.name)).unwrap_or_default();
         let max = max.unwrap_or(80);
-        let mut out = storm_scenario::log::lines(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, max, lang());
+        // Registry 54.5: the enemy passes announced over the region chosen in the Space window.
+        let mut out = storm_scenario::log::lines_over(e, &names, &pname, if god { None } else { Some(PLAYER_SIDE) }, region.as_deref(), max, lang());
         // Point 7.4: starts and linked cancellations of the missions, merged by time.
         let mut links = mission_link_lines(e, if god { None } else { Some(PLAYER_SIDE) });
         // Requirement F-31: screens and fire supports.

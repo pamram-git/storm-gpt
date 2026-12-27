@@ -22,7 +22,7 @@ The STORM AI uses space with the same means and the same information as you. Thi
 ### 7.6.2 Concealment during passes
 
 :::fiche Concealment during an enemy pass (AI)
-**Trigger**: a pass over the theatre by an enemy **intelligence** satellite known to the AI (optical, radar, eavesdropping or ocean surveillance) begins in less than a minute, or is under way. The decision is taken only once per pass:
+**Trigger**: a pass by an enemy **intelligence** satellite known to the AI (optical, radar, eavesdropping or ocean surveillance) over the theatre's reference point or over the zone of one of its side's objectives begins in less than a minute, or is under way. The decision is taken only once per pass:
 - at **Expert**, at every pass;
 - at **Veteran**, one pass in two (the choice depends on the satellite and the time of the pass, without chance);
 - at **Recruit**, never.
@@ -37,7 +37,7 @@ It stays so until 30 s after the end of the pass. It resumes earlier if it recei
 **Log** (AI decisions, operational level):
 - “Enemy imaging satellite passing: {0} ground units stop and fall silent (about {1} min)” — {1} is the time remaining until the end of the pass;
 - “Pass over: {0} units take their route and emissions back”.
-**Limits**: only land units hide: ships, aircraft and units engaged in a mission carry on. The AI does not look for cover (forest, relief): it halts where it is. It does not hide from satellites it does not know. The pass is that of the theatre's reference point, not that of each unit. The log speaks of an “imaging satellite” even for an eavesdropping satellite.
+**Limits**: only land units hide: ships, aircraft and units engaged in a mission carry on. The AI does not look for cover (forest, relief): it halts where it is. It does not hide from satellites it does not know. The passes are those over the reference point and over the zones of the AI's objectives (one overflight seen from both counts once), not those over each unit. The log speaks of an “imaging satellite” even for an eavesdropping satellite.
 :::
 
 :::conseil
@@ -141,7 +141,7 @@ In Ares mode, the line “… stop and fall silent” tells you that the opponen
 
 :::fiche Anti-satellite fire (AI)
 **Trigger**: every minute, at **Expert** difficulty only, if the scenario gives the AI's side the “space weapons” rule **Everything** (the AI never raises it by itself) and, with geopolitics active, if the allowed escalation level is at least **4**.
-**What the unit does**: each AI anti-satellite launcher that has a missile, no order under way and that its network can reach is given as target the known, undestroyed enemy **intelligence** satellite that will pass below the missile's ceiling within 6 hours and that passes over the theatre **most often** within 24 hours. The fire then follows the rules of 7.5.2.
+**What the unit does**: each AI anti-satellite launcher that has a missile, no order under way and that its network can reach is given as target the known, undestroyed enemy **intelligence** satellite that will pass below the missile's ceiling within 6 hours and that passes over the theatre (reference point and zones of its objectives) **most often** within 24 hours. The fire then follows the rules of 7.5.2.
 **Values**: 6 h horizon for the ceiling, 24 h for counting passes (STORM assumptions).
 **Setting**: Expert difficulty; “Everything” rule in the scenario.
 **AI**: not applicable.

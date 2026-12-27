@@ -421,12 +421,11 @@ impl<'a> SideView<'a> {
     /// Unix time now (s).
     pub fn now_unix(&self) -> f64 { self.e.now_unix() }
     /// A pass of an enemy imaging or listening satellite known to the side, under way or starting
-    /// within `lead` seconds: (satellite, start, end) in Unix time.
+    /// within `lead` seconds: (satellite, start, end) in Unix time. Registry 54.5: over the
+    /// theatre's reference point or over the zone of one of the side's objectives.
     pub fn enemy_isr_pass(&self, lead: f64) -> Option<(u32, f64, f64)> {
         let now = self.e.now_unix();
-        let sp = self.e.space();
-        self.e.known_passes(Some(self.side)).into_iter()
-            .filter(|p| sp.sats.get(p.sat as usize).is_some_and(|s| s.family() == "isr" && s.side.is_some_and(|x| x != self.side)))
+        self.e.watched_isr_passes(self.side).into_iter()
             .find(|p| p.aos - lead <= now && p.los >= now).map(|p| (p.sat, p.aos, p.los))
     }
     /// Emission control and radio silence of an own unit.
@@ -494,12 +493,14 @@ impl<'a> SideView<'a> {
     pub fn asat_busy(&self, id: UnitId) -> bool {
         self.e.counter_space().orders.iter().any(|o| o.unit == id && matches!(o.state, super::counterspace::AsatState::Waiting | super::counterspace::AsatState::Flying { .. }))
     }
-    /// The enemy imaging satellite passing most often over the theatre in the coming day among
+    /// The enemy imaging satellite passing most often over the theatre (its reference point and the
+    /// side's objective zones, registry 54.5) in the coming day among
     /// those that come below `ceiling` (m) within six hours (anti-satellite target).
     pub fn asat_target(&self, ceiling: f64) -> Option<u32> {
         let now = self.e.now_unix();
         let sp = self.e.space();
-        let passes = self.e.known_passes(Some(self.side));
+        // Registry 54.5: the passes over the reference point and over the side's objective zones.
+        let passes = self.e.watched_isr_passes(self.side);
         sp.sats.iter().enumerate()
             .filter(|(i, s)| s.family() == "isr" && s.side.is_some_and(|x| x != self.side) && s.known_to(Some(self.side)) && !self.e.satellite_destroyed(*i as u32))
             .filter(|(i, _)| self.e.satellite_track(*i, now, now + 6.0 * 3600.0, 600.0).iter().flatten().any(|p| p.alt < ceiling))
