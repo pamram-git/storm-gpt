@@ -44,6 +44,7 @@ pub mod intel;
 pub mod gnss;
 pub mod satcom;
 pub mod linkloss;
+mod fpv;
 pub mod events;
 pub mod early_warning;
 pub mod emplace;
@@ -1891,6 +1892,7 @@ impl Engine {
         // Lot P20: embarkings, losses with a destroyed carrier, set-downs, before the systems move
         // the carriers; nothing to do (no cost) while no unit is carried nor waiting to board.
         self.run_transport(t);
+        self.run_fpv(t);
         for (rate, s) in &mut self.schedules {
             if rate.due(t) { s.run(&mut self.world); }
         }
@@ -1939,7 +1941,10 @@ impl Engine {
 
     /// Whether the unit has something left that reaches that contact of its side's picture
     /// (an attack order would be accepted, lot P9.3).
-    pub fn can_attack(&self, unit: UnitId, contact: u32) -> bool { self.attack_target(unit, contact).is_some() }
+    pub fn can_attack(&self, unit: UnitId, contact: u32) -> bool {
+        if self.has_fpv_charge(unit) { self.can_order_fpv(unit, contact) }
+        else { self.attack_target(unit, contact).is_some() }
+    }
 
     /// Orders waiting for the unit to be within reach of its network again (lot P7.6).
     pub fn held_orders(&self, unit: UnitId) -> usize { self.world.resource::<comms::Comms>().held.iter().filter(|(_, c)| c.unit() == unit).count() }
@@ -2001,6 +2006,7 @@ impl Engine {
         if t.0 % 500 != 50 || self.world.resource::<weapons::Attacks>().0.is_empty() { return; }
         let list: Vec<(UnitId, u32)> = self.world.resource::<weapons::Attacks>().0.iter().map(|(u, c)| (*u, *c)).collect();
         for (id, c) in list {
+            if self.has_fpv_charge(id) { continue; }
             let Some((tr, reach)) = self.attack_target(id, c) else { self.world.resource_mut::<weapons::Attacks>().0.remove(&id); continue };
             let Some(u) = self.unit(id) else { continue };
             if matches!(u.motion, Motion::Kinematic) || matches!(u.task, Task::Grounded { .. } | Task::ReturnToBase | Task::Evade { .. }) { continue; }
@@ -2287,6 +2293,7 @@ impl Engine {
         // Orders of the AI commanders (lot P8.1): after the journaled ones, not journaled (a replay
         // runs the commanders again).
         for c in self.take_ai_due(t) {
+            if let Command::Attack { unit, .. } = c && self.has_fpv_charge(unit) { continue; }
             let ok = self.exec(t, c);
             let mut st = self.world.resource_mut::<Stats>();
             if ok { st.orders_applied += 1 } else { st.orders_rejected += 1 }
@@ -2640,7 +2647,7 @@ impl Engine {
             return self.world.resource_mut::<weapons::Attacks>().0.remove(&unit).is_some();
         }
         if let Command::Attack { unit, contact } = c {
-            let ok = self.attack_target(unit, contact).is_some();
+            let ok = self.can_attack(unit, contact);
             if ok { self.world.resource_mut::<weapons::Attacks>().0.insert(unit, contact); }
             return ok;
         }

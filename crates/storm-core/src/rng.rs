@@ -59,6 +59,8 @@ pub enum Stream {
     AirBurst = 19,
     /// P34c (point 51.10): ground air-defence gun bursts against slow, low air targets.
     GroundAirBurst = 20,
+    /// Registry 24.20: the FPV game action at arrival.
+    Fpv = 21,
 }
 
 /// Order-independent hash accumulator for state fingerprints.

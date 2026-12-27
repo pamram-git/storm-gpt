@@ -222,6 +222,31 @@ fn fit_weapons_phys(e: &mut Engine, base: &Base, cache: &mut BTreeMap<String, Op
         a.launchers.push(Launcher { weapon: w, ready: bursts, capacity: bursts, reserve: 0, cycle: ticks(cycle).max(1),
             reload: ticks(cycle).max(1), arcs: u16::MAX, next: Tick(0), loading: None, salvo: None });
     }
+    if p.class == "fpv-drone" {
+        // Hypothesis H, lot blocages 1: reuse the existing RPG-7 damage equivalent at arrival.
+        // The zero envelope keeps this game action out of the automatic-fire and launch paths.
+        let key = "fpv:impact";
+        let impact = match cache.get(key) {
+            Some(known) => *known,
+            None => {
+                let built = base.weapon_physics.get("dbs:munition:rpg-7")
+                    .and_then(|w| weapon_model_phys("FPV", w))
+                    .map(|mut model| {
+                        model.kind = WeaponKind::Fpv;
+                        model.range_min = [0.0; 4];
+                        model.range_max = [0.0; 4];
+                        model.needs_channel = false;
+                        e.add_weapon_model(model)
+                    });
+                cache.insert(key.to_string(), built);
+                built
+            }
+        };
+        if let Some(weapon) = impact {
+            a.launchers.push(Launcher { weapon, ready: 1, capacity: 1, reserve: 0, cycle: 1,
+                reload: 1, arcs: u16::MAX, next: Tick(0), loading: None, salvo: None });
+        }
+    }
     if a.launchers.is_empty() { return Ok(()); }
     let needs = a.launchers.iter().any(|l| e.weapon_model(l.weapon).is_some_and(|m| m.needs_channel));
     // Fire-control channels: illumination channels of the sensors carried (one entry per set
