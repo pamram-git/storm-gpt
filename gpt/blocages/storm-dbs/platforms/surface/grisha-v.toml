@@ -1,0 +1,39 @@
+key = "grisha-v"
+name = "Corvette Grisha V"
+category = "corvette"
+nations = ["RU"]
+
+[length]
+value = 71.07
+unit = "m"
+class = "P"
+source = "russianships-project-1124"
+ref = "General characteristics – Project 1124M"
+
+[beam]
+value = 10.15
+unit = "m"
+class = "P"
+source = "russianships-project-1124"
+ref = "General characteristics – Project 1124M"
+
+[draught]
+value = 3.71
+unit = "m"
+class = "P"
+source = "russianships-project-1124"
+ref = "General characteristics – Project 1124M"
+
+[displacement_full]
+value = 1055000
+unit = "kg"
+class = "P"
+source = "russianships-project-1124"
+ref = "General characteristics – Project 1124M"
+note = "Le tableau de variante donne 1 055 t à pleine charge ; Wikipédia donne 980 t pour plusieurs variantes regroupées."
+
+[description]
+sources = ["russianships-project-1124", "wikipedia-grisha-class"]
+updated = "2026-12-27"
+en = "Grisha V is the NATO reporting name commonly associated with the Soviet Project 1124M, a later member of the Albatros family of coastal anti-submarine vessels. The dimensions in this entry follow the 1124M variant table."
+fr = "Grisha V est le nom OTAN couramment associé au projet soviétique 1124M, une variante tardive de la famille Albatros de bâtiments côtiers de lutte anti-sous-marine. Les dimensions retenues proviennent du tableau propre au projet 1124M."

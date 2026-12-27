@@ -1232,3 +1232,9 @@ name = "CH-53G"
 
 ["dbs:aircraft:kzo"]
 name = "KZO"
+
+["dbs:surface:grisha-v"]
+name = "Corvette Grisha V"
+
+["dbs:surface:raptor"]
+name = "Vedette Raptor"

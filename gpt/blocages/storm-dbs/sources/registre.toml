@@ -22446,3 +22446,39 @@ url = "https://en.wikipedia.org/wiki/IAI_Harop"
 kind = "encyclopedia"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "russianships-project-1124"
+title = "Small anti-submarine ships – Project 1124"
+publisher = "RussianShips.info"
+url = "https://russianships.info/eng/warships/project_1124.htm"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-grisha-class"
+title = "Grisha-class corvette"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Grisha-class_corvette"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "russianships-project-03160"
+title = "Patrol boats – Project 03160"
+publisher = "RussianShips.info"
+url = "https://russianships.info/eng/warfareboats/project_03160.htm"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "naval-technology-raptor"
+title = "Raptor (Project 03160) High-Speed Patrol Boat"
+publisher = "Naval Technology"
+url = "https://www.naval-technology.com/projects/raptor-project-03160-high-speed-patrol-boat/"
+kind = "press"
+consulted = "2026-12-27"
+lang = "en"

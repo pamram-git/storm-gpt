@@ -1,0 +1,41 @@
+key = "raptor"
+name = "Vedette Raptor"
+category = "fast-inshore-craft"
+nations = ["RU"]
+manufacturer = "Pella Shipyard"
+
+[length]
+value = 16.9
+unit = "m"
+class = "P"
+source = "russianships-project-03160"
+ref = "General characteristics – Project 03160"
+note = "Naval Technology donne une longueur maximale de 17 m."
+
+[beam]
+value = 4.1
+unit = "m"
+class = "P"
+source = "russianships-project-03160"
+ref = "General characteristics – Project 03160"
+note = "Naval Technology indique une largeur maximale de 4 m. Le tableau spécifique du projet est retenu pour les dimensions de coque."
+
+[draught]
+value = 0.85
+unit = "m"
+class = "P"
+source = "russianships-project-03160"
+ref = "General characteristics – Project 03160"
+
+[displacement_full]
+value = 23000
+unit = "kg"
+class = "P"
+source = "russianships-project-03160"
+ref = "General characteristics – Project 03160"
+
+[description]
+sources = ["russianships-project-03160", "naval-technology-raptor"]
+updated = "2026-12-27"
+en = "The Raptor is a Russian coastal patrol boat from the Pella shipyard. It belongs to Project 03160, a series first produced in the 2010s. Naval Technology describes patrol, transport and rescue roles for the class."
+fr = "Le Raptor est une vedette de patrouille côtière russe du chantier Pella. Elle appartient au projet 03160, dont les premières unités ont été produites dans les années 2010. Naval Technology mentionne des fonctions de patrouille, de transport et de secours."
