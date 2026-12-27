@@ -69,7 +69,10 @@ pub enum WeaponKind { Missile, Gun, Rocket, Bomb, Torpedo, Decoy, Other,
     /// Drop tank (registry 46.1, appended last): fuel carried on a pylon, never fired. `cep` holds
     /// [fuel (kg), mass empty (kg)]; `range_max` is nil. The aircraft burns it first and drops the
     /// tank once empty, or full when it evades (`motion::advance_air`).
-    DropTank }
+    DropTank,
+    /// Abstract FPV impact, resolved by a player attack order. Appended for save compatibility.
+    Fpv,
+}
 
 /// Distance between a contact-charge unit and its target at which it touches the hull and blows
 /// up (m, lot P10.103 ter). Game hypothesis: positions are hull centres, and a boat steered on a
@@ -1229,6 +1232,10 @@ pub enum Event {
     /// out of its wreck; or a carrier finds no land to set down on (`unit` is then the carrier).
     /// Appended last.
     Carry { t: Tick, unit: UnitId, carrier: UnitId, what: super::transport::CarryEvent },
+    /// Registry 24.20: the result of an ordered FPV attack. Appended for save compatibility.
+    Fpv { t: Tick, unit: UnitId, target: UnitId, success: bool },
+    /// Registry 24.20: an FPV drone found nothing left at the contact; its order ends, it is kept.
+    FpvGone { t: Tick, unit: UnitId },
 }
 
 #[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -1402,6 +1409,7 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     let Some(l) = arsenal.launchers.get(launcher as usize).copied() else { return false };
     if arsenal.rounds(l.weapon) == 0 { return false; }
     let Some(m) = world.resource::<WeaponModels>().0.get(l.weapon as usize) else { return false };
+    if m.kind == WeaponKind::Fpv { return false; }
     if matches!(aim, Aim::Munition(_)) && tank_mg(unit, m, world.resource(), world.resource()) { return false; }
     // Rules of engagement: none under hold, identified hostile contacts only under tight;
     // self-defence against munitions always (lot P5.9).

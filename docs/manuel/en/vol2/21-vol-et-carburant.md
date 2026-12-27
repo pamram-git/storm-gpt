@@ -254,6 +254,7 @@ Drones fly with the same model as the aircraft and helicopters of their category
 | Optical fibre | length of the spool (10 km for lack of data) | no line of sight needed; can be neither jammed nor intercepted |
 | Satellite link (commercial or military) | no distance limit | goes through the control station; the military link requires the coverage of one of the side's communication satellites |
 
+**Attack by an FPV drone**: the Attack order sends the drone to the ground contact. On arrival, a single draw decides: 40% success by day, 20% at night. A success has the effect of an RPG-7 round. The drone is lost either way. It does not evade during the attack and can be shot down on its way. Link lost or end of the fibre reached: the attack stops. Target gone: the attack stops and the drone remains available. Neither automatic fire nor the AI starts this attack. These values are STORM assumptions.
 **Setting**: automatic; enemy jammers and yours act on these links.
 **AI**: the AI does not commit a drone whose satellite link is cut, keeps its drones away from a zone where satellite positioning jamming is known, and switches off its own jammers when its drones operate nearby with no air threat.
 **Log**: unit card, Network section; Unit reasoning for waiting orders and the lost link; Log: “{0}: operator link lost, holding its position ({1} min before returning)”, “… returning to its base or launch point”, “{0}: operator link back, last order taken up again”, “{0}: at the end of its fibre ({1} km from its launch point), stops”.

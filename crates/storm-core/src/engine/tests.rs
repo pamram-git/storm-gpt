@@ -5711,7 +5711,7 @@ fn p39_save_67_keeps_the_ammo_economy_and_reads_format_66() {
     assert_eq!(snap.ammo_economy.units.get(&UnitId(1)), Some(&false));
     assert_eq!(snap.ammo_economy.units.get(&UnitId(2)), Some(&true));
     let bytes = snap.to_bytes();
-    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), 67);
+    assert_eq!(u32::from_le_bytes(bytes[8..12].try_into().unwrap()), super::save::SAVE_FORMAT);
     let back = Snapshot::from_bytes(&bytes).unwrap();
     assert_eq!(back, snap);
     let mut resumed = Engine::from_snapshot(&back).unwrap();

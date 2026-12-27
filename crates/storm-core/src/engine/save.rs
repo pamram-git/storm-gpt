@@ -146,7 +146,9 @@ const MAGIC: &[u8; 8] = b"STORMSAV";
 /// extension after the laser capabilities, laid out as this field: read when present. Also
 /// appends the game rules of the air tactics (`airtactics::AirRules`, registry 48.15 and 48.17,
 /// set by `Command::SetAirTactic`), read as none before format 67.
-pub const SAVE_FORMAT: u32 = 67;
+/// Format 68 (registry 24.20): the FPV attack adds `WeaponKind::Fpv`, `Event::Fpv` and `Event::FpvGone`,
+/// appended last; same image as format 67, an FPV of an older save has no charge.
+pub const SAVE_FORMAT: u32 = 68;
 /// End mark of the trailer holding the initial image (format 54).
 const ORIGIN_MAGIC: &[u8; 8] = b"STORMORG";
 /// First format that may carry the initial image.

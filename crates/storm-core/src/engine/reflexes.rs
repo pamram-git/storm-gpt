@@ -108,6 +108,8 @@ impl Engine {
                     let radar = matches!(w.seeker.map(|s| s.kind), Some(SeekerKind::ActiveRadar | SeekerKind::SemiActive | SeekerKind::HitToKill) | None);
                     let warn = if radar { 25_000.0 } else { 8_000.0 };
                     if d > warn || self.world.resource::<super::missions::Plans>().reflexes.evading.contains_key(&u.id) { continue; }
+                    // Registry 24.20: an FPV drone on its attack is expendable and keeps to its target.
+                    if self.attack_of(u.id).is_some() && self.has_fpv_charge(u.id) { continue; }
                     // Beam the missile, on the side nearer the present heading.
                     let (a, b) = (brg + math::PI / 2.0, brg - math::PI / 2.0);
                     let off_a = ang(a - u.hdg).abs();

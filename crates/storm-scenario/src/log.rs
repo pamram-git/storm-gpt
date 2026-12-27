@@ -314,6 +314,16 @@ pub fn lines_over(e: &Engine, names: &BTreeMap<u32, String>, platform_name: &dyn
                 };
                 (*at, true, "logistique", t(key, &[&unit_name(*unit), &unit_name(*carrier)]))
             }
+            Event::Fpv { t: at, unit, target, success } => {
+                let own = mine(*unit);
+                if !(own || *success && mine(*target)) { continue; }
+                let (kind, key) = if *success { ("touche", "log.fpv_hit") } else { ("rate", "log.fpv_miss") };
+                (*at, own, kind, t(key, &[&unit_name(*unit), &unit_name(*target)]))
+            }
+            Event::FpvGone { t: at, unit } => {
+                if !mine(*unit) { continue; }
+                (*at, true, "refus", t("log.fpv_gone", &[&unit_name(*unit)]))
+            }
             Event::Arrival { .. } | Event::LockLost { .. } | Event::MineBurst { .. } | Event::Aimed { .. } => continue,
         };
         // Registry 26.42: the unit the line is about, among the viewer's own (any in Ares mode).
@@ -536,11 +546,11 @@ fn involved(ev: &Event, munition_of: &dyn Fn(u32) -> Option<(UnitId, u32)>) -> V
         Event::Lost { munition, .. } | Event::LockLost { munition, .. } | Event::Seduced { munition, .. } => by(munition).into_iter().collect(),
         Event::Intercept { munition, target, .. } => by(munition).into_iter().chain(by(target)).collect(),
         Event::DirectShot { shooter, target, .. } | Event::DirectResult { shooter, target, .. } => vec![*shooter, *target],
-        Event::Rammed { unit, target, .. } | Event::Aimed { shooter: unit, target, .. } => vec![*unit, *target],
+        Event::Fpv { unit, target, .. } | Event::Rammed { unit, target, .. } | Event::Aimed { shooter: unit, target, .. } => vec![*unit, *target],
         Event::Replenished { unit, tanker, .. } | Event::Rearmed { unit, tanker, .. } => vec![*unit, *tanker],
         Event::Carry { unit, carrier, .. } => if unit == carrier { vec![*unit] } else { vec![*unit, *carrier] },
         Event::MineFired { target, .. } | Event::MineBurst { target, .. } => vec![*target],
-        Event::Decoy { unit, .. } | Event::SystemHit { unit, .. } | Event::Sunk { unit, .. } | Event::Refused { unit, .. } | Event::OutOfAction { unit, .. }
+        Event::FpvGone { unit, .. } | Event::Decoy { unit, .. } | Event::SystemHit { unit, .. } | Event::Sunk { unit, .. } | Event::Refused { unit, .. } | Event::OutOfAction { unit, .. }
         | Event::BackInAction { unit, .. } | Event::MineLaid { unit, .. } | Event::MineCleared { unit, .. } | Event::MineDetected { unit, .. } | Event::OutOfEnvelope { unit, .. } => vec![*unit],
     }
 }
