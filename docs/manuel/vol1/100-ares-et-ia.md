@@ -13,7 +13,7 @@ Le mode Ares s'active de trois façons :
 | Geste | Où |
 |---|---|
 | **Affichage › Mode Ares (la vérité, toutes les unités)** | barre de menus (chapitre 3) |
-| **Ctrl+Shift+A** | jeu de touches Wargame ; le jeu STORM d'origine n'a pas de touche pour ce mode (annexe A) |
+| **Ctrl+Maj+A** | jeu de touches Wargame ; le jeu STORM d'origine n'a pas de touche pour ce mode (annexe A) |
 | bouton **Passer en mode Ares** | fenêtre Décisions de l'IA (10.2) |
 
 La première demande ouvre un écran d'accès restreint, **MODE ARES**. Il rappelle ce que montre le mode : la vérité du théâtre, toutes les unités des deux camps et les intentions de l'IA, réservées à l'arbitre et au débriefing. Il demande un **code d'accès**. **Valider** (ou Entrée) contrôle le code : « ACCÈS AUTORISÉ » ouvre le mode, « CODE REFUSÉ » laisse le champ ouvert pour un nouvel essai. **Annuler** (ou Échap) ferme l'écran sans rien changer.
@@ -57,7 +57,7 @@ Le débriefing montre lui aussi la vérité de l'arbitre, sans code d'accès : p
 
 ### 10.2.1 Ouvrir la fenêtre
 
-La fenêtre s'ouvre par **Fenêtres › Décisions de l'IA**, par **Shift+F5** dans le jeu de touches Wargame, ou par **F5** dans le jeu STORM d'origine (annexe A).
+La fenêtre s'ouvre par **Fenêtres › Décisions de l'IA**, par **Maj+F5** dans le jeu de touches Wargame, ou par **F5** dans le jeu STORM d'origine (annexe A).
 
 Ouvrir la fenêtre alors que le mode Ares est coupé demande aussi le passage en mode Ares, avec le code d'accès s'il n'a pas encore été donné. Si vous annulez, la fenêtre reste ouverte et affiche « Les intentions de l'IA ne se voient qu'en mode Ares (menu Affichage), puis au débriefing. », avec un bouton **Passer en mode Ares**.
 

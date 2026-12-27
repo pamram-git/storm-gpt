@@ -32,7 +32,7 @@ Le menu Aide › **Géopolitique et cyber…** ouvre une page d'aide sur ce suje
 
 ### 15.2.1 Ouvrir la fenêtre
 
-La fenêtre s'ouvre par le menu Fenêtres › **Géopolitique et cyber**, ou par **Shift+F12** dans le jeu de touches Wargame (le jeu STORM d'origine n'a pas de touche pour elle, annexe A). Comme les autres fenêtres, elle peut être déplacée, redimensionnée et condensée (3.5).
+La fenêtre s'ouvre par le menu Fenêtres › **Géopolitique et cyber**, ou par **Maj+F12** dans le jeu de touches Wargame (le jeu STORM d'origine n'a pas de touche pour elle, annexe A). Comme les autres fenêtres, elle peut être déplacée, redimensionnée et condensée (3.5).
 
 Elle comporte deux onglets, **Escalade** et **Cyber**. STORM retient le dernier onglet consulté et le rouvre la fois suivante. Son contenu se met à jour de lui-même, à peu près toutes les secondes et demie.
 

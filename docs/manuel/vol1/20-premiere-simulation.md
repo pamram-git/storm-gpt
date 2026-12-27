@@ -209,8 +209,8 @@ Trois aides restent à portée de touche pendant toute la simulation :
 
 | Touche | Fenêtre | Ce qu'elle vous dit |
 |---|---|---|
-| **Shift+F8** | À traiter | ce qui demande votre attention (chapitre 9, section 9.5) |
-| **Shift+F10** | Raisonnement de l'unité | pourquoi une unité agit comme elle le fait (chapitre 9, section 9.6) |
+| **Maj+F8** | À traiter | ce qui demande votre attention (chapitre 9, section 9.5) |
+| **Maj+F10** | Raisonnement de l'unité | pourquoi une unité agit comme elle le fait (chapitre 9, section 9.6) |
 | **Ctrl+K** | Palette de commandes | n'importe quelle commande, unité ou contact, retrouvé par son nom (chapitre 3, section 3.6) |
 
 Une fois ce tour terminé, vous connaissez l'essentiel de l'interface. Les chapitres 3 à 9 reprennent chaque geste en détail. Pour un scénario plus riche, l'annexe B présente les onze autres scénarios intégrés. **Groupe aéronaval en Baltique** vous confie un porte-avions, son escorte et ses avions embarqués, **L'IA à Kaliningrad** vous oppose un adversaire commandé par l'IA (volume 3).

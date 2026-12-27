@@ -183,14 +183,14 @@ Les deux jeux partagent les touches de base : Espace pour la pause, + et − pou
 | Action | Wargame | STORM d'origine |
 |---|---|---|
 | Attaquer le contact sous le curseur | F1 | — |
-| Décisions de l'IA | Shift+F5 | F5 |
-| À traiter | Shift+F8 | F8 |
+| Décisions de l'IA | Maj+F5 | F5 |
+| À traiter | Maj+F8 | F8 |
 | Missions | F11 | F9 |
-| Raisonnement de l'unité | Shift+F10 | F10 |
+| Raisonnement de l'unité | Maj+F10 | F10 |
 | Doctrine et ROE | Ctrl+F9 | F11 |
 | Parties de la fiche (armes, affûts, capteurs, avaries) | F5, F8, F9, F10 | — |
 | Ordres de la sélection (armes tenues, annuler l'attaque, arrêter, quitter sa mission) | A, E, L, U | — |
-| Mode Ares | Ctrl+Shift+A | — |
+| Mode Ares | Ctrl+Maj+A | — |
 
 L'annexe A donne la liste complète des raccourcis du jeu Wargame.
 
@@ -203,13 +203,13 @@ Changer de jeu de touches **efface toutes vos modifications** de raccourcis. Cho
 Sous le choix du jeu, la fenêtre liste les actions qui peuvent recevoir un raccourci, chacune avec sa touche actuelle (un tiret « — » signifie qu'elle n'en a pas). Pour en changer :
 
 1. cliquez sur la touche affichée en face de l'action ; le bouton affiche « touche ? » ;
-2. appuyez sur la touche voulue, éventuellement avec Ctrl ou Shift.
+2. appuyez sur la touche voulue, éventuellement avec Ctrl ou Maj.
 
 Deux touches ont un rôle particulier pendant cette saisie : **Suppr** retire le raccourci de l'action, **Échap** annule sans rien changer. Une touche ne peut servir qu'à une action : si elle était déjà prise, elle passe à la nouvelle action et l'ancienne n'a plus de raccourci.
 
 Vos touches s'appliquent tout de suite : les menus affichent les nouveaux raccourcis, et le chapitre 3 rappelle que les tableaux de ce manuel donnent ceux du jeu par défaut.
 
-Quelques touches ne figurent pas dans la liste et ne se modifient pas : les seconds raccourcis du jeu Wargame (Ctrl+Entrée pour la pause, Ctrl+Shift+M pour le journal des engagements, Ctrl+Shift+F9 pour la doctrine) et les chiffres du pavé numérique, réservés aux vues retenues de la carte (section 5.1).
+Quelques touches ne figurent pas dans la liste et ne se modifient pas : les seconds raccourcis du jeu Wargame (Ctrl+Entrée pour la pause, Ctrl+Maj+M pour le journal des engagements, Ctrl+Maj+F9 pour la doctrine) et les chiffres du pavé numérique, réservés aux vues retenues de la carte (section 5.1).
 
 ### 17.6.3 Rétablir
 

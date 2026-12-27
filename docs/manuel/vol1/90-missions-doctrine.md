@@ -7,9 +7,9 @@ Une mission confie une tâche à un groupe d'unités : tenir une patrouille dans
 | Missions et objectifs | **F11** ; **Ctrl+F11** ; **Commandement › Nouvelle mission…** ; **Fenêtres › Missions** | création des missions, leur liste et leurs réglages ; les objectifs |
 | Plan des missions | **Fenêtres › Plan des missions (chronologie)** ; **Commandement › Plan des missions…** | les missions sur une ligne de temps |
 | Objectifs et phases | **Fenêtres › Objectifs et phases** ; **Commandement › Objectifs et phases…** | la même fenêtre que Missions et objectifs |
-| Doctrine et ROE | **Ctrl+F9** ou **Ctrl+Shift+F9** ; **Fenêtres › Doctrine et ROE** ; **Commandement › Doctrine et ROE du camp…** | règles d'engagement, émissions, emploi des armes, réglages du camp |
-| À traiter | **Shift+F8** ; **Fenêtres › À traiter** | ce qui demande votre attention |
-| Raisonnement de l'unité | **Shift+F10** ; **Fenêtres › Raisonnement de l'unité** | pourquoi vos unités agissent comme elles le font |
+| Doctrine et ROE | **Ctrl+F9** ou **Ctrl+Maj+F9** ; **Fenêtres › Doctrine et ROE** ; **Commandement › Doctrine et ROE du camp…** | règles d'engagement, émissions, emploi des armes, réglages du camp |
+| À traiter | **Maj+F8** ; **Fenêtres › À traiter** | ce qui demande votre attention |
+| Raisonnement de l'unité | **Maj+F10** ; **Fenêtres › Raisonnement de l'unité** | pourquoi vos unités agissent comme elles le font |
 
 Les touches sont celles du jeu de touches par défaut ; l'annexe A donne aussi celles du jeu « STORM d'origine ». Le chapitre décrit les écrans et leurs boutons. Ce que font les unités une fois en mission, et le sens de chaque réglage, sont expliqués dans le volume 2 : missions aériennes au chapitre 2 (section 2.3), missions navales aux sections 3.5.8 et 3.6, missions terrestres à la section 4.2, règles d'engagement et emploi des armes au chapitre 6. Le volume 3 (chapitre 6) décrit les doctrines de l'IA adverse.
 

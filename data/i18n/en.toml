@@ -1179,7 +1179,7 @@
 "doc.side" = "Side"
 "doc.side_name" = "All the units of the side"
 "doc.weapons" = "Weapon employment"
-"doc.weapons_note" = "By target domain: rounds fired at one target and firing distance (share of the weapon's reach). Default: 2 rounds against an aircraft at 85 %, a salvo of 4 against a ship and 1 round otherwise, at 90 %."
+"doc.weapons_note" = "By target domain: rounds fired at one target and firing distance (share of the weapon's reach). Default: 1 round per target, at 60 % against an aircraft or a ship, at 90 % otherwise."
 "tac.title" = "Air tactics"
 "tac.note" = "Behaviours of the side's crews, on by default; an aircraft's own setting (unit card) wins over the side's. Independent of the option \"Reflexes of my units\"."
 "tac.crank" = "Crank"

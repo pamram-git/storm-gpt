@@ -20,7 +20,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Arrêt automatique** — Suspension du temps décidée par STORM quand survient un événement que vous avez choisi de surveiller (nouveau contact, perte d'une unité, arme ennemie en approche…). Un encart en donne la raison. Section 4.2.
 
-**À traiter** — Fenêtre (**Shift+F8**) qui rassemble ce qui demande votre attention. Chapitre 9.
+**À traiter** — Fenêtre (**Maj+F8**) qui rassemble ce qui demande votre attention. Chapitre 9.
 
 **Attaque en cours** — Bloc de la fiche d'unité présent pendant une attaque : il donne le contact visé et un bouton pour annuler l'attaque. Section 6.2.4.
 
@@ -74,7 +74,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Débriefing** — Fenêtre de bilan : résultat, pertes et munitions, chronologie, intentions de l'IA. Elle s'ouvre par **STORM › Débriefing** ou depuis l'encart de fin. Chapitre 16.
 
-**Décisions de l'IA** — Fenêtre (**Shift+F5**) qui montre ce que décide le camp adverse ; elle demande le mode Ares. Chapitre 10 ; volume 3.
+**Décisions de l'IA** — Fenêtre (**Maj+F5**) qui montre ce que décide le camp adverse ; elle demande le mode Ares. Chapitre 10 ; volume 3.
 
 **Délégation à l'IA** — Ordre qui confie des composantes (air, mer, terre) ou des nations alliées de votre camp à un commandant IA, par **Commandement › Déléguer à l'IA…** ; **Reprendre la main** l'annule. Section 10.4 ; volume 3, chapitre 8.
 
@@ -226,7 +226,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Raid** — Contact qui réunit plusieurs avions trop proches pour être séparés par les capteurs ; son nombre d'avions est affiché. Section 7.1.9.
 
-**Raisonnement de l'unité** — Fenêtre (**Shift+F10**) qui explique pourquoi l'unité sélectionnée agit comme elle le fait. Chapitre 9.
+**Raisonnement de l'unité** — Fenêtre (**Maj+F10**) qui explique pourquoi l'unité sélectionnée agit comme elle le fait. Chapitre 9.
 
 **Réalisme** — Section des options qui fixe les réseaux de commandement, les délais d'ordres, les réflexes, l'espace et la géopolitique ; ses réglages valent pour la simulation suivante. Section 17.2.
 

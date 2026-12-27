@@ -32,7 +32,7 @@ Les commandes « Avancer jusqu'à… » et « Arrêts automatiques… » n'ont p
 | Ligne de vue et zone vue | V | V |
 | Thème de carte suivant / précédent | Ctrl+→ / Ctrl+← | Ctrl+→ / Ctrl+← |
 | Thème d'interface suivant / précédent | Ctrl+↑ / Ctrl+↓ | Ctrl+↑ / Ctrl+↓ |
-| Mode Ares (la vérité, toutes les unités) | Ctrl+Shift+A | — |
+| Mode Ares (la vérité, toutes les unités) | Ctrl+Maj+A | — |
 | Retenir la vue actuelle | Ctrl + pavé numérique 1 à 9 | Ctrl + pavé numérique 1 à 9 |
 | Revenir à une vue retenue | pavé numérique 1 à 9 | pavé numérique 1 à 9 |
 
@@ -58,7 +58,7 @@ Ctrl + un chiffre sans aucune sélection efface le groupe correspondant (section
 |---|---|---|
 | Aller à (cliquer la destination) | Inser | Inser |
 | Attaquer le contact sous le curseur | F1 | — |
-| Attaquer avec… (arme et salve) | Shift+F1 | — |
+| Attaquer avec… (arme et salve) | Maj+F1 | — |
 | Annuler l'attaque (sélection) | E | — |
 | Annuler les attaques (toutes unités) | Ctrl+E | — |
 | Arrêter (sélection) | L | — |
@@ -76,16 +76,16 @@ Les deux commandes d'attaque visent le contact que survole la souris au moment o
 |---|---|---|
 | Fiche d'unité | F2 | F2 |
 | Contacts | F3 | F3 |
-| Journal des engagements | F4 (ou Ctrl+Shift+M) | F4 |
-| Décisions de l'IA | Shift+F5 | F5 |
+| Journal des engagements | F4 (ou Ctrl+Maj+M) | F4 |
+| Décisions de l'IA | Maj+F5 | F5 |
 | Ordre de bataille | F6 | F6 |
 | Vue formation | F7 | F7 |
-| À traiter | Shift+F8 | F8 |
+| À traiter | Maj+F8 | F8 |
 | Missions et objectifs | F11 | F9 |
-| Doctrine et ROE | Ctrl+F9 (ou Ctrl+Shift+F9) | F11 |
-| Raisonnement de l'unité | Shift+F10 | F10 |
+| Doctrine et ROE | Ctrl+F9 (ou Ctrl+Maj+F9) | F11 |
+| Raisonnement de l'unité | Maj+F10 | F10 |
 | Bilan des pertes | F12 | F12 |
-| Géopolitique et cyber | Shift+F12 | — |
+| Géopolitique et cyber | Maj+F12 | — |
 | Recherche dans la base (fiche) | Ctrl+I | Ctrl+I |
 | Ordre de bataille et contacts (les deux à la fois) | O | — |
 
@@ -144,7 +144,7 @@ L'éditeur de scénario a ses propres raccourcis, actifs quand sa fenêtre a le 
 | Action | Touche |
 |---|---|
 | Annuler | Ctrl+Z |
-| Rétablir | Ctrl+Y ou Ctrl+Shift+Z |
+| Rétablir | Ctrl+Y ou Ctrl+Maj+Z |
 | Copier la sélection | Ctrl+C |
 | Coller | Ctrl+V |
 | Dupliquer la sélection | Ctrl+D |

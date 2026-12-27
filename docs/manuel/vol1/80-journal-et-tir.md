@@ -33,7 +33,7 @@ Un réglage au niveau du camp, dans la doctrine, s'applique d'un coup à toutes 
 
 ![Le journal des engagements pendant Raid sur la Baltique : les filtres en haut, et une ligne repliée « ×2 » qui regroupe deux fins identiques](img/journal.webp)
 
-La fenêtre **Journal des engagements** s'ouvre par **F4**, par **Ctrl+Shift+M** ou par le menu Fenêtres. Son titre est **Engagements**, suivi de deux nombres : les lignes affichées et les lignes reçues.
+La fenêtre **Journal des engagements** s'ouvre par **F4**, par **Ctrl+Maj+M** ou par le menu Fenêtres. Son titre est **Engagements**, suivi de deux nombres : les lignes affichées et les lignes reçues.
 
 **Les filtres.** Une rangée de boutons choisit ce qui s'affiche :
 

@@ -10,7 +10,7 @@ The tactical reflexes of an entire side (evasion, torpedo avoidance, smoke…) a
 **Role**: sets, for a side or a unit and for a target domain, the number of rounds fired at the same target and the firing range as a share of the weapon's range.
 **Required keys**: `side`, `domain`.
 **Optional keys**: `unit`, `rounds`, `range_pct`.
-**Defaults**: with no setting, 2 rounds against an aircraft, 4 against a ship, 1 against a land or subsurface target; firing at 85 % of range against an aircraft, 90 % otherwise.
+**Defaults**: with no setting, 1 round per target in every domain; firing at 60 % of range against an aircraft or a ship, 90 % otherwise (cautious doctrine of 09/12/2026).
 **Checks**: known side, domain and unit, unit of the side, value bounds.
 **See also**: volume 3 (8.5.4).
 :::

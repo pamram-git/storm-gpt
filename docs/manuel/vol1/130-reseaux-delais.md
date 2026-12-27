@@ -11,7 +11,7 @@ Ce chapitre montre où l'interface vous donne ces informations : la couche **Ré
 | Fiche d'unité, ligne **Délais d'ordres** | le niveau de délai en vigueur dans la simulation |
 | Fiche d'unité, ligne **Communications** | les moyens de liaison de l'unité |
 | Fiche d'unité, ligne **Brouillage** | l'état du brouilleur de l'unité et le bouton pour le changer |
-| Fenêtre **Raisonnement de l'unité** (Shift+F10) | les ordres en attente de transmission |
+| Fenêtre **Raisonnement de l'unité** (Maj+F10) | les ordres en attente de transmission |
 | Options › **Réalisme** | le niveau de calcul des réseaux et des délais |
 
 ## 13.1 La couche Réseaux de communication
@@ -110,7 +110,7 @@ Quand les délais d'ordres sont actifs, un ordre ne part pas instantanément : i
 
 L'interface vous le signale de trois façons :
 
-- **Dans la fenêtre Raisonnement de l'unité** (Shift+F10, section 9.6) : en tête de liste, une ligne d'avertissement « N ordre(s) en attente : unité hors de portée de son réseau, transmis dès que la liaison revient. » C'est l'endroit le plus sûr pour savoir si une unité a reçu ce que vous lui avez demandé.
+- **Dans la fenêtre Raisonnement de l'unité** (Maj+F10, section 9.6) : en tête de liste, une ligne d'avertissement « N ordre(s) en attente : unité hors de portée de son réseau, transmis dès que la liaison revient. » C'est l'endroit le plus sûr pour savoir si une unité a reçu ce que vous lui avez demandé.
 - **Sur la carte** : l'unité continue ce qu'elle faisait tant que l'ordre n'est pas arrivé. Une unité isolée est entourée du petit cercle rouge si la couche Réseaux est allumée.
 - **Dans la fiche** : les boutons d'émission (section 6.7) restent marqués comme en attente, soulignés, tant que l'unité n'a pas pris l'état demandé. Une note « ordre envoyé : appliqué à la reprise du temps si la simulation est en pause » s'affiche sous la ligne des émissions pendant ce temps.
 

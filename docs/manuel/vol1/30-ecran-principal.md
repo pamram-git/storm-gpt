@@ -95,7 +95,7 @@ C'est le menu le plus long : il règle l'apparence de la carte et les couches d'
 | Missions | | dessine en mode Ares les zones des missions adverses (chapitre 9) |
 | Portées de l'unité sélectionnée | | trace les cercles de portée de ses capteurs et de ses armes |
 | Légende | | affiche ou masque la légende de la carte |
-| Mode Ares (la vérité, toutes les unités) | Ctrl+Shift+A | montre toutes les unités telles qu'elles sont (chapitre 10) |
+| Mode Ares (la vérité, toutes les unités) | Ctrl+Maj+A | montre toutes les unités telles qu'elles sont (chapitre 10) |
 | Bandeau d'exercice | | affiche ou masque le bandeau en haut de l'écran |
 | Rechercher sur la carte (lieu, unité, coordonnées) | Ctrl+F | place le curseur dans le champ de recherche de la carte (section 5.1.5) |
 | Règle, compas et distance | R | mesure une distance et un cap sur la carte |
@@ -119,20 +119,20 @@ Ce menu ouvre les fenêtres d'information et de commande. Choisir une fenêtre d
 | Fiche d'unité | F2 | la fiche de l'unité sélectionnée | 6 |
 | Contacts | F3 | la liste des contacts de votre camp | 7 |
 | Journal des engagements | F4 | les tirs, impacts et pertes, dans l'ordre | 8 |
-| Décisions de l'IA | Shift+F5 | ce que décide le camp adverse (demande le mode Ares) | 10 |
+| Décisions de l'IA | Maj+F5 | ce que décide le camp adverse (demande le mode Ares) | 10 |
 | Vue formation | F7 | le tableau des unités d'une formation | 6 |
-| À traiter | Shift+F8 | ce qui demande votre attention | 9 |
+| À traiter | Maj+F8 | ce qui demande votre attention | 9 |
 | Bilan des pertes | F12 | les pertes des deux camps | 16 |
 | Espace (satellites) | | les satellites du théâtre | 14 |
-| Géopolitique et cyber | Shift+F12 | l'escalade, les jauges et les opérations cyber | 15 |
+| Géopolitique et cyber | Maj+F12 | l'escalade, les jauges et les opérations cyber | 15 |
 | Recherche dans la base (fiche) | Ctrl+I | la fiche d'un matériel de la base, avec une recherche | 6 |
 | Missions et objectifs | F11 | les missions et les objectifs de votre camp | 9 |
 | Plan des missions (chronologie) | | les missions sur une ligne de temps | 9 |
 | Objectifs et phases | | la même fenêtre que Missions et objectifs, qui réunit missions et objectifs | 9 |
 | Doctrine et ROE | Ctrl+F9 | la doctrine et les règles d'engagement | 9 |
-| Raisonnement de l'unité | Shift+F10 | pourquoi l'unité sélectionnée agit comme elle le fait | 9 |
+| Raisonnement de l'unité | Maj+F10 | pourquoi l'unité sélectionnée agit comme elle le fait | 9 |
 
-Le journal des engagements s'ouvre aussi par **Ctrl+Shift+M**, la doctrine par **Ctrl+Shift+F9**. Quatre touches, sans entrée de menu, ouvrent directement une partie de la fiche d'unité : **F5** et **F8** les armes, **F9** les capteurs, **F10** les avaries et l'état. La touche **O** ouvre ensemble l'ordre de bataille et la fenêtre des contacts.
+Le journal des engagements s'ouvre aussi par **Ctrl+Maj+M**, la doctrine par **Ctrl+Maj+F9**. Quatre touches, sans entrée de menu, ouvrent directement une partie de la fiche d'unité : **F5** et **F8** les armes, **F9** les capteurs, **F10** les avaries et l'état. La touche **O** ouvre ensemble l'ordre de bataille et la fenêtre des contacts.
 
 ### 3.2.5 Le menu Commandement
 
@@ -151,7 +151,7 @@ Ce menu regroupe les ordres. Les sept premières commandes ouvrent des fenêtres
 | Émissions du camp… | | ouvre la fenêtre Doctrine et ROE, où se règlent les émissions du camp (section 9.4) |
 | Aller à (cliquer la destination) | Inser | le prochain clic sur la carte fixe la destination de la sélection ; Échap y renonce |
 | Attaquer le contact sous le curseur | F1 | la sélection attaque le contact que survole la souris |
-| Attaquer avec… (arme et salve) | Shift+F1 | même chose, en choisissant l'arme et la salve dans un menu |
+| Attaquer avec… (arme et salve) | Maj+F1 | même chose, en choisissant l'arme et la salve dans un menu |
 | Annuler l'attaque (sélection) | E | annule les attaques en cours de la sélection |
 | Arrêter (sélection) | L | arrête la sélection sur place |
 | Armes tenues / héritées (sélection) | A | met la sélection en armes tenues, ou la rend aux règles de sa mission et de son camp si elle l'est déjà |

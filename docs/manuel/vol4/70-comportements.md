@@ -10,7 +10,7 @@ Les réflexes tactiques d'un camp entier (esquive, évitement des torpilles, fum
 **Rôle** : fixe, pour un camp ou une unité et pour un milieu de cible, le nombre de munitions tirées sur une même cible et la distance de tir en part de la portée de l'arme.
 **Clés obligatoires** : `side`, `domain`.
 **Clés facultatives** : `unit`, `rounds`, `range_pct`.
-**Défauts** : sans réglage, 2 munitions contre un aéronef, 4 contre un navire, 1 contre une cible terrestre ou sous-marine ; tir à 85 % de la portée contre un aéronef, 90 % sinon.
+**Défauts** : sans réglage, 1 munition par cible dans tous les milieux ; tir à 60 % de la portée contre un aéronef ou un navire, 90 % sinon (doctrine prudente du 09/12/2026).
 **Contrôles** : camp, milieu et unité connus, unité du camp, bornes des valeurs.
 **Voir aussi** : volume 3 (8.5.4).
 :::
