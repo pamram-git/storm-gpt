@@ -3097,6 +3097,9 @@ function endFields(d, change, nbr, sel) {
  *  planned targets, mine channels, weapon doctrine, air tactics, submarine reflex, geopolitics,
  *  and the whole of space, weather, command and AI for what their fields do not show). The live
  *  check says at once what the engine thinks of it. */
+/** Typographic quotes the system may substitute while typing (macOS smart quotes, French « »)
+ * back to the straight quotes of TOML (seen on P's Mac, 27/12/2026). */
+const straightQuotes = (s) => s.replace(/«[\u00a0\u202f ]?/g, '"').replace(/[\u00a0\u202f ]?»/g, '"').replace(/[“”„‟″]/g, '"').replace(/[‘’‚‛′]/g, "'");
 const ED_SECTIONS = ['battery', 'planned_target', 'mine_channel', 'weapon_doctrine', 'fire_reserve', 'ammo_economy', 'air_tactics', 'sub_reflex', 'roe_zone', 'geopolitics', 'space', 'weather', 'command', 'ai', 'event'];
 function EdSections({ d, change }) {
   const [key, setKey] = useState(ED_SECTIONS[0]);
@@ -3119,8 +3122,8 @@ function EdSections({ d, change }) {
     <p class="note">${t('ed.sections_note')}</p>
     <div class="tools wrap"><select value=${key} onChange=${(e) => setKey(e.target.value)}>${ED_SECTIONS.map((k) => html`<option value=${k}>${t(`ed.sec_${k}`)}${present(k) ? ' •' : ''}</option>`)}</select>
       <button class="prim" disabled=${!touched} onClick=${apply}>${t('ed.sections_apply')}</button>
-      <button disabled=${!touched} onClick=${() => { setKey(key); setTouched(false); invoke('editor_section_toml', { key, value: cur ?? null }).then(setText).catch(() => {}); }}>${t('ed.sections_revert')}</button></div>
-    <textarea class="ed-toml" rows="12" spellcheck="false" placeholder=${`[[${key}]]`} value=${text} onInput=${(e) => { setText(e.target.value); setTouched(true); }}></textarea>
+      <button disabled=${!touched} onClick=${() => { setKey(key); setTouched(false); setErr(''); invoke('editor_section_toml', { key, value: cur ?? null }).then(setText).catch(() => {}); }}>${t('ed.sections_revert')}</button></div>
+    <textarea class="ed-toml" rows="12" spellcheck="false" autocorrect="off" autocapitalize="off" autocomplete="off" placeholder=${`[[${key}]]`} value=${text} onInput=${(e) => { const v = straightQuotes(e.target.value); if (v !== e.target.value) { const at = e.target.selectionStart; e.target.value = v; e.target.selectionStart = e.target.selectionEnd = at; } setText(v); setTouched(true); }}></textarea>
     ${err ? html`<p class="bad">${err}</p>` : null}`;
 }
 
@@ -3948,6 +3951,7 @@ function Editor() {
             // Lot P42: keys the loader refuses on another kind go with the old one.
             if (v !== 'frappe') for (const k of ED_STANDOFF_KEYS) delete y[k];
             if (v !== 'soutien-electronique') delete y.axis;
+            if (!ED_STANDING.includes(v)) delete y.on_station;
           }))}
           ${m.kind === 'ravitaillement' ? resupplyRows(m, i) : m.kind === 'convoi' ? null : MIS_LAND.includes(m.kind) ? edLand(m, i, change, nbr, posBtn, pick, sel, others, fallbackBtns) : m.kind !== 'escorte' ? zoneBtns(`mission:${i}:zone`, m.zone) : sel('ed.lead', m.lead || '', [['', '—'], ...others], (v) => change((x) => { x.mission[i].lead = v; }))}
           ${m.kind !== 'escorte' && m.kind !== 'ravitaillement' && m.kind !== 'convoi' && !MIS_LAND.includes(m.kind) && m.zone ? radius(circleOf(m.zone), (v) => change((x) => { x.mission[i].zone.radius_km = v || 1; })) : null}
