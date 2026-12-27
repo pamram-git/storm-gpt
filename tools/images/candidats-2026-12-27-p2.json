@@ -1,0 +1,58 @@
+[
+ {
+  "key": "dbs:aircraft:ch-53g",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/84%2B99_Sikorsky_CH-53G_Super_Stallion_ILA_Berlin_2016_10.jpg/1280px-84%2B99_Sikorsky_CH-53G_Super_Stallion_ILA_Berlin_2016_10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-ch-53g.jpg",
+  "title": "File:84+99 Sikorsky CH-53G Super Stallion ILA Berlin 2016 10.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Julian Herzog (Website)",
+  "page": "https://commons.wikimedia.org/wiki/File:84%2B99_Sikorsky_CH-53G_Super_Stallion_ILA_Berlin_2016_10.jpg"
+ },
+ {
+  "key": "dbs:surface:grachonok",
+  "n": 1,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/49/%C2%AB%D0%9F-351%C2%BB.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "file": "surface-grachonok.jpg",
+  "title": "File:«П-351».jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Anton Blinov",
+  "page": "https://commons.wikimedia.org/wiki/File:%C2%AB%D0%9F-351%C2%BB.jpg"
+ },
+ {
+  "key": "dbs:subsurface:project-677",
+  "n": 1,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/b/b9/International_Maritime_Defence_Show_2011_%28375-27%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "file": "subsurface-project-677.jpg",
+  "title": "File:International Maritime Defence Show 2011 (375-27).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Vitaly V. Kuzmin",
+  "page": "https://commons.wikimedia.org/wiki/File:International_Maritime_Defence_Show_2011_(375-27).jpg"
+ },
+ {
+  "key": "dbs:subsurface:project-949a",
+  "n": 1,
+  "url": "https://upload.wikimedia.org/wikipedia/commons/4/43/%D0%A2%D0%BE%D0%BC%D1%81%D0%BA_%D0%B2_%D0%92%D0%B8%D0%BB%D1%8E%D1%87%D0%B8%D0%BD%D1%81%D0%BA%D0%B5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "file": "subsurface-project-949a.jpg",
+  "title": "File:Томск в Вилючинске.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Sergey Konovalov",
+  "page": "https://commons.wikimedia.org/wiki/File:%D0%A2%D0%BE%D0%BC%D1%81%D0%BA_%D0%B2_%D0%92%D0%B8%D0%BB%D1%8E%D1%87%D0%B8%D0%BD%D1%81%D0%BA%D0%B5.jpg"
+ },
+ {
+  "key": "dbs:aircraft:luna-ng",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/91%2B02_German_Army_EMT_LUNA_UAV_ILA_Berlin_2016_05.jpg/1280px-91%2B02_German_Army_EMT_LUNA_UAV_ILA_Berlin_2016_05.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-luna-ng.jpg",
+  "title": "File:91+02 German Army EMT LUNA UAV ILA Berlin 2016 05.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Julian Herzog (Website)",
+  "page": "https://commons.wikimedia.org/wiki/File:91%2B02_German_Army_EMT_LUNA_UAV_ILA_Berlin_2016_05.jpg",
+  "note": "LUNA X-2000, drone de la même famille, à titre d'illustration"
+ }
+]

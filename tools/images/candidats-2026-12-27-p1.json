@@ -1,0 +1,69 @@
+[
+ {
+  "key": "dbs:aircraft:tornado-ids",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/F-15C_Tornado_IDS_DFST8901717.JPEG/1280px-F-15C_Tornado_IDS_DFST8901717.JPEG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-tornado-ids.jpg",
+  "title": "File:F-15C Tornado IDS DFST8901717.JPEG",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "camera operator: SSgt. David Nolan, USAF",
+  "page": "https://commons.wikimedia.org/wiki/File:F-15C_Tornado_IDS_DFST8901717.JPEG"
+ },
+ {
+  "key": "dbs:aircraft:tornado-ecr",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Tornado_ECR_JaBoG_32_1997.JPEG/1280px-Tornado_ECR_JaBoG_32_1997.JPEG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-tornado-ecr.jpg",
+  "title": "File:Tornado ECR JaBoG 32 1997.JPEG",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "TSgt. Brad Fallin, USAF",
+  "page": "https://commons.wikimedia.org/wiki/File:Tornado_ECR_JaBoG_32_1997.JPEG"
+ },
+ {
+  "key": "dbs:aircraft:tiger-uht",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/TigerUHT1.jpg/1280px-TigerUHT1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-tiger-uht.jpg",
+  "title": "File:TigerUHT1.jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "KrisfromGermany",
+  "page": "https://commons.wikimedia.org/wiki/File:TigerUHT1.jpg"
+ },
+ {
+  "key": "dbs:aircraft:nh90-sea-tiger",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/NHIndustries_NH-90_NFH_MM81581_%28cropped%29.jpg/1280px-NHIndustries_NH-90_NFH_MM81581_%28cropped%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-nh90-sea-tiger.jpg",
+  "title": "File:NHIndustries NH-90 NFH MM81581 (cropped).jpg",
+  "license": "CC BY-SA 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "author": "Julian Herzog",
+  "page": "https://commons.wikimedia.org/wiki/File:NHIndustries_NH-90_NFH_MM81581_(cropped).jpg",
+  "note": "NH90 NFH italien, même cellule, à titre d'illustration"
+ },
+ {
+  "key": "dbs:aircraft:sea-lynx-mk88a",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/de/Westland_WG-13_Super_Lynx_Mk88a_%28code_83%2B25%29_of_the_German_Navy_at_RIAT_Fairford_17July2017_arp.jpg/1280px-Westland_WG-13_Super_Lynx_Mk88a_%28code_83%2B25%29_of_the_German_Navy_at_RIAT_Fairford_17July2017_arp.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-sea-lynx-mk88a.jpg",
+  "title": "File:Westland WG-13 Super Lynx Mk88a (code 83+25) of the German Navy at RIAT Fairford 17July2017 arp.jpg",
+  "license": "Public domain",
+  "licenseurl": "",
+  "author": "Myself (Adrian Pingstone).",
+  "page": "https://commons.wikimedia.org/wiki/File:Westland_WG-13_Super_Lynx_Mk88a_(code_83%2B25)_of_the_German_Navy_at_RIAT_Fairford_17July2017_arp.jpg"
+ },
+ {
+  "key": "dbs:aircraft:kzo",
+  "n": 1,
+  "url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Rheinmetall_KZO_ILA_2012_1.jpg/1280px-Rheinmetall_KZO_ILA_2012_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "file": "aircraft-kzo.jpg",
+  "title": "File:Rheinmetall KZO ILA 2012 1.jpg",
+  "license": "CC BY 4.0",
+  "licenseurl": "https://creativecommons.org/licenses/by/4.0",
+  "author": "Julian Herzog (Website)",
+  "page": "https://commons.wikimedia.org/wiki/File:Rheinmetall_KZO_ILA_2012_1.jpg"
+ }
+]
