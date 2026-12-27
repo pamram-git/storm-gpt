@@ -96,7 +96,7 @@ notch = true
 
 Here, the red pilots neither crank nor notch, except the flight leader “Sokol 1”, who notches.
 
-**The two game rules.** `radar_battery` and `plan_first` are game simplifications, inactive by default: a scenario without these keys keeps the former behaviour. The player cannot set them in the interface yet (no box in Doctrine and ROE or in the unit card, volume 1, 9.4.3). During the simulation, the engine receives them through the journaled order `SetAirTactic`, numbers 4 (`radar_battery`) and 5 (`plan_first`), like tactics 0 to 3; the setting is kept in the save.
+**The two game rules.** `radar_battery` and `plan_first` are game simplifications, inactive by default: a scenario without these keys keeps the former behaviour. The player can also set them in Doctrine and ROE and in an aircraft's unit card (volume 1, 9.4.3). During the simulation, the engine receives them through the journaled order `SetAirTactic`, numbers 4 (`radar_battery`) and 5 (`plan_first`), like tactics 0 to 3; the setting is kept in the save.
 
 ```toml
 # (extract)

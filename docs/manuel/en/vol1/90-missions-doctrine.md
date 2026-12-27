@@ -350,7 +350,7 @@ A bubble describes each tactic and each logistics setting on hover. The three we
 
 ### 9.4.3 Air game rules
 
-Two game rules complete the air tactics. They are **off by default** and have **no box yet** in the Doctrine and ROE window or in the unit card: only a scenario turns them on, for a side or an aircraft (volume 4, section 7.2). The setting is kept in the save.
+Two game rules complete the air tactics. They are **off by default** and are set under the air tactics of the Doctrine and ROE window (“Battery known by its radar”, “Flight plan before the release line”: default (off), on, off) and, for an aircraft, in its unit card (inherit, on, off); a scenario can also turn them on (volume 4, section 7.2). The setting is kept in the save.
 
 | Rule | When on, it changes this |
 |---|---|

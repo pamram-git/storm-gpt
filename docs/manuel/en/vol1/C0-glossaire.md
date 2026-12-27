@@ -12,7 +12,7 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **AI intentions** — Tab of the debriefing that traces the decisions of the side led by the AI. Section 16.5; volume 3.
 
-**Air game rules** — “Batteries known by their radar” and “flight plan first”: two rules off by default, which only a scenario turns on for now. Section 9.4.3.
+**Air game rules** — “Batteries known by their radar” and “flight plan first”: two rules off by default, set in Doctrine and ROE, an aircraft's unit card or the scenario. Section 9.4.3.
 
 **Ammunition economy** — Optional game rule, off by default: automatic fire spends no expensive missile on a slow one-way drone or a decoy drone, unless the threat is within 5 km. **Doctrine and ROE** window. Section 8.3.1.
 

@@ -96,7 +96,7 @@ notch = true
 
 Ici, les pilotes rouges ne font ni « crank » ni « notch », sauf le chef de patrouille « Sokol 1 », qui se met en faisceau.
 
-**Les deux règles de jeu.** `radar_battery` et `plan_first` sont des simplifications de jeu, inactives par défaut : un scénario sans ces clés garde le comportement d'avant. Le joueur ne peut pas encore les régler dans l'interface (aucune case dans Doctrine et ROE ni dans la fiche d'unité, volume 1, 9.4.3). En cours de simulation, le moteur les reçoit par l'ordre journalisé `SetAirTactic`, numéros 4 (`radar_battery`) et 5 (`plan_first`), comme les tactiques 0 à 3 ; le réglage est enregistré dans la sauvegarde.
+**Les deux règles de jeu.** `radar_battery` et `plan_first` sont des simplifications de jeu, inactives par défaut : un scénario sans ces clés garde le comportement d'avant. Le joueur peut aussi les régler dans Doctrine et ROE et dans la fiche d'un aéronef (volume 1, 9.4.3). En cours de simulation, le moteur les reçoit par l'ordre journalisé `SetAirTactic`, numéros 4 (`radar_battery`) et 5 (`plan_first`), comme les tactiques 0 à 3 ; le réglage est enregistré dans la sauvegarde.
 
 ```toml
 # (extrait)

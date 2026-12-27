@@ -350,7 +350,7 @@ Une bulle décrit chaque tactique et chaque réglage logistique au survol. Les t
 
 ### 9.4.3 Les règles de jeu aériennes
 
-Deux règles de jeu complètent les tactiques aériennes. Elles sont **désactivées par défaut** et n'ont **pas encore de case** dans la fenêtre Doctrine et ROE ni dans la fiche d'unité : seul un scénario les active, pour un camp ou un aéronef (volume 4, section 7.2). Le réglage est enregistré dans la sauvegarde.
+Deux règles de jeu complètent les tactiques aériennes. Elles sont **désactivées par défaut** et se règlent sous les tactiques aériennes de la fenêtre Doctrine et ROE (« Batterie connue par son radar », « Plan de vol avant la ligne de largage » : défaut (inactif), actif, inactif) et, pour un aéronef, dans sa fiche (hériter, actif, inactif) ; un scénario peut aussi les activer (volume 4, section 7.2). Le réglage est enregistré dans la sauvegarde.
 
 | Règle | Activée, elle change ceci |
 |---|---|

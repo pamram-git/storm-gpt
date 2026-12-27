@@ -236,7 +236,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Règles d'engagement (ROE)** — Conditions dans lesquelles une unité peut ouvrir le feu de sa propre initiative : armes libres, restreintes ou tenues. Elles se règlent par milieu de contact. Chapitre 8 ; volume 2, chapitre 6.
 
-**Règles de jeu aériennes** — « Batteries connues par leur radar » et « plan de vol d'abord » : deux règles désactivées par défaut, que seul un scénario active pour l'instant. Section 9.4.3.
+**Règles de jeu aériennes** — « Batteries connues par leur radar » et « plan de vol d'abord » : deux règles désactivées par défaut, réglables dans Doctrine et ROE, la fiche d'un aéronef ou le scénario. Section 9.4.3.
 
 **Rejeu** — Nouvelle lecture de la simulation sur la carte, depuis son début, avec le regard de l'arbitre ou celui d'un camp. Section 16.7.
 
