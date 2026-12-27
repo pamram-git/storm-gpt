@@ -142,6 +142,8 @@ pub struct ScenarioFile {
     /// Air tactics (point 7.2): crank, notch, emission control by threat, attack profile.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub air_tactics: Vec<AirTacticsFileSpec>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub ammo_economy: Vec<AmmoEconomyFileSpec>,
     /// TA-07 (P 24/12/2026): share of their load (%) units keep from their own automatic fire.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub fire_reserve: Vec<FireReserveFileSpec>,
@@ -348,6 +350,16 @@ pub struct AirTacticsFileSpec {
     pub emcon: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "attack_profile")]
     pub profile: Option<bool>,
+}
+
+/// A side setting or a unit override for ammunition economy (registry 51.11).
+#[derive(Debug, Deserialize, serde::Serialize, Clone)]
+#[serde(deny_unknown_fields)]
+pub struct AmmoEconomyFileSpec {
+    pub side: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub unit: Option<String>,
+    pub on: bool,
 }
 
 /// One line of weapon employment doctrine (point 7.1, 03/12/2026): for a side, or a unit of it
@@ -1665,6 +1677,9 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
     let mut f: ScenarioFile = toml::from_str(text).map_err(|e| format!("scenario: {e}"))?;
     if let Some(s) = seed { f.scenario.seed = s; }
     let mut e = Engine::new(f.scenario.seed);
+    for (platform, data) in base.platforms.iter().enumerate() {
+        if data.class == "decoy-drone" { e.set_decoy_platform(platform as u32); }
+    }
     let mut sensor_cache = BTreeMap::new();
     // Point 7.4 (IA2.4): platforms whose published configurations are given to the engine.
     let mut catalogs: std::collections::BTreeSet<usize> = std::collections::BTreeSet::new();
@@ -2445,6 +2460,19 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
         rz.zone.check(&what, false)?;
         let z = rz.zone.zone();
         e.set_roe_zone(i as u32 + 1, storm_core::engine::weapons::RoeZone { side, level, name: rz.name.clone(), lat: z.lat, lon: z.lon, radius: z.radius, polygon: rz.zone.poly().unwrap_or_default() });
+    }
+    let mut economy_seen = std::collections::BTreeSet::new();
+    for spec in &f.ammo_economy {
+        let side = side_of(&spec.side, "ammo_economy")?;
+        let unit = spec.unit.as_ref().map(|name| {
+            by_name.get(name.as_str()).copied().map(UnitId)
+                .filter(|&id| e.unit(id).is_some_and(|u| u.side == side))
+                .ok_or_else(|| format!("ammo_economy: no unit {name:?} of side {}", spec.side))
+        }).transpose()?;
+        if !economy_seen.insert((side, unit)) {
+            return Err(format!("ammo_economy: duplicate scope for side {} and unit {:?}", spec.side, spec.unit));
+        }
+        e.schedule(Tick(0), Command::SetAmmoEconomy { side, unit, on: Some(spec.on) });
     }
     // Point 7.2: air tactics, applied at the start.
     for at in &f.air_tactics {
@@ -3389,6 +3417,18 @@ precip_mm_h = 6
         assert_eq!(m, [("guet-aerien", None, Some(true), None, None), ("ravitailleur", Some(false), None, Some(false), Some("cap"))]);
         let al: Vec<_> = back.air_logistics.iter().map(|a| (a.side.as_str(), a.loadout, a.relief, a.aar)).collect();
         assert_eq!(al, [("red", None, Some(true), Some(false))]);
+    }
+
+    #[test]
+    fn p39_ammo_economy_loads_and_round_trips() {
+        let text = format!("{TEXT}[[ammo_economy]]\nside = \"red\"\non = true\n\n[[ammo_economy]]\nside = \"red\"\nunit = \"Sokol 2\"\non = false\n");
+        let text = to_toml(&parse(&text).unwrap()).unwrap();
+        let mut loaded = load(&text, &base()).unwrap();
+        let ids = ["Sokol 1", "Sokol 2"].map(|name| UnitId(*loaded.names.iter().find(|(_, n)| *n == name).unwrap().0));
+        loaded.engine.run_until(Tick(10));
+        assert!(loaded.engine.ammo_economy().on(1, ids[0]));
+        assert!(!loaded.engine.ammo_economy().on(1, ids[1]));
+        assert!(load(&text.replace("Sokol 2", "Unknown"), &base()).is_err());
     }
 
     /// Point 27.25: the names of the doctrines are accepted for the side's and the mission's keys

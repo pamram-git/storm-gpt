@@ -1,0 +1,444 @@
+# STORM — Tutoriel aérien TA-05 bis (23/12/2026) : même théâtre que TA-05, toutes les missions sont
+# préparées (frappes Storm Shadow à distance, suppression des F-16, escorte de brouillage de l'EA-37B).
+
+[scenario]
+name = "Aérien 5 bis : suppression des défenses, missions prêtes"
+description = "Juin 2027 : la suppression des défenses sur Kaliningrad est déjà préparée (frappes Storm Shadow à distance, missiles antiradar, brouillage) ; la suivre et en lire les effets ; variante du cinquième tutoriel aérien"
+start = "2027-06-12T04:00:00Z"
+seed = 20270612
+
+[end]
+hours = 4
+
+[weather]
+wind_from = 260
+wind_kt = 10
+cloud_cover = 0.2
+cloud_base_m = 2500
+cloud_top_m = 3200
+visibility_km = 35
+temperature_c = 13
+
+[[base]]
+name = "Łask"
+lat = 51.551
+lon = 19.179
+elevation_m = 193
+stock = [{ weapon = "dbs:munition:agm-88-harm", count = 16 }, { weapon = "dbs:munition:aim-120c", count = 16 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 16 }]
+[[base]]
+name = "Powidz"
+lat = 52.379
+lon = 17.854
+elevation_m = 108
+stock = [{ weapon = "dbs:munition:storm-shadow", count = 16 }, { weapon = "dbs:munition:meteor", count = 8 }, { weapon = "dbs:munition:asraam", count = 8 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 8 }]
+[[base]]
+name = "Tchkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[route]]
+name = "Orbite Poméranie ouest"
+points = [[54.05, 15.50], [54.35, 15.90]]
+[[route]]
+name = "Orbite écoute"
+points = [[53.85, 16.10], [54.10, 16.50]]
+[[route]]
+name = "CAP Kaliningrad"
+points = [[54.90, 20.10], [54.70, 20.90]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "agressif"
+difficulty = "veteran"
+nations = ["RU"]
+
+[[objective]]
+side = "blue"
+name = "Aveugler le S-400"
+kind = "detruire"
+zone = { lat = 54.930, lon = 20.470, radius_km = 3 }
+platforms = ["dbs:ground:92n6e"]
+value = 4
+[[objective]]
+side = "blue"
+name = "Aveugler le Buk"
+kind = "detruire"
+zone = { lat = 54.520, lon = 20.180, radius_km = 3 }
+platforms = ["dbs:ground:9s18m1"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Neutraliser le QG de la 11e armée"
+kind = "neutraliser"
+zone = { lat = 54.710, lon = 20.510, radius_km = 2 }
+platforms = ["dbs:facility:command-bunker"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Protéger les avions de soutien"
+kind = "proteger"
+units = ["Sentry", "Rivet", "Axis"]
+value = 3
+
+# Le QG et les radars de conduite des deux batteries sont des sites connus d'avance (décision de P, 23/12/2026).
+[[planned_target]]
+side = "blue"
+units = ["QG 11e armée", "Radar S-400", "Kupol"]
+
+# --- Rouge -----------------------------------------------------------------------------------------
+[[unit]]
+name = "Radar S-400"
+platform = "dbs:ground:92n6e"     # radar multifonction du bataillon S-400, guide les tirs
+side = "red"
+lat = 54.930
+lon = 20.470
+[[unit]]
+name = "Veille S-400"
+platform = "dbs:ground:96l6"      # radar de veille tous azimuts
+side = "red"
+lat = 54.942
+lon = 20.450
+[[unit]]
+name = "S-400"
+platform = "dbs:ground:s-400-tel"
+side = "red"
+count = 6
+lat = 54.926
+lon = 20.486
+stores = [{ weapon = "dbs:munition:48n6dm", count = 2 }]
+[[unit]]
+name = "Kupol"
+platform = "dbs:ground:9s18m1"    # radar d'acquisition du bataillon Buk
+side = "red"
+lat = 54.520
+lon = 20.180
+[[unit]]
+name = "Buk"
+platform = "dbs:ground:buk-m1-2"
+side = "red"
+count = 4
+lat = 54.510
+lon = 20.205
+[[unit]]
+name = "Tor"
+platform = "dbs:ground:tor-m2"    # défense rapprochée du QG
+side = "red"
+count = 1
+lat = 54.722
+lon = 20.488
+[[unit]]
+name = "Pantsir"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+count = 1
+lat = 54.702
+lon = 20.530
+[[unit]]
+name = "QG 11e armée"
+platform = "dbs:facility:command-bunker"
+side = "red"
+lat = 54.710
+lon = 20.510
+[[unit]]
+name = "Flanker-E"
+platform = "dbs:aircraft:su-35s"
+side = "red"
+count = 2
+base = "Tchkalovsk"
+lat = 54.80
+lon = 20.50
+patrol = "CAP Kaliningrad"
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 6 }, { weapon = "dbs:munition:r-73", count = 2 }]
+
+[[battery]]
+name = "Bataillon S-400"
+cp = "Radar S-400"
+members = ["Radar S-400", "S-400 1", "S-400 2", "S-400 3", "S-400 4", "S-400 5", "S-400 6"]
+[[battery]]
+name = "Bataillon Buk"
+cp = "Kupol"
+members = ["Kupol", "Buk 1", "Buk 2", "Buk 3", "Buk 4"]
+
+# --- Bleu (joueur) ---------------------------------------------------------------------------------
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"
+side = "blue"
+base = "Powidz"
+lat = 54.30
+lon = 16.40
+patrol = "Orbite Poméranie ouest"
+alt_m = 9000
+[[unit]]
+name = "Rivet"
+platform = "dbs:aircraft:rc-135w"     # RC-135W Rivet Joint, écoute électronique
+side = "blue"
+base = "Powidz"
+nation = "US"
+lat = 53.90
+lon = 16.20
+patrol = "Orbite écoute"
+alt_m = 10000
+[[unit]]
+name = "Axis"
+platform = "dbs:aircraft:ea-37b"      # EA-37B Compass Call, brouilleur à distance
+side = "blue"
+base = "Powidz"
+nation = "US"
+alert = true
+alt_m = 9000
+[[unit]]
+name = "Tygrys"
+platform = "dbs:aircraft:f-16c-block-52"     # F-16C polonais de Łask, missiles antiradar
+side = "blue"
+count = 8
+base = "Łask"
+nation = "PL"
+alert = true
+alt_m = 6000
+stores = [{ weapon = "dbs:munition:agm-88-harm", count = 2 }, { weapon = "dbs:munition:aim-120c", count = 2 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 2 }]
+[[unit]]
+name = "Hawk"
+platform = "dbs:aircraft:eurofighter-typhoon"     # Typhoon de la Royal Air Force déployés à Powidz
+side = "blue"
+count = 8
+base = "Powidz"
+nation = "GB"
+alert = true
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:storm-shadow", count = 2 }, { weapon = "dbs:munition:meteor", count = 2 }, { weapon = "dbs:munition:asraam", count = 2 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 2 }]
+
+# Deux Storm Shadow par cible et par mission (décision de P, 23/12/2026).
+[[weapon_doctrine]]
+side = "blue"
+unit = "Hawk 1"
+domain = "land"
+rounds = 2
+[[weapon_doctrine]]
+side = "blue"
+unit = "Hawk 2"
+domain = "land"
+rounds = 2
+[[weapon_doctrine]]
+side = "blue"
+unit = "Hawk 3"
+domain = "land"
+rounds = 2
+[[weapon_doctrine]]
+side = "blue"
+unit = "Hawk 4"
+domain = "land"
+rounds = 2
+[[weapon_doctrine]]
+side = "blue"
+unit = "Hawk 5"
+domain = "land"
+rounds = 2
+[[weapon_doctrine]]
+side = "blue"
+unit = "Hawk 6"
+domain = "land"
+rounds = 2
+[[weapon_doctrine]]
+side = "blue"
+unit = "Hawk 7"
+domain = "land"
+rounds = 2
+[[weapon_doctrine]]
+side = "blue"
+unit = "Hawk 8"
+domain = "land"
+rounds = 2
+
+
+# --- Frappes Storm Shadow préparées : tir depuis une ligne à 265 km de la zone, hors de portée du S-400 ---
+[[mission]]
+side = "blue"
+name = "Frappe S-400"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hawk 1", "Hawk 2"]
+zone = { lat = 54.930, lon = 20.470, radius_km = 3 }
+alt = 9000
+tot_min = 60
+standoff = true
+release_distance_km = 265
+release_policy = "strict"
+munition_transit_min = 17
+objective = "Aveugler le S-400"
+
+[[mission]]
+side = "blue"
+name = "Frappe Kupol"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hawk 3", "Hawk 4"]
+zone = { lat = 54.520, lon = 20.180, radius_km = 3 }
+alt = 9000
+tot_min = 60
+standoff = true
+release_distance_km = 265
+release_policy = "strict"
+munition_transit_min = 17
+objective = "Aveugler le Buk"
+
+[[mission]]
+side = "blue"
+name = "Frappe QG"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hawk 5", "Hawk 6"]
+zone = { lat = 54.710, lon = 20.510, radius_km = 3 }
+alt = 9000
+tot_min = 75
+standoff = true
+release_distance_km = 265
+release_policy = "strict"
+munition_transit_min = 17
+objective = "Neutraliser le QG de la 11e armée"
+
+[[mission]]
+side = "blue"
+name = "Frappe QG 2"
+kind = "frappe"
+domains = ["terre"]
+units = ["Hawk 7", "Hawk 8"]
+zone = { lat = 54.710, lon = 20.510, radius_km = 3 }
+alt = 9000
+tot_min = 95
+standoff = true
+release_distance_km = 265
+release_policy = "strict"
+munition_transit_min = 17
+objective = "Neutraliser le QG de la 11e armée"
+
+# --- Suppression et escorte de brouillage (préparées dans la variante bis) ---
+[[mission]]
+side = "blue"
+name = "Suppression Kaliningrad"
+kind = "suppression"
+units = ["Tygrys 1", "Tygrys 2", "Tygrys 3", "Tygrys 4", "Tygrys 5", "Tygrys 6"]
+zone = { lat = 54.70, lon = 20.30, radius_km = 30 }
+alt = 6000
+tot_min = 70
+
+[[mission]]
+side = "blue"
+name = "Couverture de chasse"
+kind = "escorte"
+lead = "Suppression Kaliningrad"
+units = ["Tygrys 7", "Tygrys 8"]
+
+[[mission]]
+side = "blue"
+name = "Brouillage"
+kind = "escorte"
+lead = "Suppression Kaliningrad"
+units = ["Axis"]
+escort_jam = true
+objective = "Protéger les avions de soutien"
+
+
+# --- Consignes pas à pas ---------------------------------------------------------------------------
+[[event]]
+name = "Tir libre"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "blue", level = "libres" }
+[[event]]
+name = "Tir libre russe"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "red", level = "libres" }
+
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Mettez en pause (Espace). Affichez le calque des portées : le cercle du S-400 couvre 240 km, presque jusqu'à Malbork. C'est pourquoi vos F-16 partent de Łask et vos Typhoon de Powidz, et pourquoi l'E-3 et le RC-135 orbitent loin à l'ouest. Le RC-135 écoute les radars russes : leurs relèvements apparaissent en secteurs ambrés, qui se croisent là où se trouve l'émetteur."
+en = "Pause (Space). Show the ranges layer: the S-400 circle covers 240 km, almost as far as Malbork. That is why your F-16s leave from Łask and your Typhoons from Powidz, and why the E-3 and the RC-135 orbit far to the west. The RC-135 listens to the Russian radars: their bearings appear as amber sectors, which cross where the emitter is."
+
+[[event]]
+name = "Le réseau"
+trigger = { type = "time", after_min = 1 }
+[event.message]
+fr = "Ouvrez la fenêtre Missions et objectifs (F11). Toutes les missions sont préparées. Quatre frappes Storm Shadow : sur le radar du S-400, sur le radar Kupol du Buk et deux sur le QG de la 11e armée. Dans la rubrique Planification de chacune, « Tir à distance de sécurité » est coché, avec la distance de largage (265 km) et la durée de vol des munitions (17 min) ; la ligne de largage est tracée en tirets sur la carte. Les Typhoon tirent depuis une ligne à 265 km de leur cible, hors de portée du S-400, puis rentrent. Les missiles de croisière seront sans doute interceptés : leur rôle est d'user les missiles du S-400 avant l'arrivée de vos F-16."
+en = "Open the Missions and objectives window (F11). Four Storm Shadow strikes are already prepared: on the S-400 radar, on the Buk's Kupol radar and two on the 11th Army headquarters. In the Planning section of each, “Stand-off release” is ticked, with the release distance (265 km) and the munition flight time (17 min); the release line is drawn dashed on the map. The Typhoons fire from a line 265 km from their target, out of the S-400's reach, then turn back. The cruise missiles will probably be intercepted: their job is to wear down the S-400's missiles before your F-16s arrive."
+
+[[event]]
+name = "Suppression"
+trigger = { type = "time", after_min = 3 }
+[event.message]
+fr = "Ouvrez la « Suppression Kaliningrad » : les six F-16 « Tygrys 1 » à « Tygrys 6 » couvrent une zone de 30 km de rayon entre Ladouchkine et Kaliningrad, à 6 000 m, heure sur l'objectif 70 min, dix minutes après les Storm Shadow. Chaque F-16 emporte deux HARM : ils visent d'abord les radars qui guident les tirs à longue portée, puis la défense rapprochée."
+en = "Open “Suppression Kaliningrad”: the six F-16s “Tygrys 1” to “Tygrys 6” cover a zone 30 km in radius between Ladushkin and Kaliningrad, at 6,000 m, time on target 70 min, ten minutes after the Storm Shadows. Each F-16 carries two HARMs: they go first for the radars that guide long-range fire, then for the close defence."
+
+[[event]]
+name = "Couverture"
+trigger = { type = "time", after_min = 4 }
+[event.message]
+fr = "La mission « Couverture de chasse » est prête. Tygrys 7 et Tygrys 8 escortent les six F-16 de « Suppression Kaliningrad » et assurent la défense aérienne du groupe."
+en = "The fighter cover mission is ready. Tygrys 7 and Tygrys 8 escort the six F-16s of “Suppression Kaliningrad” and provide air cover for the group."
+
+[[event]]
+name = "Brouillage"
+trigger = { type = "time", after_min = 5 }
+[event.message]
+fr = "L'EA-37B « Axis » escorte la suppression (mission « Brouillage »), avec le « Brouillage d'accompagnement » coché dans son plan de vol : le brouilleur s'allume quand vos F-16 entrent dans la défense russe et reste allumé jusqu'à l'arrivée de leurs derniers missiles. Il raccourcit la portée du radar du S-400, surtout dans l'axe de vos avions, mais ne gêne guère les radars courte portée. Cette mission sert l'objectif « Protéger les avions de soutien ». Relancez le temps (Espace) et accélérez."
+en = "The EA-37B “Axis” escorts the suppression (mission “Brouillage”), with “Escort jamming” ticked in its flight plan: the jammer comes on when your F-16s enter the Russian defence and stays on until their last missiles arrive. It shortens the S-400 radar's reach, above all along your aircraft's line, but hardly troubles short-range radars. This mission serves the objective “Protéger les avions de soutien” (protect the support aircraft). Start the time again (Space) and speed up."
+
+[[event]]
+name = "Missiles de croisière"
+trigger = { type = "time", after_min = 44 }
+[event.message]
+fr = "Les Typhoon ont tiré depuis leur ligne et font demi-tour. Passez à vitesse lente : le S-400 tire sur les Storm Shadow. Chaque missile qu'il dépense ici ne sera pas tiré sur vos F-16."
+en = "The Typhoons have fired from their line and are turning back. Slow down: the S-400 is firing at the Storm Shadows. Every missile it spends here will not be fired at your F-16s."
+
+[[event]]
+name = "Batterie aveuglée"
+trigger = { type = "units_lost", units = ["Radar S-400", "Kupol"], count = 1 }
+[event.message]
+fr = "Un radar de conduite de tir est détruit. Ses lanceurs sont intacts, mais ils n'ont plus de radar pour les guider : la batterie est aveugle tant qu'elle n'en reçoit pas un autre. C'est le principe de la suppression : on ne détruit pas tout, on coupe les yeux du réseau. Dans le débriefing, l'objectif correspondant est rempli."
+en = "A fire-control radar is destroyed. Its launchers are intact, but they have no radar left to guide them: the battery is blind until it gets another one. That is the principle of suppression: you do not destroy everything, you put out the network's eyes. In the debriefing, the matching objective is achieved."
+
+[[event]]
+name = "Seconde frappe"
+trigger = { type = "time", after_min = 78 }
+[event.message]
+fr = "Les deux derniers Typhoon tirent maintenant leurs Storm Shadow sur le QG de la 11e armée. Le S-400 n'a plus de radar ni guère de missiles : seule la défense rapprochée du QG peut encore intercepter. Quatre coups au but suffisent à mettre le bunker hors de combat pour une demi-journée ; un bunker enterré ne se détruit pas d'un coup. Sa fiche montre son état : « hors de combat », et l'objectif « Neutraliser le QG » est rempli tant qu'il le reste."
+en = "The last two Typhoons now fire their Storm Shadows at the 11th Army headquarters. The S-400 has no radar and hardly any missiles left: only the headquarters' close defence can still intercept. Four hits are enough to put the bunker out of action for half a day; a buried bunker is not destroyed at one blow. Its card shows its state: “out of action”, and the objective “Neutralise the HQ” is achieved for as long as it stays so."
+
+[[event]]
+name = "Fin"
+trigger = { type = "time", after_min = 230 }
+[event.message]
+fr = "Fin de la simulation dans dix minutes. Le débriefing fera le point sur les deux batteries, vos F-16 et vos avions de soutien."
+en = "The simulation ends in ten minutes. The debriefing will review the two batteries, your F-16s and your support aircraft."
+
+[briefing.blue]
+fr = '''
+**Situation.** Juin 2027. Kaliningrad est couverte par un réseau sol-air en couches : un bataillon S-400 au nord de la ville, un bataillon Buk à l'ouest, un Tor et un Pantsir autour du QG de la 11e armée, deux Su-35S en patrouille. Tant que ce réseau tient, aucun avion de l'OTAN ne peut opérer au-dessus de l'enclave.
+
+**Vos moyens.** Huit F-16C polonais « Tygrys » à Łask, armés chacun de deux missiles antiradar HARM ; huit Typhoon de la Royal Air Force « Hawk » à Powidz, armés de missiles de croisière Storm Shadow ; l'EA-37B Compass Call « Axis », brouilleur ; le RC-135W « Rivet », avion d'écoute ; l'E-3 « Sentry ».
+
+**Mission.** Aveugler les deux batteries en détruisant leurs radars de conduite de tir, puis frapper le QG. Les positions des radars et du QG sont connues.
+
+**Règles d'engagement.** Tir libre.
+
+**Ce que ce tutoriel apprend.** Lire un réseau sol-air (calque des portées, relèvements passifs), tirer à distance de sécurité, user un système longue portée, aveugler une batterie en détruisant son radar, protéger un dispositif par le brouillage.
+
+**Variante.** Toutes les missions sont déjà préparées. Tygrys 1 à 6 assurent la suppression, Tygrys 7 et 8 la couverture de chasse. Pour créer vous-même la suppression et l'escorte de brouillage, jouez « Aérien 5 : suppression des défenses sur Kaliningrad ».
+'''
+en = '''
+**Situation.** June 2027. Kaliningrad is covered by a layered surface-to-air network: an S-400 battalion north of the city, a Buk battalion to the west, a Tor and a Pantsir around the 11th Army headquarters, two Su-35Ss on patrol. While this network holds, no NATO aircraft can operate over the enclave.
+
+**Your forces.** Eight Polish F-16Cs “Tygrys” at Łask, each armed with two HARM anti-radiation missiles; eight Royal Air Force Typhoons “Hawk” at Powidz, armed with Storm Shadow cruise missiles; the EA-37B Compass Call “Axis”, a jammer; the RC-135W “Rivet”, a listening aircraft; the E-3 “Sentry”.
+
+**Mission.** Blind both batteries by destroying their fire-control radars, then strike the headquarters. The positions of the radars and of the headquarters are known.
+
+**Rules of engagement.** Weapons free.
+
+**What this tutorial teaches.** Reading a surface-to-air network (ranges layer, passive bearings), firing from a safe distance, wearing down a long-range system, blinding a battery by destroying its radar, protecting a package with jamming.
+
+**Variant.** All missions are already prepared. Tygrys 1 through 6 fly suppression, and Tygrys 7 and 8 provide fighter cover. To create the suppression and the jamming escort yourself, play “Air 5: suppression of air defences on Kaliningrad”.
+'''

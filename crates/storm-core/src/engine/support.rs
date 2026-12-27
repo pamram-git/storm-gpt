@@ -148,7 +148,11 @@ pub fn gun_first(has_gun: bool, air_contact: bool, behind_spd: Option<f64>, trac
 
 /// Check catalogue speed too: a cruise missile just launched may still be slow.
 pub fn slow_drone(m: &super::weapons::Munition, models: &super::weapons::WeaponModels) -> bool {
-    m.spd < SLOW_AIR && m.alt < super::weapons::AIR_INTERCEPT_ALT && m.domain != 0
+    m.alt < super::weapons::AIR_INTERCEPT_ALT && slow_one_way(m, models)
+}
+
+pub fn slow_one_way(m: &super::weapons::Munition, models: &super::weapons::WeaponModels) -> bool {
+    m.spd < SLOW_AIR && m.domain != 0
         && !matches!(m.aim, super::weapons::Aim::Munition(_))
         && models.0.get(m.weapon as usize).is_some_and(|w| w.kind == super::weapons::WeaponKind::Missile && w.speed < SLOW_AIR)
 }

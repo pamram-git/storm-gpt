@@ -5607,3 +5607,72 @@ fn p37b_save_65_defaults_to_legacy_flags() {
     assert!(decoded.laser.is_empty());
     assert_eq!(e.fingerprint(), Engine::from_snapshot(&decoded).unwrap().fingerprint());
 }
+
+/// Fire an incoming slow drone and give the defender its radar track.
+fn p39_defence(km: f64, ir: bool, area: f64, speed: f64, gun: bool) -> (Engine, u32, u32) {
+    let mut e = Engine::new(39);
+    let ground = e.add_ground_model(crate::ground::test_tank());
+    let defender = UnitSpec { motion: Motion::Ground(ground), ..mover(1, 0, 55.0, 20.0, 0.0, 0.0, 0.0) };
+    e.spawn(defender).unwrap();
+    e.spawn(mover(2, 1, 55.0 + km / 111.2, 20.0, 0.0, 0.0, 0.0)).unwrap();
+    let seeker = Seeker { kind: if ir { SeekerKind::Infrared } else { SeekerKind::ActiveRadar }, range: 30_000.0, half_fov: crate::math::PI };
+    let w = e.add_weapon_model(WeaponModel { seeker: Some(seeker), ..sam(if ir { 10_000.0 } else { 30_000.0 }, false) });
+    let dummy = e.add_weapon_model(WeaponModel { range_max: [0.0, 30_000.0, 30_000.0, 0.0], speed, rcs: area, ..sam(30_000.0, false) });
+    let mut launchers = vec![launcher(w, 2, 0, 1, 1)];
+    if gun {
+        let model = e.add_weapon_model(WeaponModel { kind: WeaponKind::Gun, ..sam(10_000.0, false) });
+        launchers.push(launcher(model, 2, 0, 1, 1));
+    }
+    e.fit_weapons(UnitId(1), Arsenal { launchers, ..Default::default() }).unwrap();
+    e.fit_weapons(UnitId(2), Arsenal { launchers: vec![launcher(dummy, 1, 0, 1, 1)], ..Default::default() }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(2), launcher: 0, aim: Aim::Unit(UnitId(1)), salvo: 1 });
+    e.run_until(Tick(30));
+    let drone = e.munitions()[0].id;
+    e.world.resource_mut::<sense::Threats>().0.entry(0).or_default().insert(drone, Tick(30));
+    (e, w, drone)
+}
+
+fn p39_interceptor(e: &Engine, drone: u32) -> Option<u32> {
+    e.engagements().iter().find_map(|ev| match *ev {
+        Event::Launch { shooter: UnitId(1), weapon, aim: Aim::Munition(id), .. } if id == drone => Some(weapon),
+        _ => None,
+    })
+}
+
+#[test]
+fn p39_ammo_economy_respects_overrides_and_nearby_threats() {
+    for (on, override_on, km, protect, gun, expected) in [
+        (false, None, 7.0, false, false, Some(0)),
+        (true, None, 7.0, false, false, None),
+        (true, Some(false), 7.0, false, false, Some(0)),
+        (true, None, 4.0, false, false, Some(0)),
+        (true, None, 7.0, true, false, Some(0)),
+        (true, None, 7.0, false, true, Some(2)),
+    ] {
+        let (mut e, missile, drone) = p39_defence(km, false, 0.1, 50.0, gun);
+        if protect {
+            e.spawn(mover(3, 0, 55.0 + km / 111.2, 20.01, 0.0, 0.0, 0.0)).unwrap();
+            e.submit(Command::DefineObjective { id: e.next_objective_id(0), side: 0, kind: missions::PlayerObjective::Protect { unit: UnitId(3) }, value: 1.0, phase: 0 });
+        }
+        e.submit(Command::SetAmmoEconomy { side: 0, unit: None, on: Some(on) });
+        if let Some(value) = override_on {
+            e.submit(Command::SetAmmoEconomy { side: 0, unit: Some(UnitId(1)), on: Some(value) });
+        }
+        e.run_until(Tick(60));
+        let snapshot = Snapshot::from_bytes(&e.snapshot().to_bytes()).unwrap();
+        let mut resumed = Engine::from_snapshot(&snapshot).unwrap();
+        e.run_until(Tick(180));
+        resumed.run_until(Tick(180));
+        assert_eq!(e.engagements(), resumed.engagements());
+        assert_eq!(p39_interceptor(&e, drone), expected.map(|n| missile + n), "{on} {override_on:?} {km} {protect} {gun}");
+    }
+}
+
+#[test]
+fn p39_short_range_ir_accepts_only_the_slow_drone_exception() {
+    for (area, speed, expected) in [(0.038, 50.0, true), (0.038, 150.0, false), (0.01, 50.0, false)] {
+        let (mut e, missile, drone) = p39_defence(4.0, true, area, speed, false);
+        e.run_until(Tick(180));
+        assert_eq!(p39_interceptor(&e, drone), expected.then_some(missile), "{area} {speed}");
+    }
+}

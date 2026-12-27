@@ -3664,13 +3664,17 @@ pub struct DoctrineView { side: String, side_dom: [u8; 4], side_emcon: Option<St
     /// Point 26.14: the side's depth reflex of the submarines: 0 default (on), 1 on, 2 off.
     sub_reflex: u8,
     /// Lot M31d (point 26.22): the side's shoot and scoot: 0 default (off), 1 on, 2 off.
-    shoot_scoot: u8 }
+    shoot_scoot: u8,
+    ammo_economy: bool,
+    ammo_economy_units: Vec<(u32, String, Option<bool>)>,
+}
 
 /// Rules of the player's side, of its active missions and of its formations (lot P9.5).
 #[tauri::command(async)]
 pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> {
     use storm_core::engine::missions::MissionState;
-    sim.inspect(|e| {
+    let names = sim.names();
+    sim.inspect(move |e| {
         let d = e.doctrine();
         let dr = e.domain_roe();
         let le = e.level_emcon();
@@ -3687,7 +3691,13 @@ pub fn sim_doctrine(sim: tauri::State<'_, Sim>) -> Result<DoctrineView, String> 
             let air_logistics = e.air_logistics().codes(PLAYER_SIDE, None);
             let sub_reflex = e.sub_reflex().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
             let shoot_scoot = e.emplacement().sides.get(&PLAYER_SIDE).copied().unwrap_or_default();
-            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics, air_logistics, sub_reflex, shoot_scoot }
+            let economy = e.ammo_economy();
+            let ammo_economy = economy.sides.contains(&PLAYER_SIDE);
+            let ammo_economy_units = e.units().iter().filter(|u| u.alive && u.side == PLAYER_SIDE
+                && e.arsenal(u.id).is_some_and(|a| !a.launchers.is_empty()))
+                .map(|u| (u.id.0, names.get(&u.id.0).cloned().unwrap_or_else(|| u.id.0.to_string()),
+                    economy.units.get(&u.id).copied())).collect();
+            DoctrineView { side: e.side_roe(PLAYER_SIDE).label().into(), side_dom: dr.sides.get(&PLAYER_SIDE).copied().unwrap_or_default(), side_emcon: le.sides.get(&PLAYER_SIDE).map(|x| x.label().into()), missions, formations, own, weapons, air_tactics, air_logistics, sub_reflex, shoot_scoot, ammo_economy, ammo_economy_units }
         }
     })
 }
@@ -3757,6 +3767,12 @@ pub fn sim_escort_jam(sim: tauri::State<'_, Sim>, seq: u32, id: u32, on: bool) -
     let ok = sim.inspect(move |e| e.missions().get(&id).is_some_and(|m| m.side == PLAYER_SIDE && matches!(m.kind, storm_core::engine::missions::MissionKind::Escort { .. })))?;
     if !ok { return Err(t("link.err_none", &[])); }
     sim.send(Ctl::Order(seq, Command::SetEscortJam { id, on }))
+}
+
+/// Ammunition economy of the player's side or of a single unit.
+#[tauri::command(async)]
+pub fn sim_ammo_economy(sim: tauri::State<'_, Sim>, seq: u32, unit: Option<u32>, on: Option<bool>) -> Result<(), String> {
+    sim.send(Ctl::Order(seq, Command::SetAmmoEconomy { side: PLAYER_SIDE, unit: unit.map(UnitId), on }))
 }
 
 /// Air tactic of the player's side or of one of its aircraft (point 26.2): `scope` side or unit

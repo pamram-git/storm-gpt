@@ -236,6 +236,45 @@ pub struct WeaponDoctrine {
 #[derive(bevy_ecs::prelude::Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 pub struct FireReserve(pub BTreeMap<(UnitId, u32), u32>);
 
+/// Registry 51.11: opt-in ammunition economy. A unit setting overrides its side.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AmmoEconomy {
+    pub sides: std::collections::BTreeSet<u8>,
+    pub units: BTreeMap<UnitId, bool>,
+    pub(crate) decoys: std::collections::BTreeSet<u32>,
+}
+
+impl AmmoEconomy {
+    pub fn on(&self, side: u8, unit: UnitId) -> bool {
+        self.units.get(&unit).copied().unwrap_or_else(|| self.sides.contains(&side))
+    }
+
+    pub(crate) fn is_empty(&self) -> bool {
+        self.sides.is_empty() && self.units.is_empty() && self.decoys.is_empty()
+    }
+}
+
+/// STORM game thresholds, independent of the catalogue's financial cost.
+const ECONOMY_NEAR: f64 = 5_000.0;
+const ECONOMY_MASS: f64 = 100.0;
+const ECONOMY_REACH: f64 = 20_000.0;
+const SLOW_DRONE_IR_AREA: f64 = 0.02;
+const SHORT_IR_REACH: f64 = 20_000.0;
+
+fn costly_interceptor(w: &WeaponModel, catalogue_mass: f64) -> bool {
+    w.kind == WeaponKind::Missile && (w.seeker.is_some() || w.needs_channel)
+        && (w.range_max[0] > ECONOMY_REACH || w.kin.as_ref().map_or(catalogue_mass, |p| p.mass0) > ECONOMY_MASS)
+}
+
+fn ir_small_target(w: &WeaponModel, area: f64, slow_drone: bool, ground_defence: bool) -> bool {
+    let area_min = if ground_defence && slow_drone && w.range_max[0] <= SHORT_IR_REACH {
+        SLOW_DRONE_IR_AREA
+    } else {
+        SMALL_MUNITION_RCS
+    };
+    area < area_min
+}
+
 /// Rounds per target and firing distance (% of the reach) by target domain; 0 inherits.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Employ { pub rounds: [u8; 4], pub range_pct: [u8; 4] }
@@ -2646,13 +2685,24 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, harms: Res<Harms>,
-                          (attacks, doc, dr, log, loiter, hulls, ew, vehicles, direct_models, (geo, grid, plans, st, wdoc, rx, shapes, lines, keep)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>, Res<super::combat::Vehicles>, Res<super::combat::DirectModels>,
-                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>, Res<super::strikes::ReleaseLines>, Res<FireReserve>))) {
+                          (attacks, doc, dr, log, loiter, hulls, ew, vehicles, direct_models, (geo, grid, plans, st, wdoc, rx, shapes, lines, keep, economy, logistics)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>, Res<super::combat::Vehicles>, Res<super::combat::DirectModels>,
+                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>, Res<super::strikes::ReleaseLines>, Res<FireReserve>, Res<AmmoEconomy>, Res<super::logistics::Logistics>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
     let t = clock.tick;
     let units: BTreeMap<UnitId, &Unit> = q.iter().map(|u| (u.id, u)).collect();
+    let mut protected = BTreeMap::<u8, Vec<&Unit>>::new();
+    if !economy.sides.is_empty() || economy.units.values().any(|&on| on) {
+        for objective in &plans.objectives {
+            if let super::missions::ObjectiveKind::Protect { units: ids } = &objective.kind {
+                protected.entry(objective.side).or_default().extend(
+                    ids.iter().filter_map(|id| units.get(id).copied())
+                        .filter(|u| u.alive && u.side == objective.side),
+                );
+            }
+        }
+    }
     // Fire-control channels by shooter or battery, and target-sharing groups (lot P6.8).
     let mut pools = Pools::new(&bats, &arsenals, &units, &fits, &smodels, &mun);
     // Rounds already committed by each side (or battery on its own) against each aim.
@@ -2775,12 +2825,18 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
         // on the unit's own; before, these weapons needed weapons free.
         let free_somewhere = if rx.zones.is_empty() { roe.any_open(u, &doc, &dr) } else { roe.any_open_ext(u, &doc, &dr, &rx) };
         let a = arsenals.0.get_mut(&id).expect("key just read");
+        let save_ammo = economy.on(u.side, id);
+        let distant = |lat: f64, lon: f64, alt: f64, slant: f64| {
+            slant >= ECONOMY_NEAR && protected.get(&u.side).is_none_or(|list| list.iter().all(|p| {
+                burst_distance(super::motion::distance(lat, lon, p.lat, p.lon), alt - p.alt) >= ECONOMY_NEAR
+            }))
+        };
         let interceptor = |w: &WeaponModel| matches!(w.kind, WeaponKind::Missile | WeaponKind::Gun)
             && !tank_mg(id, w, &vehicles, &direct_models);
         // Choose a free launcher covering a point at `dist` (3D) on bearing `brg` in domain `d`.
         // `target_alt`: altitude of what is engaged; `margin`: share of the reach used.
         // `small`: a small craft (lot P10.104), left to guns, rockets and light missiles.
-        let pick = |a: &Arsenal, free: bool, d: usize, dist: f64, brg: f64, defence: bool, target_alt: f64, closing: f64, margin: f64, small: bool, allow_arm: bool| -> Option<usize> {
+        let pick = |a: &Arsenal, free: bool, d: usize, dist: f64, brg: f64, defence: bool, target_alt: f64, closing: f64, margin: f64, small: bool, allow_arm: bool, hold_expensive: bool, incoming: Option<(f64, bool)>| -> Option<usize> {
             let mut best: Option<(f64, usize)> = None;
             for (li, l) in a.launchers.iter().enumerate() {
                 if l.salvo.is_some() || l.ready == 0 { continue; }
@@ -2791,7 +2847,10 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 // Registry 50.9 (TA-07 bis: Strela-10 missiles intercepting Hellfire): an infrared
                 // missile does not engage a small munition (an anti-tank missile, a rocket): its
                 // motor has burnt out, too faint and too small a target for the seeker.
-                if defence && small && m.seeker.is_some_and(|s| s.kind == SeekerKind::Infrared) { continue; }
+                if let Some((area, slow_drone)) = incoming
+                    && m.seeker.is_some_and(|s| s.kind == SeekerKind::Infrared)
+                    && ir_small_target(m, area, slow_drone, sense::domain_of(u) == LAND) { continue; }
+                if hold_expensive && costly_interceptor(m, logistics.masses.get(&l.weapon).copied().unwrap_or(0.0)) { continue; }
                 let dist = if d == 0 && tank_mg(id, m, &vehicles, &direct_models) {
                     let slant = burst_distance(dist, target_alt - u.alt);
                     if slant > support::MG_LIMIT { continue; }
@@ -2881,8 +2940,12 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 // Lot P11.7: against a ballistic missile the shot waits for half the reach (a long
                 // shot at a target falling at several kilometres a second misses).
                 let ballistic = mun.live.get(&mid).is_some_and(|m| ew.ballistic.contains(&m.weapon));
-                let small_mun = mun.live.get(&mid).and_then(|m| models.0.get(m.weapon as usize)).is_some_and(|w| w.rcs < SMALL_MUNITION_RCS);
-                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing, if ballistic { BALLISTIC_MARGIN } else { 0.9 }, small_mun, false) else { continue };
+                let drone = &mun.live[&mid];
+                let slow_drone = !ballistic && support::slow_one_way(drone, &models);
+                let incoming = models.0.get(drone.weapon as usize).map(|w| (w.rcs, slow_drone));
+                let hold_expensive = save_ammo && slow_drone && distant(drone.lat, drone.lon, drone.alt, dist);
+                let Some(li) = pick(a, h, 0, dist, brg, true, talt, closing,
+                    if ballistic { BALLISTIC_MARGIN } else { 0.9 }, false, false, hold_expensive, incoming) else { continue };
                 a.launchers[li].salvo = Some(Salvo { aim: Aim::Munition(mid), left: 1, auto: true });
                 *committed.entry(key).or_default() += 1;
                 if models.0.get(a.launchers[li].weapon as usize).is_some_and(|m| m.needs_channel) { pools.take(id); }
@@ -3036,6 +3099,9 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 continue;
             }
             // Closing speed of the target along the line of sight (negative when it opens).
+            let hold_expensive = save_ammo && d == 0
+                && behind.is_some_and(|o| economy.decoys.contains(&o.platform) && distant(o.lat, o.lon, o.alt,
+                    burst_distance(super::motion::distance(u.lat, u.lon, o.lat, o.lon), o.alt - u.alt)));
             let closing = match truth { Some(o) => o.spd * math::cos(o.hdg - brg - math::PI), None => tr.spd * math::cos(tr.hdg - brg - math::PI) };
             // A contact without a position (bearings only) can only take a homing torpedo, fired
             // at the estimated position to search there.
@@ -3079,7 +3145,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                 // An aircraft at an aircraft: share of the reach by aspect (P, 20/12/2026).
                 let share = if d == 0 && sense::domain_of(u) == AIR { wdoc.air_to_air_share(u.side, id, closing) } else { wdoc.range_share(u.side, id, d) };
                 let allow_arm = forced || (carries_arm && tr.solved && radar(tr).is_some() && !arm_homing.contains(&(u.side, tr.src)));
-                let Some(li) = pick(a, h, d, dh, brg, false, talt, closing, share, small, allow_arm) else { break };
+                let Some(li) = pick(a, h, d, dh, brg, false, talt, closing, share, small, allow_arm, hold_expensive, None) else { break };
                 let l = a.launchers[li];
                 if arty(l.weapon) && (mission_over || danger()) { break; }
                 let goal = if arty(l.weapon) { ARTY_SALVO.max(want) } else { want };
