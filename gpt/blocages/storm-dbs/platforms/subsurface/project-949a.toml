@@ -1,0 +1,138 @@
+key = "project-949a"
+name = "Sous-marin Oscar II (projet 949A)"
+category = "ssgn"
+nations = ["RU"]
+
+[power]
+value = 22000000
+class = "E"
+like = "dbs:subsurface:project-885m"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "W"
+
+[speed_max_surfaced]
+value = 7
+class = "E"
+like = "dbs:subsurface:project-885m"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m/s"
+
+[speed_max_submerged]
+value = 13
+class = "E"
+like = "dbs:subsurface:project-885m"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m/s"
+
+[depth_max]
+value = 330
+class = "E"
+like = "dbs:subsurface:project-885m"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m"
+
+[depth_operational]
+value = 220
+class = "E"
+like = "dbs:subsurface:project-885m"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m"
+
+[endurance]
+value = 3888000
+class = "E"
+like = "dbs:subsurface:project-885m"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "s"
+
+[in_service]
+value = 1986
+class = "E"
+like = "dbs:subsurface:project-885m"
+why = "Repère de jeu du début de la série 949A. Le millésime de commissionnement du projet 949, antérieur, n’est pas repris."
+unit = "year"
+
+[length]
+value = 154.7
+unit = "m"
+class = "P"
+source = "nti-project-949a"
+ref = "Project 949A, dimensions"
+note = "Dimensions du projet 949A d’après la fiche historique NTI. Wikipédia donne des valeurs légèrement différentes."
+
+[beam]
+value = 18
+unit = "m"
+class = "P"
+source = "nti-project-949a"
+ref = "Project 949A, dimensions"
+
+[draught]
+value = 9.5
+unit = "m"
+class = "P"
+source = "nti-project-949a"
+ref = "Project 949A, dimensions"
+
+[displacement_surfaced]
+value = 14700000
+unit = "kg"
+class = "P"
+source = "wikipedia-oscar-class"
+ref = "Class overview, larger Oscar II figure"
+note = "Valeur indicative de la classe publiée par Wikipédia. La fiche historique NTI donne des déplacements sensiblement différents selon les sources."
+
+[displacement_submerged]
+value = 19400000
+unit = "kg"
+class = "P"
+source = "wikipedia-oscar-class"
+ref = "Class overview, larger Oscar II figure"
+note = "Valeur indicative de la classe publiée par Wikipédia. La fiche historique NTI donne des déplacements sensiblement différents selon les sources."
+
+[crew]
+value = 107
+unit = "persons"
+class = "P"
+source = "nti-project-949a"
+ref = "Project 949A, complement"
+
+[propulsion]
+value = "nuclear"
+class = "P"
+source = "nti-project-949a"
+ref = "Project 949A, propulsion type"
+
+[[store]]
+key = "dbs:munition:test-71"
+
+[store.count]
+value = 4
+class = "E"
+like = "dbs:subsurface:project-885m"
+why = "Dotation fictive de STORM associée au rôle du bâtiment."
+unit = "1"
+
+[[store]]
+key = "dbs:munition:p-700-granit"
+
+[store.count]
+value = 4
+class = "E"
+like = "dbs:subsurface:project-885m"
+why = "Dotation fictive de STORM associée au rôle du bâtiment."
+unit = "1"
+
+[[sensor]]
+key = "dbs:sensor:mgk-540-skat-3"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+
+[[comm]]
+key = "dbs:comm:hf-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["wikipedia-oscar-class", "nti-project-949a"]
+updated = "2026-12-27"
+en = "Oscar II denotes the Soviet and later Russian Project 949A Antey, developed from Project 949. The profile represents the original series before 949AM refits. Underwater movement and inventory use STORM assumptions."
+fr = "Oscar II désigne le projet soviétique puis russe 949A Antey, dérivé du projet 949. Le profil représente la série d’origine, avant les refontes 949AM. Les paramètres de déplacement en plongée et la dotation sont des hypothèses STORM."

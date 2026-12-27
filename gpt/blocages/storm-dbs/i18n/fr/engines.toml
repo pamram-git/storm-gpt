@@ -57,3 +57,6 @@ name = "Rotax 914 du Hermes 900 (100 ch)"
 
 ["dbs:engine:baykar-tb3-engine"]
 name = "Turbodiesel du Bayraktar TB3 (170 ch)"
+
+["dbs:engine:luna-ng-piston"]
+name = "Moteur à pistons LUNA NG"

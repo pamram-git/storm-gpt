@@ -1,0 +1,10 @@
+key = "luna-ng-piston"
+name = "Moteur à pistons LUNA NG"
+kind = "piston"
+
+[power_max]
+value = 10000
+unit = "W"
+class = "P"
+source = "army-technology-luna-ng"
+ref = "Engine and performance"

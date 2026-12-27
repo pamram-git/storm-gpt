@@ -1,0 +1,118 @@
+key = "buyan"
+name = "Corvette Buyan (projet 21630)"
+category = "corvette"
+nations = ["RU"]
+
+[height]
+value = 6.57
+class = "E"
+like = "dbs:surface:buyan-m"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "m"
+
+[range_cruise]
+value = 4630000.0
+class = "E"
+like = "dbs:surface:buyan-m"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "m"
+
+[range_cruise_speed]
+value = 6.17
+class = "E"
+like = "dbs:surface:buyan-m"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "m/s"
+
+[endurance]
+value = 864000
+class = "E"
+like = "dbs:surface:buyan-m"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "s"
+
+[in_service]
+value = 2006
+unit = "year"
+class = "P"
+source = "wikipedia-buyan"
+ref = "Project 21630, in commission"
+
+[length]
+value = 62
+unit = "m"
+class = "P"
+source = "naval-technology-buyan-21630"
+ref = "Buyan class design"
+
+[beam]
+value = 9.6
+unit = "m"
+class = "P"
+source = "naval-technology-buyan-21630"
+ref = "Buyan class design"
+
+[draught]
+value = 2
+unit = "m"
+class = "P"
+source = "naval-technology-buyan-21630"
+ref = "Buyan class design"
+
+[displacement_full]
+value = 508000
+unit = "kg"
+class = "P"
+source = "wikipedia-buyan"
+ref = "Class overview, full load"
+
+[speed_max]
+value = 14.4
+unit = "m/s"
+class = "P"
+source = "naval-technology-buyan-21630"
+ref = "Propulsion, 28 knots converted to SI"
+
+[crew]
+value = 32
+class = "E"
+like = "dbs:surface:buyan-m"
+why = "Les publications donnent une fourchette de 29 à 36 personnes. La simulation utilise un effectif intermédiaire."
+unit = "persons"
+
+[power]
+value = 7940000
+unit = "W"
+class = "P"
+source = "naval-technology-buyan-21630"
+ref = "Propulsion, two M520 units, reported combined power"
+
+[[weapon]]
+key = "dbs:weapon:a-190"
+source = "naval-technology-buyan-21630"
+
+[[weapon]]
+key = "dbs:weapon:ak-630m"
+source = "naval-technology-buyan-21630"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+
+[[sensor]]
+key = "dbs:sensor:ship-thermal-sight"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+note = "Radio générique de la simulation."
+
+[[comm]]
+key = "dbs:comm:hf-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["wikipedia-buyan", "naval-technology-buyan-21630"]
+updated = "2026-12-27"
+en = "Buyan is a small Project 21630 corvette designed for coastal and river navigation. This entry represents the original 21630. Buyan-M, Project 21631, remains a separate class in STORM."
+fr = "Le Buyan est une petite corvette du projet 21630, conçue pour la navigation littorale et fluviale. Cette fiche représente le 21630 d’origine. Le Buyan-M, projet 21631, reste une classe différente dans STORM."

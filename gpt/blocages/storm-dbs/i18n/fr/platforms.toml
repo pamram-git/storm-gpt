@@ -1277,3 +1277,12 @@ name = "Équipe RGW 90"
 
 ["dbs:ground:milan-team"]
 name = "Équipe MILAN 2"
+
+["dbs:aircraft:luna-ng"]
+name = "LUNA NG"
+
+["dbs:surface:buyan"]
+name = "Corvette Buyan (projet 21630)"
+
+["dbs:subsurface:project-949a"]
+name = "Sous-marin Oscar II (projet 949A)"

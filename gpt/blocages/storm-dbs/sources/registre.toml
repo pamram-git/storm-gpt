@@ -22680,3 +22680,48 @@ url = "https://en.wikipedia.org/wiki/MILAN"
 kind = "encyclopedia"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "army-technology-luna-ng"
+title = "LUNA NG Air-Supported Reconnaissance Drone, Germany"
+publisher = "Army Technology"
+url = "https://www.army-technology.com/projects/luna-ng-air-supported-reconnaissance-drone-germany/"
+kind = "press"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "esut-luna-ng-trials-2026"
+title = "Erfolgreiche Erprobung der Rheinmetall-Drohne LUNA NG"
+publisher = "Europäische Sicherheit & Technik"
+url = "https://esut.de/2026/01/meldungen/67397/erfolgreiche-erprobung-der-rheinmetall-drohne-luna-ng/"
+kind = "press"
+consulted = "2026-12-27"
+lang = "de"
+
+[[source]]
+id = "naval-technology-buyan-21630"
+title = "Buyan Class Corvettes (Project 21630)"
+publisher = "Naval Technology"
+url = "https://www.naval-technology.com/projects/buyan-class-corvettes-project-21630-russia/"
+kind = "press"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-oscar-class"
+title = "Oscar-class submarine"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Project_949"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "nti-project-949a"
+title = "Project 949A Antey (NATO name Oscar II)"
+publisher = "Nuclear Threat Initiative"
+url = "https://www.nti.org/wp-content/uploads/2021/09/project_949A_antey_oscarII_1.pdf"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"
