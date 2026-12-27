@@ -1786,7 +1786,7 @@ function SatsTab() {
       <button class="mini" onClick=${help}>?</button></div>
     ${up ? html`<div class="warn">${t('space.upcoming', up)}</div>` : ''}
     <${CounterSpace} v=${v} />
-    <div class="lab">${t('space.timeline')}</div>
+    <div class="lab">${v.regions && v.regions.some((r) => r.name === region) ? t('space.timeline_zone', region) : t('space.timeline')}</div>
     <svg class="frise" width=${LW + W + 6} height=${H}>
       ${hours.map((h) => html`<line x1=${x(h)} x2=${x(h)} y1="0" y2=${H - 12} class="grid" /><text x=${x(h)} y=${H - 2} class="hr" text-anchor="middle">${spHm(h)}</text>`)}
       ${lineRows.map((s, k) => html`<g onClick=${() => pick(s)} class="row"><text x="2" y=${k * RH + 9} class="nm" fill=${col(s)}>${s.name.length > 24 ? `${s.name.slice(0, 23)}…` : s.name}</text>

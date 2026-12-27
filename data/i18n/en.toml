@@ -2144,6 +2144,7 @@
 "space.side_all" = "All"
 "space.upcoming" = "{0} enemy intelligence pass(es) imminent or under way"
 "space.timeline" = "Passes over the theatre (elevation ≥ 10°), last hour and next 24 hours"
+"space.timeline_zone" = "Passes over the zone “{0}” (elevation ≥ 10°), last hour and next 24 hours"
 "space.list" = "Satellites"
 "space.col.name" = "Satellite"
 "space.col.system" = "System"

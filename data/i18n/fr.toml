@@ -2144,6 +2144,7 @@
 "space.side_all" = "Tous"
 "space.upcoming" = "{0} passage(s) de renseignement adverse imminent(s) ou en cours"
 "space.timeline" = "Passages au-dessus du théâtre (élévation ≥ 10°), 1 h passée et 24 h à venir"
+"space.timeline_zone" = "Passages au-dessus de la zone « {0} » (élévation ≥ 10°), 1 h passée et 24 h à venir"
 "space.list" = "Satellites"
 "space.col.name" = "Satellite"
 "space.col.system" = "Système"
