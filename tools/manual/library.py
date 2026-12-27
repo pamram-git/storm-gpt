@@ -11,7 +11,7 @@ import argparse, datetime, html, json, pathlib, re, unicodedata
 
 import build as vb
 
-EDITION = 4
+EDITION = 5
 # Volume code: spine colour (base, light, dark), cover line (fr, en), English title.
 SPINES = {
     "vol1": ("#46657d", "#86a6bf", "#22323f", "Interface, ordres, temps, carte, débriefing, options",
@@ -72,6 +72,14 @@ REVISIONS = [
          "Decision log lines for strikes and suppressions (7.8.16), radar and communications jammers and escort jamming (7.8.9); “neutralise” objective (8.3)."),
         ("vol4", "Objectif « neutraliser » (10.2.1) ; clés standoff, release_distance_km, munition_transit_min et release_policy (6.3.2) ; clé alert et réservoirs largables (5.2.3, 5.2.6) ; tutoriels tuto-… et fiche illustrée (4.5) ; annexe A à jour.",
          "“Neutralise” objective (10.2.1); keys standoff, release_distance_km, munition_transit_min and release_policy (6.3.2); key alert and drop tanks (5.2.3, 5.2.6); tuto-… tutorials and illustrated guide (4.5); appendix A updated."),
+    ]),
+    (5, "27 DÉC 2026", "27 DEC 2026", [
+        ("vol1", "Objectifs : avancement en chiffres, modification de vos objectifs (9.3.3), « neutraliser » et tolérance d'« interdire » pour le joueur, règle de « protéger » (9.3.1), objectif servi (9.1.1). Nouvelle mission ici centrée sur le point (9.1.2), zone et altitude d'une mission modifiables en cours (9.1.5), Nouvelle frappe sur le même contour. Réserve de feu (6.2.4). Journal : rafales regroupées, munitions ennemies interceptées ou perdues de vue (8.2) ; nouvelle section 8.3, règles de tir à connaître.",
+         "Objectives: progress in figures, editing your objectives (9.3.3), “neutralise” and the tolerance of “deny” for the player, rule of “protect” (9.3.1), served objective (9.1.1). New mission here centred on the point (9.1.2), zone and altitude of a mission editable under way (9.1.5), Re-attack on the same outline. Fire reserve (6.2.4). Log: folded bursts, enemy munitions intercepted or lost from sight (8.2); new section 8.3, rules of fire to know."),
+        ("vol2", "Nouvelle section 2.8.4 : avions contre drones et missiles de croisière (munitions lentes et basses, missile air-air à 50 %, le canon d'abord). Canon antiaérien terrestre contre les cibles lentes et basses, limite d'intercepteurs réglée par la doctrine (6.4).",
+         "New section 2.8.4: aircraft against drones and cruise missiles (slow, low munitions, air-to-air missile at 50 %, gun first). Ground anti-aircraft gun against slow, low targets, interceptor cap set by the doctrine (6.4)."),
+        ("vol4", "Clé allowed, tolérance d'« interdire » (10.2.1) et règle de « protéger » ; heure aléatoire jitter_min (9.5.1) ; nouvelle table [[fire_reserve]] (7.8) ; coups par cible aérienne et interception (7.1) ; STORM Editor (13.3) ; annexe A à jour.",
+         "Key allowed, tolerance of “deny” (10.2.1) and rule of “protect”; random time jitter_min (9.5.1); new table [[fire_reserve]] (7.8); air rounds per target and interception (7.1); STORM Editor (13.3); appendix A updated."),
     ]),
 ]
 MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]

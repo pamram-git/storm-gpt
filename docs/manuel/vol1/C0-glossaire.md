@@ -176,7 +176,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 #### N
 
-**Neutraliser** — Type d'objectif qu'un scénario peut fixer : les unités ennemies visées d'une zone toutes détruites ou hors de combat. Section 9.3.1 ; volume 4, chapitre 10.
+**Neutraliser** — Type d'objectif : les unités ennemies visées d'une zone toutes détruites ou hors de combat. Un scénario peut le fixer, et vous pouvez en créer un sur une zone. Sections 9.3.1 et 9.3.2 ; volume 4, chapitre 10.
 
 **Niveau de vol** — Altitude d'un aéronef exprimée en centaines de pieds, affichée dans sa fiche à côté de l'altitude. Section 6.2.1.
 
@@ -186,7 +186,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 #### O
 
-**Objectif** — But fixé à un camp, qui lui rapporte des points : tenir, prendre, interdire, détruire, protéger ou durer. Les objectifs figurent dans le briefing, la fenêtre **Objectifs et phases** et le débriefing. Chapitres 9 et 16.
+**Objectif** — But fixé à un camp, qui lui rapporte des points : tenir, prendre, interdire, détruire, neutraliser, protéger ou durer. Les objectifs figurent dans le briefing, la fenêtre **Objectifs et phases** et le débriefing. Chapitres 9 et 16.
 
 **Occupation du sol** — Couche qui colore la couverture du sol : forêts, cultures, zones bâties, eau. Section 5.4.
 
@@ -242,6 +242,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Réseau** — Liaisons qui relient vos unités à leur commandement. La fiche d'unité en donne la place ; la couche **Réseaux de communication** les dessine. Chapitre 13 ; volume 2, chapitre 8.
 
+**Réserve de feu** — Part des munitions qu'une unité garde de son tir automatique (aucune, 20, 50 ou 100 %) ; seul votre ordre d'attaque peut les tirer. Liste de la fiche d'unité, onglet Tactique. Sections 6.2.4 et 8.3.
+
 **Réservoir largable** — Réservoir externe d'un avion, brûlé en premier et largué une fois vide ou en esquive ; la jauge de carburant le compte. Volume 2, 2.1.2.
 
 **Rouge** — Le camp adverse, conduit par l'IA ou par des ordres écrits dans le scénario. Section 1.1.1.
@@ -267,6 +269,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 **Thème** — Jeu de couleurs de la carte ou de l'interface (**Affichage › Thème de la carte**, **Thème de l'interface**). Section 5.2.
 
 **Tir à distance de sécurité** — Réglage d'une frappe : ses avions tirent depuis une ligne de largage et rentrent sans entrer dans la zone. Section 9.1.6 ; volume 2, 2.3.7.
+
+**Tolérance** — Nombre d'unités ennemies qu'un objectif interdire admet dans sa zone sans cesser de tenir (0 : aucune). Section 9.3.1 ; volume 4, chapitre 10.
 
 **Trait de vitesse** — Trait orienté dans le sens de la marche d'une unité, en symbologie NTDS. Section 5.3.1.
 

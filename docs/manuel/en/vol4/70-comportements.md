@@ -1,6 +1,6 @@
 # 7. Behaviour tables
 
-Several tables set automatic behaviours **for an entire side, or for a unit of that side**, whoever commands the side: weapon employment, air tactics and logistics, automatic depth control of submarines. They apply from the very first second, before any AI decision, and are equivalent to the settings the player makes during the simulation in the doctrine windows. To these are added the minefields laid before the start and their channels, which govern the behaviour of the mines.
+Several tables set automatic behaviours **for an entire side, or for a unit of that side**, whoever commands the side: weapon employment, air tactics and logistics, automatic depth control of submarines. They apply from the very first second, before any AI decision, and are equivalent to the settings the player makes during the simulation in the doctrine windows. To these are added the minefields laid before the start and their channels, which govern the behaviour of the mines, the zones of engagement and the fire reserve of given units.
 
 The tactical reflexes of an entire side (evasion, torpedo avoidance, smoke…) are switched off by the `reflexes` key of `[[command]]` (5.8).
 
@@ -45,6 +45,8 @@ rounds = 8
 ```
 
 The first setting makes the red side fire a single missile per aircraft, and closer in (70 % of range): economical and more accurate, but exposed for longer. The second makes a frigate fire salvoes of eight missiles against ships.
+
+**Interception of munitions.** The `rounds` setting of the `air` domain, when it is written for the side or for the unit, also sets the number of interceptors the side fires at most at one incoming munition (cruise missile, attack drone): 1 with `rounds = 1`, 2 with any higher value. Without an `air` line, the cap stays at two interceptors per munition (volume 2, 6.4.3). It is a game rule: `rounds = 1` saves interceptors against waves of drones.
 
 | Message | Cause |
 |---|---|
@@ -287,3 +289,35 @@ The first setting forbids the blue side any automatic fire at the contacts over 
 | `roe_zone …: unknown roe "…" (free, tight, hold)` | unknown rule |
 | `roe_zone …: a polygon zone needs at least 3 points [lat, lon] (… given)` | polygon of fewer than three points |
 | `roe_zone …: zone radius_km … (more than 0; or a polygon of 3 points or more)` | circle without radius |
+
+## 7.8 The fire reserve: `[[fire_reserve]]`
+
+:::fiche [[fire_reserve]]
+**Role**: makes units keep a share of their rounds, which their automatic fire does not spend; only an attack order can fire them.
+**Required keys**: `units`, `pct`.
+**Optional keys**: none.
+**Defaults**: without a line, no reserve.
+**Checks**: known units, share from 1 to 100.
+**See also**: volume 1 (6.2.4, 8.3).
+:::
+
+| Key | Type | Values | Role |
+|---|---|---|---|
+| `units` | list of strings | unit names | units that keep a reserve, of any side |
+| `pct` | integer | 1 to 100 | share kept of each weapon, as a percentage of what the unit carries at the start, rounded up |
+
+**Game rule.** Each unit named keeps `pct` % of each of its weapons, counted on its load at loading and rounded up: with `pct = 20` and eight Hellfire, it keeps two. Its automatic fire (weapons free, missions) stops when only these rounds are left; an attack order can fire them. The automatic defence against incoming munitions (volume 2, 6.4) ignores it. The player also sets the reserve of their units during the simulation (**Fire reserve** list of the unit card: none, 20, 50 or 100 %); the reserve is recorded in the save.
+
+```toml
+# (excerpt)
+[[fire_reserve]]
+units = ["Scout 1", "Scout 2"]
+pct = 20
+```
+
+The two helicopters thus keep a fifth of their missiles for the target the player will designate, instead of firing everything at the first armoured vehicles they meet.
+
+| Message | Cause |
+|---|---|
+| `fire_reserve: pct … (1 to 100)` | share of zero or above 100 |
+| `fire_reserve: no unit named "…"` | unknown unit |

@@ -1,6 +1,6 @@
 # 8. Le journal et les règles de tir
 
-Ce chapitre réunit les commandes de l'interface qui touchent au tir : les états d'armes de vos unités et la fenêtre qui consigne les engagements. Les gestes d'attaque (« Attaquer le contact sous le curseur », « Attaquer avec… (arme et salve) », « Annuler l'attaque ») sont décrits au chapitre 6, section 6.6. Le fonctionnement des engagements est décrit au volume 2, chapitre 6.
+Ce chapitre réunit les commandes de l'interface qui touchent au tir : les états d'armes de vos unités, la fenêtre qui consigne les engagements et les règles du jeu qui décident de l'emploi de vos armes. Les gestes d'attaque (« Attaquer le contact sous le curseur », « Attaquer avec… (arme et salve) », « Annuler l'attaque ») sont décrits au chapitre 6, section 6.6. Le fonctionnement des engagements est décrit au volume 2, chapitre 6.
 
 ## 8.1 Les états d'armes
 
@@ -48,10 +48,37 @@ La fenêtre **Journal des engagements** s'ouvre par **F4**, par **Ctrl+Shift+M**
 Deux cases complètent les filtres :
 
 - **mes unités seulement** n'affiche que les lignes qui concernent votre camp ;
-- **Regrouper les répétitions**, cochée par défaut, réunit en une ligne les messages identiques rapprochés dans le temps. La ligne porte alors les heures de début et de fin (« 10:11:15 → 10:11:50 ») et le nombre de répétitions (« ×4 »).
+- **Regrouper les répétitions**, cochée par défaut, réunit en une ligne les messages identiques rapprochés dans le temps. La ligne porte alors les heures de début et de fin (« 10:11:15 → 10:11:50 ») et le nombre de répétitions (« ×4 »). Les **rafales de canon** sont regroupées à part : toutes les rafales d'un même tireur, avec la même arme, sur la même cible, tirs et ratés compris, tiennent sur une seule ligne, même si d'autres lignes s'intercalent, tant que deux rafales se suivent à moins de deux minutes. La ligne se place à l'heure de la dernière rafale et compte les rafales (« ×12 ») ; un coup au but garde sa propre ligne. Décochée, la case montre chaque ligne.
 
 **Les lignes.** Chaque ligne commence par l'heure de la simulation, suivie du texte de l'événement : qui tire quoi sur qui, avec quel résultat. Les lignes les plus récentes sont en haut. Un petit carré de couleur à gauche distingue les tirs, les coups au but, les avaries et pertes, les leurres et tirs refusés ; une perte a de plus un fond teinté, et les tirs manqués ou perdus s'écrivent en gris. Les trois dernières pertes de vos unités restent épinglées en tête de la fenêtre, quel que soit le filtre. Si rien ne s'est produit, la fenêtre affiche « Aucun engagement ».
 
 Un clic sur une ligne mène à ce qu'elle nomme. Si la ligne concerne l'une de vos unités, cette unité est sélectionnée et la carte est centrée sur elle. Sinon, si la ligne cite un contact (« C12 »), la carte est centrée sur sa piste, sans rien sélectionner. Le pointeur posé sur une ligne le rappelle : « Cliquer pour aller à l'unité ou au contact nommé ». En mode Ares, le clic sélectionne aussi les unités adverses.
 
+**Les munitions ennemies.** Une munition adverse qui menaçait votre camp (tirée ou accrochée sur une de vos unités, ou prise à partie par un de vos intercepteurs) a toujours une ligne de fin :
+
+| Fin | Ligne |
+|---|---|
+| abattue par un de vos intercepteurs | la ligne d'interception le dit déjà : « Aster 30 de Forbin abat Kalibr (passage 4 m) » |
+| abattue par l'intercepteur d'un autre camp | « Kalibr intercepté par Patriot PAC-3 de … », avec le son d'une interception |
+| toute autre fin (elle manque, s'écrase, est leurrée, sa cible a disparu…) | « Kalibr perdu de vue » : votre camp ne sait pas ce qu'elle est devenue |
+
+Vos propres munitions perdues portent leur cause, par exemple « Kalibr de … : cible disparue » quand une autre munition a déjà détruit la cible.
+
 Le journal se met à jour chaque seconde. Il montre les événements que votre camp connaît ; en mode Ares, il montre ceux des deux camps, et son titre porte la mention du mode (chapitre 10). Le débriefing reprend les lignes qui ont produit un effet dans sa chronologie (chapitre 16).
+
+## 8.3 Règles de tir à connaître
+
+Quelques règles du jeu décident de l'emploi de vos armes sans que vous ayez à intervenir. Ce sont des simplifications de STORM, choisies pour que les combats restent lisibles et que vos réglages aient un effet clair ; elles valent pour les deux camps. Leur détail figure au volume 2, chapitres 2 et 6.
+
+| Règle | Ce qu'elle change pour vous |
+|---|---|
+| **Un missile par cible** | Le réglage **Coups par cible** du milieu aérien (fenêtre Doctrine et ROE, partie Emploi des armes, section 9.4.2) fixe aussi le nombre d'intercepteurs que votre camp tire sur une même munition en approche (missile de croisière, drone d'attaque) : 1 avec « 1 », 2 au plus au-delà. Tant que vous le laissez sur « défaut », le camp en tire deux au plus. Navires, unités terrestres et avions appliquent la même limite. |
+| **Les avions contre les munitions** | Un avion en vol prend à partie les munitions lentes et basses que voit votre camp, missiles de croisière et drones d'attaque (moins de 340 m/s, sous 3 000 m), avec ses missiles air-air et son canon ; jamais un missile balistique ou rapide, une bombe ou une roquette. |
+| **Missile d'avion contre une munition** | Un missile air-air tiré par un avion qui atteint sa munition pendant que votre camp la suit encore la détruit une fois sur deux (50 %), quels que soient le missile et la munition. |
+| **Le canon d'abord contre les cibles lentes** | Un chasseur qui a encore des rafales de canon ne tire aucun missile air-air sur un contact aérien lent (moins de 100 m/s : drone, leurre, avion lent) : il s'en approche pour le canon. Une fois ses obus épuisés, il reprend ses missiles. Les avions rapides restent à la charge des missiles. |
+| **Les canons antiaériens au sol contre les drones** | La rafale d'un canon antiaérien terrestre (Gepard, Pantsir, site de défense…) sur une cible aérienne lente et basse (moins de 100 m/s, sous 1 000 m) l'abat une fois sur dix jusqu'à 1,5 km, moins au-delà (le quart à 3 km), de jour comme de nuit. Les mitrailleuses des chars gardent leur propre règle. |
+| **La réserve de feu** | Les munitions gardées en réserve (section 6.2.4) ne partent que sur votre ordre d'attaque. |
+
+:::conseil
+Contre des vagues de drones et de missiles de croisière, réglez « 1 » coup par cible aérienne : vos intercepteurs dureront deux fois plus longtemps. Gardez vos chasseurs en patrouille près des sites menacés : leur canon traite les drones lents sans gaspiller de missiles.
+:::

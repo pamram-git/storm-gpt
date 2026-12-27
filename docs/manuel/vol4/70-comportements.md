@@ -1,6 +1,6 @@
 # 7. Les tables de comportement
 
-Plusieurs tables règlent des automatismes **pour un camp entier, ou pour une unité de ce camp**, quel que soit le commandement du camp : emploi des armes, tactiques et logistique aériennes, immersion automatique des sous-marins. Elles s'appliquent dès la première seconde, avant toute décision de l'IA, et équivalent aux réglages que le joueur fait en cours de simulation dans les fenêtres de doctrine. S'y ajoutent les champs de mines posés avant le début et leurs chenaux, qui règlent le comportement des mines.
+Plusieurs tables règlent des automatismes **pour un camp entier, ou pour une unité de ce camp**, quel que soit le commandement du camp : emploi des armes, tactiques et logistique aériennes, immersion automatique des sous-marins. Elles s'appliquent dès la première seconde, avant toute décision de l'IA, et équivalent aux réglages que le joueur fait en cours de simulation dans les fenêtres de doctrine. S'y ajoutent les champs de mines posés avant le début et leurs chenaux, qui règlent le comportement des mines, les zones d'engagement et la réserve de feu de certaines unités.
 
 Les réflexes tactiques d'un camp entier (esquive, évitement des torpilles, fumigènes…) se coupent par la clé `reflexes` de `[[command]]` (5.8).
 
@@ -45,6 +45,8 @@ rounds = 8
 ```
 
 Le premier réglage fait tirer au camp rouge un seul missile par aéronef, et plus près (70 % de la portée) : économe et plus précis, mais exposé plus longtemps. Le second fait tirer à une frégate des salves de huit missiles contre les navires.
+
+**Interception des munitions.** Le réglage `rounds` du milieu `air`, quand il est écrit pour le camp ou pour l'unité, fixe aussi le nombre d'intercepteurs que le camp tire au plus sur une même munition en approche (missile de croisière, drone d'attaque) : 1 avec `rounds = 1`, 2 avec toute valeur supérieure. Sans ligne `air`, la limite reste de deux intercepteurs par munition (volume 2, 6.4.3). C'est une règle du jeu : `rounds = 1` ménage les intercepteurs contre des vagues de drones.
 
 | Message | Cause |
 |---|---|
@@ -287,3 +289,35 @@ Le premier réglage interdit au camp bleu tout tir automatique sur les contacts 
 | `roe_zone …: unknown roe "…" (free, tight, hold)` | règle inconnue |
 | `roe_zone …: a polygon zone needs at least 3 points [lat, lon] (… given)` | polygone de moins de trois points |
 | `roe_zone …: zone radius_km … (more than 0; or a polygon of 3 points or more)` | cercle sans rayon |
+
+## 7.8 La réserve de feu : `[[fire_reserve]]`
+
+:::fiche [[fire_reserve]]
+**Rôle** : fait garder à des unités une part de leurs munitions, que leur tir automatique ne dépense pas ; seul un ordre d'attaque peut les tirer.
+**Clés obligatoires** : `units`, `pct`.
+**Clés facultatives** : aucune.
+**Défauts** : sans ligne, aucune réserve.
+**Contrôles** : unités connues, part de 1 à 100.
+**Voir aussi** : volume 1 (6.2.4, 8.3).
+:::
+
+| Clé | Type | Valeurs | Rôle |
+|---|---|---|---|
+| `units` | liste de chaînes | noms d'unités | unités qui gardent une réserve, de tout camp |
+| `pct` | entier | 1 à 100 | part gardée de chaque arme, en pourcentage de ce que l'unité emporte au début, arrondie au-dessus |
+
+**Règle du jeu.** Chaque unité citée garde `pct` % de chacune de ses armes, compté sur son emport au chargement et arrondi au-dessus : avec `pct = 20` et huit Hellfire, elle en garde deux. Son tir automatique (armes libres, missions) s'arrête quand il ne lui reste que ces munitions ; un ordre d'attaque peut les tirer. La défense automatique contre les munitions en approche (volume 2, 6.4) n'en tient pas compte. Le joueur règle aussi la réserve de ses unités en cours de simulation (liste **Réserve de feu** de la fiche d'unité : aucune, 20, 50 ou 100 %) ; la réserve est enregistrée dans la sauvegarde.
+
+```toml
+# (extrait)
+[[fire_reserve]]
+units = ["Éclaireur 1", "Éclaireur 2"]
+pct = 20
+```
+
+Les deux hélicoptères gardent ainsi un cinquième de leurs missiles pour la cible que le joueur désignera, au lieu de tout tirer sur les premiers blindés rencontrés.
+
+| Message | Cause |
+|---|---|
+| `fire_reserve: pct … (1 to 100)` | part nulle ou supérieure à 100 |
+| `fire_reserve: no unit named "…"` | unité inconnue |

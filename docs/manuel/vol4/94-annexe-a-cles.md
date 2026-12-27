@@ -32,7 +32,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `[[ai]]`, `[[ai.intel]]` | tableau | 8.1, 8.2 | | `[[geopolitics.event]]` | sous-tableau | 9.1 |
 | `[[objective]]` | tableau | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | tableau | 7.1, 7.2 |
 | `[[event]]`, `[[event.condition]]` | tableau | 9.5 | | `[event.trigger]`, `[event.message]`, `[event.roe]` | sous-table | 9.5 |
-| `[[roe_zone]]` | tableau | 7.7 | | | | |
+| `[[roe_zone]]` | tableau | 7.7 | | `[[fire_reserve]]` | tableau | 7.8 |
 | `[briefing]`, `[briefing.blue]`, `[briefing.red]` | unique | 4.4.1 | | | | |
 | `[objective.zone]` | sous-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | tableau | 7.3, 7.4 |
 
@@ -54,6 +54,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `ahead_km` | `[[weather.front]]` | nombre | km → m | selon le type | bande devant la ligne | 11.1.3 |
 | `airdrop_at` | `[[unit]]` | [lat, lon] | ° → rad | — | aéronef porteur : largage de ses unités au passage du point | 5.2.9 |
 | `alert` (alias `alerte`) | `[[unit]]` | booléen | — | `false` | aéronef basé en alerte au sol : décolle dès qu'il reçoit un ordre | 5.2.3 |
+| `allowed` | `[[objective]]` | entier ≥ 0 | unités | 0 | « interdire » : tolérance, unités ennemies admises dans la zone | 10.2 |
 | `alt` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes (aussi `alt_m`, pas les deux) | 6.2 |
 | `alt_m` | `[[mission]]` | nombre | m | 6 000 | altitude des missions aériennes : alias de `alt`, qu'on écrit de préférence `alt` | 6.2 |
 | `alt_m` | `[[formation]]` | nombre | m | 6 000 | escadron en vol : altitude | 5.3 |
@@ -213,6 +214,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
 | `join` | `[[geopolitics.event]]` | chaîne | code ISO | — | effet : pays rallié | 9.1 |
+| `jitter_min` | `[event.trigger]`, `[[event.condition]]` | nombre ≥ 0 | min → s | 0 | `time` : décalage tiré au sort entre −N et +N minutes, selon la graine | 9.5.1 |
 
 ### K
 
@@ -314,6 +316,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
 | `patrol` | `[[unit]]` | chaîne | — | — | itinéraire parcouru en boucle | 5.2 |
+| `pct` | `[[fire_reserve]]` | entier 1–100 | % | obligatoire | part gardée de chaque arme, arrondie au-dessus | 7.8 |
 | `phase` | `[[objective]]` | entier ≥ 1 | — | 1 | phase | 10.2 |
 | `platform` | `[[unit]]` | chaîne | clé `dbs:` | obligatoire | plateforme | 5.2 |
 | `platforms` | `[[objective]]` | liste de clés ou noms | — | toutes | « détruire », « neutraliser » : plateformes visées | 10.2 |
@@ -454,6 +457,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `unit` | `[[sub_reflex]]` | chaîne | — | tout le camp | sous-marin du camp | 7.4 |
 | `unit` | `[[weapon_doctrine]]` | chaîne | — | tout le camp | unité du camp | 7.1 |
 | `units` | `[event.trigger]`, `[[event.condition]]` | liste de noms | — | — | `units_lost` : unités, formations ou lignes d'unités | 9.5.1 |
+| `units` | `[[fire_reserve]]` | liste de noms | — | obligatoire | unités qui gardent une réserve de feu | 7.8 |
 | `units` | `[[mission]]` | liste de noms | — | aucune | unités affectées | 6.2 |
 | `units` | `[[objective]]` | liste de noms | — | vide | « protéger » : unités | 10.2 |
 | `units` | `[[planned_target]]` | liste de noms | — | obligatoire | unités adverses connues | 5.9 |

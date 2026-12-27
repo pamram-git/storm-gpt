@@ -82,10 +82,10 @@ Quand la géopolitique est activée (chapitre 15), une ligne supplémentaire don
 Deux listes terminent l'onglet : « Objectifs bleu », puis « Objectifs rouge ». Chaque ligne donne :
 
 - le **nom** de l'objectif ;
-- sa **nature** et sa **valeur**, par exemple « protéger · valeur 30 » ; les natures possibles sont *tenir*, *prendre*, *interdire*, *détruire*, *protéger* et *durer* ;
+- sa **nature** et sa **valeur**, par exemple « protéger · valeur 30 » ; les natures possibles sont *tenir*, *prendre*, *interdire*, *détruire*, *neutraliser*, *protéger* et *durer* ;
 - son **état** : *en cours*, *atteint* ou *manqué*.
 
-Pendant la simulation, seuls les objectifs tranchés pour de bon changent d'état : un objectif *prendre*, *détruire* ou *durer* peut être atteint avant la fin, un objectif *protéger* peut être manqué avant la fin. Les objectifs *tenir* et *interdire*, et un objectif *protéger* qui n'a pas encore été manqué, restent *en cours* jusqu'à la fin de la simulation, où l'arbitre les juge.
+Pendant la simulation, seuls les objectifs tranchés pour de bon changent d'état : un objectif *prendre*, *détruire* ou *durer* peut être atteint avant la fin, un objectif *protéger* peut être manqué avant la fin, par la destruction d'une unité protégée (une unité seulement hors de combat ne le fait pas manquer). Les objectifs *tenir* et *interdire*, et un objectif *protéger* qui n'a pas encore été manqué, restent *en cours* jusqu'à la fin de la simulation, où l'arbitre les juge.
 
 Si un camp n'a pas d'objectif, sa liste l'indique. La fenêtre **Objectifs et phases** (chapitre 9) donne le détail des objectifs de votre camp en cours de simulation ; la façon de les définir dans un scénario est décrite dans le volume 4.
 

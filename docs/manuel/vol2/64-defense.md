@@ -58,17 +58,17 @@ Un avion de guet aérien ou un hélicoptère radar voit les missiles rasants bie
 
 :::fiche Défense contre les munitions
 **Déclenchement** : chaque seconde, pour chaque navire ou unité terrestre vivant, dès que son camp connaît une munition engageable (6.4.1 et 6.4.2).
-**Ce que fait l'unité** : elle classe les munitions connues de la plus proche à la plus lointaine (distance en trois dimensions, altitude de la munition comprise) et, pour chacune dans cet ordre, cherche parmi ses armes un intercepteur qui la couvre (6.4.4). Si elle en trouve un, elle tire **un** intercepteur sur cette munition, puis passe à la suivante. Elle saute une munition qui a déjà deux intercepteurs en vol ou en attente de tir de son camp. Pendant le vol, l'intercepteur est guidé sur la position de la munition tant que le camp la voit ; s'il la perd, il vole vers la dernière position connue.
+**Ce que fait l'unité** : elle classe les munitions connues de la plus proche à la plus lointaine (distance en trois dimensions, altitude de la munition comprise) et, pour chacune dans cet ordre, cherche parmi ses armes un intercepteur qui la couvre (6.4.4). Si elle en trouve un, elle tire **un** intercepteur sur cette munition, puis passe à la suivante. Elle saute une munition qui a déjà deux intercepteurs en vol ou en attente de tir de son camp (un seul si la doctrine du camp ou de l'unité fixe un coup par cible aérienne, voir le réglage). Pendant le vol, l'intercepteur est guidé sur la position de la munition tant que le camp la voit ; s'il la perd, il vole vers la dernière position connue.
 **Valeurs** :
 
 | Grandeur | Valeur |
 |---|---|
 | Rythme de décision | une fois par seconde |
-| Intercepteurs par munition | 2 au plus à la fois, pour tout le camp (hypothèse STORM) |
+| Intercepteurs par munition | 2 au plus à la fois, pour tout le camp ; 1 si « Coups par cible » aérien vaut 1 (règle du jeu) |
 | Intercepteurs tirés par arme et par décision | 1 |
 | Part de la portée employée | 90 % (40 % contre un missile balistique), hypothèses STORM |
 
-**Réglage** : automatique.
+**Réglage** : automatique. La liste « Coups par cible » du domaine aérien (6.1.5), quand vous la réglez pour le camp, ou la clé `rounds` de `[[weapon_doctrine]]` pour le camp ou l'unité, fixe aussi la limite d'intercepteurs par munition : « 1 coup(s) » la ramène à un, toute valeur supérieure la laisse à deux. Sur « défaut », elle reste à deux.
 **IA** : identique.
 **Journal** : Journal des engagements : « {0} tire {1} sur {2} », où {2} vaut « une munition en approche » ; puis « {0} de {1} abat {2} (passage {3} m) » ou « {0} de {1} manque {2} (passage {3} m) », où {0} est l'intercepteur, {1} l'unité qui l'a tiré et {2} la munition visée. Fenêtre Raisonnement de l'unité : « Dernier tir : {0}, il y a {1} s. »
 **Limites** : la limite de deux intercepteurs vaut pour tout le camp : deux navires voisins ne tirent pas chacun deux missiles sur la même munition. Elle vaut à chaque instant : quand un intercepteur a manqué, un autre peut partir, s'il en reste le temps.
@@ -138,7 +138,17 @@ Deux Aster 30 en vol sur le même Exocet le détruisent donc environ huit fois s
 **Réglage** : automatique.
 **IA** : identique.
 **Journal** : comme pour un missile.
-**Limites** : à 1 km, la dispersion et la manœuvre de la munition dépassent de loin la taille de la cible : un coup isolé n'a qu'une chance très faible de toucher. Dans STORM, les canons de défense rapprochée ajoutent peu à la défense : comptez sur vos missiles.
+**Limites** : à 1 km, la dispersion et la manœuvre de la munition dépassent de loin la taille de la cible : un coup isolé n'a qu'une chance très faible de toucher. Dans STORM, les canons de défense rapprochée ajoutent peu à la défense contre les missiles rapides : comptez sur vos missiles. Contre les drones lents, voir la fiche suivante.
+:::
+
+:::fiche Canon antiaérien terrestre contre une cible lente et basse
+**Déclenchement** : la rafale d'un canon d'une unité terrestre (canon antiaérien automoteur, site de défense, système canon-missile) arrive sur une cible aérienne, drone, leurre, munition rôdeuse ou avion, qui vole à moins de 100 m/s et à moins de 1 000 m.
+**Ce que fait l'unité** : la rafale abat la cible avec une chance forfaitaire, au lieu du modèle des rafales : 10 % jusqu'à 1,5 km de distance oblique, puis cette chance multipliée par le carré de 1,5 km divisé par la distance. Il n'y a pas de pénalité de nuit : ces canons pointent au radar ou à la caméra thermique.
+**Valeurs** : 10 % jusqu'à 1,5 km ; 2,5 % à 3 km ; seuils de 100 m/s et 1 000 m (règle du jeu, hypothèse STORM : le modèle des rafales ne donne qu'environ 1,4 % par rafale contre ces drones).
+**Réglage** : automatique.
+**IA** : identique.
+**Journal** : comme pour un canon ; les rafales d'un même tireur sur la même cible sont regroupées en une ligne (volume 1, 8.2).
+**Limites** : simplification de jeu, qui ne modélise aucun canon réel. Les mitrailleuses des chars gardent leur propre règle ; les cibles rapides ou hautes restent au modèle des rafales.
 :::
 
 ### 6.4.6 Les leurres des navires
@@ -189,7 +199,7 @@ Une défense est saturée quand des munitions arrivent sans qu'aucun intercepteu
 | Horizon et détection | une munition non vue n'est pas engagée ; le temps de tir commence à la détection | 6.4.2 |
 | Un intercepteur par arme et par seconde | chaque arme de l'unité ne prend qu'une munition par décision ; une unité qui n'a que deux armes antiaériennes engage au plus deux munitions nouvelles par seconde | hypothèse STORM |
 | Cadence du lanceur | un lanceur de missiles tire au rythme de la base, à défaut un missile toutes les 2 s (pour tous les missiles d'un même type, quel que soit le nombre de cellules) | donnée de la base, 2 s : hypothèse STORM |
-| Deux intercepteurs par munition | le camp ne double jamais au-delà ; une munition manquée près de l'impact ne reçoit pas de troisième chance à temps | hypothèse STORM |
+| Deux intercepteurs par munition | le camp ne double jamais au-delà (un seul avec « 1 coup(s) » par cible aérienne) ; une munition manquée près de l'impact ne reçoit pas de troisième chance à temps | hypothèse STORM, règle du jeu |
 | Canaux de conduite de tir | un missile semi-actif ou guidé par commande ne part que si un canal est libre, et l'occupe jusqu'à la fin de son vol ; à défaut de donnée, 2 canaux par unité | donnée de la base, 2 : hypothèse STORM |
 | Plus proche d'abord | les munitions lointaines attendent que les plus proches soient servies | hypothèse STORM |
 | Portée minimale | sous la portée minimale des missiles, seuls les canons tirent | donnée de la base |
@@ -224,5 +234,5 @@ Pour saturer une défense adverse, faites arriver vos munitions ensemble (heure 
 - pas de défense contre les obus, roquettes et mortiers non guidés, ni contre les torpilles ;
 - pas d'évaluation du tir : l'unité ne regarde pas si son premier intercepteur a touché avant d'en tirer un second (dans la limite de deux à la fois) ;
 - pas de priorité selon la cible de la munition : une munition qui vise un pétrolier est servie comme celle qui vise le porte-avions, dans l'ordre des distances ;
-- aucun réglage : vous ne pouvez ni désactiver la défense d'une unité, ni lui réserver des missiles.
+- peu de réglages : vous ne pouvez pas désactiver la défense d'une unité, et la réserve de feu (volume 1, 6.2.4) ne la retient pas ; seule la doctrine « Coups par cible » aérienne ramène la limite à un intercepteur par munition.
 :::

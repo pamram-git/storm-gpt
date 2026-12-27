@@ -94,12 +94,14 @@ Un point **●** sur le titre de l'onglet signale qu'un aéronef approche de son
 ### 6.2.4 L'onglet Tactique
 
 - **Attaque en cours** : présent seulement pendant une attaque ; il donne le contact visé et un bouton **Annuler l'attaque** (section 6.6) ;
-- **Engagement** : l'**Armement**, chaque arme avec ses munitions prêtes (et en réserve) et un bouton **Tirer** ;
+- **Engagement** : l'**Armement**, chaque arme avec ses munitions prêtes (et en réserve), les munitions gardées par la réserve de feu (« 2 en réserve ») et un bouton **Tirer** ; puis la liste **Réserve de feu** (ci-dessous) ;
 - **Règles** : les règles d'engagement de l'unité, **Libres**, **Restreintes** ou **Tenues**, avec leur origine, un bouton **hériter** quand l'unité a son propre réglage, et un choix par milieu de contact (aérien, surface, sous-marin, terrestre). Leur réglage est décrit au chapitre 8 ;
 - **Tactiques aériennes** pour un aéronef, **Immersion des sous-marins** pour un sous-marin, **Artillerie** pour une pièce d'artillerie : des réglages propres à l'unité, chacun sur « hériter », « actif » ou « inactif » ; leur effet est expliqué au volume 2 ;
 - **Émissions** (section 6.7), puis les lignes **Capteurs** (carré plein : en service, carré creux : éteint, couleur ambre : il émet), **Réflexes** et **Brouillage** (un bouton de mise en marche par famille de brouilleurs quand l'unité en porte plusieurs, volume 2, 8.2).
 
 Un point **●** sur le titre de l'onglet signale que le raisonnement de l'unité contient une alerte (tir retenu par ses règles, munitions épuisées, esquive…).
+
+**La réserve de feu.** La liste **Réserve de feu**, sous l'armement d'une de vos unités, propose **Aucune**, **20 %**, **50 %** et **100 %**. L'unité garde alors cette part de chacune de ses armes, calculée sur ce qu'elle emporte au moment du choix et arrondie au-dessus : avec 20 % et huit Hellfire, elle en garde deux. Ces munitions ne partent pas par le tir automatique (armes libres, missions) ; seul un ordre d'attaque de votre part peut les tirer (section 6.6). C'est une règle du jeu pour garder de quoi frapper une cible que vous choisirez : une batterie ou un drone armé ne vide pas son emport sur les premiers contacts venus. Pour tenir compte de munitions tirées ou rechargées depuis, choisissez de nouveau la part voulue ; **Aucune** lève la réserve. La défense automatique contre les munitions en approche (volume 2, 6.4) n'en tient pas compte. Un scénario peut fixer une réserve dès le début (volume 4, 7.8).
 
 ### 6.2.5 L'onglet Matériel
 
@@ -178,7 +180,7 @@ Le titre donne les coordonnées du point. Les entrées :
 | Entrée | Effet |
 |---|---|
 | Aller ici (N) | envoie la sélection à ce point (section 6.5) ; grisé sans sélection |
-| Nouvelle mission ici | crée une mission centrée sur ce point, du type choisi dans la liste, et y affecte la sélection (chapitre 9) |
+| Nouvelle mission ici | ouvre la création d'une mission du type choisi dans la liste, dans la fenêtre Missions et objectifs, avec ce point pour centre de la zone ; vous y réglez la mission, puis tracez son rayon sur la carte (chapitre 9, section 9.1.2) |
 | Eau ou terrain ici | ouvre la bulle d'information du point (chapitre 5, section 5.1.4) |
 | Centrer | centre la carte sur le point |
 
@@ -236,6 +238,8 @@ Trois gestes lancent une attaque, et un quatrième l'annule :
 **Attaquer avec…** ouvre une liste : chaque arme de l'unité pouvant viser ce genre de cible, avec sa portée, et une ligne par salve (1, 2 ou 4, dans la limite des munitions prêtes). Une arme grisée indique pourquoi elle ne peut pas tirer (cible trop proche ou hors de portée) ; si aucune arme ne convient, la liste le dit. Avec plusieurs unités sélectionnées, **Maj+F1** propose les armes de la première.
 
 Le bouton **Tirer** de la fiche ouvre un petit panneau « Tirer : » suivi du nom de l'arme. Il donne le nombre de munitions prêtes et la liste des contacts, du plus proche au plus éloigné, avec leur distance : pour chaque contact à portée, trois boutons **1**, **2** et **4** choisissent la salve ; les autres sont marqués « hors de portée ».
+
+Un ordre d'attaque peut tirer les munitions que l'unité garde en réserve de feu (section 6.2.4) : la réserve ne retient que son tir automatique.
 
 Les états d'armes et le journal des engagements sont présentés au chapitre 8 ; ce que deviennent les tirs est expliqué au volume 2, chapitre 6.
 

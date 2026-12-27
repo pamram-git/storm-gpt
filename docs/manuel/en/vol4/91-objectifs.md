@@ -11,9 +11,9 @@ The referee examines each objective once per second, on the real state of the wo
 :::fiche [[objective]]
 **Role**: an objective of a side, with its value and its phase.
 **Required keys**: `side`, `name`, `kind`; depending on the type: `zone`, `units`, `until_min`.
-**Optional keys**: `zone`, `domains`, `platforms`, `units`, `until_min`, `value`, `phase`.
-**Defaults**: `value = 1`; `phase = 1`; `platforms` empty (all platforms); `domains` empty.
-**Checks**: known side and type, zone present, known domains, platforms and units, deadline present (10.6).
+**Optional keys**: `zone`, `domains`, `allowed`, `platforms`, `units`, `until_min`, `value`, `phase`.
+**Defaults**: `value = 1`; `phase = 1`; `platforms` empty (all platforms); `domains` empty; `allowed = 0`.
+**Checks**: known side and type, zone present, known domains, platforms and units, deadline present, `allowed` only for “deny” (10.6).
 **See also**: 2.7 (Objectives tab), volume 3 (8.3).
 :::
 
@@ -24,6 +24,7 @@ The referee examines each objective once per second, on the real state of the wo
 | `kind` | string | — | required | type (10.2.1) |
 | `zone` | zone (6.2.3) | — | — | zone of the objective: circle or polygon |
 | `domains` | list | — | empty | “deny”: denied domains |
+| `allowed` | integer | units | 0 | “deny”: tolerance, number of enemy units allowed in the zone |
 | `platforms` | list of keys or names | — | empty | “destroy”, “neutralise”: targeted platforms |
 | `units` | list of unit names | — | empty | “protect”: units to protect |
 | `until_min` | number | min | — | “endure”: deadline, in minutes after the start |
@@ -36,15 +37,29 @@ The referee examines each objective once per second, on the real state of the wo
 |---|---|---|---|
 | `tenir` (`hold`) | no enemy land unit in the zone | at the end, if an enemy land unit is in the zone | `zone` |
 | `prendre` (`take`) | land units of the side are in the zone and no enemy land unit is there | at the end, if it is not achieved | `zone` |
-| `interdire` (`deny`) | no enemy unit of the chosen domains in the zone | at the end, if it is not achieved | `zone`, `domains` |
+| `interdire` (`deny`) | at most `allowed` enemy units of the chosen domains in the zone (none by default) | at the end, if it is not achieved | `zone`, `domains`, `allowed` |
 | `detruire` (`détruire`, `destroy`) | no targeted enemy unit left in the zone | at the end, if it is not achieved | `zone`, `platforms` |
 | `neutraliser` (`neutralise`, `neutralize`) | no targeted enemy unit in the zone is in action: all are destroyed or out of action; judged at every moment | at the end, if it is not achieved at that moment | `zone`, `platforms` |
-| `proteger` (`protéger`, `protect`) | all the named units are alive | one of them is destroyed | `units` |
+| `proteger` (`protéger`, `protect`) | all the named units are alive, even out of action | one of them is destroyed | `units` |
 | `durer` (`endure`) | the deadline is reached | at the end, if the deadline is not reached | `until_min` |
 
 **Land units** means land vehicles and systems that move: tanks, combat vehicles, launchers, mobile radars. Fixed installations do not count: a runway or a buried command post does not “hold” a zone and does not prevent it from being taken.
 
 **“Deny”** judges the domains of `domains`: `air`, `surface`, `sous-marin` (`subsurface`), `terre` (`land`). A “deny” objective **without** a domain denies every domain.
+
+**The tolerance of “deny”.** The key `allowed = N` accepts up to N enemy units of the chosen domains in the zone: the objective is achieved as long as there are no more than N, and must stay so for one hour without a break, as without a tolerance (10.3); the unit too many resets the count. Without `allowed`, or with `allowed = 0`, no enemy unit is accepted. The key is refused on another type of objective. It is an objective to give when a perfect barrier is out of reach: a few drones or a fast boat getting through do not lose it all. The player has the same setting (**Tolerance** field, volume 1, 9.3.2), and STORM Editor offers it in the objective's card (13.3).
+
+```toml
+# (excerpt)
+[[objective]]
+side = "blue"
+name = "Deny the Gulf of Gdańsk"
+kind = "interdire"
+domains = ["surface", "sous-marin"]
+allowed = 2
+zone = { lat = 54.55, lon = 18.95, radius_km = 30 }
+value = 10
+```
 
 **“Destroy”** targets the enemy units present in the zone, of all platforms or only of those listed in `platforms` (database keys, or exact names). The objective is achieved when none are left in the zone: destroyed, or gone out of the zone. In the editor, `platforms` is set with the **Platforms targeted** list.
 
@@ -72,7 +87,7 @@ platforms = ["dbs:ground:s-400-tel", "dbs:ground:92n6e"]
 value = 20
 ```
 
-**“Protect”** names units by their name (numbered for a unit with a `count` greater than 1). The objective is missed as soon as one of them is destroyed. For an AI side, it designates a defensive zone of 20 km around the units to protect that are still alive (volume 3, 8.3.1).
+**“Protect”** names units by their name (numbered for a unit with a `count` greater than 1). The objective is missed as soon as one of them is destroyed. **Game rule**: only destruction counts; a unit out of action but repairable, a facility out of service for instance, remains protected. In the player's Missions and objectives window, the objective is served when each of its living units is assigned to a mission under way or waiting (volume 1, 9.1.1). For an AI side, it designates a defensive zone of 20 km around the units to protect that are still alive (volume 3, 8.3.1).
 
 **“Endure”** has neither zone nor unit: it is achieved at the `until_min` deadline. It is the objective of a side that must hold out until a given time; the AI does not plan it.
 
@@ -168,6 +183,7 @@ Balance the values between the sides. If only one side has objectives, the other
 | `objective …: no platform "…" in the base` | unknown targeted platform |
 | `objective …: no unit named "…"` | unknown unit to protect |
 | `objective …: until_min needed` | “endure” without a deadline |
+| `objective …: allowed is for interdire only` | `allowed` on an objective that is not “deny” |
 | `end: give at or hours, not both` | `at` and `hours` together |
 | `end: … is not after the start` | `at` earlier than or equal to the start |
 | `end: hours must be positive` | zero or negative duration |

@@ -42,10 +42,26 @@ La colonne de gauche, **Objectifs**, porte le nombre d'objectifs de votre camp e
 Chaque objectif tient en quelques lignes :
 
 - un **cadenas** devant le nom d'un objectif du scénario, la pastille **À moi** après celui d'un objectif que vous avez créé ;
-- le bouton **⌖** (**Localiser**), qui centre la carte sur sa zone, et, pour vos objectifs, le bouton **✕** qui le retire ;
+- le bouton **⌖** (**Localiser**), qui centre la carte sur sa zone, et, pour vos objectifs, le bouton **✎** (**Modifier cet objectif**, section 9.3.3) et le bouton **✕** qui le retire ;
 - son type, sa valeur et son état : **en cours**, **atteint** ou **manqué** ;
+- son **avancement en chiffres**, sur une ligne à part (tableau ci-dessous) ;
 - les **missions qui y concourent** (section 9.1.8), un bouton chacune, suivies de ⏹ pour celles qui s'arrêteront une fois l'objectif tranché ; un clic ouvre le détail de la mission ;
-- pour un objectif en cours que plus aucune mission ne sert, la mention **⚠ Aucune mission ne le sert** et le bouton **Planifier**, qui ouvre la création d'une mission de **frappe** rattachée à cet objectif.
+- pour un objectif en cours que plus aucune mission ne sert, la mention **⚠ Aucune mission ne le sert** et le bouton **Planifier**, qui ouvre la création d'une mission de **frappe** rattachée à cet objectif. La mission que vous tracez ensuite sur la carte est rattachée à l'objectif, où que soit sa zone.
+
+Une mission « sert » un objectif quand elle lui est rattachée (section 9.1.8) et qu'elle est en cours ou en attente. Un objectif **protéger** est aussi servi quand chacune des unités qu'il protège, encore en vie, est affectée à une mission en cours ou en attente, quelle qu'elle soit : un ravitailleur escorté, un avion de brouillage dans un paquet. Il ne porte alors pas l'alerte.
+
+**L'avancement** se lit ainsi selon le type :
+
+| Type | Exemple | Ce que disent les chiffres |
+|---|---|---|
+| détruire | « 2/5 détruits » | unités ennemies visées détruites, sur celles qui sont ou étaient dans la zone |
+| neutraliser | « 3/4 hors de combat » | unités ennemies visées détruites ou hors de combat |
+| protéger | « 1/1 en vie » | unités protégées encore en vie |
+| tenir, interdire | « 1 ennemie(s) dans la zone, 2 tolérée(s) · tenu 25/60 min » | unités ennemies dans la zone, nombre toléré (0 sans tolérance), temps tenu sans interruption sur l'heure demandée |
+| prendre | « 2 unité(s) à vous, 0 ennemie(s) dans la zone » | vos unités terrestres et les unités terrestres ennemies dans la zone |
+| durer | « 95 min restantes » | temps jusqu'à l'échéance |
+
+Un objectif détruire ou neutraliser sans aucune cible affiche « aucune cible dans la zone ». Ces chiffres sont ceux de l'arbitre : ils comptent les unités réelles, même celles que votre camp n'a pas détectées, comme l'état de l'objectif lui-même. Le même avancement figure sur la carte, à côté de la zone de l'objectif (section 9.1.9).
 
 **Un clic sur un objectif filtre les missions** : la colonne centrale ne montre plus que celles qui le servent, et son titre porte le nom de l'objectif suivi de **✕**, qui retire le filtre. Un second clic sur l'objectif le retire aussi.
 
@@ -98,7 +114,7 @@ Le bouton d'action, en bas à droite, dépend du type ; **Annuler** referme la f
 
 La mission créée reçoit un nom court formé d'un code et d'un numéro, par exemple **CAP-1** pour une patrouille aérienne ; elle prend place dans la liste et son détail s'affiche. Pendant le tracé sur la carte, la fenêtre se réduit si elle occupait tout l'écran. Une **escorte** ou un **soutien** rejoint le paquet (groupe de coordination, section 9.1.7) de la mission qu'il suit.
 
-La fenêtre n'est pas le seul moyen de créer une mission : le menu radial, sur un point de la carte, propose **Nouvelle mission ici**, qui crée une mission de 20 km de rayon centrée sur ce point et y affecte la sélection (section 6.3.3). Sa liste offre quatorze types : patrouille aérienne, balayage, frappe, guet aérien, ravitaillement en vol, soutien électronique, reconnaissance, patrouille de surface, patrouille anti-sous-marine, minage, chasse aux mines, dragage, attaque et défense. Les réglages prennent leur valeur par défaut. Le menu d'une de vos unités et la bulle d'information d'un point de la carte ouvrent aussi la création (section 9.1.9).
+La fenêtre s'ouvre aussi depuis la carte. Le menu radial, sur un point de la carte, propose **Nouvelle mission ici** (section 6.3.3), avec quatorze types : patrouille aérienne, balayage, frappe, guet aérien, ravitaillement en vol, soutien électronique, reconnaissance, patrouille de surface, patrouille anti-sous-marine, minage, chasse aux mines, dragage, attaque et défense. Le choix d'un type ouvre cette fenêtre de création, sur ce type, avec le point retenu comme **centre de la zone** : l'en-tête porte ses coordonnées après le signe ⌖ (« ⌖ 54°36′N 018°12′E ») et un bouton **✕** (**Tracer la zone ailleurs**) qui oublie ce point. Vous réglez l'altitude, les cibles ou la case **y affecter la sélection** comme d'habitude, puis **Tracer la zone sur la carte** : un cercle de 20 km en tirets s'affiche autour du point, et un message rappelle le geste (« Mission … centrée sur le point choisi : appuyez n'importe où pour le rayon, ou glissez (Échap : renoncer) »). Le rayon est la distance entre le centre et l'endroit où vous appuyez, ou relâchez après un glissé, 2 km au moins. La bulle d'information d'un point de la carte et le menu d'une de vos unités ouvrent aussi la création (section 9.1.9).
 
 #### Couverture et soutien
 
@@ -143,6 +159,8 @@ Sous la liste, le cadre **Aéronefs disponibles** montre vos aéronefs sans miss
 
 Deux autres gestes affectent des unités à une mission existante : le bouton **Affecter la sélection (n)** de la rubrique **Unités** du détail (section 9.1.5), et, sur la carte, l'entrée **Mission** du menu d'une de vos unités (section 6.3.2) ou **Ajouter des aéronefs** du menu de la zone (section 9.1.9). Pour retirer une unité de sa mission : **U** (**Commandement › Quitter sa mission**), ou **Quitter sa mission** dans le menu d'une unité.
 
+Une unité n'a qu'une mission : l'affecter à une autre la retire de la sienne. Pendant le glissé, l'étiquette qui suit le pointeur nomme la mission quittée (« quitte CAP-1 ») ; après l'affectation, la barre du bas, le journal et le bandeau de la carte le disent (« F-16C 1 retiré de CAP-1 (désormais dans CAP-2) »).
+
 Une affectation que la simulation refuse est expliquée dans la barre du bas : un aéronef ne peut pas recevoir une mission terrestre de défense, de freinage ou de couverture, et seul un ravitailleur peut tenir une mission de ravitaillement en vol.
 
 ### 9.1.5 Le détail d'une mission
@@ -158,15 +176,17 @@ La colonne de droite montre la mission choisie dans la liste (par défaut, la pr
 | Réglage | Prise d'effet |
 |---|---|
 | **Type** (suivi de la mission escortée pour une escorte) | — |
-| **Altitude** | Fixé à la création |
-| **Zone** (rayon) | Fixé à la création |
+| **Altitude** : un champ en mètres, de 30 à 20 000 | Immédiat (touche **Entrée**) |
+| **Zone** (rayon) et le bouton **Redessiner sur la carte** | Immédiat |
 | **Emport *type*** : une liste par type d'avion, **libre (choix automatique)** ou une configuration publiée | Après l'atterrissage |
+
+**Changer la zone ou l'altitude en cours de route.** Pour une mission en cours ou en attente, l'altitude se tape dans son champ et part à la touche **Entrée** (**Échap** rend la valeur en vigueur) ; la zone de messages confirme « … : nouvelle altitude envoyée. ». Les avions en route ou en station prennent aussitôt la nouvelle altitude. **Redessiner sur la carte** fait tracer une nouvelle zone, avec le geste de la création (appui au centre, glissé jusqu'au bord, rayon de 1 à 500 km ; **Échap** annule) ; les unités déjà affectées s'y dirigent, et une zone tracée en polygone redevient un cercle. Un plan de vol que vous avez modifié (section 9.1.6) est gardé tel quel. La zone d'une escorte, d'un ravitaillement, d'un convoyage, d'une couverture, d'un soutien, d'une mission de minage ou de déminage et d'un soutien électronique sur un axe ne se déplace pas : la ligne garde la mention « Fixé à la création ». Une mission terminée ne se modifie plus.
 
 **L'état.** Une ligne dit si tout va bien (« ● Plan correct », ou ce qu'attend une mission en attente) ou énumère ce qui ne va pas, après ⚠ : retard, avions manquants, condition impossible, mission sans unités. Un clic la déplie : heure sur l'objectif en vigueur et son origine (choisie ou calculée par les départs), liens de la mission, avancement d'une mission navale, lanceurs sélectionnés, groupe date-heure du début.
 
 **Les rubriques**, repliables, viennent ensuite selon le type : **Planification**, **Logistique aérienne**, **Plan de vol** (section 9.1.6), **Liens** (9.1.7), **Objectif** (9.1.8), puis **Unités · n**, ouverte par défaut. Cette dernière porte les boutons **Affecter la sélection (n)** et **Sélectionner ses unités**, et un tableau de ses unités (**Unité**, **Carburant**, **Munitions**, **Tâche**) ; un clic sur une ligne sélectionne l'unité et centre la carte sur elle. Une mission terminée ne montre que ses unités.
 
-**Le pied** porte **Abandonner la mission** (effet immédiat, après confirmation) et, pour une frappe ou une suppression des défenses, **Nouvelle frappe** : une nouvelle frappe sur la même zone, de même rayon et à la même altitude, rattachée au même objectif. Le bouton reste offert quand la mission est terminée : c'est le moyen le plus rapide de frapper à nouveau une cible manquée.
+**Le pied** porte **Abandonner la mission** (effet immédiat, après confirmation) et, pour une frappe ou une suppression des défenses, **Nouvelle frappe** : une nouvelle frappe sur la même zone, de même rayon, avec le même contour si la zone était un polygone, à la même altitude, sur les mêmes cibles (surface, terrestre) et rattachée au même objectif. Le bouton reste offert quand la mission est terminée : c'est le moyen le plus rapide de frapper à nouveau une cible manquée.
 
 ### 9.1.6 Planification, logistique aérienne et plan de vol
 
@@ -202,7 +222,7 @@ La rubrique **Objectif**, dans le détail de toute mission en cours ou en attent
 - **Continuer** (par défaut) : la mission se poursuit quand l'objectif est tranché ;
 - **S'arrêter** : la mission se termine dès que l'objectif est tranché, **accomplie** s'il est atteint, **annulée** s'il a échoué. Ses avions rentrent à leur base, ses autres unités s'arrêtent, et le journal l'indique (« Mission … terminée : objectif … atteint »).
 
-Un objectif **tenir** ou **interdire** est atteint après avoir tenu une heure sans interruption ; tout objectif d'une phase dépassée compte comme atteint ; un objectif **protéger** échoue à la perte d'une unité protégée et n'est atteint qu'au passage de sa phase. Une mission accomplie sur son objectif déclenche les missions enchaînées qui l'attendent (9.1.7).
+Un objectif **tenir** ou **interdire** est atteint après avoir tenu une heure sans interruption ; tout objectif d'une phase dépassée compte comme atteint ; un objectif **protéger** échoue à la destruction d'une unité protégée et n'est atteint qu'au passage de sa phase. Une mission accomplie sur son objectif déclenche les missions enchaînées qui l'attendent (9.1.7).
 
 Dans l'en-tête du détail, une mission rattachée porte le nom de son objectif après le signe ◎, suivi de ⏹ si elle doit s'arrêter ; la colonne des objectifs la cite sous le sien. Les missions que l'IA adverse crée se rattachent d'elles-mêmes à l'objectif de leur camp le plus proche de leur zone.
 
@@ -210,7 +230,9 @@ Dans l'en-tête du détail, une mission rattachée porte le nom de son objectif 
 
 ![La zone de la mission CAP-1 sur la carte : un cercle à la couleur de votre camp, avec son nom, son type et son nombre d'unités](img/mission-map.webp)
 
-Les zones de vos missions sont dessinées en permanence sur la carte, à la couleur de votre camp, avec une étiquette au centre : nom, type et, entre parenthèses, le nombre d'unités. Une zone sans unité est plus pâle. Une mission en attente est tracée en tirets, plus pâle encore, avec la mention « en attente ». Une fine ligne en tirets relie la zone d'une mission à celle de chaque mission enchaînée après elle (section 9.1.7). Les hippodromes de ravitaillement en vol et de guet aérien ont un tracé propre, décrit par la légende de la carte (section 5.8).
+Les zones de vos missions sont dessinées en permanence sur la carte, à la couleur de votre camp, avec une étiquette au centre : nom, type, entre parenthèses le nombre d'unités, puis le rayon (« CAP-1 · patrouille aérienne (2) · 16 km »). Une zone sans unité est plus pâle. Une mission en attente est tracée en tirets, plus pâle encore, avec la mention « en attente ». Une fine ligne en tirets relie la zone d'une mission à celle de chaque mission enchaînée après elle (section 9.1.7). Les hippodromes de ravitaillement en vol et de guet aérien ont un tracé propre, décrit par la légende de la carte (section 5.8).
+
+**Les zones des objectifs.** Les zones des objectifs de votre camp sont tracées en tirets, avec une étiquette au centre : « ◎ », le nom, le type et l'avancement (section 9.1.1), par exemple « ◎ Port de Gdynia · interdire · 1 ennemie(s) dans la zone, 2 tolérée(s) · tenu 12/60 min ».
 
 **La ligne de largage.** Une frappe à distance de sécurité (section 9.1.6) ajoute un cercle fin en tirets autour du centre de sa zone, au rayon de la distance de largage, avec une petite étiquette à son point nord : « Ligne de largage · STRIKE-1 · 40 km ».
 
@@ -232,9 +254,9 @@ La couche **Missions** du menu **Affichage** ajoute, en mode Ares seulement, les
 **Créer depuis la carte.** Deux autres gestes ouvrent la création dans la fenêtre :
 
 - dans le menu d'une de vos unités, **Nouvelle mission** liste les types que la sélection peut accomplir ; le choix ouvre la création sur ce type (section 6.3.2) ;
-- un clic droit sur un point vide de la carte ouvre sa bulle d'information, qui porte en tête deux boutons, **Nouvelle mission ici…** et **Nouvel objectif ici…**.
+- un clic droit sur un point vide de la carte ouvre sa bulle d'information, qui porte en tête deux boutons, **Nouvelle mission ici…** et **Nouvel objectif ici…**. Le premier ouvre la création d'une mission centrée sur ce point, comme l'entrée **Nouvelle mission ici** du menu radial (section 9.1.2) ; le second ouvre la création d'un objectif.
 
-Dans les deux cas, la zone se trace ensuite sur la carte, comme depuis la fenêtre.
+Dans tous les cas, la zone se trace ensuite sur la carte, comme depuis la fenêtre.
 
 ## 9.2 Le plan des missions
 
@@ -260,18 +282,45 @@ Les objectifs sont rangés par phase, la phase en cours ouverte (section 9.1.1).
 
 Sous un objectif, un bouton par mission qui y concourt (section 9.1.8), suivi de ⏹ pour celles qui s'arrêteront une fois l'objectif tranché ; un clic sur l'une d'elles ouvre son détail. Un objectif en cours qu'aucune mission ne sert le signale et propose le bouton **Planifier**.
 
-La phase en cours est rappelée dans la barre du haut de la fenêtre. Les objectifs du scénario sont aussi présentés au briefing (chapitre 1) et jugés au débriefing (chapitre 16). Un scénario peut aussi fixer des objectifs **neutraliser** (mettre hors de combat les sites d'une zone) ; vous ne pouvez pas en créer vous-même (volume 4, chapitre 10).
+La phase en cours est rappelée dans la barre du haut de la fenêtre. Les objectifs du scénario sont aussi présentés au briefing (chapitre 1) et jugés au débriefing (chapitre 16). Ce que demande chaque type est rappelé ci-dessous ; le jugement complet figure au volume 4, chapitre 10.
+
+| Type | Atteint quand… | Manqué quand… |
+|---|---|---|
+| tenir | aucune unité terrestre ennemie dans la zone, une heure sans interruption | à la fin, si une unité terrestre ennemie est dans la zone |
+| prendre | vos unités terrestres sont dans la zone et aucune unité terrestre ennemie n'y est | à la fin, s'il n'est pas atteint |
+| interdire | au plus le nombre toléré d'unités ennemies des milieux choisis dans la zone (aucune sans tolérance), une heure sans interruption | à la fin, s'il n'est pas atteint |
+| détruire | plus aucune unité ennemie visée dans la zone | à la fin, s'il n'est pas atteint |
+| neutraliser | toutes les unités ennemies visées de la zone sont détruites ou hors de combat ; jugé à chaque instant | à la fin, s'il n'est pas atteint à ce moment |
+| protéger | toutes les unités protégées sont en vie | l'une d'elles est **détruite** |
+| durer | l'échéance est atteinte | à la fin, si l'échéance n'est pas atteinte |
+
+**Règle du jeu pour « protéger ».** Seule la destruction fait échouer l'objectif. Une unité protégée hors de combat mais réparable (une installation hors service, un radar en panne, un véhicule immobilisé) compte encore comme protégée : l'objectif reste tenu tant qu'elle n'est pas détruite.
+
+**La tolérance d'« interdire ».** Un objectif interdire peut tolérer quelques unités ennemies : avec une tolérance de 2, il tient tant qu'il n'y a pas plus de deux unités ennemies des milieux choisis dans la zone. Il faut, comme sans tolérance, que cela dure une heure sans interruption ; une troisième unité qui entre remet le compte à zéro. C'est l'objectif à donner quand un barrage parfait est hors de portée : un drone isolé ou une vedette qui se glisse dans la zone ne fait pas tout perdre.
 
 ### 9.3.2 Créer un objectif
 
-Le bouton **+ Objectif** (ou la touche **O**) ouvre la fenêtre de création **Nouvel objectif**. Elle propose six types : **tenir**, **prendre**, **interdire**, **détruire**, **protéger** et **durer**. Deux champs les accompagnent tous : **Valeur** (0 à 1 000, par pas de 10 ; 100 par défaut), qui pèse dans le score, et **Phase** (0 à 9, la phase en cours par défaut). Une ligne rappelle ce que demande le type choisi (« Aucune unité terrestre ennemie dans la zone » pour tenir, par exemple).
+Le bouton **+ Objectif** (ou la touche **O**) ouvre la fenêtre de création **Nouvel objectif**. Elle propose sept types : **tenir**, **prendre**, **interdire**, **détruire**, **neutraliser**, **protéger** et **durer**. Deux champs les accompagnent tous : **Valeur** (0 à 1 000, par pas de 10 ; 100 par défaut), qui pèse dans le score, et **Phase** (0 à 9, la phase en cours par défaut). Une ligne rappelle ce que demande le type choisi (« Aucune unité terrestre ennemie dans la zone » pour tenir, par exemple).
 
-- **tenir**, **prendre**, **interdire** et **détruire** portent sur une zone : le bouton **Tracer la zone sur la carte** fait tracer la zone comme pour une mission (appui au centre, glissé pour le rayon) ; la zone de messages confirme « Objectif créé ». Pour **interdire**, quatre cases choisissent les milieux interdits : aérien, surface, sous-marin, terrestre.
+- **tenir**, **prendre**, **interdire**, **détruire** et **neutraliser** portent sur une zone : le bouton **Tracer la zone sur la carte** fait tracer la zone comme pour une mission (appui au centre, glissé pour le rayon) ; la zone de messages confirme « Objectif créé ». Pour **interdire**, quatre cases choisissent les milieux interdits (aérien, surface, sous-marin, terrestre) et le champ **Tolérance**, de 0 à 1 000 (0 par défaut), le nombre d'unités ennemies tolérées dans la zone (section 9.3.1). **Neutraliser** vise toutes les unités ennemies de la zone, quel que soit leur milieu : elles doivent être détruites ou hors de combat (« Mettre hors de combat les forces ennemies de la zone »).
 - **protéger** porte sur les unités sélectionnées : le bouton **Protéger la sélection (n)** crée un objectif par unité ; il est grisé sans sélection.
 - **durer** demande une **Durée (min)** et se crée par **Créer l'objectif**.
 
 La bulle d'information d'un point de la carte propose aussi **Nouvel objectif ici…** (section 9.1.9). **Annuler** ou **Échap** referme la création.
 
+### 9.3.3 Modifier un objectif
+
+Le bouton **✎** (**Modifier cet objectif**) n'apparaît que sur les objectifs que vous avez créés, ceux qui portent la pastille **À moi** ; les objectifs du scénario, marqués d'un cadenas, ne se modifient pas. Il déplie sous l'objectif un petit formulaire ; un second clic sur ✎ le replie. L'objectif garde son type ; le formulaire propose ce que ce type permet :
+
+| Champ | Types | Effet |
+|---|---|---|
+| **Valeur**, **Phase** | tous | comme à la création (section 9.3.2) |
+| **Rayon (km)**, de 0,5 à 500, et le bouton **Redessiner la zone** | objectifs à zone | change le rayon autour du même centre, ou fait tracer une nouvelle zone sur la carte, avec le geste de la création |
+| **Tolérance** | interdire | nombre d'unités ennemies tolérées dans la zone, de 0 à 1 000 |
+| **Minutes restantes** | durer | temps jusqu'à la nouvelle échéance, compté à partir de maintenant |
+| **Protéger plutôt l'unité sélectionnée** | protéger | case à cocher : l'objectif protège l'unité de votre camp sélectionnée (une seule) au lieu de la sienne |
+
+**Appliquer** envoie les changements et referme le formulaire, **Annuler** le referme sans rien changer ; après un nouveau tracé de la zone, la zone de messages confirme « Objectif modifié ». Un nouveau rayon ou une nouvelle zone remet à zéro le temps tenu d'un objectif tenir ou interdire : l'heure sans interruption recommence. Un changement que la simulation refuse est expliqué dans la barre du bas.
 ## 9.4 Doctrine et ROE
 
 La fenêtre **Doctrine et ROE** règle les consignes à trois niveaux : le **camp**, chaque **mission** et chaque **formation**. Le quatrième niveau, l'unité, se règle dans sa fiche (onglet Tactique, section 6.2.4). Son titre indique combien d'unités ont un réglage propre.

@@ -97,3 +97,10 @@ Rules for every translator of the manual. Consistency across the four volumes ma
 | règle forfaitaire (missiles air-air) | flat rule |
 | tutoriel, fiche illustrée | tutorial, illustrated guide |
 | défense de zone (radar de 80 km et plus) | area air defence |
+| réserve de feu (fiche d'unité, `[[fire_reserve]]`) | fire reserve |
+| tolérance (objectif interdire, clé `allowed`) | tolerance |
+| avancement (d'un objectif, en chiffres) | progress |
+| perdu de vue (munition ennemie) | lost from sight |
+| Regrouper les répétitions | Fold repeats |
+| Redessiner sur la carte (zone de mission) / Redessiner la zone (objectif) | Redraw on map / Redraw the zone |
+| heure aléatoire (`jitter_min`) | random time |

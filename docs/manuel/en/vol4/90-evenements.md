@@ -201,7 +201,7 @@ The trigger and each condition have the same form: a `type` key and the keys of 
 
 | `type` | Keys | True when |
 |---|---|---|
-| `time` (`heure`) | `at` (UTC time) or `after_min` (minutes after the start) | the time is reached |
+| `time` (`heure`) | `at` (UTC time) or `after_min` (minutes after the start); `jitter_min` (optional) | the time is reached |
 | `units_lost` (`unites_perdues`) | `units` (names of unit lines, formations or units), `count` | at least `count` of the units listed are lost; all of them by default |
 | `side_losses` (`pertes`) | `side`, `count` (1 by default), `domains` | the side has lost at least `count` units of the domains listed (all by default) |
 | `zone_entered` (`zone`) | `side`, `zone`, `count` (1 by default), `domains` | at least `count` living units of the side, of the domains listed, are in the zone |
@@ -211,6 +211,16 @@ The trigger and each condition have the same form: a `type` key and the keys of 
 - The domains are those of the objectives: `air`, `surface`, `subsurface` (`sous-marin`), `land` (`terre`).
 - `outcome` is `achieved` (`atteint`), `failed` (`echoue`) or `decided` (`tranche`, the default: either one). The objective is judged as during the simulation (10.4): a "take", "destroy" or "endure" objective is decided when achieved, a "protect" objective when lost; a "hold" or "deny" objective counts as achieved once held for one hour without a break, the same rule as for the missions attached to an objective and the end on decided objectives. If both sides have an objective of the same name, `side` says which.
 - A unit held as a reinforcement is not lost while it has not entered the simulation.
+- **Random time.** `jitter_min = N` shifts the time of a `time` trigger or condition by a number of minutes drawn at random between −N and +N (N ≥ 0). The draw is made once, at loading, from the simulation's seed: the same seed gives the same time, another seed another time (volume 1, 16.8). The shifted time never falls before the start. The player who replays the scenario therefore does not know to the minute when the wave or the reinforcement arrives.
+
+```toml
+# (excerpt) A red wave between 45 and 75 minutes after the start.
+[[event]]
+name = "Wave"
+trigger = { type = "time", after_min = 60, jitter_min = 15 }
+reinforce = ["Second wave"]
+message = { fr = "Une deuxième vague approche.", en = "A second wave is approaching." }
+```
 
 ### 9.5.2 The actions
 
@@ -265,6 +275,7 @@ In the editor, the section is set as text in the File tab, **Advanced sections**
 | `event …: trigger: unknown type "…"` | unknown trigger or condition type |
 | `event …: trigger: give at or after_min, not both` / `a time needs at or after_min` | time badly given |
 | `event …: trigger: … is before the start` | `at` time before the start |
+| `event …: trigger: jitter_min … (0 or more)` | negative `jitter_min` |
 | `event …: trigger: no unit line, formation or unit named "…"` | unknown unit |
 | `event …: trigger: count … above the … units listed` | `count` larger than the list |
 | `event …: trigger: side needed` | `side_losses` or `zone_entered` without a side |

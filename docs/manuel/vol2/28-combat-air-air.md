@@ -63,3 +63,37 @@ Le tir air-air dépend de la **qualité de la piste** plus que de la portée aff
 :::
 
 **Canons.** Une arme sans modèle de vol (canon, arme provisoire) ne tire pas sur une cible déjà hors de sa portée : le reste d'une rafale s'arrête quand la cible en sort.
+
+### 2.8.4 Avions contre drones et missiles de croisière
+
+Trois règles du jeu fixent ce que font vos avions face aux cibles lentes : missiles de croisière, drones d'attaque, leurres et drones de reconnaissance. Ce sont des simplifications de STORM, qui ne modélisent aucune arme réelle ; elles valent pour tous les camps.
+
+:::fiche Avions contre les munitions lentes et basses
+**Déclenchement** : un avion en vol, qui porte un missile air-air ou un canon, voit par son camp une munition adverse lente et basse.
+**Ce que fait l'unité** : il la prend à partie comme une unité de défense (6.4.3), avec ses missiles air-air et son canon. Il ne vise que les missiles de croisière et les drones d'attaque ; jamais un missile balistique ou rapide, une bombe, une roquette. Une patrouille en station s'approche d'elle-même de la cible lente la plus proche détectée dans sa zone, pour son canon.
+**Valeurs** : moins de 340 m/s et moins de 3 000 m d'altitude (hypothèse STORM).
+**Réglage** : la doctrine « Coups par cible » aérienne limite les intercepteurs par munition, comme pour les navires (6.4.3).
+**IA** : identique.
+**Journal** : comme pour la défense contre les munitions (6.4.3).
+**Limites** : un avion ne voit que ce que voit son camp ; un missile de croisière au ras du sol hors de la couverture radar n'est pas engagé.
+:::
+
+:::fiche Missile air-air d'un avion contre une munition
+**Déclenchement** : un missile air-air tiré par un avion sur une munition (missile de croisière, drone d'attaque) arrive sur elle pendant que son camp la suit encore.
+**Ce que fait l'unité** : la munition est détruite une fois sur deux, quels que soient le missile et la munition, au lieu du calcul de passage de la défense contre les munitions (6.4.5).
+**Valeurs** : 50 % (règle du jeu).
+**Réglage** : aucun.
+**IA** : identique.
+**Journal** : « {0} de {1} abat {2} (passage {3} m) » ou « {0} de {1} manque {2} (passage {3} m) ».
+**Limites** : contre une petite cible qui louvoie, et avec des missiles rapides qui la dépassent, le calcul de passage ne réussirait qu'environ une fois sur cinq ; la règle forfaitaire rend le tir lisible. Elle ne vaut pas pour les missiles sol-air et mer-air, qui gardent le calcul de passage (6.4.5).
+:::
+
+:::fiche Le canon d'abord contre les cibles lentes
+**Déclenchement** : un chasseur (un avion qui porte un missile air-air et un canon) a encore au moins une rafale de canon et voit un contact aérien lent.
+**Ce que fait l'unité** : il ne tire aucun missile air-air sur ce contact ; il s'en approche pour le canon. La vitesse retenue est celle de l'aéronef que nomme le contact, ou sa vitesse maximale s'il vient d'être abattu, sinon celle de la piste. Une fois ses obus épuisés, il reprend ses missiles. Une rafale tirée à moins de 500 m abat la cible une fois sur quatre, moitié moins de nuit.
+**Valeurs** : contact à moins de 100 m/s ; rafale de 20 coups ; 25 % par rafale, 12,5 % de nuit (règle du jeu, hypothèses STORM).
+**Réglage** : règles d'engagement.
+**IA** : identique.
+**Journal** : les rafales d'un même tireur sur une même cible sont regroupées en une ligne (volume 1, 8.2).
+**Limites** : les avions rapides restent à la charge des missiles ; un contact qui réunit un leurre lent et un avion rapide est jugé sur l'aéronef qu'il nomme.
+:::

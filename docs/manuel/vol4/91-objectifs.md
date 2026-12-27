@@ -11,9 +11,9 @@ L'arbitre examine chaque objectif une fois par seconde, sur l'état réel du mon
 :::fiche [[objective]]
 **Rôle** : un objectif d'un camp, avec sa valeur et sa phase.
 **Clés obligatoires** : `side`, `name`, `kind` ; selon le type : `zone`, `units`, `until_min`.
-**Clés facultatives** : `zone`, `domains`, `platforms`, `units`, `until_min`, `value`, `phase`.
-**Défauts** : `value = 1` ; `phase = 1` ; `platforms` vide (toutes plateformes) ; `domains` vide.
-**Contrôles** : camp et type connus, zone présente, milieux, plateformes et unités connus, échéance présente (10.6).
+**Clés facultatives** : `zone`, `domains`, `allowed`, `platforms`, `units`, `until_min`, `value`, `phase`.
+**Défauts** : `value = 1` ; `phase = 1` ; `platforms` vide (toutes plateformes) ; `domains` vide ; `allowed = 0`.
+**Contrôles** : camp et type connus, zone présente, milieux, plateformes et unités connus, échéance présente, `allowed` seulement pour « interdire » (10.6).
 **Voir aussi** : 2.7 (onglet Objectifs), volume 3 (8.3).
 :::
 
@@ -24,6 +24,7 @@ L'arbitre examine chaque objectif une fois par seconde, sur l'état réel du mon
 | `kind` | chaîne | — | obligatoire | type (10.2.1) |
 | `zone` | zone (6.2.3) | — | — | zone de l'objectif : cercle ou polygone |
 | `domains` | liste | — | vide | « interdire » : milieux interdits |
+| `allowed` | entier | unités | 0 | « interdire » : tolérance, nombre d'unités ennemies admises dans la zone |
 | `platforms` | liste de clés ou de noms | — | vide | « détruire », « neutraliser » : plateformes visées |
 | `units` | liste de noms d'unités | — | vide | « protéger » : unités à protéger |
 | `until_min` | nombre | min | — | « durer » : échéance, en minutes après le début |
@@ -36,15 +37,29 @@ L'arbitre examine chaque objectif une fois par seconde, sur l'état réel du mon
 |---|---|---|---|
 | `tenir` (`hold`) | aucune unité terrestre ennemie dans la zone | à la fin, si une unité terrestre ennemie est dans la zone | `zone` |
 | `prendre` (`take`) | des unités terrestres du camp sont dans la zone et aucune unité terrestre ennemie n'y est | à la fin, s'il n'est pas atteint | `zone` |
-| `interdire` (`deny`) | aucune unité ennemie des milieux choisis dans la zone | à la fin, s'il n'est pas atteint | `zone`, `domains` |
+| `interdire` (`deny`) | au plus `allowed` unités ennemies des milieux choisis dans la zone (aucune par défaut) | à la fin, s'il n'est pas atteint | `zone`, `domains`, `allowed` |
 | `detruire` (`détruire`, `destroy`) | plus aucune unité ennemie visée dans la zone | à la fin, s'il n'est pas atteint | `zone`, `platforms` |
 | `neutraliser` (`neutralise`, `neutralize`) | aucune unité ennemie visée dans la zone n'est en action : toutes sont détruites ou hors de combat ; jugé à chaque instant | à la fin, s'il n'est pas atteint à ce moment | `zone`, `platforms` |
-| `proteger` (`protéger`, `protect`) | toutes les unités citées sont en vie | l'une d'elles est détruite | `units` |
+| `proteger` (`protéger`, `protect`) | toutes les unités citées sont en vie, même hors de combat | l'une d'elles est détruite | `units` |
 | `durer` (`endure`) | l'échéance est atteinte | à la fin, si l'échéance n'est pas atteinte | `until_min` |
 
 **Unités terrestres** s'entend des véhicules et systèmes terrestres qui roulent : chars, véhicules de combat, lanceurs, radars mobiles. Les installations fixes n'y comptent pas : une piste ou un poste enterré ne « tient » pas une zone et n'empêche pas de la prendre.
 
 **« Interdire »** juge les milieux de `domains` : `air`, `surface`, `sous-marin` (`subsurface`), `terre` (`land`). Un objectif « interdire » **sans** milieu interdit tous les milieux.
+
+**La tolérance d'« interdire ».** La clé `allowed = N` admet jusqu'à N unités ennemies des milieux choisis dans la zone : l'objectif est atteint tant qu'il n'y en a pas plus de N, et doit le rester une heure sans interruption, comme sans tolérance (10.3) ; l'unité de trop remet le compte à zéro. Sans `allowed`, ou avec `allowed = 0`, aucune unité ennemie n'est admise. La clé est refusée sur un autre type d'objectif. C'est un objectif à donner quand un barrage parfait est hors de portée : quelques drones ou une vedette qui passent ne font pas tout perdre. Le joueur dispose du même réglage (champ **Tolérance**, volume 1, 9.3.2), et STORM Editor le propose dans la fiche de l'objectif (13.3).
+
+```toml
+# (extrait)
+[[objective]]
+side = "blue"
+name = "Interdire le golfe de Gdańsk"
+kind = "interdire"
+domains = ["surface", "sous-marin"]
+allowed = 2
+zone = { lat = 54.55, lon = 18.95, radius_km = 30 }
+value = 10
+```
 
 **« Détruire »** vise les unités ennemies présentes dans la zone, de toutes plateformes ou seulement de celles que liste `platforms` (clés de la base, ou noms exacts). L'objectif est atteint quand il n'en reste plus dans la zone : détruites, ou sorties de la zone. Dans l'éditeur, `platforms` se règle par la liste **Matériels visés**.
 
@@ -72,7 +87,7 @@ platforms = ["dbs:ground:s-400-tel", "dbs:ground:92n6e"]
 value = 20
 ```
 
-**« Protéger »** cite des unités par leur nom (numéroté pour une unité de `count` supérieur à 1). L'objectif est manqué dès que l'une d'elles est détruite. Pour un camp IA, il désigne une zone défensive de 20 km autour des unités à protéger encore vivantes (volume 3, 8.3.1).
+**« Protéger »** cite des unités par leur nom (numéroté pour une unité de `count` supérieur à 1). L'objectif est manqué dès que l'une d'elles est détruite. **Règle du jeu** : seule la destruction compte ; une unité hors de combat mais réparable, une installation hors service par exemple, reste protégée. Dans la fenêtre Missions et objectifs du joueur, l'objectif est servi quand chacune de ses unités vivantes est affectée à une mission en cours ou en attente (volume 1, 9.1.1). Pour un camp IA, il désigne une zone défensive de 20 km autour des unités à protéger encore vivantes (volume 3, 8.3.1).
 
 **« Durer »** n'a ni zone ni unité : il est atteint à l'échéance `until_min`. C'est l'objectif d'un camp qui doit tenir jusqu'à une heure donnée ; l'IA ne le planifie pas.
 
@@ -168,6 +183,7 @@ Exemple : bleu a deux objectifs de valeur 10 et 5, rouge un objectif de valeur 5
 | `objective …: no platform "…" in the base` | plateforme visée inconnue |
 | `objective …: no unit named "…"` | unité à protéger inconnue |
 | `objective …: until_min needed` | « durer » sans échéance |
+| `objective …: allowed is for interdire only` | `allowed` sur un objectif qui n'est pas « interdire » |
 | `end: give at or hours, not both` | `at` et `hours` ensemble |
 | `end: … is not after the start` | `at` antérieur ou égal au début |
 | `end: hours must be positive` | durée nulle ou négative |

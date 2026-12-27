@@ -94,12 +94,14 @@ A dot **●** on the tab title warns that an aircraft is nearing its return thre
 ### 6.2.4 The Tactic tab
 
 - **Attacking**: present only during an attack; it gives the targeted contact and a **Cancel the attack** button (section 6.6);
-- **Engagement**: the **Weapons**, each weapon with its ready rounds (and in reserve) and a **Fire** button;
+- **Engagement**: the **Weapons**, each weapon with its ready rounds (and in reserve), the rounds kept by the fire reserve (“2 kept”) and a **Fire** button; then the **Fire reserve** list (below);
 - **Rules**: the unit's rules of engagement, **Free**, **Tight** or **Hold**, with their origin, an **inherit** button when the unit has its own setting, and a choice per contact domain (air, surface, subsurface, land). Setting them is described in chapter 8;
 - **Air tactics** for an aircraft, **Submarine depth** for a submarine, **Artillery** for an artillery piece: settings specific to the unit, each on “inherit”, “on” or “off”; their effect is explained in volume 2;
 - **Emissions** (section 6.7), then the **Sensors** line (solid square: in service, hollow square: switched off, amber colour: it is emitting), **Reflexes** and **Jamming** (one on/off button per family of jammers when the unit carries several, volume 2, 8.2).
 
 A dot **●** on the tab title warns that the unit reasoning holds an alert (fire withheld by its rules, out of rounds, evasion…).
+
+**The fire reserve.** The **Fire reserve** list, under the weapons of one of your units, offers **None**, **20 %**, **50 %** and **100 %**. The unit then keeps that share of each of its weapons, computed on what it carries at the moment of the choice and rounded up: with 20 % and eight Hellfire, it keeps two. These rounds are not fired by automatic fire (weapons free, missions); only an attack order of yours can fire them (section 6.6). It is a game rule to keep the means to strike a target you will choose: a battery or an armed drone does not empty its load on the first contacts that come along. To take into account rounds fired or reloaded since, choose the share again; **None** lifts the reserve. The automatic defence against incoming munitions (volume 2, 6.4) ignores it. A scenario can set a reserve from the start (volume 4, 7.8).
 
 ### 6.2.5 The Platform tab
 
@@ -178,7 +180,7 @@ The title gives the coordinates of the point. The entries:
 | Entry | Effect |
 |---|---|
 | Go here (N) | sends the selection to this point (section 6.5); greyed out with nothing selected |
-| New mission here | creates a mission centred on this point, of the type chosen in the list, and assigns the selection to it (chapter 9) |
+| New mission here | opens the creation of a mission of the type chosen in the list, in the Missions and objectives window, with this point as the centre of the zone; you set the mission there, then draw its radius on the map (chapter 9, section 9.1.2) |
 | Water or ground here | opens the information bubble for the point (chapter 5, section 5.1.4) |
 | Centre | centres the map on the point |
 
@@ -236,6 +238,8 @@ Three actions launch an attack, and a fourth cancels it:
 **Attack with…** opens a list: each of the unit's weapons able to engage this kind of target, with its range, and one line per salvo (1, 2 or 4, within the limit of the ready rounds). A greyed-out weapon indicates why it cannot fire (target too close or out of range); if no weapon is suitable, the list says so. With several units selected, **Shift+F1** offers the weapons of the first one.
 
 The card's **Fire** button opens a small panel “Fire: ” followed by the name of the weapon. It gives the number of ready rounds and the list of contacts, from the nearest to the farthest, with their distance: for each contact within range, three buttons **1**, **2** and **4** choose the salvo; the others are marked “out of range”.
+
+An attack order can fire the rounds the unit keeps in its fire reserve (section 6.2.4): the reserve only holds back its automatic fire.
 
 Weapons states and the engagement log are presented in chapter 8; what becomes of the shots is explained in volume 2, chapter 6.
 

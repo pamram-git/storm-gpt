@@ -1,6 +1,6 @@
 # 8. The log and the rules of fire
 
-This chapter brings together the interface commands that concern firing: the weapons states of your units and the window that records engagements. The attack gestures (“Attack the contact under the cursor”, “Attack with… (weapon and salvo)”, “Cancel the attack”) are described in chapter 6, section 6.6. How engagements work is described in volume 2, chapter 6.
+This chapter brings together the interface commands that concern firing: the weapons states of your units, the window that records engagements and the game rules that decide how your weapons are used. The attack gestures (“Attack the contact under the cursor”, “Attack with… (weapon and salvo)”, “Cancel the attack”) are described in chapter 6, section 6.6. How engagements work is described in volume 2, chapter 6.
 
 ## 8.1 Weapons states
 
@@ -48,10 +48,37 @@ The **Engagement log** window opens with **F4**, with **Ctrl+Shift+M** or throug
 Two boxes complete the filters:
 
 - **my units only** displays only the rows that concern your side;
-- **Fold repeats**, ticked by default, merges into one row identical messages close together in time. The row then carries the start and end times (“10:11:15 → 10:11:50”) and the number of repeats (“×4”).
+- **Fold repeats**, ticked by default, merges into one row identical messages close together in time. The row then carries the start and end times (“10:11:15 → 10:11:50”) and the number of repeats (“×4”). **Gun bursts** are folded apart: all the bursts of one shooter, with one weapon, at one target, shots and misses included, fit on a single row, even when other rows come in between, as long as two bursts follow each other less than two minutes apart. The row stands at the time of the latest burst and counts the bursts (“×12”); a hit keeps its own row. Unticked, the box shows every row.
 
 **The rows.** Each row begins with the simulation time, followed by the text of the event: who fires what at whom, with what result. The most recent rows are at the top. A small coloured square on the left distinguishes shots, hits, damage and losses, decoys and refused shots; a loss also has a tinted background, and missed or lost shots are written in grey. The last three losses of your units stay pinned at the top of the window, whatever the filter. If nothing has happened, the window shows “No engagement”.
 
 A click on a row goes to what it names. If the row concerns one of your units, that unit is selected and the map is centred on it. Otherwise, if the row mentions a contact (“C12”), the map is centred on its track, without selecting anything. The pointer resting on a row says so: “Click to go to the unit or contact named”. In Ares mode, the click also selects the enemy units.
 
+**Enemy munitions.** An adverse munition that threatened your side (fired or locked at one of your units, or engaged by one of your interceptors) always has an ending row:
+
+| End | Row |
+|---|---|
+| shot down by one of your interceptors | the interception row already says so: “Aster 30 from Forbin shoots down Kalibr (miss distance 4 m)” |
+| shot down by another side's interceptor | “Kalibr intercepted by Patriot PAC-3 from …”, with the sound of an interception |
+| any other end (it misses, crashes, is decoyed, its target is gone…) | “Kalibr lost from sight”: your side does not know what became of it |
+
+Your own lost munitions carry their cause, for instance “Kalibr from …: target gone” when another munition has already destroyed the target.
+
 The log is updated every second. It shows the events your side knows of; in Ares mode, it shows those of both sides, and its title carries the mention of the mode (chapter 10). The debriefing picks up the rows that produced an effect in its timeline (chapter 16).
+
+## 8.3 Rules of fire to know
+
+A few game rules decide how your weapons are used without your having to step in. They are STORM simplifications, chosen so that fights stay readable and your settings have a clear effect; they apply to both sides. Their detail is in volume 2, chapters 2 and 6.
+
+| Rule | What it changes for you |
+|---|---|
+| **One missile per target** | The **Rounds per target** setting of the air domain (Doctrine and ROE window, Weapon employment part, section 9.4.2) also sets the number of interceptors your side fires at one incoming munition (cruise missile, attack drone): 1 with “1”, 2 at most beyond. As long as you leave it on “default”, the side fires two at most. Ships, land units and aircraft apply the same limit. |
+| **Aircraft against munitions** | An aircraft in flight engages the slow, low munitions your side sees, cruise missiles and attack drones (under 340 m/s, below 3,000 m), with its air-to-air missiles and its gun; never a ballistic or fast missile, a bomb or a rocket. |
+| **Aircraft missile against a munition** | An air-to-air missile fired by an aircraft that reaches its munition while your side still tracks it destroys it one time in two (50 %), whatever the missile and the munition. |
+| **Gun first against slow targets** | A fighter that still has gun bursts fires no air-to-air missile at a slow air contact (under 100 m/s: drone, decoy, slow aircraft): it closes in for the gun. Once its rounds are spent, it goes back to its missiles. Fast aircraft remain a matter for missiles. |
+| **Ground anti-aircraft guns against drones** | The burst of a ground anti-aircraft gun (Gepard, Pantsir, defence site…) at a slow, low air target (under 100 m/s, below 1,000 m) shoots it down one time in ten up to 1.5 km, less beyond (a quarter at 3 km), by day as by night. Tank machine guns keep their own rule. |
+| **Fire reserve** | The rounds kept in reserve (section 6.2.4) are fired only on your attack order. |
+
+:::conseil
+Against waves of drones and cruise missiles, set “1” round per air target: your interceptors will last twice as long. Keep your fighters on patrol near the threatened sites: their gun deals with slow drones without wasting missiles.
+:::

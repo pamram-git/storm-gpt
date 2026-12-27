@@ -58,17 +58,17 @@ An airborne early warning aircraft or radar helicopter detects sea-skimming miss
 
 :::fiche Anti-Munition Defense
 **Trigger**: Every second, for each living ship or ground unit, as soon as its faction knows an engagable munition (6.4.1 & 6.4.2).
-**What the unit does**: It sorts known munitions from closest to furthest (3D distance, including munition altitude) and, in that order, searches its arsenal for an interceptor that covers each one (6.4.4). If found, it fires **one** interceptor at that munition, then moves to the next. It skips any munition that already has two interceptors in flight or queued by its faction. During flight, the interceptor guides on the munition's position as long as the faction sees it; if lost, it flies to the last known position.
+**What the unit does**: It sorts known munitions from closest to furthest (3D distance, including munition altitude) and, in that order, searches its arsenal for an interceptor that covers each one (6.4.4). If found, it fires **one** interceptor at that munition, then moves to the next. It skips any munition that already has two interceptors in flight or queued by its faction (only one if the doctrine of the side or the unit sets one round per air target, see Adjustment). During flight, the interceptor guides on the munition's position as long as the faction sees it; if lost, it flies to the last known position.
 **Values**:
 
 | Quantity | Value |
 |---|---|
 | Decision cycle | Once per second |
-| Interceptors per munition | Max 2 simultaneously faction-wide (STORM assumption) |
+| Interceptors per munition | Max 2 simultaneously faction-wide; 1 if the air “Rounds per target” is 1 (game rule) |
 | Interceptors fired per weapon per decision | 1 |
 | % of range used | 90% (40% vs ballistic missile), STORM assumptions |
 
-**Adjustment**: Automatic.
+**Adjustment**: Automatic. The air-domain “Rounds per target” list (6.1.5), when you set it for the side, or the `rounds` key of `[[weapon_doctrine]]` for the side or the unit, also sets the cap of interceptors per munition: “1 round(s)” brings it down to one, any higher value leaves it at two. On “default”, it stays at two.
 **AI**: Identical.
 **Log**: Engagement Log: “{0} fires {1} at {2}”, where {2} is “an incoming munition”; then “{0} from {1} kills {2} (pass {3} m)” or “{0} from {1} misses {2} (pass {3} m)”, where {0} is the interceptor, {1} the launching unit, and {2} the targeted munition. Unit Reasoning window: “Last shot: {0}, {1} s ago.”
 **Limits**: The two-interceptor cap is faction-wide: two neighboring ships will not both fire two missiles at the same munition. It applies continuously: if an interceptor misses, another can launch if time allows.
@@ -138,7 +138,17 @@ Two Aster 30s in flight against the same Exocet thus destroy it ~80% of the time
 **Adjustment**: Automatic.
 **AI**: Identical.
 **Log**: Same as missile.
-**Limits**: At 1 km, dispersion and munition maneuver vastly exceed target size: a single shot has very low hit chance. As-is, CIWS add little to defense: rely on your missiles.
+**Limits**: At 1 km, dispersion and munition maneuver vastly exceed target size: a single shot has very low hit chance. As-is, CIWS add little to defense against fast missiles: rely on your missiles. Against slow drones, see the next card.
+:::
+
+:::fiche Ground anti-aircraft gun against a slow, low target
+**Trigger**: The burst of a gun of a ground unit (self-propelled anti-aircraft gun, defence site, gun-missile system) reaches an air target, drone, decoy, loitering munition or aircraft, flying under 100 m/s and below 1,000 m.
+**What the unit does**: The burst shoots the target down with a flat chance, instead of the burst model: 10% up to 1.5 km slant distance, then that chance multiplied by the square of 1.5 km divided by the distance. There is no night penalty: these guns aim by radar or thermal camera.
+**Values**: 10% up to 1.5 km; 2.5% at 3 km; thresholds of 100 m/s and 1,000 m (game rule, STORM assumption: the burst model yields only about 1.4% per burst against these drones).
+**Adjustment**: Automatic.
+**AI**: Identical.
+**Log**: As for a gun; the bursts of one shooter at the same target are folded into one row (volume 1, 8.2).
+**Limits**: Gameplay simplification, modelling no real gun. Tank machine guns keep their own rule; fast or high targets stay with the burst model.
 :::
 
 ### 6.4.6 Naval Decoys
@@ -189,7 +199,7 @@ A defense is saturated when munitions arrive with no interceptors available to f
 | Horizon & Detection | Unseen munition not engaged; firing clock starts at detection | 6.4.2 |
 | One interceptor per weapon per second | Each weapon engages one munition per decision; a unit with two AA weapons engages max two new munitions/sec | STORM assumption |
 | Launcher rate | Missile launchers fire at database rate, default 1 missile/2 s (per missile type, regardless of tube count) | Database, 2 s: STORM assumption |
-| Two interceptors per munition | Faction never doubles beyond; late missed interceptors don't get third chance | STORM assumption |
+| Two interceptors per munition | Faction never doubles beyond (only one with “1 round(s)” per air target); late missed interceptors don't get third chance | STORM assumption, game rule |
 | Fire control channels | Semi-active/command missiles only fire if channel free, occupying it until end-of-flight; default 2/channel/unit | Database, 2: STORM assumption |
 | Closest first | Distant munitions wait while closest are serviced | STORM assumption |
 | Minimum range | Below missile minimums, only guns fire | Database |
@@ -224,5 +234,5 @@ To saturate enemy defense, arrive simultaneously (time on target, 2.3) rather th
 - No defense against unguided artillery, rockets, mortars, or torpedoes;
 - No fire assessment: unit does not check if first interceptor hit before launching second (within 2-cap);
 - No target priority: munition targeting tanker treated same as carrier, sorted by distance;
-- No adjustment: you cannot disable a unit's defense nor reserve missiles for it.
+- Few adjustments: you cannot disable a unit's defense, and the fire reserve (volume 1, 6.2.4) does not hold it back; only the air “Rounds per target” doctrine brings the cap down to one interceptor per munition.
 :::

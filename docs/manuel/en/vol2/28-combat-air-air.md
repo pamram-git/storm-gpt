@@ -63,3 +63,37 @@ Air-to-air fire depends on the **quality of the track** more than on the range s
 :::
 
 **Guns.** A weapon without a flight model (gun, placeholder weapon) does not fire at a target already beyond its range: the rest of a burst stops when the target leaves it.
+
+### 2.8.4 Aircraft against drones and cruise missiles
+
+Three game rules set what your aircraft do against slow targets: cruise missiles, attack drones, decoys and reconnaissance drones. They are STORM simplifications, which model no real weapon; they apply to all sides.
+
+:::fiche Aircraft against slow, low munitions
+**Trigger**: an aircraft in flight, carrying an air-to-air missile or a gun, sees through its side a slow, low adverse munition.
+**What the unit does**: it engages it like an air-defence unit (6.4.3), with its air-to-air missiles and its gun. It targets only cruise missiles and attack drones; never a ballistic or fast missile, a bomb, a rocket. A patrol on station closes on its own on the nearest slow target detected in its zone, for its gun.
+**Values**: under 340 m/s and below 3,000 m altitude (STORM assumption).
+**Setting**: the air “Rounds per target” doctrine caps the interceptors per munition, as for ships (6.4.3).
+**AI**: identical.
+**Log**: as for the defence against munitions (6.4.3).
+**Limits**: an aircraft sees only what its side sees; a cruise missile hugging the ground outside radar cover is not engaged.
+:::
+
+:::fiche Air-to-air missile of an aircraft against a munition
+**Trigger**: an air-to-air missile fired by an aircraft at a munition (cruise missile, attack drone) reaches it while its side still tracks it.
+**What the unit does**: the munition is destroyed one time in two, whatever the missile and the munition, instead of the miss-distance computation of the defence against munitions (6.4.5).
+**Values**: 50 % (game rule).
+**Setting**: none.
+**AI**: identical.
+**Log**: “{0} from {1} shoots down {2} (miss distance {3} m)” or “{0} from {1} misses {2} (miss distance {3} m)”.
+**Limits**: against a small weaving target, and with fast missiles overshooting it, the miss-distance computation would succeed only about one time in five; the flat rule makes the shot readable. It does not apply to surface-to-air and ship-to-air missiles, which keep the miss-distance computation (6.4.5).
+:::
+
+:::fiche Gun first against slow targets
+**Trigger**: a fighter (an aircraft carrying an air-to-air missile and a gun) still has at least one gun burst and sees a slow air contact.
+**What the unit does**: it fires no air-to-air missile at that contact; it closes in for the gun. The speed taken is that of the aircraft the contact names, or its top speed if it has just been shot down, otherwise that of the track. Once its rounds are spent, it goes back to its missiles. A burst fired within 500 m shoots the target down one time in four, half as often at night.
+**Values**: contact under 100 m/s; burst of 20 rounds; 25 % per burst, 12.5 % at night (game rule, STORM assumptions).
+**Setting**: rules of engagement.
+**AI**: identical.
+**Log**: the bursts of one shooter at one target are folded into one row (volume 1, 8.2).
+**Limits**: fast aircraft remain a matter for missiles; a contact that gathers a slow decoy and a fast aircraft is judged on the aircraft it names.
+:::

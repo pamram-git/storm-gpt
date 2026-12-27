@@ -82,10 +82,10 @@ When geopolitics is enabled (chapter 15), an additional line gives each side's p
 Two lists complete the tab: “blue objectives”, then “red objectives”. Each line gives:
 
 - the **name** of the objective;
-- its **type** and its **value**, for example “protect · value 30”; the possible types are *hold*, *take*, *deny*, *destroy*, *protect* and *endure*;
+- its **type** and its **value**, for example “protect · value 30”; the possible types are *hold*, *take*, *deny*, *destroy*, *neutralise*, *protect* and *endure*;
 - its **state**: *pending*, *achieved* or *failed*.
 
-During the simulation, only objectives that have been settled for good change state: a *take*, *destroy* or *endure* objective can be achieved before the end, a *protect* objective can be failed before the end. *Hold* and *deny* objectives, and a *protect* objective that has not yet been failed, remain *pending* until the end of the simulation, when the referee judges them.
+During the simulation, only objectives that have been settled for good change state: a *take*, *destroy* or *endure* objective can be achieved before the end, a *protect* objective can be failed before the end, by the destruction of a protected unit (a unit that is merely out of action does not make it fail). *Hold* and *deny* objectives, and a *protect* objective that has not yet been failed, remain *pending* until the end of the simulation, when the referee judges them.
 
 If a side has no objective, its list says so. The **Objectives and phases** window (chapter 9) gives the details of your side's objectives during the simulation; how to define them in a scenario is described in volume 4.
 

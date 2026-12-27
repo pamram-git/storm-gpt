@@ -42,10 +42,26 @@ The left column, **Objectives**, carries the number of your side's objectives an
 Each objective takes a few lines:
 
 - a **padlock** before the name of a scenario objective, the **Mine** pill after the name of an objective you created;
-- the **⌖** button (**Locate**), which centres the map on its zone, and, for your objectives, the **✕** button that removes it;
+- the **⌖** button (**Locate**), which centres the map on its zone, and, for your objectives, the **✎** button (**Edit this objective**, section 9.3.3) and the **✕** button that removes it;
 - its type, its value and its state: **pending**, **achieved** or **failed**;
+- its **progress in figures**, on a line of its own (table below);
 - the **missions that serve it** (section 9.1.8), one button each, followed by ⏹ for those that will stop once the objective is decided; a click opens the mission's detail;
-- for a pending objective that no mission serves any longer, the mention **⚠ No mission serves it** and the **Plan mission** button, which opens the creation of a **strike** mission attached to this objective.
+- for a pending objective that no mission serves any longer, the mention **⚠ No mission serves it** and the **Plan mission** button, which opens the creation of a **strike** mission attached to this objective. The mission you then draw on the map is attached to the objective, wherever its zone lies.
+
+A mission “serves” an objective when it is attached to it (section 9.1.8) and is under way or waiting. A **protect** objective is also served when each of the units it protects, still alive, is assigned to a mission under way or waiting, whatever it is: an escorted tanker, a jamming aircraft in a package. It then carries no warning.
+
+**Progress** reads as follows by type:
+
+| Type | Example | What the figures say |
+|---|---|---|
+| destroy | “2/5 destroyed” | targeted enemy units destroyed, out of those that are or were in the zone |
+| neutralise | “3/4 out of action” | targeted enemy units destroyed or out of action |
+| protect | “1/1 alive” | protected units still alive |
+| hold, deny | “1 enemy in the zone, 2 allowed · held 25/60 min” | enemy units in the zone, number allowed (0 without a tolerance), time held without a break against the hour required |
+| take | “2 own unit(s), 0 enemy in the zone” | your ground units and the enemy ground units in the zone |
+| endure | “95 min left” | time until the deadline |
+
+A destroy or neutralise objective with no target at all shows “no target in the zone”. These figures are the referee's: they count the real units, even those your side has not detected, like the objective's state itself. The same progress appears on the map, next to the objective's zone (section 9.1.9).
 
 **A click on an objective filters the missions**: the centre column then shows only those that serve it, and its title carries the name of the objective followed by **✕**, which removes the filter. A second click on the objective removes it too.
 
@@ -98,7 +114,7 @@ The action button, at the bottom right, depends on the type; **Cancel** closes t
 
 The mission created receives a short name made of a code and a number, for example **CAP-1** for a combat air patrol; it takes its place in the list and its detail is shown. While you draw on the map, the window shrinks if it filled the whole screen. An **escort** or a **fire support** joins the package (coordination group, section 9.1.7) of the mission it follows.
 
-The window is not the only way to create a mission: the radial menu, on a point of the map, offers **New mission here**, which creates a mission with a 20 km radius centred on that point and assigns the selection to it (section 6.3.3). Its list offers fourteen types: combat air patrol, fighter sweep, strike, airborne early warning, air-to-air refuelling, electronic support, reconnaissance, surface patrol, anti-submarine patrol, mine laying, mine hunting, mine sweeping, attack and defence. The settings take their default value. The menu of one of your units and the information bubble of a point of the map also open the creation (section 9.1.9).
+The panel also opens from the map. The radial menu, on a point of the map, offers **New mission here** (section 6.3.3), with fourteen types: combat air patrol, fighter sweep, strike, airborne early warning, air-to-air refuelling, electronic support, reconnaissance, surface patrol, anti-submarine patrol, mine laying, mine hunting, mine sweeping, attack and defence. Choosing a type opens this creation panel, on that type, with the point kept as the **centre of the zone**: the header carries its coordinates after the ⌖ sign (“⌖ 54°36′N 018°12′E”) and a **✕** button (**Draw the zone anywhere**) that forgets the point. You set the altitude, the targets or the **assign the selection to it** box as usual, then **Draw the zone on the map**: a dashed 20 km circle appears around the point, and a message recalls the gesture (“… mission centred on the chosen point: press anywhere for the radius, or drag (Escape: give up)”). The radius is the distance between the centre and the place where you press, or release after a drag, 2 km at least. The information bubble of a point of the map and the menu of one of your units also open the creation (section 9.1.9).
 
 #### Screen and fire support
 
@@ -143,6 +159,8 @@ Under the list, the **Available aircraft** box shows your aircraft without a mis
 
 Two other gestures assign units to an existing mission: the **Assign the selection (n)** button of the **Units** section of the detail (section 9.1.5), and, on the map, the **Mission** entry of the menu of one of your units (section 6.3.2) or **Add aircraft** in the zone's menu (section 9.1.9). To take a unit out of its mission: **U** (**Command › Leave its mission**), or **Leave its mission** in a unit's menu.
 
+A unit has only one mission: assigning it to another takes it out of its own. During the drag, the label that follows the pointer names the mission left (“leaves CAP-1”); after the assignment, the bottom bar, the log and the map banner say so (“F-16C 1 removed from CAP-1 (now in CAP-2)”).
+
 An assignment the simulation refuses is explained in the bottom bar: an aircraft cannot be given a land defence, delaying action or screen mission, and only a tanker can fly an air-to-air refuelling mission.
 
 ### 9.1.5 The detail of a mission
@@ -158,15 +176,17 @@ The right column shows the mission chosen in the list (by default, the first act
 | Setting | Takes effect |
 |---|---|
 | **Type** (followed by the escorted mission for an escort) | — |
-| **Altitude** | Set at creation |
-| **Zone** (radius) | Set at creation |
+| **Altitude**: a field in metres, from 30 to 20,000 | Immediate (**Enter** key) |
+| **Zone** (radius) and the **Redraw on map** button | Immediate |
 | **Loadout *type***: one list per aircraft type, **free (automatic choice)** or a published configuration | After landing |
+
+**Changing the zone or the altitude under way.** For a mission under way or waiting, the altitude is typed in its field and sent with the **Enter** key (**Escape** restores the value in force); the message area confirms “…: new altitude sent.”. Aircraft on their way or on station take the new altitude at once. **Redraw on map** has a new zone drawn, with the gesture of creation (press at the centre, drag to the edge, radius from 1 to 500 km; **Escape** cancels); the units already assigned head for it, and a zone drawn as a polygon becomes a circle again. A flight plan you have edited (section 9.1.6) is kept as it is. The zone of an escort, a resupply, a convoy, a screen, a fire support, a mine laying or mine clearing mission and an electronic support along an axis cannot be moved: the row keeps the mention “Set at creation”. An ended mission can no longer be changed.
 
 **The state.** A line says whether all is well (“● Plan OK”, or what a waiting mission waits for) or lists what is wrong, after ⚠: lateness, missing aircraft, impossible condition, mission without units. A click unfolds it: time on target in force and where it comes from (chosen or computed by the departures), the mission's links, the progress of a naval mission, the launchers selected, the date-time group of the start.
 
 **The sections**, which fold, come next according to the type: **Planning**, **Air logistics**, **Flight plan** (section 9.1.6), **Links** (9.1.7), **Objective** (9.1.8), then **Units · n**, open by default. The latter carries the **Assign the selection (n)** and **Select its units** buttons, and a table of its units (**Unit**, **Fuel**, **Ammo**, **Task**); a click on a line selects the unit and centres the map on it. A mission that has ended shows only its units.
 
-**The footer** carries **Abort mission** (immediate effect, after confirmation) and, for a strike or a suppression of air defences, **Re-attack**: a new strike on the same zone, with the same radius and at the same altitude, attached to the same objective. The button stays on offer when the mission has ended: it is the quickest way to strike a missed target again.
+**The footer** carries **Abort mission** (immediate effect, after confirmation) and, for a strike or a suppression of air defences, **Re-attack**: a new strike on the same zone, with the same radius, with the same outline if the zone was a polygon, at the same altitude, on the same targets (surface, land) and attached to the same objective. The button stays on offer when the mission has ended: it is the quickest way to strike a missed target again.
 
 ### 9.1.6 Planning, air logistics and flight plan
 
@@ -202,7 +222,7 @@ The **Objective** section, in the detail of any active or waiting mission, attac
 - **Continue** (the default): the mission goes on when the objective is decided;
 - **Stop**: the mission ends as soon as the objective is decided, **accomplished** if it is achieved, **cancelled** if it failed. Its aircraft return to their base, its other units stop, and the log says so (“Mission … ended: objective … achieved”).
 
-A **hold** or **deny** objective is achieved once it has held for one hour without a break; any objective of a phase already passed counts as achieved; a **protect** objective fails when a protected unit is lost and is achieved only when its phase is passed. A mission accomplished on its objective fires the chained missions that wait for it (9.1.7).
+A **hold** or **deny** objective is achieved once it has held for one hour without a break; any objective of a phase already passed counts as achieved; a **protect** objective fails when a protected unit is destroyed and is achieved only when its phase is passed. A mission accomplished on its objective fires the chained missions that wait for it (9.1.7).
 
 In the header of the detail, an attached mission shows the name of its objective after the sign ◎, followed by ⏹ if it is to stop; the objectives column names it under its objective. The missions the opposing AI creates attach themselves to the objective of their side nearest to their zone.
 
@@ -210,7 +230,9 @@ In the header of the detail, an attached mission shows the name of its objective
 
 ![The zone of mission CAP-1 on the map: a circle in your side's colour, with its name, its type and its number of units](img/mission-map.webp)
 
-The zones of your missions are drawn permanently on the map, in your side's colour, with a label at the centre: name, type and, in brackets, the number of units. A zone without units is paler. A waiting mission is dashed, paler still, with the mention “waiting”. A thin dashed line links a mission's zone to that of each mission chained after it (section 9.1.7). Air-to-air refuelling and airborne early warning racetracks have their own outline, described by the map legend (section 5.8).
+The zones of your missions are drawn permanently on the map, in your side's colour, with a label at the centre: name, type, in brackets the number of units, then the radius (“CAP-1 · combat air patrol (2) · 16 km”). A zone without units is paler. A waiting mission is dashed, paler still, with the mention “waiting”. A thin dashed line links a mission's zone to that of each mission chained after it (section 9.1.7). Air-to-air refuelling and airborne early warning racetracks have their own outline, described by the map legend (section 5.8).
+
+**Objective zones.** The zones of your side's objectives are drawn dashed, with a label at the centre: “◎”, the name, the type and the progress (section 9.1.1), for instance “◎ Port of Gdynia · deny · 1 enemy in the zone, 2 allowed · held 12/60 min”.
 
 **The release line.** A stand-off strike (section 9.1.6) adds a thin dashed circle around the centre of its zone, at the radius of the release distance, with a small label at its northern point: “Release line · STRIKE-1 · 40 km”.
 
@@ -232,9 +254,9 @@ The **Missions** layer of the **View** menu adds, in Ares mode only, the zones o
 **Creating from the map.** Two other gestures open the creation in the window:
 
 - in the menu of one of your units, **New mission** lists the types the selection can carry out; the choice opens the creation on that type (section 6.3.2);
-- a right click on an empty point of the map opens its information bubble, which carries two buttons at the top, **New mission here…** and **New objective here…**.
+- a right click on an empty point of the map opens its information bubble, which carries two buttons at the top, **New mission here…** and **New objective here…**. The first opens the creation of a mission centred on that point, like the **New mission here** entry of the radial menu (section 9.1.2); the second opens the creation of an objective.
 
-In both cases, the zone is then drawn on the map, as from the window.
+In every case, the zone is then drawn on the map, as from the window.
 
 ## 9.2 The mission plan
 
@@ -260,18 +282,45 @@ The objectives are sorted by phase, the current phase open (section 9.1.1). Each
 
 Under an objective, one button per mission that serves it (section 9.1.8), followed by ⏹ for those that will stop once the objective is decided; a click on one of them opens its detail. A pending objective that no mission serves says so and offers the **Plan mission** button.
 
-The current phase is recalled in the window's top bar. The scenario's objectives are also presented in the briefing (chapter 1) and judged in the debriefing (chapter 16). A scenario may also set **neutralise** objectives (putting the sites of a zone out of action); you cannot create them yourself (volume 4, chapter 10).
+The current phase is recalled in the window's top bar. The scenario's objectives are also presented in the briefing (chapter 1) and judged in the debriefing (chapter 16). What each type asks for is recalled below; the full judgement is in volume 4, chapter 10.
+
+| Type | Achieved when… | Failed when… |
+|---|---|---|
+| hold | no enemy ground unit in the zone, for one hour without a break | at the end, if an enemy ground unit is in the zone |
+| take | your ground units are in the zone and no enemy ground unit is there | at the end, if it is not achieved |
+| deny | at most the allowed number of enemy units of the chosen domains in the zone (none without a tolerance), for one hour without a break | at the end, if it is not achieved |
+| destroy | no targeted enemy unit left in the zone | at the end, if it is not achieved |
+| neutralise | all the targeted enemy units of the zone are destroyed or out of action; judged at every moment | at the end, if it is not achieved at that moment |
+| protect | all the protected units are alive | one of them is **destroyed** |
+| endure | the deadline is reached | at the end, if the deadline is not reached |
+
+**Game rule for “protect”.** Only destruction makes the objective fail. A protected unit that is out of action but repairable (a facility out of service, a radar down, an immobilised vehicle) still counts as protected: the objective holds as long as it is not destroyed.
+
+**The tolerance of “deny”.** A deny objective can allow a few enemy units: with a tolerance of 2, it holds as long as there are no more than two enemy units of the chosen domains in the zone. As without a tolerance, this must last one hour without a break; a third unit that enters resets the count. It is the objective to give when a perfect barrier is out of reach: a lone drone or a fast boat that slips into the zone does not lose it all.
 
 ### 9.3.2 Creating an objective
 
-The **+ Objective** button (or the **O** key) opens the **New objective** creation panel. It offers six types: **hold**, **take**, **deny**, **destroy**, **protect** and **endure**. Two fields go with all of them: **Value** (0 to 1,000, in steps of 10; 100 by default), which weighs in the score, and **Phase** (0 to 9, the current phase by default). A line recalls what the type chosen asks for (“Keep the zone free of enemy ground units” for hold, for instance).
+The **+ Objective** button (or the **O** key) opens the **New objective** creation panel. It offers seven types: **hold**, **take**, **deny**, **destroy**, **neutralise**, **protect** and **endure**. Two fields go with all of them: **Value** (0 to 1,000, in steps of 10; 100 by default), which weighs in the score, and **Phase** (0 to 9, the current phase by default). A line recalls what the type chosen asks for (“Keep the zone free of enemy ground units” for hold, for instance).
 
-- **hold**, **take**, **deny** and **destroy** concern a zone: the **Draw the zone on the map** button has the zone drawn as for a mission (press at the centre, drag for the radius); the message area confirms “Objective created”. For **deny**, four boxes choose the domains denied: air, surface, subsurface, land.
+- **hold**, **take**, **deny**, **destroy** and **neutralise** concern a zone: the **Draw the zone on the map** button has the zone drawn as for a mission (press at the centre, drag for the radius); the message area confirms “Objective created”. For **deny**, four boxes choose the domains denied (air, surface, subsurface, land) and the **Tolerance** field, from 0 to 1,000 (0 by default), the number of enemy units allowed in the zone (section 9.3.1). **Neutralise** targets all the enemy units of the zone, whatever their domain: they must be destroyed or out of action (“Put the enemy forces in the zone out of action”).
 - **protect** concerns the selected units: the **Protect the selection (n)** button creates one objective per unit; it is greyed out with nothing selected.
 - **endure** asks for a **Duration (min)** and is created with **Create the objective**.
 
 The information bubble of a point of the map also offers **New objective here…** (section 9.1.9). **Cancel** or **Escape** closes the creation.
 
+### 9.3.3 Editing an objective
+
+The **✎** button (**Edit this objective**) appears only on the objectives you created, those that carry the **Mine** pill; the scenario's objectives, marked with a padlock, cannot be edited. It unfolds a small form under the objective; a second click on ✎ folds it. The objective keeps its type; the form offers what that type allows:
+
+| Field | Types | Effect |
+|---|---|---|
+| **Value**, **Phase** | all | as at creation (section 9.3.2) |
+| **Radius (km)**, from 0.5 to 500, and the **Redraw the zone** button | zone objectives | changes the radius around the same centre, or has a new zone drawn on the map, with the gesture of creation |
+| **Tolerance** | deny | number of enemy units allowed in the zone, from 0 to 1,000 |
+| **Minutes left** | endure | time to the new deadline, counted from now |
+| **Protect the selected unit instead** | protect | box: the objective protects the selected unit of your side (a single one) instead of its own |
+
+**Apply** sends the changes and closes the form, **Cancel** closes it without changing anything; after the zone is redrawn, the message area confirms “Objective edited”. A new radius or a new zone resets the time held of a hold or deny objective: the hour without a break starts again. A change the simulation refuses is explained in the bottom bar.
 ## 9.4 Doctrine and ROE
 
 The **Doctrine and ROE** window sets the instructions at three levels: the **side**, each **mission** and each **formation**. The fourth level, the unit, is set in its card (Tactic tab, section 6.2.4). Its title indicates how many units have their own setting.

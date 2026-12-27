@@ -100,6 +100,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 #### F
 
+**Fire reserve** — Share of its rounds that a unit keeps from its automatic fire (none, 20, 50 or 100 %); only your attack order can fire them. List of the unit card, Tactic tab. Sections 6.2.4 and 8.3.
+
 **Flight level** — Altitude of an aircraft expressed in hundreds of feet, shown on its card next to the altitude. Section 6.2.1.
 
 **Flight plan** — Multi-waypoint route of an air mission, editable on the map from the missions window. Section 6.5.2.
@@ -170,13 +172,13 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Network** — Links that connect your units to their command. The unit card gives its place in it; the **Communication networks** layer draws them. Chapter 13; volume 2, chapter 8.
 
-**Neutralise** — Kind of objective a scenario can set: the targeted enemy units of a zone all destroyed or out of action. Section 9.3.1; volume 4, chapter 10.
+**Neutralise** — Kind of objective: the targeted enemy units of a zone all destroyed or out of action. A scenario can set it, and you can create one on a zone. Sections 9.3.1 and 9.3.2; volume 4, chapter 10.
 
 **NTDS** — Plain symbology inherited from naval combat systems: a small sign per unit and a speed leader. Chosen in **View › Symbols**. Section 5.3.
 
 #### O
 
-**Objective** — Goal set for a side, which earns it points: hold, take, deny, destroy, protect or endure. Objectives appear in the briefing, the **Objectives and phases** window and the debriefing. Chapters 9 and 16.
+**Objective** — Goal set for a side, which earns it points: hold, take, deny, destroy, neutralise, protect or endure. Objectives appear in the briefing, the **Objectives and phases** window and the debriefing. Chapters 9 and 16.
 
 **Order of battle** — Window (**F6**) that presents your units as a tree, by formation. Section 5.9.
 
@@ -265,6 +267,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 **Theme** — Colour scheme of the map or of the interface (**View › Map theme**, **Interface theme**). Section 5.2.
 
 **Time banner** — Left part of the top banner: date-time group, pause button, compression buttons, step and held compression. Section 3.3.
+
+**Tolerance** — Number of enemy units a deny objective accepts in its zone and still holds (0: none). Section 9.3.1; volume 4, chapter 10.
 
 **To do** — Window (**Shift+F8**) that gathers what requires your attention. Chapter 9.
 

@@ -56,6 +56,7 @@ TABLES = {
     "[[air_logistics]]": ["AirLogisticsFileSpec"],
     "[[sub_reflex]]": ["SubReflexFileSpec"],
     "[[roe_zone]]": ["RoeZoneFileSpec"],
+    "[[fire_reserve]]": ["FireReserveFileSpec"],
     "[[event]]": ["EventFileSpec"],
     "[[event.condition]]": ["EventCondFileSpec"],
     "[event.message]": ["EventMessageFileSpec"],

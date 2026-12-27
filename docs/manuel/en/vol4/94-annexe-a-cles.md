@@ -32,7 +32,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `[[ai]]`, `[[ai.intel]]` | array | 8.1, 8.2 | | `[[geopolitics.event]]` | sub-array | 9.1 |
 | `[[objective]]` | array | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | array | 7.1, 7.2 |
 | `[[event]]`, `[[event.condition]]` | array | 9.5 | | `[event.trigger]`, `[event.message]`, `[event.roe]` | sub-table | 9.5 |
-| `[[roe_zone]]` | array | 7.7 | | | | |
+| `[[roe_zone]]` | array | 7.7 | | `[[fire_reserve]]` | array | 7.8 |
 | `[briefing]`, `[briefing.blue]`, `[briefing.red]` | single | 4.4.1 | | | | |
 | `[objective.zone]` | sub-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | array | 7.3, 7.4 |
 
@@ -54,6 +54,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `ahead_km` | `[[weather.front]]` | number | km → m | depends on type | band ahead of the line | 11.1.3 |
 | `airdrop_at` | `[[unit]]` | [lat, lon] | ° → rad | — | carrying aircraft: drops its units when passing the point | 5.2.9 |
 | `alert` (alias `alerte`) | `[[unit]]` | boolean | — | `false` | based aircraft on ground alert: takes off as soon as it is given an order | 5.2.3 |
+| `allowed` | `[[objective]]` | integer ≥ 0 | units | 0 | “deny”: tolerance, enemy units accepted in the zone | 10.2 |
 | `alt` | `[[mission]]` | number | m | 6,000 | altitude of air missions (also `alt_m`, not both) | 6.2 |
 | `alt_m` | `[[mission]]` | number | m | 6,000 | altitude of air missions: alias of `alt`, which is the form to write | 6.2 |
 | `alt_m` | `[[formation]]` | number | m | 6,000 | squadron in flight: altitude | 5.3 |
@@ -213,6 +214,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
 | `join` | `[[geopolitics.event]]` | string | ISO code | — | effect: country joining | 9.1 |
+| `jitter_min` | `[event.trigger]`, `[[event.condition]]` | number ≥ 0 | min → s | 0 | `time`: offset drawn at random between −N and +N minutes, from the seed | 9.5.1 |
 
 ### K
 
@@ -314,6 +316,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
 | `patrol` | `[[unit]]` | string | — | — | route flown or sailed in a loop | 5.2 |
+| `pct` | `[[fire_reserve]]` | integer 1–100 | % | required | share kept of each weapon, rounded up | 7.8 |
 | `phase` | `[[objective]]` | integer ≥ 1 | — | 1 | phase | 10.2 |
 | `platform` | `[[unit]]` | string | `dbs:` key | required | platform | 5.2 |
 | `platforms` | `[[objective]]` | list of keys or names | — | all | “destroy”, “neutralise”: targeted platforms | 10.2 |
@@ -454,6 +457,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `unit` | `[[sub_reflex]]` | string | — | whole side | submarine of the side | 7.4 |
 | `unit` | `[[weapon_doctrine]]` | string | — | whole side | unit of the side | 7.1 |
 | `units` | `[event.trigger]`, `[[event.condition]]` | list of names | — | — | `units_lost`: units, formations or unit lines | 9.5.1 |
+| `units` | `[[fire_reserve]]` | list of names | — | required | units that keep a fire reserve | 7.8 |
 | `units` | `[[mission]]` | list of names | — | none | assigned units | 6.2 |
 | `units` | `[[objective]]` | list of names | — | empty | “protect”: units | 10.2 |
 | `units` | `[[planned_target]]` | list of names | — | required | known enemy units | 5.9 |

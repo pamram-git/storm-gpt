@@ -201,7 +201,7 @@ Le déclencheur et chaque condition ont la même forme : une clé `type` et les 
 
 | `type` | Clés | Vrai quand |
 |---|---|---|
-| `time` (`heure`) | `at` (heure UTC) ou `after_min` (minutes après le début) | l'heure est atteinte |
+| `time` (`heure`) | `at` (heure UTC) ou `after_min` (minutes après le début) ; `jitter_min` (facultatif) | l'heure est atteinte |
 | `units_lost` (`unites_perdues`) | `units` (noms de lignes d'unités, de formations ou d'unités), `count` | au moins `count` des unités citées sont perdues ; toutes par défaut |
 | `side_losses` (`pertes`) | `side`, `count` (1 par défaut), `domains` | le camp a perdu au moins `count` unités des domaines cités (tous par défaut) |
 | `zone_entered` (`zone`) | `side`, `zone`, `count` (1 par défaut), `domains` | au moins `count` unités vivantes du camp, des domaines cités, sont dans la zone |
@@ -211,6 +211,16 @@ Le déclencheur et chaque condition ont la même forme : une clé `type` et les 
 - Les domaines sont ceux des objectifs : `air`, `surface`, `subsurface` (`sous-marin`), `land` (`terre`).
 - `outcome` vaut `achieved` (`atteint`), `failed` (`echoue`) ou `decided` (`tranche`, par défaut : l'un ou l'autre). L'objectif est jugé comme pendant la simulation (10.4) : un objectif « prendre », « détruire » ou « durer » est tranché quand il est atteint, un objectif « protéger » quand il est perdu ; un objectif « tenir » ou « interdire » compte comme atteint après une heure tenue sans interruption, la même règle que pour les missions rattachées à un objectif et la fin sur objectifs tranchés. Si deux camps ont un objectif du même nom, `side` dit lequel.
 - Une unité tenue en renfort n'est pas perdue tant qu'elle n'est pas entrée dans la simulation.
+- **Heure aléatoire.** `jitter_min = N` décale l'heure d'un déclencheur ou d'une condition `time` d'un nombre de minutes tiré au sort entre −N et +N (N ≥ 0). Le tirage se fait une fois, au chargement, à partir de la graine de la simulation : la même graine donne la même heure, une autre graine une autre heure (volume 1, 16.8). L'heure décalée ne tombe jamais avant le début. Le joueur qui rejoue le scénario ne sait donc pas à la minute près quand arrive la vague ou le renfort.
+
+```toml
+# (extrait) Une vague rouge entre 45 et 75 minutes après le début.
+[[event]]
+name = "Vague"
+trigger = { type = "time", after_min = 60, jitter_min = 15 }
+reinforce = ["Deuxième vague"]
+message = { fr = "Une deuxième vague approche.", en = "A second wave is approaching." }
+```
 
 ### 9.5.2 Les actions
 
@@ -265,6 +275,7 @@ Dans l'éditeur, la section se règle sous forme de texte dans l'onglet Fichier,
 | `event …: trigger: unknown type "…"` | type de déclencheur ou de condition inconnu |
 | `event …: trigger: give at or after_min, not both` / `a time needs at or after_min` | heure mal donnée |
 | `event …: trigger: … is before the start` | heure `at` antérieure au début |
+| `event …: trigger: jitter_min … (0 or more)` | `jitter_min` négatif |
 | `event …: trigger: no unit line, formation or unit named "…"` | unité inconnue |
 | `event …: trigger: count … above the … units listed` | `count` plus grand que la liste |
 | `event …: trigger: side needed` | `side_losses` ou `zone_entered` sans camp |
