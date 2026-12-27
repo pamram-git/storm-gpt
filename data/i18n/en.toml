@@ -2501,7 +2501,7 @@
 "ed.wx_zone_fog" = "Fog"
 "ed.wx_zone_overcast" = "Overcast"
 "ed.wx_note" = "A new front gets the usual values of its kind (changing the kind sets them again); an area, those of the chosen preset. Draw the line or the outline on the map, then touch up. Empty bands: width by kind."
-"ed.pick_line" = "Editor: click the points of the front, double-click or Enter to finish, Backspace to remove the last one, Esc to give up."
+"ed.pick_line" = "Editor: click the points of the line, double-click or Enter to finish, Backspace to remove the last one, Esc to give up."
 "ed.pick_polygon" = "Editor: click the corners of the area, double-click or Enter to finish, Backspace to remove the last one, Esc to give up."
 "ed.pick_line_n" = "Front: {0} point(s) — double-click or Enter to finish"
 "ed.pick_polygon_n" = "Area: {0} corner(s) — double-click or Enter to finish"

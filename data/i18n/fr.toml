@@ -2501,7 +2501,7 @@
 "ed.wx_zone_fog" = "Brouillard"
 "ed.wx_zone_overcast" = "Ciel couvert"
 "ed.wx_note" = "Un nouveau front reçoit les valeurs habituelles de son type (changer le type les remet) ; une zone, celles du préréglage choisi. Tracez la ligne ou le contour sur la carte, puis retouchez. Bandes vides : largeur selon le type."
-"ed.pick_line" = "Éditeur : cliquez les points du front, double-clic ou Entrée pour finir, Retour arrière pour effacer le dernier, Échap pour renoncer."
+"ed.pick_line" = "Éditeur : cliquez les points de la ligne, double-clic ou Entrée pour finir, Retour arrière pour effacer le dernier, Échap pour renoncer."
 "ed.pick_polygon" = "Éditeur : cliquez les sommets de la zone, double-clic ou Entrée pour finir, Retour arrière pour effacer le dernier, Échap pour renoncer."
 "ed.pick_line_n" = "Front : {0} point(s) — double-clic ou Entrée pour finir"
 "ed.pick_polygon_n" = "Zone : {0} sommet(s) — double-clic ou Entrée pour finir"
