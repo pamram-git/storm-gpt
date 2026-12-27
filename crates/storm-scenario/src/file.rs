@@ -348,6 +348,14 @@ pub struct AirTacticsFileSpec {
     pub emcon: Option<bool>,
     #[serde(default, skip_serializing_if = "Option::is_none", alias = "attack_profile")]
     pub profile: Option<bool>,
+    /// Registry 48.15: game rule `radar_battery` (a battery known by its radar alone is a known
+    /// air defence for the emission control and the attack profile too), off by default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub radar_battery: Option<bool>,
+    /// Registry 48.17: game rule `plan_first` (a custom flight plan is flown up to a strict release
+    /// line, then the strict release applies), off by default.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub plan_first: Option<bool>,
 }
 
 /// One line of weapon employment doctrine (point 7.1, 03/12/2026): for a side, or a unit of it
@@ -2458,7 +2466,7 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
             return Err(format!("air_tactics: two lines for side {}{}", at.side, at.unit.as_ref().map(|n| format!(", unit {n:?}")).unwrap_or_default()));
         }
         use storm_core::engine::airtactics as a;
-        for (k, v) in [(a::CRANK, at.crank), (a::NOTCH, at.notch), (a::EMCON, at.emcon), (a::PROFILE, at.profile)] {
+        for (k, v) in [(a::CRANK, at.crank), (a::NOTCH, at.notch), (a::EMCON, at.emcon), (a::PROFILE, at.profile), (a::RADAR_BATTERY, at.radar_battery), (a::PLAN_FIRST, at.plan_first)] {
             if let Some(on) = v { e.schedule(Tick(0), Command::SetAirTactic { side, unit, tactic: k as u8, on: Some(on) }); }
         }
     }

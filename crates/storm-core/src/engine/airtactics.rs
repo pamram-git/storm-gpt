@@ -50,7 +50,8 @@
 //! identified, but none of its launchers (they do not emit), counts as an air defence centred on
 //! that unit with the air reach of the battery's launchers (the largest of their types): its type
 //! tells which battery it serves. Once a launcher of the battery is identified, only the bubbles
-//! above count. The emission control and the attack profile do not use this rule.
+//! above count. The emission control and the attack profile use this rule only for the aircraft
+//! with the game rule `RADAR_BATTERY` on (registry 48.15, off by default).
 //!
 //! Each start and end of a behaviour is written to the decision log (level tactical) with its
 //! reason. Everything uses the side's picture (an honest crew), except what the warning receiver
@@ -81,6 +82,47 @@ pub const TACTICS: usize = 4;
 pub const NAMES: [&str; TACTICS] = ["crank", "notch", "emcon", "profile"];
 /// Behaviours on when neither the unit nor its side says otherwise (H: all on, as the reflexes).
 pub const DEFAULTS: [bool; TACTICS] = [true, true, true, true];
+
+/// Registry 48.15 and 48.17 (decision of P, 27/12/2026): game rules of the air tactics, switched
+/// on or off for a side or a unit like the behaviours above (same command, `Command::SetAirTactic`
+/// with `tactic` = the index below, same scenario table `[[air_tactics]]`, keys `RULE_NAMES`), all
+/// off by default (the behaviour of v0.0.226, same fingerprints). Kept in their own resource
+/// (`AirRules`) so that the saved `AirTactics` keep their shape.
+/// - `RADAR_BATTERY` (48.15): the rule of TA-05 (a battery whose command post or radar the side's
+///   picture holds identified, but none of its launchers, is a known air defence) also feeds the
+///   emission control by threat and the attack profile (radars off, low flight, detour), not only
+///   the escort jamming.
+/// - `PLAN_FIRST` (48.17): an aircraft of a strike mission with a strict release line
+///   (`strikes::ReleaseLines`) and a custom flight plan flies its plan up to the release line, then
+///   the strict release applies (hold at the line, `missions::RELEASE_WINDOW_S`, home). Off, the
+///   strict line takes priority over the plan, as before.
+pub const RADAR_BATTERY: usize = TACTICS;
+pub const PLAN_FIRST: usize = TACTICS + 1;
+/// Number of rules, and their scenario keys (in the order of the indices above).
+pub const RULES: usize = 2;
+pub const RULE_NAMES: [&str; RULES] = ["radar_battery", "plan_first"];
+/// Rules on when neither the unit nor its side says otherwise (off: the behaviour before them).
+pub const RULE_DEFAULTS: [bool; RULES] = [false, false];
+
+/// Options of the game rules by side and by unit: 0 inherited, 1 on, 2 off, by rule (index minus
+/// `TACTICS`). Not in the save yet (needs a save format bump); in the fingerprint once not empty.
+#[derive(Resource, Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
+pub struct AirRules {
+    pub sides: BTreeMap<u8, [u8; RULES]>,
+    pub units: BTreeMap<UnitId, [u8; RULES]>,
+}
+
+impl AirRules {
+    pub fn is_empty(&self) -> bool { self.sides.is_empty() && self.units.is_empty() }
+
+    /// Whether rule `k` (`RADAR_BATTERY`, `PLAN_FIRST`) is on for a unit: its own option, else its
+    /// side's, else the default.
+    pub fn enabled(&self, side: u8, unit: UnitId, k: usize) -> bool {
+        let Some(r) = k.checked_sub(TACTICS).filter(|r| *r < RULES) else { return false };
+        let pick = |a: Option<&[u8; RULES]>| a.and_then(|a| match a[r] { 1 => Some(true), 2 => Some(false), _ => None });
+        pick(self.units.get(&unit)).or_else(|| pick(self.sides.get(&side))).unwrap_or(RULE_DEFAULTS[r])
+    }
+}
 
 /// Azimuth limit of an airborne fire-control radar (rad, H): ±60° for the mechanically scanned
 /// antennas and the fixed AESA panels of the fighters of the theatre.
@@ -281,9 +323,17 @@ fn msg(key: &str, args: &[&dyn std::fmt::Display]) -> String {
 impl Engine {
     /// Set behaviour `k` on, off or back to inherited (`None`) for a side or a unit.
     pub(crate) fn set_air_tactic(&mut self, side: u8, unit: Option<UnitId>, k: usize, on: Option<bool>) -> bool {
-        if k >= TACTICS { return false; }
+        if k >= TACTICS + RULES { return false; }
         if let Some(id) = unit && self.unit(id).is_none_or(|u| u.side != side) { return false; }
         let code = match on { None => 0, Some(true) => 1, Some(false) => 2 };
+        // Registry 48.15 / 48.17: the game rules.
+        if k >= TACTICS {
+            let mut ar = self.world.resource_mut::<AirRules>();
+            let e = match unit { Some(id) => ar.units.entry(id).or_default(), None => ar.sides.entry(side).or_default() };
+            e[k - TACTICS] = code;
+            if *e == [0; RULES] { match unit { Some(id) => { ar.units.remove(&id); } None => { ar.sides.remove(&side); } } }
+            return true;
+        }
         let mut at = self.world.resource_mut::<AirTactics>();
         let e = match unit { Some(id) => at.units.entry(id).or_default(), None => at.sides.entry(side).or_default() };
         e[k] = code;
@@ -301,9 +351,17 @@ impl Engine {
     /// Air tactics options and states.
     pub fn air_tactics(&self) -> &AirTactics { self.world.resource::<AirTactics>() }
 
-    /// Whether behaviour `k` is on for a unit.
+    /// Whether behaviour `k` (or game rule `k`, `RADAR_BATTERY`, `PLAN_FIRST`) is on for a unit.
     pub fn air_tactic_on(&self, unit: UnitId, k: usize) -> bool {
-        self.unit(unit).is_some_and(|u| self.world.resource::<AirTactics>().enabled(u.side, unit, k))
+        self.unit(unit).is_some_and(|u| if k < TACTICS { self.world.resource::<AirTactics>().enabled(u.side, unit, k) } else { self.air_rule_on(u.side, unit, k) })
+    }
+
+    /// Options of the game rules of the air tactics (registry 48.15, 48.17).
+    pub fn air_rules(&self) -> &AirRules { self.world.resource::<AirRules>() }
+
+    /// Whether game rule `k` (`RADAR_BATTERY`, `PLAN_FIRST`) is on for a unit of `side`.
+    pub(crate) fn air_rule_on(&self, side: u8, unit: UnitId, k: usize) -> bool {
+        self.world.resource::<AirRules>().enabled(side, unit, k)
     }
 
     fn note_tactic(&mut self, t: Tick, side: u8, text: String) {
@@ -327,8 +385,10 @@ impl Engine {
             let air: Vec<Unit> = self.units().into_iter().filter(|u| u.alive && matches!(u.motion, Motion::Air(_)) && !matches!(u.task, Task::Grounded { .. })).collect();
             if air.is_empty() && !busy { return; }
             let mut threats: BTreeMap<u8, Threats> = BTreeMap::new();
-            self.run_emcon(t, &air, &mut threats);
-            self.run_profiles(t, &air, &mut threats);
+            // Registry 48.15: the batteries known by their radar alone, by side (rule `RADAR_BATTERY`).
+            let mut bats: BTreeMap<u8, Vec<Bubble>> = BTreeMap::new();
+            self.run_emcon(t, &air, &mut threats, &mut bats);
+            self.run_profiles(t, &air, &mut threats, &mut bats);
         }
     }
 
@@ -510,7 +570,8 @@ impl Engine {
         th.bubbles.iter().find(|b| pts.iter().any(|&(la, lo)| super::motion::distance(b.lat, b.lon, la, lo) <= b.r + THREAT_MARGIN)).map(|b| b.contact)
     }
 
-    /// TA-05 (H, escort jamming only): the batteries of which the side's picture holds an identified
+    /// TA-05 (H, escort jamming; emission control and attack profile under the rule
+    /// `RADAR_BATTERY`, registry 48.15): the batteries of which the side's picture holds an identified
     /// command post or radar but no identified launcher. Each such known unit stands for its
     /// battery: a bubble centred on it with the air reach of the battery's launchers (the largest of
     /// their types). A battery with an identified launcher is left to `side_threats`.
@@ -546,7 +607,14 @@ impl Engine {
         self.fits(u.id).iter().any(|f| models.get(f.model as usize).is_some_and(|m| m.kind == sense::SensorKind::Radar && m.range_max >= AEW_RANGE))
     }
 
-    fn run_emcon(&mut self, t: Tick, air: &[Unit], threats: &mut BTreeMap<u8, Threats>) {
+    /// Registry 48.15: the bubbles of the batteries known by their radar alone, for an aircraft
+    /// with the rule `RADAR_BATTERY` on (none otherwise), computed once a second per side.
+    fn rule_bubbles(&self, u: &Unit, types: &mut Option<BTreeMap<u32, (f64, bool)>>, bats: &mut BTreeMap<u8, Vec<Bubble>>) -> Vec<Bubble> {
+        if !self.air_rule_on(u.side, u.id, RADAR_BATTERY) { return Vec::new(); }
+        bats.entry(u.side).or_insert_with(|| { let ty = types.get_or_insert_with(|| self.type_threats()); self.battery_bubbles(u.side, ty) }).clone()
+    }
+
+    fn run_emcon(&mut self, t: Tick, air: &[Unit], threats: &mut BTreeMap<u8, Threats>, bats: &mut BTreeMap<u8, Vec<Bubble>>) {
         const KEYS: [&str; 3] = ["~air.why.air_defence", "~air.why.fighters", "~air.why.esm"];
         let mut types: Option<BTreeMap<u32, (f64, bool)>> = None;
         // Registry 29.2: one line per side, reason and threat for the aircraft switched together.
@@ -560,12 +628,13 @@ impl Engine {
             let state = self.world.resource::<AirTactics>().silent.get(&u.id).copied();
             if !enabled && state.is_none() { continue; }
             if !self.has_air_radar(u.id) { continue; }
+            let extra = self.rule_bubbles(u, &mut types, bats);
             let th = threats.entry(u.side).or_insert_with(|| { let ty = types.get_or_insert_with(|| self.type_threats()); self.side_threats(u.side, ty) });
             // The threat it is in, if any: an air defence, an enemy aircraft, an ESM receiver of
             // the picture now (kind, contact, centre, radius); else the one remembered, as long as
             // it may still be there (its own radar off, the aircraft may have lost its track).
             let near = |la: f64, lo: f64| super::motion::distance(u.lat, u.lon, la, lo);
-            let now: Option<(u8, u32, f64, f64, f64)> = th.bubbles.iter().find(|b| near(b.lat, b.lon) <= b.r + THREAT_MARGIN).map(|b| (0, b.contact, b.lat, b.lon, b.r + THREAT_MARGIN))
+            let now: Option<(u8, u32, f64, f64, f64)> = th.bubbles.iter().chain(&extra).find(|b| near(b.lat, b.lon) <= b.r + THREAT_MARGIN).map(|b| (0, b.contact, b.lat, b.lon, b.r + THREAT_MARGIN))
                 .or_else(|| th.air.iter().find(|a| near(a.0, a.1) <= AIR_THREAT).map(|a| (1, a.2, a.0, a.1, AIR_THREAT)))
                 .or_else(|| th.esm.iter().map(|e| (e, ESM_THREAT.min(sense::horizon(u.alt, e.2)))).find(|(e, r)| near(e.0, e.1) <= *r).map(|(e, r)| (2, e.3, e.0, e.1, r)));
             let kept = state.filter(|s| s.seen.0 > 0 && t.0.saturating_sub(s.seen.0) as f64 * crate::time::TICK_S <= EMCON_HOLD[s.why as usize % 3] && near(s.lat, s.lon) <= s.r + EMCON_EXIT_MARGIN)
@@ -621,7 +690,7 @@ impl Engine {
         }
     }
 
-    fn run_profiles(&mut self, t: Tick, air: &[Unit], threats: &mut BTreeMap<u8, Threats>) {
+    fn run_profiles(&mut self, t: Tick, air: &[Unit], threats: &mut BTreeMap<u8, Threats>, bats: &mut BTreeMap<u8, Vec<Bubble>>) {
         let mut types: Option<BTreeMap<u32, (f64, bool)>> = None;
         let wmodels = self.world.resource::<super::weapons::WeaponModels>().0.clone();
         let mut keep: BTreeSet<UnitId> = BTreeSet::new();
@@ -638,9 +707,11 @@ impl Engine {
                 _ => continue,
             };
             if m.legs.get(&u.id).is_none_or(|l| l.stage != 1) { continue; }
+            let extra = self.rule_bubbles(u, &mut types, bats);
             let th = threats.entry(u.side).or_insert_with(|| { let ty = types.get_or_insert_with(|| self.type_threats()); self.side_threats(u.side, ty) });
             // The bubbles of the picture, and the air defence its emission control remembers.
             let mut bubbles = th.bubbles.clone();
+            bubbles.extend(extra);
             if let Some(s) = self.world.resource::<AirTactics>().silent.get(&u.id) && s.why == 0 && !bubbles.iter().any(|b| b.contact == s.contact) {
                 bubbles.push(Bubble { lat: s.lat, lon: s.lon, r: s.r - THREAT_MARGIN, contact: s.contact });
             }

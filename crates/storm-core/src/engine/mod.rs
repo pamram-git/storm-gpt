@@ -317,8 +317,9 @@ pub enum Command {
     /// Chosen time on target of a coordination group (point 7.14), None to take it off; see
     /// `Engine::set_group_tot`. Appended last.
     SetGroupTot { group: u32, tot: Option<Tick> },
-    /// Air tactic `tactic` (`airtactics::CRANK`, `NOTCH`, `EMCON`, `PROFILE`) on or off for a side
-    /// or one of its units, `None` back to inherited (point 7.2). Appended last.
+    /// Air tactic `tactic` (`airtactics::CRANK`, `NOTCH`, `EMCON`, `PROFILE`, or the game rules
+    /// `RADAR_BATTERY`, `PLAN_FIRST` of registry 48.15 and 48.17) on or off for a side or one of its
+    /// units, `None` back to inherited (point 7.2). Appended last.
     SetAirTactic { side: u8, unit: Option<UnitId>, tactic: u8, on: Option<bool> },
     /// Air logistics behaviour `option` (`airlog::LOADOUT`, `RELIEF`, `AAR`) on or off for a side
     /// or one of its missions, `None` back to inherited (point 7.4, IA2.4). Planning at the
@@ -716,6 +717,7 @@ impl Engine {
         world.insert_resource(navalops::MineRisk::default());
         world.insert_resource(navalops::MineChannels::default());
         world.insert_resource(airtactics::AirTactics::default());
+        world.insert_resource(airtactics::AirRules::default());
         world.insert_resource(airlog::AirLogistics::default());
         world.insert_resource(airlog::UnitLoadouts::default());
         world.insert_resource(subreflex::SubReflex::default());
@@ -3142,6 +3144,15 @@ impl Engine {
                 f.add(u64::from_le_bytes(w));
             }
         }
+        // Registry 48.15 / 48.17: game rules of the air tactics, only once one is set.
+        let ar = self.world.resource::<airtactics::AirRules>();
+        if !ar.is_empty() {
+            for b in bincode::serialize(ar).expect("air rules serialise").chunks(8) {
+                let mut w = [0u8; 8];
+                w[..b.len()].copy_from_slice(b);
+                f.add(u64::from_le_bytes(w) ^ 67 << 56);
+            }
+        }
         // Strike planning (series 1), only once there is some.
         let sp = self.world.resource::<strikes::StrikePlans>();
         if !sp.is_empty() {
@@ -3314,3 +3325,5 @@ mod tests_p26;
 mod tests_p36;
 #[cfg(test)]
 mod tests_p36b;
+#[cfg(test)]
+mod tests_p39c;

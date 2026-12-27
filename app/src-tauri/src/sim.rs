@@ -3761,12 +3761,14 @@ pub fn sim_escort_jam(sim: tauri::State<'_, Sim>, seq: u32, id: u32, on: bool) -
 
 /// Air tactic of the player's side or of one of its aircraft (point 26.2): `scope` side or unit
 /// (`id` the unit), `tactic` crank, notch, emcon or profile, `on` "on", "off", or None/"inherit"
-/// (back to the side's setting, or to the default for the side).
+/// (back to the side's setting, or to the default for the side). Registry 48.15 / 48.17: `tactic`
+/// may also name a game rule, `radar_battery` or `plan_first` (off by default).
 #[tauri::command(async)]
 pub fn sim_air_tactic(sim: tauri::State<'_, Sim>, seq: u32, scope: String, id: u32, tactic: String, on: Option<String>) -> Result<(), String> {
-    use storm_core::engine::airtactics::NAMES;
+    use storm_core::engine::airtactics::{NAMES, RULE_NAMES, TACTICS};
     let unit = match scope.as_str() { "side" => None, "unit" => Some(UnitId(id)), x => return Err(format!("unknown scope {x}")) };
-    let k = NAMES.iter().position(|n| *n == tactic).ok_or_else(|| format!("unknown tactic {tactic}"))?;
+    let k = NAMES.iter().position(|n| *n == tactic).or_else(|| RULE_NAMES.iter().position(|n| *n == tactic).map(|r| TACTICS + r))
+        .ok_or_else(|| format!("unknown tactic {tactic}"))?;
     let on = match on.as_deref() { None | Some("inherit") => None, Some("on") => Some(true), Some("off") => Some(false), Some(x) => return Err(format!("unknown setting {x}")) };
     sim.send(Ctl::Order(seq, Command::SetAirTactic { side: PLAYER_SIDE, unit, tactic: k as u8, on }))
 }
