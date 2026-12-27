@@ -1,0 +1,148 @@
+key = "project-677"
+name = "Sous-marin Lada"
+category = "ssk"
+nations = ["RU"]
+
+[power]
+value = 3000000
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "W"
+
+[speed_max_surfaced]
+value = 5
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m/s"
+
+[speed_max_submerged]
+value = 8
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m/s"
+
+[depth_max]
+value = 210
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m"
+
+[depth_operational]
+value = 140
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m"
+
+[range_snorkel]
+value = 2000000
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m"
+
+[range_snorkel_speed]
+value = 3
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m/s"
+
+[range_submerged]
+value = 30000
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m"
+
+[range_submerged_speed]
+value = 2
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "m/s"
+
+[endurance]
+value = 1728000
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Gabarit sous-marin de jeu. Valeur arrondie et volontairement distincte de toute performance du projet réel."
+unit = "s"
+
+[crew]
+value = 35
+unit = "persons"
+class = "P"
+source = "wikipedia-lada-class"
+ref = "Class overview, complement"
+
+[length]
+value = 72
+unit = "m"
+class = "P"
+source = "wikipedia-lada-class"
+ref = "Class overview, overall length"
+note = "Longueur hors tout de la classe. RussianShips.info publie un autre jeu de dimensions selon le projet et la version."
+
+[beam]
+value = 7.1
+unit = "m"
+class = "P"
+source = "wikipedia-lada-class"
+ref = "Class overview"
+
+[draught]
+value = 6.5
+unit = "m"
+class = "P"
+source = "wikipedia-lada-class"
+ref = "Class overview"
+
+[displacement_surfaced]
+value = 1793000
+unit = "kg"
+class = "P"
+source = "wikipedia-lada-class"
+ref = "Class overview, metric equivalent"
+
+[displacement_submerged]
+value = 2743000
+unit = "kg"
+class = "P"
+source = "wikipedia-lada-class"
+ref = "Class overview, metric equivalent"
+
+[in_service]
+value = 2010
+unit = "year"
+class = "P"
+source = "wikipedia-lada-class"
+ref = "Class overview, in service"
+
+[[store]]
+key = "dbs:munition:test-71"
+
+[store.count]
+value = 4
+class = "E"
+like = "dbs:subsurface:project-636-3"
+why = "Dotation de départ de la simulation pour un élément comparable."
+unit = "1"
+
+[[sensor]]
+key = "dbs:sensor:mgk-400em"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+
+[[comm]]
+key = "dbs:comm:hf-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["wikipedia-lada-class", "russianships-project-677"]
+updated = "2026-12-27"
+en = "Lada is a Russian diesel-electric submarine class. The game uses a substitute conventional-submarine movement and equipment profile."
+fr = "Le Lada est une classe de sous-marins russes à propulsion diesel-électrique. Le jeu utilise une courbe de déplacement et des équipements de substitution communs aux sous-marins conventionnels."

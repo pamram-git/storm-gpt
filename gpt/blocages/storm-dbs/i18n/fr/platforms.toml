@@ -1253,3 +1253,12 @@ name = "Équipe AT4"
 
 ["dbs:ground:spike-firefly-team"]
 name = "Équipe Firefly"
+
+["dbs:surface:bora"]
+name = "Corvette Bora"
+
+["dbs:surface:grachonok"]
+name = "Patrouilleur Grachonok"
+
+["dbs:subsurface:project-677"]
+name = "Sous-marin Lada"

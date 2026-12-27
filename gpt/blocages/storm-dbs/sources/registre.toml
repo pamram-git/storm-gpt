@@ -22545,3 +22545,66 @@ url = "https://en.wikipedia.org/wiki/Spike_Firefly"
 kind = "encyclopedia"
 consulted = "2026-12-27"
 lang = "en"
+
+[[source]]
+id = "russianships-project-1239"
+title = "Missile hovercraft – Project 1239"
+publisher = "RussianShips.info"
+url = "https://russianships.info/eng/warships/project_1239.htm"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-bora-class"
+title = "Bora-class corvette"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Bora-class_corvette"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "russianships-project-21980"
+title = "Patrol boats – Project 21980"
+publisher = "RussianShips.info"
+url = "https://russianships.info/eng/warfareboats/project_21980.htm"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-grachonok-class"
+title = "Grachonok-class patrol boat"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Grachonok-class_patrol_boat"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "globalmilitary-grachonok"
+title = "Grachonok-class (Project 21980) Patrol vessel"
+publisher = "GlobalMilitary"
+url = "https://www.globalmilitary.net/ships/grachonok/"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-lada-class"
+title = "Lada-class submarine"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/Lada-class_submarine"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "russianships-project-677"
+title = "Submarines – Project 677"
+publisher = "RussianShips.info"
+url = "https://russianships.info/eng/submarines/project_677.htm"
+kind = "publication"
+consulted = "2026-12-27"
+lang = "en"

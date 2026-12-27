@@ -1,0 +1,103 @@
+key = "grachonok"
+name = "Patrouilleur Grachonok"
+category = "patrol-vessel"
+nations = ["RU"]
+
+[range_cruise_speed]
+value = 6
+class = "E"
+like = "dbs:surface:project-22160"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "m/s"
+
+[length]
+value = 31.04
+unit = "m"
+class = "P"
+source = "russianships-project-21980"
+ref = "Project 21980, dimensions"
+
+[beam]
+value = 7.4
+unit = "m"
+class = "P"
+source = "russianships-project-21980"
+ref = "Project 21980, dimensions"
+
+[draught]
+value = 1.86
+unit = "m"
+class = "P"
+source = "russianships-project-21980"
+ref = "Project 21980, dimensions"
+
+[displacement_full]
+value = 138000
+class = "E"
+like = "dbs:surface:project-22160"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "kg"
+
+[power]
+value = 1200000
+class = "E"
+like = "dbs:surface:project-22160"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "W"
+
+[speed_max]
+value = 11.83
+unit = "m/s"
+class = "P"
+source = "russianships-project-21980"
+ref = "Project 21980, 23 knots converted to SI"
+
+[crew]
+value = 8
+unit = "persons"
+class = "P"
+source = "russianships-project-21980"
+ref = "Project 21980, complement"
+
+[in_service]
+value = 2009
+unit = "year"
+class = "P"
+source = "wikipedia-grachonok-class"
+ref = "Class overview, in commission"
+
+[range_cruise]
+value = 240000
+class = "E"
+like = "dbs:surface:project-22160"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "m"
+
+[endurance]
+value = 86400
+class = "E"
+like = "dbs:surface:project-22160"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "s"
+
+[[weapon]]
+key = "dbs:weapon:kpv"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+
+[[sensor]]
+key = "dbs:sensor:ship-thermal-sight"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+note = "Radio générique de la simulation."
+
+[[comm]]
+key = "dbs:comm:hf-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["russianships-project-21980", "wikipedia-grachonok-class", "globalmilitary-grachonok"]
+updated = "2026-12-27"
+en = "Project 21980 Grachonok is a Russian class of harbour protection patrol vessels. Its published displacement provides a mass reference for the lightweight STORM template."
+fr = "Le projet 21980 Grachonok est une série russe de patrouilleurs de protection portuaire. Son déplacement publié sert de repère de masse au gabarit léger utilisé dans STORM."

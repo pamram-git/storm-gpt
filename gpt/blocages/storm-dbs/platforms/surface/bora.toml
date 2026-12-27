@@ -1,0 +1,104 @@
+key = "bora"
+name = "Corvette Bora"
+category = "corvette"
+nations = ["RU"]
+
+[power]
+value = 17896800.0
+class = "E"
+like = "dbs:surface:karakurt"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "W"
+
+[speed_max]
+value = 27.11
+unit = "m/s"
+class = "P"
+source = "russianships-project-1239"
+ref = "Project 1239, 52.7 knots converted to SI"
+
+[range_cruise]
+value = 4630000.0
+class = "E"
+like = "dbs:surface:karakurt"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "m"
+
+[range_cruise_speed]
+value = 6.17
+class = "E"
+like = "dbs:surface:karakurt"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "m/s"
+
+[endurance]
+value = 1036800
+class = "E"
+like = "dbs:surface:karakurt"
+why = "Profil naval générique de STORM par analogie de rôle, sans profil opérationnel réel."
+unit = "s"
+
+[crew]
+value = 68
+unit = "persons"
+class = "P"
+source = "russianships-project-1239"
+ref = "Project 1239, complement"
+
+[length]
+value = 63.9
+unit = "m"
+class = "P"
+source = "russianships-project-1239"
+ref = "Project 1239, dimensions"
+note = "Les dimensions retenues viennent du tableau propre au projet 1239. Wikipédia arrondit la longueur à 66 m et le tirant d’eau à 3 m."
+
+[beam]
+value = 17.2
+unit = "m"
+class = "P"
+source = "russianships-project-1239"
+ref = "Project 1239, dimensions"
+
+[draught]
+value = 3.57
+unit = "m"
+class = "P"
+source = "russianships-project-1239"
+ref = "Project 1239, dimensions"
+
+[displacement_full]
+value = 1083000
+unit = "kg"
+class = "P"
+source = "russianships-project-1239"
+ref = "Project 1239, full load"
+
+[in_service]
+value = 1989
+unit = "year"
+class = "P"
+source = "wikipedia-bora-class"
+ref = "Class overview, in commission"
+
+[[weapon]]
+key = "dbs:weapon:ak-176ma"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+
+[[sensor]]
+key = "dbs:sensor:pozitiv-me12"
+note = "Lien vers un modèle de jeu existant par analogie de rôle. Équipement réel de cette version non attesté."
+
+[[comm]]
+key = "dbs:comm:vuhf-average"
+note = "Radio générique de la simulation."
+
+[[comm]]
+key = "dbs:comm:hf-average"
+note = "Radio générique de la simulation."
+
+[description]
+sources = ["russianships-project-1239", "wikipedia-bora-class"]
+updated = "2026-12-27"
+en = "The Soviet Project 1239 Bora is a surface-effect corvette with a wide hull. Movement and equipment in the scenario use STORM abstractions."
+fr = "Le projet 1239 Bora est une corvette soviétique à effet de surface dont la coque se distingue par sa largeur. Le profil de déplacement et les équipements utilisés par le scénario sont des abstractions STORM."
