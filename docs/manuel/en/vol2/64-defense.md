@@ -234,5 +234,5 @@ To saturate enemy defense, arrive simultaneously (time on target, 2.3) rather th
 - No defense against unguided artillery, rockets, mortars, or torpedoes;
 - No fire assessment: unit does not check if first interceptor hit before launching second (within 2-cap);
 - No target priority: munition targeting tanker treated same as carrier, sorted by distance;
-- Few adjustments: you cannot disable a unit's defense, and the fire reserve (volume 1, 6.2.4) does not hold it back; only the air “Rounds per target” doctrine brings the cap down to one interceptor per munition.
+- Few adjustments: you cannot disable a unit's defense, and the fire reserve (volume 1, 6.2.3) does not hold it back; only the air “Rounds per target” doctrine brings the cap down to one interceptor per munition.
 :::

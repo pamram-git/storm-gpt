@@ -35,6 +35,8 @@ Les raccourcis indiqués ci-dessous sont ceux du jeu de touches proposé par dé
 
 ### 3.2.1 Le menu STORM
 
+![Le menu STORM : accueil, simulations, briefing, sauvegarde, débriefing, rejeu et sortie](img/menu-storm.webp)
+
 Le premier menu porte le nom du logiciel. Il regroupe ce qui concerne la simulation dans son ensemble.
 
 | Commande | Raccourci | Effet |
@@ -66,6 +68,8 @@ L'écran d'accueil et le lancement d'un scénario sont décrits au chapitre 1 ; 
 La touche **Ctrl+Entrée** joue aussi le rôle de Pause / lecture. Le chapitre 4 explique la compression, les arrêts automatiques et l'avance jusqu'à une heure.
 
 ### 3.2.3 Le menu Affichage
+
+![Le menu Affichage (View) : thèmes, relief, couches de la carte, aides et outils de la carte](img/menu-view.webp)
 
 C'est le menu le plus long : il règle l'apparence de la carte et les couches d'information qu'elle superpose.
 
@@ -100,6 +104,8 @@ Tout ce menu est repris en détail au chapitre 5, consacré à la carte. Ce que 
 
 ### 3.2.4 Le menu Fenêtres
 
+![Le menu Fenêtres (Windows) et leurs raccourcis](img/menu-windows.webp)
+
 Ce menu ouvre les fenêtres d'information et de commande. Choisir une fenêtre déjà ouverte la ramène au premier plan.
 
 | Commande | Raccourci | Fenêtre ouverte | Chapitre |
@@ -124,6 +130,8 @@ Ce menu ouvre les fenêtres d'information et de commande. Choisir une fenêtre d
 Le journal des engagements s'ouvre aussi par **Ctrl+Shift+M**, la doctrine par **Ctrl+Shift+F9**. Quatre touches, sans entrée de menu, ouvrent directement une partie de la fiche d'unité : **F5** et **F8** les armes, **F9** les capteurs, **F10** les avaries et l'état. La touche **O** ouvre ensemble l'ordre de bataille et la fenêtre des contacts.
 
 ### 3.2.5 Le menu Commandement
+
+![Le menu Commandement (Command) : missions, objectifs, doctrine, délégation, puis les ordres à la sélection](img/menu-command.webp)
 
 Ce menu regroupe les ordres. Les quatre premières commandes ouvrent des fenêtres de planification ; les suivantes s'appliquent à la sélection en cours.
 
@@ -167,6 +175,8 @@ L'éditeur est entièrement décrit dans le volume 4.
 
 ### 3.2.7 Le menu Options
 
+![Le menu Options : la fenêtre des options, ses sections, la langue et deux réglages directs](img/menu-options.webp)
+
 | Commande | Effet |
 |---|---|
 | Options… | ouvre la fenêtre des options |
@@ -183,6 +193,8 @@ L'éditeur est entièrement décrit dans le volume 4.
 La fenêtre des options et chacun de ses réglages sont présentés au chapitre 17.
 
 ### 3.2.8 Le menu Aide
+
+![Le menu Aide (Help) : aides, palette de commandes, recherche dans la base, mises à jour et journal de diagnostic](img/menu-help.webp)
 
 | Commande | Raccourci | Effet |
 |---|---|---|

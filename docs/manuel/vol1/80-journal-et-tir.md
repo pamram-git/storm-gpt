@@ -31,6 +31,8 @@ Un réglage au niveau du camp, dans la doctrine, s'applique d'un coup à toutes 
 
 ## 8.2 Le journal des engagements
 
+![Le journal des engagements pendant Raid sur la Baltique : les filtres en haut, et une ligne repliée « ×2 » qui regroupe deux fins identiques](img/journal.webp)
+
 La fenêtre **Journal des engagements** s'ouvre par **F4**, par **Ctrl+Shift+M** ou par le menu Fenêtres. Son titre est **Engagements**, suivi de deux nombres : les lignes affichées et les lignes reçues.
 
 **Les filtres.** Une rangée de boutons choisit ce qui s'affiche :
@@ -77,7 +79,7 @@ Quelques règles du jeu décident de l'emploi de vos armes sans que vous ayez à
 | **Missile d'avion contre une munition** | Un missile air-air tiré par un avion qui atteint sa munition pendant que votre camp la suit encore la détruit une fois sur deux (50 %), quels que soient le missile et la munition. |
 | **Le canon d'abord contre les cibles lentes** | Un chasseur qui a encore des rafales de canon ne tire aucun missile air-air sur un contact aérien lent (moins de 100 m/s : drone, leurre, avion lent) : il s'en approche pour le canon. Une fois ses obus épuisés, il reprend ses missiles. Les avions rapides restent à la charge des missiles. |
 | **Les canons antiaériens au sol contre les drones** | La rafale d'un canon antiaérien terrestre (Gepard, Pantsir, site de défense…) sur une cible aérienne lente et basse (moins de 100 m/s, sous 1 000 m) l'abat une fois sur dix jusqu'à 1,5 km, moins au-delà (le quart à 3 km), de jour comme de nuit. Les mitrailleuses des chars gardent leur propre règle. |
-| **La réserve de feu** | Les munitions gardées en réserve (section 6.2.4) ne partent que sur votre ordre d'attaque. |
+| **La réserve de feu** | Les munitions gardées en réserve (section 6.2.3) ne partent que sur votre ordre d'attaque. |
 | **Missiles infrarouges contre les petites munitions** | Un missile à autodirecteur infrarouge ne prend pas à partie une petite munition : missile antichar, roquette. Le seuil est une aire de jeu de 0,05 m² (la surface de la munition vue de face, au catalogue). Exception : un intercepteur infrarouge d'une unité terrestre, d'au plus 20 km de portée aérienne, accroche dès 0,02 m² une munition lente sans retour (drone d'attaque à hélice : moins de 100 m/s en vol et au catalogue). |
 | **L'économie des munitions** | Règle facultative, désactivée par défaut. Activée, elle garde vos missiles coûteux pour les menaces qui les méritent (section 8.3.1). |
 
@@ -104,9 +106,7 @@ L'économie des munitions évite qu'une unité dépense un missile coûteux sur 
 - la case **camp** active la règle pour toutes vos unités ;
 - la liste **Réglage par unité** propose vos unités armées ; une fois l'unité choisie, une seconde liste règle **hériter** (le réglage du camp), **actif** ou **inactif**. Le réglage de l'unité l'emporte sur celui du camp.
 
-<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/doctrine-economy.webp existe.
 ![La partie Économie des munitions de la fenêtre Doctrine et ROE : la note, la case camp et le réglage d'une unité choisie dans la liste](img/doctrine-economy.webp)
--->
 
 Le réglage est enregistré dans la sauvegarde et repris au rejeu. Un scénario peut l'activer dès le début, pour l'un ou l'autre camp (volume 4, section 7.9).
 

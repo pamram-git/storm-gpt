@@ -152,6 +152,8 @@ The interface is displayed in French by default. To switch to English, choose **
 
 ## 1.5 The home screen
 
+![The home screen, Scenarios tab: the commands on the left, the list of scenarios in the centre, the summary of the chosen scenario on the right with the seed and the Start simulation and Edit a copy buttons](img/home.webp)
+
 The home screen is a large window placed in the centre of the screen, over the map. It has three columns: the commands on the left, the list of scenarios in the centre, the summary of the chosen scenario on the right.
 
 ### 1.5.1 The commands on the left
@@ -204,7 +206,7 @@ Two buttons complete the summary:
 The briefing contains a **Getting started** box that recalls the basic actions. Read it before starting the clock: you have plenty of time to prepare your orders while the simulation is paused. The **Missions…** button in the briefing opens the missions window directly.
 :::
 
-![The briefing of a built-in scenario: your forces, the opponent, the weather, realism, your objectives and the Getting started box. At the bottom, the Missions… and Start the clock buttons.](img/briefing.webp)
+![The briefing of Raid over the Baltic: your forces, the weather, realism, your objectives and the Getting started box. At the bottom, the Missions… and Start the clock buttons.](img/briefing.webp)
 
 The **Your forces** heading of the briefing counts your living units by nature: **air**, **surface**, **subsurface**, **land**. An aircraft parked or on ground alert counts as air, not land. Facilities (buildings, runways, fuel depots) are counted apart, on the **facilities** row. Only the rows that are not empty are shown.
 

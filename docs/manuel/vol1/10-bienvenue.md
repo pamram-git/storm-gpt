@@ -152,6 +152,8 @@ L'interface s'affiche en français par défaut. Pour passer en anglais, choisiss
 
 ## 1.5 L'écran d'accueil
 
+![L'écran d'accueil, onglet Scénarios : les commandes à gauche, la liste des scénarios au centre, le résumé du scénario choisi à droite avec la graine et les boutons Lancer la simulation et Modifier une copie](img/home.webp)
+
 L'écran d'accueil est une grande fenêtre posée au centre de l'écran, par-dessus la carte. Il comporte trois colonnes : les commandes à gauche, la liste des scénarios au centre, le résumé du scénario choisi à droite.
 
 ### 1.5.1 Les commandes de gauche
@@ -204,7 +206,7 @@ Deux boutons terminent le résumé :
 Le briefing contient un encadré **Pour commencer** qui rappelle les gestes de base. Lisez-le avant de lancer le temps : vous avez tout le loisir de préparer vos ordres pendant que la simulation est en pause. Le bouton **Missions…** du briefing ouvre directement la fenêtre des missions.
 :::
 
-![Le briefing d'un scénario intégré : vos forces, l'adversaire, la météo, le réalisme, vos objectifs et l'encadré Pour commencer (« Getting started »). En bas, les boutons Missions… et Lancer le temps (« Start the clock »).](img/briefing.webp)
+![Le briefing de Raid sur la Baltique : vos forces, la météo, le réalisme, vos objectifs et l'encadré Pour commencer (« Getting started »). En bas, les boutons Missions… et Lancer le temps (« Start the clock »).](img/briefing.webp)
 
 La rubrique **Vos forces** du briefing compte vos unités vivantes par nature : **aérien**, **surface**, **sous-marin**, **terrestre**. Un avion au parking ou en alerte au sol compte dans l'aérien, pas dans le terrestre. Les installations (bâtiments, pistes, dépôts de carburant) sont comptées à part, sur la ligne **installations**. Seules les lignes non vides s'affichent.
 

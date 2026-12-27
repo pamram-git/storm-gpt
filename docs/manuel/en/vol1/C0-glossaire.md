@@ -104,7 +104,7 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 #### F
 
-**Fire reserve** — Share of its rounds that a unit keeps from its automatic fire (none, 20, 50 or 100 %); only your attack order can fire them. List of the unit card, Tactic tab. Sections 6.2.4 and 8.3.
+**Fire reserve** — Share of its rounds that a unit keeps from its automatic fire (none, 20, 50 or 100 %); only your attack order can fire them. List of the unit card, Controls tab. Sections 6.2.3 and 8.3.
 
 **Flight level** — Altitude of an aircraft expressed in hundreds of feet, shown on its card next to the altitude. Section 6.2.1.
 

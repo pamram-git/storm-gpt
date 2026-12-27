@@ -32,7 +32,7 @@ Vous commandez le camp bleu, soit cinq unités :
 
 Le camp rouge suit des ordres écrits dans le scénario : l'écran d'accueil l'indique par la mention « forces adverses scriptées ». Ni l'accueil ni le briefing ne disent ce qu'il engage : vous le découvrirez au fil des contacts.
 
-La simulation dure trois heures. Le scénario ne fixe aucun objectif à votre camp : le verdict se fera sur la part d'unités perdues de chaque camp (chapitre 16, section 16.2.3).
+La simulation dure trois heures. Le scénario fixe quatre objectifs à votre camp : protéger la frégate **Sachsen**, la frégate **Iver Huitfeldt** et la corvette **Visby**, et couler le sous-marin **Kilo** qui attend en embuscade. Le camp rouge a les siens : couler vos deux frégates et garder son sous-marin. Le verdict se fera sur le score des objectifs de chaque camp (chapitre 16, section 16.2.3).
 
 :::conseil
 Si vous changez d'avis en cours de route, rien n'est perdu : vous pouvez relancer le scénario depuis l'accueil autant de fois que vous le voulez. Une simulation intégrée ne modifie jamais le scénario d'origine.
@@ -45,7 +45,7 @@ Si vous changez d'avis en cours de route, rien n'est perdu : vous pouvez relance
 À l'ouverture de STORM, l'écran d'accueil s'affiche par-dessus la carte (chapitre 1, section 1.5). S'il est fermé, rouvrez-le par **STORM › Accueil**.
 
 1. Cliquez sur **Nouvelle simulation**, à gauche, si la liste des scénarios n'est pas déjà affichée.
-2. Sous l'onglet **Scénarios**, cliquez sur **Raid sur la Baltique**. Le résumé apparaît dans la colonne de droite : nom, date, description, vos forces, la mention « forces adverses scriptées » pour le camp rouge, la météo et « Aucun objectif fixé par le scénario ».
+2. Sous l'onglet **Scénarios**, cliquez sur **Raid sur la Baltique**. Le résumé apparaît dans la colonne de droite : nom, date, description, vos forces, la mention « forces adverses scriptées » pour le camp rouge, la météo et vos quatre objectifs.
 3. Cliquez sur **Lancer la simulation** (un double-clic sur la ligne fait la même chose).
 
 Un écran de chargement s'affiche, la carte se cadre sur vos forces, puis la fenêtre **Briefing** s'ouvre. La simulation est **en pause** : rien ne bouge tant que vous ne lancez pas le temps.
@@ -58,7 +58,7 @@ Le briefing reprend, de haut en bas :
 - **Vos forces**, comptées par nature d'unité : **aérien 2**, **surface 3** (section 1.5.4) ;
 - **Météo** : « vent du 250° à 15 kt, couverture 3/8, visibilité 20 km, -2 °C » ;
 - **Réalisme** : les réglages de réalisme en vigueur pour cette simulation (chapitre 17, section 17.2) ;
-- **Vos objectifs** : « Le scénario ne fixe pas d'objectif à votre camp : à vous de juger. » ;
+- **Vos objectifs** : les quatre objectifs du scénario, chacun avec sa nature (*protéger*, *détruire*) et son état, « en attente » au départ ;
 - l'encadré **Pour commencer**, qui résume les gestes de base.
 
 Comme le camp rouge n'est pas commandé par l'IA, le briefing n'a pas de rubrique **Adversaire**.
@@ -192,7 +192,7 @@ Pour reprendre plus tard, **Ctrl+O** (**STORM › Charger…**) ou le bouton **C
 
 Le débriefing a quatre onglets (chapitre 16) :
 
-- **Résultat** : la fin atteinte, le verdict et, pour chaque camp, la part d'unités perdues. Comme le scénario n'a pas d'objectif, c'est cette part qui décide : le camp qui a perdu la plus petite part de ses unités l'emporte, et l'écart dit si la victoire est décisive (section 16.2.3).
+- **Résultat** : la fin atteinte, le verdict et, pour chaque camp, la part d'unités perdues. C'est le score des objectifs qui décide : le camp qui a le meilleur score l'emporte, et l'écart dit si la victoire est décisive (section 16.2.3) ; la liste des objectifs de chaque camp dit lesquels sont atteints ou manqués (section 16.2.4).
 - **Pertes et munitions** : vos pertes, les coups que vous avez portés, les munitions tirées.
 - **Chronologie** : les coups au but, avaries et pertes des deux camps, dans l'ordre du temps.
 - **Intentions de l'IA** : sans objet ici, puisque le camp rouge n'est pas commandé par l'IA.

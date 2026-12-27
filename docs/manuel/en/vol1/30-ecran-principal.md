@@ -35,6 +35,8 @@ The shortcuts indicated below are those of the key set offered by default. You c
 
 ### 3.2.1 The STORM menu
 
+![The STORM menu: home, simulations, briefing, save, debriefing, replay and quit](img/menu-storm.webp)
+
 The first menu bears the name of the software. It groups what concerns the simulation as a whole.
 
 | Command | Shortcut | Effect |
@@ -66,6 +68,8 @@ The home screen and starting a scenario are described in chapter 1; creating sce
 The **Ctrl+Enter** key also acts as Pause / play. Chapter 4 explains compression, automatic stops and running until a time.
 
 ### 3.2.3 The View menu
+
+![The View menu: themes, relief, map layers, map aids and tools](img/menu-view.webp)
 
 This is the longest menu: it sets the appearance of the map and the information layers it overlays.
 
@@ -100,6 +104,8 @@ This whole menu is covered in detail in chapter 5, devoted to the map. What the 
 
 ### 3.2.4 The Windows menu
 
+![The Windows menu and their shortcuts](img/menu-windows.webp)
+
 This menu opens the information and command windows. Choosing a window that is already open brings it to the front.
 
 | Command | Shortcut | Window opened | Chapter |
@@ -124,6 +130,8 @@ This menu opens the information and command windows. Choosing a window that is a
 The engagement log also opens with **Ctrl+Shift+M**, the doctrine with **Ctrl+Shift+F9**. Four keys, without a menu entry, open a part of the unit card directly: **F5** and **F8** the weapons, **F9** the sensors, **F10** the damage and state. The **O** key opens the order of battle and the contacts window together.
 
 ### 3.2.5 The Command menu
+
+![The Command menu: missions, objectives, doctrine, delegation, then the orders to the selection](img/menu-command.webp)
 
 This menu groups the orders. The first four commands open planning windows; the following ones apply to the current selection.
 
@@ -167,6 +175,8 @@ The editor is fully described in volume 4.
 
 ### 3.2.7 The Options menu
 
+![The Options menu: the options window, its sections, the language and two direct settings](img/menu-options.webp)
+
 | Command | Effect |
 |---|---|
 | Options… | opens the options window |
@@ -183,6 +193,8 @@ The editor is fully described in volume 4.
 The options window and each of its settings are presented in chapter 17.
 
 ### 3.2.8 The Help menu
+
+![The Help menu: help pages, command palette, database search, updates and diagnostic log](img/menu-help.webp)
 
 | Command | Shortcut | Effect |
 |---|---|---|

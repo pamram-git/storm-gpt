@@ -35,6 +35,8 @@ While the simulation runs and Ares mode is off, the debriefing shows only what y
 
 ## 16.2 The “Result” tab
 
+![The Result tab during the simulation (Raid over the Baltic): the planned end, the score of each side, the blue objectives pending; the red ones will be revealed at the end](img/debrief.webp)
+
 This is the tab displayed when the window opens. From top to bottom, it presents the end, the two sides, the verdict and the objectives.
 
 ### 16.2.1 The end

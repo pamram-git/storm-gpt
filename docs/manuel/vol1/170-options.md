@@ -24,6 +24,10 @@ Quelle que soit la commande choisie, la fenêtre s'ouvre en entier : les section
 
 ### 17.1.2 Sa présentation
 
+![Le haut de la fenêtre Options : la section Réalisme (prochaine simulation), l'Espace et le début de l'Affichage](img/options.webp)
+
+![Plus bas dans la fenêtre : fin de la simulation, unités et heure, langue, dossiers et début du Son](img/options-2.webp)
+
 La fenêtre comprend neuf sections, toujours dans cet ordre :
 
 1. **Réalisme (prochaine simulation)** ;
@@ -236,9 +240,7 @@ Le volume général à 0 % coupe tous les sons, musique comprise. Les réglages 
 
 ### 17.8.2 La fenêtre Sons
 
-<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/sounds.webp existe.
 ![La fenêtre Sons : le profil, le volume général, le dossier des sons et ses trois boutons, les onglets des domaines et la liste des sons de l'onglet Air](img/sounds.webp)
--->
 
 La fenêtre **Sons** s'ouvre par le bouton **Ouvrir la fenêtre Sons…** de la section Son. De haut en bas :
 

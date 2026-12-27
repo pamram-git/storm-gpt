@@ -333,6 +333,10 @@ La case **Appliquer à toutes les unités concernées (écraser les réglages un
 
 ### 9.4.2 Les parties de la fenêtre
 
+![La fenêtre Doctrine et ROE, en haut : le camp, les zones d'engagement, l'emploi des armes, l'économie des munitions et les tactiques aériennes](img/doctrine.webp)
+
+![La suite de la fenêtre : les règles de jeu aériennes, l'immersion des sous-marins, l'artillerie, la logistique aérienne, les missions et les formations](img/doctrine-2.webp)
+
 Les lignes qui portent un réglage propre sont mises en évidence.
 
 | Partie | Ce qu'elle contient |

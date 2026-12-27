@@ -32,7 +32,7 @@ You command the blue side, that is five units:
 
 The red side follows orders written in the scenario: the home screen indicates this with the mention “scripted opposing forces”. Neither the home screen nor the briefing says what it commits: you will discover that as contacts come in.
 
-The simulation lasts three hours. The scenario sets no objective for your side: the verdict will be based on the share of units lost by each side (chapter 16, section 16.2.3).
+The simulation lasts three hours. The scenario sets four objectives for your side: protect the frigate **Sachsen**, the frigate **Iver Huitfeldt** and the corvette **Visby**, and sink the **Kilo** submarine waiting in ambush. The red side has its own: sink your two frigates and keep its submarine. The verdict will be based on the objectives score of each side (chapter 16, section 16.2.3).
 
 :::conseil
 If you change your mind along the way, nothing is lost: you can restart the scenario from the home screen as many times as you like. A built-in simulation never modifies the original scenario.
@@ -45,7 +45,7 @@ If you change your mind along the way, nothing is lost: you can restart the scen
 When STORM opens, the home screen is displayed over the map (chapter 1, section 1.5). If it is closed, reopen it with **STORM › Home**.
 
 1. Click **New simulation**, on the left, if the list of scenarios is not already displayed.
-2. Under the **Scenarios** tab, click **Raid over the Baltic**. The summary appears in the right-hand column: name, date, description, your forces, the mention “scripted opposing forces” for the red side, the weather and “No objective set by the scenario”.
+2. Under the **Scenarios** tab, click **Raid over the Baltic**. The summary appears in the right-hand column: name, date, description, your forces, the mention “scripted opposing forces” for the red side, the weather and your four objectives.
 3. Click **Start simulation** (double-clicking the row does the same).
 
 A loading screen is displayed, the map frames your forces, then the **Briefing** window opens. The simulation is **paused**: nothing moves until you start the clock.
@@ -58,7 +58,7 @@ The briefing shows, from top to bottom:
 - **Your forces**, counted by nature of unit: **air 2**, **surface 3** (section 1.5.4);
 - **Weather**: “wind from 250° at 15 kt, cover 3/8, visibility 20 km, -2 °C”;
 - **Realism**: the realism settings in force for this simulation (chapter 17, section 17.2);
-- **Your objectives**: “The scenario sets your side no objective: judge for yourself.”;
+- **Your objectives**: the four objectives of the scenario, each with its kind (*protect*, *destroy*) and its state, “pending” at the start;
 - the **Getting started** box, which summarises the basic actions.
 
 As the red side is not commanded by the AI, the briefing has no **Opponent** section.
@@ -192,7 +192,7 @@ At 13:00 Z, three hours after the start, the simulation reaches its end. The clo
 
 The debriefing has four tabs (chapter 16):
 
-- **Result**: the end reached, the verdict and, for each side, the share of units lost. As the scenario has no objective, it is this share that decides: the side that has lost the smallest share of its units wins, and the gap tells whether the victory is decisive (section 16.2.3).
+- **Result**: the end reached, the verdict and, for each side, the share of units lost. The objectives score decides: the side with the best score wins, and the gap tells whether the victory is decisive (section 16.2.3); the list of each side's objectives tells which are achieved or failed (section 16.2.4).
 - **Losses and munitions**: your losses, the hits you have scored, the munitions fired.
 - **Chronology**: the hits, damage and losses of both sides, in time order.
 - **AI intentions**: not applicable here, since the red side is not commanded by the AI.

@@ -31,6 +31,8 @@ A setting at side level, in the doctrine, applies at once to all units that do n
 
 ## 8.2 The engagement log
 
+![The engagement log during Raid over the Baltic: the filters at the top, and a folded line “×2” that groups two identical endings](img/journal.webp)
+
 The **Engagement log** window opens with **F4**, with **Ctrl+Shift+M** or through the Windows menu. Its title is **Engagements**, followed by two numbers: the rows displayed and the rows received.
 
 **The filters.** A row of buttons chooses what is displayed:
@@ -77,7 +79,7 @@ A few game rules decide how your weapons are used without your having to step in
 | **Aircraft missile against a munition** | An air-to-air missile fired by an aircraft that reaches its munition while your side still tracks it destroys it one time in two (50 %), whatever the missile and the munition. |
 | **Gun first against slow targets** | A fighter that still has gun bursts fires no air-to-air missile at a slow air contact (under 100 m/s: drone, decoy, slow aircraft): it closes in for the gun. Once its rounds are spent, it goes back to its missiles. Fast aircraft remain a matter for missiles. |
 | **Ground anti-aircraft guns against drones** | The burst of a ground anti-aircraft gun (Gepard, Pantsir, defence site…) at a slow, low air target (under 100 m/s, below 1,000 m) shoots it down one time in ten up to 1.5 km, less beyond (a quarter at 3 km), by day as by night. Tank machine guns keep their own rule. |
-| **Fire reserve** | The rounds kept in reserve (section 6.2.4) are fired only on your attack order. |
+| **Fire reserve** | The rounds kept in reserve (section 6.2.3) are fired only on your attack order. |
 | **Infrared missiles against small munitions** | A missile with an infrared seeker does not engage a small munition: anti-tank missile, rocket. The threshold is a game area of 0.05 m² (the munition's area seen from ahead, from the catalogue). Exception: an infrared interceptor of a land unit, with an air reach of 20 km at most, locks on a slow one-way munition (propeller attack drone: under 100 m/s in flight and in the catalogue) from 0.02 m². |
 | **Ammunition economy** | Optional rule, off by default. When on, it keeps your expensive missiles for the threats that deserve them (section 8.3.1). |
 
@@ -104,9 +106,7 @@ Ammunition economy stops a unit spending an expensive missile on a cheap target.
 - the **side** box turns the rule on for all your units;
 - the **Unit setting** list offers your armed units; once the unit is chosen, a second list sets **inherit** (the side's setting), **on** or **off**. The unit's setting wins over the side's.
 
-<!-- SCREENSHOT TO TAKE: uncomment the next line once img/doctrine-economy.webp exists.
 ![The Ammunition economy part of the Doctrine and ROE window: the note, the side box and the setting of a unit chosen in the list](img/doctrine-economy.webp)
--->
 
 The setting is kept in the save and found again in the replay. A scenario can turn it on from the start, for either side (volume 4, section 7.9).
 

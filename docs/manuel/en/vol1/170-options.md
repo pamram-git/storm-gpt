@@ -24,6 +24,10 @@ Whichever command is chosen, the window opens in full: the sections follow one a
 
 ### 17.1.2 Its layout
 
+![The top of the Options window: the Realism section (next simulation), Space and the start of Display](img/options.webp)
+
+![Lower in the window: end of the simulation, units and time, language, folders and the start of Sound](img/options-2.webp)
+
 The window comprises nine sections, always in this order:
 
 1. **Realism (next simulation)**;
@@ -236,9 +240,7 @@ A master volume of 0 % turns every sound off, music included. Settings apply at 
 
 ### 17.8.2 The Sounds window
 
-<!-- SCREENSHOT TO TAKE: uncomment the next line once img/sounds.webp exists.
 ![The Sounds window: the profile, the master volume, the sound folder and its three buttons, the domain tabs and the list of sounds of the Air tab](img/sounds.webp)
--->
 
 The **Sounds** window opens with the **Open the Sounds window…** button of the Sound section. From top to bottom:
 

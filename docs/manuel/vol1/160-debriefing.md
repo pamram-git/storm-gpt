@@ -35,6 +35,8 @@ En cours de simulation et hors mode Ares, le débriefing ne montre que ce que sa
 
 ## 16.2 L'onglet « Résultat »
 
+![L'onglet Résultat en cours de simulation (Raid sur la Baltique) : la fin prévue, le score de chaque camp, les objectifs bleus en cours ; ceux du camp rouge seront révélés à la fin](img/debrief.webp)
+
 C'est l'onglet affiché à l'ouverture. De haut en bas, il présente la fin, les deux camps, le verdict et les objectifs.
 
 ### 16.2.1 La fin

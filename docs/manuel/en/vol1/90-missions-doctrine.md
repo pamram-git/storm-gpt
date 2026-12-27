@@ -333,6 +333,10 @@ The **Apply to every unit concerned (overwrite the unit-by-unit settings)** box,
 
 ### 9.4.2 The parts of the window
 
+![The Doctrine and ROE window, top: the side, zones of engagement, weapon employment, ammunition economy and air tactics](img/doctrine.webp)
+
+![The rest of the window: air game rules, submarine depth, artillery, air logistics, missions and formations](img/doctrine-2.webp)
+
 Rows that carry their own setting are highlighted.
 
 | Part | What it contains |

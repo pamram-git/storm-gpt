@@ -246,7 +246,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Réseau** — Liaisons qui relient vos unités à leur commandement. La fiche d'unité en donne la place ; la couche **Réseaux de communication** les dessine. Chapitre 13 ; volume 2, chapitre 8.
 
-**Réserve de feu** — Part des munitions qu'une unité garde de son tir automatique (aucune, 20, 50 ou 100 %) ; seul votre ordre d'attaque peut les tirer. Liste de la fiche d'unité, onglet Tactique. Sections 6.2.4 et 8.3.
+**Réserve de feu** — Part des munitions qu'une unité garde de son tir automatique (aucune, 20, 50 ou 100 %) ; seul votre ordre d'attaque peut les tirer. Liste de la fiche d'unité, onglet Commandes. Sections 6.2.3 et 8.3.
 
 **Réservoir largable** — Réservoir externe d'un avion, brûlé en premier et largué une fois vide ou en esquive ; la jauge de carburant le compte. Volume 2, 2.1.2.
 

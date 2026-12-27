@@ -234,5 +234,5 @@ Pour saturer une défense adverse, faites arriver vos munitions ensemble (heure 
 - pas de défense contre les obus, roquettes et mortiers non guidés, ni contre les torpilles ;
 - pas d'évaluation du tir : l'unité ne regarde pas si son premier intercepteur a touché avant d'en tirer un second (dans la limite de deux à la fois) ;
 - pas de priorité selon la cible de la munition : une munition qui vise un pétrolier est servie comme celle qui vise le porte-avions, dans l'ordre des distances ;
-- peu de réglages : vous ne pouvez pas désactiver la défense d'une unité, et la réserve de feu (volume 1, 6.2.4) ne la retient pas ; seule la doctrine « Coups par cible » aérienne ramène la limite à un intercepteur par munition.
+- peu de réglages : vous ne pouvez pas désactiver la défense d'une unité, et la réserve de feu (volume 1, 6.2.3) ne la retient pas ; seule la doctrine « Coups par cible » aérienne ramène la limite à un intercepteur par munition.
 :::
