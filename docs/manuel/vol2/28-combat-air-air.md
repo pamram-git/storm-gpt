@@ -108,7 +108,7 @@ Cinq règles du jeu encadrent le tir des aéronefs contre le sol et le tir des c
 **Valeurs** : 15 km de jour, 7,5 km de nuit, en distance horizontale (hypothèses STORM). La nuit est comptée au soleil sous l'horizon, au point visé.
 **Réglage** : automatique ; placez un aéronef désignateur près de la cible.
 **IA** : identique.
-**Journal** : « Unité {0} — désignation laser passive par l'unité {1} (15 km). Visibilité vérifiée au tir et à l'arrivée. » ; la nuit, « désignation thermique de nuit par l'unité {1} (7,5 km) » ; « Unité {0} — tir de {1} refusé, aucune désignation alliée. » ; « Unité {0} — désignation perdue en vol, {1} manque sa cible. »
+**Journal** : « Unité {0} — désignation laser passive par l'unité {1} (15 km). Visibilité vérifiée au tir, et aussi à l'arrivée pour un missile de tir direct. » ; la nuit, « désignation thermique de nuit par l'unité {1} (7,5 km) » ; « Unité {0} — tir de {1} refusé, aucune désignation alliée. » ; « Unité {0} — désignation perdue en vol, {1} manque sa cible. »
 **Limites** : pas de désignation par une équipe au sol, ni de code laser, ni de brouillage du faisceau. Un désignateur n'a pas à émettre : il n'apparaît pas aux détecteurs adverses.
 :::
 

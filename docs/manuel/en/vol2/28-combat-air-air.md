@@ -108,7 +108,7 @@ Five game rules govern the fire of aircraft against the ground and the fire of t
 **Values**: 15 km by day, 7.5 km at night, horizontal distance (STORM assumptions). Night is counted with the sun below the horizon at the aim point.
 **Setting**: automatic; place a designating aircraft near the target.
 **AI**: identical.
-**Log**: “Unit {0} — passive laser mark from unit {1} (15 km). Visibility checked at release and arrival.”; at night, “thermal night mark from unit {1} (7.5 km)”; “Unit {0} — {1} withheld, no friendly mark.”; “Unit {0} — mark lost in flight, {1} misses.”
+**Log**: “Unit {0} — passive laser mark from unit {1} (15 km). Visibility checked at release, and also at arrival for a direct-fire missile.”; at night, “thermal night mark from unit {1} (7.5 km)”; “Unit {0} — {1} withheld, no friendly mark.”; “Unit {0} — mark lost in flight, {1} misses.”
 **Limits**: no designation by a ground team, no laser code, no jamming of the beam. A designator need not emit: it does not show on enemy receivers.
 :::
 
