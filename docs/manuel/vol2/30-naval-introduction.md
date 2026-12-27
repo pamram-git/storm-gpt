@@ -33,7 +33,7 @@ La « thermocline » de cette fenêtre est l'endroit où la température baisse 
 
 ### 3.0.3 L'état de la mer
 
-L'état de la mer est calculé à partir du vent à 10 m de la météo du scénario, à l'endroit de chaque unité. La hauteur significative des vagues est la plus petite de deux valeurs : la mer pleinement levée (formule de Pierson–Moskowitz) et la mer limitée par le fetch (formule JONSWAP, avec un fetch effectif de 250 km, typique de la Baltique). Elle est convertie en échelle de Douglas (0 à 9) avec les bornes classiques : 0,1 m, 0,5 m, 1,25 m, 2,5 m, 4 m, 6 m, 9 m, 14 m.
+L'état de la mer est calculé à partir du vent à 10 m de la météo du scénario, à l'endroit de chaque unité. La hauteur significative des vagues est la plus petite de deux valeurs : la mer pleinement levée (formule de Pierson–Moskowitz) et la mer limitée par le fetch (formule JONSWAP). Le fetch est la longueur de mer sur laquelle le vent souffle pour lever les vagues : plus il est long, plus la mer grossit pour un même vent. STORM en retient un par bassin : 250 km en Baltique, 400 km en mer Noire, 2 000 km en haute mer (hypothèses STORM pour les deux derniers). Elle est convertie en échelle de Douglas (0 à 9) avec les bornes classiques : 0,1 m, 0,5 m, 1,25 m, 2,5 m, 4 m, 6 m, 9 m, 14 m.
 
 | Vent à 10 m | Hauteur significative | État de la mer (Douglas) |
 |---|---|---|
@@ -65,5 +65,5 @@ Les armes elles-mêmes (missiles antinavires, torpilles, leurres), le tir et l'e
 
 - Les navires de surface ne s'échouent pas : aucune collision avec la côte ni avec le fond n'est modélisée pour eux. C'est à vous de tracer des routes en eau libre.
 - Il n'existe pas de ravitaillement au port : un navire ne refait le plein qu'auprès d'un pétrolier à la mer.
-- Le fetch de 250 km et le bruit de trafic maritime intense sont ceux de la Baltique ; ils s'appliquent tels quels en mer Noire et sur tout autre théâtre.
+- Le fetch et le bruit de trafic maritime dépendent de trois bassins délimités grossièrement (Baltique 53–66° N, 9–31° E ; mer Noire 40,5–47,5° N, 27–42° E ; haute mer ailleurs). Une mer fermée hors de ces deux cadres (Méditerranée, mer du Nord) est traitée comme la haute mer.
 - La profondeur du fond utilisée par le moteur (limite des sous-marins, choix des emplacements de mines) est celle du profil au centre d'une maille d'environ 25 km (0,25°), plus grossière que la grille de la fenêtre « Eau ou terrain ici ». Les deux valeurs de fond peuvent donc différer.

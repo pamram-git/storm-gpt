@@ -33,7 +33,7 @@ The “thermocline” in this window is where the temperature drops fastest. Sub
 
 ### 3.0.3 Sea state
 
-Sea state is computed from the 10 m wind of the scenario weather, at the location of each unit. The significant wave height is the smaller of two values: the fully developed sea (Pierson–Moskowitz formula) and the fetch-limited sea (JONSWAP formula, with an effective fetch of 250 km, typical of the Baltic). It is converted to the Douglas scale (0 to 9) with the classic bounds: 0.1 m, 0.5 m, 1.25 m, 2.5 m, 4 m, 6 m, 9 m, 14 m.
+Sea state is computed from the 10 m wind of the scenario weather, at the location of each unit. The significant wave height is the smaller of two values: the fully developed sea (Pierson–Moskowitz formula) and the fetch-limited sea (JONSWAP formula). The fetch is the stretch of sea over which the wind blows to raise the waves: the longer it is, the rougher the sea for the same wind. STORM keeps one per basin: 250 km in the Baltic, 400 km in the Black Sea, 2,000 km in the open sea (STORM assumptions for the last two). It is converted to the Douglas scale (0 to 9) with the classic bounds: 0.1 m, 0.5 m, 1.25 m, 2.5 m, 4 m, 6 m, 9 m, 14 m.
 
 | Wind at 10 m | Significant height | Sea state (Douglas) |
 |---|---|---|
@@ -65,5 +65,5 @@ The weapons themselves (anti-ship missiles, torpedoes, decoys), firing and autom
 
 - Surface ships do not run aground: no collision with the coast or the bottom is modelled for them. It is up to you to plot routes in open water.
 - There is no replenishment in port: a ship refuels only from a tanker at sea.
-- The 250 km fetch and the heavy shipping traffic noise are those of the Baltic; they apply as they are in the Black Sea and on any other theatre.
+- Fetch and shipping noise depend on three roughly drawn basins (Baltic 53–66° N, 9–31° E; Black Sea 40.5–47.5° N, 27–42° E; open sea elsewhere). An enclosed sea outside these two boxes (Mediterranean, North Sea) is treated as open sea.
 - The bottom depth used by the engine (submarine limit, choice of mine locations) is that of the profile at the centre of a cell of about 25 km (0.25°), coarser than the grid of the “Water or ground here” window. The two bottom values may therefore differ.

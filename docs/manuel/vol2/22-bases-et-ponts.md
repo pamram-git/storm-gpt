@@ -139,7 +139,7 @@ Un navire doté d'un pont d'envol sert de base mobile : la base de rattachement 
 **Réglage** : météo du scénario.
 **IA** : identique.
 **Journal** : aucun.
-**Limites** : la hauteur des vagues est déduite du vent avec un fetch fixe de 250 km, celui d'une mer semi-fermée comme la Baltique ; en plein océan, la mer réelle serait plus forte pour le même vent. Le roulis et le tangage du navire ne sont pas simulés.
+**Limites** : la hauteur des vagues est déduite du vent et du fetch du bassin (250 km en Baltique, 400 km en mer Noire, 2 000 km en haute mer) ; le tableau ci-dessus est calculé pour la Baltique, et en haute mer le même état de la mer est atteint avec moins de vent. Le roulis et le tangage du navire ne sont pas simulés.
 :::
 
 :::fiche Pont hors service

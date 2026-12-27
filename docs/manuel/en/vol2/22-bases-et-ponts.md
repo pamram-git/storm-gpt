@@ -139,7 +139,7 @@ A ship with a flight deck serves as a mobile base: the home base of its aircraft
 **Setting**: scenario weather.
 **AI**: identical.
 **Log**: none.
-**Limits**: wave height is derived from the wind with a fixed fetch of 250 km, that of a semi-enclosed sea such as the Baltic; in the open ocean, the real sea would be rougher for the same wind. The ship's roll and pitch are not simulated.
+**Limits**: wave height is derived from the wind and the fetch of the basin (250 km in the Baltic, 400 km in the Black Sea, 2,000 km in the open sea); the table above is computed for the Baltic, and in the open sea the same sea state is reached with less wind. The ship's roll and pitch are not simulated.
 :::
 
 :::fiche Deck out of action
