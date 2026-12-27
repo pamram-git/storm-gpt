@@ -178,3 +178,9 @@ name = "PTB-2000 drop tank (Su-35S)"
 
 ["dbs:munition:fuel-tank-600gal-a-10"]
 name = "600-gallon drop tank (A-10)"
+
+["dbs:munition:hero-120"]
+name = "Hero-120"
+
+["dbs:munition:harop"]
+name = "Harop"

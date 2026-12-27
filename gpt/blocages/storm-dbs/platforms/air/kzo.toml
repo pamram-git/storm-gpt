@@ -1,0 +1,39 @@
+key = "kzo"
+name = "KZO"
+category = "tactical-drone"
+nations = ["DE"]
+manufacturer = "Rheinmetall"
+
+[length]
+value = 2.26
+unit = "m"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technische Daten et introduction"
+
+[span]
+value = 3.42
+unit = "m"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technische Daten et introduction"
+
+[height]
+value = 0.955
+unit = "m"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technische Daten et introduction"
+
+[crew]
+value = 0
+unit = "persons"
+class = "P"
+source = "wikipedia-kzo-de"
+ref = "Technische Daten et introduction"
+
+[description]
+sources = ["airbus-kzo", "wikipedia-kzo-de"]
+updated = "2026-12-27"
+en = "KZO is a German uncrewed reconnaissance aircraft. The programme began with a compact airframe for collecting imagery and was introduced in the German Army. Airbus provides continuing support for the legacy system."
+fr = "KZO est un aéronef allemand de reconnaissance sans équipage à bord. Développé autour d’une cellule compacte destinée à l’acquisition d’images, il a été introduit dans l’armée de terre allemande. Airbus assure le soutien des systèmes existants."

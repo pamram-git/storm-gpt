@@ -178,3 +178,9 @@ name = "Réservoir largable PTB-2000 (Su-35S)"
 
 ["dbs:munition:fuel-tank-600gal-a-10"]
 name = "Réservoir largable de 600 gallons (A-10)"
+
+["dbs:munition:hero-120"]
+name = "Hero-120"
+
+["dbs:munition:harop"]
+name = "Harop"

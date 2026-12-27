@@ -1,0 +1,11 @@
+key = "hero-120"
+name = "Hero-120"
+kind = "loitering-munition"
+nations = []
+manufacturer = "UVision"
+
+[description]
+sources = ["uvision-hero-120", "rheinmetall-hero-family"]
+updated = "2026-12-27"
+en = "Hero-120 is a member of UVision’s Hero family of loitering munitions. UVision and Rheinmetall present it under the same designation."
+fr = "Le Hero-120 appartient à la famille de munitions rôdeuses Hero d’UVision. UVision et Rheinmetall le présentent sous la même désignation."

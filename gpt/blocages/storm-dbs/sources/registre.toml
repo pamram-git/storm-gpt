@@ -22401,3 +22401,48 @@ url = "https://de.wikipedia.org/wiki/Sikorsky_CH-53"
 kind = "encyclopedia"
 consulted = "2026-12-27"
 lang = "de"
+
+[[source]]
+id = "airbus-kzo"
+title = "KZO"
+publisher = "Airbus"
+url = "https://www.airbus.com/en/products-services/defence/uas/uas-services/kzo"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-kzo-de"
+title = "Rheinmetall KZO"
+publisher = "Wikipedia"
+url = "https://de.wikipedia.org/wiki/Kleinflugger%C3%A4t_Zielortung"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "de"
+
+[[source]]
+id = "uvision-hero-120"
+title = "HERO 120"
+publisher = "UVision"
+url = "https://uvisionuav.com/loitering-munitions/hero-120/"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "rheinmetall-hero-family"
+title = "Loitering munitions – HERO"
+publisher = "Rheinmetall"
+url = "https://www.rheinmetall.com/en/products/weapons-and-ammunition/loitering-munition/loitering-munitions-hero"
+kind = "manufacturer"
+consulted = "2026-12-27"
+lang = "en"
+
+[[source]]
+id = "wikipedia-iai-harop"
+title = "IAI Harop"
+publisher = "Wikipedia"
+url = "https://en.wikipedia.org/wiki/IAI_Harop"
+kind = "encyclopedia"
+consulted = "2026-12-27"
+lang = "en"
