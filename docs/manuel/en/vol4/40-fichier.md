@@ -75,7 +75,7 @@ Everything that follows `#` on a line is a comment. The file is in UTF-8: accent
 
 ## 4.2 The tables of a scenario
 
-A scenario has at most twenty-three top-level tables. Six are simple tables, the others arrays of tables:
+A scenario has at most twenty-seven top-level tables. Six are simple tables, the others arrays of tables:
 
 | Table | Form | Role | Chapter |
 |---|---|---|---|
@@ -102,6 +102,10 @@ A scenario has at most twenty-three top-level tables. Six are simple tables, the
 | `[[air_tactics]]` | array | air tactics | 7.2 |
 | `[[air_logistics]]` | array | air logistics of the sides | 7.3 |
 | `[[sub_reflex]]` | array | automatic submarine depth | 7.4 |
+| `[[roe_zone]]` | array | engagement zones | 7.7 |
+| `[[fire_reserve]]` | array | fire reserve | 7.8 |
+| `[[ammo_economy]]` | array | ammunition economy | 7.9 |
+| `[[event]]` | array | scenario events | 9.5 |
 
 The order of the tables in the file is free, with two exceptions, which are due to the reading order:
 
@@ -235,10 +239,10 @@ Always deliver the `.toml` and the `.html` together. The illustrated guide is no
 When the editor saves a file, it rereads it, then rewrites it entirely:
 
 - a comment line at the top recalls that the file comes from the editor; **all other comments disappear**;
-- the tables are written in a fixed order: header, weather, bases, routes, units, formations, batteries, command, AI, objectives, missions, coordination groups, planned targets, end, minefields, channels, space, geopolitics, weapon employment, air tactics, air logistics, depth;
+- the tables are written in a fixed order: header, weather, bases, routes, units, formations, batteries, command, AI, objectives, missions, coordination groups, planned targets, end, minefields, channels, space, geopolitics, weapon employment, air tactics, ammunition economy, fire reserve, air logistics, depth, engagement zones, events, briefings;
 - decimal numbers are written with their decimal part (`12.0`);
 - inline tables become sub-tables (`[objective.zone]`, `[[base.stock]]`);
-- empty lists and absent optional keys are not written; a few keys are always written with their default value: `count` and `delay_min` of a unit, `heading` and `delay_min` of a formation, `value` and `phase` of an objective, `seed` and `description` of the header;
+- empty lists and absent optional keys are not written; a few keys are always written with their default value: `count` and `delay_min` of a unit, `heading` and `delay_min` of a formation, `value` and `phase` of an objective, `seed` and `description` of the header, `elevation_m` of a base, `lat`, `lon` and `radius_km` of a mission or objective zone (even when it is a polygon);
 - values are kept as they are: a mission kind written `cap` remains `cap` as long as it is not changed in the editor, which shows it under its interface name.
 
 The rewritten file is equivalent to the original: it loads in the same way. Only the layout changes.

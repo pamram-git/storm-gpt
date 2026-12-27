@@ -51,11 +51,11 @@ Le premier réglage fait tirer au camp rouge un seul missile par aéronef, et pl
 | Message | Cause |
 |---|---|
 | `weapon_doctrine: unknown side "…"` | camp inconnu |
-| `weapon_doctrine: unknown domain "…" (air, surface, land, subsurface)` | milieu inconnu |
+| `weapon_doctrine: unknown domain "…" (air, surface, land, subsurface; terre, sous-marin)` | milieu inconnu |
 | `weapon_doctrine: no unit named "…"` | unité inconnue |
 | `weapon_doctrine: rounds … (1 to 8)` | plus de 8 munitions |
 | `weapon_doctrine: range_pct … (30 to 100)` | distance hors bornes |
-| `weapon_doctrine: unit Some("…") is not of side …` | l'unité n'est pas de ce camp |
+| `weapon_doctrine: unit "…" is not of side …` | l'unité n'est pas de ce camp |
 
 ## 7.2 Les tactiques aériennes : `[[air_tactics]]`
 
@@ -112,7 +112,7 @@ Ici, les avions bleus évitent aussi les batteries connues par leur seul radar, 
 |---|---|
 | `air_tactics: unknown side "…"` | camp inconnu |
 | `air_tactics: no unit named "…"` | unité inconnue |
-| `air_tactics: unit Some("…") is not of side …` | l'unité n'est pas de ce camp |
+| `air_tactics: unit "…" is not of side …` | l'unité n'est pas de ce camp |
 | `air_tactics: two lines for side …` | deux lignes pour le même camp, ou la même unité |
 
 ## 7.3 La logistique aérienne : `[[air_logistics]]`
@@ -177,7 +177,7 @@ depth = false
 |---|---|
 | `sub_reflex: unknown side "…"` | camp inconnu |
 | `sub_reflex: no unit named "…"` | unité inconnue |
-| `sub_reflex: unit Some("…") is not of side …` | l'unité n'est pas de ce camp |
+| `sub_reflex: unit "…" is not of side …` | l'unité n'est pas de ce camp |
 
 ## 7.5 Les champs de mines : `[[minefield]]`
 
@@ -205,7 +205,7 @@ Les mines sont tirées au hasard dans le cercle, là où le fond convient à la 
 
 Par défaut, les mines d'un camp ne visent jamais ses propres bâtiments : le camp poseur connaît ses champs. Avec `own_risk = true`, elles menacent aussi les navires et sous-marins de leur camp, partout dans le champ sauf dans un chenal de leur camp.
 
-L'éditeur pose les champs (camp, mine, centre, rayon, nombre) ; les trois options ne s'écrivent que dans le fichier.
+L'éditeur règle tous ces champs, options comprises (onglet Carte, 2.6).
 
 ```toml
 # (extrait)
@@ -222,11 +222,11 @@ own_risk = true
 
 | Message | Cause |
 |---|---|
-| `minefield: unknown side "…"` | camp inconnu |
-| `minefield: unknown weapon "…"` | arme inconnue |
-| `… is not a mine` | l'arme citée n'est pas une mine (le message commence par le nom de l'arme) |
-| `minefield: ship_count … (1 to 10)` | compteur hors bornes |
-| `minefield: moored_depth_m … (2 to 50)` | profondeur d'orin hors bornes |
+| `minefield … (…): unknown side "…"` | camp inconnu ; chaque message nomme le champ par son rang dans le fichier et son arme : `minefield 2 (dbs:munition:…)` |
+| `minefield … (…): unknown weapon "…"` | arme inconnue |
+| `minefield … (…): … is not a mine` | l'arme citée n'est pas une mine |
+| `minefield … (…): ship_count … (1 to 10)` | compteur hors bornes |
+| `minefield … (…): moored_depth_m … (2 to 50)` | profondeur d'orin hors bornes |
 
 ## 7.6 Les chenaux : `[[mine_channel]]`
 
@@ -258,9 +258,9 @@ width_m = 600
 
 | Message | Cause |
 |---|---|
-| `mine_channel: unknown side "…"` | camp ou camp de `known_by` inconnu |
-| `channel: at least two points` | moins de deux points |
-| `channel: width … m (50 to 5000)` | largeur hors bornes |
+| `mine_channel … (…): unknown side "…"` | camp ou camp de `known_by` inconnu |
+| `mine_channel … (…): at least two points` | moins de deux points |
+| `mine_channel … (…): width … m (50 to 5000)` | largeur hors bornes |
 
 ## 7.7 Les zones d'engagement : `[[roe_zone]]`
 

@@ -85,7 +85,7 @@ Notez que l'altitude d'une mission s'écrit `alt`, et non `alt_m` comme pour une
 
 L'éditeur écrit la forme française ; il affiche une forme anglaise lue dans un fichier sous son nom français, et la garde telle quelle tant qu'on ne change pas le type.
 
-**Milieux d'une frappe.** `domains` liste les milieux des cibles : `air`, `surface`, `sous-marin` (ou `subsurface`), `terre` (ou `land`). Sans la clé, une frappe vise la surface et la terre. L'éditeur ne propose que surface et terre.
+**Milieux d'une frappe.** `domains` liste les milieux des cibles : `air`, `surface`, `sous-marin` (ou `subsurface`), `terre` (ou `land`). Sans la clé, une frappe vise la surface et la terre. L'éditeur propose les quatre milieux.
 
 **L'escorte** n'a pas de zone : elle suit la mission désignée par `lead`, qui doit être écrite **avant** elle dans le fichier. De même, la mission désignée par `supported` d'un soutien doit être écrite avant lui.
 
@@ -666,4 +666,4 @@ Tous les messages de mission commencent par `mission` suivi du nom de la mission
 | `mission …: axis, start_min and end_min are for electronic support missions (soutien-electronique)` | clé de soutien électronique sur un autre type |
 | `mission …: speed_kt is for convoy (convoi) and electronic support missions (soutien-electronique)` | `speed_kt` sur un type autre que le convoi ou le soutien électronique |
 
-Pour les liens et la planification, le nom de la mission peut apparaître deux fois dans le message (`mission Frappe: mission Frappe: the chain loops back to it`) : le premier vient du chargeur, le second du moteur.
+Pour les liens et la planification, le message vient du moteur ; le chargeur n'y ajoute pas le nom de la mission quand le moteur l'a déjà écrit : `mission Frappe: the chain loops back to it`.

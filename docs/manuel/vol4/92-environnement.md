@@ -108,7 +108,7 @@ Les conditions d'une zone ou d'un front s'écrivent en **étapes** datées : cha
 | `at_min` | nombre | min | heure de l'étape, obligatoire |
 | `wind_from`, `wind_kt`, `cloud_cover`, `cloud_base_m`, `cloud_top_m`, `precip`, `precip_mm_h`, `visibility_km`, `temperature_c` | comme 11.1.1 | — | conditions qui changent |
 
-Écrivez toujours une première étape à `at_min = 0` : elle fixe les conditions de la zone dès le début. L'éditeur ne règle que cette première étape ; il conserve les suivantes, et leur heure se déplace dans la chronologie.
+Écrivez toujours une première étape à `at_min = 0` : elle fixe les conditions de la zone dès le début. L'éditeur règle chaque étape (**Ajouter une étape**, 2.4.3), et leur heure se déplace aussi dans la chronologie.
 
 ```toml
 # (extrait)
@@ -243,15 +243,15 @@ roe = { red = "tout" }
 
 | Message | Cause |
 |---|---|
-| `space: unknown side "…"` | camp inconnu dans `[[space.side]]` |
+| `space: side: unknown side "…"` | camp inconnu dans `[[space.side]]` |
 | `space: no satellite system "…" in the base` | système inconnu dans `add` ou `remove` |
 | `space: no unit and no [space] area` | ni unité ni point de référence |
-| `space: roe: side "…" (red or blue)` | camp inconnu dans `roe` (`bleu` et `rouge` sont refusés ici) |
+| `space: roe: unknown side "…"` | camp inconnu dans `roe` (`bleu` et `rouge` sont admis, 4.3.3) |
 | `space: roe …: "…" (interdites, reversibles or tout)` | règle inconnue |
 | `space: gnss zone …: radius_ground_km must be positive` | rayon nul ou négatif |
 | `space: satcom zone …: radius_km must be positive` | rayon nul ou négatif |
 
-Ces contrôles n'ont lieu que si l'espace est actif ; la vérification de l'éditeur, qui construit le scénario sans l'espace, ne les fait pas (2.11).
+Ces contrôles n'ont lieu que si l'espace est actif. La vérification de l'éditeur les fait toujours, sauf si `[space] enabled = false` (2.11).
 
 ## 11.3 Le brouillage GNSS et satellitaire
 

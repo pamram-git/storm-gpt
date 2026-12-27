@@ -1,6 +1,6 @@
 # Annexe A. Référence alphabétique des clés
 
-Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 358 lignes, une par clé et par table, alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
+Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 347 lignes, une par clé et par table (les tables qui ont les mêmes clés partagent une ligne), alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
 
 ## A.1 Comment lire cette annexe
 

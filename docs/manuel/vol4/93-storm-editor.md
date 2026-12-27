@@ -152,11 +152,11 @@ Choisissez le camp (*Blue* ou *Red*), puis un outil. La mission est posée au ce
 | *+ Strike* | `frappe` | rectangle de 40 × 30 km | 7 000 m, cibles navires et terre |
 | *+ Recon* | `reconnaissance` | cercle de 25 km | 6 000 m |
 | *+ Naval patrol* | `patrouille-navale` | rectangle de 80 × 60 km | |
-| *+ Tanker track* | `ravitailleur` | hippodrome de 80 km | 8 000 m |
-| *+ AEW* | `guet-aerien` | hippodrome de 60 km | 9 000 m |
+| *+ Tanker track* | `ravitailleur` | hippodrome de 80 km | 8 000 m, 1 avion en station |
+| *+ AEW* | `guet-aerien` | hippodrome de 60 km | 9 000 m, 1 avion en station |
 | *+ Resupply* | `ravitaillement` | ligne de base à base | rotations jusqu'à la fin (13.5.5) |
 
-Un clic droit sur la carte, *New mission here*, pose aussi une mission d'un des onze types de l'éditeur intégré, avec un cercle de 20 km. Le chapitre 6 décrit chaque type.
+Un clic droit sur la carte, *New blue mission here* (ou *red*, selon le camp choisi), pose aussi une mission d'un de ces onze types, avec un cercle de 20 km : *Combat air patrol*, *Fighter sweep*, *Strike*, *SEAD*, *Airborne early warning*, *Air refuelling*, *Reconnaissance*, *Sea patrol*, *ASW patrol*, *Ground attack*, *Ground defence*. Le chapitre 6 décrit chaque type.
 
 ### 13.5.2 Les poignées
 
@@ -246,7 +246,7 @@ La frise, en bas de la fenêtre, montre tout ce qui a une heure : unités et for
 | une zone de mission | modifier, renommer, type, camp, unités affectées, centrer, supprimer |
 | une route, un point de route | 13.5.6 |
 | ravitailler une base par avion | 13.5.5 |
-| un point vide | ajouter une plateforme ou une base aérienne ici, nouvelle mission ici, tracer une route d'ici, coller l'unité copiée, centrer la carte |
+| un point vide | ajouter une plateforme ou une base aérienne ici, nouvelle mission du camp choisi ici, tracer une route d'ici, coller l'unité copiée, centrer la carte |
 
 Chaque action se fait en une étape d'annulation.
 

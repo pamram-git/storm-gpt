@@ -14,7 +14,7 @@ A scenario goes through several checks before it is played: reading the file, th
 Building stops at the **first error**: correct it, then run the check again to see the next one. The building order is that of paragraph 1.1.1: header and end, weather, routes, formations, units, batteries, bases and stocks, minefields, channels, magazines, command, objectives, missions and their links, coordination groups, per-side settings, planned targets, AI, space, geopolitics.
 
 :::attention
-The editor's check and its live checks build the scenario **without space or geopolitics**. Errors in `[space]` and `[geopolitics]` only appear in the ten-minute test (geopolitics always, space if `enabled = true`) and when the simulation is launched with the corresponding options. Always test a scenario that contains these sections.
+The editor's check and its live checks build the scenario **with space and geopolitics**, whatever your options: errors in `[space]` and `[geopolitics]` show up there. A section switched off by `enabled = false` is not read. The ten-minute test turns on geopolitics, and space only if `[space] enabled = true`. A player who has switched space or geopolitics off in the options plays the scenario without these sections.
 :::
 
 ## 12.2 Reading a loader message
@@ -60,9 +60,11 @@ Each card in chapters 5 to 11 ends with the list of its messages:
 | Missions, waypoints | `mission …:` | 6.9 |
 | Coordination groups | `coord_group …:` | 6.7.2 |
 | Weapon employment, tactics, depth, logistics | `weapon_doctrine:`, `air_tactics:`, `sub_reflex:`, `air_logistics:` | 7.1 to 7.4 |
-| Minefields, channels | `minefield:`, `mine_channel:`, `channel:` | 7.5, 7.6 |
+| Minefields, channels | `minefield … (…):`, `mine_channel … (…):` | 7.5, 7.6 |
+| Engagement zones, fire reserve, ammunition economy | `roe_zone:`, `roe_zone …:`, `fire_reserve:`, `ammo_economy:` | 7.7 to 7.9 |
 | AI | `ai:`, `ai intel:` | 8.1, 8.2 |
-| Events | `geopolitics: event …:` | 9.4 |
+| Geopolitics events | `geopolitics: event …:` | 9.4 |
+| Scenario events | `event …:` | 9.5.4 |
 | Objectives, end | `objective …:`, `end:` | 10.6 |
 | Weather | `precip`, `weather zone …:`, `weather front …:` | 11.1 |
 | Space, jamming | `space:` | 11.2.5 |
@@ -87,7 +89,7 @@ The loader refuses many errors, but lets others through, which give a scenario t
 | negative `delay_min` | counted as 0 | — |
 | coordination group without a mission | no effect | editor checks |
 
-The loader **refuses**: zone of zero radius or polygon of fewer than three points; objective of negative value or of phase 0; `drift_to` without `drift_kt` (or the reverse); `loadout` with `stores`; `patrol` with `goto`; waypoints or air logistics on a resupply, air logistics on a naval or ground mission; two units, formations or missions with the same name; two `[[ai]]` for a side; several `delays` or two command posts for a side; two `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]` or `[[air_logistics]]` lines with the same key; unknown country code in `remove`; more than 10 `cyber` teams. It **reports** at load, without refusing: a unit's `delay_min` without a departure order, a `min_launch` above the aircraft assigned, geopolitics reinforcements when the option is off. A “deny” objective without `domains` denies every domain; “hold” and “deny” count for phases and for the end on decided objectives after one hour held (10.3, 10.4).
+The loader **refuses**: zone of zero radius or polygon of fewer than three points; objective of negative value or of phase 0; `drift_to` without `drift_kt` (or the reverse); `loadout` with `stores`; `patrol` with `goto`; waypoints or air logistics on a resupply, air logistics on a naval or ground mission; two units, formations or missions with the same name; two `[[ai]]` for a side; several `delays` or two command posts for a side; two `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]`, `[[air_logistics]]` or `[[ammo_economy]]` lines with the same key; unknown country code in `remove`; more than 10 `cyber` teams. It **reports** at load, without refusing: a unit's `delay_min` without a departure order, a `min_launch` above the aircraft assigned, geopolitics reinforcements when the option is off. A “deny” objective without `domains` denies every domain; “hold” and “deny” count for phases and for the end on decided objectives after one hour held (10.3, 10.4).
 
 ## 12.5 Good practice
 

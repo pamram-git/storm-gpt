@@ -168,7 +168,7 @@ message = "Les deux parties acceptent un cessez-le-feu sous l'égide de l'ONU"
 | `geopolitics: event …: no country "…"` | code de pays inconnu |
 | `geopolitics: event …: end "…" (blue, red or draw)` | fin inconnue |
 
-Ces erreurs n'apparaissent qu'avec la géopolitique active : la vérification de l'éditeur ne les voit pas, le test de dix minutes et le lancement de la simulation si (2.11).
+Ces erreurs n'apparaissent qu'avec la géopolitique active : la vérification de l'éditeur et le test de dix minutes l'activent toujours ; au lancement, il faut que l'option soit active chez le joueur (2.11).
 
 ## 9.5 Les événements du scénario : `[[event]]`
 
@@ -265,7 +265,7 @@ trigger = { type = "objective", objective = "Protéger le pont", outcome = "fail
 end = "red"
 ```
 
-Dans l'éditeur, la section se règle sous forme de texte dans l'onglet Fichier, **Sections avancées**, entrée « Événements du scénario [[event]] » ; les contrôles en direct vérifient le résultat.
+Dans l'éditeur, les événements se construisent dans l'onglet Chronologie, section **Événements du scénario** (2.9) ; l'heure aléatoire (`jitter_min`) se règle dans l'onglet Fichier, **Sections avancées**, entrée « Événements du scénario [[event]] ». Les contrôles en direct vérifient le résultat. Dans STORM Editor, c'est l'étape Events (13.6).
 
 ### 9.5.4 Messages d'erreur
 

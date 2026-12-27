@@ -41,12 +41,12 @@ Sous l'en-tête, huit onglets. Un onglet qui contient un point à revoir porte u
 |---|---|---|
 | Général | nom, description, date et heure, graine ; météo de départ, fronts et zones météo ; espace et brouillage ; fin du scénario | 2.4 |
 | Forces | catalogue des matériels, modèles de groupes, ordre de bataille et fiches d'unités, formations, bases aériennes et leurs stocks | 2.5 |
-| Carte | itinéraires, champs de mines, zones de brouillage GNSS et des communications par satellite | 2.6 |
+| Carte | itinéraires, champs de mines, chenaux, zones de brouillage GNSS et des communications par satellite | 2.6 |
 | Objectifs | objectifs de chaque camp, zones en cercle ou en polygone | 2.7 |
-| Missions | missions données par le scénario, liens entre missions, planification, logistique aérienne, groupes de coordination | 2.8 |
-| Chronologie | frise de tout ce qui est daté | 2.9 |
-| Commandement | qui commande chaque camp ; doctrine, profil et niveau de l'IA ; délais d'ordres ; logistique aérienne des camps | 2.10 |
-| Fichier | nom du fichier, vérifier, enregistrer, essayer ; nouveau scénario, partir d'un scénario existant | 2.11 |
+| Missions | missions données par le scénario, liens entre missions, planification, plan de vol, logistique aérienne, groupes de coordination, cibles planifiées, batteries | 2.8 |
+| Chronologie | frise de tout ce qui est daté ; événements du scénario | 2.9 |
+| Commandement | qui commande chaque camp ; doctrine, profil, niveau et renseignement de l'IA ; poste de commandement et réflexes ; délais d'ordres ; logistique aérienne des camps ; emploi des armes, tactiques aériennes, réflexe de plongée ; géopolitique | 2.10 |
+| Fichier | nom du fichier, vérifier, enregistrer, essayer ; nouveau scénario, partir d'un scénario existant ; sections avancées | 2.11 |
 
 En bas de la fenêtre, une ligne rappelle que « les positions et les zones se choisissent sur la carte ; enregistrer écrit un fichier TOML dans le dossier des scénarios », et le bouton **Aide : créer un scénario** ouvre l'aide intégrée. Cette ligne affiche aussi les messages de l'éditeur (unités copiées, modèle enregistré, fichier enregistré, erreur).
 
@@ -99,14 +99,14 @@ Créer le scénario construit l'en-tête (avec une graine tirée au hasard), la 
 
 ### 2.4.2 Météo de départ
 
-**Vent du (°)**, direction d'où souffle le vent ; **Vent (kt)** ; **Nébulosité (/8)**, en huitièmes de ciel couvert ; **Base des nuages (m)** ; **Visibilité (km)** ; **Température (°C)** ; **Précipitations** (aucune, pluie, neige). C'est la météo de fond de tout le théâtre ; elle agit sur les capteurs optiques et infrarouges, l'atténuation radar, l'état de la mer et le vol. Un champ laissé vide prend la valeur par défaut du moteur (11.1.1). La nébulosité saisie en huitièmes est écrite dans le fichier en fraction : 3/8 devient `cloud_cover = 0.375`.
+**Vent du (°)**, direction d'où souffle le vent ; **Vent (kt)** ; **Nébulosité (/8)**, en huitièmes de ciel couvert ; **Base des nuages (m)** ; **Sommet des nuages (m)** ; **Visibilité (km)** ; **Température (°C)** ; **Précipitations** (aucune, pluie, neige). C'est la météo de fond de tout le théâtre ; elle agit sur les capteurs optiques et infrarouges, l'atténuation radar, l'état de la mer et le vol. Un champ laissé vide prend la valeur par défaut du moteur (11.1.1). La nébulosité saisie en huitièmes est écrite dans le fichier en fraction : 3/8 devient `cloud_cover = 0.375`.
 
 ### 2.4.3 Fronts et zones météo
 
 Deux listes, chacune avec son bouton **Ajouter**, ajoutent une météo qui varie dans l'espace et se déplace :
 
-- **Fronts météo** : une ligne de points tracée sur la carte (**Ligne du front**, bouton Sur la carte). Le **Type de front** (froid, chaud, occlus, stationnaire) donne ses valeurs habituelles ; changer de type les remet. On retouche ensuite la **Bande derrière (km)** et la **Bande devant (km)** (vides : largeur selon le type), **Se déplace vers (°)** et **Vitesse (kt)**, le **Bord progressif (km)**, les **Averses (0 à 1)**, puis les conditions sous le front : précipitations et leur intensité en mm/h, visibilité, nébulosité, base des nuages, vent, température.
-- **Zones météo** : un polygone tracé sur la carte (**Contour**). Un **Préréglage** (Averses, Neige, Brouillard, Ciel couvert) donne ses conditions, que l'on retouche de la même façon.
+- **Fronts météo** : une ligne de points tracée sur la carte (**Ligne du front**, bouton Sur la carte). Le **Type de front** (froid, chaud, occlus, stationnaire) donne ses valeurs habituelles ; changer de type les remet. On retouche ensuite la **Bande derrière (km)** et la **Bande devant (km)** (vides : largeur selon le type), **Se déplace vers (°)** et **Vitesse (kt)**, le **Bord progressif (km)**, les **Averses (0 à 1)**, puis les conditions sous le front : précipitations et leur intensité en mm/h, visibilité, nébulosité, base et sommet des nuages, vent, température.
+- **Zones météo** : un polygone tracé sur la carte (**Contour**). Un **Préréglage** (Averses, Neige, Brouillard, Ciel couvert) donne ses conditions, que l'on retouche de la même façon. **Taille des cellules (km)** s'affiche quand la zone a des averses.
 
 | Préréglage de front | Déplacement | Bord | Averses | Conditions |
 |---|---|---|---|---|
@@ -124,7 +124,7 @@ Deux listes, chacune avec son bouton **Ajouter**, ajoutent une météo qui varie
 
 Pendant le tracé, le bandeau de la fenêtre principale guide : cliquez les points du front ou les coins de la zone, double-clic ou `Entrée` pour finir, `Retour arrière` pour effacer le dernier point, `Échap` pour renoncer. Un front demande au moins deux points, une zone au moins trois.
 
-L'éditeur ne règle que la **première étape** d'un front ou d'une zone, c'est-à-dire ses conditions au début. Les étapes suivantes (une zone qui change avec le temps, 11.1.3) s'écrivent dans le fichier ; l'éditeur les conserve et le signale (« 1 étape(s) suivante(s) gardée(s) telles quelles »). Leurs heures apparaissent dans la chronologie, où elles se déplacent à la souris.
+**Les étapes.** Les conditions d'un front ou d'une zone forment sa première étape, celle du début. **Ajouter une étape** en ajoute une autre, une heure après la dernière, avec les mêmes conditions à retoucher ; **Début (min après le départ)** règle son heure, et la croix la supprime. Les conditions passent progressivement d'une étape à la suivante ; le type de précipitation change à l'étape suivante ; un champ vide reprend la valeur de l'étape précédente (11.1.4). Les heures des étapes apparaissent aussi dans la chronologie, où elles se déplacent à la souris.
 
 ### 2.4.4 Espace et brouillage GNSS
 
@@ -133,6 +133,8 @@ L'éditeur ne règle que la **première étape** d'un front ou d'une zone, c'est
 - **Starlink** : non modélisé (tout terminal fonctionne), ou camp bleu seulement (les terminaux Starlink du camp rouge ne fonctionnent pas ; ceux du bleu sont brouillables).
 
 Le brouillage ne joue que si l'espace est actif. La note sous ces champs compte les zones de brouillage GNSS dessinées dans l'onglet Carte.
+
+Viennent ensuite le **Point de référence des passages** (**latitude**, **Longitude**), point pour lequel les passages des satellites sont calculés (vide : le centre des unités), puis, pour chaque camp, les **Armes spatiales** (défaut, Interdites, Réversibles, Tout) et les **Systèmes de satellites ajoutés** ou **retirés**, clés de la base séparées par des virgules ; par défaut, chaque camp a les satellites de ses nations et de son alliance (11.2).
 
 ### 2.4.5 Fin du scénario
 
@@ -205,7 +207,7 @@ La fiche ne montre que ce qui s'applique au type de plateforme :
 | Base de départ | base aérienne de rattachement ; « aucune (position) » : l'aéronef commence en vol à sa position | aéronefs | `base` |
 | Patrouille (en boucle) | itinéraire de l'onglet Carte parcouru en boucle | toute plateforme mobile, s'il existe un itinéraire | `patrol` |
 | Itinéraire (une fois) | itinéraire suivi une fois, point après point ; l'unité s'arrête au dernier | toute plateforme mobile, s'il existe un itinéraire | `route` |
-| Position | Sur la carte, puis un clic ; les coordonnées s'affichent dessous (« non placée » sinon) | tous | `lat`, `lon` |
+| Position | Sur la carte, puis un clic ; les coordonnées s'affichent dessous (« non placée » sinon) ; la croix efface la position | tous | `lat`, `lon` |
 | Altitude (m) | altitude de vol | aéronefs | `alt_m` |
 | Immersion (m) | immersion de départ et de patrouille | sous-marins | `depth_m` |
 | Vitesse (kt) | vitesse ordonnée | plateformes mobiles | `speed_kt` |
@@ -213,9 +215,14 @@ La fiche ne montre que ce qui s'applique au type de plateforme :
 | Départ après (min) | délai avant que l'unité reçoive ses ordres | tous | `delay_min` |
 | ROE | règles d'engagement : par défaut, Libres, Restreintes, Tenues | tous | `roe` |
 | Émissions | par défaut, silence, navigation, radars, actif | tous | `emcon` |
+| Orientation (°) | direction vers laquelle l'unité est tournée au départ | navires, sous-marins, véhicules | `heading` |
+| Porte-avions | navire de surface du camp, écrit avant l'unité dans le fichier, à bord duquel l'aéronef commence | aéronefs | `ship` |
+| Navire porteur | navire de surface du camp, écrit avant l'unité, qui porte le drone sous-marin au départ | sous-marins | `ship` |
 | Pays | pays de l'unité, parmi ceux qui emploient la plateforme ; « — selon le camp — » : choisi au chargement | plateformes de plusieurs pays | `nation` |
 | Configuration publiée | configuration d'emport publiée de la plateforme (par exemple la configuration de supériorité aérienne d'un chasseur) | plateformes qui en ont | `loadout` |
 | Emports | nombre de chaque arme compatible ; **Dotation de la base** revient aux nombres par défaut | tous | `stores` |
+| Gabarit d'emport | applique un gabarit enregistré ; **Enregistrer comme gabarit** enregistre l'emport en cours (13.4.5) | aéronefs | `stores` |
+| Soute à munitions | munitions embarquées pour les aéronefs du bord : **Ajouter une munition**, puis le nombre | navire de surface unique | `stock` |
 
 Patrouille, itinéraire et destination s'excluent : en choisir un retire les autres.
 
@@ -256,7 +263,9 @@ Section **Formations terrestres**, bouton Ajouter. Une formation est une organis
 - **Formation de la base** : la clé (`dbs:formation:…`), avec un champ de recherche par nom ou par code de nation ;
 - **Composition** : la liste de ses membres, sous-formations dépliées ;
 - **Position** : la tête de la formation ; **Orientation (°)** : la direction qu'elle regarde, ses véhicules se rangeant derrière la tête ;
-- **Destination**, **Vitesse (kt)**, **Départ après (min)**, **ROE**.
+- **Destination**, **Vitesse (kt)**, **Départ après (min)**, **ROE**, **Émissions** ;
+- **Pays** : code ISO de la formation, nécessaire quand elle est donnée par son nom exact ;
+- **Véhicules remplacés** : **Remplacer** un véhicule de la formation par un autre matériel (nom ou clé).
 
 Pour un **escadron** (formation d'aéronefs), la fiche propose aussi une **Base de départ** ou un **Porte-avions** (un navire de surface du scénario) : l'escadron y attend au sol et décolle sur son premier ordre. Sans l'une ni l'autre, il commence en vol au-dessus de sa position, à l'**Altitude (m)** indiquée. Le chapitre 5 décrit le rangement des véhicules.
 
@@ -275,11 +284,12 @@ Cet onglet rassemble ce qui se dessine sur la carte en plus des unités. Chaque 
 | Section | Contenu | Tracé |
 |---|---|---|
 | Itinéraires (patrouilles et couloirs) | nom, tracé ; l'en-tête indique le nombre de points et d'unités qui l'utilisent | points cliqués un à un, double-clic pour finir |
-| Champs de mines | camp, mine (recherche dans la base), nombre de mines, centre et rayon | clic au centre, tirer pour le rayon |
+| Champs de mines | camp, mine (recherche dans la base), nombre de mines, centre et rayon ; **Mise de feu au n-ième navire (1 à 10)**, **Mines à orin : immersion (2 à 50 m)**, **Dangereuses pour leur propre camp** | clic au centre, tirer pour le rayon |
+| Chenaux dans les mines | camp, tracé, **Largeur (m, 50 à 5 000)**, **Connu aussi du camp adverse** | points cliqués un à un, double-clic pour finir |
 | Zones de brouillage GNSS | nom, centre, rayon contre le sol, rayon contre les aéronefs, leurrage (décalage en km) | clic au centre, tirer pour le rayon |
 | Zones de brouillage des communications par satellite | nom, centre, rayon | clic au centre, tirer pour le rayon |
 
-Renommer un itinéraire met à jour les unités qui le suivent ; le supprimer le retire de leurs fiches. Les mines d'un champ sont posées avant le début, là où la profondeur convient à la mine choisie. Les zones de brouillage ne jouent que si l'espace est actif. Les zones des objectifs et des missions se tracent dans leurs onglets.
+Renommer un itinéraire met à jour les unités qui le suivent ; le supprimer le retire de leurs fiches. Les mines d'un champ sont posées avant le début, là où la profondeur convient à la mine choisie. Dans un chenal, les mines du camp épargnent les unités des camps qui le connaissent (7.6). Les zones de brouillage ne jouent que si l'espace est actif. Les zones des objectifs et des missions se tracent dans leurs onglets.
 
 ## 2.7 Onglet Objectifs
 
@@ -291,7 +301,7 @@ Chaque objectif a un **Nom**, un **Camp**, un **Type**, une **Valeur** (1 par d�
 |---|---|---|
 | tenir | aucune unité terrestre ennemie dans la zone | zone |
 | prendre | des unités terrestres du camp sont dans la zone et l'ennemi n'y en a plus | zone |
-| interdire | aucune unité ennemie des milieux cochés dans la zone | zone, Milieux |
+| interdire | aucune unité ennemie des milieux cochés dans la zone, ou pas plus que le nombre toléré | zone, Milieux, Unités ennemies tolérées |
 | détruire | plus aucune unité ennemie dans la zone | zone, Matériels visés |
 | neutraliser | aucune unité ennemie de la zone n'est en action : toutes sont détruites ou hors de combat | zone, Matériels visés |
 | protéger | les unités cochées sont toujours en vie | Unités |
@@ -304,7 +314,7 @@ Chaque objectif a un **Nom**, un **Camp**, un **Type**, une **Valeur** (1 par d�
 
 ![Tracé d'un polygone sur la carte : trois coins posés, le polygone se referme sur le pointeur, la consigne en haut à droite](img/ed-draw-polygon.webp)
 
-L'arbitre juge l'objectif sur le polygone exact. La **valeur** pèse dans le score ; la **phase** enchaîne des objectifs (phase 1, puis 2…). Un objectif « détruire » ou « neutraliser » vise toutes les unités ennemies de la zone ; pour n'en viser que certaines plateformes, cochez-les dans **Matériels visés** (clé `platforms` du fichier, 10.2.1). Le chapitre 10 détaille le jugement des objectifs, le score et le verdict.
+L'arbitre juge l'objectif sur le polygone exact. La **valeur** pèse dans le score ; la **phase** enchaîne des objectifs (phase 1, puis 2…). Un objectif « détruire » ou « neutraliser » vise toutes les unités ennemies de la zone ; pour n'en viser que certaines plateformes, cochez-les dans **Matériels visés** (clé `platforms` du fichier, 10.2.1). **Unités ennemies tolérées** (« interdire » seulement) est le nombre d'unités ennemies admises dans la zone sans que l'objectif soit perdu (clé `allowed`, 0 par défaut). Le chapitre 10 détaille le jugement des objectifs, le score et le verdict.
 
 ## 2.8 Onglet Missions
 
@@ -313,18 +323,28 @@ Une mission est un ordre permanent donné dès le départ, ou après un délai, 
 | Type | Champs propres |
 |---|---|
 | patrouille aérienne, balayage, guet aérien, ravitaillement en vol | zone, Altitude (m) |
-| frappe | zone, Altitude (m), Milieux visés (surface, terre) |
+| frappe | zone, Altitude (m), Milieux (air, surface, sous-marin, terre) |
 | suppression des défenses | zone, Altitude (m) |
 | escorte | Mission escortée (pas de zone) |
 | patrouille de surface, anti-sous-marine, attaque, défense, reconnaissance | zone |
 | freinage | zone, Zone de repli |
+| soutien électronique | zone, Altitude (m), Vitesse (kt), Brouilleurs en marche à (min), Fin à (min) ; un axe écrit dans le fichier est rappelé |
+| minage | zone, Mines, Espacement (m) |
+| déminage | zone ou Chenal (tracé sur la carte) et Largeur du chenal (m), Dragage (au lieu de la chasse) |
+| convoyage | Point de rassemblement, destination, Itinéraire, Vitesse (nœuds), Seuil de pertes (%), Escorteurs (pas de zone) |
+| couverture | Ligne tenue (deux points), Zone de repli, Profondeur (m), Rapport de repli (pas de zone) |
+| soutien | Mission soutenue (pas de zone) |
 | ravitaillement | Base de départ, Base d'arrivée, Chargement par rotation, Rotations jusqu'à annulation (pas de zone) |
 
 Toutes les missions ont en outre un **Départ après (min)** : la mission n'est donnée à ses unités qu'au bout de ce délai (un avion à sa base l'attend au sol). Le délai se règle aussi en glissant son repère dans la chronologie.
 
 **Ravitaillement.** Le chargement par rotation se choisit arme par arme, dans la limite du stock de la base de départ, rappelée à côté de chaque arme (« aim-120c (≤ 60) ») ; une base de départ sans stock le signale. Changer de base de départ vide le chargement.
 
-**Renommer une mission** met à jour les missions qui la citent (escorte, enchaînement, annulation liée).
+**Escorte.** La case **Brouillage d'accompagnement** fait allumer leurs brouilleurs aux avions de l'escorte quand le dispositif escorté entre dans une défense aérienne connue (`escort_jam`, 6.3).
+
+**Plan de vol.** Pour les missions aériennes et la reconnaissance, **Points de passage**, puis **Sur la carte**, trace les points volés dans l'ordre, chacun avec son type (transit, point initial, hippodrome, dégagement), son altitude (m) et sa vitesse (nd) ; le départ, l'objectif (centre de la zone) et le retour restent ceux du moteur (6.4). Sans point, le moteur calcule le plan de vol.
+
+**Renommer une mission** met à jour les missions qui la citent (escorte, enchaînement, annulation liée, soutien).
 
 ### 2.8.1 Liens avec les autres missions
 
@@ -355,11 +375,20 @@ Pour les missions aériennes et la reconnaissance, la rubrique **Logistique aér
 
 Sous la liste des missions, la section **Groupes de coordination (heure choisie)** fixe l'heure sur l'objectif d'un groupe : **Camp**, **Groupe** (le nom cité par les missions) et **Heure sur l'objectif (min après le début)**. Cette heure prime sur l'heure propre des missions du groupe.
 
+### 2.8.5 Cibles planifiées et batteries
+
+Sous les groupes de coordination, deux sections complètent l'onglet :
+
+- **Cibles planifiées** : pour un **Camp**, les **Unités ciblées (camp adverse)**, installations fixes ennemies localisées avant le début ; toutes les unités du camp les connaissent comme contacts identifiés jusqu'à leur destruction (5.9) ;
+- **Batteries de défense aérienne** : **Nom**, **Poste de commandement** et **Membres**, cochés parmi les unités terrestres du camp ; les lanceurs tirent par les voies de conduite de tir de leurs membres tant qu'un radar aérien de la batterie émet (5.7).
+
 ## 2.9 Onglet Chronologie
 
 ![La chronologie : deux avions partent à T+30, deux missions sont données au départ, fin à 18:00](img/ed-timeline.webp)
 
 La frise montre tout ce qui est daté : unités et formations à départ différé, missions (toutes, même au départ), objectifs « durer », étapes de la météo (au-delà de l'heure de début) et fin du scénario. La ligne de tête compte les unités présentes dès le départ. **Faites glisser un repère** pour changer son heure, par pas de 5 minutes ; `Ctrl+Z` annule ; un clic sur un nom ouvre l'élément dans son onglet. Le repère carré de la fin se déplace de la même façon (pas avant 5 minutes). Les phases des objectifs, qui sont des numéros et non des heures, n'y figurent pas.
+
+Sous la frise, la section **Événements du scénario** construit les événements du chapitre 9 (9.5) : **Ajouter** crée un événement, avec son **Nom** et son **Déclencheur** (heure, unités perdues, pertes d'un camp, entrée dans une zone, objectif) et ses valeurs ; **Ajouter une condition** ajoute un « Et si », qui doit être vrai lui aussi. Les **Actions (dans cet ordre)** sont : message en français et en anglais, missions annulées, missions déclenchées (en attente jusque-là), renforts (hors du monde jusque-là), règles d'engagement données à un camp, fin du scénario. Les zones des déclencheurs se tracent comme celles des objectifs. L'heure aléatoire d'un déclencheur (`jitter_min`) n'a pas de champ : elle se règle dans le fichier ou dans les Sections avancées (2.11).
 
 ## 2.10 Onglet Commandement
 
@@ -374,7 +403,15 @@ La section **Ordres** règle les **Délais d'ordres** du scénario : aucun, simp
 
 La section **Logistique aérienne** règle, pour chaque camp, la configuration automatique, la patrouille continue, le ravitaillement en vol et la relève par la base. Chaque champ vaut le défaut du moteur (« défaut (actif) » ou « défaut (inactif) »), actif ou inactif. Une mission peut remplacer ces réglages par les siens (2.8.3).
 
-Le renseignement initial de l'IA, les postes de commandement et les réflexes des camps s'écrivent dans le fichier (chapitres 5 et 8).
+Pour chaque camp aussi : **Poste de commandement** (une unité du camp, ou aucun ; 5.8) et **Réflexes tactiques** (ce que les équipages font sans ordre ; actifs par défaut). Pour un camp IA, **Composantes commandées par l'IA** (air, mer, terre ; les composantes non cochées restent au joueur) et **Nations commandées par l'IA** (codes ISO ; vide : toutes), puis le **Renseignement initial de l'IA** : chaque groupe ennemi estimé a une position (Sur la carte), un milieu, un **Nombre d'unités estimé** et une **Incertitude (km)** (8.2).
+
+Trois sections règlent les tables de comportement, par camp ou par unité (« (tout le camp) » ou une **Unité**) ; un champ « (défaut) » garde la valeur du camp, sinon celle du moteur (chapitre 7) :
+
+- **Doctrine d'emploi des armes** : **Cibles** (aériennes, navires, terrestres, sous-marines), **Munitions par cible** (1 à 8), **Distance de tir (% de la portée)** (30 à 100) ;
+- **Tactiques aériennes** : virage après le tir (crank), esquive en travers (notch), radars coupés sous la menace, profil d'attaque ;
+- **Réflexe de plongée des sous-marins** : oui ou non.
+
+La section **Géopolitique** (chapitre 11.4) active la géopolitique pour ce scénario (si elle l'est dans les Options) et règle le délai politique, la légitimité minimale, le cadre des territoires, puis pour chaque camp le niveau de départ, les jauges, les équipes cyber, les pays ajoutés ou retirés et les zones dessinées sur la carte ; viennent enfin les **Événements géopolitiques** (9.1).
 
 ## 2.11 Onglet Fichier
 
@@ -389,8 +426,10 @@ Le renseignement initial de l'IA, les postes de commandement et les réflexes de
 Sous la rubrique **Ouvrir** : **Nouveau avec l'assistant…** (2.3), **Nouveau (vide)**, et **Partir d'un scénario…**, qui ouvre la copie d'un scénario intégré ou l'un de vos fichiers. **Nouveau d'après un modèle…** ouvre la copie d'un de vos modèles comme nouveau scénario, sans nom de dossier (le modèle reste inchangé) : réglez l'heure de début, qui n'est qu'une suggestion du modèle, puis enregistrez.
 
 :::attention
-La vérification de l'éditeur construit le scénario sans l'espace ni la géopolitique. Une erreur dans `[space]` (règle des armes spatiales, zone de brouillage, satellites ajoutés) ou dans `[geopolitics]` n'apparaît qu'au lancement de la simulation, si l'option correspondante est active chez le joueur. Le test de dix minutes, lui, active la géopolitique, et l'espace si `[space] enabled = true` : lancez-le après avoir écrit ces sections à la main.
+La vérification de l'éditeur construit le scénario avec l'espace et la géopolitique, quelles que soient vos options : une erreur dans `[space]` (règle des armes spatiales, zone de brouillage, satellites ajoutés) ou dans `[geopolitics]` s'affiche aussitôt. Seule exception : une section coupée par `enabled = false` n'est pas lue. Le test de dix minutes, lui, active la géopolitique, mais l'espace seulement si `[space] enabled = true`.
 :::
+
+**Sections avancées (texte TOML)**, en bas de l'onglet, règle ce que l'éditeur ne présente pas en champs, une section à la fois, dans le format du fichier (chapitres 4 à 11) : batteries, cibles planifiées, chenaux, emploi des armes, tactiques aériennes, réflexe de plongée, zones d'engagement, géopolitique, et en entier l'espace, la météo, le commandement, les camps IA et les événements. **Appliquer** remplace la section entière ; un texte vide la retire ; **Annuler les modifications** revient au texte de la section. Une section présente dans le scénario est marquée d'un point (•). La réserve de feu (`[[fire_reserve]]`, 7.8) et l'économie des munitions (`[[ammo_economy]]`, 7.9) n'y figurent pas : écrivez-les dans le fichier, l'éditeur les garde.
 
 ## 2.12 Les contrôles en direct
 
@@ -478,8 +517,8 @@ L'historique garde les 200 dernières modifications depuis l'ouverture du scéna
 
 ## 2.16 Ce qui se règle dans le fichier
 
-L'éditeur conserve tout ce qu'il ne règle pas lui-même. Le tableau du paragraphe 1.3 liste ces réglages ; les chapitres 4 à 11 les décrivent. Trois cas méritent d'être retenus :
+L'éditeur conserve tout ce qu'il ne règle pas lui-même. Le tableau du paragraphe 1.3 liste ces réglages ; les chapitres 4 à 11 les décrivent. Quelques cas méritent d'être retenus :
 
-- les **étapes météo** au-delà de la première se modifient dans le fichier, mais leur heure se déplace dans la chronologie ;
-- les **renseignements de l'IA** (`[[ai.intel]]`) ne s'éditent pas, mais l'éditeur les garde quand on change la doctrine, le profil ou le niveau d'un camp ;
-- repasser un camp IA en « joueur » ou « scripté » dans l'onglet Commandement **supprime** sa table `[[ai]]`, renseignement initial compris.
+- la **réserve de feu** (`[[fire_reserve]]`), l'**économie des munitions** (`[[ammo_economy]]`), les règles de jeu aériennes (`radar_battery`, `plan_first`) et l'heure aléatoire d'un événement (`jitter_min`) n'ont pas de champ : écrivez-les dans le fichier ; les règles de jeu aériennes et l'heure aléatoire se règlent aussi dans les Sections avancées (2.11), avec les tactiques aériennes et les événements ;
+- les **zones d'engagement** (`[[roe_zone]]`) se règlent dans les Sections avancées ;
+- repasser un camp IA en « joueur » ou « scripté » dans l'onglet Commandement **supprime** sa table `[[ai]]`, renseignement initial compris ; tant que le scénario reste ouvert, le repasser à l'IA rend ses réglages.

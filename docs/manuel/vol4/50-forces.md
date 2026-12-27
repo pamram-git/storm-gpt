@@ -193,12 +193,12 @@ D'autres capacités viennent de la plateforme seule, sans clé : un avion de tra
 | Message | Cause |
 |---|---|
 | `unit …: no platform "…" in the base` | clé ou nom de plateforme inconnu |
-| `unit …: side "…" (red or blue)` | camp autre que `blue` ou `red` (`bleu` et `rouge` sont refusés ici) |
+| `unit …: unknown side "…" (blue or red; bleu, rouge)` | camp autre que `blue`, `red`, `neutral` ou leurs formes françaises (4.3.3) |
 | `unit …: no base "…"` | `base` ne nomme aucun `[[base]]` |
 | `unit …: give a base or a ship, not both` | `base` et `ship` ensemble |
 | `unit …: no ship named "…" before it in the file` | navire inconnu ou écrit plus bas |
 | `unit …: … has no flight deck` | le navire cité n'a pas de pont d'envol |
-| `unit …: only an aircraft can be embarked on a ship` | `ship` sur une unité qui n'est pas un aéronef |
+| `unit …: only an aircraft or an underwater vehicle can be embarked on a ship` | `ship` sur une unité qui n'est ni un aéronef ni un engin sous-marin |
 | `unit …: give lat/lon or a base` | aucune position |
 | `unit …: … has no flight model`, `… has no sea model` | plateforme sans modèle de vol ou de navigation dans la base |
 | `unit …: unknown emcon "…"`, `unit …: unknown roe "…"` | valeur non admise (5.2.5) |
