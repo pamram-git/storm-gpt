@@ -53,9 +53,10 @@ Outside coverage, the unit loses this means but keeps others (radio).
 **What the unit does**: 
 1. All military satellite terminals, and with Starlink option enabled, all Starlink terminals within the effective radius of the jammer or zone lose their link, **regardless of faction**;
 2. If its side's “space weapons” rule allows at least reversible weapons, each **unit-based** jammer (not a zone) additionally neutralizes **one satellite**: the highest military communications satellite from another faction in its sky, provided it's >10°. No further terminals use that satellite: those without another friendly satellite in view lose the link, **even far from the jammer**;
-3. Turned on during a hostile image capture scene, the same jammer can also spoil that view (7.5.4).
+3. Turned on during a hostile image capture scene, the same jammer can also spoil that view (7.5.4);
+4. When on, it **radiates**: enemy electronic intelligence satellites can locate it (7.2.6).
 **Values**: Radius: database data; curve and threshold from 7.4.1; one satellite neutralized per unit jammer (STORM assumptions).
-**Adjustment**: **Jamming** button on unit data card, controlling both satellite link jammer, GNSS jammer, and dazzler laser. Zones: `[[space.satcom_zone]]` block in scenario file (`name`, `center = [lat, lon]`, `radius_km`).
+**Adjustment**: **Jamming** line on unit data card (Tactic tab); a unit carrying several families of jammers (satellite link, GNSS, dazzling laser…) has an overall button and one button per family (8.2.1). Zones: `[[space.satcom_zone]]` block in scenario file (`name`, `center = [lat, lon]`, `radius_km`).
 **AI**: AI turns jammers on against threats and off for its own drones (7.6.5).
 **Log**: None for the jammer itself; drone cut-offs are logged (7.4.4).
 **Limits**: You cannot choose which satellite is neutralized. The jammer has no effect on early warning or navigation satellites.
@@ -106,7 +107,7 @@ Each faction uses its own constellations: in Baltic scenarios, GPS and Galileo f
 **Trigger**: You turn on a unit's GNSS jammer (R-330Zh or Pole-21 in the database, etc.), or the scenario contains a GNSS jamming zone.
 **What the unit does**: The jammer disrupts **all receivers in its zone, from all factions**, including its own. It has two max radii: one larger for **in-flight** receivers (aircraft, drones, munitions), another for **ground/sea** receivers. A turned-on jammer **emits**: hostile listening sensors, ground and space-based (7.2.6), can detect it.
 **Values**: Radii and power: database data; curve from 7.4.1. Jammers are off at start of match.
-**Adjustment**: **Jamming** button on unit data card. Zones: Kaliningrad baseline jamming (scenario option, no spoofing, editor General tab) and author-drawn zones (scenario file `[[space.gnss_zone]]` block).
+**Adjustment**: **Jamming** line on unit data card (Tactic tab; one button per family when the unit carries several). Zones: Kaliningrad baseline jamming (scenario option, no spoofing, editor General tab) and author-drawn zones (scenario file `[[space.gnss_zone]]` block).
 **AI**: AI turns GNSS jammers on when hostile contacts approach and off for its own drones and strikes (7.6.5).
 **Log**: None for the jammer itself.
 **Limits**: No frequency band separation per constellation: a jammer disrupts GPS, Galileo, and GLONASS equally. No anti-jam antennas on drones/ships.

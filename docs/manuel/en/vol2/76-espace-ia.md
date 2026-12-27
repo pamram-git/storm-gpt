@@ -14,7 +14,7 @@ The STORM AI uses space with the same means and the same information as you. Thi
 | Concealment during enemy passes (7.6.2) | at each AI reasoning cycle | never | one pass in two | every pass |
 | Imaging requests (7.6.3) | at the start, then every minute | yes | yes | yes |
 | Reading of products (7.6.4) | as soon as received | yes | yes | yes |
-| GNSS and satellite link jammers (7.6.5) | at each reasoning cycle | yes | yes | yes |
+| GNSS and satellite link jammers, dazzling lasers (7.6.5) | at each reasoning cycle | yes | yes | yes |
 | Drones and strikes in a jammed zone (7.6.6) | when missions are created | yes | yes | yes |
 | Counter-battery on early warning (7.6.7) | within the second | yes | yes | yes |
 | Anti-satellite fire (7.6.8) | every minute | no | no | yes |
@@ -67,7 +67,7 @@ In Ares mode, the line “… stop and fall silent” tells you that the opponen
 **Setting**: automatic.
 **AI**: not applicable.
 **Log**: none of its own; the AI's products are visible in Ares mode in the Space window.
-**Limits**: the AI dates the estimate from the time the product is **received**, not from the time of the shot: with the 1 h delay of its requests, it believes its information to be slightly fresher than it is.
+**Limits**: the AI dates the estimate from the time of the **shot**, not from the time the product is received: with the 1 h delay of its requests, the estimate is already an hour old when it arrives, and ages accordingly.
 :::
 
 ### 7.6.5 Jammers
@@ -87,7 +87,7 @@ In Ares mode, the line “… stop and fall silent” tells you that the opponen
 
 :::fiche Satellite link jammers (AI)
 **Trigger**: at each AI reasoning cycle, for each of its units carrying a satellite link jammer that its network can reach.
-**What the unit does**: same rule as for GNSS, with the jammer's range: switched on when an enemy contact is within 1.5 times the range, switched off when there is none left, left off while its own **satellite-steered drones** are within range, unless there is an airborne threat. With geopolitics active, it stays off while the allowed escalation level is below 2. A unit carrying both kinds of jammer has only one switch: the GNSS rule controls it.
+**What the unit does**: same rule as for GNSS, with the jammer's range: switched on when an enemy contact is within 1.5 times the range, switched off when there is none left, left off while its own **satellite-steered drones** are within range, unless there is an airborne threat. With geopolitics active, it stays off while the allowed escalation level is below 2. A unit carrying both kinds of jammer has one switch per family: each follows its own rule.
 **Values**: 1.5 times the range (STORM assumption).
 **Setting**: automatic.
 **AI**: not applicable.
@@ -96,6 +96,16 @@ In Ares mode, the line “… stop and fall silent” tells you that the opponen
 - “Satellite link jammer switched off: no enemy contact within {0} km left (it would also hamper our terminals).”;
 - “Satellite link jammer switched off: our satellite-steered drones operate within {0} km.”
 **Limits**: the AI does not switch on its jammer specifically for a pass of your imaging satellites; it hampers your shots only if the jammer is already on in the face of a threat and its “space weapons” rule allows it (7.5.4).
+:::
+
+:::fiche Dazzling lasers (AI)
+**Trigger**: at each AI reasoning cycle, for each of its units carrying a dazzling laser that its network can reach.
+**What the unit does**: the AI switches the laser on when a pass of an enemy intelligence satellite it knows of (the same as for concealment, 7.6.2) begins in less than a minute or is under way, and only if its side's “space weapons” rule is at least “Reversible”; it switches it off afterwards.
+**Values**: one minute's notice (STORM assumption).
+**Setting**: automatic; “space weapons” rule given by the scenario.
+**AI**: not applicable.
+**Log** (AI decisions, tactical level): “Laser {0} switched on: an enemy imaging or listening satellite is passing.”; “Laser {0} switched off: no enemy pass any more (or space weapons not allowed).”
+**Limits**: the laser dazzles only optical satellites (7.5.3); switched on for a radar or listening satellite, it achieves nothing. Lasers start the simulation switched off.
 :::
 
 ### 7.6.6 Drones and strikes in a jammed zone

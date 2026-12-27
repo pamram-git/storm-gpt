@@ -53,9 +53,10 @@ Hors couverture, l'unité perd ce moyen et garde les autres (radio).
 **Ce que fait l'unité** :
 1. tous les terminaux satellites militaires, et avec l'option Starlink les terminaux Starlink, situés dans le rayon utile du brouilleur ou de la zone perdent leur liaison, **quel que soit leur camp** ;
 2. si la règle « armes spatiales » de son camp autorise au moins les armes réversibles, chaque brouilleur d'**unité** (pas une zone) neutralise en plus **un satellite** : le satellite de télécommunications militaire d'un autre camp le plus haut dans son ciel, s'il est à plus de 10°. Plus aucun terminal ne passe par ce satellite : ceux qui n'ont pas d'autre satellite de leur camp en vue perdent la liaison, **même loin du brouilleur** ;
-3. allumé dans la scène d'une prise de vue adverse, le même brouilleur peut aussi faire perdre cette vue (7.5.4).
+3. allumé dans la scène d'une prise de vue adverse, le même brouilleur peut aussi faire perdre cette vue (7.5.4) ;
+4. allumé, il **émet** : les satellites d'écoute électronique adverses peuvent le localiser (7.2.6).
 **Valeurs** : rayon : donnée de la base ; courbe et seuil de 7.4.1 ; un satellite neutralisé par brouilleur d'unité (hypothèses STORM).
-**Réglage** : bouton **Brouillage** de la fiche d'unité, qui commande à la fois le brouilleur de liaisons satellites, le brouilleur GNSS et le laser d'éblouissement de l'unité. Zones : bloc `[[space.satcom_zone]]` du fichier de scénario (`name`, `center = [lat, lon]`, `radius_km`).
+**Réglage** : ligne **Brouillage** de la fiche d'unité (onglet Tactique) ; une unité qui porte plusieurs familles de brouilleurs (liaisons satellites, GNSS, laser d'éblouissement…) a un bouton général et un bouton par famille (8.2.1). Zones : bloc `[[space.satcom_zone]]` du fichier de scénario (`name`, `center = [lat, lon]`, `radius_km`).
 **IA** : l'IA allume ses brouilleurs face à une menace et les éteint pour ses propres drones (7.6.5).
 **Journal** : aucun pour le brouilleur ; les coupures des drones sont journalisées (7.4.4).
 **Limites** : on ne choisit pas le satellite neutralisé. Le brouilleur n'a aucun effet sur les satellites d'alerte avancée ni de navigation.
@@ -106,7 +107,7 @@ Chaque camp utilise ses propres constellations : dans les scénarios baltes, GPS
 **Déclenchement** : vous allumez le brouilleur GNSS d'une unité qui en porte un (R-330Zh ou Pole-21 dans la base, par exemple), ou le scénario contient une zone de brouillage GNSS.
 **Ce que fait l'unité** : le brouilleur gêne **tous les récepteurs de sa zone, de tous les camps**, le sien compris. Il a deux rayons maximaux : un, plus grand, contre les récepteurs **en vol** (aéronefs, drones, munitions), un autre contre les récepteurs **au sol ou en mer**. Un brouilleur allumé **émet** : les capteurs d'écoute adverses, au sol comme depuis l'espace (7.2.6), peuvent le repérer.
 **Valeurs** : rayons et puissance : données de la base ; courbe de 7.4.1. Les brouilleurs sont éteints au début de la simulation.
-**Réglage** : bouton **Brouillage** de la fiche d'unité. Zones : brouillage de fond de Kaliningrad (option du scénario, sans leurrage, éditeur onglet Général) et zones dessinées par l'auteur (bloc `[[space.gnss_zone]]` du fichier de scénario).
+**Réglage** : ligne **Brouillage** de la fiche d'unité (onglet Tactique ; un bouton par famille quand l'unité en porte plusieurs). Zones : brouillage de fond de Kaliningrad (option du scénario, sans leurrage, éditeur onglet Général) et zones dessinées par l'auteur (bloc `[[space.gnss_zone]]` du fichier de scénario).
 **IA** : l'IA allume ses brouilleurs GNSS quand un contact ennemi approche et les éteint pour ses propres drones et frappes (7.6.5).
 **Journal** : aucun pour le brouilleur lui-même.
 **Limites** : pas de bande de fréquence par constellation : un brouilleur gêne GPS, Galileo et GLONASS de la même façon. Pas d'antenne antibrouillage sur les drones et navires.

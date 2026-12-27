@@ -34,7 +34,7 @@ A satellite is **over the theater** when it is more than **10°** above the hori
 **Adjustment**: Automatic.
 **AI**: The AI reads the same passes, limited to what its faction knows (7.0.4).
 **Log**: None directly; see pass alert (7.1.5).
-**Limits**: A pass is defined only for the reference point. On a very large theater, a satellite might see a unit far from this point without being “over the theater”, and vice versa. Functions targeting a specific point (an image task, listening to a transmitter, early warning, terminal coverage) calculate geometry at the relevant point instead. Elevation is calculated for an observer at sea level, with no terrain masking.
+**Limits**: A pass is defined only for the reference point. On a very large theater, a satellite might see a unit far from this point without being “over the theater”, and vice versa. Functions targeting a specific point (an image task, listening to a transmitter, early warning, terminal coverage) calculate geometry at the relevant point instead. The **Passes over** menu of the Space window (7.1.4) recomputes, for display only, the passes over the zone of an objective, without changing the alerts or the AI's behavior. Elevation is calculated for an observer at sea level, with no terrain masking.
 :::
 
 :::attention
@@ -52,8 +52,9 @@ The 10° threshold is used for passes, alerts, and most coverages. It is insuffi
 
 Menu **Windows › Space (satellites)**.
 
-- **Families**: Intelligence (optical, radar, electronic listening, ocean surveillance), Early Warning, Navigation, Comms. By default, intelligence and early warning only; this choice also applies to the map.
+- **Families**: Intelligence (optical, radar, electronic listening, ocean surveillance), Early warning, Navigation, Communications (military and commercial constellations), Others. By default, intelligence and early warning only; this choice also applies to the map.
 - **Faction**: All, blue or red.
+- **Passes over** (only if your side has objectives with a zone): “the theatre's reference point” by default, or the zone of one of your objectives. The timeline and the list then show the passes above 10° seen from the center of that zone; the warning banner and the automatic stop are still computed at the reference point.
 - **Only on map** (checked by default): Keep only satellites whose >10° viewing zone touches the displayed portion of Earth, or whose track crosses it.
 - **Timeline**: One line per satellite, one bar per pass over the theater, spanning one hour back to 24 hours ahead; the white line marks current time. Hover over a bar to see hours.
 - **List**: Satellite, system, faction, altitude, next pass, maximum elevation. “Permanently” denotes a geostationary satellite always visible; ◆ marks a satellite without public elements, unknown to the adversary.

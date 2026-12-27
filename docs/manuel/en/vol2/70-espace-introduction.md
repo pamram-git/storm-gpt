@@ -85,5 +85,5 @@ Cited lines come from three sources:
 - large commercial constellations are not simulated satellite-by-satellite: Starlink, for example, is assumed to cover globally (7.4);
 - a destroyed satellite leaves no debris (7.5);
 - no space weather (solar flares, ionospheric disturbances);
-- “passes over the theater” are calculated for a single **reference point** of the theater (7.1), not for each individual unit.
+- “passes over the theater” are calculated for a single **reference point** of the theater (7.1), not for each individual unit; the Space window can only display, for information, the passes over the zone of one of your objectives (7.1.4).
 :::

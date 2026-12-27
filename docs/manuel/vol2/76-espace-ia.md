@@ -14,7 +14,7 @@ L'IA de STORM se sert de l'espace avec les mêmes moyens et les mêmes informati
 | Discrétion pendant les passages adverses (7.6.2) | à chaque réflexion de l'IA | jamais | un passage sur deux | chaque passage |
 | Demandes de prises de vue (7.6.3) | au début, puis chaque minute | oui | oui | oui |
 | Lecture des produits (7.6.4) | dès leur réception | oui | oui | oui |
-| Brouilleurs GNSS et de liaisons satellites (7.6.5) | à chaque réflexion | oui | oui | oui |
+| Brouilleurs GNSS et de liaisons satellites, lasers d'éblouissement (7.6.5) | à chaque réflexion | oui | oui | oui |
 | Drones et frappes en zone brouillée (7.6.6) | à la création des missions | oui | oui | oui |
 | Contre-batterie sur alerte avancée (7.6.7) | dans la seconde | oui | oui | oui |
 | Tir antisatellite (7.6.8) | chaque minute | non | non | oui |
@@ -67,7 +67,7 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 **Réglage** : automatique.
 **IA** : sans objet.
 **Journal** : aucun en propre ; les produits de l'IA sont visibles en mode Ares dans la fenêtre Espace.
-**Limites** : l'IA date l'estimation de l'heure de **réception** du produit, non de l'heure de la prise de vue : avec le délai de 1 h de ses demandes, elle croit son information un peu plus fraîche qu'elle ne l'est.
+**Limites** : l'IA date l'estimation de l'heure de la **prise de vue**, non de celle de la réception : avec le délai de 1 h de ses demandes, l'estimation a déjà une heure quand elle la reçoit, et vieillit d'autant plus vite.
 :::
 
 ### 7.6.5 Les brouilleurs
@@ -87,7 +87,7 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 
 :::fiche Brouilleurs de liaisons satellites (IA)
 **Déclenchement** : à chaque réflexion de l'IA, pour chacune de ses unités portant un brouilleur de liaisons satellites que son réseau peut joindre.
-**Ce que fait l'unité** : même règle que pour le GNSS, avec la portée du brouilleur : allumé quand un contact ennemi est à moins de 1,5 fois la portée, éteint quand il n'y en a plus, laissé éteint tant que ses propres **drones pilotés par satellite** sont à portée, sauf menace aérienne. Avec la géopolitique active, il reste éteint tant que le niveau d'escalade autorisé est inférieur à 2. Une unité qui porte les deux sortes de brouilleurs n'a qu'un seul interrupteur : c'est la règle GNSS qui la commande.
+**Ce que fait l'unité** : même règle que pour le GNSS, avec la portée du brouilleur : allumé quand un contact ennemi est à moins de 1,5 fois la portée, éteint quand il n'y en a plus, laissé éteint tant que ses propres **drones pilotés par satellite** sont à portée, sauf menace aérienne. Avec la géopolitique active, il reste éteint tant que le niveau d'escalade autorisé est inférieur à 2. Une unité qui porte les deux sortes de brouilleurs a un interrupteur par famille : chacun suit sa propre règle.
 **Valeurs** : 1,5 fois la portée (hypothèse STORM).
 **Réglage** : automatique.
 **IA** : sans objet.
@@ -96,6 +96,16 @@ En mode Ares, la ligne « … s'arrêtent et se taisent » vous dit que l'advers
 - « Brouilleur des liaisons satellite éteint : plus de contact ennemi à moins de {0} km (il gênerait aussi nos terminaux). » ;
 - « Brouilleur des liaisons satellite éteint : nos drones pilotés par satellite opèrent à moins de {0} km. »
 **Limites** : l'IA n'allume pas son brouilleur exprès pour un passage de vos satellites d'imagerie ; elle ne gêne vos prises de vue que si le brouilleur est déjà allumé face à une menace et que sa règle « armes spatiales » le permet (7.5.4).
+:::
+
+:::fiche Lasers d'éblouissement (IA)
+**Déclenchement** : à chaque réflexion de l'IA, pour chacune de ses unités portant un laser d'éblouissement que son réseau peut joindre.
+**Ce que fait l'unité** : l'IA allume le laser quand un passage d'un satellite de renseignement adverse qu'elle connaît (le même que pour la discrétion, 7.6.2) commence dans moins d'une minute ou est en cours, et seulement si la règle « armes spatiales » de son camp est au moins « Réversibles » ; elle l'éteint ensuite.
+**Valeurs** : préavis d'une minute (hypothèse STORM).
+**Réglage** : automatique ; règle « armes spatiales » donnée par le scénario.
+**IA** : sans objet.
+**Journal** (Décisions de l'IA, niveau tactique) : « Laser {0} allumé : passage d'un satellite d'observation ou d'écoute ennemi. » ; « Laser {0} éteint : plus de passage ennemi (ou armes spatiales non autorisées). »
+**Limites** : le laser n'éblouit que les satellites optiques (7.5.3) ; allumé pour un satellite radar ou d'écoute, il ne sert à rien. Les lasers partent éteints au début de la simulation.
 :::
 
 ### 7.6.6 Drones et frappes en zone brouillée

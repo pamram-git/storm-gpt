@@ -58,11 +58,11 @@ With a single optical satellite and many requests, quotas fill quickly. Group yo
 :::fiche Image Capture
 **Trigger**: Scheduled time for a request is reached (checked every 10 s).
 **What the unit does**: The satellite sights the scene in this order:
-1. **Clouds**: If cloud cover at the area center reaches 50% of the sky, an optical view is spoiled, IR included. The request reschedules to the next pass (7.2.2). Radar is never hindered.
+1. **Clouds**: If cloud cover at the area center exceeds 50% of the sky, an optical view is spoiled, IR included. The request reschedules to the next pass (7.2.2). Radar is never hindered.
 2. **Counter-space**: A hostile dazzler or jammer can spoil the view (7.5). The request reschedules.
 3. **Ground stations**: If the faction has zero operational ground stations, the view is captured but lost; the request is closed.
 4. Otherwise, the view is captured: the **scene** is the requested circle, reduced if necessary to the satellite's half-swath; the **resolution** is the satellite's day resolution, or its night IR resolution.
-**Values**: Cloud threshold 50% (STORM assumption); day/night resolution, swath: database data. For example, per the database, a CSO satellite sees at 0.35 m by day and 2.2 m by night via its IR channel.
+**Values**: Cloud threshold: more than 50% (STORM assumption); day/night resolution, swath: database data. For example, per the database, a CSO satellite sees at 0.35 m by day and 2.2 m by night via its IR channel.
 **Adjustment**: Automatic.
 **AI**: Same rules.
 **Log**: 
@@ -134,7 +134,7 @@ Electronic listening satellites (CERES or Lotos-S1 in the database, for example)
 **What the unit does**: At that instant, the satellite listens to all enemy units that see it at more than **5°** above their horizon and that are **transmitting**:
 - radars on and radar jammers on;
 - radios and tactical data links transmitting, except during radio silence (wired links do not radiate; discreet, low-probability-of-interception radios are heavily attenuated);
-- communications jammers and GNSS jammers on.
+- communications jammers, GNSS jammers and satellite link jammers on (for the latter, with no published figure, STORM takes 1 kW radiated in the X band, STORM assumption).
 For each unit, STORM computes the link budget of its strongest emitter: power, antenna gain, frequency, distance to satellite. A radar focuses its main beam up to 30° above the horizon: a higher satellite in its sky only hears its **secondary lobes**, 25 dB weaker; a satellite outside the radar's scanned sector loses another 30 dB.
 The emitter is heard with a probability that grows from 0 to 1 as the signal crosses from 3 dB below the receiver threshold to 3 dB above. It is then localized within **10 km** at threshold, more finely when the signal is strong, **1 km** at best.
 A radar-type emitter is **recognized**: the platform type carrying it is shown (“radar (…)”). A radio is only **detected** (“radio emitter”).

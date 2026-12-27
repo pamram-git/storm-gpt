@@ -19,7 +19,7 @@ Each side has a “space weapons” rule of engagement, separate from its ordina
 **Setting**: Space window, Satellites tab, **Counter-space** section: “Space weapons:” Forbidden, Reversible or Everything. In the scenario file, `[space]` block, key `roe` (for example `roe = { red = "tout" }`, with the values `interdites`, `reversibles` or `tout`).
 **AI**: the AI never changes its rule: it applies the one the scenario gives it (7.6.8). With geopolitics active, it does not switch on its satellite link jammers while the allowed escalation level is below 2, and does not fire an anti-satellite missile below level 4.
 **Log**: none for the rule itself.
-**Limits**: the rule does not cover the effect of a satellite link jammer on **terminals** and on telecommunications satellites (7.4.3): that effect applies as soon as the jammer is switched on, whatever the rule. It covers only the loss of shots.
+**Limits**: the rule does not cover the effect of a satellite link jammer on nearby **terminals** (7.4.3): that effect applies as soon as the jammer is switched on, whatever the rule. It does govern the neutralisation of a telecommunications satellite by that jammer (7.4.3) and the loss of shots (7.5.4).
 :::
 
 ### 7.5.2 The anti-satellite missile
@@ -55,8 +55,8 @@ The dazzling laser in the database is the Russian Peresvet.
 **Trigger**: an **optical** satellite of another side takes a shot whose centre is less than **90 km** from the laser, while the laser is switched on and the “space weapons” rule of its side is at least “Reversible”.
 **What the unit does**: if the satellite flies between **200 km** and the laser's ceiling, it is dazzled: the shot yields nothing and the request starts again at the next pass (7.2.2). The next pass is normal: dazzling does not damage the satellite.
 **Values**: radius of 90 km around the laser (one complex covers an area about 180 km across according to open sources); floor of 200 km; ceiling: database value (1,100 km according to the database).
-**Setting**: the laser is **switched off at the start of the simulation**; the **Jamming** button on the unit card switches it on or off (one line per jammer when the unit carries several). The AI switches it on one minute before the pass of an enemy imaging or listening satellite it knows of, if its “space weapons” rule allows it, and off afterwards.
-**AI**: the AI does not control its lasers as such: they stay switched on, and act only if the rule of its side allows it.
+**Setting**: the laser is **switched off at the start of the simulation**; the **Jamming** button on the unit card (Tactic tab) switches it on or off (one line per family when the unit carries several jammers).
+**AI**: the AI switches its lasers on one minute before the pass of an enemy imaging or listening satellite it knows of, only if its side's “space weapons” rule is at least “Reversible”, and off after the pass (7.6.5).
 **Log**:
 - for the side that requested the shot: “Shot by {0} lost: satellite dazzled by a laser (request {1}); new attempt at the next pass”; the product shows “Dazzled: nothing seen”;
 - for the laser's side: “{1}: satellite {0} dazzled during its pass”.

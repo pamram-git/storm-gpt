@@ -8,7 +8,7 @@ The module is **optional**. It acts only in scenarios that have a `[geopolitics]
 
 ### 9.0.1 Territories
 
-Each side owns a **territory**: the land of the countries of its units and of its alliance, clipped to the theatre frame (de facto borders), plus the polygons added by the scenario (occupied areas, for example). The land of other countries is **neutral**; the sea and the airspace outside the land belong to no one. The “Territories” map layer shows them, and the panel shows “Blue territory: {0} · red: {1}”.
+Each side owns a **territory**: the land of the countries of its units and of its alliance, clipped to the theatre frame (de facto borders), plus the polygons added by the scenario (occupied areas, for example). The land of other countries is **neutral**; the sea and the airspace outside the land belong to no one. A scenario may also place units of a **neutral side**: they never fire, no automatic fire targets them, and a shot you order at them counts as a strike on a neutral country, wherever they are. The “Territories” map layer shows them, and the panel shows “Blue territory: {0} · red: {1}”.
 
 Territory is known to within about 1 km (0.01° mesh). It is the **actual** position of the target at the moment of firing that counts, not the one the shooter believes.
 
@@ -26,9 +26,9 @@ Four levels, from lowest to highest:
 Nuclear weapons remain outside the simulation. Defence against a munition in flight (interception of a missile, a bomb) is always allowed, at any level. A strike on a **neutral country** is allowed at no level.
 
 :::fiche Level required by a shot
-**Trigger**: each shot by a unit of either side (launch of a munition or direct fire), each use of a space weapon, each attributed cyber operation (9.1).
-**What the unit does**: the engine determines the level the act requires, in this order: target in a neutral country, off the ladder; target that has fired on the side within the last 10 min, level 1; target outside enemy territory, level 2; target on enemy territory, level 3; fixed installation on enemy territory, level 4.
-**Values**: self-defence window 10 min; reversible space weapons 2, anti-satellite fire 4 (STORM assumptions).
+**Trigger**: each shot by a unit of either side (launch of a munition or direct fire), each mine laid, each use of a space weapon, each attributed cyber operation (9.1).
+**What the unit does**: the engine determines the level the act requires, in this order: target in a neutral country or unit of the neutral side, off the ladder; target that has fired on the side within the last 10 min, level 1; target outside enemy territory, level 2; target on enemy territory, level 3; fixed installation on enemy territory, level 4.
+**Values**: self-defence window 10 min; reversible space weapons 2, anti-satellite fire 4; a mine counts as an act at the point where it is laid: 2 outside enemy territory, 3 inside, once per layer and per second (STORM assumptions).
 **Setting**: automatic.
 **AI**: identical.
 **Log**: none for an allowed act; see overstep (9.0.5).
@@ -201,5 +201,5 @@ Geopolitical events appear in the Engagement log (“Geopolitics” filter) and 
 - No nuclear weapons, chemical weapons or nuclear threshold.
 - No negotiation, ceasefire, sanctions or war economy.
 - No civilian population, civilian casualties or collateral damage: striking a city has no cost other than that of its level.
-- Neutrals do not react on their own; they change sides only through a scenario event.
+- Neutral countries do not react on their own; they change sides only through a scenario event. Units of the neutral side are passive: they do not fire and their losses count for no side.
 - The political authority takes only legitimacy into account; it never refuses a step down.
