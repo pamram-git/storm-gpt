@@ -20117,3 +20117,182 @@
 "noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
 "height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
 "chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+
+["dbs:munition:9m111"]
+"range_max" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"mass" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"speed_cruise" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"penetration_shaped" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"tnt_factor" = { note = "missile: usual RDX and aluminium polymer-bonded explosive (PBXN-109 type)", note_fr = "a5711043e6e1425f" }
+"warhead_mass" = { note = "25.3% of launch mass, average of munitions of the same family: 3m-14, 3m-54, 9m112, 9m119-svir, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, 9m22u, 9m27f, 9m55k, 9m723, accular-122, agm-119-penguin, agm-65e, agm-65f, agm-65g, agm-88-harm, atacms-m39, atmaca, brimstone-2, cirit, eryx, exocet-am39, exocet-mm40-b3, exocet-sm39, extra-306, fgm-148-javelin, fp-1, geran-2, geran-3, geran-5, harpoon-block-2, helsing-hx2, hot-3, jassm-er, kemankes-1, kh-101, kh-22, kh-29l, kh-31a, kh-31p, kh-35u, kh-47m2, kh-555, kh-59mk2, lancet-3, liutyi, m21-feniks-z, marte-mk2s, martlet, mdcn, nlaw, nsm, p-15-termit, p-700-granit, p-800-oniks, palianytsia, panzerfaust-3, predator-hawk, r-360-neptune, ram-ii, rbs-15-mk1, rbs-15-mk3, sea-venom, som-a, storm-shadow, teseo-mk2a, tomahawk-block-4, tow-2a, tr-122, trg-300, uj-26-bober, warmate", note_fr = "8321097c21ccd570" }
+"explosive_mass" = { note = "37.9 % of the load, average of the published loads of the same family: 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a", note_fr = "0d5f2fed238c354d" }
+
+["dbs:munition:9m113"]
+"range_max" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"mass" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"speed_cruise" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"penetration_shaped" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"tnt_factor" = { note = "missile: usual RDX and aluminium polymer-bonded explosive (PBXN-109 type)", note_fr = "a5711043e6e1425f" }
+"warhead_mass" = { note = "25.3% of launch mass, average of munitions of the same family: 3m-14, 3m-54, 9m112, 9m119-svir, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, 9m22u, 9m27f, 9m55k, 9m723, accular-122, agm-119-penguin, agm-65e, agm-65f, agm-65g, agm-88-harm, atacms-m39, atmaca, brimstone-2, cirit, eryx, exocet-am39, exocet-mm40-b3, exocet-sm39, extra-306, fgm-148-javelin, fp-1, geran-2, geran-3, geran-5, harpoon-block-2, helsing-hx2, hot-3, jassm-er, kemankes-1, kh-101, kh-22, kh-29l, kh-31a, kh-31p, kh-35u, kh-47m2, kh-555, kh-59mk2, lancet-3, liutyi, m21-feniks-z, marte-mk2s, martlet, mdcn, nlaw, nsm, p-15-termit, p-700-granit, p-800-oniks, palianytsia, panzerfaust-3, predator-hawk, r-360-neptune, ram-ii, rbs-15-mk1, rbs-15-mk3, sea-venom, som-a, storm-shadow, teseo-mk2a, tomahawk-block-4, tow-2a, tr-122, trg-300, uj-26-bober, warmate", note_fr = "8321097c21ccd570" }
+"explosive_mass" = { note = "37.9 % of the load, average of the published loads of the same family: 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a", note_fr = "0d5f2fed238c354d" }
+
+["dbs:munition:spike-firefly"]
+"range_max" = { why = "Rounded balance value for area search in STORM.", why_fr = "7bd06a6f10c6bc09" }
+"endurance" = { why = "Rounded balance value for area search in STORM.", why_fr = "7bd06a6f10c6bc09" }
+"speed_cruise" = { why = "Rounded balance value for area search in STORM.", why_fr = "7bd06a6f10c6bc09" }
+"mass" = { why = "Rounded balance value for area search in STORM.", why_fr = "7bd06a6f10c6bc09" }
+"explosive_mass" = { why = "Rounded balance value for area search in STORM.", why_fr = "7bd06a6f10c6bc09" }
+"tnt_factor" = { note = "missile: usual RDX and aluminium polymer-bonded explosive (PBXN-109 type)", note_fr = "a5711043e6e1425f" }
+"warhead_mass" = { note = "25.3% of launch mass, average of munitions of the same family: 3m-14, 3m-54, 9m112, 9m119-svir, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, 9m22u, 9m27f, 9m55k, 9m723, accular-122, agm-119-penguin, agm-65e, agm-65f, agm-65g, agm-88-harm, atacms-m39, atmaca, brimstone-2, cirit, eryx, exocet-am39, exocet-mm40-b3, exocet-sm39, extra-306, fgm-148-javelin, fp-1, geran-2, geran-3, geran-5, harpoon-block-2, helsing-hx2, hot-3, jassm-er, kemankes-1, kh-101, kh-22, kh-29l, kh-31a, kh-31p, kh-35u, kh-47m2, kh-555, kh-59mk2, lancet-3, liutyi, m21-feniks-z, marte-mk2s, martlet, mdcn, nlaw, nsm, p-15-termit, p-700-granit, p-800-oniks, palianytsia, panzerfaust-3, predator-hawk, r-360-neptune, ram-ii, rbs-15-mk1, rbs-15-mk3, sea-venom, som-a, storm-shadow, teseo-mk2a, tomahawk-block-4, tow-2a, tr-122, trg-300, uj-26-bober, warmate", note_fr = "8321097c21ccd570" }
+"speed_max" = { why = "Rounded balance value for area search in STORM.", why_fr = "7bd06a6f10c6bc09" }
+"propulsion" = { why = "Rounded balance value for area search in STORM.", why_fr = "7bd06a6f10c6bc09" }
+"guidance" = { why = "Rounded balance value for area search in STORM.", why_fr = "7bd06a6f10c6bc09" }
+
+["dbs:munition:spike-nlos"]
+"range_max" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"mass" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"speed_cruise" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"penetration_shaped" = { why = "Rounded game equivalent for engagement resolution. It does not represent measured performance.", why_fr = "9f6a6cc3c1c2475e" }
+"tnt_factor" = { note = "missile: usual RDX and aluminium polymer-bonded explosive (PBXN-109 type)", note_fr = "a5711043e6e1425f" }
+"warhead_mass" = { note = "25.3% of launch mass, average of munitions of the same family: 3m-14, 3m-54, 9m112, 9m119-svir, 9m120-ataka, 9m133m-2-kornet-em, 9m14m, 9m22u, 9m27f, 9m55k, 9m723, accular-122, agm-119-penguin, agm-65e, agm-65f, agm-65g, agm-88-harm, atacms-m39, atmaca, brimstone-2, cirit, eryx, exocet-am39, exocet-mm40-b3, exocet-sm39, extra-306, fgm-148-javelin, fp-1, geran-2, geran-3, geran-5, harpoon-block-2, helsing-hx2, hot-3, jassm-er, kemankes-1, kh-101, kh-22, kh-29l, kh-31a, kh-31p, kh-35u, kh-47m2, kh-555, kh-59mk2, lancet-3, liutyi, m21-feniks-z, marte-mk2s, martlet, mdcn, nlaw, nsm, p-15-termit, p-700-granit, p-800-oniks, palianytsia, panzerfaust-3, predator-hawk, r-360-neptune, ram-ii, rbs-15-mk1, rbs-15-mk3, sea-venom, som-a, storm-shadow, teseo-mk2a, tomahawk-block-4, tow-2a, tr-122, trg-300, uj-26-bober, warmate", note_fr = "8321097c21ccd570" }
+"explosive_mass" = { note = "37.9 % of the load, average of the published loads of the same family: 9m27f, harpoon-block-2, m31-gmlrs, teseo-mk2a", note_fr = "0d5f2fed238c354d" }
+
+["dbs:aircraft:global-6000-pegasus"]
+"crew" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"length" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"span" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"height" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"wing_area" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"mass_empty" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"mass_max" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"speed_max" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"range_ferry" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"ceiling" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"fuel_internal" = { why = "STORM flight template from an aircraft of the same family. The mission conversion is not calibrated.", why_fr = "2bc808bc6d5f8fcf" }
+"rcs_front" = { note = "head-on RCS from the length and the shape of the combat aircraft family (shape factor 1)", note_fr = "634f01acbe8c774a" }
+"rcs_side" = { note = "beam RCS: conventional head-on RCS × 5 (combat aircraft family)", note_fr = "841c5af2a92c7d6c" }
+"rcs_rear" = { note = "tail RCS: conventional head-on RCS × 1.5 (combat aircraft family)", note_fr = "904dc6ed9b839d0c" }
+"rcs_top" = { note = "top RCS: conventional head-on RCS × 6 (combat aircraft family)", note_fr = "bee744b645538ef5" }
+"fuel_per_distance" = { note = "average consumption over range_ferry", note_fr = "2dce9731b61fc509" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"chaff_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"flare_load" = { note = "manned aircraft: four dispensers of 30 cartridges, half chaff and half infrared flares", note_fr = "b09221d1d4703237" }
+"engine[dbs:engine:br710-a2-20]" = { note = "Link to an existing game model by analogous role. The real equipment fit is unverified.", note_fr = "f3ee08f260a6bd4a" }
+"sensor[dbs:sensor:rc-135-sigint]" = { note = "Link to an existing game model by analogous role. The real equipment fit is unverified.", note_fr = "f3ee08f260a6bd4a" }
+"comm[dbs:comm:milsatcom-terminal]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+"comm[dbs:comm:vuhf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+"comm[dbs:comm:hf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:ground:at4-team"]
+"crew" = { why = "Game team size based on a comparable infantry role, without modelling a real organisation.", why_fr = "d7ffcadc1c9ee21d" }
+"rangefinder" = { why = "Generic engine optics for a dismounted unit.", why_fr = "a7a22bd3c30c710a" }
+"store[dbs:munition:at4].count" = { why = "Starting inventory for an equivalent simulation unit.", why_fr = "77e4652430f9fbc1" }
+"comm[dbs:comm:cnr-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:ground:carl-gustaf-team"]
+"crew" = { why = "Game team size based on a comparable infantry role, without modelling a real organisation.", why_fr = "d7ffcadc1c9ee21d" }
+"rangefinder" = { why = "Generic engine optics for a dismounted unit.", why_fr = "a7a22bd3c30c710a" }
+"store[dbs:munition:carl-gustaf].count" = { why = "Starting inventory for an equivalent simulation unit.", why_fr = "77e4652430f9fbc1" }
+"comm[dbs:comm:cnr-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:ground:fagot-team"]
+"crew" = { why = "Game team size based on a comparable infantry role, without modelling a real organisation.", why_fr = "d7ffcadc1c9ee21d" }
+"rangefinder" = { why = "Generic engine optics for a dismounted unit.", why_fr = "a7a22bd3c30c710a" }
+"store[dbs:munition:9m111].count" = { why = "Starting inventory for an equivalent simulation unit.", why_fr = "77e4652430f9fbc1" }
+"comm[dbs:comm:cnr-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:ground:konkurs-team"]
+"crew" = { why = "Game team size based on a comparable infantry role, without modelling a real organisation.", why_fr = "d7ffcadc1c9ee21d" }
+"rangefinder" = { why = "Generic engine optics for a dismounted unit.", why_fr = "a7a22bd3c30c710a" }
+"store[dbs:munition:9m113].count" = { why = "Starting inventory for an equivalent simulation unit.", why_fr = "77e4652430f9fbc1" }
+"comm[dbs:comm:cnr-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:ground:spike-firefly-team"]
+"crew" = { why = "Game team size based on a comparable infantry role, without modelling a real organisation.", why_fr = "d7ffcadc1c9ee21d" }
+"rangefinder" = { why = "Generic engine optics for a dismounted unit.", why_fr = "a7a22bd3c30c710a" }
+"store[dbs:munition:spike-firefly].count" = { why = "Starting inventory for an equivalent simulation unit.", why_fr = "77e4652430f9fbc1" }
+"comm[dbs:comm:cnr-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:ground:spike-nlos"]
+"length" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"width" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"height" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"mass_combat" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"crew" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"power" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"speed_max_road" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"range_road" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"armour_hull_front_ke" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"armour_hull_front_ce" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"armour_hull_side" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"smoke_salvos" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"thermal_generation" = { why = "Comparable light-carrier ground template for the simulation, without assigning a real chassis.", why_fr = "dfa8c5a47591c2fb" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"rcs_front" = { note = "head-on RCS of a ground vehicle from its length (automobile: 100 m2 for 4.5 m)", note_fr = "8cbda93ddb4523ae" }
+"rcs_side" = { note = "beam RCS: head-on RCS × 1.5", note_fr = "02c62e85373ac800" }
+"rcs_rear" = { note = "tail RCS: head-on RCS × 1", note_fr = "a998dd0f1d56d840" }
+"rcs_top" = { note = "top RCS: head-on RCS × 1.5", note_fr = "81e5a3b741424048" }
+"store[dbs:munition:spike-nlos].count" = { why = "Starting inventory for an equivalent simulation unit.", why_fr = "77e4652430f9fbc1" }
+"comm[dbs:comm:cnr-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:subsurface:project-677"]
+"power" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"speed_max_surfaced" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"speed_max_submerged" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"depth_max" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"depth_operational" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"range_snorkel" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"range_snorkel_speed" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"range_submerged" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"range_submerged_speed" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"endurance" = { why = "Submarine game template. Rounded value deliberately separate from real project performance.", why_fr = "4069c154cc486c82" }
+"length" = { note = "Overall class length. RussianShips.info publishes a different set of dimensions by project and variant.", note_fr = "a139eafd4bd7b4a6" }
+"rcs_mean" = { note = "Median at grazing incidence and 3 GHz for a surfaced submarine: Skolnik's formula applied to the emerged volume (submerged minus surfaced displacement = 950 t), scaled by 0.08 against the 1966 NRL measurement (DTIC AD0829538: 23 dBsm broadside). Varies with the square root of frequency.", note_fr = "5b3c0aa8f23e704d" }
+"rcs_front" = { note = "head-on RCS: median RCS × 0.5", note_fr = "7594250342e14716" }
+"rcs_side" = { note = "beam RCS: median RCS × 2", note_fr = "b1b92bc5cab515b0" }
+"rcs_rear" = { note = "tail RCS: median RCS × 0.6", note_fr = "2ba32898cbe2915d" }
+"rcs_top" = { note = "top RCS: median RCS × 1", note_fr = "b02180abf83b2fb1" }
+"target_strength" = { note = "typical target strength of a submarine on the beam, same value for all aspects (version 1)", note_fr = "28c8237a4d77ff2e" }
+"store[dbs:munition:test-71].count" = { why = "Starting inventory for an equivalent simulation unit.", why_fr = "77e4652430f9fbc1" }
+"sensor[dbs:sensor:mgk-400em]" = { note = "Link to an existing game model by analogous role. The real equipment fit is unverified.", note_fr = "f3ee08f260a6bd4a" }
+"comm[dbs:comm:hf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:surface:bora"]
+"power" = { why = "Generic STORM naval profile based on the gameplay role, without a real operational profile.", why_fr = "237c83c0b8efef47" }
+"range_cruise" = { why = "Generic STORM naval profile based on the gameplay role, without a real operational profile.", why_fr = "237c83c0b8efef47" }
+"range_cruise_speed" = { why = "Generic STORM naval profile based on the gameplay role, without a real operational profile.", why_fr = "237c83c0b8efef47" }
+"endurance" = { why = "Generic STORM naval profile based on the gameplay role, without a real operational profile.", why_fr = "237c83c0b8efef47" }
+"length" = { note = "Dimensions follow the Project 1239 table. Wikipedia rounds the length to 66 m and the draught to 3 m.", note_fr = "4981d047f819d484" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"rcs_mean" = { note = "median at grazing incidence, at 3 GHz; varies as the square root of frequency; displacement outside the fitting domain (2 to 17 kt)", note_fr = "af721ebf837c5f1e" }
+"rcs_front" = { note = "head-on RCS: median RCS × 0.5", note_fr = "7594250342e14716" }
+"rcs_side" = { note = "beam RCS: median RCS × 2", note_fr = "b1b92bc5cab515b0" }
+"rcs_rear" = { note = "tail RCS: median RCS × 0.6", note_fr = "2ba32898cbe2915d" }
+"rcs_top" = { note = "top RCS: median RCS × 1", note_fr = "b02180abf83b2fb1" }
+"noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
+"height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
+"chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+"weapon[dbs:weapon:ak-176ma]" = { note = "Link to an existing game model by analogous role. The real equipment fit is unverified.", note_fr = "f3ee08f260a6bd4a" }
+"sensor[dbs:sensor:pozitiv-me12]" = { note = "Link to an existing game model by analogous role. The real equipment fit is unverified.", note_fr = "f3ee08f260a6bd4a" }
+"comm[dbs:comm:vuhf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+"comm[dbs:comm:hf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+
+["dbs:surface:grachonok"]
+"range_cruise_speed" = { why = "Generic STORM naval profile based on the gameplay role, without a real operational profile.", why_fr = "237c83c0b8efef47" }
+"displacement_full" = { why = "Generic STORM naval profile based on the gameplay role, without a real operational profile.", why_fr = "237c83c0b8efef47" }
+"power" = { why = "Generic STORM naval profile based on the gameplay role, without a real operational profile.", why_fr = "237c83c0b8efef47" }
+"range_cruise" = { why = "Generic STORM naval profile based on the gameplay role, without a real operational profile.", why_fr = "237c83c0b8efef47" }
+"endurance" = { why = "Generic STORM naval profile based on the gameplay role, without a real operational profile.", why_fr = "237c83c0b8efef47" }
+"visual_range" = { note = "maximum naked-eye detection range, clear weather and good contrast, rounded to 100 m", note_fr = "f323fbc2e81a6a42" }
+"rcs_mean" = { note = "median at grazing incidence, at 3 GHz; varies as the square root of frequency; displacement outside the fitting domain (2 to 17 kt)", note_fr = "af721ebf837c5f1e" }
+"rcs_front" = { note = "head-on RCS: median RCS × 0.5", note_fr = "7594250342e14716" }
+"rcs_side" = { note = "beam RCS: median RCS × 2", note_fr = "b1b92bc5cab515b0" }
+"rcs_rear" = { note = "tail RCS: median RCS × 0.6", note_fr = "2ba32898cbe2915d" }
+"rcs_top" = { note = "top RCS: median RCS × 1", note_fr = "b02180abf83b2fb1" }
+"noise_spectrum_1khz" = { note = "spectral level re 1 µPa²/Hz at 1 m, at 1 kHz and 10 knots; varies as +60 log(V/10 knots) and −20 log f; cavitating propeller", note_fr = "df97dca2dd00e30b" }
+"height" = { note = "length × median height / length ratio (0.177) of 2 platforms of the same domain", note_fr = "34b7082e1b144071" }
+"chaff_load" = { note = "ship under 2,000 t: two launchers, 12 rounds", note_fr = "5f13bc56deb559d8" }
+"weapon[dbs:weapon:kpv]" = { note = "Link to an existing game model by analogous role. The real equipment fit is unverified.", note_fr = "f3ee08f260a6bd4a" }
+"sensor[dbs:sensor:ship-thermal-sight]" = { note = "Link to an existing game model by analogous role. The real equipment fit is unverified.", note_fr = "f3ee08f260a6bd4a" }
+"comm[dbs:comm:vuhf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
+"comm[dbs:comm:hf-average]" = { note = "Generic simulation radio.", note_fr = "0098e7a46fe02ef0" }
