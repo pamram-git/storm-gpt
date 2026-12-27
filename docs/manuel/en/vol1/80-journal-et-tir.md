@@ -97,7 +97,7 @@ Ammunition economy stops a unit spending an expensive missile on a cheap target.
 
 **What the rule does.** For a unit concerned, automatic fire leaves its expensive missiles aside against a cheap target, unless it is a close threat. The unit's other weapons remain available: gun, light missile. A unit with only expensive missiles waits until the target becomes a close threat.
 
-**Your orders.** **Attack with…** and the **Fire** button of the card (section 6.6), where you choose the weapon, are not concerned. **Attack** (F1) lets the unit choose its weapon: against a distant decoy drone, it then applies the rule.
+**Your orders.** **Attack with…** and the **Fire** button of the card (section 6.6), where you choose the weapon, are not concerned. **Attack** (F1) lets the unit choose its weapon: against a distant decoy drone, it then applies the rule. This is intended: to use an expensive munition, go through **Attack with…** and choose the weapon.
 
 **The setting.** **Doctrine and ROE** window, **Ammunition economy** part (section 9.4.2):
 

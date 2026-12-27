@@ -97,7 +97,7 @@ L'économie des munitions évite qu'une unité dépense un missile coûteux sur 
 
 **Ce que fait la règle.** Pour une unité concernée, le tir automatique écarte les missiles coûteux face à une cible bon marché, sauf si c'est une menace proche. Les autres armes de l'unité restent disponibles : canon, missile léger. Une unité qui n'a que des missiles coûteux attend que la cible devienne une menace proche.
 
-**Vos ordres.** **Attaquer avec…** et le bouton **Tirer** de la fiche (section 6.6), où vous choisissez l'arme, ne sont pas concernés. **Attaquer** (F1) laisse l'unité choisir son arme : face à un drone leurre lointain, elle applique alors la règle.
+**Vos ordres.** **Attaquer avec…** et le bouton **Tirer** de la fiche (section 6.6), où vous choisissez l'arme, ne sont pas concernés. **Attaquer** (F1) laisse l'unité choisir son arme : face à un drone leurre lointain, elle applique alors la règle. C'est voulu : pour employer une munition chère, passez par **Attaquer avec…** et choisissez l'arme.
 
 **Le réglage.** Fenêtre **Doctrine et ROE**, partie **Économie des munitions** (section 9.4.2) :
 
