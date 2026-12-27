@@ -42,7 +42,7 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Bleu** — Votre camp, dans tous les scénarios intégrés. Section 1.6.3.
 
-**Briefing** — Fenêtre qui présente le scénario au lancement : situation, objectifs, conseils, et le bouton **Lancer le temps**. Elle se rouvre par **STORM › Briefing**. Section 1.5.4.
+**Briefing** — Fenêtre qui présente le scénario au lancement : situation, vos forces par nature (installations à part), objectifs, conseils, et le bouton **Lancer le temps**. Elle se rouvre par **STORM › Briefing**. Section 1.5.4.
 
 **Brouillage** — Émission destinée à gêner les capteurs, les liaisons ou la navigation par satellite de l'adversaire. Dans l'interface : la ligne **Brouillage** de la fiche d'une unité qui porte un brouilleur, et la couche **Brouillage (GNSS et satellites)**. Sections 5.4 et 6.7, chapitre 14 ; fonctionnement au volume 2, chapitre 8.
 
@@ -89,6 +89,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 #### E
 
 **Éclairs d'impact** — Marques brèves dessinées sur la carte à l'endroit d'un impact ; l'option **Éclairs d'impact sur la carte** du menu Options les active ou non. Chapitre 17.
+
+**Économie des munitions** — Règle de jeu facultative, désactivée par défaut : le tir automatique ne dépense pas de missile coûteux sur un drone lent sans retour ou un drone leurre, sauf menace à moins de 5 km. Fenêtre **Doctrine et ROE**. Section 8.3.1.
 
 **Éditeur de scénario** — Fenêtre de création et de modification des scénarios, ouverte par le menu **Éditeurs**. Section 3.2.6 ; volume 4.
 
@@ -234,6 +236,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 
 **Règles d'engagement (ROE)** — Conditions dans lesquelles une unité peut ouvrir le feu de sa propre initiative : armes libres, restreintes ou tenues. Elles se règlent par milieu de contact. Chapitre 8 ; volume 2, chapitre 6.
 
+**Règles de jeu aériennes** — « Batteries connues par leur radar » et « plan de vol d'abord » : deux règles désactivées par défaut, que seul un scénario active pour l'instant. Section 9.4.3.
+
 **Rejeu** — Nouvelle lecture de la simulation sur la carte, depuis son début, avec le regard de l'arbitre ou celui d'un camp. Section 16.7.
 
 **Relèvement** — Direction d'un contact vu depuis un capteur. Un contact connu par son seul relèvement apparaît sur la carte sous forme de ligne, sans position. Chapitre 7.
@@ -263,6 +267,8 @@ Ce glossaire définit les termes que vous rencontrez à l'écran et dans ce volu
 **Simulation** — Déroulement d'un scénario, du lancement du temps jusqu'à la fin et au débriefing. **STORM › Nouvelle simulation…** en commence une.
 
 #### T
+
+**Sons (fenêtre)** — Fenêtre qui règle les 68 sons d'événement : profil (Sobre, Standard, Complet), domaines, niveaux, fichiers de votre dossier `Documents\STORM\sons`. Ouverte depuis la section Son des options. Section 17.8.2.
 
 **Territoires** — Couche qui montre les territoires contrôlés par chaque pays. Chapitre 15.
 

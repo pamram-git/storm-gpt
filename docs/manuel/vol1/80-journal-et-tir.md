@@ -78,7 +78,38 @@ Quelques règles du jeu décident de l'emploi de vos armes sans que vous ayez à
 | **Le canon d'abord contre les cibles lentes** | Un chasseur qui a encore des rafales de canon ne tire aucun missile air-air sur un contact aérien lent (moins de 100 m/s : drone, leurre, avion lent) : il s'en approche pour le canon. Une fois ses obus épuisés, il reprend ses missiles. Les avions rapides restent à la charge des missiles. |
 | **Les canons antiaériens au sol contre les drones** | La rafale d'un canon antiaérien terrestre (Gepard, Pantsir, site de défense…) sur une cible aérienne lente et basse (moins de 100 m/s, sous 1 000 m) l'abat une fois sur dix jusqu'à 1,5 km, moins au-delà (le quart à 3 km), de jour comme de nuit. Les mitrailleuses des chars gardent leur propre règle. |
 | **La réserve de feu** | Les munitions gardées en réserve (section 6.2.4) ne partent que sur votre ordre d'attaque. |
+| **Missiles infrarouges contre les petites munitions** | Un missile à autodirecteur infrarouge ne prend pas à partie une petite munition : missile antichar, roquette. Le seuil est une aire de jeu de 0,05 m² (la surface de la munition vue de face, au catalogue). Exception : un intercepteur infrarouge d'une unité terrestre, d'au plus 20 km de portée aérienne, accroche dès 0,02 m² une munition lente sans retour (drone d'attaque à hélice : moins de 100 m/s en vol et au catalogue). |
+| **L'économie des munitions** | Règle facultative, désactivée par défaut. Activée, elle garde vos missiles coûteux pour les menaces qui les méritent (section 8.3.1). |
 
 :::conseil
 Contre des vagues de drones et de missiles de croisière, réglez « 1 » coup par cible aérienne : vos intercepteurs dureront deux fois plus longtemps. Gardez vos chasseurs en patrouille près des sites menacés : leur canon traite les drones lents sans gaspiller de missiles.
+:::
+
+### 8.3.1 L'économie des munitions
+
+L'économie des munitions évite qu'une unité dépense un missile coûteux sur une cible bon marché. C'est une règle de jeu simple, sans prix des matériels : elle est **désactivée par défaut**.
+
+| Terme | Ce qu'il recouvre |
+|---|---|
+| **Missile coûteux** | missile guidé de plus de 100 kg au lancement, ou de plus de 20 km de portée contre les aéronefs |
+| **Cible bon marché** | munition lente sans retour (drone d'attaque : moins de 100 m/s en vol et au catalogue) ; aéronef de la catégorie « drone leurre » de la base (le Gerbera, par exemple) |
+| **Menace proche** | cible à moins de 5 km, en distance oblique, du lanceur ou d'une de vos unités vivantes qu'un objectif « protéger » de votre camp couvre |
+
+**Ce que fait la règle.** Pour une unité concernée, le tir automatique écarte les missiles coûteux face à une cible bon marché, sauf si c'est une menace proche. Les autres armes de l'unité restent disponibles : canon, missile léger. Une unité qui n'a que des missiles coûteux attend que la cible devienne une menace proche.
+
+**Vos ordres.** **Attaquer avec…** et le bouton **Tirer** de la fiche (section 6.6), où vous choisissez l'arme, ne sont pas concernés. **Attaquer** (F1) laisse l'unité choisir son arme : face à un drone leurre lointain, elle applique alors la règle.
+
+**Le réglage.** Fenêtre **Doctrine et ROE**, partie **Économie des munitions** (section 9.4.2) :
+
+- la case **camp** active la règle pour toutes vos unités ;
+- la liste **Réglage par unité** propose vos unités armées ; une fois l'unité choisie, une seconde liste règle **hériter** (le réglage du camp), **actif** ou **inactif**. Le réglage de l'unité l'emporte sur celui du camp.
+
+<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/doctrine-economy.webp existe.
+![La partie Économie des munitions de la fenêtre Doctrine et ROE : la note, la case camp et le réglage d'une unité choisie dans la liste](img/doctrine-economy.webp)
+-->
+
+Le réglage est enregistré dans la sauvegarde et repris au rejeu. Un scénario peut l'activer dès le début, pour l'un ou l'autre camp (volume 4, section 7.9).
+
+:::conseil
+Activez l'économie face à des vagues de drones et de leurres : vos missiles longue portée restent pour les avions et les missiles de croisière. Placez sous objectif « protéger » les unités que vous voulez couvrir à tout prix : une menace à moins de 5 km d'elles reçoit n'importe quel missile.
 :::

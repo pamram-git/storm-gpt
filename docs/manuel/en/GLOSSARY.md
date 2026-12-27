@@ -104,3 +104,11 @@ Rules for every translator of the manual. Consistency across the four volumes ma
 | Regrouper les répétitions | Fold repeats |
 | Redessiner sur la carte (zone de mission) / Redessiner la zone (objectif) | Redraw on map / Redraw the zone |
 | heure aléatoire (`jitter_min`) | random time |
+| économie des munitions (`[[ammo_economy]]`), missile coûteux, cible bon marché, menace proche | ammunition economy, expensive missile, cheap target, close threat |
+| drone leurre (catégorie `decoy-drone`) | decoy drone |
+| munition lente sans retour | slow one-way munition |
+| aire de jeu (seuil infrarouge) | game area |
+| règles de jeu aériennes : batteries connues par leur radar (`radar_battery`), plan de vol d'abord (`plan_first`) | air game rules: batteries known by their radar, flight plan first |
+| fenêtre Sons ; profils Sobre, Standard, Complet, Personnalisé ; niveaux Critique, Nécessaire, Souhaité | Sounds window; profiles Sober, Standard, Full, Custom; levels Critical, Necessary, Wished |
+| Sons d'origine, Relire les fichiers, Ouvrir le dossier | Original sounds, Read the files again, Open the folder |
+| installations (briefing) | facilities |

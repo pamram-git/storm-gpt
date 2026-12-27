@@ -206,6 +206,8 @@ The briefing contains a **Getting started** box that recalls the basic actions. 
 
 ![The briefing of a built-in scenario: your forces, the opponent, the weather, realism, your objectives and the Getting started box. At the bottom, the Missions… and Start the clock buttons.](img/briefing.webp)
 
+The **Your forces** heading of the briefing counts your living units by nature: **air**, **surface**, **subsurface**, **land**. An aircraft parked or on ground alert counts as air, not land. Facilities (buildings, runways, fuel depots) are counted apart, on the **facilities** row. Only the rows that are not empty are shown.
+
 ### 1.5.5 Loading a save
 
 **Load a save** (or **STORM › Load…**, **Ctrl+O**) opens the **Load a save** window: the list of your saves, with their name, date and size. Clicking a save resumes it and **replaces the current simulation**. To save, use **STORM › Save** or **Ctrl+S**; chapter 3 returns to this.

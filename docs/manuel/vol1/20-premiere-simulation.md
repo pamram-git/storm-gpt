@@ -55,7 +55,7 @@ Un écran de chargement s'affiche, la carte se cadre sur vos forces, puis la fen
 Le briefing reprend, de haut en bas :
 
 - le nom du scénario, sa date de début et sa description ;
-- **Vos forces**, comptées par milieu : **aérien 2**, **surface 3** ;
+- **Vos forces**, comptées par nature d'unité : **aérien 2**, **surface 3** (section 1.5.4) ;
 - **Météo** : « vent du 250° à 15 kt, couverture 3/8, visibilité 20 km, -2 °C » ;
 - **Réalisme** : les réglages de réalisme en vigueur pour cette simulation (chapitre 17, section 17.2) ;
 - **Vos objectifs** : « Le scénario ne fixe pas d'objectif à votre camp : à vous de juger. » ;

@@ -55,7 +55,7 @@ A loading screen is displayed, the map frames your forces, then the **Briefing**
 The briefing shows, from top to bottom:
 
 - the name of the scenario, its start date and its description;
-- **Your forces**, counted by domain: **air 2**, **surface 3**;
+- **Your forces**, counted by nature of unit: **air 2**, **surface 3** (section 1.5.4);
 - **Weather**: “wind from 250° at 15 kt, cover 3/8, visibility 20 km, -2 °C”;
 - **Realism**: the realism settings in force for this simulation (chapter 17, section 17.2);
 - **Your objectives**: “The scenario sets your side no objective: judge for yourself.”;

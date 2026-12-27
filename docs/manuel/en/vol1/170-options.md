@@ -217,41 +217,77 @@ The **Folders** section tells where STORM reads its geographic data and writes i
 
 ## 17.8 Sound
 
-STORM reports a few important events with short sounds, with no sound effects: these are command-post alerts made by the program itself (no recording is played). They concern only what your side knows: a contact your sensors have not detected, or a hostile munition nobody saw leave, stays silent (in Ares mode everything is heard, as everything is seen). During the replay, no alert is played. A discreet background music, looped, may be added (section 17.8.2).
+STORM reports the important events with recorded sounds: one sound per event, 68 in all, sorted into ten domains. They concern only what your side knows: a contact your sensors have not detected, or a hostile munition nobody saw leave, stays silent (in Ares mode everything is heard, as everything is seen). During the replay, no sound is played. A discreet background music, looped, may be added.
 
-### 17.8.1 The alerts
+The **Sound** section of the options gives the overall settings; the **Sounds** window sets each sound (section 17.8.2).
 
-| Alert | When |
-|---|---|
-| **Incoming threat** | a hostile missile, rocket, shell or bomb is detected in flight; a hostile torpedo has a lower sound |
-| **Sonar contact** | a new underwater contact |
-| **Hostile contact** | a new hostile contact, or a contact identified as hostile |
-| **Loss** | one of your units is lost |
-| **Automatic stop** | the simulation stops by itself (chapter 17.4) |
-| **Message** | a message of the information strip |
-| **Order refused** | the simulation refuses an order |
-| **End** | the simulation is over |
-
-### 17.8.2 The settings
+### 17.8.1 The settings of the Sound section
 
 | Setting | Choices | Default |
 |---|---|---|
 | Master volume | 0, 25, 50, 75, 100 % | 60 % |
 | Background music | on or off, volume from 0 to 100 % | on, 15 % |
-| Alerts | on or off, volume from 0 to 100 % | on, 70 % |
-| Each of the eight alerts | on or off, **Listen** button | on |
+| Alerts | on or off, volume from 0 to 100 %: every event sound | on, 70 % |
+| Sounds by event | **Open the Sounds window…** button; the note recalls the profile in force | Standard profile |
 
-A master volume of 0 % turns every sound off, music included.
+A master volume of 0 % turns every sound off, music included. Settings apply at once, in all windows.
 
 **The background music** is an audio file looped, very low, by the map window. STORM first plays your own music: put an audio file (mp3, ogg, wav or flac) in the `Documents\STORM\musique` folder; it is taken at the next start. Otherwise it plays the one supplied with the application. The note under the setting says which file is played and from which folder; remove your file from that folder to go back to STORM's music.
 
-Below the first three lines, the window lists the eight alerts of table 17.8.1, each with what sets it off, an on/off setting and a **Listen** button that plays it at once (for the incoming threat, the missile then the torpedo). Settings apply at once.
+### 17.8.2 The Sounds window
 
-### 17.8.3 When the sound goes quiet
+<!-- SCREENSHOT TO TAKE: uncomment the next line once img/sounds.webp exists.
+![The Sounds window: the profile, the master volume, the sound folder and its three buttons, the domain tabs and the list of sounds of the Air tab](img/sounds.webp)
+-->
 
-- **At high time compression**, from ×60, only the important alerts remain audible: incoming threat, sonar contact, loss, automatic stop, end.
-- **When many events come at once**, a salvo of missiles for example, the same alert sounds only once.
-- **A sound turned off costs nothing.**
+The **Sounds** window opens with the **Open the Sounds window…** button of the Sound section. From top to bottom:
+
+- **Profile**: **Sober**, **Standard** (default) or **Full**, which chooses the levels heard (table below). **Custom** lights up as soon as you tick or untick a sound by hand. Choosing a profile puts each sound back to its level and clears your choices.
+- **Master volume**: the same setting as in the options, with a slider.
+- the path of your sound folder and three buttons: **Open the folder**, **Read the files again**, **Original sounds** (section 17.8.3);
+- a warning when the alerts are off in the options or the master volume is at 0 %;
+- one tab per domain, with its number of sounds, then the **Matrix** tab.
+
+| Level | Meaning | Heard with the profile |
+|---|---|---|
+| **Critical** | immediate danger or loss | Sober, Standard, Full |
+| **Necessary** | to deal with quickly | Standard, Full |
+| **Wished** | information, comfort | Full |
+
+**A domain tab** has at its head the domain switch (“All « Air » sounds”, with “n of m on” or “domain off”), the **Domain volume** slider and a filter by level: **All**, **Critical**, **Necessary**, **Wished**. Below, one row per sound: the **On** box, the **Event**, the **Level**, the **File** and a play button, **Listen**, which plays the sound at once, even if its domain is off. The file carries “your file” when you have replaced it, “missing (fallback sound)” when it is missing.
+
+**The Matrix tab** sums up the ten domains: the switch of each, the number of sounds on per level (“2 / 3”) and the number of sounds actually heard. A click on a domain name opens its tab.
+
+| Domain | Sounds | Examples |
+|---|---|---|
+| Air | 16 | take-offs, missile closing on one of your aircraft, aircraft shot down, new hostile raid, fuel |
+| Sea | 12 | anti-ship missile closing, ship hit or sunk, mine, convoy lost, embarkation |
+| Undersea | 6 | sonar contact, torpedo detected, enemy active sonar, submarine hit |
+| Land | 9 | hostile contact, unit under fire, incoming artillery, vehicle destroyed, cannot return fire |
+| Space | 4 | enemy satellite pass, ballistic launch, imagery received, anti-satellite shot |
+| EW & cyber | 4 | GNSS lost, GNSS spoofing, cyber intrusion, cyber operation |
+| Munitions | 2 | enemy munition closing, fire impossible |
+| Missions | 6 | mission accomplished or failed, objective achieved or failed, scenario event, message |
+| Geopolitics | 4 | the opponent crosses a level, overstep, critical gauge, allies' ceasefire |
+| System | 5 | order refused, end, defeat, save failed, engine stopped |
+
+The results of missions and objectives are announced by voice; a chime marks a scenario event.
+
+### 17.8.3 Your own sounds
+
+The sounds are not in the application. They are in your `Documents\STORM\sons` folder, one sub-folder per domain (`air`, `mer`, `sous-marin`, `terre`, `espace`, `ge-cyber`, `munitions`, `missions`, `geopolitique`, `systeme`), one file per event, named as in the **File** column: `air/avion-abattu.mp3`, for instance.
+
+- STORM copies its sounds into this folder when the Sounds window opens, never replacing a file already there.
+- To change a sound, replace its file with yours, under the same name (mp3, ogg, wav, flac or m4a), then click **Read the files again**.
+- **Original sounds** puts all of STORM's sounds back in your folder, in place of yours.
+- A sound missing from your folder is taken from the files supplied with STORM; failing that, a synthesized sound replaces it.
+
+### 17.8.4 When the sound goes quiet
+
+- **At high time compression**, from ×60, only critical sounds remain audible.
+- **When many events come at once**, a salvo of missiles for example, the same sound plays at most once a second, at least 1.5 s apart for a critical sound and 2.5 s for the others; repeats are grouped and play once, a moment later. At most four recorded sounds play at the same time.
+- **Messages speak in turn**: results of missions and objectives, scenario event, message, end, defeat. The result of a mission comes before that of its objective; a message waiting more than 15 s is dropped. Danger alerts do not wait.
+- **A domain turned off, or at zero volume, stays silent**, like an unticked sound.
 
 The sound starts with the first click or key press after STORM is launched.
 

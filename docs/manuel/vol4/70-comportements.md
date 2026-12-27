@@ -1,6 +1,6 @@
 # 7. Les tables de comportement
 
-Plusieurs tables règlent des automatismes **pour un camp entier, ou pour une unité de ce camp**, quel que soit le commandement du camp : emploi des armes, tactiques et logistique aériennes, immersion automatique des sous-marins. Elles s'appliquent dès la première seconde, avant toute décision de l'IA, et équivalent aux réglages que le joueur fait en cours de simulation dans les fenêtres de doctrine. S'y ajoutent les champs de mines posés avant le début et leurs chenaux, qui règlent le comportement des mines, les zones d'engagement et la réserve de feu de certaines unités.
+Plusieurs tables règlent des automatismes **pour un camp entier, ou pour une unité de ce camp**, quel que soit le commandement du camp : emploi des armes, tactiques et logistique aériennes, immersion automatique des sous-marins. Elles s'appliquent dès la première seconde, avant toute décision de l'IA, et équivalent aux réglages que le joueur fait en cours de simulation dans les fenêtres de doctrine. S'y ajoutent les champs de mines posés avant le début et leurs chenaux, qui règlent le comportement des mines, les zones d'engagement, la réserve de feu de certaines unités et l'économie des munitions.
 
 Les réflexes tactiques d'un camp entier (esquive, évitement des torpilles, fumigènes…) se coupent par la clé `reflexes` de `[[command]]` (5.8).
 
@@ -60,12 +60,12 @@ Le premier réglage fait tirer au camp rouge un seul missile par aéronef, et pl
 ## 7.2 Les tactiques aériennes : `[[air_tactics]]`
 
 :::fiche [[air_tactics]]
-**Rôle** : active ou coupe, pour un camp ou un aéronef, quatre tactiques des équipages.
+**Rôle** : active ou coupe, pour un camp ou un aéronef, quatre tactiques des équipages et deux règles de jeu.
 **Clés obligatoires** : `side`.
-**Clés facultatives** : `unit`, `crank`, `notch`, `emcon`, `profile`.
-**Défauts** : les quatre tactiques actives.
+**Clés facultatives** : `unit`, `crank`, `notch`, `emcon`, `profile`, `radar_battery`, `plan_first`.
+**Défauts** : les quatre tactiques actives, les deux règles de jeu inactives.
 **Contrôles** : camp et unité connus, unité du camp.
-**Voir aussi** : volume 2 (2.5), volume 3 (6.6 et 8.5.1).
+**Voir aussi** : volume 1 (9.4.3), volume 2 (2.5), volume 3 (6.6 et 8.5.1).
 :::
 
 | Clé | Type | Tactique |
@@ -76,8 +76,10 @@ Le premier réglage fait tirer au camp rouge un seul missile par aéronef, et pl
 | `notch` | booléen | **mise en faisceau** : visé par un missile à guidage radar, l'aéronef met le radar qui le guide par son travers et descend sous lui pour se perdre dans le filtre Doppler |
 | `emcon` | booléen | **silence par menace** : un aéronef qui n'a pas besoin de son radar le coupe tant qu'il se sait dans une menace, et le rallume pour tirer |
 | `profile` | booléen | **profil d'attaque** : en branche d'attaque, l'avion contourne les défenses connues, vole bas à leur abord et remonte pour larguer ses bombes lisses |
+| `radar_battery` | booléen | règle de jeu **batteries connues par leur radar** (défaut `false`) : une batterie sol-air dont le camp a identifié le radar ou le poste de commandement, mais aucun lanceur, compte comme défense connue pour `emcon` et `profile` (coupure des radars, vol bas, contournement) ; sans la règle, elle ne compte que pour le brouillage d'accompagnement |
+| `plan_first` | booléen | règle de jeu **plan de vol d'abord** (défaut `false`) : une frappe à distance de sécurité (`standoff`, 6.3.2) dotée de points de route (6.4) suit son plan jusqu'à la ligne de largage, puis la règle de la ligne s'applique (tir, retour) ; l'heure de départ suit la durée du plan ; sans la règle, les avions vont droit à la ligne |
 
-Une clé absente garde le réglage du camp, ou le défaut (actif) ; le réglage d'un aéronef prime sur celui de son camp. Le scénario l'emporte sur la doctrine d'un camp IA (volume 3, 8.5.6). Les noms des doctrines sont acceptés aussi : `emcon_threat` pour `emcon`, `attack_profile` pour `profile`.
+Une clé absente garde le réglage du camp, ou le défaut (actif pour une tactique, inactif pour une règle de jeu) ; le réglage d'un aéronef prime sur celui de son camp. Le scénario l'emporte sur la doctrine d'un camp IA (volume 3, 8.5.6). Les noms des doctrines sont acceptés aussi : `emcon_threat` pour `emcon`, `attack_profile` pour `profile`.
 
 ```toml
 # (extrait)
@@ -94,11 +96,24 @@ notch = true
 
 Ici, les pilotes rouges ne font ni « crank » ni « notch », sauf le chef de patrouille « Sokol 1 », qui se met en faisceau.
 
+**Les deux règles de jeu.** `radar_battery` et `plan_first` sont des simplifications de jeu, inactives par défaut : un scénario sans ces clés garde le comportement d'avant. Le joueur ne peut pas encore les régler dans l'interface (aucune case dans Doctrine et ROE ni dans la fiche d'unité, volume 1, 9.4.3). En cours de simulation, le moteur les reçoit par l'ordre journalisé `SetAirTactic`, numéros 4 (`radar_battery`) et 5 (`plan_first`), comme les tactiques 0 à 3 ; le réglage est enregistré dans la sauvegarde.
+
+```toml
+# (extrait)
+[[air_tactics]]
+side = "blue"
+radar_battery = true
+plan_first = true
+```
+
+Ici, les avions bleus évitent aussi les batteries connues par leur seul radar, et leurs frappes à distance de sécurité suivent leurs points de route jusqu'à la ligne de largage.
+
 | Message | Cause |
 |---|---|
 | `air_tactics: unknown side "…"` | camp inconnu |
 | `air_tactics: no unit named "…"` | unité inconnue |
 | `air_tactics: unit Some("…") is not of side …` | l'unité n'est pas de ce camp |
+| `air_tactics: two lines for side …` | deux lignes pour le même camp, ou la même unité |
 
 ## 7.3 La logistique aérienne : `[[air_logistics]]`
 
@@ -321,3 +336,45 @@ Les deux hélicoptères gardent ainsi un cinquième de leurs missiles pour la ci
 |---|---|
 | `fire_reserve: pct … (1 to 100)` | part nulle ou supérieure à 100 |
 | `fire_reserve: no unit named "…"` | unité inconnue |
+
+## 7.9 L'économie des munitions : `[[ammo_economy]]`
+
+:::fiche [[ammo_economy]]
+**Rôle** : active ou coupe, pour un camp ou une de ses unités, l'économie des munitions : le tir automatique garde ses missiles coûteux pour les menaces proches.
+**Clés obligatoires** : `side`, `on`.
+**Clés facultatives** : `unit`.
+**Défauts** : sans ligne, règle inactive pour tous.
+**Contrôles** : camp connu, unité du camp, une seule ligne par camp ou par unité.
+**Voir aussi** : volume 1 (8.3.1).
+:::
+
+| Clé | Type | Valeurs | Rôle |
+|---|---|---|---|
+| `side` | chaîne | `blue`, `red` (`bleu`, `rouge`) | camp concerné |
+| `unit` | chaîne | nom d'une unité du camp | si présent, le réglage ne vaut que pour cette unité |
+| `on` | booléen | `true`, `false` | règle active ou inactive |
+
+**Règle du jeu.** C'est une simplification de jeu, sans prix des matériels. Un **missile coûteux** est un missile guidé de plus de 100 kg au lancement, ou de plus de 20 km de portée aérienne. Une **cible bon marché** est une munition lente sans retour (moins de 100 m/s en vol et au catalogue) ou un aéronef de la catégorie `decoy-drone`. Pour une unité où la règle est active, le choix automatique de l'arme écarte les missiles coûteux face à une cible bon marché, sauf si elle est à moins de 5 km, en distance oblique, du lanceur ou d'une unité vivante du camp couverte par un objectif `proteger` (10.2). Les autres armes restent disponibles. Les ordres où le joueur choisit l'arme ne sont pas concernés.
+
+Le réglage d'une unité prime sur celui de son camp. Les lignes s'appliquent à la première seconde, par l'ordre journalisé `SetAmmoEconomy` ; le joueur règle aussi la règle en cours de simulation (fenêtre **Doctrine et ROE**, partie **Économie des munitions**), et le réglage est enregistré dans la sauvegarde.
+
+```toml
+# (extrait)
+[[ammo_economy]]
+side = "blue"
+on = true
+
+[[ammo_economy]]
+side = "blue"
+unit = "Biała 1"
+on = false
+```
+
+Tout le camp bleu économise ses missiles coûteux, sauf « Biała 1 », qui tire avec toutes ses armes.
+
+| Message | Cause |
+|---|---|
+| `ammo_economy: unknown side "…" (blue or red; bleu, rouge)` | camp inconnu |
+| `ammo_economy: side "neutral": the neutral side is only for units and formations (blue or red here)` | camp neutre |
+| `ammo_economy: no unit "…" of side …` | unité inconnue, ou d'un autre camp |
+| `ammo_economy: duplicate scope for side … and unit …` | deux lignes pour le même camp, ou la même unité |

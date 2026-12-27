@@ -1,6 +1,6 @@
 # Appendix A. Alphabetical reference of keys
 
-This appendix lists every key that the loader accepts in a scenario file: 353 lines, one per key and table, aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
+This appendix lists every key that the loader accepts in a scenario file: 358 lines, one per key and table, aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
 
 ## A.1 How to read this appendix
 
@@ -32,7 +32,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `[[ai]]`, `[[ai.intel]]` | array | 8.1, 8.2 | | `[[geopolitics.event]]` | sub-array | 9.1 |
 | `[[objective]]` | array | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | array | 7.1, 7.2 |
 | `[[event]]`, `[[event.condition]]` | array | 9.5 | | `[event.trigger]`, `[event.message]`, `[event.roe]` | sub-table | 9.5 |
-| `[[roe_zone]]` | array | 7.7 | | `[[fire_reserve]]` | array | 7.8 |
+| `[[roe_zone]]` | array | 7.7 | | `[[fire_reserve]]`, `[[ammo_economy]]` | array | 7.8, 7.9 |
 | `[briefing]`, `[briefing.blue]`, `[briefing.red]` | single | 4.4.1 | | | | |
 | `[objective.zone]` | sub-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | array | 7.3, 7.4 |
 
@@ -305,6 +305,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `objective` | `[event.trigger]`, `[[event.condition]]` | string | — | — | `objective`: name of the objective | 9.5.1 |
 | `objective` | `[[mission]]` | string | — | — | objective of the side the mission works towards | 6.7.3 |
 | `objectives` | `[end]` | string | — | — | end on decided objectives: `blue`, `red`, `any`, `both` | 10.4 |
+| `on` | `[[ammo_economy]]` | boolean | — | required | ammunition economy active or inactive | 7.9 |
 | `on_objective` | `[[mission]]` | string | — | `continue` | `continue` or `stop` once the objective is decided | 6.7.3 |
 | `on_station` | `[[mission]]` | integer | — | — | aircraft wanted on station at a time (mission with a station), shown by STORM; `en_station` accepted | 6.8 |
 | `opinion` | `[[geopolitics.side]]` | number 0–100 | points | 60 | opinion at the start | 11.4.2 |
@@ -318,6 +319,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `patrol` | `[[unit]]` | string | — | — | route flown or sailed in a loop | 5.2 |
 | `pct` | `[[fire_reserve]]` | integer 1–100 | % | required | share kept of each weapon, rounded up | 7.8 |
 | `phase` | `[[objective]]` | integer ≥ 1 | — | 1 | phase | 10.2 |
+| `plan_first` | `[[air_tactics]]` | boolean | — | `false` | game rule “flight plan first” | 7.2 |
 | `platform` | `[[unit]]` | string | `dbs:` key | required | platform | 5.2 |
 | `platforms` | `[[objective]]` | list of keys or names | — | all | “destroy”, “neutralise”: targeted platforms | 10.2 |
 | `points` | `[[mine_channel]]` | list of [lat, lon] | ° → rad | required | axis, at least 2 points | 7.6 |
@@ -347,6 +349,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
+| `radar_battery` | `[[air_tactics]]` | boolean | — | `false` | game rule “batteries known by their radar” | 7.2 |
 | `radius_air_km` | `[[space.gnss_zone]]` | number | km → m | ground radius | radius against aircraft | 11.3.1 |
 | `radius_ground_km` | `[[space.gnss_zone]]` | number | km → m | required | radius against the ground | 11.3.1 |
 | `radius_km` | `[[minefield]]` | number | km → m | required | radius (at least 100 m) | 7.5 |
@@ -394,6 +397,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `side` | `[[ai]]` | string | — | required | side given to the AI | 8.1 |
 | `side` | `[[air_logistics]]` | string | — | required | side | 7.3 |
 | `side` | `[[air_tactics]]` | string | — | required | side | 7.2 |
+| `side` | `[[ammo_economy]]` | string | — | required | side | 7.9 |
 | `side` | `[[command]]` | string | — | required | side | 5.8 |
 | `side` | `[[coord_group]]` | string | — | required | side | 6.7.2 |
 | `side` | `[event.roe]` | string | — | required | side | 9.5 |
@@ -454,6 +458,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | Key | Table | Type | Unit (file → engine) | Default | Role | § |
 |---|---|---|---|---|---|---|
 | `unit` | `[[air_tactics]]` | string | — | whole side | aircraft of the side | 7.2 |
+| `unit` | `[[ammo_economy]]` | string | — | whole side | unit of the side | 7.9 |
 | `unit` | `[[sub_reflex]]` | string | — | whole side | submarine of the side | 7.4 |
 | `unit` | `[[weapon_doctrine]]` | string | — | whole side | unit of the side | 7.1 |
 | `units` | `[event.trigger]`, `[[event.condition]]` | list of names | — | — | `units_lost`: units, formations or unit lines | 9.5.1 |

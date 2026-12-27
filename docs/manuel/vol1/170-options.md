@@ -217,41 +217,77 @@ La section **Dossiers** indique où STORM lit ses données géographiques et éc
 
 ## 17.8 Son
 
-STORM signale par de brefs sons quelques événements importants, sans bruitage : ce sont des alertes de poste de commandement, fabriquées par le programme lui-même (aucun enregistrement n'est joué). Elles ne portent que sur ce que votre camp sait : un contact que vos capteurs n'ont pas détecté, ou une munition adverse que personne n'a vue partir, reste silencieux (en mode Ares, tout s'entend, comme tout se voit). Pendant le rejeu, aucune alerte n'est jouée. Une musique d'ambiance discrète, jouée en boucle, peut s'y ajouter (section 17.8.2).
+STORM signale les événements importants par des sons enregistrés : un son par événement, 68 en tout, rangés en dix domaines. Ils ne portent que sur ce que votre camp sait : un contact que vos capteurs n'ont pas détecté, ou une munition adverse que personne n'a vue partir, reste silencieux (en mode Ares, tout s'entend, comme tout se voit). Pendant le rejeu, aucun son n'est joué. Une musique d'ambiance discrète, jouée en boucle, peut s'y ajouter.
 
-### 17.8.1 Les alertes
+La section **Son** des options donne les réglages d'ensemble ; la fenêtre **Sons** règle chaque son (section 17.8.2).
 
-| Alerte | Quand |
-|---|---|
-| **Menace entrante** | un missile, une roquette, un obus ou une bombe adverses sont détectés en vol ; une torpille adverse a un son plus grave |
-| **Contact sonar** | un nouveau contact sous-marin |
-| **Contact hostile** | un nouveau contact hostile, ou un contact reconnu hostile |
-| **Perte** | une de vos unités est perdue |
-| **Arrêt automatique** | la simulation s'arrête d'elle-même (chapitre 17.4) |
-| **Message** | un message de la bande d'information |
-| **Ordre refusé** | la simulation refuse un ordre |
-| **Fin** | la simulation est terminée |
-
-### 17.8.2 Les réglages
+### 17.8.1 Les réglages de la section Son
 
 | Réglage | Choix | Par défaut |
 |---|---|---|
 | Volume général | 0, 25, 50, 75, 100 % | 60 % |
-| Musique d'ambiance | marche ou arrêt, volume de 0 à 100 % | marche, 15 % |
-| Alertes | marche ou arrêt, volume de 0 à 100 % | marche, 70 % |
-| Chacune des huit alertes | marche ou arrêt, bouton **Écouter** | marche |
+| Musique d'ambiance | oui ou non, volume de 0 à 100 % | oui, 15 % |
+| Alertes | oui ou non, volume de 0 à 100 % : tous les sons d'événement | oui, 70 % |
+| Sons par événement | bouton **Ouvrir la fenêtre Sons…** ; la note rappelle le profil en vigueur | profil Standard |
 
-Le volume général à 0 % coupe tous les sons, musique comprise.
+Le volume général à 0 % coupe tous les sons, musique comprise. Les réglages s'appliquent aussitôt, dans toutes les fenêtres.
 
 **La musique d'ambiance** est un fichier audio joué en boucle, très bas, par la fenêtre de la carte. STORM joue d'abord votre propre musique : placez un fichier audio (mp3, ogg, wav ou flac) dans le dossier `Documents\STORM\musique` ; il est pris au prochain lancement. Sinon, il joue celle livrée avec l'application. La note sous le réglage dit quel fichier est joué et depuis quel dossier ; retirez votre fichier de ce dossier pour revenir à la musique de STORM.
 
-Sous les trois premières lignes, la fenêtre présente la liste des huit alertes du tableau 17.8.1, avec pour chacune ce qui la déclenche, un réglage marche ou arrêt et un bouton **Écouter** qui la joue aussitôt (pour la menace entrante, le missile puis la torpille). Les réglages s'appliquent aussitôt.
+### 17.8.2 La fenêtre Sons
 
-### 17.8.3 Quand le son se tait
+<!-- CAPTURE À FAIRE : décommenter la ligne suivante quand img/sounds.webp existe.
+![La fenêtre Sons : le profil, le volume général, le dossier des sons et ses trois boutons, les onglets des domaines et la liste des sons de l'onglet Air](img/sounds.webp)
+-->
 
-- **Aux fortes compressions du temps**, à partir de ×60, seules les alertes graves restent audibles : menace entrante, contact sonar, perte, arrêt automatique, fin.
-- **Quand beaucoup d'événements arrivent en même temps**, par exemple une salve de missiles, une même alerte ne sonne qu'une fois.
-- **Un son désactivé ne consomme rien.**
+La fenêtre **Sons** s'ouvre par le bouton **Ouvrir la fenêtre Sons…** de la section Son. De haut en bas :
+
+- **Profil** : **Sobre**, **Standard** (par défaut) ou **Complet**, qui choisit les niveaux entendus (tableau ci-dessous). **Personnalisé** s'allume dès que vous cochez ou décochez un son à la main. Choisir un profil remet chaque son à son niveau et efface vos choix.
+- **Volume général** : le même réglage que dans les options, au curseur.
+- le chemin de votre dossier des sons et trois boutons : **Ouvrir le dossier**, **Relire les fichiers**, **Sons d'origine** (section 17.8.3) ;
+- un avertissement quand les alertes sont coupées dans les options ou le volume général à 0 % ;
+- un onglet par domaine, avec son nombre de sons, puis l'onglet **Matrice**.
+
+| Niveau | Sens | Entendu avec le profil |
+|---|---|---|
+| **Critique** | danger immédiat ou perte | Sobre, Standard, Complet |
+| **Nécessaire** | à traiter vite | Standard, Complet |
+| **Souhaité** | information, confort | Complet |
+
+**Un onglet de domaine** porte en tête l'interrupteur du domaine (« Tous les sons « Air » », avec « n sur m actifs » ou « domaine coupé »), le curseur **Volume du domaine** et un filtre par niveau : **Tous**, **Critique**, **Nécessaire**, **Souhaité**. Dessous, une ligne par son : la case **Actif**, l'**Événement**, le **Niveau**, le **Fichier** et un bouton de lecture, **Écouter**, qui joue le son aussitôt, même si son domaine est coupé. Le fichier porte la mention « votre fichier » quand vous l'avez remplacé, « absent (son de secours) » quand il manque.
+
+**L'onglet Matrice** résume les dix domaines : l'interrupteur de chacun, le nombre de sons actifs par niveau (« 2 / 3 ») et le nombre de sons réellement entendus. Un clic sur le nom d'un domaine ouvre son onglet.
+
+| Domaine | Sons | Exemples |
+|---|---|---|
+| Air | 16 | décollages, missile en approche d'un de vos avions, avion abattu, nouveau raid hostile, carburant |
+| Mer | 12 | missile antinavire en approche, navire touché ou coulé, mine, convoi perdu, embarquement |
+| Sous-marin | 6 | contact sonar, torpille détectée, sonar actif ennemi, sous-marin touché |
+| Terrestre | 9 | contact hostile, unité sous le feu, artillerie entrante, véhicule détruit, riposte impossible |
+| Espace | 4 | passage d'un satellite ennemi, tir balistique, imagerie reçue, tir antisatellite |
+| GE & cyber | 4 | GNSS perdu, leurrage GNSS, intrusion cyber, opération cyber |
+| Munitions | 2 | munition ennemie en approche, tir impossible |
+| Missions | 6 | mission accomplie ou échouée, objectif atteint ou échoué, événement de scénario, message |
+| Géopolitique | 4 | l'adversaire franchit un niveau, dépassement, jauge critique, cessez-le-feu des alliés |
+| Système | 5 | ordre refusé, fin, défaite, sauvegarde échouée, moteur arrêté |
+
+Les résultats de mission et d'objectif sont annoncés à la voix ; un carillon signale un événement de scénario.
+
+### 17.8.3 Vos propres sons
+
+Les sons ne sont pas dans l'application. Ils sont dans votre dossier `Documents\STORM\sons`, un sous-dossier par domaine (`air`, `mer`, `sous-marin`, `terre`, `espace`, `ge-cyber`, `munitions`, `missions`, `geopolitique`, `systeme`), un fichier par événement, au nom donné par la colonne **Fichier** : `air/avion-abattu.mp3`, par exemple.
+
+- STORM copie ses sons dans ce dossier à l'ouverture de la fenêtre Sons, sans jamais remplacer un fichier présent.
+- Pour changer un son, remplacez son fichier par le vôtre, sous le même nom (mp3, ogg, wav, flac ou m4a), puis cliquez sur **Relire les fichiers**.
+- **Sons d'origine** remet tous les sons de STORM dans votre dossier, à la place des vôtres.
+- Un son absent de votre dossier est pris dans les fichiers livrés avec STORM ; à défaut, un son de synthèse le remplace.
+
+### 17.8.4 Quand le son se tait
+
+- **Aux fortes compressions du temps**, à partir de ×60, seuls les sons critiques restent audibles.
+- **Quand beaucoup d'événements arrivent ensemble**, par exemple une salve de missiles, un même son ne sonne qu'une fois par seconde, à 1,5 s d'intervalle au moins pour un son critique, 2,5 s pour les autres ; les répétitions sont regroupées et sonnent une fois, un instant plus tard. Quatre sons enregistrés au plus jouent en même temps.
+- **Les messages parlent chacun leur tour** : résultats de mission et d'objectif, événement de scénario, message, fin, défaite. Le résultat d'une mission passe avant celui de son objectif ; un message qui attend plus de 15 s est abandonné. Les alertes de danger n'attendent pas.
+- **Un domaine coupé, ou à volume nul, se tait**, comme un son décoché.
 
 Le son démarre au premier clic ou à la première touche pressée après le lancement de STORM.
 

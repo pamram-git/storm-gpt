@@ -78,7 +78,38 @@ A few game rules decide how your weapons are used without your having to step in
 | **Gun first against slow targets** | A fighter that still has gun bursts fires no air-to-air missile at a slow air contact (under 100 m/s: drone, decoy, slow aircraft): it closes in for the gun. Once its rounds are spent, it goes back to its missiles. Fast aircraft remain a matter for missiles. |
 | **Ground anti-aircraft guns against drones** | The burst of a ground anti-aircraft gun (Gepard, Pantsir, defence site…) at a slow, low air target (under 100 m/s, below 1,000 m) shoots it down one time in ten up to 1.5 km, less beyond (a quarter at 3 km), by day as by night. Tank machine guns keep their own rule. |
 | **Fire reserve** | The rounds kept in reserve (section 6.2.4) are fired only on your attack order. |
+| **Infrared missiles against small munitions** | A missile with an infrared seeker does not engage a small munition: anti-tank missile, rocket. The threshold is a game area of 0.05 m² (the munition's area seen from ahead, from the catalogue). Exception: an infrared interceptor of a land unit, with an air reach of 20 km at most, locks on a slow one-way munition (propeller attack drone: under 100 m/s in flight and in the catalogue) from 0.02 m². |
+| **Ammunition economy** | Optional rule, off by default. When on, it keeps your expensive missiles for the threats that deserve them (section 8.3.1). |
 
 :::conseil
 Against waves of drones and cruise missiles, set “1” round per air target: your interceptors will last twice as long. Keep your fighters on patrol near the threatened sites: their gun deals with slow drones without wasting missiles.
+:::
+
+### 8.3.1 Ammunition economy
+
+Ammunition economy stops a unit spending an expensive missile on a cheap target. It is a simple game rule, with no price of the equipment: it is **off by default**.
+
+| Term | What it covers |
+|---|---|
+| **Expensive missile** | guided missile of more than 100 kg at launch, or with more than 20 km of reach against aircraft |
+| **Cheap target** | slow one-way munition (attack drone: under 100 m/s in flight and in the catalogue); aircraft of the “decoy drone” category of the database (the Gerbera, for instance) |
+| **Close threat** | target less than 5 km away, in slant distance, from the launcher or from one of your living units covered by a “protect” objective of your side |
+
+**What the rule does.** For a unit concerned, automatic fire leaves its expensive missiles aside against a cheap target, unless it is a close threat. The unit's other weapons remain available: gun, light missile. A unit with only expensive missiles waits until the target becomes a close threat.
+
+**Your orders.** **Attack with…** and the **Fire** button of the card (section 6.6), where you choose the weapon, are not concerned. **Attack** (F1) lets the unit choose its weapon: against a distant decoy drone, it then applies the rule.
+
+**The setting.** **Doctrine and ROE** window, **Ammunition economy** part (section 9.4.2):
+
+- the **side** box turns the rule on for all your units;
+- the **Unit setting** list offers your armed units; once the unit is chosen, a second list sets **inherit** (the side's setting), **on** or **off**. The unit's setting wins over the side's.
+
+<!-- SCREENSHOT TO TAKE: uncomment the next line once img/doctrine-economy.webp exists.
+![The Ammunition economy part of the Doctrine and ROE window: the note, the side box and the setting of a unit chosen in the list](img/doctrine-economy.webp)
+-->
+
+The setting is kept in the save and found again in the replay. A scenario can turn it on from the start, for either side (volume 4, section 7.9).
+
+:::conseil
+Turn the economy on against waves of drones and decoys: your long-range missiles stay for aircraft and cruise missiles. Put the units you want covered at all costs under a “protect” objective: a threat within 5 km of them gets any missile.
 :::

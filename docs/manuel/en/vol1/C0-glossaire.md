@@ -12,6 +12,10 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **AI intentions** — Tab of the debriefing that traces the decisions of the side led by the AI. Section 16.5; volume 3.
 
+**Air game rules** — “Batteries known by their radar” and “flight plan first”: two rules off by default, which only a scenario turns on for now. Section 9.4.3.
+
+**Ammunition economy** — Optional game rule, off by default: automatic fire spends no expensive missile on a slow one-way drone or a decoy drone, unless the threat is within 5 km. **Doctrine and ROE** window. Section 8.3.1.
+
 **APP-6** — NATO military symbology: a frame whose shape indicates the domain and the affiliation, and an icon that specifies the category. Chosen in **View › Symbols**. Section 5.3.
 
 **Ares (mode)** — The umpire's view: all the units of both sides and the intentions of the AI. It is activated through **View › Ares mode**, after an access code requested once per launch; the **ARES** indicator is then shown in the top banner. Chapter 10.
@@ -30,7 +34,7 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 
 **Blue** — Your side, in all built-in scenarios. Section 1.6.3.
 
-**Briefing** — Window that presents the scenario at launch: situation, objectives, tips, and the **Start the clock** button. It is reopened through **STORM › Briefing**. Section 1.5.4.
+**Briefing** — Window that presents the scenario at launch: situation, your forces by nature (facilities apart), objectives, tips, and the **Start the clock** button. It is reopened through **STORM › Briefing**. Section 1.5.4.
 
 **Built-in scenario** — Scenario supplied with STORM and offered on the home screen. Appendix B.
 
@@ -241,6 +245,8 @@ This glossary defines the terms you meet on screen and in this volume, as the in
 **Side** — One of the two opponents in a scenario, blue or red. Each side has its units, its doctrine, its contacts and its objectives. Section 1.6.3.
 
 **Simulation** — The running of a scenario, from starting the clock to the end and the debriefing. **STORM › New simulation…** starts one.
+
+**Sounds (window)** — Window that sets the 68 event sounds: profile (Sober, Standard, Full), domains, levels, files of your `Documents\STORM\sons` folder. Opened from the Sound section of the options. Section 17.8.2.
 
 **Speed leader** — Line pointing in a unit's direction of travel, in NTDS symbology. Section 5.3.1.
 

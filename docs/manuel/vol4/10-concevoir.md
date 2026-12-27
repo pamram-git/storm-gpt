@@ -167,6 +167,7 @@ D'autres réglages ne s'écrivent que dans le fichier. L'éditeur les **conserve
 | Remplacement de véhicules, nation, émissions d'une formation | `[[formation]]` : `replace`, `nation`, `emcon` | 5 |
 | Options d'un champ de mines, chenaux | `ship_count`, `moored_depth_m`, `own_risk`, `[[mine_channel]]` | 7 |
 | Emploi des armes, tactiques aériennes, immersion | `[[weapon_doctrine]]`, `[[air_tactics]]`, `[[sub_reflex]]` | 7 |
+| Économie des munitions, règles de jeu aériennes | `[[ammo_economy]]`, `[[air_tactics]]` : `radar_battery`, `plan_first` | 7 |
 | Zones d'engagement | `[[roe_zone]]` | 7 |
 | Évolution de la météo dans le temps | étapes au-delà de la première, `cloud_top_m`, `cell_km` | 11 |
 | Satellites ajoutés ou retirés, point de référence, armes spatiales | `[space]` : `side`, `area`, `roe` | 11 |

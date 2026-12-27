@@ -339,6 +339,7 @@ Rows that carry their own setting are highlighted.
 |---|---|
 | Side | the **All the units of the side** row, with three buttons **Free**, **Tight**, **Hold**; one list per domain (**inherit**, **Free**, **Tight**, **Hold**); an **Emissions** row with four buttons: **Silent**, **Nav.**, **Radars**, **All active** |
 | Weapon employment | one row per target domain (air, surface, land, subsurface): **Rounds per target** (“default”, then 1 to 8 rounds) and **Firing distance (share of the reach)** (“default”, then 100 % to 30 %) |
+| Ammunition economy | a note, the **side** box, then the **Unit setting** list and, once the unit is chosen, **inherit**, **on** or **off** (section 8.3.1) |
 | Air tactics | **Crank**, **Notch**, **Silence under threat**, **Attack profile**: each on **default (on)**, **on** or **off** |
 | Submarine depth | **Automatic depth**: **default (on)**, **on** or **off** |
 | Air logistics | **Automatic loadout**, **Continuous patrol**, **Air-to-air refuelling**, **Relief from the base**: each on its default, **on** or **off** |
@@ -346,6 +347,15 @@ Rows that carry their own setting are highlighted.
 | Formations | the same rows, one per formation of your side |
 
 A bubble describes each tactic and each logistics setting on hover. The three weapons states are presented in chapter 8; what they change in firing, as well as weapon employment, in volume 2, chapter 6; air tactics in volume 2, section 2.5; automatic depth in section 3.4; air logistics in section 2.6. The own setting of an aircraft or a submarine, in its card, overrides that of the side; that of a mission, in the Missions and objectives window, overrides the side's air logistics.
+
+### 9.4.3 Air game rules
+
+Two game rules complete the air tactics. They are **off by default** and have **no box yet** in the Doctrine and ROE window or in the unit card: only a scenario turns them on, for a side or an aircraft (volume 4, section 7.2). The setting is kept in the save.
+
+| Rule | When on, it changes this |
+|---|---|
+| **Batteries known by their radar** | A surface-to-air battery whose radar or command post your side has identified, but none of its launchers, counts as a known defence for switching the radars off under threat (silence under threat) and for the attack profile (low flight, detour). Without the rule, it counts only for escort jamming. |
+| **Flight plan first** | For a stand-off strike (section 9.1.6) with a custom flight plan (waypoints given by the scenario), the plan guides the aircraft up to the release line; once there, the rule of the line applies: release, then return. The departure time follows the duration of the plan. Without the rule, the line comes before the plan: the aircraft fly straight to the line. |
 
 ## 9.5 To do
 

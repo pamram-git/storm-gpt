@@ -206,6 +206,8 @@ Le briefing contient un encadré **Pour commencer** qui rappelle les gestes de b
 
 ![Le briefing d'un scénario intégré : vos forces, l'adversaire, la météo, le réalisme, vos objectifs et l'encadré Pour commencer (« Getting started »). En bas, les boutons Missions… et Lancer le temps (« Start the clock »).](img/briefing.webp)
 
+La rubrique **Vos forces** du briefing compte vos unités vivantes par nature : **aérien**, **surface**, **sous-marin**, **terrestre**. Un avion au parking ou en alerte au sol compte dans l'aérien, pas dans le terrestre. Les installations (bâtiments, pistes, dépôts de carburant) sont comptées à part, sur la ligne **installations**. Seules les lignes non vides s'affichent.
+
 ### 1.5.5 Charger une sauvegarde
 
 **Charger une sauvegarde** (ou **STORM › Charger…**, **Ctrl+O**) ouvre la fenêtre **Charger une sauvegarde** : la liste de vos sauvegardes, avec leur nom, leur date et leur taille. Un clic sur une sauvegarde la reprend et **remplace la simulation en cours**. Pour sauvegarder, utilisez **STORM › Sauvegarder** ou **Ctrl+S** ; le chapitre 3 y revient.

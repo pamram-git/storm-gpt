@@ -11,7 +11,7 @@ import argparse, datetime, html, json, pathlib, re, unicodedata
 
 import build as vb
 
-EDITION = 5
+EDITION = 6
 # Volume code: spine colour (base, light, dark), cover line (fr, en), English title.
 SPINES = {
     "vol1": ("#46657d", "#86a6bf", "#22323f", "Interface, ordres, temps, carte, débriefing, options",
@@ -80,6 +80,12 @@ REVISIONS = [
          "New section 2.8.4: aircraft against drones and cruise missiles (slow, low munitions, air-to-air missile at 50 %, gun first). Ground anti-aircraft gun against slow, low targets, interceptor cap set by the doctrine (6.4)."),
         ("vol4", "Clé allowed, tolérance d'« interdire » (10.2.1) et règle de « protéger » ; heure aléatoire jitter_min (9.5.1) ; nouvelle table [[fire_reserve]] (7.8) ; coups par cible aérienne et interception (7.1) ; STORM Editor (13.3) ; annexe A à jour.",
          "Key allowed, tolerance of “deny” (10.2.1) and rule of “protect”; random time jitter_min (9.5.1); new table [[fire_reserve]] (7.8); air rounds per target and interception (7.1); STORM Editor (13.3); appendix A updated."),
+    ]),
+    (6, "27 DÉC 2026", "27 DEC 2026", [
+        ("vol1", "Économie des munitions, réglable dans Doctrine et ROE (8.3.1, 9.4.2) ; missiles infrarouges contre les petites munitions et les drones lents (8.3) ; règles de jeu aériennes « batteries connues par leur radar » et « plan de vol d'abord » (9.4.3) ; nouvelle fenêtre Sons : profils, domaines, niveaux, vos propres fichiers (17.8) ; forces du briefing comptées par nature, installations à part (1.5.4) ; glossaire.",
+         "Ammunition economy, set in Doctrine and ROE (8.3.1, 9.4.2); infrared missiles against small munitions and slow drones (8.3); air game rules “batteries known by their radar” and “flight plan first” (9.4.3); new Sounds window: profiles, domains, levels, your own files (17.8); briefing forces counted by nature, facilities apart (1.5.4); glossary."),
+        ("vol4", "Nouvelle table [[ammo_economy]] (7.9) ; clés radar_battery et plan_first de [[air_tactics]] (7.2) ; annexe A à jour.",
+         "New table [[ammo_economy]] (7.9); keys radar_battery and plan_first of [[air_tactics]] (7.2); appendix A updated."),
     ]),
 ]
 MONTHS_UP = ["JAN", "FÉV", "MAR", "AVR", "MAI", "JUIN", "JUIL", "AOÛT", "SEPT", "OCT", "NOV", "DÉC"]

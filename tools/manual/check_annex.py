@@ -57,6 +57,7 @@ TABLES = {
     "[[sub_reflex]]": ["SubReflexFileSpec"],
     "[[roe_zone]]": ["RoeZoneFileSpec"],
     "[[fire_reserve]]": ["FireReserveFileSpec"],
+    "[[ammo_economy]]": ["AmmoEconomyFileSpec"],
     "[[event]]": ["EventFileSpec"],
     "[[event.condition]]": ["EventCondFileSpec"],
     "[event.message]": ["EventMessageFileSpec"],

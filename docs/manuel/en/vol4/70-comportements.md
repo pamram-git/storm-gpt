@@ -1,6 +1,6 @@
 # 7. Behaviour tables
 
-Several tables set automatic behaviours **for an entire side, or for a unit of that side**, whoever commands the side: weapon employment, air tactics and logistics, automatic depth control of submarines. They apply from the very first second, before any AI decision, and are equivalent to the settings the player makes during the simulation in the doctrine windows. To these are added the minefields laid before the start and their channels, which govern the behaviour of the mines, the zones of engagement and the fire reserve of given units.
+Several tables set automatic behaviours **for an entire side, or for a unit of that side**, whoever commands the side: weapon employment, air tactics and logistics, automatic depth control of submarines. They apply from the very first second, before any AI decision, and are equivalent to the settings the player makes during the simulation in the doctrine windows. To these are added the minefields laid before the start and their channels, which govern the behaviour of the mines, the zones of engagement, the fire reserve of given units and the ammunition economy.
 
 The tactical reflexes of an entire side (evasion, torpedo avoidance, smoke…) are switched off by the `reflexes` key of `[[command]]` (5.8).
 
@@ -60,12 +60,12 @@ The first setting makes the red side fire a single missile per aircraft, and clo
 ## 7.2 Air tactics: `[[air_tactics]]`
 
 :::fiche [[air_tactics]]
-**Role**: switches on or off, for a side or an aircraft, four crew tactics.
+**Role**: switches on or off, for a side or an aircraft, four crew tactics and two game rules.
 **Required keys**: `side`.
-**Optional keys**: `unit`, `crank`, `notch`, `emcon`, `profile`.
-**Defaults**: all four tactics active.
+**Optional keys**: `unit`, `crank`, `notch`, `emcon`, `profile`, `radar_battery`, `plan_first`.
+**Defaults**: all four tactics active, both game rules inactive.
 **Checks**: known side and unit, unit of the side.
-**See also**: volume 2 (2.5), volume 3 (6.6 and 8.5.1).
+**See also**: volume 1 (9.4.3), volume 2 (2.5), volume 3 (6.6 and 8.5.1).
 :::
 
 | Key | Type | Tactic |
@@ -76,8 +76,10 @@ The first setting makes the red side fire a single missile per aircraft, and clo
 | `notch` | boolean | **notch**: targeted by a radar-guided missile, the aircraft puts the guiding radar on its beam and descends below it to get lost in the Doppler filter |
 | `emcon` | boolean | **threat silence**: an aircraft that does not need its radar switches it off while it knows it is within a threat, and switches it back on to fire |
 | `profile` | boolean | **attack profile**: on the attack leg, the aircraft goes round known defences, flies low as it approaches them and climbs to release its unguided bombs |
+| `radar_battery` | boolean | game rule **batteries known by their radar** (default `false`): a surface-to-air battery whose radar or command post the side has identified, but none of its launchers, counts as a known defence for `emcon` and `profile` (radars off, low flight, detour); without the rule, it counts only for escort jamming |
+| `plan_first` | boolean | game rule **flight plan first** (default `false`): a stand-off strike (`standoff`, 6.3.2) with waypoints (6.4) follows its plan up to the release line, then the rule of the line applies (release, return); the departure time follows the duration of the plan; without the rule, the aircraft fly straight to the line |
 
-A missing key keeps the side's setting, or the default (active); an aircraft's setting takes precedence over its side's. The scenario overrides the doctrine of an AI side (volume 3, 8.5.6). The doctrines' names are accepted too: `emcon_threat` for `emcon`, `attack_profile` for `profile`.
+A missing key keeps the side's setting, or the default (active for a tactic, inactive for a game rule); an aircraft's setting takes precedence over its side's. The scenario overrides the doctrine of an AI side (volume 3, 8.5.6). The doctrines' names are accepted too: `emcon_threat` for `emcon`, `attack_profile` for `profile`.
 
 ```toml
 # (extract)
@@ -94,11 +96,24 @@ notch = true
 
 Here, the red pilots neither crank nor notch, except the flight leader “Sokol 1”, who notches.
 
+**The two game rules.** `radar_battery` and `plan_first` are game simplifications, inactive by default: a scenario without these keys keeps the former behaviour. The player cannot set them in the interface yet (no box in Doctrine and ROE or in the unit card, volume 1, 9.4.3). During the simulation, the engine receives them through the journaled order `SetAirTactic`, numbers 4 (`radar_battery`) and 5 (`plan_first`), like tactics 0 to 3; the setting is kept in the save.
+
+```toml
+# (extract)
+[[air_tactics]]
+side = "blue"
+radar_battery = true
+plan_first = true
+```
+
+Here, the blue aircraft also avoid the batteries known by their radar alone, and their stand-off strikes follow their waypoints up to the release line.
+
 | Message | Cause |
 |---|---|
 | `air_tactics: unknown side "…"` | unknown side |
 | `air_tactics: no unit named "…"` | unknown unit |
 | `air_tactics: unit Some("…") is not of side …` | the unit is not of this side |
+| `air_tactics: two lines for side …` | two lines for the same side, or the same unit |
 
 ## 7.3 Air logistics: `[[air_logistics]]`
 
@@ -321,3 +336,45 @@ The two helicopters thus keep a fifth of their missiles for the target the playe
 |---|---|
 | `fire_reserve: pct … (1 to 100)` | share of zero or above 100 |
 | `fire_reserve: no unit named "…"` | unknown unit |
+
+## 7.9 Ammunition economy: `[[ammo_economy]]`
+
+:::fiche [[ammo_economy]]
+**Role**: switches on or off, for a side or one of its units, the ammunition economy: automatic fire keeps its expensive missiles for close threats.
+**Required keys**: `side`, `on`.
+**Optional keys**: `unit`.
+**Defaults**: without a line, the rule is inactive for all.
+**Checks**: known side, unit of the side, a single line per side or per unit.
+**See also**: volume 1 (8.3.1).
+:::
+
+| Key | Type | Values | Role |
+|---|---|---|---|
+| `side` | string | `blue`, `red` (`bleu`, `rouge`) | side concerned |
+| `unit` | string | name of a unit of the side | if present, the setting applies to this unit only |
+| `on` | boolean | `true`, `false` | rule active or inactive |
+
+**Game rule.** It is a game simplification, with no price of the equipment. An **expensive missile** is a guided missile of more than 100 kg at launch, or with more than 20 km of air reach. A **cheap target** is a slow one-way munition (under 100 m/s in flight and in the catalogue) or an aircraft of the `decoy-drone` category. For a unit where the rule is active, the automatic choice of weapon leaves expensive missiles aside against a cheap target, unless it is less than 5 km away, in slant distance, from the launcher or from a living unit of the side covered by a `proteger` objective (10.2). The other weapons remain available. The orders where the player chooses the weapon are not concerned.
+
+A unit's setting takes precedence over its side's. The lines apply at the first second, through the journaled order `SetAmmoEconomy`; the player also sets the rule during the simulation (**Doctrine and ROE** window, **Ammunition economy** part), and the setting is kept in the save.
+
+```toml
+# (extract)
+[[ammo_economy]]
+side = "blue"
+on = true
+
+[[ammo_economy]]
+side = "blue"
+unit = "Biała 1"
+on = false
+```
+
+The whole blue side saves its expensive missiles, except “Biała 1”, which fires with all its weapons.
+
+| Message | Cause |
+|---|---|
+| `ammo_economy: unknown side "…" (blue or red; bleu, rouge)` | unknown side |
+| `ammo_economy: side "neutral": the neutral side is only for units and formations (blue or red here)` | neutral side |
+| `ammo_economy: no unit "…" of side …` | unknown unit, or of another side |
+| `ammo_economy: duplicate scope for side … and unit …` | two lines for the same side, or the same unit |

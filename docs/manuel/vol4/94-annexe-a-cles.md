@@ -1,6 +1,6 @@
 # Annexe A. Référence alphabétique des clés
 
-Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 353 lignes, une par clé et par table, alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
+Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 358 lignes, une par clé et par table, alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
 
 ## A.1 Comment lire cette annexe
 
@@ -32,7 +32,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `[[ai]]`, `[[ai.intel]]` | tableau | 8.1, 8.2 | | `[[geopolitics.event]]` | sous-tableau | 9.1 |
 | `[[objective]]` | tableau | 10.2 | | `[[weapon_doctrine]]`, `[[air_tactics]]` | tableau | 7.1, 7.2 |
 | `[[event]]`, `[[event.condition]]` | tableau | 9.5 | | `[event.trigger]`, `[event.message]`, `[event.roe]` | sous-table | 9.5 |
-| `[[roe_zone]]` | tableau | 7.7 | | `[[fire_reserve]]` | tableau | 7.8 |
+| `[[roe_zone]]` | tableau | 7.7 | | `[[fire_reserve]]`, `[[ammo_economy]]` | tableau | 7.8, 7.9 |
 | `[briefing]`, `[briefing.blue]`, `[briefing.red]` | unique | 4.4.1 | | | | |
 | `[objective.zone]` | sous-table | 6.2.3 | | `[[air_logistics]]`, `[[sub_reflex]]` | tableau | 7.3, 7.4 |
 
@@ -305,6 +305,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `objective` | `[event.trigger]`, `[[event.condition]]` | chaîne | — | — | `objective` : nom de l'objectif | 9.5.1 |
 | `objective` | `[[mission]]` | chaîne | — | — | objectif du camp auquel la mission concourt | 6.7.3 |
 | `objectives` | `[end]` | chaîne | — | — | fin sur objectifs tranchés : `blue`, `red`, `any`, `both` | 10.4 |
+| `on` | `[[ammo_economy]]` | booléen | — | obligatoire | économie des munitions active ou inactive | 7.9 |
 | `on_objective` | `[[mission]]` | chaîne | — | `continue` | `continue` ou `stop` une fois l'objectif tranché | 6.7.3 |
 | `on_station` | `[[mission]]` | entier | — | — | avions voulus en station à la fois (mission à station), affiché par STORM ; `en_station` accepté | 6.8 |
 | `opinion` | `[[geopolitics.side]]` | nombre 0–100 | points | 60 | opinion au départ | 11.4.2 |
@@ -318,6 +319,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `patrol` | `[[unit]]` | chaîne | — | — | itinéraire parcouru en boucle | 5.2 |
 | `pct` | `[[fire_reserve]]` | entier 1–100 | % | obligatoire | part gardée de chaque arme, arrondie au-dessus | 7.8 |
 | `phase` | `[[objective]]` | entier ≥ 1 | — | 1 | phase | 10.2 |
+| `plan_first` | `[[air_tactics]]` | booléen | — | `false` | règle de jeu « plan de vol d'abord » | 7.2 |
 | `platform` | `[[unit]]` | chaîne | clé `dbs:` | obligatoire | plateforme | 5.2 |
 | `platforms` | `[[objective]]` | liste de clés ou noms | — | toutes | « détruire », « neutraliser » : plateformes visées | 10.2 |
 | `points` | `[[mine_channel]]` | liste de [lat, lon] | ° → rad | obligatoire | axe, 2 points au moins | 7.6 |
@@ -347,6 +349,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
+| `radar_battery` | `[[air_tactics]]` | booléen | — | `false` | règle de jeu « batteries connues par leur radar » | 7.2 |
 | `radius_air_km` | `[[space.gnss_zone]]` | nombre | km → m | rayon au sol | rayon contre les aéronefs | 11.3.1 |
 | `radius_ground_km` | `[[space.gnss_zone]]` | nombre | km → m | obligatoire | rayon contre le sol | 11.3.1 |
 | `radius_km` | `[[minefield]]` | nombre | km → m | obligatoire | rayon (100 m au moins) | 7.5 |
@@ -394,6 +397,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `side` | `[[ai]]` | chaîne | — | obligatoire | camp confié à l'IA | 8.1 |
 | `side` | `[[air_logistics]]` | chaîne | — | obligatoire | camp | 7.3 |
 | `side` | `[[air_tactics]]` | chaîne | — | obligatoire | camp | 7.2 |
+| `side` | `[[ammo_economy]]` | chaîne | — | obligatoire | camp | 7.9 |
 | `side` | `[[command]]` | chaîne | — | obligatoire | camp | 5.8 |
 | `side` | `[[coord_group]]` | chaîne | — | obligatoire | camp | 6.7.2 |
 | `side` | `[event.roe]` | chaîne | — | obligatoire | camp | 9.5 |
@@ -454,6 +458,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | Clé | Table | Type | Unité (fichier → moteur) | Défaut | Rôle | § |
 |---|---|---|---|---|---|---|
 | `unit` | `[[air_tactics]]` | chaîne | — | tout le camp | aéronef du camp | 7.2 |
+| `unit` | `[[ammo_economy]]` | chaîne | — | tout le camp | unité du camp | 7.9 |
 | `unit` | `[[sub_reflex]]` | chaîne | — | tout le camp | sous-marin du camp | 7.4 |
 | `unit` | `[[weapon_doctrine]]` | chaîne | — | tout le camp | unité du camp | 7.1 |
 | `units` | `[event.trigger]`, `[[event.condition]]` | liste de noms | — | — | `units_lost` : unités, formations ou lignes d'unités | 9.5.1 |

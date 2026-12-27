@@ -339,6 +339,7 @@ Les lignes qui portent un réglage propre sont mises en évidence.
 |---|---|
 | Camp | la ligne **Toutes les unités du camp**, avec trois boutons **Libres**, **Restreintes**, **Tenues** ; une liste par milieu (**hériter**, **Libres**, **Restreintes**, **Tenues**) ; une ligne **Émissions** à quatre boutons : **Silence**, **Nav.**, **Radars**, **Tout actif** |
 | Emploi des armes | une ligne par domaine de cible (aérien, surface, terrestre, sous-marin) : **Coups par cible** (« défaut », puis 1 à 8 coups) et **Distance de tir (part de la portée)** (« défaut », puis 100 % à 30 %) |
+| Économie des munitions | une note, la case **camp**, puis la liste **Réglage par unité** et, l'unité choisie, **hériter**, **actif** ou **inactif** (section 8.3.1) |
 | Tactiques aériennes | **Crank**, **Notch**, **Silence par menace**, **Profil d'attaque** : chacun sur **défaut (actif)**, **actif** ou **inactif** |
 | Immersion des sous-marins | **Immersion automatique** : **défaut (actif)**, **actif** ou **inactif** |
 | Logistique aérienne | **Configuration automatique**, **Patrouille continue**, **Ravitaillement en vol**, **Relève par la base** : chacun sur son défaut, **actif** ou **inactif** |
@@ -346,6 +347,15 @@ Les lignes qui portent un réglage propre sont mises en évidence.
 | Formations | les mêmes lignes, une par formation de votre camp |
 
 Une bulle décrit chaque tactique et chaque réglage logistique au survol. Les trois états d'armes sont présentés au chapitre 8 ; ce qu'ils changent au tir, ainsi que l'emploi des armes, au volume 2, chapitre 6 ; les tactiques aériennes au volume 2, section 2.5 ; l'immersion automatique à la section 3.4 ; la logistique aérienne à la section 2.6. Le réglage propre d'un aéronef ou d'un sous-marin, dans sa fiche, l'emporte sur celui du camp ; celui d'une mission, dans la fenêtre Missions et objectifs, l'emporte sur la logistique aérienne du camp.
+
+### 9.4.3 Les règles de jeu aériennes
+
+Deux règles de jeu complètent les tactiques aériennes. Elles sont **désactivées par défaut** et n'ont **pas encore de case** dans la fenêtre Doctrine et ROE ni dans la fiche d'unité : seul un scénario les active, pour un camp ou un aéronef (volume 4, section 7.2). Le réglage est enregistré dans la sauvegarde.
+
+| Règle | Activée, elle change ceci |
+|---|---|
+| **Batteries connues par leur radar** | Une batterie sol-air dont votre camp a identifié le radar ou le poste de commandement, mais aucun lanceur, compte comme une défense connue pour la coupure des radars face à une menace (silence par menace) et pour le profil d'attaque (vol bas, contournement). Sans la règle, elle ne compte que pour le brouillage d'accompagnement. |
+| **Plan de vol d'abord** | Pour une frappe à distance de sécurité (section 9.1.6) dotée d'un plan de vol personnalisé (points de route donnés par le scénario), le plan guide l'avion jusqu'à la ligne de largage ; arrivé là, la règle de la ligne s'applique : tir, puis retour. L'heure de départ suit la durée du plan. Sans la règle, la ligne passe avant le plan : les avions vont droit à la ligne. |
 
 ## 9.5 À traiter
 
