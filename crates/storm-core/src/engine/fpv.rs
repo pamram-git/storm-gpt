@@ -30,7 +30,9 @@ impl Engine {
 
     fn fpv_track(&self, u: &Unit, contact: u32) -> Option<&sense::Track> {
         self.world.resource::<sense::Pictures>().0.get(&u.side)?.tracks.get(&contact)
-            .filter(|tr| tr.solved && weapons::domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed }) == Some(2))
+            // P45: only a confirmed contact, the kind the player and the AI are shown (a contact
+            // not yet confirmed holds a provisional number that changes at its confirmation).
+            .filter(|tr| tr.hits >= 3 && tr.solved && weapons::domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed }) == Some(2))
     }
 
     pub(super) fn can_order_fpv(&self, unit: UnitId, contact: u32) -> bool {

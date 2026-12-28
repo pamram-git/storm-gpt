@@ -1992,7 +1992,8 @@ impl Engine {
     /// domain, when the unit is alive and has a weapon with rounds left that reaches it.
     fn attack_target(&self, unit: UnitId, contact: u32) -> Option<(sense::Track, f64)> {
         let u = self.unit(unit).filter(|u| u.alive)?;
-        let tr = self.world.resource::<sense::Pictures>().0.get(&u.side)?.tracks.get(&contact)?.clone();
+        // P45: only a confirmed contact (a provisional number changes at confirmation).
+        let tr = self.world.resource::<sense::Pictures>().0.get(&u.side)?.tracks.get(&contact).filter(|tr| tr.hits >= 3)?.clone();
         let d = weapons::domain_index(if tr.domain != 0 { tr.domain } else { tr.sensed })?;
         let reach = self.weapon_reach(unit, d);
         (reach > 0.0).then_some((tr, reach))
