@@ -43,7 +43,7 @@ and retains the strongest emitter. The **margin** is the difference between this
 **Setting**: none. A passive detector is never switched off by the emission posture.
 **AI**: identical.
 **Log**: no line; the contact appears with “ESM” in the Sensors column, first as a bearing.
-**Limits**: no pulse analysis nor threat library: a “precise” detector recognises any emitter; no interception of active sonars; a detector does not distinguish two emitters on the same bearing.
+**Limits**: no pulse analysis nor threat library: a “precise” detector recognises any emitter; no interception of active sonars; a detector does not distinguish two emitters on the same bearing; heard in two clearly different directions, they make two contacts.
 :::
 
 :::fiche Intercepting communications

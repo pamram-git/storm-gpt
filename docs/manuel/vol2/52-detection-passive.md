@@ -43,7 +43,7 @@ et retient l'émetteur le plus fort. La **marge** est la différence entre cette
 **Réglage** : aucun. Un détecteur passif n'est jamais coupé par la posture d'émission.
 **IA** : identique.
 **Journal** : aucune ligne ; le contact apparaît avec « ESM » dans la colonne Capteurs, d'abord sous forme de relèvement.
-**Limites** : pas d'analyse des impulsions ni de bibliothèque de menaces : un détecteur « précis » reconnaît tout émetteur ; pas d'interception des sonars actifs ; un détecteur ne distingue pas deux émetteurs du même relèvement.
+**Limites** : pas d'analyse des impulsions ni de bibliothèque de menaces : un détecteur « précis » reconnaît tout émetteur ; pas d'interception des sonars actifs ; un détecteur ne distingue pas deux émetteurs du même relèvement ; entendus dans deux directions nettement différentes, ils font deux contacts.
 :::
 
 :::fiche Écoute des communications

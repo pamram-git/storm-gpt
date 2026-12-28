@@ -535,7 +535,7 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
     // New contacts, in group order: a group left without a contact may join one opened earlier
     // in the same second (two sensors' fixes of one new object fall in separate groups only if
     // they come from two objects, but a formation does that).
-    let mut fresh: Vec<u32> = Vec::new();
+    let mut fresh: Vec<(u32, &[Bearing])> = Vec::new();
     let mut assign: Vec<u32> = Vec::with_capacity(groups.len());
     for (g, f) in groups.iter().zip(found) {
         let c = match f {
@@ -543,7 +543,7 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
             None => {
                 // A ground vehicle never joins a contact opened by another object this second.
                 let near = if distinct(g) { None } else {
-                    fresh.iter().filter_map(|&c| score(&pic.tracks[&c], g).filter(|x| *x < 1.0).map(|x| (x, c))).min_by(|a, b| a.0.total_cmp(&b.0))
+                    fresh.iter().filter(|(_, b)| g.fix.is_some() || !heard_apart(b, &g.bearings, g.domain)).filter_map(|&(c, _)| score(&pic.tracks[&c], g).filter(|x| *x < 1.0).map(|x| (x, c))).min_by(|a, b| a.0.total_cmp(&b.0))
                 };
                 match near {
                     Some((_, c)) => c,
@@ -551,7 +551,7 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
                         pic.next_contact += 1;
                         let c = pic.next_contact;
                         pic.tracks.insert(c, new_track(c, g, t));
-                        fresh.push(c);
+                        fresh.push((c, &g.bearings));
                         c
                     }
                 }
@@ -652,10 +652,29 @@ fn associate(pic: &Picture, grid: &BTreeMap<(i32, i32), Vec<u32>>, wide: &[u32],
 }
 
 
+/// Two passive measurements that cannot be one object: the same sensor hears them in directions
+/// further apart than its accuracy and the object's own motion explain (TA-06, 28/12/2026: two
+/// radars heard by one RC-135W fed one contact, on a false bearing halfway between the two, since a
+/// contact on bearings only has a gate as wide as its guessed range).
+fn heard_apart(kept: &[Bearing], new: &[Bearing], domain: u8) -> bool {
+    new.iter().any(|b| kept.iter().rev().take_while(|k| b.t.0.saturating_sub(k.t.0) as f64 * TICK_S < BEARING_EVERY_S)
+        .find(|k| R_EARTH * (k.lat - b.lat).abs() < APART_SAME_M && dist(k.lat, k.lon, b.lat, b.lon) < APART_SAME_M)
+        .is_some_and(|k| {
+            let dt = b.t.0.saturating_sub(k.t.0) as f64 * TICK_S;
+            let moved = math::atan2(dist(k.lat, k.lon, b.lat, b.lon) + max_speed(domain) * dt, APART_NEAR_M);
+            math::wrap_pi(b.brg - k.brg).abs() > GATE * sqrt(sq(b.sigma) + sq(k.sigma)) + moved
+        }))
+}
+/// Two bearings taken within this distance (m) come from the same sensor (an aircraft moves on).
+const APART_SAME_M: f64 = 1_000.0;
+/// Closest range (m) at which the motion of the object and of the sensor is allowed for.
+const APART_NEAR_M: f64 = 20_000.0;
+
 /// Distance of a group from a track in units of the gate (below 1: inside), none if they
 /// cannot be the same object (domain, reach, behind the sensor).
 fn score(tr: &Track, g: &Group) -> Option<f64> {
     if tr.sensed != 0 && tr.sensed != g.domain { return None; }
+    if g.fix.is_none() && heard_apart(&tr.bearings, &g.bearings, g.domain) { return None; }
     let pt = sq(0.5 * tr.error);
     Some(if let Some((lat, lon, _, s)) = g.fix {
         if !tr.solved {
@@ -1123,6 +1142,39 @@ mod cover_tests {
         assert!(tr.planned());
         assert_eq!(tr.src, UnitId(10));
         assert!(dist(tr.lat, tr.lon, LAT, LON) < 1.0 && tr.error <= PLANNED_ERROR, "{tr:?}");
+    }
+
+    /// TA-06 (28/12/2026): one listening aircraft hears two radars 23° apart: two contacts on their own
+    /// bearings, not one halfway; a second aircraft then locates both within a few seconds.
+    #[test]
+    fn two_emitters_heard_by_one_sensor_make_two_contacts() {
+        let east = |m: f64| LON + m / (R_EARTH * math::cos(LAT));
+        let at = [(UnitId(10), LAT, LON), (UnitId(11), north(-10_000.0), east(50_000.0))];
+        let objs: BTreeMap<UnitId, Obj> = at.iter().map(|&(id, lat, lon)| (id, Obj { alive: true, side: 1, lat, lon, alt: 0.0, domain: LAND, platform: id.0 })).collect();
+        let hear = |observer: u32, lon: f64| {
+            let lat = north(-120_000.0);
+            at.map(|(target, a, o)| Seen { side: 0, observer: UnitId(observer), target, kind: SensorKind::Esm, domain: LAND, class: Class::Identified,
+                meas: Meas::Bearing { lat, lon, brg: bearing_to(lat, lon, a, o), sigma: 0.0175, reach: 500_000.0 } })
+        };
+        let mut pics = Pictures::default();
+        for s in 1..=30u64 { update(&mut pics, hear(1, LON).to_vec(), Tick(100 * s), &objs); }
+        let pic = &pics.0[&0];
+        assert_eq!(pic.tracks.len(), 2);
+        for (id, a, o) in at {
+            let tr = pic.track_of(id).unwrap();
+            let b = tr.bearings.last().unwrap();
+            assert!(!tr.solved && (b.brg - bearing_to(b.lat, b.lon, a, o)).abs() < 1e-6, "{tr:?}");
+        }
+        for s in 31..=60u64 {
+            let mut seen = hear(1, LON).to_vec();
+            seen.extend(hear(2, east(90_000.0)));
+            seen.sort_by_key(|x| x.target);
+            update(&mut pics, seen, Tick(100 * s), &objs);
+        }
+        for (id, a, o) in at {
+            let tr = pics.0[&0].track_of(id).unwrap();
+            assert!(tr.solved && dist(tr.lat, tr.lon, a, o) < 3_000.0, "{tr:?}");
+        }
     }
 
     /// An object whose measurement goes to another contact leaves the set of the first; the set
