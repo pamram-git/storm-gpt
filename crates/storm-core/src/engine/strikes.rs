@@ -731,7 +731,9 @@ impl Engine {
             // One salvo at a time per launcher: another waits for the next second.
             let free = self.world.resource::<super::weapons::Arsenals>().0.get(&f.unit).and_then(|a| a.launchers.get(f.launcher as usize)).is_some_and(|l| l.salvo.is_none());
             if !free || !busy.insert((f.unit, f.launcher)) { continue; }
-            let aim = if strike && models[f.weapon as usize].seeker.is_some() {
+            let aim = if self.loiter_endurance(f.weapon).is_some() && poly.is_none() {
+                Aim::Area { lat: zone.lat, lon: zone.lon, radius: zone.radius }
+            } else if strike && models[f.weapon as usize].seeker.is_some() {
                 Aim::Unit(tr.src)
             } else { Aim::Contact(c) };
             let ok = self.exec(t, Command::Fire { unit: f.unit, launcher: f.launcher, aim, salvo: f.rounds });

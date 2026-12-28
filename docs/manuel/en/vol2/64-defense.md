@@ -163,6 +163,8 @@ Two Aster 30s in flight against the same Exocet thus destroy it ~80% of the time
 **Limits**: Gameplay simplification, modelling no real gun. Tank machine guns keep their own rule; fast or high targets stay with the burst model.
 :::
 
+The ground air-defence gun checks slant range again before each burst. Its effective game range is the shorter of the database range and 3 km. The pause between bursts is at least five seconds. This also applies to ground guns engaging faster or higher aerial targets.
+
 ### 6.4.6 Naval Decoys
 
 :::fiche Chaff Deployment

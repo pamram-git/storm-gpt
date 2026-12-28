@@ -96,9 +96,10 @@ Le projectile vole pendant son temps de vol (1,2 s pour un obus-flèche à 2 km)
 **Déclenchement** : une fois par seconde, pour chaque véhicule armé dont les armes ne sont pas hors service, selon sa règle d'engagement contre les contacts **terrestres** : armes libres, tout contact ennemi ; armes restreintes, les contacts **identifiés** ; armes tenues, aucun, sauf le contact d'un ordre d'attaque.
 **Ce que fait l'unité** :
 1. elle retient les véhicules ennemis de l'image tactique qu'elle a vus elle-même ou reçus par la liaison de son camp, à portée de ses armes ;
-2. elle les classe par menace : un char compte 3, un véhicule de combat ou de transport 2, un véhicule léger 1, divisé par la distance (au moins 100 m) ; le contact d'un ordre d'attaque passe avant tout ;
-3. elle prend ses armes dans l'ordre canon principal, canon automatique, missile, mitrailleuse, et tire **une arme principale** (canon, missile ou roquettes) par seconde, plus ses canons automatiques et mitrailleuses, chacune sur la cible la plus menaçante qu'elle peut toucher et blesser ;
-4. elle choisit la munition (ci-dessous) et ne tire que si le coup perce (au moins 60 % du blindage présenté pour un canon, un missile ou des roquettes, 80 % pour un canon automatique ou une mitrailleuse) et si la probabilité de toucher atteint **15 %**.
+2. elle passe d’abord au contact d’un ordre d’attaque. Sinon, elle donne la priorité aux chars, puis aux véhicules de combat ou de transport, puis aux véhicules légers. À menace égale, elle retient le plus proche ;
+3. elle passe à la cible suivante si un missile ami de tir direct vise déjà cette cible ou si deux tireurs amis ont des projectiles en vol vers elle. Un ordre d’attaque reste prioritaire ;
+4. elle tire **une arme principale** (canon, missile ou roquettes) par seconde, plus ses canons automatiques et mitrailleuses, chacune sur une cible qu’elle peut voir, atteindre et blesser ;
+5. elle essaie les types de munitions dans l’ordre ci-dessous. Elle retient le premier disponible qui atteint au moins 60 % du blindage présenté pour un canon, un missile ou des roquettes, ou 80 % pour un canon automatique ou une mitrailleuse. La probabilité de toucher doit atteindre **15 %**.
 **Valeurs** :
 
 | Cible | Ordre de choix des munitions d'un canon |
@@ -107,11 +108,11 @@ Le projectile vole pendant son temps de vol (1,2 s pour un obus-flèche à 2 km)
 | Autre blindé (30 mm ou plus de face) | perforant, flèche, charge creuse, explosif |
 | Véhicule non blindé | explosif, charge creuse, perforant, flèche |
 
-Un missile n'est jamais tiré sur un véhicule léger, ni sur une cible que le canon principal peut traiter (portée et perforation) : il est gardé pour ce que le canon ne peut pas faire. La cadence de chaque arme et le nombre de coups par type sont des données de la base.
+Un missile n'est jamais tiré sur un véhicule léger, ni sur une cible que le canon principal peut traiter (portée et perforation) : il est gardé pour ce que le canon ne peut pas faire. La base donne la cadence et la dotation. Une arme automatique de tir direct au sol attend au moins 15 s après chaque rafale automatique (hypothèse de jeu P47, quatre rafales par minute et par arme au maximum).
 **Réglage** : règles d'engagement (fiche d'unité, formation, mission, camp, fenêtre Doctrine et ROE) ; ordre d'attaque.
 **IA** : identique ; l'IA passe son camp en armes libres en prenant le commandement, sauf avec le profil prudent.
 **Journal** : « {0} tire {1} ({2}) sur {3} — {4} % de toucher », puis « {0} de {1} → {2} : {3} ».
-**Limites** : le tir direct ne vise que des véhicules terrestres ; un hélicoptère n'en est pas la cible. Un véhicule vu comme deux contacts ne compte qu'une fois. Pas de répartition des cibles entre véhicules d'une même section : plusieurs chars peuvent tirer ensemble sur le même ennemi.
+**Limites** : le tir direct ne vise que des véhicules terrestres ; un hélicoptère n'en est pas la cible. Un véhicule vu comme deux contacts ne compte qu'une fois.
 :::
 
 :::attention
@@ -134,7 +135,7 @@ La **portée pratique** d'une arme, affichée sur la fiche d'unité, est la plus
 
 :::fiche Missile antichar
 **Déclenchement** : tir d'un missile antichar par l'engagement automatique ou un ordre d'attaque.
-**Ce que fait l'unité** : le missile vole à 200 m/s. Sa probabilité de toucher ne dépend pas de la distance : c'est celle de son guidage. Un missile **guidé par le tireur jusqu'à l'impact** (fil, commande radio, faisceau laser) exige que le tireur reste en vie et garde la cible en vue (relief, bois, fumigènes) jusqu'à l'arrivée ; sinon il est perdu. Un missile « tire et oublie » se guide seul. Un missile à **attaque par le toit** frappe le toit.
+**Ce que fait l'unité** : le missile vole à 200 m/s. Sa probabilité de toucher ne dépend pas de la distance : c'est celle de son guidage. Un missile **guidé par le tireur jusqu'à l'impact** (fil, commande radio, faisceau laser) exige que le tireur reste en vie et garde la cible en vue (relief, bois, fumigènes) jusqu'à l'arrivée ; sinon il est perdu. Un tireur ne peut guider qu’un missile de tir direct à la fois. Il attend la fin du vol avant d’en lancer un autre, même si son arme est prête. Un missile « tire et oublie » se guide seul. Un missile à **attaque par le toit** frappe le toit.
 **Valeurs** :
 
 | Situation | Probabilité de toucher |

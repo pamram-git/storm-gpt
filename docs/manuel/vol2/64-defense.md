@@ -163,6 +163,8 @@ Deux Aster 30 en vol sur le même Exocet le détruisent donc environ huit fois s
 **Limites** : simplification de jeu, qui ne modélise aucun canon réel. Les mitrailleuses des chars gardent leur propre règle ; les cibles rapides ou hautes restent au modèle des rafales.
 :::
 
+Le canon antiaérien terrestre revérifie la distance oblique avant chaque rafale. Sa portée efficace en jeu est la plus courte de la portée de la base et de 3 km. Il attend au moins cinq secondes entre deux rafales. Cette limite s’applique aussi aux tirs de ces canons sur des cibles aériennes plus rapides ou plus hautes.
+
 ### 6.4.6 Les leurres des navires
 
 :::fiche Paillettes de séduction

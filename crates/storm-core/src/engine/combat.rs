@@ -24,7 +24,7 @@ use crate::math::{self, R_EARTH};
 use crate::time::Tick;
 use bevy_ecs::prelude::*;
 use serde::{Deserialize, Serialize};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 /// Faces of a vehicle, in the order of the base: hull front, side, rear; turret front, side,
 /// rear; top.
@@ -358,15 +358,18 @@ pub fn range(a: &Unit, b: &Unit) -> f64 { super::motion::distance(a.lat, a.lon, 
 /// a tank, its shaped charge at other armour when it has one, its explosive round at soft and
 /// light vehicles; a cannon its armour-piercing round at armour, explosive otherwise.
 pub fn choose_round(g: &Gun, m: &DirectModel, target: &Vehicle) -> Option<Round> {
-    if g.rounds() == 0 { return None; }
-    if matches!(m.kind, DKind::Atgm { .. }) { return Some(Round::Missile); }
+    available_rounds(g, m, target).next()
+}
+
+fn available_rounds<'a>(g: &'a Gun, m: &DirectModel, target: &Vehicle) -> impl Iterator<Item = Round> + 'a {
     let armour = target.ke[HULL_FRONT].max(target.ke[TURRET_FRONT]);
     let order: &[Round] = match target.class {
+        _ if matches!(m.kind, DKind::Atgm { .. }) => &[Round::Missile],
         VClass::Tank { .. } => &[Round::Sabot, Round::Heat, Round::Ap, Round::He],
         _ if armour >= 0.03 => &[Round::Ap, Round::Sabot, Round::Heat, Round::He],
         _ => &[Round::He, Round::Heat, Round::Ap, Round::Sabot],
     };
-    order.iter().copied().find(|r| match r { Round::He => g.he > 0, Round::Ap => g.ap > 0, Round::Heat => g.heat > 0, Round::Sabot => g.sabot > 0, Round::Missile => false })
+    order.iter().copied().filter(move |r| match r { Round::He => g.he > 0, Round::Ap => g.ap > 0, Round::Heat => g.heat > 0, Round::Sabot => g.sabot > 0, Round::Missile => g.rounds() > 0 })
 }
 
 /// Take one round of a type from a gun (a missile: from any count).
@@ -402,7 +405,10 @@ pub fn fire(bf: &mut Battlefield, vehicles: &mut Vehicles, models: &DirectModels
     if sv.damage.weapons_out { return Err(Refusal::WeaponsOut); }
     let g = *sv.guns.get(gun).ok_or(Refusal::NoWeapon)?;
     let m = models.0.get(g.model as usize).ok_or(Refusal::NoWeapon)?;
-    if g.next > t { return Err(Refusal::Reloading); }
+    if g.next > t || matches!(m.kind, DKind::Atgm { command: true }) && bf.shots.iter().any(|shot|
+        shot.shooter == s.id && shot.impact > t && models.0.get(shot.model as usize).is_some_and(|model| matches!(model.kind, DKind::Atgm { command: true }))) {
+        return Err(Refusal::Reloading);
+    }
     let round = match round { Some(r) => r, None => choose_round(&g, m, &tv).ok_or(Refusal::NoRound)? };
     let r = range(s, tg);
     let air = super::sense::domain_of(s) == super::sense::AIR;
@@ -691,6 +697,11 @@ fn worth(m: &DirectModel, round: Round, r: f64, tv: &Vehicle, rel: f64) -> bool 
     penetration(m, round, r) >= k * a
 }
 
+/// P47 game rule: a ground automatic gun can fire at most four bursts in any minute.
+const GROUND_BURST_CYCLE: u64 = 1500;
+/// P47 game rule: wait for a missile already in flight, or two friendly shooters.
+const DIRECT_SHOOTER_CAP: usize = 2;
+
 /// Ground engagement, once a second (decision of lot P6.9): each armed vehicle whose rules of
 /// engagement allow it (weapons free: any contact of its side; weapons tight: identified
 /// contacts only; weapons held: none) fires at the most threatening enemy vehicle it can see
@@ -722,6 +733,14 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
             cells.entry(cell(tg.lat, tg.lon)).or_default().push((tg.id, tr.class == super::sense::Class::Identified, tr.contact, tr.lat, tr.lon));
         }
     }
+    let mut committed: BTreeMap<(u8, UnitId), BTreeSet<UnitId>> = BTreeMap::new();
+    let mut missile_targets = BTreeSet::new();
+    for shot in &bf.shots {
+        let Some(s) = units.get(&shot.shooter) else { continue };
+        let key = (s.side, shot.target);
+        committed.entry(key).or_default().insert(shot.shooter);
+        if shot.round == Round::Missile { missile_targets.insert(key); }
+    }
     for id in ids {
         let Some(&s) = units.get(&id) else { continue };
         // Point 26.33: neutral units do not fire.
@@ -741,7 +760,7 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
         let (cy, cx) = cell(s.lat, s.lon);
         let ny = (reach / (math::R_EARTH * CELL)).ceil() as i32;
         let nx = (reach / (math::R_EARTH * CELL * math::cos(s.lat).max(0.1))).ceil() as i32;
-        let mut cands: Vec<(f64, UnitId, f64)> = Vec::new();
+        let mut cands = Vec::new();
         for y in cy - ny..=cy + ny {
             for x in cx - nx..=cx + nx {
                 let Some(list) = cells.get(&(y, x)) else { continue };
@@ -761,9 +780,8 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
                     if (!forced || caps.ai_side(s.side)) && !caps.auto_ok(s, Some(tg), tg.lat, tg.lon, t) { continue; }
                     let r = range(s, tg);
                     if r > reach { continue; }
-                    let w = match tv.class { VClass::Tank { .. } => 3.0, VClass::Carrier => 2.0, VClass::Light => 1.0 };
-                    let w = if forced { w * 1000.0 } else { w };
-                    cands.push((w / r.max(100.0), tid, r));
+                    let priority = if forced { 0 } else { match tv.class { VClass::Tank { .. } => 1, VClass::Carrier => 2, VClass::Light => 3 } };
+                    cands.push((priority, tid, r));
                 }
             }
         }
@@ -771,7 +789,7 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
         // A vehicle seen as two contacts counts once.
         cands.sort_by_key(|c| c.1);
         cands.dedup_by_key(|c| c.1);
-        cands.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.cmp(&b.1)));
+        cands.sort_by(|a, b| a.0.cmp(&b.0).then(a.2.total_cmp(&b.2)).then(a.1.cmp(&b.1)));
         if !sv.stabilised {
             bf.halts.insert(id, Tick(t.0 + (10.0 / crate::time::TICK_S) as u64));
             if s.spd > 1.0 { continue; }
@@ -793,15 +811,19 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
             if is_major && major { continue; }
             for &(_, tid, r) in &cands {
                 if r > m.range { continue; }
+                let key = (s.side, tid);
+                if Some(tid) != designated && (missile_targets.contains(&key)
+                    || committed.get(&key).is_some_and(|shooters| shooters.len() >= DIRECT_SHOOTER_CAP && !shooters.contains(&id))) {
+                    continue;
+                }
                 let Some(tg) = units.get(&tid).copied() else { continue };
                 let tv = &vehicles.0[&tid];
                 if matches!(m.kind, DKind::Atgm { .. }) && tv.class == VClass::Light { continue; }
-                let Some(round) = choose_round(&g, m, tv) else { continue };
                 let rel = math::wrap_pi(bearing(tg, s) - tg.hdg);
-                if !worth(m, round, r, tv, rel) { continue; }
+                let Some(round) = available_rounds(&g, m, tv).find(|&round| worth(m, round, r, tv, rel)) else { continue };
                 // Missiles are kept for what the main gun cannot do (reach or armour).
                 if matches!(m.kind, DKind::Atgm { .. }) && sv.guns.iter().any(|og| models.0.get(og.model as usize).is_some_and(|om| om.kind == DKind::Gun && r <= om.range
-                    && choose_round(og, om, tv).is_some_and(|or| worth(om, or, r, tv, rel)))) { continue; }
+                    && available_rounds(og, om, tv).any(|or| worth(om, or, r, tv, rel)))) { continue; }
                 let night = airborne && support::dark(&epoch, t, tg.lat, tg.lon);
                 let marker = if laser.direct(g.model, &m.name) {
                     let markers = support::Markers { laser: &laser, fits: &fits, models: &sensors, land: land.0.as_ref(), memo: &memo };
@@ -818,6 +840,12 @@ pub(crate) fn auto_fire(q: Query<&Unit, Without<super::transport::Aboard>>, cloc
                     if airborne {
                         support::note(&mut notes, t, s, if r > support::CLOSE { "far" } else { "close" }, &m.name);
                         if night && matches!(m.kind, DKind::Autocannon | DKind::Rocket) { support::note(&mut notes, t, s, "night", &m.name); }
+                    }
+                    committed.entry(key).or_default().insert(id);
+                    if shot.round == Round::Missile { missile_targets.insert(key); }
+                    if !airborne && matches!(m.kind, DKind::Autocannon | DKind::MachineGun) {
+                        let gun = &mut vehicles.0.get_mut(&id).expect("fired").guns[gi];
+                        gun.next = gun.next.max(Tick(t.0 + GROUND_BURST_CYCLE));
                     }
                     log.push(Event::DirectShot { t, shot: shot.id, shooter: id, target: tid, model: shot.model, round: shot.round, p_hit: shot.p_hit });
                     major |= is_major;

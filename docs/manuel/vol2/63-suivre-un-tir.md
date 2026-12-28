@@ -36,6 +36,8 @@ Avec une unité équipée pour ce mode, sélectionnez **Rôder sur zone** dans l
 
 La munition rejoint la zone et y cherche une cible pendant le temps que permet son modèle. La carte peut montrer la zone de recherche avec la mention « rôde ». Cette indication et le point de la munition servent à des lectures différentes. Le cercle désigne la zone demandée et le point donne la position actuellement affichée. Tant qu'aucune cible n'a été choisie, vous pouvez suivre la recherche à l'écran. Consultez le journal pour le départ et pour la fin, y compris si la munition s'épuise sans atteindre de cible.
 
+Une mission de frappe sur une zone circulaire peut aussi y envoyer une munition rôdeuse. Tant que la liaison avec le lanceur est disponible, la recherche porte sur les véhicules éligibles dans le cercle. Un passage rapproché aide la caméra à les identifier dans le jeu. Le journal signale l’accrochage au moment du choix, puis la munition suit la cible sélectionnée jusqu’à l’impact, l’épuisement ou la disparition de la cible. Le résultat des dégâts reste distinct de l’arrivée.
+
 ### 6.3.6 Annuler l'ordre et retrouver la fin
 
 **Annuler l'attaque** retire l'ordre **Attaquer** des unités concernées. Elles conservent leur route. Les munitions déjà parties continuent de voler selon leur règle de guidage. Si l'unité ouvre ensuite le feu d'elle-même, les règles de la section 6.1 s'appliquent. Pour les commandes d'annulation depuis la fiche, le menu d'unité ou la sélection, voir le volume 1, section 6.6.
