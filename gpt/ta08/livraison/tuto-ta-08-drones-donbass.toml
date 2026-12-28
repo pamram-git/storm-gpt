@@ -1,0 +1,224 @@
+# STORM TA-08 — fictional training range. The geography is a game backdrop.
+
+[scenario]
+name = "Aérien 8 : drones, missions à créer"
+description = "Exercice fictif : ouvrir une mission de reconnaissance, suivre des balises mobiles et passer le relais à un deuxième drone."
+start = "2027-10-12T15:00:00Z"
+seed = 808
+
+[end]
+hours = 6
+
+[weather]
+wind_kt = 0
+cloud_cover = 0.15
+cloud_base_m = 3200
+cloud_top_m = 5000
+visibility_km = 25
+
+[[base]]
+name = "Terrain École"
+lat = 46.7
+lon = 2.57
+elevation_m = 220
+
+[[base]]
+name = "Terrain Balise"
+lat = 46.766
+lon = 2.665
+elevation_m = 220
+
+[[route]]
+name = "Circuit des balises"
+points = [[46.75, 2.62], [46.76, 2.64], [46.745, 2.65], [46.736, 2.635]]
+
+[[objective]]
+side = "blue"
+name = "Préserver le poste d’exercice"
+kind = "proteger"
+units = ["PC-École"]
+value = 5
+
+[[objective]]
+side = "red"
+name = "Préserver la balise témoin"
+kind = "proteger"
+units = ["Témoin"]
+value = 3
+
+[[unit]]
+name = "Vigie 1"
+platform = "dbs:aircraft:vector-qs"
+side = "blue"
+base = "Terrain École"
+alert = true
+alt_m = 580
+roe = "tenues"
+stores = []
+
+[[unit]]
+name = "Vigie 2"
+platform = "dbs:aircraft:vector-qs"
+side = "blue"
+base = "Terrain École"
+alert = true
+alt_m = 580
+roe = "tenues"
+stores = []
+
+[[unit]]
+name = "PC-École"
+platform = "dbs:ground:mungo"
+side = "blue"
+lat = 46.7
+lon = 2.567
+roe = "tenues"
+stores = []
+
+[[unit]]
+name = "Témoin"
+platform = "dbs:ground:mungo"
+side = "red"
+lat = 46.762
+lon = 2.642
+roe = "tenues"
+stores = []
+
+[[unit]]
+name = "Balise-Mobile"
+platform = "dbs:aircraft:vector-qs"
+side = "red"
+base = "Terrain Balise"
+lat = 46.75
+lon = 2.62
+patrol = "Circuit des balises"
+alt_m = 580
+roe = "tenues"
+stores = []
+
+[[unit]]
+name = "Pion-FPV"
+platform = "dbs:aircraft:fpv-ua"
+side = "blue"
+base = "Terrain École"
+alert = true
+alt_m = 250
+roe = "restreintes"
+stores = []
+
+[[unit]]
+name = "Cible-École"
+platform = "dbs:ground:mungo"
+side = "red"
+lat = 46.707
+lon = 2.574
+roe = "tenues"
+stores = []
+
+[[planned_target]]
+side = "blue"
+units = ["Cible-École"]
+
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Mettez en pause (Espace). Ouvrez Missions et objectifs (F11), puis sélectionnez Vigie 1. Le journal explique chaque étape de cet exercice fictif."
+en = "Pause (Space). Open Missions and Objectives (F11), then select Vigie 1. The log explains each step in this fictional exercise."
+
+[[event]]
+name = "Créer la reconnaissance"
+trigger = { type = "time", after_min = 1 }
+[event.message]
+fr = "Créez une mission Reconnaissance, assignez Vigie 1 et placez sa zone au nord-est du terrain, autour de 46,753° N et 2,636° E. Le second drone reste en réserve."
+en = "Create a Reconnaissance mission, assign Vigie 1 and place its area northeast of the airfield, around 46.753° N and 2.636° E. Leave the second drone in reserve."
+
+[[event]]
+name = "Le drone arrive dans la zone"
+trigger = { type = "zone_entered", side = "blue", zone = { lat = 46.753, lon = 2.636, radius_km = 2.2 }, domains = ["air"] }
+[event.message]
+fr = "Un drone bleu est entré dans la zone d’observation. Comparez l’heure, le type et l’incertitude des contacts dans la liste des pistes."
+en = "A blue drone has entered the observation area. Compare the time, type and uncertainty shown for contacts in the track list."
+
+[[event]]
+name = "Balise mobile"
+trigger = { type = "time", after_min = 7, jitter_min = 1 }
+reinforce = ["Balise-Mobile"]
+[event.message]
+fr = "Une balise aéroportée entre dans l’exercice. Laissez avancer le temps, puis comparez sa piste sur deux relevés."
+en = "An airborne beacon has joined the exercise. Let time advance, then compare its track at two different times."
+
+[[event]]
+name = "Préparer la relève"
+trigger = { type = "time", after_min = 14 }
+[event.message]
+fr = "Créez une seconde mission de reconnaissance avec Vigie 2 autour de 46,718° N et 2,615° E. Comparez ensuite les tâches des deux drones."
+en = "Create a second reconnaissance mission for Vigie 2 around 46.718° N and 2.615° E, then compare the tasks of the two drones."
+
+[[event]]
+name = "Relève dans sa zone"
+trigger = { type = "zone_entered", side = "blue", zone = { lat = 46.718, lon = 2.615, radius_km = 2.2 }, domains = ["air"] }
+condition = [{ type = "time", after_min = 14.1 }]
+[event.message]
+fr = "Un aéronef bleu est arrivé dans la zone sud. Vérifiez son nom et son affectation avant d’arrêter le suivi du premier drone."
+en = "A blue aircraft has reached the southern area. Check its name and assignment before you stop following the first drone."
+
+[[event]]
+name = "Atelier FPV"
+trigger = { type = "time", after_min = 20 }
+[event.message]
+fr = "Facultatif : le Pion-FPV et Cible-École forment un atelier séparé. Sélectionnez le pion, puis utilisez uniquement l’ordre Attaquer sur Cible-École. Lisez la décision dans le journal. Vous pouvez terminer l’observation sans jouer cet atelier."
+en = "Optional: Pion-FPV and Cible-École form a separate workshop. Select the piece, then use the Attack order on Cible-École only. Read the decision in the log. You can finish the observation exercise without playing this workshop."
+
+[[event]]
+name = "Point de situation"
+trigger = { type = "time", after_min = 45 }
+[event.message]
+fr = "Ouvrez les objectifs et le journal. Vérifiez le statut du poste d’exercice et notez les événements qui se sont déclenchés dans votre partie."
+en = "Open Objectives and the event log. Check the training post’s status and note which events fired in your session."
+
+[[event]]
+name = "Relire après la tombée du jour"
+trigger = { type = "time", after_min = 240 }
+[event.message]
+fr = "Comparez l’heure du dernier relevé à l’heure actuelle. Une piste ancienne dans la liste ne prouve pas qu’un capteur observe encore le contact."
+en = "Compare the last update with the current time. An old track in the list does not mean a sensor is still observing it."
+
+[[event]]
+name = "Fin prochaine"
+trigger = { type = "time", after_min = 350 }
+[event.message]
+fr = "L’exercice se termine dans dix minutes. Le débriefing affiche les points et les unités perdues."
+en = "The exercise ends in ten minutes. The debrief shows points and units lost."
+
+[briefing.blue]
+fr = '''
+**Situation.** Terrain fictif, deux zones d’observation et un atelier de jeu séparé.
+
+**Vos moyens.** Deux drones Vigie, le PC-École et le Pion-FPV facultatif.
+
+**Mission.** Préserver le PC-École et apprendre à créer, suivre puis relever une mission de reconnaissance.
+
+**Variante.** Créez et assignez les deux missions à partir des consignes du journal.
+
+**Atelier facultatif.** Cible-École sert exclusivement à la démonstration de la commande de jeu Attaquer avec le Pion-FPV.
+'''
+en = '''
+**Situation.** A fictional range with two observation areas and a separate gameplay workshop.
+
+**Your units.** Two Vigie drones, the PC-École training post and the optional Pion-FPV.
+
+**Mission.** Keep PC-École safe and learn to create, monitor and hand over a reconnaissance mission.
+
+**Variant.** Create and assign both missions using the instructions in the event log.
+
+**Optional workshop.** Cible-École is reserved for demonstrating the Attack game command with Pion-FPV.
+'''
+
+[briefing.red]
+fr = '''
+**Exercice.** Votre camp fournit des balises d’observation. Témoin reste immobile. Balise-Mobile suit un circuit après son apparition.
+'''
+en = '''
+**Exercise.** Your side provides the observation beacons. Témoin stays put. Balise-Mobile follows a loop after it appears.
+'''

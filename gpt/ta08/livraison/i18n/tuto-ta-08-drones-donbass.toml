@@ -1,0 +1,20 @@
+# Scenario labels: French lookup key = English text.
+
+[en]
+"Aérien 8 : drones, missions à créer" = "Air 8: drones, create your missions"
+"Exercice fictif : ouvrir une mission de reconnaissance, suivre des balises mobiles et passer le relais à un deuxième drone." = "Fictional exercise: set up a reconnaissance mission, track moving beacons and hand over to a second drone."
+"Terrain École" = "Training Airfield"
+"Terrain Balise" = "Beacon Airfield"
+"Circuit des balises" = "Beacon circuit"
+"Préserver le poste d’exercice" = "Keep the training post safe"
+"Préserver la balise témoin" = "Keep the reference beacon safe"
+"Bienvenue" = "Welcome"
+"Créer la reconnaissance" = "Create the reconnaissance mission"
+"Le drone arrive dans la zone" = "The drone enters the area"
+"Balise mobile" = "Moving beacon"
+"Préparer la relève" = "Prepare the handover"
+"Relève dans sa zone" = "Handover aircraft in its area"
+"Atelier FPV" = "FPV workshop"
+"Point de situation" = "Status check"
+"Relire après la tombée du jour" = "Review after dusk"
+"Fin prochaine" = "Exercise ends soon"
