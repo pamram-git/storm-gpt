@@ -557,12 +557,17 @@ fn involved(ev: &Event, munition_of: &dyn Fn(u32) -> Option<(UnitId, u32)>) -> V
 
 /// Requirement F-132: the scenario events fired, oldest first, with their message to the player
 /// in the language asked (shown to every side: the scenario speaks to the player).
-pub fn event_lines(e: &Engine, lang: Lang) -> Vec<Line> {
+pub fn event_lines(e: &Engine, lang: Lang) -> Vec<Line> { event_lines_named(e, lang, &|n: &str| n.to_string()) }
+
+/// `event_lines` with the events' names put through `name` (the scenario's own translation of its
+/// texts, lot ML1.5: the names are written in the scenario's language).
+pub fn event_lines_named(e: &Engine, lang: Lang, name: &dyn Fn(&str) -> String) -> Vec<Line> {
     let s = e.scenario_events();
     s.log.iter().filter_map(|f| {
         let ev = s.events.get(f.event as usize)?;
         let msg = match lang { Lang::Fr => &ev.actions.message_fr, Lang::En => &ev.actions.message_en };
-        let text = if msg.is_empty() { tr(lang, "log.event_fired", &[&ev.name]) } else { tr(lang, "log.event", &[&ev.name, msg]) };
+        let n = name(&ev.name);
+        let text = if msg.is_empty() { tr(lang, "log.event_fired", &[&n]) } else { tr(lang, "log.event", &[&n, msg]) };
         Some(Line { burst: None, unit: None, tick: f.tick.0, text, own: true, kind: "event" })
     }).collect()
 }

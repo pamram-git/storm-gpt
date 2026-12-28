@@ -2714,7 +2714,7 @@ pub fn sim_log(sim: tauri::State<'_, Sim>, god: bool, max: Option<usize>) -> Res
         // logistics, submarine depth), every side's in Ares mode.
         links.extend(auto_lines(e, &names, if god { None } else { Some(PLAYER_SIDE) }));
         // Requirement F-132: the scenario events fired and their messages.
-        links.extend(storm_scenario::log::event_lines(e, lang()));
+        links.extend(storm_scenario::log::event_lines_named(e, lang(), &crate::names::tx));
         // Point 27.59: units cut off from the network, orders held for them.
         net_watch(e, &names);
         if let Ok(w) = NET_WATCH.lock() { links.extend(w.lines.iter().map(|l| storm_scenario::log::Line { burst: None, unit: None, tick: l.tick, text: l.text.clone(), own: l.own, kind: l.kind })); }
@@ -2859,7 +2859,7 @@ pub fn sim_net_watch(sim: tauri::State<'_, Sim>) -> Result<Vec<String>, String> 
 /// automatic stop on a scenario event.
 #[tauri::command(async)]
 pub fn sim_scenario_events(sim: tauri::State<'_, Sim>) -> Result<Vec<storm_scenario::log::Line>, String> {
-    sim.inspect(move |e| storm_scenario::log::event_lines(e, lang()))
+    sim.inspect(move |e| storm_scenario::log::event_lines_named(e, lang(), &crate::names::tx))
 }
 
 /// Journal lines of the mission links (point 7.4): « Mission X started (A accomplished) »,
@@ -2874,7 +2874,7 @@ fn mission_link_lines(e: &Engine, viewer: Option<u8>) -> Vec<storm_scenario::log
             K::Started { by: Some(a) } => t("log.mission_started", &[&name(ev.mission), &name(a), &how(a)]),
             K::Started { by: None } => match storm_scenario::log::activated_by(e, ev.mission) {
                 // Requirement F-132: started by a scenario event.
-                Some(n) => t("log.mission_started_event", &[&name(ev.mission), &n]),
+                Some(n) => t("log.mission_started_event", &[&name(ev.mission), &crate::names::tx(&n)]),
                 None => t("log.mission_started_free", &[&name(ev.mission)]),
             },
             K::LinkedCancel { by } => t("log.mission_linked_cancel", &[&name(ev.mission), &name(by), &how(by)]),
