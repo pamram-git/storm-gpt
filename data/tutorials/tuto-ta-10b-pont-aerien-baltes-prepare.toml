@@ -238,6 +238,7 @@ platform = "dbs:ground:piorun-team"
 side = "blue"
 nation = "EE"
 count = 2
+stores = [{ weapon = "dbs:munition:piorun", count = 3 }]
 lat = 59.2680
 lon = 24.2200
 
@@ -256,6 +257,7 @@ platform = "dbs:ground:mistral-team"
 side = "blue"
 nation = "EE"
 count = 2
+stores = [{ weapon = "dbs:munition:mistral", count = 3 }]
 lat = 59.2620
 lon = 24.2300
 # IRIS-T SLM letton à l'est de Lielvārde.
@@ -284,6 +286,7 @@ platform = "dbs:ground:rbs-70-team"
 side = "blue"
 nation = "LV"
 count = 2
+stores = [{ weapon = "dbs:munition:rbs-70-bolide", count = 3 }]
 lat = 56.7860
 lon = 24.8650
 [[unit]]
@@ -292,6 +295,7 @@ platform = "dbs:ground:piorun-team"
 side = "blue"
 nation = "LV"
 count = 2
+stores = [{ weapon = "dbs:munition:piorun", count = 3 }]
 lat = 56.7820
 lon = 24.8800
 
@@ -485,8 +489,8 @@ name = "Lancement des drones"
 trigger = { type = "time", after_min = 270, jitter_min = 15 }
 reinforce = ["Geran Pskov", "Geran Ostrov"]
 [event.message]
-fr = "Des drones Geran-2 décollent de la région de Pskov, vers les cuves d'Ämari et de Lielvārde. Lents et bas, ils mettront plus d'une heure à arriver. Les équipes Piorun, Mistral et RBS 70 n'ont qu'un missile chacune : regardez dans leur fiche s'il leur en reste après les Kalibr. Sinon, il ne reste que l'IRIS-T et les Eurofighter."
-en = "Geran-2 drones are taking off from the Pskov region, heading for the fuel tanks at Ämari and Lielvārde. Slow and low, they will take over an hour to arrive. The Piorun, Mistral and RBS 70 teams have only one missile each: check their sheet to see whether they still have it after the Kalibr strike. If not, only the IRIS-T and the Eurofighters are left."
+fr = "Des drones Geran-2 décollent de la région de Pskov, vers les cuves d'Ämari et de Lielvārde. Lents et bas, ils mettront plus d'une heure à arriver. Les équipes Piorun, Mistral et RBS 70 n'ont que trois missiles chacune : regardez dans leur fiche ce qu'il leur en reste après les Kalibr. S'ils sont épuisés, il ne reste que l'IRIS-T et les Eurofighter."
+en = "Geran-2 drones are taking off from the Pskov region, heading for the fuel tanks at Ämari and Lielvārde. Slow and low, they will take over an hour to arrive. The Piorun, Mistral and RBS 70 teams have only three missiles each: check their sheet to see how many they have left after the Kalibr strike. If they are spent, only the IRIS-T and the Eurofighters are left."
 
 # --- Rouge : seconde frappe, Kh-101 sur Lielvārde ------------------------------------------------
 [[unit]]
@@ -605,8 +609,8 @@ en = "The first aircraft have landed. The engagements log notes each delivery (�
 name = "Piste touchée"
 trigger = { type = "time", after_min = 240 }
 [event.message]
-fr = "Si la piste d'Ämari est hors service, rien n'en décolle. Les avions qui y vont se déroutent vers la piste en service la plus proche, qui devient leur base : Lielvārde, ou Powidz pour un transport qui vient d'en partir. Le journal donne l'heure de remise en service : quatre heures pour une piste. Un transport dérouté y reste, cargaison à bord, et sa mission ne reprend pas d'elle-même."
-en = "If the Ämari runway is out of action, nothing takes off from it. Aircraft heading there divert to the nearest runway in service, which becomes their base: Lielvārde, or Powidz for a transport that has just left it. The log gives the time it will be back in service: four hours for a runway. A diverted transport stays there with its cargo, and its mission does not resume by itself."
+fr = "Si la piste d'Ämari est hors service, rien n'en décolle. Les avions qui y vont se déroutent vers la piste en service la plus proche, qui devient leur base : Lielvārde, ou Powidz pour un transport qui vient d'en partir. Le journal donne l'heure de remise en service : quatre heures pour une piste. Un transport dérouté attend au sol, cargaison à bord, puis reprend sa mission quand sa destination est remise en service."
+en = "If the Ämari runway is out of action, nothing takes off from it. Aircraft heading there divert to the nearest runway in service, which becomes their base: Lielvārde, or Powidz for a transport that has just left it. The log gives the time it will be back in service: four hours for a runway. A diverted transport waits on the ground with its cargo, then resumes its mission once its destination is back in service."
 [[event]]
 name = "Largage"
 trigger = { type = "time", after_min = 300 }
