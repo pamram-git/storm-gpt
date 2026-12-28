@@ -1,0 +1,528 @@
+# STORM TA-08 — fictional 2027 scenario. All named sites are invented for play.
+
+[scenario]
+name = "Aérien 8 bis : drones et munitions rôdeuses, missions prêtes"
+description = "Crise fictive de 2027 : reconnaissance, appui et défense contre les drones dans le sud-est de l’Estonie."
+start = "2027-07-14T06:00:00Z"
+seed = 8301
+
+[end]
+hours = 6
+
+[weather]
+wind_kt = 3
+wind_from = 240
+cloud_cover = 0.25
+cloud_base_m = 2800
+cloud_top_m = 3800
+visibility_km = 25
+
+[[base]]
+name = "Piste Boréale"
+lat = 57.827
+lon = 26.983
+elevation_m = 80
+
+[[base]]
+name = "Piste Grenat"
+lat = 57.85
+lon = 27.247
+elevation_m = 70
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "methodique"
+difficulty = "veteran"
+nations = ["RU"]
+
+[[objective]]
+side = "blue"
+name = "Préserver le PC Boréal"
+kind = "proteger"
+value = 5
+units = ["PC Boréal"]
+
+[[objective]]
+side = "blue"
+name = "Préserver la batterie K9"
+kind = "proteger"
+value = 3
+units = ["K9 1", "K9 2", "K9 3", "K9 4"]
+
+[[objective]]
+side = "blue"
+name = "Interdire le hameau des Pins"
+kind = "interdire"
+value = 5
+domains = ["terre"]
+allowed = 4
+zone = { lat = 57.826, lon = 27.086, radius_km = 3 }
+
+[[objective]]
+side = "blue"
+name = "Neutraliser la défense mobile"
+kind = "detruire"
+value = 3
+platforms = ["dbs:ground:pantsir-s1"]
+zone = { lat = 57.834, lon = 27.197, radius_km = 7 }
+
+[[objective]]
+side = "red"
+name = "Prendre le hameau des Pins"
+kind = "prendre"
+value = 5
+zone = { lat = 57.826, lon = 27.086, radius_km = 3 }
+
+[[objective]]
+side = "red"
+name = "Détruire la batterie K9"
+kind = "detruire"
+value = 3
+platforms = ["dbs:ground:k9"]
+zone = { lat = 57.851, lon = 27.023, radius_km = 4 }
+
+[[unit]]
+name = "Vigie TB2"
+platform = "dbs:aircraft:bayraktar-tb2"
+side = "blue"
+nation = "UA"
+count = 2
+base = "Piste Boréale"
+alert = true
+alt_m = 1400
+roe = "tenues"
+
+[[unit]]
+name = "Hero"
+platform = "dbs:ground:hero-120-launcher"
+side = "blue"
+nation = "AZ"
+lat = 57.821
+lon = 27.02
+roe = "restreintes"
+
+[[unit]]
+name = "Harop"
+platform = "dbs:ground:harop-launcher"
+side = "blue"
+nation = "IL"
+lat = 57.817
+lon = 27.022
+roe = "restreintes"
+
+[[unit]]
+name = "FPV Bleu"
+platform = "dbs:aircraft:fpv-ua"
+side = "blue"
+nation = "UA"
+count = 8
+base = "Piste Boréale"
+alert = true
+alt_m = 250
+roe = "restreintes"
+
+[[unit]]
+name = "K9 1"
+platform = "dbs:ground:k9"
+side = "blue"
+nation = "EE"
+lat = 57.858
+lon = 27.009
+roe = "restreintes"
+
+[[unit]]
+name = "K9 2"
+platform = "dbs:ground:k9"
+side = "blue"
+nation = "EE"
+lat = 57.854
+lon = 27.001
+roe = "restreintes"
+
+[[unit]]
+name = "K9 3"
+platform = "dbs:ground:k9"
+side = "blue"
+nation = "EE"
+lat = 57.847
+lon = 27.012
+roe = "restreintes"
+
+[[unit]]
+name = "K9 4"
+platform = "dbs:ground:k9"
+side = "blue"
+nation = "EE"
+lat = 57.841
+lon = 27.005
+roe = "restreintes"
+
+[[unit]]
+name = "Sting"
+platform = "dbs:aircraft:sting"
+side = "blue"
+nation = "UA"
+count = 6
+base = "Piste Boréale"
+alert = true
+alt_m = 1000
+roe = "restreintes"
+
+[[unit]]
+name = "Gepard"
+platform = "dbs:ground:gepard"
+side = "blue"
+nation = "RO"
+lat = 57.816
+lon = 26.995
+count = 2
+roe = "libres"
+
+[[unit]]
+name = "Mistral"
+platform = "dbs:ground:mistral-team"
+side = "blue"
+nation = "EE"
+lat = 57.838
+lon = 26.995
+count = 2
+roe = "libres"
+
+[[formation]]
+name = "Compagnie CV90"
+formation = "dbs:formation:ee-cv9035nl-company"
+side = "blue"
+nation = "EE"
+lat = 57.826
+lon = 27.066
+heading = 95
+roe = "libres"
+
+[[unit]]
+name = "PC Boréal"
+platform = "dbs:facility:command-bunker"
+side = "blue"
+lat = 57.811
+lon = 26.971
+roe = "tenues"
+
+[[unit]]
+name = "Orlan"
+platform = "dbs:aircraft:orlan-10"
+side = "red"
+nation = "RU"
+count = 2
+base = "Piste Grenat"
+alert = true
+alt_m = 1300
+
+[[unit]]
+name = "Lancet"
+platform = "dbs:ground:lancet-launcher"
+side = "red"
+nation = "RU"
+lat = 57.857
+lon = 27.198
+roe = "restreintes"
+
+[[unit]]
+name = "Geran"
+platform = "dbs:ground:geran-2-launcher"
+side = "red"
+nation = "RU"
+lat = 57.812
+lon = 27.238
+count = 3
+roe = "restreintes"
+
+[[unit]]
+name = "Gerbera"
+platform = "dbs:aircraft:gerbera"
+side = "red"
+nation = "RU"
+lat = 57.8
+lon = 27.2
+count = 8
+goto = [57.811, 26.971]
+alt_m = 700
+base = "Piste Grenat"
+roe = "tenues"
+
+[[unit]]
+name = "FPV Rouge"
+platform = "dbs:aircraft:fpv-ru"
+side = "red"
+nation = "RU"
+count = 8
+base = "Piste Grenat"
+alert = true
+alt_m = 250
+roe = "restreintes"
+
+[[unit]]
+name = "Msta"
+platform = "dbs:ground:2s19m2"
+side = "red"
+nation = "RU"
+lat = 57.854
+lon = 27.218
+count = 3
+roe = "restreintes"
+
+[[formation]]
+name = "Compagnie blindée rouge"
+formation = "dbs:formation:ru-t-72b3-company"
+side = "red"
+nation = "RU"
+lat = 57.834
+lon = 27.168
+heading = 267
+
+[[formation]]
+name = "Compagnie mécanisée rouge"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+nation = "RU"
+lat = 57.817
+lon = 27.182
+heading = 274
+
+[[unit]]
+name = "Pantsir"
+platform = "dbs:ground:pantsir-s1"
+side = "red"
+nation = "RU"
+lat = 57.856
+lon = 27.242
+roe = "libres"
+
+[[unit]]
+name = "Strela"
+platform = "dbs:ground:strela-10"
+side = "red"
+nation = "RU"
+lat = 57.805
+lon = 27.18
+count = 2
+roe = "libres"
+
+[[unit]]
+name = "Krasukha"
+platform = "dbs:ground:krasukha-4"
+side = "red"
+nation = "RU"
+lat = 57.866
+lon = 27.208
+emcon = "actif"
+
+[[unit]]
+name = "Pole"
+platform = "dbs:ground:pole-21"
+side = "red"
+nation = "RU"
+lat = 57.804
+lon = 27.227
+emcon = "actif"
+
+[[planned_target]]
+side = "blue"
+units = ["Pantsir", "Krasukha"]
+
+[[planned_target]]
+side = "red"
+units = ["PC Boréal"]
+
+[[mission]]
+name = "Observation Orlan"
+side = "red"
+kind = "reconnaissance"
+units = ["Orlan 1", "Orlan 2"]
+alt = 1300
+delay_min = 8
+zone = { lat = 57.851, lon = 27.023, radius_km = 4 }
+
+[[mission]]
+name = "Départ Lancet"
+side = "red"
+kind = "frappe"
+units = ["Lancet"]
+domains = ["terre"]
+alt = 1000
+delay_min = 60
+zone = { lat = 57.851, lon = 27.023, radius_km = 4 }
+
+[[mission]]
+name = "Vague Geran"
+side = "red"
+kind = "frappe"
+units = ["Geran 1", "Geran 2", "Geran 3"]
+domains = ["terre"]
+alt = 900
+zone = { lat = 57.811, lon = 26.971, radius_km = 5 }
+
+[[mission]]
+name = "Assaut des Pins"
+side = "red"
+kind = "attaque"
+units = ["Compagnie blindée rouge 01 T-72B3", "Compagnie blindée rouge 02 T-72B3", "Compagnie blindée rouge 03 T-72B3", "Compagnie blindée rouge 04 T-72B3", "Compagnie blindée rouge 05 T-72B3", "Compagnie blindée rouge 06 T-72B3", "Compagnie blindée rouge 07 T-72B3", "Compagnie blindée rouge 08 T-72B3", "Compagnie blindée rouge 09 T-72B3", "Compagnie blindée rouge 10 T-72B3", "Compagnie mécanisée rouge 01 BMP-3", "Compagnie mécanisée rouge 02 BMP-3", "Compagnie mécanisée rouge 03 BMP-3", "Compagnie mécanisée rouge 04 BMP-3", "Compagnie mécanisée rouge 05 BMP-3", "Compagnie mécanisée rouge 06 BMP-3", "Compagnie mécanisée rouge 07 BMP-3", "Compagnie mécanisée rouge 08 BMP-3", "Compagnie mécanisée rouge 09 BMP-3", "Compagnie mécanisée rouge 10 BMP-3", "Compagnie mécanisée rouge 11 BMP-3"]
+zone = { lat = 57.826, lon = 27.086, radius_km = 3 }
+
+[[mission]]
+name = "Appui de la colonne rouge"
+side = "red"
+kind = "soutien"
+units = ["Msta 1", "Msta 2", "Msta 3"]
+supported = "Assaut des Pins"
+
+[[mission]]
+name = "Reconnaissance des Vigie"
+side = "blue"
+kind = "reconnaissance"
+units = ["Vigie TB2 1", "Vigie TB2 2"]
+alt = 1400
+zone = { lat = 57.843, lon = 27.153, radius_km = 4 }
+
+[[mission]]
+name = "Tenue du hameau"
+side = "blue"
+kind = "defense"
+units = ["Compagnie CV90 01 CV9035NL", "Compagnie CV90 02 CV9035NL", "Compagnie CV90 03 CV9035NL", "Compagnie CV90 04 CV9035NL", "Compagnie CV90 05 CV9035NL", "Compagnie CV90 06 CV9035NL", "Compagnie CV90 07 CV9035NL", "Compagnie CV90 08 CV9035NL", "Compagnie CV90 09 CV9035NL", "Compagnie CV90 10 CV9035NL", "Compagnie CV90 11 CV9035NL", "Compagnie CV90 12 CV9035NL", "Compagnie CV90 13 CV9035NL", "Compagnie CV90 14 CV9035NL"]
+zone = { lat = 57.826, lon = 27.066, radius_km = 3 }
+
+[[mission]]
+name = "Appui K9"
+side = "blue"
+kind = "soutien"
+units = ["K9 1", "K9 2", "K9 3", "K9 4"]
+supported = "Tenue du hameau"
+delay_min = 9
+
+[[mission]]
+name = "Recherche Hero"
+side = "blue"
+kind = "frappe"
+units = ["Hero"]
+domains = ["terre"]
+alt = 1000
+zone = { lat = 57.834, lon = 27.197, radius_km = 7 }
+
+[[mission]]
+name = "Recherche Harop"
+side = "blue"
+kind = "frappe"
+units = ["Harop"]
+domains = ["terre"]
+alt = 1000
+zone = { lat = 57.854, lon = 27.218, radius_km = 5 }
+
+[[mission]]
+name = "Patrouille Sting"
+side = "blue"
+kind = "patrouille-aerienne"
+units = ["Sting 1", "Sting 2", "Sting 3", "Sting 4", "Sting 5", "Sting 6"]
+alt = 1100
+zone = { lat = 57.814, lon = 27.022, radius_km = 5 }
+
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Mettez en pause (Espace). Ouvrez Missions et objectifs (F11). Le hameau des Pins et les deux pistes sont des lieux inventés pour ce scénario."
+en = "Pause (Space). Open Missions and Objectives (F11). Pine Hamlet and both airstrips are invented locations for this scenario."
+
+[[event]]
+name = "Reconnaissance"
+trigger = { type = "time", after_min = 2 }
+activate = ["Reconnaissance des Vigie"]
+[event.message]
+fr = "La mission des Vigie TB2 démarre. Ouvrez la liste des pistes pour suivre la reconnaissance."
+en = "The Vigie TB2 mission is starting. Open the track list to follow the reconnaissance."
+
+[[event]]
+name = "Pistes et appui K9"
+trigger = { type = "time", after_min = 13 }
+[event.message]
+fr = "Dès qu’un contact est identifié, vérifiez le type, l’âge et l’incertitude de sa piste. Dans la vue de l’appui, vérifiez quel contact la batterie K9 a reçu."
+en = "Once a contact has been identified, check the track type, age and uncertainty. In the fire support view, check which contact the K9 battery has received."
+
+[[event]]
+name = "Munitions rôdeuses"
+trigger = { type = "time", after_min = 35 }
+reinforce = ["Hero", "Harop"]
+activate = ["Recherche Hero", "Recherche Harop"]
+[event.message]
+fr = "Suivez Hero et Harop dans le journal des tirs. L’interface distingue l’ordre, la recherche et la cible retenue par le moteur."
+en = "Follow Hero and Harop in the firing log. The interface distinguishes the order, the search and the game’s target selection."
+
+[[event]]
+name = "Veille du secteur arrière"
+trigger = { type = "time", after_min = 88 }
+activate = ["Patrouille Sting"]
+[event.message]
+fr = "Les Sting prennent leur secteur. Repérez aussi l’état des Gepard et des équipes Mistral."
+en = "The Stings take up their sector. Check the Gepards and Mistral teams as well."
+
+[[event]]
+name = "Vague de drones"
+trigger = { type = "time", after_min = 105, jitter_min = 8 }
+activate = ["Vague Geran"]
+reinforce = ["Geran", "Gerbera"]
+[event.message]
+fr = "Des drones et des leurres entrent en jeu. Comparez les pistes et les interceptions dans le journal."
+en = "Drones and decoys enter play. Compare their tracks and interceptions in the log."
+
+[[event]]
+name = "Brouillage"
+trigger = { type = "time", after_min = 125 }
+[event.message]
+fr = "Ouvrez les couches de brouillage et le journal. Comparez les indications de liaison des drones et l’état de l’émetteur repéré dans le jeu."
+en = "Open the jamming layers and the log. Compare the drones’ link indications and the status of the emitter identified in the game."
+
+[[event]]
+name = "Assaut du hameau"
+trigger = { type = "time", after_min = 175, jitter_min = 5 }
+activate = ["Assaut des Pins", "Appui de la colonne rouge"]
+reinforce = ["Compagnie blindée rouge", "Compagnie mécanisée rouge"]
+[event.message]
+fr = "Les formations rouges entrent en jeu. Sélectionnez un FPV, puis donnez l’ordre Attaquer sur un blindé identifié de l’assaut. Consultez le journal pour connaître le résultat."
+en = "The red formations enter play. Select an FPV drone, then use Attack on an identified armoured vehicle in the assault. Check the log for the result."
+
+[[event]]
+name = "Fin prochaine"
+trigger = { type = "time", after_min = 350 }
+[event.message]
+fr = "Il reste dix minutes. Ouvrez les objectifs et le journal, puis comparez-les au débriefing."
+en = "Ten minutes remain. Open the objectives and the log, then compare them with the debrief."
+
+[briefing.blue]
+fr = '''
+**Situation.** Juillet 2027, crise fictive. Le PC Boréal coordonne la défense du hameau des Pins dans un secteur de jeu du sud-est de l’Estonie.
+
+**Moyens.** Les Vigie TB2 et la batterie K9 assurent l’observation et l’appui. Hero, Harop et FPV complètent la dotation. Sting, Gepard et Mistral couvrent le secteur. La compagnie CV90 tient le hameau.
+
+**Objectifs.** Préserver le PC et les K9, interdire le hameau à la colonne et détruire la défense mobile désignée.
+
+**Variante.** Les missions bleues sont déjà préparées. Les FPV demandent un ordre de jeu explicite.
+'''
+en = '''
+**Situation.** July 2027, a fictional crisis. Boreal Command coordinates the defence of Pine Hamlet in a game sector in southeastern Estonia.
+
+**Forces.** The Vigie TB2 drones and the K9 battery provide observation and support. Hero, Harop and FPV drones round out the force. Stings, Gepards and Mistral teams cover the sector. The CV90 company holds the hamlet.
+
+**Objectives.** Protect the command post and the K9s, deny the hamlet to the column and destroy the designated mobile air defence.
+
+**Variant.** Blue missions are prepared. FPV drones need an explicit game order.
+'''
+
+[briefing.red]
+fr = '''
+**Situation.** Dans cette crise fictive, votre camp reçoit une vague de drones puis les deux compagnies de la colonne.
+
+**Objectifs.** Prendre le hameau des Pins et détruire la batterie K9.
+'''
+en = '''
+**Situation.** In this fictional crisis, your side receives a drone wave, followed by the column’s two companies.
+
+**Objectives.** Capture Pine Hamlet and destroy the K9 battery.
+'''
