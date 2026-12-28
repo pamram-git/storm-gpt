@@ -2097,6 +2097,40 @@ fn hard_protection_stops_most_missiles_and_era_eats_a_single_charge() {
     assert!(matches!(r, HitResult::Hit { armour, .. } if (armour - 0.5).abs() < 1e-9), "{r:?}");
 }
 
+/// Registry 24.20 (P, 28/12/2026): an FPV drone that reaches an armoured vehicle destroys a tank one
+/// time in three and a carrier 45 % of the time, whatever its armour; hits add up.
+#[test]
+fn fpv_effects_on_armour_follow_their_own_odds() {
+    use super::combat::{self as cb, HitResult, Round, VClass};
+    let shot = |id: u32| cb::Shot { id, shooter: UnitId(1), target: UnitId(2), model: 0, round: Round::Heat, fired: Tick(0), impact: Tick(1), p_hit: 1.0, range: 0.0, hull_down: false };
+    let mut e = Engine::new(1);
+    e.spawn(UnitSpec { id: UnitId(2), side: 1, platform: 0, lat: 0.95, lon: 0.35, alt: 0.0, hdg: 0.0, max_speed: 15.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
+    let base = e.unit(UnitId(2)).unwrap();
+    let mut m = test_atgm_model();
+    m.name = super::fpv::ARMOUR_MODEL.into();
+    let n = 4000_u32;
+    for (class, want) in [(VClass::Tank { carousel: true }, cb::FPV_KILL_TANK), (VClass::Carrier, cb::FPV_KILL_CARRIER)] {
+        let (mut first, mut hits, mut id) = (0, 0, 0);
+        for _ in 0..n {
+            let (mut tv, mut u) = (test_vehicle(0), base);
+            tv.class = class;
+            tv.era = Some(cb::Era::Heavy);
+            tv.era_left = [20; 7];
+            let mut k = 0;
+            while u.alive {
+                id += 1;
+                k += 1;
+                assert!(matches!(cb::resolve(7, &shot(id), &m, None, &mut u, &mut tv, true), HitResult::Hit { face: 6, era: false, .. }));
+            }
+            hits += k;
+            if k == 1 { first += 1; }
+        }
+        let (first, mean) = (f64::from(first) / f64::from(n), f64::from(hits) / f64::from(n));
+        println!("{class:?}: {first:.3} at the first hit, {mean:.2} hits per kill, {:.1} drones by day", mean / 0.3);
+        assert!((first - want).abs() < 0.03, "{class:?} {first}");
+    }
+}
+
 /// Shooter (id 1, side 0) and target (id 2, side 1) on flat ground, `km` apart, the target
 /// showing the given face angle; shooter armed with a gun and a missile.
 fn duel(km: f64, target_hdg: f64, carousel: bool, seed: u64) -> Engine {

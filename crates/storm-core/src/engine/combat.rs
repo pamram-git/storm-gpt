@@ -471,12 +471,15 @@ pub fn resolve(seed: u64, shot: &Shot, m: &DirectModel, s: Option<&Unit>, tg: &m
     tv.damage.hits += 1;
     let rel = s.map_or(0.0, |s| math::wrap_pi(bearing(tg, s) - tg.hdg));
     let turret = tv.turret_h > 0.0 && (shot.hull_down || e(2) < tv.turret_h / (tv.hull_h + tv.turret_h));
-    let (face, ob) = face_of(rel, turret, missile && m.top_attack);
+    // An FPV drone is steered onto a weak spot from above: the roof, past the reactive armour
+    // (hypothesis H, P, 28/12/2026; its effects have their own odds, see `effect_of_fpv`).
+    let fpv = m.name == super::fpv::ARMOUR_MODEL;
+    let (face, ob) = face_of(rel, turret, fpv || missile && m.top_attack);
     let kinetic = matches!(shot.round, Round::Sabot | Round::Ap);
     let mut armour = if kinetic || shot.round == Round::He { tv.ke[face] } else { tv.ce[face] } / math::cos(ob).max(0.5);
     // Reactive armour: a brick where the round strikes, with the chance of its coverage.
     let mut era = false;
-    if let Some(x) = tv.era && matches!(shot.round, Round::Sabot | Round::Heat | Round::Missile) {
+    if let Some(x) = tv.era && !fpv && matches!(shot.round, Round::Sabot | Round::Heat | Round::Missile) {
         let (ke_eff, ce_eff) = x.effect();
         let eff = if kinetic { if m.anti_era { 0.5 * ke_eff } else { ke_eff } } else if m.tandem { 0.0 } else { ce_eff };
         let brick = e(3) < f64::from(tv.era_left[face]) / 20.0;
@@ -485,12 +488,34 @@ pub fn resolve(seed: u64, shot: &Shot, m: &DirectModel, s: Option<&Unit>, tg: &m
     }
     let pen = penetration(m, shot.round, shot.range);
     let margin = if armour > 0.0 { pen / armour } else { 10.0 };
-    let effect = effect_of(tv, face, margin, &e);
+    let effect = if fpv { effect_of_fpv(tv, &e) } else { effect_of(tv, face, margin, &e) };
     match effect {
         Effect::Killed | Effect::Exploded => { tg.alive = false; tg.spd = 0.0; }
         _ => if tv.damage.immobilised { tg.max_speed = 0.0; tg.spd = 0.0; tg.task = super::Task::Idle; }
     }
     HitResult::Hit { face: face as u8, pen, armour, era, effect }
+}
+
+/// Chance that an FPV drone which reaches a tank destroys it (hypothesis H, P, 28/12/2026). With
+/// the chance to reach it (`fpv::DAY_SUCCESS`), about ten drones per tank, the order of magnitude
+/// published for Ukraine (RUSI, February 2025; R. Lee, Foreign Policy, 9 April 2024).
+pub const FPV_KILL_TANK: f64 = 1.0 / 3.0;
+/// Same for a carrier or an infantry fighting vehicle (hypothesis H, P, 28/12/2026).
+pub const FPV_KILL_CARRIER: f64 = 0.45;
+
+/// Effect of an FPV drone on an armoured vehicle: destroyed with the odds above, else damaged at
+/// random; the crew lost over several hits ends by putting the vehicle out.
+fn effect_of_fpv(tv: &mut Vehicle, e: &dyn Fn(u64) -> f64) -> Effect {
+    let d = &mut tv.damage;
+    let pk = if matches!(tv.class, VClass::Tank { .. }) { FPV_KILL_TANK } else { FPV_KILL_CARRIER };
+    if e(6) < pk { return Effect::Killed; }
+    let (mobility, weapons, optics, crew) = (e(7) < 0.3, e(8) < 0.3, e(9) < 0.2, e(10) < 0.3);
+    d.immobilised |= mobility;
+    d.weapons_out |= weapons;
+    d.optics_out |= optics;
+    if crew { d.crew_lost += 1; }
+    if d.crew_lost >= tv.crew { return Effect::Killed; }
+    if mobility || weapons || optics || crew { Effect::Damaged } else { Effect::None }
 }
 
 /// Effect behind the armour from the margin of penetration (decision 7 of lot P6).

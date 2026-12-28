@@ -7,14 +7,15 @@ use super::{Engine, Rate, Task, Unit, UnitId, combat, motion, sense, support, we
 use crate::rng::{Stream, uniform};
 use crate::time::Tick;
 
-/// Hypothesis H, lot blocages 1: daylight success chance.
-const DAY_SUCCESS: f64 = 0.4;
+/// Hypothesis H (P, 28/12/2026; 0.4 before): daylight chance to reach the target, the middle of the
+/// 20 to 40 % of the RUSI (Tactical Developments During the Third Year, February 2025).
+const DAY_SUCCESS: f64 = 0.3;
 /// Hypothesis H, lot blocages 1: multiplier in darkness.
 const NIGHT_MULTIPLIER: f64 = 0.5;
 /// Use the existing contact-action radius to resolve arrival on the map.
 const ARRIVAL: f64 = weapons::RAM_RADIUS;
 /// Name of the direct-fire model an FPV success uses against an armoured vehicle (the scenario
-/// adds it from the RPG-7 of the base): penetration against the face struck, as a direct hit.
+/// adds it from the RPG-7 of the base); its effects have their own odds (`combat::effect_of_fpv`).
 pub const ARMOUR_MODEL: &str = "FPV";
 
 impl Engine {
@@ -104,7 +105,7 @@ impl Engine {
     }
 
     /// A success against a tank or a carrier: a shaped-charge round that has hit, resolved by the
-    /// direct-fire chain (armour of the face, reactive armour). False for any other target.
+    /// direct-fire chain with the odds of an FPV drone. False for any other target.
     fn fpv_on_armour(&mut self, t: Tick, u: &Unit, target: &Unit) -> bool {
         let armoured = self.world.resource::<combat::Vehicles>().0.get(&target.id).is_some_and(|v| !matches!(v.class, combat::VClass::Light));
         let model = self.world.resource::<combat::DirectModels>().0.iter().position(|m| m.name == ARMOUR_MODEL);
@@ -189,7 +190,7 @@ mod tests {
 
     #[test]
     fn fpv_consumes_the_drone_and_uses_the_damage_chain_on_daylight_success() {
-        let mut e = world(0.2, 0.4, false, 150.0);
+        let mut e = world(0.15, 0.3, false, 150.0);
         e.run_until(Tick(200)); // No implicit attack.
         assert!(result(&e).is_empty());
         assert!(e.unit(FPV).unwrap().alive);
@@ -211,7 +212,7 @@ mod tests {
 
     #[test]
     fn fpv_night_halves_the_chance_and_a_miss_still_consumes_the_drone() {
-        for (min, max, night, hit) in [(0.2, 0.4, true, false), (0.0, 0.2, true, true), (0.4, 1.0, false, false)] {
+        for (min, max, night, hit) in [(0.15, 0.3, true, false), (0.0, 0.15, true, true), (0.3, 1.0, false, false)] {
             let mut e = world(min, max, night, 0.0);
             e.submit(Command::Attack { unit: FPV, contact: CONTACT });
             e.run_until(Tick(300));
@@ -223,7 +224,7 @@ mod tests {
 
     #[test]
     fn fpv_order_ends_and_the_drone_is_kept_when_nothing_is_left_at_the_contact() {
-        let mut e = world(0.0, 0.2, false, 0.0);
+        let mut e = world(0.0, 0.15, false, 0.0);
         e.world.get_mut::<Unit>(e.index[&TARGET]).unwrap().alive = false;
         e.submit(Command::Attack { unit: FPV, contact: CONTACT });
         e.run_until(Tick(300));
@@ -236,7 +237,7 @@ mod tests {
     #[test]
     fn fpv_link_loss_cancels_the_attack_without_spending_the_drone() {
         use crate::engine::comms::{CommFit, CommModel, CommRole};
-        let mut e = world(0.0, 0.2, false, 600.0);
+        let mut e = world(0.0, 0.15, false, 600.0);
         let radio = e.add_comm_model(CommModel { name: "operator".into(), role: CommRole::Voice, family: 1,
             range: 100.0, quality: 1, latency: 2, beyond_los: false, secure: true,
             jam_resistant: false, lpi: false, band: (3e7, 3e8), ground_wave: false });
@@ -257,7 +258,7 @@ mod tests {
 
     #[test]
     fn fpv_fibre_range_blocks_arrival_even_inside_the_game_radius() {
-        let mut e = world(0.0, 0.2, false, 207.0);
+        let mut e = world(0.0, 0.15, false, 207.0);
         let fibre = e.add_comm_model(crate::engine::comms::fiber_link(200.0));
         e.fit_comms(FPV, vec![crate::engine::comms::CommFit { model: fibre, relay: false }]).unwrap();
         e.set_link_drone(FPV);

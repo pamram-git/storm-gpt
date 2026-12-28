@@ -35,7 +35,7 @@ lon = 20.0
     let id = |name| UnitId(*probe.names.iter().find(|(_, n)| n.as_str() == name).unwrap().0);
     let fpv = id("Test FPV");
     let target = id("Test ground target");
-    let seed = (0..100).find(|&seed| uniform(seed, Stream::Fpv, u64::from(fpv.0), u64::from(target.0), 0) < 0.4).unwrap();
+    let seed = (0..100).find(|&seed| uniform(seed, Stream::Fpv, u64::from(fpv.0), u64::from(target.0), 0) < 0.3).unwrap();
     let mut loaded = load_seed(seed);
     let e = &mut loaded.engine;
     let launcher = &e.arsenal(fpv).unwrap().launchers[0];
