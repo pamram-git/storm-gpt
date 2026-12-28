@@ -37,8 +37,8 @@ fn run(foes: u32) -> Engine {
     let ours: Vec<UnitId> = (0..3).map(|k| spawn(&mut e, 20 + k, 1, 55.20, 20.0 + 0.01 * f64::from(k))).collect();
     e.add_formation("Assaut", ours);
     // Registry 26.37: the enemy counted is the one in the 3 km zone of the objective, so the
-    // enemy tanks stand inside it (250 m apart, 2.8 km for twelve).
-    for k in 0..foes { spawn(&mut e, 50 + k, 0, 55.30, 20.0 + 0.004 * f64::from(k)); }
+    // enemy tanks stand inside it (190 m apart, 2.5 km for fourteen).
+    for k in 0..foes { spawn(&mut e, 50 + k, 0, 55.30, 20.0 + 0.003 * f64::from(k)); }
     e.add_objective(Objective { id: 1, side: 1, name: "Prendre la crete".into(), kind: ObjectiveKind::Take { zone: Zone { lat: 55.30 * DEG, lon: 20.0 * DEG, radius: 3_000.0 } }, value: 10.0, phase: 1 }).unwrap();
     e.spawn(UnitSpec { id: UnitId(1), side: 1, platform: 60, lat: 55.25 * DEG, lon: 20.3 * DEG, alt: 8000.0, hdg: 0.0, max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
     attach(&mut e, 1, Config { doctrine: Doctrine::Russia, profile: Profile::Aggressive, difficulty: Difficulty::Expert });
@@ -60,8 +60,10 @@ fn an_attack_under_way_holds_above_the_threshold_and_stops_below() {
     // attack was called off before lot M25), above the 0.63 that keeps it (point 26.30: 0.3 of the ratio).
     let held = run(3);
     assert!(!has(&held, "@ai.attack_aborted") && !has(&held, "@ai.mission_cancelled"), "{}", log(&held));
-    // 3 against 12: called off.
-    let off = run(12);
+    // 3 against 14: called off. P45 (28/12/2026): 14 rather than 12. Twelve tanks gave a ratio of
+    // 0.62 for 0.63 only because the picture opened a duplicate contact the commander counted as a
+    // thirteenth enemy; with one contact per tank, twelve give about 0.67 and the attack holds.
+    let off = run(14);
     assert!(has(&off, "@ai.attack_aborted|"), "{}", log(&off));
 }
 
@@ -81,12 +83,12 @@ fn a_formation_in_the_zone_of_its_attack_holds_it() {
 /// required to launch a new one.
 #[test]
 fn an_attack_called_off_resumes_when_the_ratio_rises_again() {
-    let mut e = run(12);
+    let mut e = run(14);
     assert!(has(&e, "@ai.attack_aborted|"), "{}", log(&e));
     assert!(!has(&e, "@ai.attack_resumed|"), "{}", log(&e));
-    // Ten of the twelve enemy tanks leave the zone (40 km south-east, beyond the airborne radar
+    // Twelve of the fourteen enemy tanks leave the zone (40 km south-east, beyond the airborne radar
     // and the memory of the commander): 3 against 2.
-    for k in 0..10 { e.submit(storm_core::engine::Command::Goto { unit: UnitId(50 + k), lat: 54.95 * DEG, lon: 20.6 * DEG, speed: 15.0 }); }
+    for k in 0..12 { e.submit(storm_core::engine::Command::Goto { unit: UnitId(50 + k), lat: 54.95 * DEG, lon: 20.6 * DEG, speed: 15.0 }); }
     e.run_until(Tick(4 * 3600 * 100));
     assert!(has(&e, "@ai.attack_resumed|Prendre la crete|"), "{}", log(&e));
 }
