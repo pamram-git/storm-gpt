@@ -200,14 +200,14 @@ Never need to switch off: combat air patrol, route patrol, reconnaissance, airbo
 **Limits**: fuel consumption at low altitude is much higher; a short-range aircraft may reach its bingo before the target.
 :::
 
-:::fiche Attack profile: pop-up for release
-**Trigger**: aircraft in low penetration that has, against its targets, only free-fall or gliding bombs left, arrived at their published range plus 3 km.
-**What the unit does**: it climbs back to the mission altitude to release (pop-up), then the profile continues. Bomb release is allowed once the aircraft reaches 90% of the mission altitude (STORM hypothesis). A direct attack order also waits, with an entry in the decision log.
-**Values**: 3 km before the published range of the bomb.
-**Setting**: as above.
+:::fiche Attack profile: release altitude
+**Trigger**: only free-fall or gliding bombs remain for the mission's targets. The rule applies from the start of the attack leg if the aircraft begins with this loadout.
+**What the unit does**: it keeps or resumes the altitude ordered by its flight plan. The attack profile can still steer it around an obstacle.
+**Values**: STORM game assumption. Bomb release is allowed once the aircraft reaches 90% of the mission altitude. The aircraft starts to climb as soon as the remaining loadout meets the rule.
+**Setting**: as above. The release threshold still applies when the attack profile is off.
 **AI**: on.
-**Log**: “Aircraft {0}: pop-up to release its bombs, target at {1} km.”; at the end: “Aircraft {0}: attack profile over (out of the threat).” or “(attack leg over).”
-**Limits**: an evasion interrupts the profile, which resumes after it; the return to base ends it.
+**Log**: “Aircraft {0}: using its mission altitude for bomb release.” For a pending explicit order: “Aircraft {0}: waiting for its bomb release altitude.”
+**Limits**: an evasion interrupts the profile, which resumes afterward. Returning to base ends it.
 :::
 
 :::conseil

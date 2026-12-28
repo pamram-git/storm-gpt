@@ -32,8 +32,8 @@
 //!   steers around the known air defence bubbles that do not cover its target (reach plus
 //!   `THREAT_MARGIN`, when the detour adds less than `DETOUR_MAX`), goes down to `LOW_AGL` above the
 //!   ground (terrain following, ground read `TF_AHEAD` ahead) within `LOW_INGRESS` of any bubble's
-//!   edge, and climbs back to its mission altitude for release (pop-up) when only free-fall or
-//!   gliding bombs are left for its targets, within their range plus `POPUP_LEAD`.
+//!   edge. Once only bombs are left for its targets, it flies the ordered altitude instead.
+//!   This loadout rule also holds from the start of the attack leg on a bombs-only mission (H).
 //!
 //! Physics behind the crank and the notch (point 7.2, same rules for every side):
 //! - a radar-guided air-to-air missile fired by an aircraft gets its course updates (and a
@@ -59,7 +59,7 @@
 //!
 //! Hypotheses (H): `GIMBAL`, `CRANK_ANGLE`, `TACTICAL_N`, `NOTCH_BELOW`, `NOTCH_FLOOR`,
 //! `SEEKER_NOTCH_LOSS`, `AIR_THREAT`, `ESM_THREAT`, `THREAT_MARGIN`, `AEW_RANGE`, `LOW_INGRESS`,
-//! `LOW_AGL`, `TF_AHEAD`, `POPUP_LEAD`, `DETOUR_MAX`, `DETOUR_CLEAR`, `FIRE_LEAD`, `EMCON_HOLD`, the reaches assumed for
+//! `LOW_AGL`, `TF_AHEAD`, `DETOUR_MAX`, `DETOUR_CLEAR`, `FIRE_LEAD`, `EMCON_HOLD`, the reaches assumed for
 //! unidentified defences, the reach of a battery known only by its command post or radar (TA-05), the defaults (`DEFAULTS`).
 
 use super::ai::{Decision, Level};
@@ -177,8 +177,6 @@ pub const LOW_AGL: f64 = 100.0;
 pub const MIN_SAFE_AGL: f64 = 150.0;
 /// Distances ahead at which the terrain is read for terrain following (m, H).
 pub const TF_AHEAD: [f64; 3] = [0.0, 2_000.0, 5_000.0];
-/// Pop-up starts this far beyond the published range of the bombs (m, H).
-pub const POPUP_LEAD: f64 = 3_000.0;
 /// A detour around a bubble is flown when it adds less than this share of the direct way (H).
 pub const DETOUR_MAX: f64 = 1.5;
 /// The detour is flown along the tangent to the bubble (reach and margin) grown by this factor (H).
@@ -204,7 +202,8 @@ pub struct Notch { pub munition: u32, pub hdg: f64, pub alt: Option<f64>, pub si
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Silent { pub restore: Emcon, pub lit: bool, pub why: u8, pub contact: u32, pub lat: f64, pub lon: f64, pub r: f64, pub seen: Tick }
 
-/// A strike aircraft on its attack profile.
+/// A strike aircraft on its attack profile. The saved `popup` flag now means
+/// that the aircraft is flying the ordered altitude for bomb release.
 #[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Profile { pub low: bool, pub popup: bool, pub hdg: Option<f64>, pub detour: Option<u32> }
 
@@ -692,7 +691,6 @@ impl Engine {
 
     fn run_profiles(&mut self, t: Tick, air: &[Unit], threats: &mut BTreeMap<u8, Threats>, bats: &mut BTreeMap<u8, Vec<Bubble>>) {
         let mut types: Option<BTreeMap<u32, (f64, bool)>> = None;
-        let wmodels = self.world.resource::<super::weapons::WeaponModels>().0.clone();
         let mut keep: BTreeSet<UnitId> = BTreeSet::new();
         for u in air {
             if !self.world.resource::<AirTactics>().enabled(u.side, u.id, PROFILE) { continue; }
@@ -768,18 +766,23 @@ impl Engine {
             }
             let near_bubble = bubbles.iter().filter(|b| super::motion::distance(u.lat, u.lon, b.lat, b.lon) <= b.r + LOW_INGRESS)
                 .min_by(|a, b| a.contact.cmp(&b.contact)).copied();
-            // Pop-up: only free-fall or gliding bombs left for the targets, within their range.
-            let ars = self.world.resource::<super::weapons::Arsenals>().0.get(&u.id).cloned().unwrap_or_default();
-            let dis: Vec<usize> = [(SURFACE, 1usize), (LAND, 2usize)].iter().filter(|(b, _)| domains & b != 0).map(|(_, d)| *d).collect();
-            let strike_w: Vec<&WeaponModel> = ars.launchers.iter().map(|l| l.weapon).chain(ars.stores.iter().map(|s| s.weapon)).filter(|w| ars.rounds(*w) > 0)
-                .filter_map(|w| wmodels.get(w as usize)).filter(|m| m.decoy.is_none() && dis.iter().any(|&d| m.range_max[d] > 0.0)).collect();
-            let bombs_only = !strike_w.is_empty() && strike_w.iter().all(|m| m.kind == WeaponKind::Bomb);
-            let bomb_reach = strike_w.iter().map(|m| dis.iter().map(|&d| m.range_max[d]).fold(0.0, f64::max)).fold(0.0, f64::max);
-            let popup = bombs_only && d_t <= bomb_reach + POPUP_LEAD;
-            let low = near_bubble.is_some();
+            // STORM assumption: a bombs-only attack leg flies at the ordered altitude.
+            // If the loadout changes in flight, remove the low-altitude override immediately.
+            let popup = self.world.resource::<super::weapons::Arsenals>().0.get(&u.id).is_some_and(|ars| {
+                let models = &self.world.resource::<super::weapons::WeaponModels>().0;
+                let mut relevant = ars.launchers.iter().map(|l| l.weapon)
+                    .chain(ars.stores.iter().map(|s| s.weapon))
+                    .filter(|&w| ars.rounds(w) > 0)
+                    .filter_map(|w| models.get(w as usize))
+                    .filter(|m| m.decoy.is_none() && ((domains & SURFACE != 0 && m.range_max[1] > 0.0)
+                        || (domains & LAND != 0 && m.range_max[2] > 0.0)))
+                    .peekable();
+                relevant.peek().is_some() && relevant.all(|m| m.kind == WeaponKind::Bomb)
+            });
+            let low = near_bubble.is_some() && !popup;
             let was = self.world.resource::<AirTactics>().profiles.get(&u.id).copied();
             let now = Profile { low, popup, hdg, detour };
-            if !low && hdg.is_none() {
+            if !low && !popup && hdg.is_none() {
                 if let Some(p) = was {
                     self.world.resource_mut::<AirTactics>().profiles.remove(&u.id);
                     if p.low || p.detour.is_some() { self.note_tactic(t, u.side, msg("air.profile_end", &[&u.id.0, &"~air.why.threat_left"])); }
@@ -795,9 +798,8 @@ impl Engine {
                 self.note_tactic(t, u.side, msg("air.profile_low", &[&u.id.0, &b.contact, &km, &agl]));
             }
             if let Some(c) = detour && detour != was_detour { self.note_tactic(t, u.side, msg("air.profile_detour", &[&u.id.0, &c])); }
-            if popup && !was_popup && low {
-                let km = format!("{:.0}", d_t / 1000.0);
-                self.note_tactic(t, u.side, msg("air.profile_popup", &[&u.id.0, &km]));
+            if popup && !was_popup {
+                self.note_tactic(t, u.side, msg("air.profile_release", &[&u.id.0]));
             }
         }
         // Aircraft that left their attack leg: the profile ends.
@@ -808,7 +810,7 @@ impl Engine {
             let still = self.world.resource::<AirTactics>().profiles.contains_key(&id);
             if !still { continue; }
             self.world.resource_mut::<AirTactics>().profiles.remove(&id);
-            if p.low || p.detour.is_some() { self.note_tactic(t, u.side, msg("air.profile_end", &[&id.0, &"~air.why.leg_over"])); }
+            if p.low || p.popup || p.detour.is_some() { self.note_tactic(t, u.side, msg("air.profile_end", &[&id.0, &"~air.why.leg_over"])); }
         }
     }
 }

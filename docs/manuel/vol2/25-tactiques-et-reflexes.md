@@ -200,13 +200,13 @@ N'ont jamais besoin de couper : patrouille aérienne, patrouille sur route, reco
 **Limites** : la consommation à basse altitude est bien plus forte ; un avion à court rayon d'action peut atteindre son bingo avant la cible.
 :::
 
-:::fiche Profil d'attaque : ressource pour le largage
-**Déclenchement** : avion en pénétration basse qui n'a plus, contre ses cibles, que des bombes lisses ou planantes, arrivé à leur portée publiée plus 3 km.
-**Ce que fait l'unité** : il remonte à l'altitude de la mission pour larguer (ressource), puis le profil se poursuit. Le largage est autorisé à partir de 90 % de l’altitude de mission (hypothèse STORM). Un ordre direct attend lui aussi, avec un message dans le journal des décisions.
-**Valeurs** : 3 km avant la portée publiée de la bombe.
-**Réglage** : comme ci-dessus.
-**IA** : actif.
-**Journal** : « Aéronef {0} : ressource pour le largage des bombes, cible à {1} km. » ; à la fin : « Aéronef {0} : fin du profil d'attaque (hors de la menace). » ou « (fin de la phase d'attaque). »
+:::fiche Profil d'attaque : altitude de largage
+**Déclenchement** : il ne reste que des bombes lisses ou planantes pour les cibles de la mission. La règle s’applique dès le début de la phase d’attaque si c’est le cas au départ.
+**Ce que fait l'unité** : elle garde ou reprend l’altitude prévue au plan de vol. Le contournement du profil d’attaque reste actif.
+**Valeurs** : hypothèse STORM. Le largage est autorisé à partir de 90 % de l’altitude de mission. La remontée commence dès que la dotation restante répond à la règle.
+**Réglage** : comme ci-dessus. Le seuil de largage s’applique aussi lorsque le profil d’attaque est désactivé.
+**IA** : active.
+**Journal** : « Aéronef {0} : altitude de mission pour le largage des bombes. » Pour un ordre explicite en attente : « Aéronef {0} : attend son altitude de largage. »
 **Limites** : une esquive interrompt le profil, qui reprend après elle ; le retour à la base y met fin.
 :::
 

@@ -3126,6 +3126,7 @@
 "air.profile_low" = "Aéronef {0} : descente à {3} m du sol, défense sol-air connue (C{1}) à {2} km."
 "air.profile_detour" = "Aéronef {0} : route d'approche contournant la défense sol-air connue (C{1})."
 "air.profile_popup" = "Aéronef {0} : ressource pour le largage des bombes, cible à {1} km."
+"air.profile_release" = "Aéronef {0} : altitude de mission pour le largage des bombes."
 "air.release_wait" = "Aéronef {0} : attend son altitude de largage."
 "air.profile_end" = "Aéronef {0} : fin du profil d'attaque ({1})."
 "air.why.autonomous" = "autonome (autodirecteur accroché)"

@@ -247,16 +247,16 @@ fn strike_world(seed: u64, profile: bool) -> Engine {
     let mut e = Engine::new(seed);
     let f = e.add_air_model(crate::flight::test_fighter());
     let big = e.add_sensor_model(radar(250_000.0, false));
-    let bomb = WeaponModel { name: "bomb".into(), kind: WeaponKind::Bomb, range_min: [0.0; 4], range_max: [0.0, 10_000.0, 10_000.0, 0.0], speed: 250.0,
+    let rocket = WeaponModel { name: "test rocket".into(), kind: WeaponKind::Rocket, range_min: [0.0; 4], range_max: [0.0, 10_000.0, 10_000.0, 0.0], speed: 250.0,
         explosive: 200.0, pok: [0.0; 4], needs_channel: false, kin: None, profile: msl::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 },
         stage: None, seeker: None, lethal_radius: 20.0, decoy: None, cep: [10.0, 0.0], rounds: 1, torpedo: None, wire: false, damage: 50.0, rcs: 0.1 };
-    let wb = e.add_weapon_model(bomb);
+    let w = e.add_weapon_model(rocket);
     e.spawn(jet(1, 0, 55.0, 18.0, 6_000.0, 0.0, f)).unwrap();
     e.spawn(mover(9, 0, 55.0, 17.0, 3_000.0, 0.0, 0.0)).unwrap();
     e.spawn(mover(3, 1, 55.6, 18.0, 0.0, 0.0, 0.0)).unwrap();
     e.spawn(mover(4, 1, 56.4, 18.0, 0.0, 0.0, 0.0)).unwrap();
     e.fit_sensors(UnitId(9), vec![Fit { model: big, on: true }]).unwrap();
-    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wb, 2)], stores: vec![], channels: 0 }).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(w, 2)], stores: vec![], channels: 0 }).unwrap();
     if !profile { e.submit(Command::SetAirTactic { side: 0, unit: None, tactic: at::PROFILE as u8, on: Some(false) }); }
     e.define_mission(1, 0, "Frappe", MissionKind::Strike { zone: zone(56.4, 18.0, 10.0), domains: SURFACE, alt: 6_000.0 }).unwrap();
     e.submit(Command::AssignMission { unit: UnitId(1), mission: 1 });
@@ -280,7 +280,7 @@ fn fly_strike(e: &mut Engine, secs: u64) -> (f64, f64, bool) {
 }
 
 #[test]
-fn a_strike_flies_low_around_a_known_air_defence_and_pops_up_to_bomb() {
+fn a_strike_with_non_bomb_stores_flies_low_around_a_known_air_defence() {
     let mut e = strike_world(76, true);
     let (closest, lowest, there) = fly_strike(&mut e, 1500);
     assert!(said(&e, "@air.profile_low|1|"), "{:?}", e.decisions());
@@ -288,8 +288,6 @@ fn a_strike_flies_low_around_a_known_air_defence_and_pops_up_to_bomb() {
     assert!(closest > 45_000.0, "kept out of the bubble: {:.0} m", closest);
     assert!(lowest < 300.0, "terrain following at 100 m: {lowest:.0} m");
     assert!(there, "it reached its target");
-    run_s(&mut e, 30);
-    assert!(said(&e, "@air.profile_popup|1|"), "{:?}", e.decisions());
     // Without the profile: straight over the air defence, at the mission altitude.
     let mut plain = strike_world(76, false);
     let (closest, lowest, _) = fly_strike(&mut plain, 1500);
@@ -391,4 +389,43 @@ fn bomb_release_checks_automatic_salvos_and_leaves_unassigned_aircraft_alone() {
     assert!(e.assign(UnitId(1), None));
     run_s(&mut e, 1);
     assert!(e.engagements().iter().any(|ev| matches!(ev, Event::Launch { shooter: UnitId(1), .. })));
+}
+
+#[test]
+fn bomb_release_profile_holds_the_mission_altitude_from_the_start() {
+    let (mut e, _) = bomb_release_world();
+    e.set_mission_area(1, 0, Some((0.5 * DEG, 0.0)), None, None).unwrap();
+    let entity = e.index[&UnitId(1)];
+    e.world.get_mut::<Unit>(entity).unwrap().alt = 1_000.0;
+    run_s(&mut e, 5);
+    let aircraft = e.unit(UnitId(1)).unwrap();
+    assert!(aircraft.alt >= 900.0);
+    assert!(e.air_tactics().profiles[&aircraft.id].popup);
+    assert_eq!(e.decisions().iter().filter(|d| d.text == "@air.profile_release|1").count(), 1);
+}
+
+#[test]
+fn bomb_release_profile_resumes_the_ordered_altitude_when_the_loadout_changes() {
+    let (mut e, _) = bomb_release_world();
+    e.set_mission_area(1, 0, Some((0.5 * DEG, 0.0)), None, None).unwrap();
+    let id = UnitId(1);
+    let mut rocket = e.world.resource::<super::weapons::WeaponModels>().0[0].clone();
+    rocket.kind = WeaponKind::Rocket;
+    let rocket = e.add_weapon_model(rocket);
+    e.world.resource_mut::<super::weapons::Arsenals>().0.get_mut(&id).unwrap().launchers.push(launcher(rocket, 1));
+    run_s(&mut e, 2);
+    assert!(!said(&e, "@air.profile_release|"));
+
+    // Start from an already active low-altitude override without introducing a threat or a sensor.
+    e.world.resource_mut::<AirTactics>().profiles.insert(id, at::Profile {
+        low: true, popup: false, hdg: None, detour: None,
+    });
+    e.world.resource_mut::<super::weapons::Arsenals>().0.get_mut(&id).unwrap().launchers[1].ready = 0;
+    let low = e.unit(id).unwrap().alt;
+    run_s(&mut e, 5);
+
+    assert!(e.air_tactics().profiles[&id].popup, "the release profile starts far from the zone");
+    let aircraft = e.unit(id).unwrap();
+    assert!(aircraft.alt > low, "the aircraft follows its ordered altitude again");
+    assert_eq!(aircraft.cmd_alt, 1_000.0);
 }

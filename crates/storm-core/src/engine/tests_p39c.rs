@@ -53,7 +53,7 @@ fn battery_strike(seed: u64, rule: Option<bool>) -> Engine {
     let f = e.add_air_model(crate::flight::test_fighter());
     let tank = e.add_ground_model(crate::ground::test_tank());
     let big = e.add_sensor_model(radar(250_000.0));
-    let wb = e.add_weapon_model(bomb());
+    let wb = e.add_weapon_model(WeaponModel { kind: WeaponKind::Rocket, ..bomb() });
     e.spawn(jet(1, 55.0, 18.0, 6_000.0, f)).unwrap();
     e.spawn(UnitSpec { id: UnitId(9), side: 0, platform: 11, lat: 55.0 * DEG, lon: 17.0 * DEG, alt: 3_000.0, hdg: 0.0, max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();
     e.spawn(UnitSpec { id: UnitId(4), side: 1, platform: 6, lat: 56.4 * DEG, lon: 18.0 * DEG, alt: 0.0, hdg: 0.0, max_speed: 1.0, motion: Motion::Kinematic, spd: 0.0, fuel: 0.0, home: None }).unwrap();

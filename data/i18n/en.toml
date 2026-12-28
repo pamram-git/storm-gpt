@@ -3126,6 +3126,7 @@
 "air.profile_low" = "Aircraft {0}: down to {3} m above the ground, known air defence (C{1}) at {2} km."
 "air.profile_detour" = "Aircraft {0}: approach route around the known air defence (C{1})."
 "air.profile_popup" = "Aircraft {0}: pop-up to release its bombs, target at {1} km."
+"air.profile_release" = "Aircraft {0}: using its mission altitude for bomb release."
 "air.release_wait" = "Aircraft {0}: waiting for its bomb release altitude."
 "air.profile_end" = "Aircraft {0}: attack profile over ({1})."
 "air.why.autonomous" = "autonomous (seeker locked)"
