@@ -1618,7 +1618,8 @@ impl Engine {
     /// (counter draw by carrier and passenger), set down where it stood. A passenger carrying
     /// units itself takes them along, alive or lost (handled at the next tick).
     fn carrier_losses(&mut self, t: Tick) {
-        let dead: Vec<UnitId> = self.carried().passengers_of.keys().copied().filter(|c| !self.unit(*c).is_some_and(|k| k.alive)).collect();
+        // Registry 55.6: a carrier held for an event is not gone (its passengers wait with it).
+        let dead: Vec<UnitId> = self.carried().passengers_of.keys().copied().filter(|c| !self.unit(*c).is_some_and(|k| k.alive) && !self.held(*c)).collect();
         for c in dead {
             let k = self.unit(c);
             let all_lost = k.is_none_or(|k| matches!(k.motion, Motion::Air(_) | Motion::Sea(_)));
@@ -1655,6 +1656,8 @@ impl Engine {
         use transport::SetDown;
         let orders: Vec<(UnitId, SetDown)> = self.lift().set_down.iter().map(|(c, s)| (*c, *s)).collect();
         for (c, order) in orders {
+            // Registry 55.6: the order of a carrier held for an event waits with it.
+            if self.held(c) { continue; }
             let k = self.unit(c).filter(|k| k.alive);
             let Some(k) = k.filter(|_| self.carried().passengers_of(c).is_some()) else {
                 self.world.resource_mut::<transport::Lift>().set_down.remove(&c);

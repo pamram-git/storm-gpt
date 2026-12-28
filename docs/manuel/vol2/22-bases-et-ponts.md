@@ -31,7 +31,7 @@ Les installations d'une base peuvent être mises **hors service** par des coups 
 
 :::fiche Pistes hors service
 **Déclenchement** : toutes les pistes d'une base (dans les 3 km) sont hors service ou détruites.
-**Ce que fait l'unité** : aucun avion ne décolle de cette base. Un avion qui y rentre se déroute vers la piste en service la plus proche de son camp, qui devient sa nouvelle base. S'il n'en existe aucune, il tourne en attente au-dessus de sa base (à moins de 20 km) jusqu'à la réouverture… ou jusqu'à la panne sèche.
+**Ce que fait l'unité** : aucun avion ne décolle de cette base. Un avion qui y rentre se déroute vers la piste en service la plus proche de son camp, qui devient sa nouvelle base. S'il n'en existe aucune, il tourne en attente au-dessus de sa base (à moins de 20 km) jusqu'à la réouverture… ou jusqu'à la panne sèche. Un avion de transport en mission de ravitaillement dérouté attend au sol, cargaison à bord, que la piste de sa destination soit remise en service, puis y repart et reprend sa mission ; chargé à sa base de départ, il n'en décolle pas tant que sa destination est fermée (registre 55.6).
 **Valeurs** : rayon de la base 3 km ; zone d'attente 20 km.
 **Réglage** : automatique.
 **IA** : identique.

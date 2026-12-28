@@ -74,6 +74,19 @@
 //! nation = "GB"                       # optional (lot P16.8): one of the platform's nations; chooses
 //!                                     # the stores used by some nations only (default: the
 //!                                     # formation's nation, else the one most present on the side)
+//!                                     # registry 55.6: an aircraft at its base with a route and a delay
+//!                                     # takes off for the route's first point once the delay is over
+//!
+//! [[mission]]                          # (excerpt) resupply by transport aircraft (lot P10.98)
+//! side = "blue"
+//! name = "Airlift"
+//! kind = "ravitaillement"
+//! from = "Powidz"                      # bases of departure and arrival ([[base]] names)
+//! to = "Amari"
+//! load = [{ weapon = "dbs:munition:aim-120c", count = 16 }]
+//! fuel_kg = 20000                      # registry 55.6: fuel per rotation (kg), from the departure
+//!                                     # base's fuel stock, as the line "Fuel (kg)" of the player's form
+//! repeat = true
 //! ```
 
 use crate::models;
@@ -899,6 +912,11 @@ pub struct MissionFileSpec {
     pub to: Option<String>,
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub load: Vec<StockSpec>,
+    /// Registry 55.6 (TA-10): fuel carried per rotation (kg), taken from the fuel stock of the base
+    /// of departure (`fuel_kg` of its `[[base]]`) and delivered to that of the base of arrival, as
+    /// the line « Carburant (kg) » of the player's form.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub fuel_kg: Option<f64>,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub repeat: bool,
     /// Minutes before the units are given the mission (lot P10.104): an aircraft waits at its
@@ -1955,8 +1973,12 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
             if let Some(r) = &u.route {
                 if u.patrol.is_some() || u.goto.is_some() { return Err(format!("unit {}: route with patrol or goto", u.name)); }
                 let route = *routes.get(r.as_str()).ok_or_else(|| format!("unit {}: no route {r:?}", u.name))?;
-                // An aircraft parked at its base takes the route once in the air.
+                // An aircraft parked at its base takes the route once in the air. Registry 55.6
+                // (TA-10): it is ordered to take off when its delay ends (an itinerary waits while
+                // its unit is on the ground, and an aircraft without a mission stays there: it never
+                // left); a `Goto` would end the itinerary.
                 e.set_itinerary(id, route, false, speed, if parked { transit_at } else { at });
+                if parked && ship.is_none() && p.domain == Domain::Air { orders.push(Command::TakeOff { unit: id }); }
             }
             if let Some([la, lo]) = u.goto { orders.push(Command::Goto { unit: id, lat: la * DEG, lon: lo * DEG, speed }); }
             if p.domain == Domain::Subsurface { orders.push(Command::SetAltitude { unit: id, alt }); }
@@ -2165,6 +2187,10 @@ fn load_inner(text: &str, base: &Base, opts: LoadOptions, seed: Option<u64>, giv
                 for st in &m.load {
                     let w = crate::arms::weapon_index(&mut e, base, &mut sensor_cache, &st.weapon).ok_or_else(|| format!("{what}: unknown weapon {:?}", st.weapon))?;
                     items.push((w, st.count));
+                }
+                if let Some(kg) = m.fuel_kg {
+                    if !kg.is_finite() || kg < 0.0 { return Err(format!("{what}: fuel_kg must be a positive number of kilograms")); }
+                    items.push((storm_core::engine::damage::FUEL_ITEM, kg.round().min(f64::from(u32::MAX - 1)) as u32));
                 }
                 let id = e.define_resupply(side, &m.name, from, to, items, m.repeat).map_err(|x| ctx(&what, x))?;
                 ids.insert(m.name.as_str(), id);

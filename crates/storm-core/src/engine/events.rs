@@ -127,8 +127,15 @@ impl Engine {
     /// Holds a unit out of the world until an event brings it in (scenario loader, after every
     /// unit and order is set): it neither moves, nor sees, nor is seen; the orders queued for it
     /// wait with it.
+    ///
+    /// Registry 55.6 (TA-10): a carrier is held with the units aboard it (and theirs), which stay
+    /// aboard, out of the world with it, and come in with it; it counted as lost with them at the
+    /// start. A unit already held (the passenger of a carrier held before it) is left as it is.
     pub fn hold_for_event(&mut self, id: UnitId) -> Result<(), String> {
+        if self.held(id) { return Ok(()); }
         let Some(u) = self.unit(id) else { return Err(format!("unit {} unknown", id.0)) };
+        let aboard: Vec<UnitId> = self.carried().passengers_of(id).map(|s| s.iter().copied().collect()).unwrap_or_default();
+        for p in aboard { self.hold_for_event(p)?; }
         let orders: Vec<((Tick, u64), Command)> = {
             let mut o = self.world.resource_mut::<super::Orders>();
             let keys: Vec<(Tick, u64)> = o.pending.iter().filter(|(_, c)| c.unit() == id).map(|(k, _)| *k).collect();
@@ -138,6 +145,27 @@ impl Engine {
         self.world.despawn(e);
         self.world.resource_mut::<ScenarioEvents>().reserve.push(Held { unit: u, orders });
         Ok(())
+    }
+
+    /// Whether a unit is held out of the world until an event brings it in.
+    pub fn held(&self, id: UnitId) -> bool { self.world.resource::<ScenarioEvents>().reserve.iter().any(|h| h.unit.id == id) }
+
+    /// Bring a held unit into the world with its orders (none before the next tick), then the
+    /// held units aboard it (registry 55.6), aboard again.
+    fn bring_in(&mut self, id: UnitId, t: Tick) {
+        let held = {
+            let mut s = self.world.resource_mut::<ScenarioEvents>();
+            s.reserve.iter().position(|h| h.unit.id == id).map(|k| s.reserve.remove(k))
+        };
+        let Some(h) = held else { return };
+        self.insert(h.unit);
+        if self.is_carried(id) && let Some(&e) = self.index.get(&id) { self.world.entity_mut(e).insert(super::transport::Aboard); }
+        {
+            let mut o = self.world.resource_mut::<super::Orders>();
+            for ((at, seq), c) in h.orders { o.pending.insert((Tick(at.0.max(t.0 + 1)), seq), c); }
+        }
+        let aboard: Vec<UnitId> = self.carried().passengers_of(id).map(|s| s.iter().copied().collect()).unwrap_or_default();
+        for p in aboard { self.bring_in(p, t); }
     }
 
     fn cond_holds(&self, c: &Cond, t: Tick) -> bool {
@@ -195,15 +223,9 @@ impl Engine {
             if waiting { self.start_mission(*id, t, None); }
         }
         for id in &a.reinforce {
-            let held = {
-                let mut s = self.world.resource_mut::<ScenarioEvents>();
-                s.reserve.iter().position(|h| h.unit.id == *id).map(|k| s.reserve.remove(k))
-            };
-            let Some(h) = held else { continue };
-            self.insert(h.unit);
-            // Its orders come back in their order, none before the next tick.
-            let mut o = self.world.resource_mut::<super::Orders>();
-            for ((at, seq), c) in h.orders { o.pending.insert((Tick(at.0.max(t.0 + 1)), seq), c); }
+            // Registry 55.6: a unit aboard a carrier still held comes in with it.
+            if self.carrier_of(*id).is_some_and(|c| self.held(c)) { continue; }
+            self.bring_in(*id, t);
         }
         if let Some((side, level)) = a.roe {
             let units: Vec<UnitId> = self.units().iter().filter(|u| u.side == side).map(|u| u.id).collect();

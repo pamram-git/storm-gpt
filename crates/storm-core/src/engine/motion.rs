@@ -199,6 +199,19 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
             hdg_c = u.hdg + IDLE_TURN;
         }
     }
+    // Registry 55.6 (TA-10, game rule): an aircraft carrying units with a drop order flies over
+    // its drop point first, as the next point of its way (a transit, a route, the way home): the
+    // drop needed it to pass within `transport::DROP_RADIUS` of the point by chance. Once the units
+    // are out, the order is gone and its way goes on. On the way home (the leg of a resupply
+    // mission too), only a point nearer than the base: a point beyond it is not on the way, and an
+    // aircraft taking off to land again at its base of departure (to load) first lands.
+    let mut dropping = false;
+    if let Some((tl, tn, _)) = target && matches!(n.task, Task::Goto { .. } | Task::Patrol { .. } | Task::ReturnToBase)
+        && let Some(super::transport::SetDown::Drop { lat, lon }) = env.lift.set_down.get(&u.id)
+        && (n.task != Task::ReturnToBase || distance(u.lat, u.lon, *lat, *lon) < distance(u.lat, u.lon, tl, tn)) {
+        target = Some((*lat, *lon, 0.0));
+        dropping = true;
+    }
     let mut dist = f64::INFINITY;
     if let Some((lat, lon, _)) = target {
         let (d, brg) = distance_bearing(u.lat, u.lon, lat, lon);
@@ -248,7 +261,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
     let (course, gs) = flight::track(flight::ground_velocity(ns.v, ns.hdg, ns.vs, w));
     let step = gs * DT;
     match (n.task, target) {
-        (Task::Goto { .. }, Some((lat, lon, _))) if dist <= step => {
+        (Task::Goto { .. }, Some((lat, lon, _))) if dist <= step && !dropping => {
             n.lat = lat; n.lon = lon; n.cmd_spd = speed; ev.arrived = true;
             // At the end of a transit, a standing patrol is taken up again (lot P10.43: an aircraft
             // sent after a contact went idle and flew straight on); without one, it orbits there.
@@ -257,7 +270,7 @@ pub fn advance_air(u: &Unit, m: &AirModel, env: &Env) -> (Unit, Event) {
                 Mission::None | Mission::Transit { .. } => { n.cmd_spd = 0.0; n.mission = Mission::None; Task::Idle }
             };
         }
-        (Task::ReturnToBase, Some((lat, lon, _))) if dist <= REACHED && (!recovered || diverted) && (diverted || env.decks.sea_allows(u, env.air, env.weather, env.tick)) => {
+        (Task::ReturnToBase, Some((lat, lon, _))) if dist <= REACHED && !dropping && (!recovered || diverted) && (diverted || env.decks.sea_allows(u, env.air, env.weather, env.tick)) => {
             // Landed: the turnaround starts.
             let (_, _, h) = u.home.expect("returning units have a home");
             n.lat = lat; n.lon = lon; n.alt = h; n.spd = 0.0; n.vs = 0.0; n.fuel = ns.fuel;
@@ -499,6 +512,8 @@ pub struct Env<'a> {
     /// Registry 46.1: arsenals and weapon models (drop tanks).
     pub arsenals: &'a super::weapons::Arsenals,
     pub weapon_models: &'a super::weapons::WeaponModels,
+    /// Registry 55.6: set-down orders (an aircraft with a drop order flies over its drop point).
+    pub lift: &'a super::transport::Lift,
 }
 
 /// Clearance a submarine keeps above the sea floor (m, hypothesis H): 15 % of its length, about
@@ -594,6 +609,7 @@ pub struct EnvRes<'w> {
     lines: Res<'w, super::strikes::ReleaseLines>,
     arsenals: Res<'w, super::weapons::Arsenals>,
     weapon_models: Res<'w, super::weapons::WeaponModels>,
+    lift: Res<'w, super::transport::Lift>,
 }
 
 pub fn move_fast(q: Query<(Entity, &mut Unit), Without<super::transport::Aboard>>, stats: ResMut<Stats>, env: EnvRes) { move_units(false, q, stats, env); }
@@ -603,7 +619,7 @@ fn move_units(slow_rate: bool, mut q: Query<(Entity, &mut Unit), Without<super::
     // References, not copies (lot P10.78): the units are read in place, then written back.
     let mut before: Vec<(Entity, &Unit)> = q.iter().filter(|(_, u)| slow(u) == slow_rate).collect();
     before.sort_unstable_by_key(|(_, u)| u.id);
-    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics, airlog: &r.airlog, assigned: &r.plans.assigned, arsenals: &r.arsenals, weapon_models: &r.weapon_models };
+    let env = Env { tick: r.clock.tick, routes: &r.routes, air: &r.air, sea_models: &r.sea_models, ground: &r.ground, land: &*r.land.0, weather: &r.weather.0, drives: &r.drives, halts: &r.bf.halts, closures: &r.closures, decks: &r.decks, acoustics: &r.acoustics, epoch: &r.epoch, tactics: &r.tactics, airlog: &r.airlog, assigned: &r.plans.assigned, arsenals: &r.arsenals, weapon_models: &r.weapon_models, lift: &r.lift };
     let after: Vec<(Unit, Event)> = before.par_iter().map(|(_, u)| {
         let (mut n, event) = advance(u, &env);
         // H: a strict release circle is a hard boundary. Hold at its edge through

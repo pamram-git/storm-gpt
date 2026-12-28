@@ -31,7 +31,7 @@ The facilities of a base can be put **out of action** by hits (a share of their 
 
 :::fiche Runways out of action
 **Trigger**: all the runways of a base (within 3 km) are out of action or destroyed.
-**What the unit does**: no aircraft takes off from this base. An aircraft returning to it diverts to the nearest serviceable runway of its side, which becomes its new base. If there is none, it loiters over its base (within 20 km) until it reopens… or until it runs out of fuel.
+**What the unit does**: no aircraft takes off from this base. An aircraft returning to it diverts to the nearest serviceable runway of its side, which becomes its new base. If there is none, it loiters over its base (within 20 km) until it reopens… or until it runs out of fuel. A transport aircraft of a resupply mission that diverted waits on the ground, cargo aboard, until the runway of its destination is back in action, then flies there and takes up its mission again; loaded at its departure base, it does not take off while its destination is closed (registry 55.6).
 **Values**: base radius 3 km; holding zone 20 km.
 **Setting**: automatic.
 **AI**: identical.

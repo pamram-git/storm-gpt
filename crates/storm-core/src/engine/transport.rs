@@ -87,16 +87,18 @@ impl Carried {
 ///
 /// The death of a carrier is not handled here: the links stay, and the losses (decision D3) are
 /// applied by micro-lot 4. Links whose passenger or carrier no longer exists are dropped.
-pub(crate) fn carry_ops(mut q: Query<&mut Unit>, mut carried: ResMut<Carried>) {
+pub(crate) fn carry_ops(mut q: Query<&mut Unit>, mut carried: ResMut<Carried>, events: Res<super::events::ScenarioEvents>) {
     if carried.carrier_of.is_empty() { return; }
     let mut units: Vec<Mut<Unit>> = q.iter_mut().collect();
     units.sort_by_key(|u| u.id);
     let idx: BTreeMap<UnitId, usize> = units.iter().enumerate().map(|(i, u)| (u.id, i)).collect();
-    // Links to units that left the world.
-    let gone: Vec<UnitId> = carried.carrier_of.iter().filter(|&(p, c)| !idx.contains_key(p) || !idx.contains_key(c)).map(|(p, _)| *p).collect();
+    // Links to units that left the world; registry 55.6: not those of units held for an event
+    // (a carrier held with its passengers aboard).
+    let held = |id: &UnitId| events.reserve.iter().any(|h| h.unit.id == *id);
+    let gone: Vec<UnitId> = carried.carrier_of.iter().filter(|&(p, c)| (!idx.contains_key(p) && !held(p)) || (!idx.contains_key(c) && !held(c))).map(|(p, _)| *p).collect();
     for p in gone { carried.remove_link(p); }
     // Root carriers first, then each depth level; a cycle has no root and is never visited.
-    let mut queue: VecDeque<UnitId> = carried.passengers_of.keys().copied().filter(|c| !carried.is_carried(*c)).collect();
+    let mut queue: VecDeque<UnitId> = carried.passengers_of.keys().copied().filter(|c| !carried.is_carried(*c) && idx.contains_key(c)).collect();
     let mut seen: BTreeSet<UnitId> = BTreeSet::new();
     while let Some(cid) = queue.pop_front() {
         if !seen.insert(cid) { continue; }
@@ -104,7 +106,8 @@ pub(crate) fn carry_ops(mut q: Query<&mut Unit>, mut carried: ResMut<Carried>) {
         let c = &units[idx[&cid]];
         let (lat, lon, alt, hdg) = (c.lat, c.lon, c.alt, c.hdg);
         for &pid in kids {
-            let p = &mut units[idx[&pid]];
+            let Some(&pi) = idx.get(&pid) else { continue };
+            let p = &mut units[pi];
             (p.lat, p.lon, p.alt, p.hdg, p.spd, p.vs) = (lat, lon, alt, hdg, 0.0, 0.0);
             if carried.passengers_of.contains_key(&pid) { queue.push_back(pid); }
         }
