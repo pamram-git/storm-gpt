@@ -1457,11 +1457,35 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     true
 }
 
+/// STORM game rule: a bomb waits until the aircraft reaches this share of the assigned altitude.
+const BOMB_RELEASE_ALTITUDE_SHARE: f64 = 0.90;
+
+fn below_bomb_release_altitude(u: &Unit, plans: &super::missions::Plans) -> bool {
+    use super::missions::{MissionKind, MissionState};
+
+    sense::domain_of(u) == AIR
+        && plans.assigned.get(&u.id).and_then(|id| plans.missions.get(id)).is_some_and(|mission| {
+            mission.state == MissionState::Active
+                && matches!(mission.kind, MissionKind::Strike { alt, .. } | MissionKind::Sead { alt, .. }
+                    if u.alt < alt * BOMB_RELEASE_ALTITUDE_SHARE)
+        })
+}
+
+fn note_bomb_release_wait(notes: &mut super::ai::AiData, tick: Tick, u: &Unit) {
+    use super::ai::{Decision, Level};
+
+    let text = format!("@air.release_wait|{}", u.id.0);
+    // A queued order is checked at 10 Hz. Use the existing decision log to rate-limit reminders.
+    if notes.log.iter().rev().take_while(|d| tick.0.saturating_sub(d.tick.0) < 3000)
+        .any(|d| d.side == u.side && d.text == text) { return; }
+    notes.log.push(Decision { tick, side: u.side, level: Level::Tactical, text });
+}
+
 /// 10 Hz step: reloads, launches, munition flight and arrivals.
 #[allow(clippy::too_many_arguments, clippy::type_complexity)]
 pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>,
                    sigs: Res<sense::Signatures>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>, air: Res<super::AirModels>,
-                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp, land, memo, mut notes, direct_models, mut launch_notes, laser)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>, Res<super::LandData>, Res<sense::LosMemo>, ResMut<super::ai::AiData>, Res<super::combat::DirectModels>, ResMut<LaunchNotes>, Res<support::LaserFlags>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
+                   jammers: Res<sense::Jammers>, acoustics: Res<sense::Acoustics>, epoch: Res<super::Epoch>, (threats, bats, comms, structs, loiter, vehicles, hulls, (gjam, ggrid, gspace, seas), (geo, geogrid, plans, emp, land, memo, mut notes, direct_models, mut launch_notes, laser, attacks)): (Res<sense::Threats>, Res<Batteries>, Res<super::comms::Comms>, Res<super::damage::Structures>, Res<Loiterers>, Res<super::combat::Vehicles>, Res<super::damage::Hulls>, (Res<super::gnss::GnssJam>, Res<super::gnss::GnssGrid>, Res<super::space::Space>, Res<super::SeaModels>), (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::emplace::Emplacement>, Res<super::LandData>, Res<sense::LosMemo>, ResMut<super::ai::AiData>, Res<super::combat::DirectModels>, ResMut<LaunchNotes>, Res<support::LaserFlags>, Res<Attacks>)), mut arsenals: ResMut<Arsenals>, mut mun: ResMut<Munitions>, mut log: ResMut<EngageLog>, mut pending: ResMut<PendingEffects>) {
     let t = clock.tick;
     // Nothing to do (the usual case outside combat): no round in flight, no salvo, nothing to reload.
     let busy = !mun.live.is_empty() || !mun.decoys.is_empty() || arsenals.0.values().any(|a| a.launchers.iter().any(|l| l.salvo.is_some() || l.loading.is_some()
@@ -1575,6 +1599,12 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             // target had flown out of reach (three 30 mm rounds lost out of range).
             if m.kin.is_none() && m.torpedo.is_none() && m.kind != WeaponKind::Indirect && !loiter.0.contains_key(&w) && dist0 > m.range_max[d] {
                 a.launchers[li].salvo = None;
+                continue;
+            }
+            if m.kind == WeaponKind::Bomb && below_bomb_release_altitude(u, &plans) {
+                if !sv.auto || matches!(sv.aim, Aim::Contact(c) if attacks.0.get(&id) == Some(&c)) {
+                    note_bomb_release_wait(&mut notes, t, u);
+                }
                 continue;
             }
             // Lot P10.93: a free-fall bomb is released only once its arc reaches the aim from the

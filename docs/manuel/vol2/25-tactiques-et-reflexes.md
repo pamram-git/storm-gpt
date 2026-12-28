@@ -202,7 +202,7 @@ N'ont jamais besoin de couper : patrouille aérienne, patrouille sur route, reco
 
 :::fiche Profil d'attaque : ressource pour le largage
 **Déclenchement** : avion en pénétration basse qui n'a plus, contre ses cibles, que des bombes lisses ou planantes, arrivé à leur portée publiée plus 3 km.
-**Ce que fait l'unité** : il remonte à l'altitude de la mission pour larguer (ressource), puis le profil se poursuit.
+**Ce que fait l'unité** : il remonte à l'altitude de la mission pour larguer (ressource), puis le profil se poursuit. Le largage est autorisé à partir de 90 % de l’altitude de mission (hypothèse STORM). Un ordre direct attend lui aussi, avec un message dans le journal des décisions.
 **Valeurs** : 3 km avant la portée publiée de la bombe.
 **Réglage** : comme ci-dessus.
 **IA** : actif.

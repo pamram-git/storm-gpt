@@ -202,7 +202,7 @@ Never need to switch off: combat air patrol, route patrol, reconnaissance, airbo
 
 :::fiche Attack profile: pop-up for release
 **Trigger**: aircraft in low penetration that has, against its targets, only free-fall or gliding bombs left, arrived at their published range plus 3 km.
-**What the unit does**: it climbs back to the mission altitude to release (pop-up), then the profile continues.
+**What the unit does**: it climbs back to the mission altitude to release (pop-up), then the profile continues. Bomb release is allowed once the aircraft reaches 90% of the mission altitude (STORM hypothesis). A direct attack order also waits, with an entry in the decision log.
 **Values**: 3 km before the published range of the bomb.
 **Setting**: as above.
 **AI**: on.

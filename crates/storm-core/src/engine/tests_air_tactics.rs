@@ -331,3 +331,64 @@ fn air_tactics_survive_a_save_and_a_format_40_save_is_read_without_them() {
     assert_eq!(r1, r2);
 }
 
+
+/// Abstract mission and test payload, with no sensors, threats or real equipment.
+fn bomb_release_world() -> (Engine, Command) {
+    let mut e = Engine::new(44);
+    let aircraft = e.add_air_model(crate::flight::test_fighter());
+    let bomb = e.add_weapon_model(WeaponModel {
+        name: "test payload".into(),
+        kind: WeaponKind::Bomb,
+        range_min: [0.0; 4],
+        range_max: [0.0, 10_000.0, 0.0, 0.0],
+        speed: 250.0,
+        explosive: 0.0,
+        pok: [0.0; 4],
+        needs_channel: false,
+        kin: None,
+        profile: msl::Profile { cruise_alt: 0.0, terminal_alt: 0.0, terminal_range: 0.0 },
+        stage: None,
+        seeker: None,
+        lethal_radius: 0.0,
+        decoy: None,
+        cep: [0.0; 2],
+        rounds: 1,
+        torpedo: None,
+        wire: false,
+        damage: 0.0,
+        rcs: 0.0,
+    });
+    e.spawn(jet(1, 0, 0.0, 0.0, 500.0, 0.0, aircraft)).unwrap();
+    e.spawn(mover(2, 1, 0.025, 0.0, 0.0, 0.0, 0.0)).unwrap();
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(bomb, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.define_mission(1, 0, "Test", MissionKind::Strike { zone: zone(0.025, 0.0, 2.0), domains: SURFACE, alt: 1_000.0 }).unwrap();
+    assert!(e.assign(UnitId(1), Some(1)));
+    (e, Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 })
+}
+
+#[test]
+fn bomb_release_waits_for_mission_altitude_on_a_direct_order() {
+    let (mut e, fire) = bomb_release_world();
+    e.submit(fire);
+    run_s(&mut e, 2);
+    assert!(!e.engagements().iter().any(|ev| matches!(ev, Event::Launch { .. })));
+    assert_eq!(e.decisions().iter().filter(|d| d.text == "@air.release_wait|1").count(), 1);
+    let entity = e.index[&UnitId(1)];
+    e.world.get_mut::<Unit>(entity).unwrap().alt = 950.0;
+    run_s(&mut e, 1);
+    assert!(e.engagements().iter().any(|ev| matches!(ev, Event::Launch { shooter: UnitId(1), .. })));
+}
+
+#[test]
+fn bomb_release_checks_automatic_salvos_and_leaves_unassigned_aircraft_alone() {
+    let (mut e, fire) = bomb_release_world();
+    // Stage an automatic salvo without introducing a sensor or a combat scenario.
+    assert!(e.exec(e.tick(), fire));
+    e.world.resource_mut::<super::weapons::Arsenals>().0.get_mut(&UnitId(1)).unwrap().launchers[0].salvo.as_mut().unwrap().auto = true;
+    run_s(&mut e, 2);
+    assert!(!e.engagements().iter().any(|ev| matches!(ev, Event::Launch { .. })));
+    assert!(!said(&e, "@air.release_wait|"));
+    assert!(e.assign(UnitId(1), None));
+    run_s(&mut e, 1);
+    assert!(e.engagements().iter().any(|ev| matches!(ev, Event::Launch { shooter: UnitId(1), .. })));
+}
