@@ -90,6 +90,16 @@ pub const SMALL_CRAFT_DP: f64 = 97.3;
 pub const SMALL_CRAFT_HEAVY: f64 = 50.0;
 
 /// Target domain index: air, surface, land, subsurface (the order of the equipment base).
+/// Registry 55.7: the confirmed contacts of a side as `auto_engage` reads them (contact, domain
+/// index, unit vector if known), in contact order; the known ones sorted by the vector's third
+/// component; the indices of the others.
+type SideTrack<'a> = (&'a sense::Track, Option<usize>, Option<[f64; 3]>);
+struct SideTracks<'a> {
+    list: Vec<SideTrack<'a>>,
+    by_z: Vec<(f64, usize)>,
+    always: Vec<usize>,
+}
+
 pub fn domain_index(bits: u8) -> Option<usize> {
     if bits & AIR != 0 { Some(0) } else if bits & SURFACE != 0 { Some(1) } else if bits & LAND != 0 { Some(2) } else if bits & SUBSURFACE != 0 { Some(3) } else { None }
 }
@@ -2836,6 +2846,21 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
     let track_vec: BTreeMap<(u8, u32), [f64; 3]> = pics.0.iter()
         .flat_map(|(&side, p)| p.tracks.values().map(move |tr| ((side, tr.contact), (tr.lat, tr.lon))))
         .map(|(k, (la, lo))| (k, unit_vec(la, lo))).collect();
+    // Registry 55.7 (performance): the confirmed contacts of each side, read once, in contact order
+    // with their domain index and unit vector, and sorted by the vector's third component (the
+    // chord between two points is at least the difference of that component): each unit tests the
+    // exact chord only for the contacts in the band its longest reach allows, then takes them in
+    // contact order as before. Same contacts, same order, same fingerprints.
+    let side_tracks: BTreeMap<u8, SideTracks> = pics.0.iter().map(|(&side, p)| {
+        let list: Vec<SideTrack> = p.confirmed().map(|tr| {
+            let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
+            (tr, domain_index(dom), track_vec.get(&(side, tr.contact)).copied())
+        }).collect();
+        let mut by_z: Vec<(f64, usize)> = list.iter().enumerate().filter_map(|(k, x)| x.2.map(|v| (v[2], k))).collect();
+        by_z.sort_unstable_by(|a, b| a.0.total_cmp(&b.0).then(a.1.cmp(&b.1)));
+        let always: Vec<usize> = list.iter().enumerate().filter(|(_, x)| x.2.is_none()).map(|(k, _)| k).collect();
+        (side, SideTracks { list, by_z, always })
+    }).collect();
     // Point 27.19 (danger close): live friendly ground units and ships by side, read once.
     let mut friends: BTreeMap<u8, Vec<(UnitId, f64, f64)>> = BTreeMap::new();
     for x in units.values() {
@@ -3000,12 +3025,26 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             if let Some(m) = models.0.get(l.weapon as usize) { for (k, r) in reach_max.iter_mut().enumerate() { *r = r.max(m.range_max[k]); } }
         }
         let uv = unit_vec(u.lat, u.lon);
-        let within = |tr: &sense::Track| {
-            let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
-            let Some(d) = domain_index(dom) else { return false };
-            let Some(v) = track_vec.get(&(u.side, tr.contact)) else { return true };
-            let chord = math::sqrt(math::sq(v[0] - uv[0]) + math::sq(v[1] - uv[1]) + math::sq(v[2] - uv[2])) * math::R_EARTH;
-            chord <= reach_max[d] + 1.0
+        // The confirmed contacts within the unit's reach (chord to the contact no longer than the
+        // longest reach in its domain, plus a metre), in contact order; none without weapons free.
+        let near: Vec<&sense::Track> = match side_tracks.get(&u.side) {
+            Some(st) if free_somewhere => {
+                let within = |k: usize| {
+                    let (_, d, v) = st.list[k];
+                    let Some(d) = d else { return false };
+                    let Some(v) = v else { return true };
+                    let chord = math::sqrt(math::sq(v[0] - uv[0]) + math::sq(v[1] - uv[1]) + math::sq(v[2] - uv[2])) * math::R_EARTH;
+                    chord <= reach_max[d] + 1.0
+                };
+                // Band in the third component, widened against rounding: a superset of the chord test.
+                let band = (reach_max.iter().fold(0.0f64, |a, &b| a.max(b)) + 1.0) / math::R_EARTH * (1.0 + 1e-9) + 1e-12;
+                let lo = st.by_z.partition_point(|x| x.0 < uv[2] - band);
+                let hi = st.by_z.partition_point(|x| x.0 <= uv[2] + band);
+                let mut ks: Vec<usize> = st.by_z[lo..hi].iter().map(|x| x.1).chain(st.always.iter().copied()).filter(|&k| within(k)).collect();
+                ks.sort_unstable();
+                ks.into_iter().map(|k| st.list[k].0).collect()
+            }
+            _ => Vec::new(),
         };
         let mission = plans.assigned.get(&id).and_then(|m| plans.missions.get(m));
         let strike = mission.and_then(|m| match m.kind {
@@ -3017,7 +3056,7 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             Some(m) => lines.0.contains_key(&m.id) && m.legs.get(&id).is_none_or(|l| l.stage != super::strikes::RELEASING),
             None => u.task == super::Task::ReturnToBase && lines.0.keys().any(|mid| plans.missions.get(mid).is_some_and(|m| m.last_units.contains(&id))),
         };
-        let rest = pic.confirmed().filter(|tr| free_somewhere && Some(tr.contact) != ordered && within(tr) && {
+        let rest = near.into_iter().filter(|tr| Some(tr.contact) != ordered && {
                 let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
                 if hold_strike && dom & (SURFACE | LAND) != 0 { return false; }
                 if let Some((mid, zone, domains)) = strike && dom & (SURFACE | LAND) != 0
