@@ -93,12 +93,12 @@ Toutes ces valeurs sont des hypothèses STORM.
 
 :::fiche Largage
 **Déclenchement** : ordre « Larguer ici » à un aéronef chargé (volume 1, 12.8.2), ou clé `airdrop_at` (volume 4, 5.2.9).
-**Ce que fait l'unité** : l'aéronef poursuit son vol. Quand il passe à moins de 1 km du point, toutes ses unités sont déposées au sol d'un coup, sans délai, réparties sur un cercle autour du point, et attendent des ordres. Le centre du cercle est le premier point de terre trouvé autour du point de largage.
+**Ce que fait l'unité** : l'aéronef passe d'abord au-dessus du point, comme premier point de son chemin (déplacement, route, patrouille ou retour à la base, mission de ravitaillement comprise), puis reprend son chemin ; sur le chemin d'une base, seulement si le point est plus près que la base. Quand il passe à moins de 1 km du point, toutes ses unités sont déposées au sol d'un coup, sans délai, réparties sur un cercle autour du point, et attendent des ordres. Le centre du cercle est le premier point de terre trouvé autour du point de largage.
 **Valeurs** : passage à 1 km du point ; recherche de la terre jusqu'à 1 km (dernier anneau à 800 m) ; cercle de dépose de 300 m (hypothèses STORM).
 **Réglage** : menu radial sur un point de la carte, avec des aéronefs chargés dans la sélection.
 **IA** : l'IA ne largue pas ; le largage sert aux scénarios.
 **Journal** : Journal des engagements, « {0} est largué par {1} » ; « {1} ne trouve pas de terrain où déposer ses unités » sans terre à portée (les unités restent à bord).
-**Limites** : la chute n'est pas modélisée : ni vent, ni altitude ou vitesse de largage, ni dispersion aléatoire, ni délai de regroupement. L'aéronef ne vient pas de lui-même au-dessus du point : donnez-lui une route qui y passe.
+**Limites** : la chute n'est pas modélisée : ni vent, ni altitude ou vitesse de largage, ni dispersion aléatoire, ni délai de regroupement. Un aéronef sans chemin (en attente en l'air) ne va pas au point : donnez-lui un déplacement, une route ou une mission. Un porteur amené par un événement de scénario (`reinforce`) entre en jeu avec ses passagers à bord.
 :::
 
 ### 4.7.6 L'infanterie à pied

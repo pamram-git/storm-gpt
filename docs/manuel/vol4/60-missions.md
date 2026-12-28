@@ -19,7 +19,7 @@ Trois règles comptent pour le concepteur :
 :::fiche [[mission]]
 **Rôle** : crée une mission d'un camp et y affecte des unités.
 **Clés obligatoires** : `side`, `name`, `kind` ; selon le type : `zone` (ou `axis`), `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`, `line`, `supported`.
-**Clés facultatives** : `units`, `alt`, `domains`, `depth_m`, `ratio`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `escort_jam`, `start_min`, `end_min`.
+**Clés facultatives** : `units`, `alt`, `domains`, `depth_m`, `ratio`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `fuel_kg`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `escort_jam`, `start_min`, `end_min`.
 **Défauts** : `alt = 6000` ; `domains` surface et terre pour une frappe ; aucun délai ; liens, planification et logistique : ceux du camp ou aucun.
 **Contrôles** : type connu, zone et clés propres au type présentes, unités et missions citées existantes et du même camp, valeurs positives (6.9).
 **Voir aussi** : 2.8 (onglet Missions), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -42,6 +42,7 @@ Trois règles comptent pour le concepteur :
 | `supported` | chaîne | — | — | soutien : mission soutenue |
 | `from`, `to` | chaînes | — | — | ravitaillement : bases de départ et d'arrivée |
 | `load` | liste de `{ weapon, count }` | — | — | ravitaillement : chargement par rotation |
+| `fuel_kg` | nombre | kg | — | ravitaillement : carburant chargé par rotation |
 | `repeat` | booléen | — | `false` | ravitaillement : rotations jusqu'à annulation |
 | `delay_min` | nombre | min | 0 | délai avant l'affectation des unités |
 | `after`, `after_on`, `after_delay_min`, `take_units` | 6.7 | — | — | enchaînement |
@@ -328,11 +329,14 @@ Une mission de **ravitaillement** fait voler des avions de transport entre deux 
 |---|---|---|
 | `from` | chaîne | base de départ (nom d'un `[[base]]`), obligatoire |
 | `to` | chaîne | base d'arrivée, obligatoire et différente de la base de départ |
-| `load` | liste de `{ weapon, count }` | chargement par rotation ; au moins une arme en nombre non nul |
+| `load` | liste de `{ weapon, count }` | chargement par rotation ; au moins une arme en nombre non nul, ou `fuel_kg` |
+| `fuel_kg` | nombre (kg) | carburant chargé par rotation, pris sur le stock de carburant de la base de départ (`fuel_kg` de son `[[base]]`) et versé à celui de la base d'arrivée, comme la ligne « Carburant (kg) » du formulaire du joueur |
 | `repeat` | booléen | `true` : rotations jusqu'à annulation ; `false` (défaut) : une seule rotation |
 | `units` | liste de noms | avions de transport affectés |
 
 Le chargement se prend dans le stock de la base de départ : écrivez un stock à cette base (5.5). Un avion de transport emporte jusqu'à sa charge utile publiée. Le ravitaillement n'a ni zone ni altitude, et ignore les points de route et les réglages de logistique aérienne.
+
+Un avion dérouté (piste de sa destination hors service, volume 2, 2.2.2) attend sur la piste de déroutement, cargaison à bord, puis repart vers sa destination dès qu'elle est remise en service, et sa mission continue ; chargé, il ne décolle pas tant que sa destination est fermée. Un avion qui porte des unités avec un point de largage (`airdrop_at`) passe d'abord au-dessus de ce point (volume 2, 4.7.5).
 
 ```toml
 # (extrait)

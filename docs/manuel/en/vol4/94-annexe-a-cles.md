@@ -1,6 +1,6 @@
 # Appendix A. Alphabetical reference of keys
 
-This appendix lists every key that the loader accepts in a scenario file: 347 lines, one per key and table (tables with the same keys share a line), aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
+This appendix lists every key that the loader accepts in a scenario file: 348 lines, one per key and table (tables with the same keys share a line), aliases included, spread across the tables and sub-tables. A key missing from this list is rejected on loading (4.3.1).
 
 ## A.1 How to read this appendix
 
@@ -183,6 +183,7 @@ The keys are in alphabetical order; a key that exists in several tables (`name`,
 | `fr` | `[briefing.blue]`, `[briefing.red]` | string | — | empty | briefing of the side in French | 4.4.1 |
 | `from` | `[[mission]]` | string | — | — | resupply: departure base | 6.2 |
 | `front` | `[weather]` | array | — | — | weather fronts (11.1.3) | 11.1.1 |
+| `fuel_kg` | `[[mission]]` | number | kg | — | resupply: fuel loaded per rotation, taken from the fuel stock of the departure base | 6.5 |
 | `fuel_kg` | `[[base]]` | number | kg | none | fuel stock of the base; without it, default loads if the base has a munition stock, free refuelling otherwise | 5.5 |
 
 ### G

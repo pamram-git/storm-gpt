@@ -807,7 +807,7 @@ fn at_base(u: &Unit) -> bool {
 }
 
 /// A weapon that makes its carrier a launcher of a strike against the domains (bits).
-fn long_range(m: &WeaponModel, domains: u8) -> bool {
+pub(crate) fn long_range(m: &WeaponModel, domains: u8) -> bool {
     if m.decoy.is_some() || matches!(m.kind, WeaponKind::Gun | WeaponKind::Decoy | WeaponKind::Mine | WeaponKind::Contact | WeaponKind::Torpedo) { return false; }
     [(SURFACE, 1usize), (LAND, 2usize)].iter().any(|&(b, d)| domains & b != 0 && m.range_max[d] >= LONG_RANGE)
 }

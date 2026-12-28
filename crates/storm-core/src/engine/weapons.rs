@@ -2728,8 +2728,8 @@ pub const BALLISTIC_MARGIN: f64 = 0.4;
 pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Res<Clock>, models: Res<WeaponModels>, pics: Res<Pictures>, threats: Res<sense::Threats>,
                           roe: Res<Roe>, mun: Res<Munitions>, bats: Res<Batteries>, fits: Res<sense::Fits>, smodels: Res<sense::SensorModels>,
                           mut arsenals: ResMut<Arsenals>, mut reach: ResMut<ReachCache>, comms: Res<super::comms::Comms>, harms: Res<Harms>,
-                          (attacks, doc, dr, log, loiter, hulls, ew, vehicles, direct_models, (geo, grid, plans, st, wdoc, rx, shapes, lines, keep, economy, logistics)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>, Res<super::combat::Vehicles>, Res<super::combat::DirectModels>,
-                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>, Res<super::strikes::ReleaseLines>, Res<FireReserve>, Res<AmmoEconomy>, Res<super::logistics::Logistics>))) {
+                          (attacks, doc, dr, log, loiter, hulls, ew, vehicles, direct_models, (geo, grid, plans, st, wdoc, rx, shapes, lines, keep, economy, logistics, strike_plans)): (Res<Attacks>, Res<Doctrine>, Res<DomainRoe>, Res<EngageLog>, Res<Loiterers>, Res<super::damage::Hulls>, Res<super::early_warning::EarlyWarning>, Res<super::combat::Vehicles>, Res<super::combat::DirectModels>,
+                              (Res<super::geopol::Geopolitics>, Res<super::geopol::GeoGrid>, Res<super::missions::Plans>, Res<super::damage::Structures>, Res<WeaponDoctrine>, Res<RoeExt>, Res<super::shapes::Shapes>, Res<super::strikes::ReleaseLines>, Res<FireReserve>, Res<AmmoEconomy>, Res<super::logistics::Logistics>, Res<super::strikes::StrikePlans>))) {
     use super::comms::{Q_AAW, Q_PICTURE};
     let reach = std::cell::RefCell::new(&mut reach.0);
     if arsenals.0.is_empty() { return; }
@@ -3056,9 +3056,26 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
             Some(m) => lines.0.contains_key(&m.id) && m.legs.get(&id).is_none_or(|l| l.stage != super::strikes::RELEASING),
             None => u.task == super::Task::ReturnToBase && lines.0.keys().any(|mid| plans.missions.get(mid).is_some_and(|m| m.last_units.contains(&id))),
         };
+        // Registry 55.6 (TA-10): a ship, a submarine or a ground unit firing from where it is for
+        // a strike or SEAD mission with a time on target (a long-range launcher, point 7.15) leaves
+        // the ships and ground targets of its mission's domains to the mission's launches
+        // (`strikes::run_launchers`), which keep the time on target: its own fire launched its
+        // missiles at once. Without a time on target, both fire at once, as before.
+        let launch_domains = match mission.map(|m| m.kind) {
+            Some(super::missions::MissionKind::Strike { domains, .. }) => domains,
+            Some(super::missions::MissionKind::Sead { .. }) => SURFACE | LAND,
+            _ => 0,
+        };
+        let mission_launcher = launch_domains != 0 && !matches!(u.motion, super::Motion::Air(_))
+            && mission.is_some_and(|m| m.state == super::missions::MissionState::Active && m.legs.get(&id).is_some_and(|l| l.stage != 2)
+                && (m.links.coord.is_some_and(|g| plans.coord_tot.contains_key(&g) || strike_plans.group_tot.contains_key(&g))
+                    || strike_plans.plans.get(&m.id).is_some_and(|p| p.tot.is_some())
+                    || strike_plans.state.get(&m.id).is_some_and(|x| x.tot.is_some())))
+            && a.launchers.iter().any(|l| models.0.get(l.weapon as usize).is_some_and(|m| super::strikes::long_range(m, launch_domains)));
         let rest = near.into_iter().filter(|tr| Some(tr.contact) != ordered && {
                 let dom = if tr.domain != 0 { tr.domain } else { tr.sensed };
                 if hold_strike && dom & (SURFACE | LAND) != 0 { return false; }
+                if mission_launcher && dom & launch_domains & (SURFACE | LAND) != 0 { return false; }
                 if let Some((mid, zone, domains)) = strike && dom & (SURFACE | LAND) != 0
                     && (dom & domains == 0 || !super::strikes::in_strike_area(zone, shapes.missions.get(&mid), tr)) {
                     return false;
@@ -3270,7 +3287,12 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
 
 
                 // --- Fire-observe-fire pour les missiles ---
-                let missile = models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Missile);
+                // Registry 55.6 (TA-10): a strike of a mission at a ship or a ground target (a
+                // stand-off launch at its release line: the Kh-101 of a Tu-95MS) fires the doctrine's rounds at each target;
+                // fire-observe-fire waited for the first missile, 40 minutes in flight, beyond the
+                // release window, so one missile went at each target whatever `rounds` said.
+                let strike_release = !forced && strike.is_some() && matches!(d, 1 | 2);
+                let missile = !strike_release && models.0.get(l.weapon as usize).is_some_and(|m| m.kind == WeaponKind::Missile);
                 if missile
                     && let Some(k) = ObserveKey::of(final_aim)
                     && observe.contains(&(id, k))

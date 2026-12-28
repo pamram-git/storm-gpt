@@ -1,6 +1,6 @@
 # Annexe A. Référence alphabétique des clés
 
-Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 347 lignes, une par clé et par table (les tables qui ont les mêmes clés partagent une ligne), alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
+Cette annexe liste toutes les clés que le chargeur accepte dans un fichier de scénario : 348 lignes, une par clé et par table (les tables qui ont les mêmes clés partagent une ligne), alias compris, réparties en tables et sous-tables. Une clé absente de cette liste est refusée au chargement (4.3.1).
 
 ## A.1 Comment lire cette annexe
 
@@ -183,6 +183,7 @@ Les clés sont rangées par ordre alphabétique ; une même clé qui existe dans
 | `fr` | `[briefing.blue]`, `[briefing.red]` | chaîne | — | vide | briefing du camp en français | 4.4.1 |
 | `from` | `[[mission]]` | chaîne | — | — | ravitaillement : base de départ | 6.2 |
 | `front` | `[weather]` | tableau | — | — | fronts météo (11.1.3) | 11.1.1 |
+| `fuel_kg` | `[[mission]]` | nombre | kg | — | ravitaillement : carburant chargé par rotation, pris sur le stock de carburant de la base de départ | 6.5 |
 | `fuel_kg` | `[[base]]` | nombre | kg | aucun | stock de carburant de la base ; sans lui, chargements par défaut si la base a un stock de munitions, ravitaillement gratuit sinon | 5.5 |
 
 ### G

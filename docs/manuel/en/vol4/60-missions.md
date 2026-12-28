@@ -19,7 +19,7 @@ Three rules matter to the designer:
 :::fiche [[mission]]
 **Role**: creates a mission for a side and assigns units to it.
 **Required keys**: `side`, `name`, `kind`; depending on the type: `zone` (or `axis`), `lead`, `fallback`, `from`, `to`, `load`, `count`, `start`, `destination`, `line`, `supported`.
-**Optional keys**: `units`, `alt`, `domains`, `depth_m`, `ratio`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `escort_jam`, `start_min`, `end_min`.
+**Optional keys**: `units`, `alt`, `domains`, `depth_m`, `ratio`, `delay_min`, `after`, `after_on`, `after_delay_min`, `take_units`, `cancel_with`, `coord`, `objective`, `on_objective`, `flight_size`, `min_launch`, `tot_min`, `auto_loadout`, `continuous`, `refuel`, `relief_pool`, `loadout`, `waypoints`, `fuel_kg`, `repeat`, `spacing_m`, `sweep`, `channel`, `channel_width_m`, `route`, `axis`, `speed_kt`, `loss_pct`, `escorts`, `escort_jam`, `start_min`, `end_min`.
 **Defaults**: `alt = 6000`; `domains` surface and land for a strike; no delay; links, planning and logistics: those of the side, or none.
 **Checks**: known type, zone and type-specific keys present, named units and missions existing and of the same side, positive values (6.9).
 **See also**: 2.8 (Missions tab), volume 2 (2.3, 2.4, 2.6, 3.6, 4.2), volume 3 (8.6).
@@ -42,6 +42,7 @@ Three rules matter to the designer:
 | `supported` | string | — | — | fire support: mission supported |
 | `from`, `to` | strings | — | — | resupply: departure and arrival bases |
 | `load` | list of `{ weapon, count }` | — | — | resupply: load per rotation |
+| `fuel_kg` | number | kg | — | resupply: fuel loaded per rotation |
 | `repeat` | boolean | — | `false` | resupply: rotations until cancelled |
 | `delay_min` | number | min | 0 | delay before the units are assigned |
 | `after`, `after_on`, `after_delay_min`, `take_units` | 6.7 | — | — | chaining |
@@ -328,11 +329,14 @@ A **resupply** mission makes transport aircraft fly between two bases of the sce
 |---|---|---|
 | `from` | string | departure base (name of a `[[base]]`), required |
 | `to` | string | arrival base, required and different from the departure base |
-| `load` | list of `{ weapon, count }` | load per rotation; at least one weapon with a non-zero count |
+| `load` | list of `{ weapon, count }` | load per rotation; at least one weapon with a non-zero count, or `fuel_kg` |
+| `fuel_kg` | number (kg) | fuel loaded per rotation, taken from the fuel stock of the departure base (`fuel_kg` of its `[[base]]`) and delivered to that of the arrival base, as the “Fuel (kg)” line of the player's form |
 | `repeat` | boolean | `true`: rotations until cancelled; `false` (default): a single rotation |
 | `units` | list of names | assigned transport aircraft |
 
 The load is taken from the stock of the departure base: write a stock for that base (5.5). A transport aircraft carries up to its published payload. Resupply has neither zone nor altitude, and ignores waypoints and air logistics settings.
+
+A diverted aircraft (the runways of its destination out of action, volume 2, 2.2.2) waits on the diversion runway, cargo aboard, then leaves for its destination as soon as it is back in action, and its mission goes on; loaded, it does not take off while its destination is closed. An aircraft carrying units with a drop point (`airdrop_at`) first flies over that point (volume 2, 4.7.5).
 
 ```toml
 # (extract)

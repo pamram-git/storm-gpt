@@ -93,12 +93,12 @@ All these values are STORM assumptions.
 
 :::fiche Airdrop
 **Trigger**: the “Drop here” order to a loaded aircraft (volume 1, 12.8.2), or the `airdrop_at` key (volume 4, 5.2.9).
-**What the unit does**: the aircraft goes on flying. When it passes within 1 km of the point, all its units are put on the ground at once, with no delay, spread on a circle around the point, and wait for orders. The centre of the circle is the first land point found around the drop point.
+**What the unit does**: the aircraft first flies over the point, as the first point of its way (a move, a route, a patrol or the return to base, a resupply mission included), then goes on its way; on the way to a base, only when the point is nearer than the base. When it passes within 1 km of the point, all its units are put on the ground at once, with no delay, spread on a circle around the point, and wait for orders. The centre of the circle is the first land point found around the drop point.
 **Values**: pass within 1 km of the point; land search up to 1 km (last ring at 800 m); set-down circle of 300 m (STORM assumptions).
 **Setting**: radial menu on a point of the map, with loaded aircraft in the selection.
 **AI**: the AI does not drop units; dropping is for scenarios.
 **Log**: Engagement log, “{0} was dropped by {1}”; “{1} found no ground to set its units down” with no land within reach (the units stay aboard).
-**Limits**: the fall is not modelled: no wind, no drop altitude or speed, no random dispersion, no time to regroup. The aircraft does not fly over the point by itself: give it a route that passes there.
+**Limits**: the fall is not modelled: no wind, no drop altitude or speed, no random dispersion, no time to regroup. An aircraft with no way to fly (holding in the air) does not go to the point: give it a move, a route or a mission. A carrier brought in by a scenario event (`reinforce`) comes into play with its passengers aboard.
 :::
 
 ### 4.7.6 Infantry on foot

@@ -146,32 +146,55 @@ impl Engine {
         if let Some(&e) = self.index.get(&unit) && let Some(mut u) = self.world.get_mut::<Unit>(e) && let Some(h) = u.home { u.home = Some((p.0, p.1, h.2)); }
     }
 
+    /// Registry 55.6 (TA-10): an aircraft on the ground waits there, its task kept, until at
+    /// least `until` (its turnaround is stretched).
+    fn hold_grounded(&mut self, unit: UnitId, until: Tick) {
+        if let Some(&e) = self.index.get(&unit) && let Some(mut u) = self.world.get_mut::<Unit>(e)
+            && let Task::Grounded { until: u0 } = u.task && u0 < until { u.task = Task::Grounded { until }; }
+    }
+
     /// One aircraft of a resupply mission, once a second. `leg.wp`: 0 to the base of departure and
     /// load, 1 loaded (waiting to take off), 2 to the base of arrival, 3 unloaded (waiting to take
     /// off), 4 back to the base of departure.
+    ///
+    /// Registry 55.6 (TA-10, game rule): an aircraft on the ground away from the base it is bound
+    /// for (diverted there when that base's runways were out of action, or assigned while based
+    /// elsewhere) waits there, cargo aboard, while that base's runways stay out of action; once
+    /// they are back in action it takes off after its turnaround and flies on with its mission
+    /// (it used to stay there for good). Loaded or unloaded, it does not take off while the base it goes
+    /// to is closed. Loading and unloading take place only where the aircraft stands (by its
+    /// position, no longer by its home).
     pub(crate) fn resupply_step(&mut self, mission: u32, kind: MissionKind, unit: UnitId, leg: &mut Leg, t: Tick, out: &mut Vec<Command>) {
         let MissionKind::Resupply { from, to, repeat } = kind else { return };
         let Some(u) = self.unit(unit) else { return };
         if !matches!(u.motion, Motion::Air(_)) || u.home.is_none() { leg.stage = 2; return; }
         let grounded = matches!(u.task, Task::Grounded { .. });
         let home = u.home.map(|h| (h.0, h.1)).unwrap_or((0.0, 0.0));
+        let at = (u.lat, u.lon);
         let flying_home = u.task == Task::ReturnToBase;
-        let rtb = |out: &mut Vec<Command>| out.push(Command::ReturnToBase { unit });
+        let bound = match leg.wp { 0 | 4 => Some(from), 2 => Some(to), _ => None };
+        let open = |e: &Engine, b: (f64, f64)| e.world.resource::<super::damage::Closures>().at(u.side, b).0;
+        if grounded && let Some(b) = bound && !near(at, b) {
+            if !open(self, b) { self.hold_grounded(unit, Tick(t.0 + 200)); }
+            return;
+        }
+        // Loaded (unloaded) and waiting to take off: not while the base it goes to is closed (it
+        // flew off to divert, often back to where it stood).
+        let next = match leg.wp { 1 => Some(to), 3 => Some(from), _ => None };
+        if grounded && let Some(b) = next && !open(self, b) { self.hold_grounded(unit, Tick(t.0 + 200)); return; }
+        // In the air: bound for `b` (its home again after a diversion), going there.
+        let fly = |e: &mut Engine, b: (f64, f64), out: &mut Vec<Command>| {
+            if !near(home, b) { e.set_home(unit, b); }
+            if !flying_home { out.push(Command::ReturnToBase { unit }); }
+        };
         match leg.wp {
-            0 => {
-                if !near(home, from) { self.set_home(unit, from); if !grounded { rtb(out); } }
-                else if grounded { self.load(mission, unit, from, t); leg.wp = 1; }
-                else if !flying_home { rtb(out); }
-            }
-            1 => if !grounded { self.set_home(unit, to); rtb(out); leg.wp = 2; },
-            2 => {
-                if grounded && near(home, to) { self.unload(unit, to, t); leg.wp = 3; }
-                else if !grounded && !flying_home { rtb(out); }
-            }
-            3 => if !grounded { self.set_home(unit, from); rtb(out); leg.wp = 4; },
+            0 => if grounded { self.load(mission, unit, from, t); leg.wp = 1; } else { fly(self, from, out); },
+            1 => if !grounded { self.set_home(unit, to); out.push(Command::ReturnToBase { unit }); leg.wp = 2; },
+            2 => if grounded { self.unload(unit, to, t); leg.wp = 3; } else { fly(self, to, out); },
+            3 => if !grounded { self.set_home(unit, from); out.push(Command::ReturnToBase { unit }); leg.wp = 4; },
             _ => {
-                if grounded && near(home, from) { if repeat { leg.wp = 0; } else { leg.stage = 2; } }
-                else if !grounded && !flying_home { rtb(out); }
+                if grounded { if repeat { leg.wp = 0; } else { leg.stage = 2; } }
+                else { fly(self, from, out); }
             }
         }
     }
