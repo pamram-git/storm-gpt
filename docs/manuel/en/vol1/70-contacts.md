@@ -4,7 +4,7 @@ You never see the enemy as it really is. The map and the windows show what your 
 
 It does not explain how a contact is obtained, maintained or identified: sensor range, the fusion of detections and the progression from one stage to the next are explained in volume 2, chapter 5, and in particular in section 5.4 “The tactical picture”.
 
-Each contact carries a **number** preceded by the letter C: C1, C2, C19… This number follows it everywhere: on the map, in the Contacts window, in the engagement log, in automatic stops (“new contact C12”) and in the attack menus. It is by this number that you designate a contact.
+Each contact carries a **number** preceded by the letter C: C1, C2, C19… This number follows it everywhere: on the map, in the Contacts window, in the engagement log, in automatic stops (“new contact C12”) and in the attack menus. It is by this number that you designate a contact. The numbers follow one another: a contact gets its own when it appears, and an object seen again, or seen by another sensor, normally keeps the same one (volume 2, 5.4.2).
 
 ## 7.1 Contacts on the map
 

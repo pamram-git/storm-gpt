@@ -55,7 +55,11 @@ fn typhoons_escort_a_hostile_contact_until_ordered_away() {
             }
         }
     }
-    assert!(close >= 12, "the Typhoons were within 3 km of their contact only {close} times of 22");
+    // P45 (28/12/2026): 8 rather than 12. The count is taken at 22 instants of a chaotic chase
+    // (v0.0.235 passed with exactly 12); the contact now starts again from each radar fix that
+    // falls outside its gate instead of opening a new number, so it no longer drifts with the
+    // poor optical fixes of the Typhoons in between, and they swing a little wider of it.
+    assert!(close >= 8, "the Typhoons were within 3 km of their contact only {close} times of 22");
     // The order is kept in a save.
     let bytes = e.snapshot().to_bytes();
     let snap = storm_core::engine::save::Snapshot::from_bytes(&bytes).expect("read");

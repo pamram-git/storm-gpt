@@ -468,8 +468,10 @@ fn radar_sees_within_range_and_horizon_esm_hears_emitters() {
     assert!(blue.track_of(UnitId(2)).is_some() && blue.track_of(UnitId(3)).is_none(), "{blue:?}");
     let t2 = blue.track_of(UnitId(2)).unwrap();
     assert!(t2.class == Class::Classified && t2.domain == AIR && t2.by & SensorKind::Radar.bit() != 0 && t2.error < 2_000.0, "{t2:?}");
-    // Contact numbers start at 1 and never expose the object id.
-    assert!(blue.tracks.values().all(|t| t.contact >= 1 && t.contact <= blue.next_contact));
+    // Contact numbers start at 1 and never expose the object id; a contact not yet confirmed
+    // holds a provisional number, never shown (TA-06).
+    assert!(blue.confirmed().all(|t| t.contact >= 1 && t.contact <= blue.next_contact));
+    assert!(blue.tracks.values().all(|t| t.hits >= 3 || t.contact >= super::fusion::PROVISIONAL));
     // The red aircraft hears the blue radar and identifies it.
     let red = e.picture(1);
     assert_eq!(red.track_of(UnitId(1)).map(|t| t.class), Some(Class::Identified), "{red:?}");

@@ -10,7 +10,7 @@ Chaque camp a **une seule image**, alimentée par toutes ses unités. La détect
 - sinon, **après le délai de transmission** du chemin de l'unité vers la racine du réseau de son camp, avec une erreur élargie (8.0.8) ;
 - **jamais**, si l'unité est hors du réseau (isolée, en silence radio, ou sans aucun moyen de communication) : elle garde ce qu'elle a vu dans sa **mémoire locale** pendant 30 s, pour son propre usage (tir, réflexes), mais rien n'arrive à l'image du camp.
 
-Les numéros de contact (« C12 ») sont propres à chaque camp et ne disent rien de l'objet réel.
+Les numéros de contact (« C12 ») sont propres à chaque camp et ne disent rien de l'objet réel. Un contact ne reçoit son numéro qu'une fois confirmé (5.4.2) : les numéros montrés se suivent, un par contact que vous avez pu voir. Les comptes rendus d'un objet détruit entre-temps, arrivés en retard par les réseaux, sont écartés.
 
 ### 5.4.2 Naissance d'un contact
 
@@ -21,9 +21,11 @@ Chaque groupe est ensuite **associé** au contact le plus proche, mesuré en uni
 - la porte vaut 4 écarts types de la mesure et du contact réunis (une mesure correcte en sort une fois sur trois mille environ) ;
 - seuls les contacts d'un milieu compatible sont candidats (un écho aérien n'est jamais associé à un contact de surface) ;
 - un contact confirmé est préféré à un contact naissant ;
-- la continuité des capteurs est respectée : le contact alimenté par le même objet dans la dernière demi-minute est repris d'office si la mesure tombe bien à l'intérieur de sa porte.
+- la continuité des capteurs est respectée : le contact alimenté par le même objet dans la dernière demi-minute (2 minutes pour un avion), qu'il le nomme ou qu'il le compte parmi les objets fondus en lui (une colonne vue au radar), est repris d'office si la mesure tombe bien à l'intérieur de sa porte ;
+- si la mesure d'un objet tombe **hors de la porte** du contact que cet objet alimentait, et que rien d'autre ne l'alimente dans la seconde, ce contact la prend quand même et repart d'elle (position remise sur la mesure, vitesse gardée ; pour un relèvement, le contact localisé depuis moins de 2 minutes n'est pas déplacé, un autre repart de ce relèvement) : le capteur suivait toujours l'objet, seule l'estimation l'avait perdu (un chasseur qui esquive entre deux passages du radar garde son numéro). Deux émetteurs entendus dans des directions distinctes restent deux contacts ;
+- les objets vus séparément dans la même seconde (avions localisés, véhicules vus par des viseurs) se partagent les contacts en une seule affectation : les paires (objet, contact dans sa porte) sont prises par nombre d'avions décroissant puis par distance croissante ; un objet qui perd son contact le plus proche prend le suivant dans sa porte, et n'ouvre le sien que s'il n'en reste aucun.
 
-Aucun contact dans la porte : un **nouveau contact** est ouvert. Il est **naissant** tant qu'il n'a pas été vu **trois fois** ; un contact naissant n'est montré ni à vous ni à l'IA, et il disparaît s'il n'est pas revu dans les 30 s (c'était du bruit ou un doublon). À la troisième détection, il est **confirmé** et apparaît.
+Aucun contact dans la porte : un **nouveau contact** est ouvert. Il est **naissant** tant qu'il n'a pas été vu **trois fois** ; un contact naissant n'est montré ni à vous ni à l'IA, n'a pas encore de numéro, et il disparaît s'il n'est pas revu dans les 30 s (c'était du bruit ou un doublon). À la troisième détection, il est **confirmé**, reçoit le numéro suivant et apparaît.
 
 ### 5.4.3 Le filtrage
 
@@ -53,7 +55,7 @@ La vitesse estimée est bornée par la vitesse maximale admise du milieu : une m
 
 **Continuité des radars de veille.** Un radar de veille aérienne garde sa propre piste d'un avion pendant 2 minutes de balayages manqués (une demi-minute dans les autres milieux) : un avion à la limite de portée garde son numéro.
 
-**Véhicules au sol.** Les viseurs optiques et thermiques séparent chaque véhicule (5.3.6) : quand deux véhicules vus par eux dans la même seconde choisiraient le même contact, le plus proche le garde et l'autre ouvre son propre contact. Un radar peut en revanche fondre une colonne en un seul contact.
+**Véhicules au sol.** Les viseurs optiques et thermiques séparent chaque véhicule (5.3.6) : quand deux véhicules vus par eux dans la même seconde choisiraient le même contact, le plus proche le garde et l'autre prend le contact suivant dans sa porte, ou ouvre le sien s'il n'y en a pas. Un radar peut en revanche fondre une colonne en un seul contact ; chaque véhicule y revient ensuite au contact où il a été mesuré en dernier.
 
 **Contact perdu puis retrouvé.** Un contact qui n'est plus alimenté dérive sur sa dernière estimation, avec une erreur qui grandit. Quand un nouveau contact apparaît là où l'ancien serait arrivé s'il avait gardé son cap et sa vitesse (à moins de deux écarts types, erreur de l'ancien jusqu'à 60 km), les deux sont fusionnés : l'objet retrouvé reprend son ancien numéro. Les missiles tirés sur le contact abandonné passent au contact gardé.
 

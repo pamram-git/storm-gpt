@@ -31,6 +31,7 @@
 
 use storm_scenario as scenario;
 mod strike_bench;
+mod contacts;
 
 use std::path::Path;
 use storm_core::bench::{Bench, BenchConfig};
@@ -1005,6 +1006,8 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let end = Tick((minutes * 60.0 / TICK_S) as u64);
     let wall = now();
     let trace_mun = std::env::var("STORM_MUN").ok();
+    // TA-06 (28/12/2026): contact numbers per real object (STORM_CONTACTS=1, or 2 for each one).
+    let mut tally = std::env::var("STORM_CONTACTS").is_ok_and(|v| v == "1" || v == "2").then(contacts::Tally::new);
     while e.tick() < end && e.ended().is_none() {
         if let Some(w) = &trace_mun {
             // Trace the munitions of one weapon model every second (debugging aid).
@@ -1022,7 +1025,10 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
         }
         // Second by second, so that the run stops at the end of the scenario (lot 131).
         let stop = Tick((e.tick().0 + step.0).min(end.0));
-        while e.tick() < stop && e.ended().is_none() { e.run_until(Tick((e.tick().0 + 100).min(stop.0))); }
+        while e.tick() < stop && e.ended().is_none() {
+            e.run_until(Tick((e.tick().0 + 100).min(stop.0)));
+            if let Some(c) = tally.as_mut() { c.observe(&e); }
+        }
         let units = e.units();
         let count = |f: &dyn Fn(&storm_core::engine::Unit) -> bool| units.iter().filter(|u| f(u)).count();
         let t = e.utc();
@@ -1059,6 +1065,7 @@ fn scenario_run(args: &[String]) -> Result<(), String> {
     let secs = wall.elapsed().as_secs_f64();
     let minutes = e.tick().0 as f64 * TICK_S / 60.0;
     println!("simulated {minutes:.0} min in {secs:.1} s: {:.1}x real time (fingerprint {:016x})", minutes * 60.0 / secs.max(1e-9), e.fingerprint());
+    if let Some(c) = &tally { c.report(); }
     // TA-09: launches by side and weapon, and how each ended (STORM_SHOTS=1).
     if std::env::var("STORM_SHOTS").is_ok_and(|v| v == "1") {
         use storm_core::engine::weapons::{Event, Outcome};

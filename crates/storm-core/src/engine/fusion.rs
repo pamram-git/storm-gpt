@@ -120,6 +120,11 @@ pub(crate) struct Obj { pub alive: bool, pub side: u8, pub lat: f64, pub lon: f6
 /// Returns the contacts merged into another this step, as (side, kept number, dropped number):
 /// P, 21/12/2026, the missiles aimed at a dropped contact go over to the kept one.
 pub(crate) fn update(pics: &mut Pictures, mut seen: Vec<Seen>, t: Tick, objs: &BTreeMap<UnitId, Obj>) -> Vec<(u8, u32, u32)> {
+    // TA-06 (P, 28/12/2026: about 380 contact numbers for thirty objects): a report of an object
+    // destroyed since it was made (it came through the networks with a delay, `comms::route`)
+    // opened a new contact every second, dropped the next one with its object (`predict`): a
+    // destroyed radar used up some fifty numbers in a minute. Such reports are left out.
+    seen.retain(|x| objs.get(&x.target).is_none_or(|o| o.alive));
     // 2. Groups: by side and object, sensors in a fixed order.
     // Stable sort, in parallel (lot R4): the same order as the sequential stable sort.
     seen.par_sort_by_key(|x| (x.side, x.target, x.kind as u8));
@@ -508,33 +513,70 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
         if tr.hits >= 3 && tr.last.0 + continuity(tr.sensed) >= t.0 && fed.get(&tr.src).is_none_or(|&(h, _)| tr.hits > h) { fed.insert(tr.src, (tr.hits, *c)); }
     }
     let fed: BTreeMap<UnitId, u32> = fed.into_iter().map(|(k, (_, c))| (k, c)).collect();
-    // Association against the picture as predicted for this second, in parallel (read-only).
-    let mut found: Vec<Option<u32>> = groups.par_iter().map(|g| associate(pic, &grid, &wide, g, fed.get(&g.src).copied())).collect();
+    // TA-06 (P, 28/12/2026): the same continuity for the objects a contact covers (their latest
+    // measurement went into it, registry 24.39), not only the one it names: the vehicles of a
+    // column lumped by a radar into a few contacts, whose named object changes every second, are
+    // measured again into the contact they fed rather than the nearest one, so the contacts opened
+    // when sights told them apart keep their vehicles once only the radar sees them.
+    let mut fed_cov: BTreeMap<UnitId, (u32, u32)> = BTreeMap::new();
+    for (c, tr) in &pic.tracks {
+        if tr.hits >= 3 && tr.last.0 + continuity(tr.sensed) >= t.0 {
+            for id in tr.covered.iter().chain(std::iter::once(&tr.src)) {
+                if fed_cov.get(id).is_none_or(|&(h, _)| tr.hits > h) { fed_cov.insert(*id, (tr.hits, *c)); }
+            }
+        }
+    }
+    let fed_cov: BTreeMap<UnitId, u32> = fed.iter().map(|(k, c)| (*k, *c)).chain(fed_cov.into_iter().filter(|(k, _)| !fed.contains_key(k)).map(|(k, (_, c))| (k, c))).collect();
+    // Association against the picture as predicted for this second, in parallel (read-only):
+    // each group's candidate contacts, best first.
+    let cands: Vec<Vec<(f64, u32)>> = groups.par_iter().map(|g| candidates(pic, &grid, &wide, g, fed_cov.get(&g.src).copied(), fed.get(&g.src).copied())).collect();
+    let mut found: Vec<Option<u32>> = cands.iter().map(|v| v.first().map(|x| x.1)).collect();
     // Ground vehicles (fix of 04/12/2026, P: one contact for a whole tank company): optical and
     // thermal sights see each vehicle on its own, so a ground contact they feed takes one object
     // per second (a radar image still lumps a column together).
-    // When two ground groups pick the same contact, the nearer in units of the gate keeps it
-    // (the lower group on a tie) and the others open contacts of their own.
     // Registry 46.6: likewise a located air group (one aircraft, or a raid of aircraft the
     // sensors do not resolve, `raids`): the group with more aircraft keeps the contact (a raid
     // keeps its number when one of its aircraft leaves it), then the nearer.
-    let mut owner: BTreeMap<u32, (usize, f64, usize)> = BTreeMap::new();
-    for (k, (g, f)) in groups.iter().zip(&found).enumerate() {
-        let Some(c) = *f else { continue };
-        if !distinct(g) { continue; }
-        // A located air contact too uncertain to tell aircraft apart is shared, as before.
-        if g.domain == super::sense::AIR && !resolved(g) && pic.tracks[&c].error > OWN_ERROR_MAX { continue; }
-        let x = score(&pic.tracks[&c], g).unwrap_or(f64::INFINITY);
-        let n = g.members.len();
-        if owner.get(&c).is_none_or(|&(bn, bx, _)| n > bn || (n == bn && x < bx)) { owner.insert(c, (n, x, k)); }
+    // TA-06 (P, 28/12/2026): the contest is one assignment for the second, not one contact per
+    // group: the pairs (group, contact within its gate) by aircraft in the group (more first), then
+    // distance in units of the gate, then group and contact; each pair whose group and contact are
+    // both free is kept. A group that loses its nearest contact takes its next one within the gate
+    // instead of opening a new number (vehicles of a column seen by sights 100 m apart traded their
+    // contacts and opened new ones every second); one left with none opens its own.
+    // A located air contact too uncertain to tell aircraft apart is shared, as before.
+    let shared = |g: &Group, c: u32| g.domain == super::sense::AIR && !resolved(g) && pic.tracks[&c].error > OWN_ERROR_MAX;
+    let mut pairs: Vec<(usize, f64, usize, u32)> = Vec::new();
+    for (k, (g, v)) in groups.iter().zip(&cands).enumerate() {
+        if !distinct(g) || v.first().is_none_or(|&(_, c)| shared(g, c)) { continue; }
+        for &(x, c) in v { if !shared(g, c) { pairs.push((g.members.len(), x, k, c)); } }
     }
-    for (k, (g, f)) in groups.iter().zip(found.iter_mut()).enumerate() {
-        if distinct(g) && let Some(c) = *f && owner.get(&c).is_some_and(|&(_, _, o)| o != k)
-            && !(g.domain == super::sense::AIR && !resolved(g) && pic.tracks[&c].error > OWN_ERROR_MAX) { *f = None; }
+    if !pairs.is_empty() {
+        pairs.sort_by(|a, b| b.0.cmp(&a.0).then(a.1.total_cmp(&b.1)).then(a.2.cmp(&b.2)).then(a.3.cmp(&b.3)));
+        let mut done: BTreeMap<usize, u32> = BTreeMap::new();
+        let mut owned: BTreeSet<u32> = BTreeSet::new();
+        for &(_, _, k, c) in &pairs {
+            if done.contains_key(&k) || owned.contains(&c) { continue; }
+            done.insert(k, c);
+            owned.insert(c);
+        }
+        for (k, (g, v)) in groups.iter().zip(&cands).enumerate() {
+            if !distinct(g) || v.first().is_none_or(|&(_, c)| shared(g, c)) { continue; }
+            found[k] = done.get(&k).copied();
+        }
     }
     // New contacts, in group order: a group left without a contact may join one opened earlier
     // in the same second (two sensors' fixes of one new object fall in separate groups only if
     // they come from two objects, but a formation does that).
+    // TA-06: the groups kept on the contact their object fed lately although outside its gate
+    // (`lost_lock`): that contact starts again from them.
+    // Only when nothing else feeds that contact this second: a contact shared by two aircraft
+    // would otherwise jump from one to the other; the group then opens its own, as before.
+    let mut restart: Vec<bool> = groups.iter().zip(&found).map(|(g, f)| f.is_some_and(|c| score(&pic.tracks[&c], g).is_none_or(|x| x >= 1.0))).collect();
+    let mut feeds: BTreeMap<u32, usize> = BTreeMap::new();
+    for c in found.iter().flatten() { *feeds.entry(*c).or_default() += 1; }
+    for (f, r) in found.iter_mut().zip(restart.iter_mut()) {
+        if *r && f.is_some_and(|c| feeds[&c] > 1) { *f = None; *r = false; }
+    }
     let mut fresh: Vec<(u32, &[Bearing])> = Vec::new();
     let mut assign: Vec<u32> = Vec::with_capacity(groups.len());
     for (g, f) in groups.iter().zip(found) {
@@ -548,8 +590,7 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
                 match near {
                     Some((_, c)) => c,
                     None => {
-                        pic.next_contact += 1;
-                        let c = pic.next_contact;
+                        let c = provisional(pic);
                         pic.tracks.insert(c, new_track(c, g, t));
                         fresh.push((c, &g.bearings));
                         c
@@ -571,7 +612,27 @@ fn associate_all(pic: &mut Picture, groups: &[Group], t: Tick) {
     let mut by_contact: BTreeMap<u32, Vec<usize>> = BTreeMap::new();
     for (k, c) in assign.iter().enumerate() { by_contact.entry(*c).or_default().push(k); }
     let mut work: Vec<(&mut Track, &Vec<usize>)> = pic.tracks.iter_mut().filter_map(|(c, tr)| by_contact.get(c).map(|v| (tr, v))).collect();
-    work.par_iter_mut().for_each(|(tr, ks)| { for &k in ks.iter() { apply(tr, &groups[k], t); } });
+    work.par_iter_mut().for_each(|(tr, ks)| { for &k in ks.iter() { apply(tr, &groups[k], t, restart[k]); } });
+    // TA-06: the contacts confirmed this second take their number, in order of their provisional one.
+    let up: Vec<u32> = pic.tracks.range(PROVISIONAL..).filter(|(_, tr)| tr.hits >= 3).map(|(c, _)| *c).collect();
+    for c in up {
+        let mut tr = pic.tracks.remove(&c).expect("listed");
+        pic.next_contact += 1;
+        tr.contact = pic.next_contact;
+        pic.tracks.insert(tr.contact, tr);
+    }
+}
+
+/// TA-06 (P, 28/12/2026: some 380 contact numbers for thirty objects): a contact gets its number,
+/// the one shown to the player, only when it is confirmed (three hits, `Picture::confirmed`); until
+/// then it holds a provisional one from `PROVISIONAL` up, the lowest free, never shown, which a
+/// measurement that was noise or a duplicate (dropped or merged within seconds) gives back. The
+/// numbers shown then follow one another, one per contact the player could see.
+pub const PROVISIONAL: u32 = 1 << 30;
+fn provisional(pic: &Picture) -> u32 {
+    let mut c = PROVISIONAL;
+    for k in pic.tracks.range(PROVISIONAL..).map(|(k, _)| *k) { if k == c { c += 1; } else { break; } }
+    c
 }
 
 /// How long (ticks) a sensor keeps its own track of an object between two detections, so that the
@@ -610,12 +671,13 @@ fn close_fix(g: Option<&mut Group>, fixes: &mut Vec<(f64, f64, f64, f64)>) {
     fixes.clear();
 }
 
-/// Nearest track within the gate, in units of the gate; ties to the lower contact number.
-fn associate(pic: &Picture, grid: &BTreeMap<(i32, i32), Vec<u32>>, wide: &[u32], g: &Group, hint: Option<u32>) -> Option<u32> {
+/// Tracks within the gate, nearest first in units of the gate (ties to the lower contact number);
+/// then the contact the object fed lately if it lost the object (`lost_lock`).
+fn candidates(pic: &Picture, grid: &BTreeMap<(i32, i32), Vec<u32>>, wide: &[u32], g: &Group, hint: Option<u32>, named: Option<u32>) -> Vec<(f64, u32)> {
     // Sensor-level continuity: the sensors of a side keep their own track numbers, so the
     // contact fed by the same sensor track last second keeps it while it stays well inside its
     // gate. The full search runs otherwise.
-    if let Some(c) = hint && let Some(tr) = pic.tracks.get(&c) && score(tr, g).is_some_and(|x| x < 0.5) { return Some(c); }
+    if let Some(c) = hint && let Some(tr) = pic.tracks.get(&c) && let Some(x) = score(tr, g) && x < 0.5 { return vec![(x, c)]; }
     let mut cands: Vec<u32> = wide.to_vec();
     let mut seen_cells: BTreeSet<(i32, i32)> = BTreeSet::new();
     let mut near = |lat: f64, lon: f64| {
@@ -641,14 +703,29 @@ fn associate(pic: &Picture, grid: &BTreeMap<(i32, i32), Vec<u32>>, wide: &[u32],
     }
     cands.sort_unstable();
     cands.dedup();
-    let mut best: Option<(f64, u32)> = None;
+    let mut out: Vec<(f64, u32)> = Vec::new();
     for c in cands {
         let Some(score) = score(&pic.tracks[&c], g) else { continue };
         // A confirmed contact is preferred to a tentative one (fewer than three hits).
         let score = if pic.tracks[&c].hits < 3 { 1.5 * score } else { score };
-        if score < 1.0 && best.is_none_or(|(s, _)| score < s) { best = Some((score, c)); }
+        if score < 1.0 { out.push((score, c)); }
     }
-    best.map(|(_, c)| c)
+    // Stable sort on the score: equal scores stay in contact order.
+    out.sort_by(|a, b| a.0.total_cmp(&b.0));
+    if let Some(c) = named && !out.iter().any(|x| x.1 == c) && pic.tracks.get(&c).is_some_and(|tr| lost_lock(tr, g)) { out.push((f64::MAX, c)); }
+    out
+}
+
+/// TA-06 (P, 28/12/2026: the same objects came back again and again under new numbers): a
+/// measurement of an object outside the gate of the contact that object fed lately (`continuity`)
+/// stays on that contact, which takes it as a new start (`apply`), instead of opening a new number
+/// beside it while the old one coasts and is merged or dropped later: the sensor kept its own track
+/// of the object, only the fused estimate lost it (a fighter evading between two radar looks).
+/// A fix of the same domain; a bearing only when that contact does not hear another emitter apart
+/// from it (two emitters stay two contacts). Planned targets keep their own rule.
+fn lost_lock(tr: &Track, g: &Group) -> bool {
+    !tr.planned() && (tr.sensed == 0 || tr.sensed == g.domain)
+        && (g.fix.is_some() || !heard_apart(&tr.bearings, &g.bearings, g.domain))
 }
 
 
@@ -713,7 +790,10 @@ fn new_track(c: u32, g: &Group, t: Tick) -> Track {
             vn: 0.0, ve: 0.0, cpv: 0.0, cvv: sq(top_speed(g.domain)), fix: if solved { t } else { Tick(0) }, solved, sensed: g.domain, bearings: Vec::new(), src: g.src, covered: Default::default() }
 }
 
-fn apply(tr: &mut Track, g: &Group, t: Tick) {
+/// `restart`: the group is outside the contact's gate but its object fed it lately (`lost_lock`):
+/// a fix starts the estimate again from itself; a bearing leaves a contact located lately as it is
+/// (not refreshed), and puts any other back on that bearing alone.
+fn apply(tr: &mut Track, g: &Group, t: Tick, restart: bool) {
     // A planned target is a surveyed fixed site (`predict`): a measurement associated with it
     // refreshes it but neither moves it nor gives it another object (TA-05, 22/12/2026: bearings
     // of S-400 radars dragged the planned headquarters 13 to 60 km away and renamed it, so a
@@ -759,8 +839,31 @@ fn apply(tr: &mut Track, g: &Group, t: Tick) {
             }
         }
     }
-    if let Some((lat, lon, alt, s)) = g.fix {
-        if fresh || !tr.solved {
+    if restart && g.fix.is_none() {
+        let held = tr.solved && tr.fix.0 > 0 && (t.0 - tr.fix.0) as f64 * TICK_S < FIX_HOLD_S;
+        if held {
+            (tr.last, tr.src, tr.class, tr.domain, tr.covered) = before;
+        } else {
+            // The old solution no longer fits: the motion analysis starts again from this bearing.
+            let b = *g.bearings.first().expect("a group has a measurement");
+            tr.bearings.retain(|k| k.t == t);
+            if tr.bearings.is_empty() { tr.bearings.extend(g.bearings.iter().copied()); }
+            let r = dist(b.lat, b.lon, tr.lat, tr.lon).clamp(1_000.0, g.reach.max(1_000.0));
+            let (nlat, nlon) = Plane::at(b.lat, b.lon).ll(r * math::sin(b.brg), r * math::cos(b.brg));
+            (tr.lat, tr.lon, tr.vn, tr.ve, tr.cpv, tr.cvv) = (nlat, nlon, 0.0, 0.0, 0.0, sq(top_speed(g.domain)));
+            tr.error = tr.error.max(0.5 * r);
+            tr.solved = false;
+        }
+    } else if let Some((lat, lon, alt, s)) = g.fix {
+        if restart && tr.solved {
+            // TA-06: the object found again outside the gate: the position starts again from the
+            // fix; the velocity estimate is kept with its uncertainty (reset, poorer fixes of other
+            // sensors in the next seconds threw it to the top speed and out of the gate again).
+            tr.lat = lat;
+            tr.lon = lon;
+            tr.error = 2.0 * s;
+            tr.cpv = 0.0;
+        } else if fresh || !tr.solved || restart {
             // First fix (or the first after a passive phase): position, velocity unknown.
             tr.lat = lat;
             tr.lon = lon;
@@ -1198,5 +1301,121 @@ mod cover_tests {
         let pic = &pics.0[&0];
         assert_eq!(pic.tracks[&c1].covered, [UnitId(10), UnitId(11)].into());
         assert!(pic.tracks[&c2].covered.is_empty());
+    }
+}
+
+#[cfg(test)]
+mod number_tests {
+    //! TA-06 (P, 28/12/2026): an object seen again, or by another sensor, keeps its contact number.
+    use super::*;
+    use super::super::sense::{AIR, LAND};
+
+    const LAT: f64 = 55.0 * math::DEG;
+    const LON: f64 = 20.0 * math::DEG;
+    fn north(m: f64) -> f64 { LAT + m / R_EARTH }
+    fn obj(lat: f64, domain: u8) -> Obj { Obj { alive: true, side: 1, lat, lon: LON, alt: 0.0, domain, platform: 7 } }
+    fn seen(id: u32, lat: f64, kind: SensorKind, domain: u8, sigma: f64) -> Seen {
+        Seen { side: 0, observer: UnitId(1), target: UnitId(id), kind, domain, class: Class::Detected,
+               meas: Meas::Fix { lat, lon: LON, alt: if domain == AIR { 8_000.0 } else { 0.0 }, sigma } }
+    }
+    fn run(pics: &mut Pictures, from: u64, to: u64, objs: &BTreeMap<UnitId, Obj>, f: &dyn Fn(u64) -> Vec<Seen>) {
+        for s in from..=to { update(pics, f(s), Tick(100 * s), objs); }
+    }
+
+    /// Reports of an object destroyed since they were made (delayed by the networks) open nothing:
+    /// a destroyed radar used up a number a second for a minute.
+    #[test]
+    fn reports_of_a_destroyed_object_open_no_contact() {
+        let mut objs: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(LAT, LAND))].into();
+        let mut pics = Pictures::default();
+        run(&mut pics, 1, 5, &objs, &|_| vec![seen(10, LAT, SensorKind::Radar, LAND, 100.0)]);
+        assert_eq!((pics.0[&0].tracks.len(), pics.0[&0].next_contact), (1, 1));
+        objs.get_mut(&UnitId(10)).unwrap().alive = false;
+        run(&mut pics, 6, 60, &objs, &|_| vec![seen(10, LAT, SensorKind::Radar, LAND, 100.0)]);
+        assert!(pics.0[&0].tracks.is_empty());
+        assert_eq!(pics.0[&0].next_contact, 1);
+    }
+
+    /// A fighter jinks out of the gate of its contact between two looks of the radar tracking it:
+    /// the contact follows it under its number (it opened a new one every few seconds).
+    #[test]
+    fn an_aircraft_outside_the_gate_of_its_contact_keeps_its_number() {
+        let objs: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(LAT, AIR))].into();
+        let mut pics = Pictures::default();
+        run(&mut pics, 1, 20, &objs, &|_| vec![seen(10, LAT, SensorKind::Radar, AIR, 100.0)]);
+        let c = pics.0[&0].track_of(UnitId(10)).unwrap().contact;
+        // 15 km away all at once: far outside a gate of a few hundred metres.
+        run(&mut pics, 21, 30, &objs, &|_| vec![seen(10, north(15_000.0), SensorKind::Radar, AIR, 100.0)]);
+        let pic = &pics.0[&0];
+        assert_eq!(pic.tracks.len(), 1, "{pic:?}");
+        let tr = &pic.tracks[&c];
+        assert!(dist(tr.lat, tr.lon, north(15_000.0), LON) < 500.0, "{tr:?}");
+        assert_eq!(pic.next_contact, 1);
+    }
+
+    /// Another aircraft appearing outside the gate of a contact it never fed still opens its own.
+    #[test]
+    fn another_aircraft_outside_the_gate_opens_its_own_contact() {
+        let objs: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(LAT, AIR)), (UnitId(11), obj(north(15_000.0), AIR))].into();
+        let mut pics = Pictures::default();
+        run(&mut pics, 1, 20, &objs, &|_| vec![seen(10, LAT, SensorKind::Radar, AIR, 100.0)]);
+        run(&mut pics, 21, 30, &objs, &|_| vec![seen(11, north(15_000.0), SensorKind::Radar, AIR, 100.0)]);
+        assert_eq!(pics.0[&0].next_contact, 2);
+        assert_ne!(pics.0[&0].track_of(UnitId(11)).unwrap().contact, 1);
+    }
+
+    /// Two vehicles 40 m apart, both nearest the same of two contacts within their gates, seen by
+    /// sights (each its own contact): the second takes the other contact instead of a new number.
+    #[test]
+    fn a_vehicle_that_loses_its_nearest_contact_takes_the_next_one() {
+        let objs: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(north(20.0), LAND)), (UnitId(11), obj(north(60.0), LAND)), (UnitId(99), obj(north(90_000.0), LAND))].into();
+        let mut pics = Pictures::default();
+        let pic = pics.0.entry(0).or_default();
+        for (c, m) in [(1u32, 0.0), (2, 200.0)] {
+            pic.tracks.insert(c, Track { contact: c, first: Tick(0), last: Tick(100), lat: north(m), lon: LON, alt: 0.0, hdg: 0.0, spd: 0.0, error: 300.0,
+                class: Class::Classified, domain: LAND, by: 0, hits: 20, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 1.0, fix: Tick(100), solved: true, sensed: LAND,
+                bearings: Vec::new(), src: UnitId(99), covered: Default::default() });
+        }
+        pic.next_contact = 2;
+        update(&mut pics, vec![seen(10, north(20.0), SensorKind::Infrared, LAND, 20.0), seen(11, north(60.0), SensorKind::Infrared, LAND, 20.0)], Tick(200), &objs);
+        let pic = &pics.0[&0];
+        assert_eq!((pic.tracks.len(), pic.next_contact), (2, 2), "{pic:?}");
+        assert_eq!((pic.tracks[&1].src, pic.tracks[&2].src), (UnitId(10), UnitId(11)));
+    }
+
+    /// A vehicle whose latest measurement went into a contact that names another vehicle (a radar
+    /// lumping a column) is measured again into that contact, not into a nearer one.
+    #[test]
+    fn a_covered_vehicle_stays_in_the_contact_it_fed() {
+        let objs: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(north(100.0), LAND)), (UnitId(98), obj(north(-90_000.0), LAND)), (UnitId(99), obj(north(90_000.0), LAND))].into();
+        let mut pics = Pictures::default();
+        let pic = pics.0.entry(0).or_default();
+        for (c, m, src) in [(1u32, 0.0, 98), (2, 200.0, 99)] {
+            pic.tracks.insert(c, Track { contact: c, first: Tick(0), last: Tick(100), lat: north(m), lon: LON, alt: 0.0, hdg: 0.0, spd: 0.0, error: 600.0,
+                class: Class::Classified, domain: LAND, by: 0, hits: 20, vn: 0.0, ve: 0.0, cpv: 0.0, cvv: 1.0, fix: Tick(100), solved: true, sensed: LAND,
+                bearings: Vec::new(), src: UnitId(src), covered: if c == 2 { [UnitId(99), UnitId(10)].into() } else { [UnitId(98)].into() } });
+        }
+        pic.next_contact = 2;
+        // Slightly nearer contact 1, well inside the gate of contact 2.
+        update(&mut pics, vec![seen(10, north(90.0), SensorKind::Radar, LAND, 100.0)], Tick(200), &objs);
+        assert_eq!(pics.0[&0].tracks[&2].src, UnitId(10));
+        assert_eq!(pics.0[&0].tracks[&1].src, UnitId(98));
+    }
+
+    /// A fix never confirmed (noise, or a duplicate merged within seconds) uses up no number: the
+    /// numbers shown follow one another.
+    #[test]
+    fn a_contact_gets_its_number_when_confirmed() {
+        let objs: BTreeMap<UnitId, Obj> = [(UnitId(10), obj(LAT, LAND)), (UnitId(11), obj(north(50_000.0), LAND))].into();
+        let mut pics = Pictures::default();
+        update(&mut pics, vec![seen(11, north(50_000.0), SensorKind::Radar, LAND, 100.0)], Tick(100), &objs);
+        let pic = &pics.0[&0];
+        assert_eq!((pic.next_contact, pic.tracks.keys().copied().collect::<Vec<_>>()), (0, vec![PROVISIONAL]));
+        assert_eq!(pic.confirmed().count(), 0);
+        // Not seen again: dropped after half a minute; the other object is confirmed as number 1.
+        run(&mut pics, 2, 40, &objs, &|_| vec![seen(10, LAT, SensorKind::Radar, LAND, 100.0)]);
+        let pic = &pics.0[&0];
+        assert_eq!(pic.tracks.keys().copied().collect::<Vec<_>>(), vec![1]);
+        assert_eq!((pic.tracks[&1].contact, pic.tracks[&1].src, pic.next_contact), (1, UnitId(10), 1));
     }
 }

@@ -4,7 +4,7 @@ Vous ne voyez jamais l'adversaire tel qu'il est. La carte et les fenêtres montr
 
 Il ne dit pas comment un contact est obtenu, entretenu ou identifié : la portée des capteurs, la fusion des détections et le passage d'un stade à l'autre sont expliqués au volume 2, chapitre 5, et en particulier à la section 5.4 « L'image tactique ».
 
-Chaque contact porte un **numéro** précédé de la lettre C : C1, C2, C19… Ce numéro le suit partout, sur la carte, dans la fenêtre Contacts, dans le journal des engagements, dans les arrêts automatiques (« nouveau contact C12 ») et dans les menus d'attaque. C'est par lui que vous désignez un contact.
+Chaque contact porte un **numéro** précédé de la lettre C : C1, C2, C19… Ce numéro le suit partout, sur la carte, dans la fenêtre Contacts, dans le journal des engagements, dans les arrêts automatiques (« nouveau contact C12 ») et dans les menus d'attaque. C'est par lui que vous désignez un contact. Les numéros se suivent : un contact reçoit le sien quand il apparaît, et un objet revu, ou vu par un autre capteur, garde normalement le même (volume 2, 5.4.2).
 
 ## 7.1 Les contacts sur la carte
 
