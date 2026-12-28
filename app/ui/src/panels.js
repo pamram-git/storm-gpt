@@ -757,6 +757,159 @@ function kmBetween(a, b) {
   return 12742 * Math.asin(Math.sqrt(h));
 }
 
+// ---- Package planner as a timeline (registry 48.10, mock-up B) -----------------------------------
+// The middle column of the Missions and objectives window seen as a time axis: packages
+// (coordination groups) as folding headers with their missions, standing missions apart, each
+// mission a bar from its start to its end or time on target (dashed while waiting for aircraft or
+// still on the ground). The diamond of a strike or SEAD is dragged by steps of 5 minutes to change
+// its time on target, never before the earliest its aircraft can hold (hollow diamond); the
+// diamond of a package moves all its missions together.
+const TL_STEP = 30000;                       // 5 minutes in ticks
+const TL_SPANS = [2, 4, 8, 12, 24];          // hours, besides automatic
+const TL_STANDING = new Set(['air_patrol', 'aew', 'tanker', 'ew_support', 'recon', 'sea_patrol', 'asw_patrol', 'ground_defend', 'screen']);
+const tlUp = (tk) => Math.ceil(tk / TL_STEP) * TL_STEP;
+const tlRound = (tk) => Math.round(tk / TL_STEP) * TL_STEP;
+function MissionTimeline({ v, missions, chosen, select, say }) {
+  const sc = usePoll('sim_schedule', () => ({ god: false }), 2000);
+  const [span, setSpan] = useState(0);       // 0: automatic
+  const [shut, setShut] = useState({});      // folded packages
+  const [drag, setDrag] = useState(null);    // { mid | group, at }
+  const now = v.tick || 0;
+  const sched = new Map(((sc && sc.missions) || []).map((s) => [s.id, s]));
+  const gtot = (g) => { const x = (v.group_tots || []).find((y) => y.name === g); return x ? x.tot : null; };
+  const strikeOf = (m) => live(m) && m.strike && m.plan;
+  // Times of a mission: start, end (open when unknown), time on target, return, on the ground until.
+  const times = (m) => {
+    const s = sched.get(m.id), fl = s ? s.flights : [];
+    const deps = fl.map((f) => f.depart).filter((x) => x != null);
+    const backs = fl.map((f) => f.back).filter((x) => x != null);
+    const tot = m.plan ? m.plan.tot_force : null;
+    const start = m.started ?? (deps.length ? Math.min(...deps) : null);
+    const ground = fl.length && !fl.some((f) => f.departed) && deps.length ? Math.min(...deps) : null;
+    const until = s && s.tankers && s.tankers.length ? Math.max(...s.tankers.map((k) => k.until ?? 0)) || null : null;
+    const end = m.strike ? tot ?? (backs.length ? Math.max(...backs) : null) : until ?? (backs.length ? Math.max(...backs) : null);
+    const wait = m.state === 'waiting' || (m.plan && m.plan.missing > 0) || !m.units.length;
+    return { start, ground, end, tot, back: m.strike && backs.length ? Math.max(...backs) : null, wait };
+  };
+  const shown = missions.filter(live);
+  // Scale: the smallest span holding the times on target, earliest times and returns.
+  const far = Math.max(0, ...shown.flatMap((m) => { const x = times(m); return [x.tot, x.back, m.plan && m.plan.earliest, m.strike ? x.end : null]; }).filter((x) => x != null).map((x) => x - now));
+  const hours = span || TL_SPANS.find((h) => h * 360000 >= far * 1.12) || 24;
+  const spanT = hours * 360000, t0 = Math.max(0, now - spanT * 0.04);
+  const pc = (tk) => `${Math.round(Math.max(0, Math.min(1, (tk - t0) / spanT)) * 10000) / 100}%`;
+  const step = [15, 30, 60, 120, 240].map((x) => x * 6000).find((x) => spanT / x <= 8) || 480 * 6000;
+  const marks = [];
+  for (let k = Math.ceil(t0 / step) * step; k <= t0 + spanT; k += step) marks.push(k);
+
+  // Earliest acceptable time on target of a mission (not before now) and of a package.
+  const floorOf = (m) => Math.max(now, (m.plan && m.plan.earliest) || 0);
+  const pkgStrikes = (g) => shown.filter((m) => m.coord === g && strikeOf(m) && m.plan.tot_force != null);
+  const pkgAnchor = (g) => gtot(g) ?? (pkgStrikes(g).length ? Math.min(...pkgStrikes(g).map((m) => m.plan.tot_force)) : null);
+  // Apply a dragged time on target; a mission of a package whose time on target is chosen for the
+  // package moves the package (the package's time on target is the one in force).
+  const apply = (d) => {
+    const err = (e) => say(String(e));
+    if (d.group != null || (d.mid != null && gtot((missions.find((m) => m.id === d.mid) || {}).coord) != null)) {
+      const g = d.group ?? missions.find((m) => m.id === d.mid).coord;
+      const list = pkgStrikes(g), anchor = pkgAnchor(g);
+      if (anchor == null) return;
+      if (gtot(g) != null) {
+        const min = tlUp(Math.max(now, ...list.map(floorOf)));
+        const at = Math.max(d.at, min);
+        if (at > d.at) say(t('mw.tl_snapped', fmtHm(at)));
+        invoke('sim_group_tot', { seq: 0, group: g, tot: at }).catch(err);
+        return;
+      }
+      const minDelta = Math.max(...list.map((m) => floorOf(m) - m.plan.tot_force));
+      const at = Math.max(d.at, tlUp(anchor + minDelta)), delta = at - anchor;
+      if (at > d.at) say(t('mw.tl_snapped', fmtHm(at)));
+      Promise.all(list.map((m) => invoke('sim_strike_plan', { seq: 0, id: m.id, flightSize: m.plan.flight_size, minLaunch: m.plan.min_launch, tot: m.plan.tot_force + delta })))
+        .catch(err);
+      return;
+    }
+    const m = missions.find((x) => x.id === d.mid);
+    if (!m || !strikeOf(m)) return;
+    const min = tlUp(floorOf(m)), at = Math.max(d.at, min);
+    if (at > d.at) say(t('mw.tl_snapped', fmtHm(at)));
+    invoke('sim_strike_plan', { seq: 0, id: m.id, flightSize: m.plan.flight_size, minLaunch: m.plan.min_launch, tot: at })
+      .catch(err);
+  };
+  const press = (e, what, from) => {
+    if (e.button !== 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const track = e.currentTarget.closest('.tl-track');
+    if (!track) return;
+    const r = track.getBoundingClientRect(), a = t0, sp = spanT;
+    const tickAt = (x) => tlRound(a + ((x - r.left) / Math.max(1, r.width)) * sp);
+    let last = { ...what, at: tlRound(from), moved: false };
+    setDrag(last);
+    const move = (ev) => { last = { ...what, at: tickAt(ev.clientX), moved: true }; setDrag(last); };
+    const up = () => {
+      window.removeEventListener('mousemove', move); window.removeEventListener('mouseup', up);
+      setDrag(null);
+      if (last.moved && last.at !== tlRound(from)) apply(last);
+    };
+    window.addEventListener('mousemove', move); window.addEventListener('mouseup', up);
+  };
+  // Time on target shown while a drag is under way (the package moves its missions together).
+  const shownTot = (m) => {
+    const tot = m.plan ? m.plan.tot_force : null;
+    if (!drag || tot == null) return tot;
+    if (drag.mid === m.id) return drag.at;
+    const g = drag.group ?? (drag.mid != null && gtot((missions.find((x) => x.id === drag.mid) || {}).coord) != null ? missions.find((x) => x.id === drag.mid).coord : null);
+    if (g != null && m.coord === g && strikeOf(m)) { const a = pkgAnchor(g); return a != null ? tot + drag.at - a : tot; }
+    return tot;
+  };
+
+  const row = (m) => {
+    const x = times(m), tot = shownTot(m), late = m.plan && m.plan.late != null;
+    const a = Math.max(t0, x.start ?? now), mid = x.ground != null ? Math.max(a, x.ground) : a;
+    const b = tot ?? x.end;
+    const segs = [];
+    if (x.wait) segs.push(html`<i class="tl-bar dash" style=${`left:${pc(a)};right:${b != null ? `calc(100% - ${pc(b)})` : '0'}`}></i>`);
+    else {
+      if (mid > a) segs.push(html`<i class="tl-bar dash" style=${`left:${pc(a)};width:calc(${pc(mid)} - ${pc(a)})`}></i>`);
+      segs.push(html`<i class=${`tl-bar${b == null ? ' open' : ''}`} style=${`left:${pc(mid)};right:${b != null ? `calc(100% - ${pc(b)})` : '0'}`}></i>`);
+    }
+    if (m.strike && x.back != null && tot != null && x.back > tot) segs.push(html`<i class="tl-back" style=${`left:${pc(tot)};width:calc(${pc(x.back)} - ${pc(tot)})`}></i>`);
+    const early = strikeOf(m) ? m.plan.earliest : null;
+    const dragging = drag && shownTot(m) !== (m.plan && m.plan.tot_force);
+    const tip = `${m.name} · ${t(m.kind)}${x.start != null ? ` · ${t('mw.started', fmtHm(x.start))}` : ''}${tot != null ? ` · ◆${fmtHm(tot)}` : ''}${early != null ? ` · ${t('mw.tl_earliest', fmtHm(early))}` : ''}${x.wait ? ` · ${t('mw.tl_waiting')}` : ''}`;
+    return html`<div key=${m.id} data-mid=${m.id} class=${`tl-row${chosen === m.id ? ' sel' : ''}`} title=${tip} onClick=${() => select(m.id)}>
+      <span class="tl-name">${mkIcon(mkKey(m))}<span>${m.name}</span></span>
+      <span class="tl-track">${segs}
+        ${early != null && early >= t0 && early <= t0 + spanT ? html`<i class=${`tl-early${dragging ? ' on' : ''}`} style=${`left:${pc(early)}`} title=${t('mw.tl_earliest', fmtHm(early))}></i>` : ''}
+        ${tot != null && tot >= t0 && tot <= t0 + spanT ? html`<i class=${`tl-tot${late ? ' late' : ''}${strikeOf(m) ? ' drag' : ''}${dragging ? ' moving' : ''}`} style=${`left:${pc(tot)}`}
+          title=${strikeOf(m) ? t('mw.tl_drag_tip') : ''} onMouseDown=${strikeOf(m) ? (e) => press(e, { mid: m.id }, m.plan.tot_force) : null}></i>` : ''}
+        ${dragging && drag.mid === m.id ? html`<b class="tl-lab" style=${`left:${pc(tot)}`}>◆${fmtHm(tot)}</b>` : ''}</span></div>`;
+  };
+  const groups = [...new Set(shown.map((m) => m.coord).filter(Boolean))].sort();
+  const pack = (g) => {
+    const list = shown.filter((m) => m.coord === g);
+    const anchor = pkgAnchor(g), at = drag && drag.group === g ? drag.at : anchor;
+    const floor = pkgStrikes(g).length ? Math.max(...pkgStrikes(g).map((m) => m.plan.earliest || 0)) : 0;
+    const open = !shut[g];
+    return html`<div class="tl-pkg" key=${`g${g}`}>
+      <div class="tl-row tl-head" onClick=${() => setShut({ ...shut, [g]: open })}>
+        <span class="tl-name"><b>${open ? '▾' : '▸'}</b><span>⇄ ${t('mw.package', g)} · ${list.length}</span></span>
+        <span class="tl-track">${at != null && at >= t0 && at <= t0 + spanT ? html`<i class=${`tl-tot pkg drag${drag && drag.group === g ? ' moving' : ''}`} style=${`left:${pc(at)}`} title=${t('mw.tl_pkg_tip')}
+            onMouseDown=${(e) => press(e, { group: g }, anchor)} onClick=${(e) => e.stopPropagation()}></i>` : ''}
+          ${drag && drag.group === g ? html`<b class="tl-lab" style=${`left:${pc(at)}`}>◆${fmtHm(at)}</b>` : ''}
+          ${floor && drag && drag.group === g ? html`<i class="tl-early on" style=${`left:${pc(floor)}`}></i>` : ''}</span></div>
+      ${open ? list.map(row) : ''}</div>`;
+  };
+  const standing = shown.filter((m) => !m.coord && TL_STANDING.has(mkKey(m)));
+  const other = shown.filter((m) => !m.coord && !TL_STANDING.has(mkKey(m)));
+  const sect = (key, list) => (list.length ? html`<div class="tl-pkg" key=${key}><div class="tl-row tl-head plain"><span class="tl-name"><span>${t(key)} · ${list.length}</span></span><span></span></div>${list.map(row)}</div>` : '');
+  return html`<div class="tl">
+    <div class="tl-tools"><span class="seg"><button class=${span === 0 ? 'on' : ''} onClick=${() => setSpan(0)}>${t('mw.tl_auto')}</button>${TL_SPANS.map((h) => html`<button class=${span === h ? 'on' : ''} onClick=${() => setSpan(h)}>${h} h</button>`)}</span></div>
+    <div class="tl-row tl-axis"><span></span><span class="tl-track">${marks.map((k) => html`<i style=${`left:${pc(k)}`}>${fmtHm(k)}</i>`)}<b class="tl-nowl" style=${`left:${pc(now)}`}>${t('pl.now')}</b></span></div>
+    <div class="tl-body"><div class="tl-grid"><span></span><span class="tl-track">${marks.map((k) => html`<i style=${`left:${pc(k)}`}></i>`)}<b style=${`left:${pc(now)}`}></b></span></div>
+      ${groups.map(pack)}${sect('mw.tl_other', other)}${sect('mw.tl_standing', standing)}
+      ${shown.length ? '' : html`<div class="empty">${t('mw.tl_none')}</div>`}</div>
+    <div class="mw-note">${t('mw.tl_hint')}</div></div>`;
+}
+
 /** What is wrong with a mission, in words (empty: nothing). */
 function missionAlerts(m, all) {
   const out = [];
@@ -787,6 +940,9 @@ function Missions() {
   const [phases, setPhases] = useState({});
   const [status, setStatus] = useState(false);
   const [pending, setPending] = useState(null);
+  // Registry 48.10: the middle column as a list or as a timeline (kept between sessions).
+  const [tlView, setTlView] = useState(() => { try { return localStorage.getItem('storm.mw.view') === 'timeline'; } catch { return false; } });
+  const pickView = (x) => { setTlView(x); try { localStorage.setItem('storm.mw.view', x ? 'timeline' : 'list'); } catch { /* storage unavailable */ } };
   const scroll = useRef(false);
   const linkNext = useRef(null);             // objective to attach the next mission drawn to
   // Mission creation.
@@ -1233,8 +1389,12 @@ function Missions() {
     ${!free.size && !sel.length ? html`<div class="mw-arow mw-dim">${t('mw.none_available')}</div>` : ''}</div>`;
 
   const fo = fobj != null && v.objectives.find((o) => o.id === fobj);
-  const list = html`<div class="mw-col mw-cmis">
-    <div class="mw-colhd"><span>${t('mission.list')} · ${shown.length}</span>${fo ? html`<button class="mw-filter" title=${t('mw.clear_filter')} onClick=${() => setFobj(null)}>◎ ${fo.name} ✕</button>` : ''}</div>
+  const viewSeg = html`<span class="mw-doms mw-view">${[[false, 'mw.view_list'], [true, 'mw.view_timeline']].map(([k, l]) => html`<button class=${tlView === k ? 'on' : ''} aria-pressed=${tlView === k} onClick=${() => pickView(k)}>${t(l)}</button>`)}</span>`;
+  const list = tlView ? html`<div class="mw-col mw-cmis mw-ctl">
+    <div class="mw-colhd"><span>${t('mission.list')} · ${running.length}</span>${viewSeg}${fo ? html`<button class="mw-filter" title=${t('mw.clear_filter')} onClick=${() => setFobj(null)}>◎ ${fo.name} ✕</button>` : ''}</div>
+    <${MissionTimeline} v=${v} missions=${shown} chosen=${current && current.id} select=${select} say=${setRefused} />
+    ${available}</div>` : html`<div class="mw-col mw-cmis">
+    <div class="mw-colhd"><span>${t('mission.list')} · ${shown.length}</span>${viewSeg}${fo ? html`<button class="mw-filter" title=${t('mw.clear_filter')} onClick=${() => setFobj(null)}>◎ ${fo.name} ✕</button>` : ''}</div>
     ${groups.map(pack)}
     ${lone.length || ended.length ? html`<div class="mw-box">${lone.length ? html`${groups.length ? html`<div class="mw-boxhd"><span>${t('mw.no_package')}</span></div>` : ''}${lone.map(row)}` : ''}
       ${ended.length ? html`<div class="mw-boxhd click" onClick=${() => setShowOld(!showOld)}><span>${showOld ? '▾' : '▸'} ${t('mw.completed', ended.length)}</span></div>${showOld ? ended.map(row) : ''}` : ''}</div>` : ''}
@@ -1309,7 +1469,7 @@ function Missions() {
       <input type="search" class="mw-search" aria-label=${t('mw.search')} placeholder=${t('mw.search')} value=${q} onInput=${(e) => setQ(e.target.value)} />
       <span class="mw-doms">${[['all', 'mw.dom.all'], ['air', 'mw.dom.air'], ['sea', 'mw.dom.sea'], ['ground', 'mw.dom.land']].map(([k, l]) => html`<button class=${fdom === k ? 'on' : ''} aria-pressed=${fdom === k} onClick=${() => setFdom(k)}>${t(l)}</button>`)}</span>
       <button class="mw-gold" title=${t('mw.key_n')} onClick=${() => openMission()}>${t('mw.add_mission')}</button></div>
-    <div class="mw-main">${objectives}${list}${detail()}</div>
+    <div class=${`mw-main${tlView ? ' tlmode' : ''}`}>${objectives}${list}${detail()}</div>
     <div class="mw-bar">${refused ? html`<span class="refused">${refused}</span>` : html`<span>${t('mw.live_note')}</span>`}
       <i></i><span>${t('mw.keys')}</span></div>
     ${pop === 'm' ? missionPop() : pop === 'o' ? objectivePop() : ''}

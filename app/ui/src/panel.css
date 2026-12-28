@@ -416,12 +416,52 @@ body[data-theme=jour].panel #missions{--mw-alert:#9a4f12;--mw-alert-bg:#f6e8da;-
 #missions .mw-ospec{display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:2px 10px;height:44px;overflow:hidden;padding:0 10px;font-size:12px}
 #missions .mw-ospec label{display:flex;align-items:center;gap:5px}
 #missions .mw-ospec input[type=number]{width:70px}
+/* registry 48.10: the missions as a timeline (packages, standing missions, draggable times on target) */
+#missions .mw-main.tlmode{grid-template-columns:220px minmax(0,1fr) 380px}
+#missions .mw-view{margin-left:auto}
+#missions .mw-view button{text-transform:none;letter-spacing:0;height:20px;padding:0 8px;font-size:11px}
+#missions .tl{display:flex;flex-direction:column;gap:4px;background:var(--panel);border:1px solid var(--line2);border-radius:5px;padding:4px 0 6px}
+#missions .tl-tools{display:flex;justify-content:flex-end;padding:0 8px}
+#missions .tl-tools .seg button{height:20px;padding:0 7px;font-size:11px;border-radius:5px}
+#missions .tl-body{position:relative}
+#missions .tl-row{position:relative;display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center;min-height:24px;padding:0 10px 0 8px;cursor:pointer}
+#missions .tl-row:hover{background:var(--raised)}
+#missions .tl-row.sel{background:color-mix(in srgb,var(--fr) 18%,transparent)}
+#missions .tl-name{display:flex;align-items:center;gap:5px;min-width:0;font-size:12px;color:var(--t0)}
+#missions .tl-name > span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#missions .tl-name > b{flex:none;width:10px;color:var(--t3);font-weight:400}
+#missions .tl-head{background:var(--raised);border-top:1px solid var(--line2);min-height:22px}
+#missions .tl-head .tl-name{color:var(--t2);font-size:11px;letter-spacing:.06em;text-transform:uppercase}
+#missions .tl-head.plain{cursor:default}
+#missions .tl-track{position:relative;height:18px;margin:0 6px}
+#missions .tl-axis{cursor:default;min-height:18px}
+#missions .tl-axis:hover{background:none}
+#missions .tl-axis i{position:absolute;top:2px;transform:translateX(-50%);font-style:normal;font-size:10px;color:var(--t3);white-space:nowrap;font-variant-numeric:tabular-nums}
+#missions .tl-axis .tl-nowl{position:absolute;top:2px;margin-left:3px;font-size:10px;font-weight:500;color:var(--t1)}
+#missions .tl-grid{position:absolute;inset:0;display:grid;grid-template-columns:150px minmax(0,1fr);padding:0 10px 0 8px;pointer-events:none}
+#missions .tl-grid .tl-track{height:auto}
+#missions .tl-grid i{position:absolute;top:0;bottom:0;width:1px;background:var(--line2)}
+#missions .tl-grid b{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:var(--t1);opacity:.7}
+#missions .tl-bar{position:absolute;top:6px;height:6px;min-width:2px;border-radius:5px;background:var(--fr)}
+#missions .tl-bar.dash{background:none;border:1px dashed var(--frT);height:4px}
+#missions .tl-bar.open{border-top-right-radius:0;border-bottom-right-radius:0;background:linear-gradient(90deg,var(--fr) 85%,transparent)}
+#missions .tl-back{position:absolute;top:8px;height:2px;background:var(--fr);opacity:.5}
+#missions .tl-tot{position:absolute;top:3px;width:10px;height:10px;margin-left:-5px;transform:rotate(45deg);background:var(--t0);border:1px solid var(--bg);z-index:2}
+#missions .tl-tot.late{background:var(--mw-alert)}
+#missions .tl-tot.drag{cursor:ew-resize}
+#missions .tl-tot.drag:hover,#missions .tl-tot.moving{outline:2px solid var(--act)}
+#missions .tl-tot.pkg{background:var(--act)}
+#missions .tl-early{position:absolute;top:4px;width:8px;height:8px;margin-left:-4px;transform:rotate(45deg);border:1px dashed var(--t3);opacity:.6;z-index:1}
+#missions .tl-early.on{opacity:1;border-color:var(--mw-alert)}
+#missions .tl-lab{position:absolute;top:-12px;transform:translateX(-50%);padding:0 4px;border-radius:5px;background:var(--bg);color:var(--t0);font-size:10px;font-weight:500;white-space:nowrap;z-index:3}
+#missions .tl .mw-note{padding:2px 10px 0}
 /* narrower windows: the detail goes under the two lists, then everything stacks */
 @media (max-width:1000px){
   #missions .mw-row{grid-template-columns:13px minmax(0,1fr) auto minmax(0,62px) auto}
   #missions .mw-main{grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-auto-rows:max-content;overflow:auto}
   #missions .mw-col{overflow:visible}
   #missions .mw-detail{grid-column:1/-1}
+  #missions .mw-main.tlmode{grid-template-columns:minmax(0,1fr)}
   #missions .mw-detail > .mw-dbody{overflow:visible}
 }
 @media (max-width:640px){
