@@ -448,6 +448,30 @@ impl Engine {
         Some(MissionSchedule { mission: id, tot: tot.map(|x| x.0), tot_chosen: chosen.is_some(), late: st.late, missing, flights, launches })
     }
 
+    /// Registry 48.10: earliest time on target the mission's aircraft can hold, read only (the
+    /// package planner refuses an earlier one): for each aircraft alive, from when it is ready (now
+    /// when airborne), take-off when on the ground, then transit to the zone's edge (or release
+    /// line) at the speed of `strike_schedule`, as its arrival without a chosen time on target.
+    /// None for an unknown mission, one without a zone or aircraft, or below its launch threshold.
+    pub fn earliest_tot(&self, id: u32) -> Option<Tick> {
+        let m = self.world.resource::<Plans>().missions.get(&id)?;
+        let s = self.world.resource::<StrikePlans>();
+        let st = s.state.get(&id);
+        let plan = s.plans.get(&id).copied().unwrap_or_default();
+        let t = self.tick();
+        let (z, allowance) = self.air_leg(id, m.kind.zone()?);
+        let air: Vec<Unit> = m.legs.keys().filter_map(|u| self.unit(*u)).filter(|u| u.alive && matches!(u.motion, Motion::Air(_))).collect();
+        let ready_n = air.iter().filter(|u| !matches!(u.task, Task::Grounded { .. }) || s.held.get(&u.id).is_some_and(|r| *r <= t)).count();
+        if !st.is_some_and(|x| x.launched) && plan.min_launch > 0 && ready_n < plan.min_launch as usize { return None; }
+        air.iter().map(|u| {
+            let d = (z.dist(u.lat, u.lon) - z.radius).max(0.0);
+            let grounded = matches!(u.task, Task::Grounded { .. });
+            let ready = if grounded { s.held.get(&u.id).copied().or(match u.task { Task::Grounded { until } if until != super::decks::AWAITING => Some(until), _ => None }).unwrap_or(t).max(t) } else { t };
+            let go = if grounded { self.plan_transit_s(m, u) } else { None }.unwrap_or(d / transit(u));
+            Tick(ready.0.saturating_add(ticks(go + allowance + if grounded { TAKEOFF_S } else { 0.0 })))
+        }).max()
+    }
+
     // ---------------------------------------------------------------- engine side
 
     /// Whether the mission's aircraft are under the planning (flights, threshold, chosen ToT).

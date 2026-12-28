@@ -4461,6 +4461,8 @@ pub struct StrikeView {
     late: Option<u64>,
     /// Aircraft still missing for the launch threshold.
     missing: u8,
+    /// Registry 48.10: earliest time on target its aircraft can hold (strike and SEAD, ticks).
+    earliest: Option<u64>,
 }
 
 /// A planned launch of a launcher of a strike (point 7.15): times in ticks.
@@ -4477,7 +4479,8 @@ fn strike_view(e: &Engine, m: &storm_core::engine::missions::MissionRec, sched: 
     let p = e.strike_plan(m.id);
     let force = e.mission_tot(m.id);
     StrikeView { flight_size: p.flight_size, min_launch: p.min_launch, tot: p.tot.map(|x| x.0), group_tot: m.links.coord.and_then(|g| e.group_tot(g)).map(|x| x.0),
-        tot_force: force.map(|x| x.0 .0), tot_chosen: force.is_some_and(|x| x.1), late: e.tot_late(m.id).map(|x| x.0), missing: sched.map_or(0, |s| s.missing) }
+        tot_force: force.map(|x| x.0 .0), tot_chosen: force.is_some_and(|x| x.1), late: e.tot_late(m.id).map(|x| x.0), missing: sched.map_or(0, |s| s.missing),
+        earliest: if is_strike(&m.kind) { e.earliest_tot(m.id).map(|x| x.0) } else { None } }
 }
 
 /// Journal lines of the strike planning (series 1), for the missions of `viewer` (all in Ares):

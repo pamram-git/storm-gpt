@@ -154,6 +154,17 @@ The tooltip of a line gives the type of the mission, what it waits for if it is 
 A cancelled mission cannot be restored: you have to create a new one. The window asks for confirmation before cancelling.
 :::
 
+#### The timeline view
+
+The two buttons **List** and **Timeline**, at the head of the column, change how it is shown; the choice is kept from one game to the next. As a **timeline**, the column widens and shows the missions under way or waiting on a time axis starting at the present moment (vertical line); the scale adapts by itself to the coming times on target (**Auto**) or is set to 2, 4, 8, 12 or 24 h.
+
+- Each **package** has its header line, **⇄ Package *name* · n**, which a click folds or unfolds; its missions are under it. Then come the **Other missions**, and apart the **Standing missions** (air patrols, airborne early warning, tankers, electronic support, reconnaissance, naval patrols, defence, screen).
+- Each mission is a **bar** from its departure to its time on target (strike, SEAD) or its planned end; a bar that fades on the right has no known end. **Dashed**: the mission waits for aircraft or a trigger, or its aircraft are still on the ground. A thin line after the diamond shows the return.
+- The **◆ diamond** of a strike or SEAD can be **dragged** along the axis, in 5-minute steps, to change its time on target; it is amber when late. The **hollow ◇ diamond** marks the **earliest** time its aircraft can hold (from their position or readiness, take-off and transit included): an earlier time is refused and brought back to it, with a message in the bottom bar.
+- The diamond of a **package line** moves the times on target of all its strikes at once, keeping their offsets; if the package has a common time (section 9.1.6), that time changes, and dragging the diamond of one of its missions changes it too.
+
+A click on a line opens the mission's detail on the right; available aircraft are dragged onto the lines of the timeline as onto the list. The mission plan (section 9.2) remains the detailed view, flight by flight, read only.
+
 ### 9.1.4 Available aircraft
 
 Under the list, the **Available aircraft** box shows your aircraft without a mission, to **drag onto a mission**:

@@ -154,6 +154,17 @@ La bulle d'une ligne donne le type de la mission, ce qu'elle attend si elle est 
 Une mission annulée ne se rétablit pas : il faut en créer une nouvelle. La fenêtre demande confirmation avant d'annuler.
 :::
 
+#### La vue frise
+
+Les deux boutons **Liste** et **Frise**, en tête de la colonne, changent sa présentation ; le choix est gardé d'une partie à l'autre. En **frise**, la colonne s'élargit et montre les missions en cours ou en attente sur un axe du temps qui part du moment présent (trait vertical) ; l'échelle s'adapte d'elle-même aux heures sur l'objectif à venir (**Auto**) ou se fixe à 2, 4, 8, 12 ou 24 h.
+
+- Chaque **paquet** a sa ligne de tête, **⇄ Paquet *nom* · n**, qu'un clic replie ou déplie ; ses missions sont dessous. Viennent ensuite les **Autres missions**, puis à part les **Missions permanentes** (patrouilles aériennes, guet aérien, ravitailleurs, appui électronique, reconnaissance, patrouilles navales, défense, écran).
+- Chaque mission est une **barre** de son départ à son heure sur l'objectif (frappe, SEAD) ou à sa fin prévue ; une barre qui s'estompe à droite n'a pas de fin connue. En **pointillés** : la mission attend des avions ou un déclenchement, ou ses avions sont encore au sol. Un trait fin après le losange figure le retour.
+- Le **losange ◆** d'une frappe ou d'une SEAD se **fait glisser** sur l'axe, par pas de 5 minutes, pour changer son heure sur l'objectif ; il est ambre en cas de retard. Le **losange creux ◇** marque l'heure **au plus tôt** que ses avions peuvent tenir (depuis leur position ou leur disponibilité, décollage et transit compris) : une heure plus tôt est refusée et ramenée à celle-ci, avec un message dans la barre du bas.
+- Le losange d'une **ligne de paquet** déplace d'un coup les heures sur l'objectif de toutes ses frappes en gardant leurs écarts ; si le paquet a une heure commune (section 9.1.6), c'est elle qui change, et faire glisser le losange d'une de ses missions la change aussi.
+
+Un clic sur une ligne ouvre le détail de la mission à droite ; les aéronefs disponibles se glissent sur les lignes de la frise comme sur la liste. Le plan des missions (section 9.2) reste la vue détaillée, vol par vol, en lecture seule.
+
 ### 9.1.4 Les aéronefs disponibles
 
 Sous la liste, le cadre **Aéronefs disponibles** montre vos aéronefs sans mission, pour les **glisser sur une mission** :
