@@ -3277,6 +3277,31 @@ fn a_patrolling_fighter_takes_up_its_patrol_again_after_an_evasion() {
     assert!(evaded && matches!(u.task, Task::Patrol { .. }), "{u:?}");
 }
 
+#[test]
+fn a_patrolling_fighter_ordered_home_goes_home_again_after_an_evasion() {
+    // Same duel, the fighter ordered home: once the missile is gone, it goes home again, neither
+    // idle nor back on its patrol (TA-06, 28/12/2026).
+    let mut e = Engine::new(33);
+    let fighter = e.add_air_model(crate::flight::test_fighter());
+    let wi = e.add_weapon_model(amraam_with(Some(ACTIVE)));
+    e.spawn(mover(1, 0, 55.0, 18.0, 10_000.0, 0.0, 250.0)).unwrap();
+    e.spawn(UnitSpec { id: UnitId(2), side: 1, platform: 0, lat: 55.75 * DEG, lon: 18.0 * DEG, alt: 9000.0, hdg: crate::math::PI, max_speed: 600.0,
+                       motion: Motion::Air(fighter), spd: 250.0, fuel: 3000.0, home: Some((58.0 * DEG, 18.0 * DEG, 0.0)) }).unwrap();
+    let route = e.add_route(vec![(55.75 * DEG, 18.0 * DEG), (55.75 * DEG, 18.5 * DEG)]);
+    e.submit(Command::Patrol { unit: UnitId(2), route, speed: 250.0, alt: 9000.0 });
+    e.step();
+    e.submit(Command::ReturnToBase { unit: UnitId(2) });
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(wi, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(2)), salvo: 1 });
+    let mut evaded = false;
+    for _ in 0..(100 * 240) {
+        e.step();
+        if matches!(e.unit(UnitId(2)).unwrap().task, Task::Evade { .. }) { evaded = true; }
+    }
+    let u = e.unit(UnitId(2)).unwrap();
+    assert!(evaded && u.task == Task::ReturnToBase, "{u:?}");
+}
+
 // ---- Indirect fire (lot P10.64) ----
 
 #[test]

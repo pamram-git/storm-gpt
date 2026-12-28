@@ -35,7 +35,8 @@ pub const SMOKE_WARN: f64 = 3_000.0;
 pub struct Reflexes {
     /// Sides whose units have no reflexes.
     pub off: BTreeSet<u8>,
-    /// Aircraft evading: munition evaded and the altitude to climb back to.
+    /// Aircraft evading: munition evaded and the altitude to climb back to; negative for an
+    /// aircraft that was on its way home, which goes home again after the evasion.
     pub evading: BTreeMap<UnitId, (u32, f64)>,
     /// Munitions already reacted to (torpedoes turned from, missiles smoked against).
     pub handled: BTreeSet<u32>,
@@ -76,7 +77,11 @@ impl Engine {
         let mut orders: Vec<Command> = Vec::new();
         // Evasions that end: time up or missile gone.
         let ending: Vec<(UnitId, f64)> = self.world.resource::<super::missions::Plans>().reflexes.evading.iter()
-            .filter(|(id, (mid, _))| !live.iter().any(|m| m.id == *mid) || self.unit(**id).is_none_or(|u| !matches!(u.task, Task::Evade { .. })))
+            .filter(|(id, (mid, alt))| !live.iter().any(|m| m.id == *mid) || self.unit(**id).is_none_or(|u| match u.task {
+                // On its way home: ended here, one pass before the motion would leave it idle.
+                Task::Evade { until, .. } => *alt < 0.0 && until.0 <= t.0 + 10,
+                _ => true,
+            }))
             .map(|(id, (_, alt))| (*id, *alt)).collect();
         for (id, alt) in ending {
             self.world.resource_mut::<super::missions::Plans>().reflexes.evading.remove(&id);
@@ -89,13 +94,15 @@ impl Engine {
                         Motion::Air(i) => self.world.resource::<super::AirModels>().0.get(i as usize).is_some_and(|am| u.fuel <= super::motion::bingo_fuel(am, &u)),
                         _ => false,
                     };
-                    orders.push(if bingo { Command::ReturnToBase { unit: id } } else { match u.mission {
+                    orders.push(if bingo || alt < 0.0 { Command::ReturnToBase { unit: id } } else { match u.mission {
                         super::Mission::Patrol { route, speed, alt: _ } => Command::Patrol { unit: id, route, speed, alt },
                         super::Mission::Transit { lat, lon, speed } => Command::Goto { unit: id, lat, lon, speed },
                         super::Mission::None => Command::Stop { unit: id },
                     } });
                 }
-                orders.push(Command::SetAltitude { unit: id, alt });
+                // TA-06 (28/12/2026): an MQ-9B sent home evaded five missiles, forgot its return and
+                // orbited over the border for an hour and a half.
+                if alt >= 0.0 { orders.push(Command::SetAltitude { unit: id, alt }); }
             }
         }
         for m in &live {
@@ -116,7 +123,7 @@ impl Engine {
                     let off_b = ang(b - u.hdg).abs();
                     let hdg = (if off_a <= off_b { a } else { b }).rem_euclid(2.0 * math::PI);
                     let until = Tick(t.0 + (EVADE_S / crate::time::TICK_S) as u64);
-                    self.world.resource_mut::<super::missions::Plans>().reflexes.evading.insert(u.id, (m.id, u.cmd_alt));
+                    self.world.resource_mut::<super::missions::Plans>().reflexes.evading.insert(u.id, (m.id, if u.task == Task::ReturnToBase { -u.cmd_alt.max(1.0) } else { u.cmd_alt }));
                     if let Some(&e) = self.index.get(&u.id) && let Some(mut x) = self.world.get_mut::<Unit>(e) {
                         // Lot M13 (point 3.4): an aircraft sent to a point takes its transit up again
                         // after the evasion (it stayed where the evasion ended, orbiting).
