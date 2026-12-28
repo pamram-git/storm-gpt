@@ -392,40 +392,29 @@ fn bomb_release_checks_automatic_salvos_and_leaves_unassigned_aircraft_alone() {
 }
 
 #[test]
-fn bomb_release_profile_holds_the_mission_altitude_from_the_start() {
-    let (mut e, _) = bomb_release_world();
-    e.set_mission_area(1, 0, Some((0.5 * DEG, 0.0)), None, None).unwrap();
-    let entity = e.index[&UnitId(1)];
-    e.world.get_mut::<Unit>(entity).unwrap().alt = 1_000.0;
-    run_s(&mut e, 5);
-    let aircraft = e.unit(UnitId(1)).unwrap();
-    assert!(aircraft.alt >= 900.0);
-    assert!(e.air_tactics().profiles[&aircraft.id].popup);
-    assert_eq!(e.decisions().iter().filter(|d| d.text == "@air.profile_release|1").count(), 1);
+fn a_low_observable_strike_keeps_its_mission_altitude_and_still_detours() {
+    let mut e = strike_world(76, true);
+    let sig = e.add_signature(sense::Signature { rcs: [0.001, 0.04, 0.01, 0.1], ..Default::default() });
+    e.set_signature(UnitId(1), sig).unwrap();
+    let (closest, lowest, there) = fly_strike(&mut e, 1500);
+    assert!(said(&e, "@air.profile_stealth|1"), "{:?}", e.decisions());
+    assert!(!said(&e, "@air.profile_low|1|"), "{:?}", e.decisions());
+    assert!(lowest > 5_000.0, "kept near its mission altitude of 6 000 m: {lowest:.0} m");
+    assert!(closest > 45_000.0, "still detoured around the bubble: {:.0} m", closest);
+    assert!(there, "it reached its target");
 }
 
 #[test]
-fn bomb_release_profile_resumes_the_ordered_altitude_when_the_loadout_changes() {
-    let (mut e, _) = bomb_release_world();
-    e.set_mission_area(1, 0, Some((0.5 * DEG, 0.0)), None, None).unwrap();
-    let id = UnitId(1);
-    let mut rocket = e.world.resource::<super::weapons::WeaponModels>().0[0].clone();
-    rocket.kind = WeaponKind::Rocket;
-    let rocket = e.add_weapon_model(rocket);
-    e.world.resource_mut::<super::weapons::Arsenals>().0.get_mut(&id).unwrap().launchers.push(launcher(rocket, 1));
-    run_s(&mut e, 2);
-    assert!(!said(&e, "@air.profile_release|"));
-
-    // Start from an already active low-altitude override without introducing a threat or a sensor.
-    e.world.resource_mut::<AirTactics>().profiles.insert(id, at::Profile {
-        low: true, popup: false, hdg: None, detour: None,
-    });
-    e.world.resource_mut::<super::weapons::Arsenals>().0.get_mut(&id).unwrap().launchers[1].ready = 0;
-    let low = e.unit(id).unwrap().alt;
-    run_s(&mut e, 5);
-
-    assert!(e.air_tactics().profiles[&id].popup, "the release profile starts far from the zone");
-    let aircraft = e.unit(id).unwrap();
-    assert!(aircraft.alt > low, "the aircraft follows its ordered altitude again");
-    assert_eq!(aircraft.cmd_alt, 1_000.0);
+fn a_bombs_only_strike_flies_low_then_pops_up_early_enough() {
+    let mut e = strike_world(76, true);
+    e.world.resource_mut::<super::weapons::WeaponModels>().0[0].kind = WeaponKind::Bomb;
+    let (_, lowest, there) = fly_strike(&mut e, 1500);
+    assert!(said(&e, "@air.profile_low|1|"), "{:?}", e.decisions());
+    assert!(lowest < 300.0, "terrain following at 100 m: {lowest:.0} m");
+    assert!(there, "it reached its target");
+    assert!(said(&e, "@air.profile_popup|1|"), "{:?}", e.decisions());
+    // The pop-up starts beyond the bomb range plus the climb from 100 m to 6 000 m.
+    let d = e.decisions().iter().find(|d| d.text.starts_with("@air.profile_popup|1|")).unwrap();
+    let km: f64 = d.text.rsplit('|').next().unwrap().parse().unwrap();
+    assert!(km > 20.0, "popped up {km} km from the target");
 }

@@ -200,14 +200,24 @@ N'ont jamais besoin de couper : patrouille aérienne, patrouille sur route, reco
 **Limites** : la consommation à basse altitude est bien plus forte ; un avion à court rayon d'action peut atteindre son bingo avant la cible.
 :::
 
-:::fiche Profil d'attaque : altitude de largage
-**Déclenchement** : il ne reste que des bombes lisses ou planantes pour les cibles de la mission. La règle s’applique dès le début de la phase d’attaque si c’est le cas au départ.
-**Ce que fait l'unité** : elle garde ou reprend l’altitude prévue au plan de vol. Le contournement du profil d’attaque reste actif.
-**Valeurs** : hypothèse STORM. Le largage est autorisé à partir de 90 % de l’altitude de mission. La remontée commence dès que la dotation restante répond à la règle.
-**Réglage** : comme ci-dessus. Le seuil de largage s’applique aussi lorsque le profil d’attaque est désactivé.
-**IA** : active.
-**Journal** : « Aéronef {0} : altitude de mission pour le largage des bombes. » Pour un ordre explicite en attente : « Aéronef {0} : attend son altitude de largage. »
+:::fiche Profil d'attaque : ressource et altitude de largage
+**Déclenchement** : avion en pénétration basse qui n'a plus, contre ses cibles, que des bombes lisses ou planantes, arrivé à leur portée publiée plus la distance de montée jusqu'à l'altitude de la mission, plus 3 km.
+**Ce que fait l'unité** : il remonte à l'altitude de la mission (ressource) et ne largue ses bombes qu'à 90 % de cette altitude au moins ; tant qu'il monte, il poursuit vers la cible sans larguer.
+**Valeurs** : hypothèses STORM : montée à 60 m/s, convertie en distance à la vitesse de l'avion (200 m/s au moins) ; 3 km de marge ; largage à 90 % de l'altitude de mission.
+**Réglage** : comme ci-dessus. Le seuil de largage s'applique aussi quand le profil d'attaque est désactivé, à tout avion d'une mission de frappe ou de suppression.
+**IA** : actif.
+**Journal** : « Aéronef {0} : ressource pour le largage des bombes, cible à {1} km. » Pour un ordre de tir en attente : « Aéronef {0} : attend son altitude de largage. » À la fin : « Aéronef {0} : fin du profil d'attaque (hors de la menace). » ou « (fin de la phase d'attaque). »
 **Limites** : une esquive interrompt le profil, qui reprend après elle ; le retour à la base y met fin.
+:::
+
+:::fiche Profil d'attaque : avion furtif
+**Déclenchement** : avion d'une mission de frappe ou de suppression dont la surface équivalente radar de face (bandes E à M) est inférieure à 0,01 m² (F-35, F-22, Su-57, B-2…).
+**Ce que fait l'unité** : il ne descend jamais à basse altitude : il garde l'altitude de sa mission jusqu'au largage et contourne seulement les bulles connues.
+**Valeurs** : seuil de 0,01 m² (hypothèse STORM).
+**Réglage** : comme ci-dessus.
+**IA** : actif.
+**Journal** : « Aéronef {0} : furtif, garde son altitude de mission jusqu'au largage. »
+**Limites** : la règle ne regarde que la signature de face ; un avion furtif chargé d'emports externes reste traité comme furtif.
 :::
 
 :::conseil

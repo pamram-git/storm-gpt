@@ -200,14 +200,24 @@ Never need to switch off: combat air patrol, route patrol, reconnaissance, airbo
 **Limits**: fuel consumption at low altitude is much higher; a short-range aircraft may reach its bingo before the target.
 :::
 
-:::fiche Attack profile: release altitude
-**Trigger**: only free-fall or gliding bombs remain for the mission's targets. The rule applies from the start of the attack leg if the aircraft begins with this loadout.
-**What the unit does**: it keeps or resumes the altitude ordered by its flight plan. The attack profile can still steer it around an obstacle.
-**Values**: STORM game assumption. Bomb release is allowed once the aircraft reaches 90% of the mission altitude. The aircraft starts to climb as soon as the remaining loadout meets the rule.
-**Setting**: as above. The release threshold still applies when the attack profile is off.
+:::fiche Attack profile: pop-up and release altitude
+**Trigger**: an aircraft on a low penetration with only free-fall or gliding bombs left for its targets, within their published range plus the distance to climb to the mission altitude, plus 3 km.
+**What the unit does**: it climbs back to the mission altitude (pop-up) and releases its bombs only at 90% of that altitude at least; while it climbs, it flies on to the target without releasing.
+**Values**: STORM assumptions: climb at 60 m/s, turned into a distance at the aircraft's speed (200 m/s at least); 3 km margin; release at 90% of the mission altitude.
+**Setting**: as above. The release threshold also applies when the attack profile is off, to any aircraft of a strike or suppression mission.
 **AI**: on.
-**Log**: “Aircraft {0}: using its mission altitude for bomb release.” For a pending explicit order: “Aircraft {0}: waiting for its bomb release altitude.”
+**Log**: “Aircraft {0}: pop-up to release its bombs, target at {1} km.” For a pending fire order: “Aircraft {0}: waiting for its bomb release altitude.” At the end: “Aircraft {0}: end of the attack profile (out of the threat).” or “(end of the attack leg).”
 **Limits**: an evasion interrupts the profile, which resumes afterward. Returning to base ends it.
+:::
+
+:::fiche Attack profile: low-observable aircraft
+**Trigger**: an aircraft of a strike or suppression mission whose frontal radar cross-section (E to M bands) is under 0.01 m² (F-35, F-22, Su-57, B-2…).
+**What the unit does**: it never goes down to low altitude: it keeps its mission altitude to the release and only steers around the known bubbles.
+**Values**: 0.01 m² threshold (STORM assumption).
+**Setting**: as above.
+**AI**: on.
+**Log**: “Aircraft {0}: low observable, keeps its mission altitude to the release.”
+**Limits**: the rule only looks at the frontal signature; a stealth aircraft carrying external stores is still treated as stealthy.
 :::
 
 :::conseil
