@@ -5310,9 +5310,9 @@ const HOME = {
       const entries = this.list.entries;
       // Registry 46.17 (P, 19/12/2026): three categories in tabs, the built-in scenarios of the
       // game, the tutorials (built-in ids `tuto-…`) and the player's files; the open tab is kept.
-      // P, 21/12/2026: a tutorial delivered as a player's file (`tuto-…` file name, TA-02 and TA-03
-      // in Documents/STORM/scenarios) is listed with the built-in ones, in the order of their names
-      // (tuto-ta-01, tuto-ta-02, …).
+      // P, 21/12/2026: a tutorial delivered as a player's file (`tuto-…` file name in
+      // Documents/STORM/scenarios, where STORM copies the shipped tutorials at start-up since
+      // 28/12/2026, TA-01 included) is listed in the order of their names (tuto-ta-01, tuto-ta-02, …).
       const key = (e) => (e.builtin ? e.id : (e.file || '')).toLowerCase();
       const cat = (e) => (key(e).startsWith('tuto-') ? 'tutorials' : !e.builtin ? 'files' : 'game');
       const cur = entries.find((e) => e.id === this.list.current);

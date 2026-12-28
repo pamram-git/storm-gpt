@@ -232,7 +232,7 @@ Un tutoriel est un scénario ordinaire, guidé par des événements (chapitre 9)
 - **Le nom du fichier** commence par `tuto-` : `tuto-ta-02-escorte.toml`. Placé dans le dossier `Documents\STORM\scenarios`, il apparaît sur l'écran d'accueil sous l'onglet **Tutoriels**, et non sous **Les vôtres**, rangé avec les autres tutoriels dans l'ordre alphabétique des noms de fichiers. Numérotez donc vos tutoriels dans le nom (`tuto-ta-01…`, `tuto-ta-02…`) pour fixer leur ordre.
 - **La fiche illustrée** est une page HTML qui porte le même nom que le scénario, avec l'extension `.html`, dans le même dossier : `tuto-ta-02-escorte.html`. Le briefing montre alors un bouton **Fiche illustrée** qui l'ouvre dans le navigateur du joueur. La page est autonome : mettez-y les images en ligne (données `data:`) ou dans des fichiers à côté d'elle, avec des liens relatifs. Le bouton n'existe que pour un scénario du dossier du joueur.
 
-Livrez toujours le `.toml` et le `.html` ensemble. La fiche illustrée n'est pas lue par l'éditeur et n'est pas modifiée quand il réécrit le scénario.
+Livrez toujours le `.toml` et le `.html` ensemble. Les tutoriels livrés avec STORM sont recopiés à chaque démarrage dans `Documents\STORM\scenarios` ; pour en tirer le vôtre, partez d'une copie sous un autre nom : un tutoriel livré que vous modifiez sur place n'est plus mis à jour par STORM (volume 1, § 1.5.6). La fiche illustrée n'est pas lue par l'éditeur et n'est pas modifiée quand il réécrit le scénario.
 
 ## 4.6 Ce que l'éditeur réécrit
 

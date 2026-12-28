@@ -1,0 +1,657 @@
+# STORM — Tutoriel aérien TA-10 bis : pont aérien et bases sous le feu, missions prêtes (28/12/2026).
+# Choix de P (28/12/2026) : pays baltes ; pont aérien de Powidz vers Ämari (Estonie) et Lielvārde
+# (Lettonie) ; A400M et C-17A, parachutage ; missiles de croisière et drones sur les bases ; 12 h ;
+# variante bis, missions préparées ; IA rouge vétéran. Crise fictive de 2027.
+
+[scenario]
+name = "Aérien 10 bis : pont aérien et bases sous le feu, missions prêtes"
+description = "Variante de l'Aérien 10, missions préparées : novembre 2027, un pont aérien de Powidz vers Ämari et Lielvārde pendant que la Russie frappe les deux bases, missiles de croisière puis drones ; ravitailler les stocks, réparer la piste, se dérouter, parachuter des renforts ; dixième tutoriel aérien"
+start = "2027-11-20T05:00:00Z"
+seed = 20271120
+
+[end]
+hours = 12
+
+[weather]
+wind_from = 240
+wind_kt = 16
+cloud_cover = 0.6
+cloud_base_m = 1200
+cloud_top_m = 3000
+visibility_km = 12
+temperature_c = 1
+
+# --- Bases et stocks ------------------------------------------------------------------------------
+# Powidz : base arrière polonaise, point de départ du pont aérien (stock important).
+[[base]]
+name = "Powidz"
+lat = 52.3794
+lon = 17.8539
+elevation_m = 105
+fuel_kg = 3000000
+stock = [{ weapon = "dbs:munition:aim-120c", count = 200 }, { weapon = "dbs:munition:iris-t", count = 120 }, { weapon = "dbs:munition:meteor", count = 40 }]
+# Ämari : base de la police du ciel balte, stock faible au départ.
+[[base]]
+name = "Ämari"
+lat = 59.2603
+lon = 24.2085
+elevation_m = 20
+fuel_kg = 400000
+stock = [{ weapon = "dbs:munition:aim-120c", count = 8 }, { weapon = "dbs:munition:iris-t", count = 4 }]
+# Lielvārde : base lettone, base de déroutement.
+[[base]]
+name = "Lielvārde"
+lat = 56.7775
+lon = 24.8536
+elevation_m = 30
+fuel_kg = 300000
+stock = [{ weapon = "dbs:munition:aim-120c", count = 4 }]
+[[base]]
+name = "Engels"
+lat = 51.481
+lon = 46.211
+elevation_m = 30
+# Stock de carburant seul : les bombardiers ne réarment pas pour une seconde frappe.
+fuel_kg = 500000
+
+[[route]]
+name = "Orbite Sentry"
+points = [[57.60, 25.20], [58.60, 25.40]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "agressif"
+difficulty = "veteran"
+nations = ["RU"]
+# Registre : l'IA ne reprend pas les bombardiers après leur frappe (sinon elle les relance sur les bases).
+domains = ["mer", "terre"]
+
+# --- Installations des bases (cibles connues des Russes) ----------------------------------------
+[[unit]]
+name = "Piste de Powidz"
+platform = "dbs:facility:runway"
+side = "blue"
+lat = 52.3794
+lon = 17.8539
+[[unit]]
+name = "Piste d'Ämari"
+platform = "dbs:facility:runway"
+side = "blue"
+lat = 59.2603
+lon = 24.2085
+[[unit]]
+name = "Cuve d'Ämari"
+platform = "dbs:facility:fuel-tank"
+side = "blue"
+count = 2
+lat = 59.2665
+lon = 24.2250
+[[unit]]
+name = "Dépôt de munitions d'Ämari"
+platform = "dbs:facility:warehouse"
+side = "blue"
+lat = 59.2545
+lon = 24.1880
+[[unit]]
+name = "Abri d'Ämari"
+platform = "dbs:facility:aircraft-shelter"
+side = "blue"
+count = 4
+lat = 59.2640
+lon = 24.1830
+[[unit]]
+name = "Hangar d'Ämari"
+platform = "dbs:facility:hangar"
+side = "blue"
+lat = 59.2560
+lon = 24.2250
+[[unit]]
+name = "Piste de Lielvārde"
+platform = "dbs:facility:runway"
+side = "blue"
+lat = 56.7775
+lon = 24.8536
+[[unit]]
+name = "Cuve de Lielvārde"
+platform = "dbs:facility:fuel-tank"
+side = "blue"
+count = 2
+lat = 56.7840
+lon = 24.8700
+[[unit]]
+name = "Dépôt de munitions de Lielvārde"
+platform = "dbs:facility:warehouse"
+side = "blue"
+lat = 56.7720
+lon = 24.8380
+
+[[unit]]
+name = "Hangar de Lielvārde"
+platform = "dbs:facility:hangar"
+side = "blue"
+count = 2
+lat = 56.7700
+lon = 24.8650
+
+[[planned_target]]
+side = "red"
+units = ["Piste d'Ämari", "Cuve d'Ämari 1", "Cuve d'Ämari 2", "Dépôt de munitions d'Ämari", "Piste de Lielvārde", "Cuve de Lielvārde 1", "Cuve de Lielvārde 2", "Dépôt de munitions de Lielvārde"]
+
+# --- Objectifs ------------------------------------------------------------------------------------
+[[objective]]
+side = "blue"
+name = "Parachuter les renforts près d'Ämari"
+kind = "prendre"
+zone = { lat = 59.0656, lon = 23.9892, radius_km = 4 }
+value = 2
+[[objective]]
+side = "blue"
+name = "Parachuter les renforts près de Lielvārde"
+kind = "prendre"
+zone = { lat = 56.6198, lon = 24.5617, radius_km = 4 }
+value = 2
+[[objective]]
+side = "blue"
+name = "Protéger le pont aérien"
+kind = "proteger"
+units = ["Atlas 1", "Atlas 2", "Atlas 3", "Atlas 4", "Globe 1", "Globe 2"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger le carburant d'Ämari"
+kind = "proteger"
+units = ["Cuve d'Ämari 1", "Cuve d'Ämari 2"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger le carburant de Lielvārde"
+kind = "proteger"
+units = ["Cuve de Lielvārde 1", "Cuve de Lielvārde 2"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger les dépôts de munitions"
+kind = "proteger"
+units = ["Dépôt de munitions d'Ämari", "Dépôt de munitions de Lielvārde"]
+value = 2
+[[objective]]
+side = "blue"
+name = "Garder la piste d'Ämari"
+kind = "proteger"
+units = ["Piste d'Ämari"]
+value = 2
+
+[[objective]]
+side = "red"
+name = "Fermer la piste d'Ämari"
+kind = "neutraliser"
+zone = { lat = 59.2603, lon = 24.2085, radius_km = 3 }
+platforms = ["dbs:facility:runway"]
+value = 3
+[[objective]]
+side = "red"
+name = "Fermer la piste de Lielvārde"
+kind = "neutraliser"
+zone = { lat = 56.7775, lon = 24.8536, radius_km = 3 }
+platforms = ["dbs:facility:runway"]
+value = 2
+[[objective]]
+side = "red"
+name = "Détruire le carburant d'Ämari"
+kind = "detruire"
+zone = { lat = 59.2603, lon = 24.2085, radius_km = 3 }
+platforms = ["dbs:facility:fuel-tank"]
+value = 4
+[[objective]]
+side = "red"
+name = "Détruire le carburant de Lielvārde"
+kind = "detruire"
+zone = { lat = 56.7775, lon = 24.8536, radius_km = 3 }
+platforms = ["dbs:facility:fuel-tank"]
+value = 4
+
+# --- Bleu : défense des bases ---------------------------------------------------------------------
+# IRIS-T SLM estonien au nord-est d'Ämari.
+[[unit]]
+name = "TRML Ämari"
+platform = "dbs:ground:trml-4d"
+side = "blue"
+nation = "EE"
+lat = 59.2900
+lon = 24.2600
+[[unit]]
+name = "IRIS Ämari"
+platform = "dbs:ground:iris-t-slm-launcher"
+side = "blue"
+nation = "EE"
+count = 2
+lat = 59.2880
+lon = 24.2700
+[[battery]]
+name = "Batterie IRIS-T d'Ämari"
+cp = "TRML Ämari"
+members = ["TRML Ämari", "IRIS Ämari 1", "IRIS Ämari 2"]
+[[unit]]
+name = "Piorun Ämari"
+platform = "dbs:ground:piorun-team"
+side = "blue"
+nation = "EE"
+count = 2
+lat = 59.2680
+lon = 24.2200
+
+# Défense à très courte portée contre les drones (décision de P du 28/12/2026) : deux Skyranger 30 danois, déployés avec les renforts de l'OTAN.
+[[unit]]
+name = "Skyranger Ämari"
+platform = "dbs:ground:skyranger-30"
+side = "blue"
+nation = "DK"
+count = 2
+lat = 59.2620
+lon = 24.2150
+[[unit]]
+name = "Mistral Ämari"
+platform = "dbs:ground:mistral-team"
+side = "blue"
+nation = "EE"
+count = 2
+lat = 59.2620
+lon = 24.2300
+# IRIS-T SLM letton à l'est de Lielvārde.
+[[unit]]
+name = "TRML Lielvārde"
+platform = "dbs:ground:trml-4d"
+side = "blue"
+nation = "LV"
+lat = 56.8000
+lon = 24.9000
+[[unit]]
+name = "IRIS Lielvārde"
+platform = "dbs:ground:iris-t-slm-launcher"
+side = "blue"
+nation = "LV"
+count = 2
+lat = 56.7980
+lon = 24.9100
+[[battery]]
+name = "Batterie IRIS-T de Lielvārde"
+cp = "TRML Lielvārde"
+members = ["TRML Lielvārde", "IRIS Lielvārde 1", "IRIS Lielvārde 2"]
+[[unit]]
+name = "RBS 70 Lielvārde"
+platform = "dbs:ground:rbs-70-team"
+side = "blue"
+nation = "LV"
+count = 2
+lat = 56.7860
+lon = 24.8650
+[[unit]]
+name = "Piorun Lielvārde"
+platform = "dbs:ground:piorun-team"
+side = "blue"
+nation = "LV"
+count = 2
+lat = 56.7820
+lon = 24.8800
+
+# Défense à très courte portée contre les drones (décision de P du 28/12/2026) : deux Skyranger 30 danois, déployés avec les renforts de l'OTAN.
+[[unit]]
+name = "Skyranger Lielvārde"
+platform = "dbs:ground:skyranger-30"
+side = "blue"
+nation = "DK"
+count = 2
+lat = 56.7760
+lon = 24.8600
+
+# Police du ciel balte : quatre Eurofighter allemands à Ämari.
+[[unit]]
+name = "Tiger"
+platform = "dbs:aircraft:eurofighter-typhoon"
+side = "blue"
+nation = "DE"
+count = 4
+base = "Ämari"
+alert = true
+alt_m = 6000
+stores = [{ weapon = "dbs:weapon:bk-27", count = 150 }, { weapon = "dbs:munition:aim-120c", count = 4 }, { weapon = "dbs:munition:iris-t", count = 2 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 1 }]
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"
+side = "blue"
+base = "Powidz"
+lat = 57.80
+lon = 25.25
+patrol = "Orbite Sentry"
+alt_m = 9000
+
+# --- Bleu : le pont aérien ------------------------------------------------------------------------
+[[unit]]
+name = "Atlas"
+platform = "dbs:aircraft:a400m"
+side = "blue"
+nation = "DE"
+count = 3
+base = "Powidz"
+[[unit]]
+name = "Atlas 4"
+platform = "dbs:aircraft:a400m"
+side = "blue"
+nation = "FR"
+base = "Powidz"
+airdrop_at = [59.0656, 23.9892]
+[[unit]]
+name = "Globe 1"
+platform = "dbs:aircraft:c-17a"
+side = "blue"
+nation = "US"
+base = "Powidz"
+[[unit]]
+name = "Globe 2"
+platform = "dbs:aircraft:c-17a"
+side = "blue"
+nation = "US"
+base = "Powidz"
+airdrop_at = [56.6198, 24.5617]
+# Parachutistes : quatre sections françaises à bord de l'Atlas 4, quatre sections de la 173e brigade
+# aéroportée américaine à bord du Globe 2.
+[[unit]]
+name = "Para FR 1"
+platform = "dbs:ground:fr-infantry-section"
+side = "blue"
+lat = 52.3794
+lon = 17.8539
+embarked_in = "Atlas 4"
+[[unit]]
+name = "Para FR 2"
+platform = "dbs:ground:fr-infantry-section"
+side = "blue"
+lat = 52.3794
+lon = 17.8539
+embarked_in = "Atlas 4"
+[[unit]]
+name = "Para FR 3"
+platform = "dbs:ground:fr-infantry-section"
+side = "blue"
+lat = 52.3794
+lon = 17.8539
+embarked_in = "Atlas 4"
+[[unit]]
+name = "Para FR 4"
+platform = "dbs:ground:fr-infantry-section"
+side = "blue"
+lat = 52.3794
+lon = 17.8539
+embarked_in = "Atlas 4"
+[[unit]]
+name = "Sky Soldier 1"
+platform = "dbs:ground:us-infantry-section"
+side = "blue"
+lat = 52.3794
+lon = 17.8539
+embarked_in = "Globe 2"
+[[unit]]
+name = "Sky Soldier 2"
+platform = "dbs:ground:us-infantry-section"
+side = "blue"
+lat = 52.3794
+lon = 17.8539
+embarked_in = "Globe 2"
+[[unit]]
+name = "Sky Soldier 3"
+platform = "dbs:ground:us-infantry-section"
+side = "blue"
+lat = 52.3794
+lon = 17.8539
+embarked_in = "Globe 2"
+[[unit]]
+name = "Sky Soldier 4"
+platform = "dbs:ground:us-infantry-section"
+side = "blue"
+lat = 52.3794
+lon = 17.8539
+embarked_in = "Globe 2"
+
+# --- Rouge : première frappe, Kalibr sur la piste d'Ämari ----------------------------------------
+# Deux corvettes Buyan-M dans le golfe de Finlande, six Kalibr chacune, sur la seule piste.
+[[unit]]
+name = "Buyan"
+platform = "dbs:surface:buyan-m"
+side = "red"
+count = 2
+lat = 59.780
+lon = 28.250
+stores = [{ weapon = "dbs:munition:3m-14", count = 6 }]
+
+[[weapon_doctrine]]
+side = "blue"
+domain = "air"
+rounds = 1
+[[weapon_doctrine]]
+side = "red"
+domain = "land"
+rounds = 3
+
+[[mission]]
+side = "red"
+name = "Frappe Ämari"
+kind = "frappe"
+domains = ["terre"]
+units = ["Buyan 1", "Buyan 2"]
+zone = { lat = 59.2603, lon = 24.2085, radius_km = 0.5 }
+# Les corvettes n'entrent en jeu qu'à T+140 (événement « Corvettes ») : elles tireraient sinon dès le départ.
+[[event]]
+name = "Corvettes"
+trigger = { type = "time", after_min = 140, jitter_min = 10 }
+reinforce = ["Buyan"]
+[event.message]
+fr = "Première frappe : deux corvettes Buyan-M tirent des Kalibr depuis le golfe de Finlande, sur la piste d'Ämari. L'IRIS-T de la base en abattra une partie ; suivez la fenêtre Journal des engagements. Plusieurs coups au but mettent la piste hors service."
+en = "First strike: two Buyan-M corvettes are firing Kalibr missiles from the Gulf of Finland at the Ämari runway. The base's IRIS-T will shoot some of them down; follow the Engagements log window. Several hits put the runway out of action."
+
+# --- Rouge : raid de drones sur les dépôts --------------------------------------------------------
+[[unit]]
+name = "Geran Pskov"
+platform = "dbs:ground:geran-2-launcher"
+side = "red"
+count = 3
+lat = 57.820
+lon = 28.300
+roe = "free"
+[[unit]]
+name = "Geran Ostrov"
+platform = "dbs:ground:geran-2-launcher"
+side = "red"
+count = 2
+lat = 57.350
+lon = 28.380
+roe = "free"
+[[mission]]
+side = "red"
+name = "Raid Ämari"
+kind = "frappe"
+domains = ["terre"]
+units = ["Geran Pskov 1", "Geran Pskov 2", "Geran Pskov 3"]
+zone = { lat = 59.2665, lon = 24.2294, radius_km = 0.3 }
+[[mission]]
+side = "red"
+name = "Raid Lielvārde"
+kind = "frappe"
+domains = ["terre"]
+units = ["Geran Ostrov 1", "Geran Ostrov 2"]
+zone = { lat = 56.7840, lon = 24.8744, radius_km = 0.3 }
+[[event]]
+name = "Lancement des drones"
+trigger = { type = "time", after_min = 270, jitter_min = 15 }
+reinforce = ["Geran Pskov", "Geran Ostrov"]
+[event.message]
+fr = "Des drones Geran-2 décollent de la région de Pskov, vers les cuves d'Ämari et de Lielvārde. Lents et bas, ils mettront plus d'une heure à arriver. Les équipes Piorun, Mistral et RBS 70 n'ont qu'un missile chacune : regardez dans leur fiche s'il leur en reste après les Kalibr. Sinon, il ne reste que l'IRIS-T et les Eurofighter."
+en = "Geran-2 drones are taking off from the Pskov region, heading for the fuel tanks at Ämari and Lielvārde. Slow and low, they will take over an hour to arrive. The Piorun, Mistral and RBS 70 teams have only one missile each: check their sheet to see whether they still have it after the Kalibr strike. If not, only the IRIS-T and the Eurofighters are left."
+
+# --- Rouge : seconde frappe, Kh-101 sur Lielvārde ------------------------------------------------
+[[unit]]
+name = "Bear"
+platform = "dbs:aircraft:tu-95ms"
+side = "red"
+count = 3
+base = "Engels"
+lat = 58.00
+lon = 38.00
+heading = 280
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:kh-101", count = 6 }]
+[[mission]]
+side = "red"
+name = "Frappe Lielvārde"
+kind = "frappe"
+domains = ["terre"]
+units = ["Bear 1", "Bear 2", "Bear 3"]
+zone = { lat = 56.7775, lon = 24.8536, radius_km = 3 }
+alt = 9000
+tot_min = 430
+standoff = true
+release_distance_km = 450
+release_policy = "strict"
+munition_transit_min = 40
+[[event]]
+name = "Bombardiers"
+trigger = { type = "time", after_min = 300 }
+reinforce = ["Bear"]
+[event.message]
+fr = "Le Sentry suit trois Tu-95MS au-dessus de la région de Iaroslavl, cap à l'ouest. Leurs Kh-101 visent Lielvārde, vers T+7 h. Ils volent bas et vite : l'IRIS-T letton ne les verra qu'à quelques dizaines de kilomètres."
+en = "The Sentry tracks three Tu-95MS over the Yaroslavl region, heading west. Their Kh-101s are aimed at Lielvārde, around T+7 h. They fly low and fast: the Latvian IRIS-T will see them only a few tens of kilometres out."
+
+# --- Bleu : missions prêtes -----------------------------------------------------------------------
+[[mission]]
+side = "blue"
+name = "Pont aérien Ämari"
+kind = "ravitaillement"
+units = ["Atlas 1", "Atlas 2"]
+from = "Powidz"
+to = "Ämari"
+load = [{ weapon = "dbs:munition:aim-120c", count = 16 }, { weapon = "dbs:munition:iris-t", count = 8 }]
+repeat = true
+[[mission]]
+side = "blue"
+name = "Pont aérien Lielvārde"
+kind = "ravitaillement"
+units = ["Atlas 3"]
+from = "Powidz"
+to = "Lielvārde"
+load = [{ weapon = "dbs:munition:aim-120c", count = 16 }, { weapon = "dbs:munition:iris-t", count = 8 }]
+repeat = true
+[[mission]]
+side = "blue"
+name = "Navette lourde Ämari"
+kind = "ravitaillement"
+units = ["Globe 1"]
+from = "Powidz"
+to = "Ämari"
+load = [{ weapon = "dbs:munition:aim-120c", count = 24 }, { weapon = "dbs:munition:iris-t", count = 12 }, { weapon = "dbs:munition:meteor", count = 8 }]
+repeat = true
+[[mission]]
+side = "blue"
+name = "Largage Ämari"
+kind = "ravitaillement"
+units = ["Atlas 4"]
+from = "Powidz"
+to = "Ämari"
+load = [{ weapon = "dbs:munition:iris-t", count = 8 }]
+[[mission]]
+side = "blue"
+name = "Largage Lielvārde"
+kind = "ravitaillement"
+units = ["Globe 2"]
+from = "Powidz"
+to = "Lielvārde"
+load = [{ weapon = "dbs:munition:aim-120c", count = 16 }]
+[[mission]]
+side = "blue"
+name = "Bouclier Est"
+kind = "patrouille-aerienne"
+units = ["Tiger 1", "Tiger 2"]
+zone = { lat = 59.10, lon = 26.40, radius_km = 40 }
+alt = 6000
+continuous = true
+
+# --- Consignes pas à pas ---------------------------------------------------------------------------
+[[event]]
+name = "Tir libre"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "blue", level = "libres" }
+[[event]]
+name = "Tir libre russe"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "red", level = "libres" }
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Pause (Espace). Ouvrez Missions et objectifs (F11). Le pont aérien est prêt : deux A400M et un C-17 font la navette de Powidz vers Ämari, un A400M vers Lielvārde. Deux Eurofighter patrouillent à l'est d'Ämari, deux restent en alerte. Les deux avions des parachutistes attendent à Powidz."
+en = "Pause (Space). Open Missions and objectives (F11). The airlift is ready: two A400Ms and a C-17 shuttle from Powidz to Ämari, one A400M to Lielvārde. Two Eurofighters patrol east of Ämari, two remain on alert. The two paratroop aircraft wait at Powidz."
+[[event]]
+name = "Stocks"
+trigger = { type = "time", after_min = 2 }
+[event.message]
+fr = "Cliquez sur la base d'Ämari : sa fiche donne son stock de carburant. Son stock de munitions se lit dans le formulaire de ravitaillement (+ Mission, type « ravitaillement », De : Ämari) : huit AIM-120C, de quoi réarmer deux Eurofighter. Chaque transport charge à Powidz, livre au stock de sa base d'arrivée, puis revient charger."
+en = "Click the Ämari base: its sheet shows its fuel stock. Its munition stock can be read in the resupply form (+ Mission, kind “resupply”, From: Ämari): eight AIM-120Cs, enough to rearm two Eurofighters. Each transport loads at Powidz, delivers to the stock of its destination base, then comes back for more."
+[[event]]
+name = "Premières livraisons"
+trigger = { type = "time", after_min = 145 }
+[event.message]
+fr = "Les premiers avions se sont posés. Le journal des engagements note chaque livraison (« livre N munitions à… »). Rouvrez le formulaire de ravitaillement avec Ämari en « De » : le stock a grossi. Les Eurofighter réarment sur ce stock à chaque escale, et font le plein sur les cuves."
+en = "The first aircraft have landed. The engagements log notes each delivery (“delivers N munitions to…”). Open the resupply form again with Ämari as “From”: the stock has grown. The Eurofighters rearm from this stock at each turnaround and refuel from the tanks."
+[[event]]
+name = "Piste touchée"
+trigger = { type = "time", after_min = 240 }
+[event.message]
+fr = "Si la piste d'Ämari est hors service, rien n'en décolle. Les avions qui y vont se déroutent vers la piste en service la plus proche, qui devient leur base : Lielvārde, ou Powidz pour un transport qui vient d'en partir. Le journal donne l'heure de remise en service : quatre heures pour une piste. Un transport dérouté y reste, cargaison à bord, et sa mission ne reprend pas d'elle-même."
+en = "If the Ämari runway is out of action, nothing takes off from it. Aircraft heading there divert to the nearest runway in service, which becomes their base: Lielvārde, or Powidz for a transport that has just left it. The log gives the time it will be back in service: four hours for a runway. A diverted transport stays there with its cargo, and its mission does not resume by itself."
+[[event]]
+name = "Largage"
+trigger = { type = "time", after_min = 300 }
+activate = ["Largage Lielvārde"]
+[event.message]
+fr = "Le second C-17 décolle de Powidz avec quatre sections de la 173e brigade aéroportée. Il les largue au passage de la zone de saut, à 25 km de Lielvārde, puis se pose et livre sa cargaison. Au sol, les sections tiennent la zone et attendent vos ordres."
+en = "The second C-17 takes off from Powidz with four sections of the 173rd Airborne Brigade. It drops them as it passes the drop zone, 25 km from Lielvārde, then lands and delivers its cargo. On the ground, the sections hold the zone and await your orders."
+[[event]]
+name = "Second largage"
+trigger = { type = "time", after_min = 480 }
+activate = ["Largage Ämari"]
+[event.message]
+fr = "La piste d'Ämari est rouverte. L'A400M français décolle avec quatre sections parachutistes. Il les largue à 25 km au sud-ouest d'Ämari, sur sa route, puis se pose. Si la piste fermait avant son arrivée, il se déroutait et ne passerait pas sur la zone de saut."
+en = "The Ämari runway is open again. The French A400M takes off with four paratroop sections. It drops them 25 km south-west of Ämari, on its way, then lands. If the runway closed before its arrival, it would divert and miss the drop zone."
+[[event]]
+name = "Fin"
+trigger = { type = "time", after_min = 710 }
+[event.message]
+fr = "Fin de la simulation dans dix minutes. Le débriefing fera le point sur les pistes, les cuves, le pont aérien et les parachutistes ; le journal des engagements garde la liste des livraisons."
+en = "The simulation ends in ten minutes. The debriefing will review the runways, the fuel tanks, the airlift and the paratroopers; the engagements log keeps the list of deliveries."
+
+[briefing.blue]
+fr = '''
+**Situation.** Novembre 2027. La crise entre la Russie et l'OTAN autour de la Baltique s'aggrave. L'Alliance renforce l'Estonie et la Lettonie par un pont aérien depuis Powidz, en Pologne. La Russie a prévenu : les bases qui reçoivent ces renforts seront frappées.
+
+**Vos moyens.** Quatre A400M « Atlas » (trois allemands, un français) et deux C-17A « Globe » américains à Powidz. À Ämari, quatre Eurofighter allemands « Tiger », une batterie IRIS-T SLM estonienne, deux équipes Piorun et deux équipes Mistral, des abris et un hangar. À Lielvārde, une batterie IRIS-T SLM lettone, deux équipes RBS 70, deux équipes Piorun et deux hangars. Un E-3 « Sentry » tourne au-dessus de la Lettonie.
+
+**Mission.** Remplir les stocks des deux bases, parachuter quatre sections françaises près d'Ämari et quatre sections américaines près de Lielvārde, protéger les cuves, les dépôts et les avions de transport, garder la piste d'Ämari jusqu'au soir.
+
+**Règles d'engagement.** Tir libre.
+
+**Logistique.** Une base réarme ses avions sur son stock, et les ravitaille sur ses cuves. Une piste touchée ferme quatre heures. Les avions qui y rentrent se déroutent vers la piste en service la plus proche. Au sol, les avions prennent les abris, puis les hangars ; les autres restent à découvert sur le parking.
+
+**Variante.** Les missions sont déjà prêtes. Pour les créer vous-même, jouez « Aérien 10 : pont aérien et bases sous le feu ».
+'''
+en = '''
+**Situation.** November 2027. The crisis between Russia and NATO around the Baltic is getting worse. The Alliance is reinforcing Estonia and Latvia with an airlift from Powidz, in Poland. Russia has warned that the bases receiving these reinforcements will be struck.
+
+**Your forces.** Four A400M “Atlas” (three German, one French) and two American C-17A “Globe” at Powidz. At Ämari, four German Eurofighters “Tiger”, an Estonian IRIS-T SLM battery, two Piorun teams and two Mistral teams, shelters and a hangar. At Lielvārde, a Latvian IRIS-T SLM battery, two RBS 70 teams, two Piorun teams and two hangars. An E-3 “Sentry” orbits over Latvia.
+
+**Mission.** Fill up both bases' stocks, drop four French sections near Ämari and four American sections near Lielvārde, protect the fuel tanks, the depots and the transport aircraft, and keep the Ämari runway open until the evening.
+
+**Rules of engagement.** Weapons free.
+
+**Logistics.** A base rearms its aircraft from its stock and refuels them from its tanks. A runway that is hit closes for four hours. Aircraft returning to it divert to the nearest runway in service. On the ground, aircraft take the shelters, then the hangars; the others stay in the open on the parking area.
+
+**Variant.** The missions are already set up. To create them yourself, play “Air 10: airlift and bases under fire”.
+'''

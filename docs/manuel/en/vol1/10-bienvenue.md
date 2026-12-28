@@ -227,8 +227,9 @@ Loading a save replaces the current simulation without further confirmation. Sav
 
 Tutorials are scenarios that guide you step by step: messages appear as the simulation runs to tell you what to do, and the simulation stops by itself at the key moments. They are gathered under the **Tutorials** tab of the home screen.
 
-- **Air 1: Baltic air policing** is supplied with STORM: scramble on alert, intercept, identify and escort Russian aircraft along Estonian airspace, without firing (appendix B).
-- The following tutorials are supplied as files. Copy them into your `Documents\STORM\scenarios` folder: any file whose name begins with `tuto-` appears under the **Tutorials** tab rather than under **Yours**, sorted with the others in the order of their names (`tuto-ta-01…`, `tuto-ta-02…`).
+- The first one, **Air 1: Baltic air policing**, teaches you to scramble on alert, intercept, identify and escort Russian aircraft along Estonian airspace, without firing (appendix B).
+- The air tutorials (TA-01 to TA-10, and their “prepared” variants) are supplied with STORM as files, with their English texts and their illustrated guides. **At each start, STORM copies them into your `Documents\STORM\scenarios` folder** (and `scenarios\i18n`): you have nothing to copy. Any file whose name begins with `tuto-` appears under the **Tutorials** tab rather than under **Yours**, sorted with the others in the order of their names (`tuto-ta-01…`, `tuto-ta-02…`).
+- **A tutorial you modify is not overwritten** by an update of STORM: the new version only replaces the files you have not changed (STORM keeps the file `.storm-tutorials.toml` in the scenarios folder for this). To get the supplied version back, delete the modified file: STORM copies it again at the next start.
 
 **The illustrated guide.** A tutorial may come with an illustrated guide: an HTML page with the same name as the scenario, placed beside it in your folder (`tuto-ta-05-frappe.toml` and `tuto-ta-05-frappe.html`, for instance). The briefing then shows an **Illustrated guide** button, which opens that page in your web browser. Always copy the two files together. The button does not appear for a scenario without a guide, nor for a built-in scenario.
 

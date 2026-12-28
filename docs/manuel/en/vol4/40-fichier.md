@@ -232,7 +232,7 @@ A tutorial is an ordinary scenario, guided by events (chapter 9) that show instr
 - **The file name** begins with `tuto-`: `tuto-ta-02-escorte.toml`. Placed in the `Documents\STORM\scenarios` folder, it appears on the home screen under the **Tutorials** tab, and not under **Yours**, sorted with the other tutorials in the alphabetical order of the file names. So number your tutorials in the name (`tuto-ta-01…`, `tuto-ta-02…`) to fix their order.
 - **The illustrated guide** is an HTML page with the same name as the scenario, with the `.html` extension, in the same folder: `tuto-ta-02-escorte.html`. The briefing then shows an **Illustrated guide** button that opens it in the player's web browser. The page is self-contained: put its pictures inline (`data:` URLs) or in files beside it, with relative links. The button exists only for a scenario of the player's folder.
 
-Always deliver the `.toml` and the `.html` together. The illustrated guide is not read by the editor and is not changed when it rewrites the scenario.
+Always deliver the `.toml` and the `.html` together. The tutorials supplied with STORM are copied again into `Documents\STORM\scenarios` at each start; to derive your own, start from a copy under another name: a supplied tutorial you modify in place is no longer updated by STORM (volume 1, § 1.5.6). The illustrated guide is not read by the editor and is not changed when it rewrites the scenario.
 
 ## 4.6 What the editor rewrites
 

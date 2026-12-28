@@ -1,6 +1,6 @@
 # B. Built-in scenarios
 
-STORM comes with thirteen scenarios and one tutorial. The scenarios appear on the home screen under the **Scenarios** tab, in the order of this appendix (section 1.5.2); the tutorial under the **Tutorials** tab (section B.3). All take place in the Baltic, around Kaliningrad and the Suwałki corridor: the geographic data pack “Northern Europe – NATO northern flank” covers them all (section 1.3.2).
+STORM comes with thirteen built-in scenarios and with tutorials. The scenarios appear on the home screen under the **Scenarios** tab, in the order of this appendix (section 1.5.2); the tutorials, copied at start-up into your `Documents\STORM\scenarios` folder, under the **Tutorials** tab (section 1.5.6; the first one is described in section B.3). All take place in the Baltic, around Kaliningrad and the Suwałki corridor: the geographic data pack “Northern Europe – NATO northern flank” covers them all (section 1.3.2).
 
 A built-in scenario cannot be modified. **Edit a copy** opens it in the editor as a copy saved in your folder (volume 4).
 
@@ -185,7 +185,7 @@ Each card gives what the home screen and the briefing show, then what the scenar
 **To discover**: ship defence against surface drones, the planned strike and the mission plan (chapter 9), the engagement log at night (chapter 8).
 :::
 
-## B.3 The built-in tutorial
+## B.3 The first tutorial
 
 :::fiche Air 1: Baltic air policing
 **Situation**: NATO's air policing mission in Estonia. A Russian Il-20M intelligence aircraft, escorted by two Su-30SM, flies along Estonian airspace from Kaliningrad; later, three MiG-31BM from Saint Petersburg enter it near Vaindloo island.

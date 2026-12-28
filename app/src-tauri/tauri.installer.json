@@ -11,6 +11,7 @@
       "../../target/release/images": "images",
       "../../data/musique": "musique",
       "../../data/sons": "sons",
+      "../../data/tutorials": "tutorials",
       "../../target/release/storm-editor.exe": "storm-editor.exe",
       "../../LICENSE": "LICENSE.txt",
       "../../CREDITS.md": "CREDITS.md",

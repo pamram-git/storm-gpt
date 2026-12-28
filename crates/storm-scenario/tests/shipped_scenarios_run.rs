@@ -20,6 +20,8 @@ fn shipped_scenarios_run_without_crash() {
     let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/scenarios"));
     let mut files: Vec<_> = std::fs::read_dir(dir).unwrap().filter_map(|e| e.ok()).map(|e| e.path())
         .filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+    // First tutorial, a shipped file since 28/12/2026 (data/tutorials), run as when it was built in.
+    files.push(std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/tutorials/tuto-ta-01-police-du-ciel.toml")).to_path_buf());
     files.sort();
     assert!(files.len() >= 13, "built-in scenarios missing: {}", files.len());
     let b = base();

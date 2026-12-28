@@ -495,6 +495,12 @@ try {
   $snd = Join-Path $bin 'sons'
   if (Test-Path $snd) { Remove-Item $snd -Recurse -Force }
   Copy-Item (Join-Path $Root 'data\sons') $snd -Recurse -Force
+  # Air tutorials (P, 28/12/2026): shipped beside the executables, copied by STORM at start-up into
+  # the player's folder Documents\STORM\scenarios (a tutorial the player modified is kept).
+  Step "Tutoriels (data\tutorials)"
+  $tut = Join-Path $bin 'tutorials'
+  if (Test-Path $tut) { Remove-Item $tut -Recurse -Force }
+  Copy-Item (Join-Path $Root 'data\tutorials') $tut -Recurse -Force
   # Lot diffusion 2: the public orbital elements are no longer in the base nor the executable.
   # The checks fly the satellites on the 2026-11-28 download kept in storm-dbs (orbit file of
   # the developer, read by the loader through STORM_ORBITS), as the fingerprints were taken.
@@ -574,9 +580,11 @@ try {
     if (($out -join "`n") -match "hash=$BenchHash") { Write-Host "Banc : empreinte attendue ($BenchHash)" -ForegroundColor Green }
     else { Write-Host "Banc : EMPREINTE DIFFÉRENTE (attendue $BenchHash)" -ForegroundColor Red; $ok = $false }
 
-    Step 'Scénarios intégrés (5 min chacun)'
+    Step 'Scénarios intégrés et tutoriel TA-01 (5 min chacun)'
     foreach ($name in $ScenarioHashes.Keys) {
       $file = Join-Path $Root "data\scenarios\$name.toml"
+      # The tutorials (TA-01 since 28/12/2026) are shipped files of data\tutorials.
+      if (-not (Test-Path $file)) { $file = Join-Path $Root "data\tutorials\$name.toml" }
       $text = (& (Join-Path $bin 'storm.exe') scenario $Base $file 5) -join "`n"
       $want = $ScenarioHashes[$name]
       if ($text -match "fingerprint $want") { Write-Host ("  {0,-22} {1}  ok" -f $name, $want) -ForegroundColor Green }
@@ -684,6 +692,7 @@ try {
     if (Test-Path (Join-Path $bin 'images')) { Copy-Item (Join-Path $bin 'images') $dest -Recurse -Force; Write-Host '  images\' }
     if (Test-Path (Join-Path $bin 'musique')) { Copy-Item (Join-Path $bin 'musique') $dest -Recurse -Force; Write-Host '  musique\' }
     if (Test-Path (Join-Path $bin 'sons')) { Copy-Item (Join-Path $bin 'sons') $dest -Recurse -Force; Write-Host '  sons\' }
+    if (Test-Path (Join-Path $bin 'tutorials')) { Copy-Item (Join-Path $bin 'tutorials') $dest -Recurse -Force; Write-Host '  tutorials\' }
     foreach ($f in 'LICENSE.txt', 'CREDITS.md', 'THIRD-PARTY-NOTICES.txt') {
       if (Test-Path (Join-Path $bin $f)) { Copy-Item (Join-Path $bin $f) $dest -Force; Write-Host "  $f" }
     }

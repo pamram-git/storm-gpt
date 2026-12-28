@@ -149,6 +149,10 @@ rm -rf "$BIN/musique" && mkdir -p "$BIN/musique" && cp "$ROOT"/data/musique/* "$
 # player's folder Documents/STORM/sons at the first launch, where the player may replace them.
 step "Sons d'alerte (data/sons)"
 rm -rf "$BIN/sons" && cp -R "$ROOT/data/sons" "$BIN/sons" || warn "sons d'alerte non copiés"
+# Air tutorials (P, 28/12/2026): shipped beside the executables, copied by STORM at start-up into
+# the player's folder Documents/STORM/scenarios (a tutorial the player modified is kept).
+step "Tutoriels (data/tutorials)"
+rm -rf "$BIN/tutorials" && cp -R "$ROOT/data/tutorials" "$BIN/tutorials" || warn "tutoriels non copiés"
 ORBITS="$BIN/orbits-dev.tle"
 if [ -d "$DBS/orbits/2026-11-28" ]; then
   step "Fichier d'orbites de développement (storm-tools dbs-orbits)"
@@ -229,8 +233,12 @@ if [ "$CHECK" = 1 ]; then
   if grep -q "hash=$BENCH_HASH" <<<"$out"; then printf '%sBanc : empreinte attendue (%s)%s\n' "$c_green" "$BENCH_HASH" "$c_off"
   else printf '%sBanc : EMPREINTE DIFFÉRENTE (attendue %s)%s\n' "$c_red" "$BENCH_HASH" "$c_off"; OK=0; fi
 
-  step 'Scénarios intégrés (5 min chacun)'
-  while read -r name want; do check "$name" "$want" "$BIN/storm" scenario "$BASE" "$ROOT/data/scenarios/$name.toml" 5; done < <(table_of ScenarioHashes)
+  step 'Scénarios intégrés et tutoriel TA-01 (5 min chacun)'
+  # The tutorials (TA-01 since 28/12/2026) are shipped files of data/tutorials.
+  while read -r name want; do
+    f="$ROOT/data/scenarios/$name.toml"; [ -f "$f" ] || f="$ROOT/data/tutorials/$name.toml"
+    check "$name" "$want" "$BIN/storm" scenario "$BASE" "$f" 5
+  done < <(table_of ScenarioHashes)
 
   step 'Espace activé (5 min, STORM_SPACE=1)'
   while read -r name want; do STORM_SPACE=1 check "$name" "$want" "$BIN/storm" scenario "$BASE" "$ROOT/data/scenarios/$name.toml" 5; done < <(table_of SpaceHashes)

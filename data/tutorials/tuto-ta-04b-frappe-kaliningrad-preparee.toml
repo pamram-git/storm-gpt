@@ -1,0 +1,299 @@
+# STORM — Tutoriel aérien TA-04 bis (variante de TA-04, demandée par P le 22/12/2026) : la même
+# frappe coordonnée sur Kaliningrad, mais les missions sont déjà créées par le scénario : frappe des
+# F-35A sur Tchkalovsk (GBU-31), frappe des F-16C sur Gvardeïsk (GBU-38), toutes deux dans le groupe
+# de coordination « Orage » (heure sur l'objectif à 70 min), escorte des Typhoon, chacune rattachée à
+# son objectif. Le joueur découvre le paquet dans la fenêtre Missions et objectifs, suit la frappe,
+# lit l'évaluation des dégâts et relance la seconde frappe sur les abris.
+
+[scenario]
+name = "Aérien 4 bis : frappe sur Kaliningrad, missions prêtes"
+description = "Juin 2027 : la frappe sur la base de Tchkalovsk et le dépôt de Gvardeïsk est déjà préparée (bombes, heure commune sur l'objectif, escorte) ; la suivre, évaluer les dégâts et relancer une frappe ; variante du quatrième tutoriel aérien"
+start = "2027-06-10T04:00:00Z"
+seed = 20270610
+
+[end]
+hours = 4
+
+[weather]
+wind_from = 250
+wind_kt = 8
+cloud_cover = 0.1
+cloud_base_m = 3000
+cloud_top_m = 3500
+visibility_km = 40
+temperature_c = 14
+
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 16
+stock = [{ weapon = "dbs:munition:gbu-31", count = 16 }, { weapon = "dbs:munition:gbu-38", count = 24 }, { weapon = "dbs:munition:aim-120d", count = 12 }, { weapon = "dbs:munition:aim-120c", count = 12 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 8 }]
+[[base]]
+name = "Rostock-Laage"
+lat = 53.918
+lon = 12.279
+elevation_m = 42
+stock = [{ weapon = "dbs:munition:meteor", count = 16 }, { weapon = "dbs:munition:iris-t", count = 8 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 8 }]
+[[base]]
+name = "Powidz"
+lat = 52.379
+lon = 17.854
+elevation_m = 108
+[[base]]
+name = "Tchkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[route]]
+name = "Orbite Poméranie"
+points = [[54.30, 16.80], [54.50, 17.90]]
+[[route]]
+name = "CAP Kaliningrad"
+points = [[54.90, 20.10], [54.70, 20.90]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "agressif"
+difficulty = "veteran"
+nations = ["RU"]
+
+[[objective]]
+side = "blue"
+name = "Fermer la base de Tchkalovsk"
+kind = "detruire"
+zone = { lat = 54.766, lon = 20.397, radius_km = 4 }
+platforms = ["dbs:facility:runway", "dbs:facility:aircraft-shelter", "dbs:facility:fuel-tank"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Détruire le dépôt de Gvardeïsk"
+kind = "detruire"
+zone = { lat = 54.655, lon = 21.060, radius_km = 3 }
+platforms = ["dbs:facility:warehouse"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Protéger l'avion radar"
+kind = "proteger"
+units = ["Sentry"]
+value = 2
+[[objective]]
+side = "red"
+name = "Protéger la base de Tchkalovsk"
+kind = "proteger"
+units = ["Piste Tchkalovsk", "Abris Tchkalovsk 1", "Abris Tchkalovsk 2", "Abris Tchkalovsk 3", "Abris Tchkalovsk 4", "Cuve Tchkalovsk 1", "Cuve Tchkalovsk 2"]
+value = 5
+
+# Cibles connues du renseignement bleu avant le départ : contacts identifiés pour tout le camp.
+[[planned_target]]
+side = "blue"
+units = ["Piste Tchkalovsk", "Abris Tchkalovsk 1", "Abris Tchkalovsk 2", "Abris Tchkalovsk 3", "Abris Tchkalovsk 4", "Cuve Tchkalovsk 1", "Cuve Tchkalovsk 2", "Dépôt Gvardeïsk 1", "Dépôt Gvardeïsk 2", "Dépôt Gvardeïsk 3", "Dépôt Gvardeïsk 4"]
+
+# --- Rouge -----------------------------------------------------------------------------------------
+[[unit]]
+name = "Flanker-E"
+platform = "dbs:aircraft:su-35s"     # Su-35S en patrouille au-dessus de l'enclave
+side = "red"
+count = 2
+base = "Tchkalovsk"
+lat = 54.80
+lon = 20.50
+patrol = "CAP Kaliningrad"
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 6 }, { weapon = "dbs:munition:r-73", count = 2 }]
+[[unit]]
+name = "Flanker"
+platform = "dbs:aircraft:su-30sm"     # Su-30SM en alerte au sol, dans les abris de Tchkalovsk
+side = "red"
+count = 2
+base = "Tchkalovsk"
+alert = true
+alt_m = 8000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+
+# Base aérienne de Tchkalovsk (cible des F-35A).
+[[unit]]
+name = "Piste Tchkalovsk"
+platform = "dbs:facility:runway"
+side = "red"
+lat = 54.766
+lon = 20.397
+[[unit]]
+name = "Abris Tchkalovsk"
+platform = "dbs:facility:aircraft-shelter"
+side = "red"
+count = 4
+lat = 54.771
+lon = 20.383
+[[unit]]
+name = "Cuve Tchkalovsk"
+platform = "dbs:facility:fuel-tank"
+side = "red"
+count = 2
+lat = 54.760
+lon = 20.412
+# Dépôt de munitions de Gvardeïsk (cible des F-16).
+[[unit]]
+name = "Dépôt Gvardeïsk"
+platform = "dbs:facility:warehouse"
+side = "red"
+count = 4
+lat = 54.655
+lon = 21.060
+
+# --- Bleu (joueur) ---------------------------------------------------------------------------------
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"     # E-3A de la NAEW&CF
+side = "blue"
+base = "Powidz"
+lat = 54.40
+lon = 17.30
+patrol = "Orbite Poméranie"
+alt_m = 9000
+[[unit]]
+name = "Valkyrie"
+platform = "dbs:aircraft:f-35a"     # F-35A du 495e escadron (48e escadre, Lakenheath), déployés à Malbork
+side = "blue"
+count = 4
+base = "Malbork"
+nation = "US"
+alert = true
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:gbu-31", count = 2 }, { weapon = "dbs:munition:aim-120d", count = 2 }]
+[[unit]]
+name = "Jastrząb"
+platform = "dbs:aircraft:f-16c-block-52"     # F-16C Block 52 polonais, détachés à Malbork
+side = "blue"
+count = 4
+base = "Malbork"
+nation = "PL"
+alert = true
+alt_m = 7000
+stores = [{ weapon = "dbs:munition:gbu-38", count = 2 }, { weapon = "dbs:munition:aim-120c", count = 2 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 2 }]
+[[unit]]
+name = "Richthofen"
+platform = "dbs:aircraft:eurofighter-typhoon"     # Eurofighter de l'escadre 71 « Richthofen »
+side = "blue"
+count = 4
+base = "Rostock-Laage"
+nation = "DE"
+alert = true
+alt_m = 10000
+stores = [{ weapon = "dbs:munition:meteor", count = 4 }, { weapon = "dbs:munition:iris-t", count = 2 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 2 }]
+
+
+# --- Missions déjà préparées (variante « bis ») -----------------------------------------------------
+[[coord_group]]
+side = "blue"
+name = "Orage"
+tot_min = 70
+
+[[mission]]
+side = "blue"
+name = "Frappe Tchkalovsk"
+kind = "frappe"
+domains = ["terre"]
+zone = { lat = 54.766, lon = 20.397, radius_km = 3 }
+units = ["Valkyrie 1", "Valkyrie 2", "Valkyrie 3", "Valkyrie 4"]
+alt = 3000
+coord = "Orage"
+objective = "Fermer la base de Tchkalovsk"
+loadout = "GBU-31"
+
+[[mission]]
+side = "blue"
+name = "Frappe Gvardeïsk"
+kind = "frappe"
+domains = ["terre"]
+zone = { lat = 54.655, lon = 21.060, radius_km = 3 }
+units = ["Jastrząb 1", "Jastrząb 2", "Jastrząb 3", "Jastrząb 4"]
+alt = 3000
+coord = "Orage"
+objective = "Détruire le dépôt de Gvardeïsk"
+
+[[mission]]
+side = "blue"
+name = "Escorte Orage"
+kind = "escorte"
+lead = "Frappe Tchkalovsk"
+units = ["Richthofen 1", "Richthofen 2", "Richthofen 3", "Richthofen 4"]
+
+# --- Consignes pas à pas ---------------------------------------------------------------------------
+[[event]]
+name = "Tir libre"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "blue", level = "libres" }
+[[event]]
+name = "Tir libre russe"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "red", level = "libres" }
+
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Dans cette variante, la frappe est déjà préparée. Mettez en pause (Espace) et ouvrez la fenêtre Missions et objectifs (F11). À gauche, vos objectifs : « Fermer la base de Tchkalovsk » et « Détruire le dépôt de Gvardeïsk » sont chacun servis par une frappe. Au centre, le « Paquet Orage » réunit les deux frappes et l'escorte. Cliquez une mission pour voir sa fiche à droite : avions, emport, zone, heure sur l'objectif."
+en = "In this variant the strike is already prepared. Pause (Space) and open the Missions and objectives window (F11). On the left, your objectives: “Close Chkalovsk air base” and “Destroy the Gvardeysk depot” are each served by a strike. In the middle, “Package Orage” brings the two strikes and the escort together. Click a mission to see its card on the right: aircraft, loadout, zone, time on target."
+
+[[event]]
+name = "Le paquet"
+trigger = { type = "time", after_min = 2 }
+[event.message]
+fr = "Ouvrez la « Frappe Tchkalovsk ». Les quatre F-35A emportent deux GBU-31 de 1 000 kg : une GBU-31 perce une piste et ébranle un abri durci, mais un abri résiste à une seule bombe. Les F-16C de la « Frappe Gvardeïsk » gardent leurs GBU-38 de 250 kg, suffisantes contre des entrepôts. Les deux frappes volent à 3 000 m, au-dessus des armes légères. Rubrique Planification : le groupe Orage arrive 70 minutes après le début ; chaque avion décolle à l'heure calculée à rebours depuis sa distance, et tous arrivent ensemble. Vous pouvez changer l'heure ou l'emport : les réglages s'appliquent aussitôt."
+en = "Open the Chkalovsk strike. The four F-35As carry two 1,000 kg GBU-31s: a GBU-31 cuts a runway and shakes a hardened shelter, but a shelter withstands a single bomb. The F-16Cs of the Gvardeysk strike keep their 250 kg GBU-38s, enough against warehouses. Both strikes fly at 3,000 m, above light weapons. Planning section: group Orage arrives 70 minutes after the start; each aircraft takes off at the time worked back from its distance, and they all arrive together. You can change the time or the loadout: changes apply at once."
+
+[[event]]
+name = "Escorte"
+trigger = { type = "time", after_min = 4 }
+[event.message]
+fr = "Deux Su-35S patrouillent au-dessus de l'enclave et deux Su-30SM attendent en alerte à Tchkalovsk. L'« Escorte Orage » des quatre Typhoon accompagne la frappe des F-35A et engage les chasseurs qui s'en approchent. Relancez le temps (Espace) et accélérez : rien ne se passe avant le décollage des premiers avions. L'E-3 Sentry, en orbite au-dessus de la Poméranie, vous montre la chasse russe."
+en = "Two Su-35Ss patrol over the enclave and two Su-30SMs wait on alert at Chkalovsk. The Orage escort, the four Typhoons, accompanies the F-35As' strike and engages the fighters that come near it. Start the time again (Space) and speed up: nothing happens before the first aircraft take off. The E-3 Sentry, orbiting over Pomerania, shows you the Russian fighters."
+
+[[event]]
+name = "Réaction russe"
+trigger = { type = "zone", side = "blue", domains = ["air"], zone = { lat = 54.75, lon = 20.50, radius_km = 90 } }
+[event.message]
+fr = "Le paquet entre dans l'enclave. La chasse russe se lève : les Su-30SM décollent s'ils en ont le temps. Une première frappe ne suffit pas à détruire les abris : elle ne les empêche pas toujours de décoller. Passez à vitesse lente (×1 ou ×2) pour suivre les largages."
+en = "The package is entering the enclave. Russian fighters are taking off: the Su-30SMs launch if they have time. A first strike is not enough to destroy the shelters: it does not always stop them taking off. Go to a slow speed (×1 or ×2) to follow the releases."
+
+[[event]]
+name = "Évaluation des dégâts"
+trigger = { type = "units_lost", units = ["Abris Tchkalovsk", "Dépôt Gvardeïsk", "Piste Tchkalovsk", "Cuve Tchkalovsk"], count = 1 }
+[event.message]
+fr = "Premières bombes au but. Sur la carte, chaque cible frappée porte l'évaluation des coups : touché, endommagé ou détruit, d'après ce que vos avions ont vu. Une cible seulement touchée ou endommagée peut encore servir : il faut la frapper à nouveau. C'est le cas des abris de Tchkalovsk, qui résistent à une première GBU-31. La frappe est terminée : son objectif est de nouveau marqué « Aucune mission ne le sert ». Ouvrez la frappe terminée (Terminées) et cliquez « Nouvelle frappe », ou faites un clic droit sur sa zone sur la carte : une nouvelle frappe est créée sur la même zone, à 3 000 m. Dans sa fiche, choisissez l'emport GBU-31 ; quand les F-35A se sont posés à Malbork, glissez-les dessus : ils réarment avec cet emport."
+en = "First bombs on target. On the map, each target struck carries the strike assessment: hit, damaged or destroyed, from what your aircraft saw. A target only hit or damaged may still work: it must be struck again. That is the case of the Chkalovsk shelters, which withstand a first GBU-31. The strike is over: its objective is marked again “No mission serves it”. Open the finished strike (Completed) and click “Re-attack”, or right-click its zone on the map: a new strike is created on the same zone at 3,000 m. In its card, choose the GBU-31 loadout; when the F-35As have landed at Malbork, drag them onto it: they rearm with that loadout."
+
+[[event]]
+name = "Fin de la frappe"
+trigger = { type = "time", after_min = 230 }
+[event.message]
+fr = "Fin de la simulation dans dix minutes. Le débriefing fera le point sur la base de Tchkalovsk, le dépôt de Gvardeïsk et votre E-3."
+en = "The simulation ends in ten minutes. The debriefing will review Chkalovsk air base, the Gvardeysk depot and your E-3."
+
+[briefing.blue]
+fr = '''
+**Situation.** Juin 2027. Le conflit avec la Russie se poursuit autour de Kaliningrad. Après avoir repris le ciel de la Baltique sud, l'OTAN veut fermer la base aérienne de Tchkalovsk et détruire le dépôt de munitions de Gvardeïsk.
+
+**Vos moyens.** Quatre F-35A américains « Valkyrie » de Lakenheath et quatre F-16C polonais « Jastrząb », tous à Malbork, quatre Eurofighter Typhoon allemands « Richthofen » à Rostock-Laage, l'E-3 Sentry de l'OTAN en orbite au-dessus de la Poméranie.
+
+**Mission.** La frappe coordonnée est déjà préparée : les F-35A, armés de GBU-31, sur la base de Tchkalovsk (piste, abris, cuves), les F-16 sur le dépôt de Gvardeïsk, escortés par les Typhoon ; heure commune sur l'objectif 70 minutes après le début. Les cibles sont peu défendues, mais la chasse russe patrouille et se tient en alerte.
+
+**Règles d'engagement.** Tir libre.
+
+**Ce que cette variante apprend.** Lire un paquet de frappe déjà construit dans la fenêtre Missions et objectifs, suivre la frappe, évaluer les dégâts et relancer une seconde frappe. Pour apprendre à créer vous-même les missions, jouez « Aérien 4 : frappe coordonnée sur Kaliningrad ».
+'''
+en = '''
+**Situation.** June 2027. The conflict with Russia goes on around Kaliningrad. Having taken back the sky of the southern Baltic, NATO wants to close Chkalovsk air base and destroy the Gvardeysk ammunition depot.
+
+**Your forces.** Four US F-35As “Valkyrie” from Lakenheath and four Polish F-16Cs “Jastrząb”, all at Malbork, four German Eurofighter Typhoons “Richthofen” at Rostock-Laage, NATO's E-3 Sentry orbiting over Pomerania.
+
+**Mission.** The coordinated strike is already prepared: the F-35As, armed with GBU-31s, on Chkalovsk air base (runway, shelters, fuel tanks), the F-16s on the Gvardeysk depot, escorted by the Typhoons; common time on target 70 minutes after the start. The targets are lightly defended, but Russian fighters patrol and stand on alert.
+
+**Rules of engagement.** Weapons free.
+
+**What this variant teaches.** Reading a strike package already built in the Missions and objectives window, following the strike, assessing the damage and launching a second strike. To learn to create the missions yourself, play “Air 4: coordinated strike on Kaliningrad”.
+'''

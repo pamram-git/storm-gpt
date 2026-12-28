@@ -1,6 +1,6 @@
 # B. Scénarios intégrés
 
-STORM est livré avec treize scénarios et un tutoriel. Les scénarios figurent sur l'écran d'accueil sous l'onglet **Scénarios**, dans l'ordre de cette annexe (section 1.5.2) ; le tutoriel, sous l'onglet **Tutoriels** (section B.3). Tous se déroulent en Baltique, autour de Kaliningrad et du couloir de Suwałki : le pack de données géographiques « Europe du Nord – flanc nord de l'OTAN » les couvre tous (section 1.3.2).
+STORM est livré avec treize scénarios intégrés et des tutoriels. Les scénarios figurent sur l'écran d'accueil sous l'onglet **Scénarios**, dans l'ordre de cette annexe (section 1.5.2) ; les tutoriels, copiés au démarrage dans votre dossier `Documents\STORM\scenarios`, sous l'onglet **Tutoriels** (section 1.5.6 ; le premier est décrit en section B.3). Tous se déroulent en Baltique, autour de Kaliningrad et du couloir de Suwałki : le pack de données géographiques « Europe du Nord – flanc nord de l'OTAN » les couvre tous (section 1.3.2).
 
 Un scénario intégré ne se modifie pas. **Modifier une copie** l'ouvre dans l'éditeur sous la forme d'une copie enregistrée dans votre dossier (volume 4).
 
@@ -185,7 +185,7 @@ Chaque fiche donne ce que montrent l'écran d'accueil et le briefing, puis ce qu
 **À découvrir** : la défense des navires contre les drones de surface, la frappe planifiée et le plan des missions (chapitre 9), le journal des engagements de nuit (chapitre 8).
 :::
 
-## B.3 Le tutoriel intégré
+## B.3 Le premier tutoriel
 
 :::fiche Aérien 1 : police du ciel balte
 **Situation** : la mission de police du ciel de l'OTAN en Estonie. Un avion de renseignement russe Il-20M, escorté de deux Su-30SM, longe l'espace aérien estonien depuis Kaliningrad ; plus tard, trois MiG-31BM venus de Saint-Pétersbourg y pénètrent près de l'île de Vaindloo.

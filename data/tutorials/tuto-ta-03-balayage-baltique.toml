@@ -1,0 +1,298 @@
+# STORM — Tutoriel aérien TA-03 (série TA, aérien 3) : balayage offensif au-dessus de la Baltique.
+# Le joueur commande quatre F-35A américains (Lakenheath) déployés à Malbork et quatre Eurofighter Typhoon allemands à
+# Rostock-Laage, avec l'E-3 de l'OTAN. Les missions de balayage sont déjà en place (choix de P du
+# 21/12/2026) : le tutoriel porte sur le combat lui-même (portées réelles, tactiques aériennes,
+# esquive, munitions, réarmement). Le conflit est ouvert : tir libre des deux côtés dès le départ.
+# Rouge : un A-50U protégé par quatre chasseurs en patrouille au nord de Kaliningrad, une réserve en
+# alerte à Tchkalovsk, puis à T+2 h une contre-attaque de MiG-31BM et de Su-30SM contre l'E-3.
+# IA russe vétéran et agressive. Des événements guident le joueur pas à pas (français et anglais).
+
+[scenario]
+name = "Aérien 3 : balayage offensif sur la Baltique"
+description = "Mai 2027 : avec des F-35A et des Typhoon, nettoyer le ciel au nord de Kaliningrad, abattre l'avion radar A-50U et repousser la contre-attaque russe ; troisième tutoriel aérien"
+start = "2027-05-20T06:00:00Z"
+seed = 20270520
+
+[end]
+hours = 3.25
+
+[weather]
+wind_from = 270
+wind_kt = 10
+cloud_cover = 0.2
+cloud_base_m = 2500
+cloud_top_m = 3500
+visibility_km = 40
+temperature_c = 12
+
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 16
+stock = [{ weapon = "dbs:munition:aim-120d", count = 24 }]
+[[base]]
+name = "Rostock-Laage"
+lat = 53.918
+lon = 12.279
+elevation_m = 42
+stock = [{ weapon = "dbs:munition:meteor", count = 16 }, { weapon = "dbs:munition:iris-t", count = 8 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 8 }]
+[[base]]
+name = "Powidz"
+lat = 52.379
+lon = 17.854
+elevation_m = 108
+[[base]]
+name = "Tchkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[route]]
+name = "Orbite Poméranie"
+points = [[54.30, 16.80], [54.50, 17.90]]
+[[route]]
+name = "Orbite A-50"
+points = [[55.15, 20.30], [55.45, 20.70]]
+[[route]]
+name = "CAP mer Baltique"
+points = [[55.10, 19.60], [55.50, 19.90]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "agressif"
+difficulty = "veteran"
+nations = ["RU"]
+
+[[objective]]
+side = "blue"
+name = "Abattre l'avion radar russe"
+kind = "detruire"
+zone = { lat = 55.30, lon = 20.50, radius_km = 120 }
+platforms = ["dbs:aircraft:a-50u"]
+value = 5
+[[objective]]
+side = "blue"
+name = "Tenir le ciel de la Baltique"
+kind = "interdire"
+zone = { lat = 55.20, lon = 19.40, radius_km = 70 }
+domains = ["air"]
+value = 3
+[[objective]]
+side = "blue"
+name = "Protéger l'avion radar"
+kind = "proteger"
+units = ["Sentry"]
+value = 3
+[[objective]]
+side = "red"
+name = "Protéger l'A-50"
+kind = "proteger"
+units = ["Mainstay"]
+value = 5
+
+# --- Rouge -----------------------------------------------------------------------------------------
+[[unit]]
+name = "Mainstay"
+platform = "dbs:aircraft:a-50u"     # A-50U, avion radar
+side = "red"
+base = "Tchkalovsk"
+lat = 55.25
+lon = 20.45
+patrol = "Orbite A-50"
+alt_m = 9000
+[[unit]]
+name = "Flanker-E"
+platform = "dbs:aircraft:su-35s"     # Su-35S, patrouille de protection de l'A-50
+side = "red"
+count = 2
+base = "Tchkalovsk"
+lat = 55.30
+lon = 19.80
+patrol = "CAP mer Baltique"
+alt_m = 10000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 6 }, { weapon = "dbs:munition:r-73", count = 2 }]
+[[unit]]
+name = "Flanker"
+platform = "dbs:aircraft:su-30sm"     # Su-30SM de la flotte de la Baltique
+side = "red"
+count = 2
+base = "Tchkalovsk"
+lat = 55.20
+lon = 19.70
+patrol = "CAP mer Baltique"
+alt_m = 8000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+[[unit]]
+name = "Réserve"
+platform = "dbs:aircraft:su-35s"
+side = "red"
+count = 2
+base = "Tchkalovsk"
+# Au sol, en alerte : l'IA russe s'en sert pour sa réaction.
+alert = true
+alt_m = 10000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 6 }, { weapon = "dbs:munition:r-73", count = 2 }]
+# Contre-attaque de l'événement « Contre-attaque » : absents jusque-là (renforts).
+[[unit]]
+name = "Foxhound"
+platform = "dbs:aircraft:mig-31bm"     # MiG-31BM, missiles R-37M à très longue portée
+side = "red"
+count = 2
+base = "Tchkalovsk"
+alt_m = 12000
+stores = [{ weapon = "dbs:munition:r-37m", count = 4 }, { weapon = "dbs:munition:r-77-1", count = 2 }]
+[[unit]]
+name = "Riposte"
+platform = "dbs:aircraft:su-30sm"
+side = "red"
+count = 2
+base = "Tchkalovsk"
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+
+[[mission]]
+side = "red"
+name = "Chasse à l'avion radar"
+kind = "balayage"
+units = ["Foxhound 1", "Foxhound 2", "Riposte 1", "Riposte 2"]
+zone = { lat = 54.40, lon = 17.40, radius_km = 60 }
+alt = 11000
+
+# --- Bleu (joueur) ---------------------------------------------------------------------------------
+[[unit]]
+name = "Sentry"
+platform = "dbs:aircraft:e-3-sentry"     # E-3A de la NAEW&CF
+side = "blue"
+base = "Powidz"
+lat = 54.40
+lon = 17.30
+patrol = "Orbite Poméranie"
+alt_m = 9000
+[[unit]]
+name = "Valkyrie"
+platform = "dbs:aircraft:f-35a"     # F-35A américains du 495e escadron (48e escadre, Lakenheath), déployés à Malbork (P, 21/12/2026 : les AIM-120D polonais ne seront livrés qu'en 2030-2031)
+side = "blue"
+count = 4
+base = "Malbork"
+nation = "US"
+alt_m = 9000
+stores = [{ weapon = "dbs:munition:aim-120d", count = 4 }]
+[[unit]]
+name = "Richthofen"
+platform = "dbs:aircraft:eurofighter-typhoon"     # Eurofighter de l'escadre 71 « Richthofen »
+side = "blue"
+count = 4
+base = "Rostock-Laage"
+nation = "DE"
+alt_m = 10000
+stores = [{ weapon = "dbs:munition:meteor", count = 4 }, { weapon = "dbs:munition:iris-t", count = 2 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 2 }]
+
+[[mission]]
+side = "blue"
+name = "Balayage baie de Gdańsk"
+kind = "balayage"
+units = ["Valkyrie 1", "Valkyrie 2", "Valkyrie 3", "Valkyrie 4"]
+zone = { lat = 55.00, lon = 19.40, radius_km = 40 }
+alt = 9000
+[[mission]]
+side = "blue"
+name = "Balayage Baltique nord"
+kind = "balayage"
+units = ["Richthofen 1", "Richthofen 2", "Richthofen 3", "Richthofen 4"]
+# Couvre l'orbite de l'A-50 (P, 21/12/2026 : l'objectif principal était hors des deux zones).
+zone = { lat = 55.35, lon = 19.90, radius_km = 60 }
+alt = 10000
+
+# --- Consignes pas à pas ---------------------------------------------------------------------------
+[[event]]
+name = "Tir libre"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "blue", level = "libres" }
+[[event]]
+name = "Tir libre russe"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "red", level = "libres" }
+
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Le conflit est ouvert et les règles d'engagement sont en tir libre. Vos deux missions de balayage sont déjà créées (fenêtre Missions et objectifs) : les quatre F-35A américains « Valkyrie » décollent de Malbork vers la baie de Gdańsk, les quatre Typhoon « Richthofen » de Rostock-Laage vers la Baltique nord. Un balayage cherche et attaque les avions ennemis de sa zone, sans attendre qu'ils viennent. Avant le premier contact, ouvrez Commandement > Doctrine et ROE du camp : la rubrique des tactiques aériennes montre ce que vos pilotes font d'eux-mêmes (tir puis dégagement, mise en faisceau, émissions selon la menace, profil d'attaque). Laissez tout actif pour cette partie."
+en = "The conflict is open and the rules of engagement are weapons free. Your two sweep missions are already created (Missions and objectives window): the four US F-35As “Valkyrie” take off from Malbork towards the Bay of Gdańsk, the four Typhoons “Richthofen” from Rostock-Laage towards the northern Baltic. A sweep looks for and attacks the enemy aircraft in its zone, without waiting for them to come. Before the first contact, open Command > Side doctrine and ROE: the air tactics section shows what your pilots do by themselves (shoot then crank, notch, emissions by threat, attack profile). Leave them all on for this game."
+
+[[event]]
+name = "Premier contact"
+trigger = { type = "zone", side = "blue", domains = ["air"], zone = { lat = 55.10, lon = 19.40, radius_km = 60 } }
+[event.message]
+fr = "Vos chasseurs entrent dans la zone de balayage : passez à vitesse lente (×1 ou ×2). Sélectionnez un Typhoon et affichez le calque des portées (bouton Portées) : le cercle de ses Meteor est plus grand que celui des AIM-120D des F-35A. Mais la portée publiée d'un missile n'est pas celle où il touche : vos pilotes tirent à moins de la moitié de leur portée sur une cible qui vient vers eux, au quart sur une cible qui s'éloigne, car un missile tiré trop loin s'épuise avant d'arriver. Ce réglage est dans la doctrine, rubrique Emploi des armes, « Distance de tir ». Les F-35A sont furtifs : ils voient les Su-35 bien avant d'être vus. F1 sur un contact force une attaque."
+en = "Your fighters are entering the sweep zone: go to a slow speed (×1 or ×2). Select a Typhoon and show the ranges layer (Ranges button): the circle of its Meteors is larger than that of the F-35As' AIM-120Ds. But a missile's published range is not where it hits: your pilots fire at less than half their range at a target coming towards them, at a quarter at a target going away, because a missile fired too far runs out of energy before arriving. This setting is in the doctrine, Weapon employment section, “Firing distance”. The F-35As are stealthy: they see the Su-35s long before being seen. F1 on a contact forces an attack."
+
+[[event]]
+name = "Premier abattu"
+trigger = { type = "units_lost", units = ["Flanker-E", "Flanker"], count = 1 }
+[event.message]
+fr = "Premier chasseur russe abattu. Regardez le journal des engagements : un missile « à court d'énergie » a été tiré trop loin, un missile « leurré » a suivi des paillettes. Après un tir, vos pilotes dégagent (tir puis dégagement) : ils tournent pour s'éloigner tout en gardant la cible dans le champ de leur radar, le temps que le missile arrive. Quand un missile ennemi les vise, ils se mettent en faisceau, perpendiculaires au radar qui le guide, pour s'y cacher. Un avion endommagé ne tire plus de lui-même et rentre à sa base."
+en = "First Russian fighter shot down. Look at the engagement log: a missile “out of energy” was fired too far, a “decoyed” missile followed chaff. After a shot, your pilots crank (shoot then crank): they turn away while keeping the target in their radar's field, until the missile arrives. When an enemy missile is aimed at them, they turn into the notch, perpendicular to the radar guiding it, to hide there. A damaged aircraft no longer fires by itself and goes home."
+
+[[event]]
+name = "L'avion radar"
+trigger = { type = "time", after_min = 60 }
+[event.message]
+fr = "L'A-50U tourne au nord de Kaliningrad, vers 55,3° N et 20,5° E : c'est lui qui guide les chasseurs russes, et votre objectif principal. Le balayage des Typhoon couvre son orbite, mais vous pouvez aussi forcer l'attaque : ouvrez la fenêtre Contacts (F3), repérez l'A-50, sélectionnez deux Typhoon puis F1 sur son contact. Leurs Meteor l'atteignent de loin ; les Su-35 qui le protègent tenteront de s'interposer."
+en = "The A-50U orbits north of Kaliningrad, around 55.3° N and 20.5° E: it directs the Russian fighters, and it is your main objective. The Typhoons' sweep covers its orbit, but you can also force the attack: open the Contacts window (F3), find the A-50, select two Typhoons, then F1 on its contact. Their Meteors reach it from afar; the Su-35s protecting it will try to get in the way."
+
+[[event]]
+name = "Munitions"
+trigger = { type = "time", after_min = 75 }
+[event.message]
+fr = "Point munitions : dans la fiche d'un chasseur (F2, onglet Matériel), le nombre de missiles restants. Un F-35A n'emporte que quatre AIM-120D en soute : un chasseur sans missile rentre de lui-même à sa base pour réarmer, puis reprend sa mission. Pour choisir l'emport, clic droit sur l'avion au sol, « Réarmer avec… ». Malbork a 24 AIM-120D en stock, Rostock-Laage 16 Meteor et 8 IRIS-T."
+en = "Weapons check: in a fighter's card (F2, Equipment tab), the number of missiles left. An F-35A carries only four AIM-120Ds in its bay: a fighter without missiles goes home by itself to rearm, then resumes its mission. To choose the loadout, right-click the aircraft on the ground, “Rearm with…”. Malbork has 24 AIM-120Ds in stock, Rostock-Laage 16 Meteors and 8 IRIS-Ts."
+
+[[event]]
+name = "Contre-attaque"
+trigger = { type = "time", after_min = 120 }
+reinforce = ["Foxhound", "Riposte"]
+activate = ["Chasse à l'avion radar"]
+[event.message]
+fr = "Alerte : deux MiG-31BM et deux Su-30SM décollent de Tchkalovsk, cap à l'ouest, très haut et très vite. Leur cible est votre E-3. Les R-37M des MiG-31 portent à plusieurs centaines de kilomètres. Éloignez le Sentry vers le sud (ordre Aller à, vers Bydgoszcz) et envoyez les Typhoon à leur rencontre : leurs Meteor gardent de l'énergie jusqu'au bout. Un balayage peut être déplacé : dans la fenêtre Missions, redessinez sa zone."
+en = "Alert: two MiG-31BMs and two Su-30SMs are taking off from Chkalovsk, heading west, very high and very fast. Their target is your E-3. The MiG-31s' R-37Ms reach several hundred kilometres. Move the Sentry south (Go to order, towards Bydgoszcz) and send the Typhoons to meet them: their Meteors keep their energy to the end. A sweep can be moved: in the Missions window, redraw its zone."
+
+[[event]]
+name = "Mainstay abattu"
+trigger = { type = "units_lost", units = ["Mainstay"], count = 1 }
+[event.message]
+fr = "L'A-50U est abattu : les chasseurs russes ont perdu leur avion radar et voient moins loin. C'est l'objectif principal de la partie."
+en = "The A-50U is shot down: the Russian fighters have lost their radar aircraft and see less far. It is the main objective of the game."
+
+[[event]]
+name = "Fin du balayage"
+trigger = { type = "time", after_min = 185 }
+[event.message]
+fr = "Fin de la partie dans dix minutes. Le débriefing fera le point sur l'A-50, le ciel de la Baltique et votre E-3."
+en = "The game ends in ten minutes. The debriefing will review the A-50, the Baltic sky and your E-3."
+
+[briefing.blue]
+fr = '''
+**Situation.** Mai 2027. Le conflit avec la Russie est ouvert autour de Kaliningrad. Un avion radar A-50U tourne au nord de l'enclave et guide les chasseurs russes au-dessus de la Baltique. L'OTAN veut reprendre le ciel de la Baltique sud.
+
+**Vos moyens.** Quatre F-35A américains « Valkyrie » de la 48e escadre de Lakenheath, déployés à Malbork (quatre AIM-120D en soute), quatre Eurofighter Typhoon allemands « Richthofen » à Rostock-Laage (quatre Meteor, deux IRIS-T et deux réservoirs largables), l'E-3 Sentry de l'OTAN en orbite au-dessus de la Poméranie. Les deux missions de balayage sont déjà en place.
+
+**Mission.** Nettoyer le ciel au nord de Kaliningrad, abattre l'A-50U et protéger votre E-3.
+
+**Règles d'engagement.** Tir libre.
+
+**Ce que ce tutoriel apprend.** Le balayage offensif, la portée réelle des missiles face à leur portée publiée, les tactiques aériennes (tir puis dégagement, mise en faisceau), l'esquive, les munitions et le réarmement, la défense de l'avion radar. Des consignes s'affichent au fil de la partie.
+'''
+en = '''
+**Situation.** May 2027. The conflict with Russia is open around Kaliningrad. An A-50U radar aircraft orbits north of the enclave and directs the Russian fighters over the Baltic. NATO wants to take back the sky of the southern Baltic.
+
+**Your forces.** Four US F-35As “Valkyrie” of the 48th Fighter Wing from Lakenheath, deployed to Malbork (four AIM-120Ds in the bay), four German Eurofighter Typhoons “Richthofen” at Rostock-Laage (four Meteors, two IRIS-Ts and two drop tanks), NATO's E-3 Sentry orbiting over Pomerania. The two sweep missions are already in place.
+
+**Mission.** Clear the sky north of Kaliningrad, shoot down the A-50U and protect your E-3.
+
+**Rules of engagement.** Weapons free.
+
+**What this tutorial teaches.** The offensive sweep, the real range of missiles against their published range, air tactics (shoot then crank, notch), evasion, weapons and rearming, the defence of the radar aircraft. Instructions appear as the game goes on.
+'''

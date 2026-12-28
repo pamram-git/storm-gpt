@@ -249,7 +249,9 @@ fn resupply_and_surface_missions_refuse_air_keys() {
 #[test]
 fn shipped_scenarios_load_and_blue_has_objectives() {
     let dir = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/scenarios"));
-    let mut names: Vec<_> = std::fs::read_dir(dir).unwrap().filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
+    // The shipped tutorials too (data/tutorials, copied into the player's folder at start-up).
+    let tutorials = std::path::Path::new(concat!(env!("CARGO_MANIFEST_DIR"), "/../../data/tutorials"));
+    let mut names: Vec<_> = [dir, tutorials].iter().flat_map(|d| std::fs::read_dir(d).unwrap()).filter_map(|e| e.ok()).map(|e| e.path()).filter(|p| p.extension().is_some_and(|x| x == "toml")).collect();
     names.sort();
     let b = base();
     for p in &names {

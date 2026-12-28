@@ -14,13 +14,15 @@ pub mod missions;
 pub mod names;
 pub mod paths;
 pub mod places;
+pub mod tutorials;
 
 /// Equipment base rebuilt from open sources (storm-dbs, lot P10), compiled and built into the
 /// executables since the switch of lot P10.8: the default when no other base is given.
 pub const BASE_OSINT: &[u8] = include_bytes!("../../../data/base/storm-base-osint.bin");
 
 /// Scenarios built into the applications (lot P9.8): id, TOML text. The first is the default.
-pub const BUILTIN: [(&str, &str); 14] = [
+/// The tutorials, TA-01 included since 28/12/2026, are shipped files (`tutorials`).
+pub const BUILTIN: [(&str, &str); 13] = [
     ("suwalki", include_str!("../../../data/scenarios/suwalki-bataillon.toml")),
     ("ia", include_str!("../../../data/scenarios/ia-kaliningrad.toml")),
     ("raid", include_str!("../../../data/scenarios/raid-baltique.toml")),
@@ -34,8 +36,6 @@ pub const BUILTIN: [(&str, &str); 14] = [
     ("espace-baltique", include_str!("../../../data/scenarios/espace-baltique.toml")),
     ("crise-baltique", include_str!("../../../data/scenarios/crise-baltique.toml")),
     ("raid-sebastopol", include_str!("../../../data/scenarios/raid-sebastopol.toml")),
-    // Lot P19: first tutorial (T01).
-    ("tuto-ta-01-police-du-ciel", include_str!("../../../data/scenarios/tuto-ta-01-police-du-ciel.toml")),
 ];
 
 /// Words of the interface as the calling application gives them: names of the base in the

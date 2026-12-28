@@ -46,6 +46,16 @@ fn main() {
     // Orbit file of the scenarios (lot diffusion 2): the newest download, else reference orbits.
     // Set before the first scenario loads.
     orbits::install();
+    // Shipped tutorials (P, 28/12/2026): copied into the player's scenarios folder before the
+    // start window lists it; a tutorial the player modified is kept. Never stops the start-up.
+    match storm_app_common::tutorials::install_shipped() {
+        Ok(Some((dir, r))) => {
+            diag::log("tutorials", &format!("{} ({})", r.summary(), dir.display()));
+            if !r.kept.is_empty() { diag::log("tutorials", &format!("kept as modified by the player: {}", r.kept.join(", "))); }
+        }
+        Ok(None) => diag::log("tutorials", "no shipped tutorials folder beside the executable"),
+        Err(e) => diag::log("tutorials", &format!("tutorials not fully installed: {e}")),
+    }
     let builder = tauri::Builder::default()
         // Position and size of every window kept between sessions (lot P9.1).
         .plugin(tauri_plugin_window_state::Builder::default().build());

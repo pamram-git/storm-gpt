@@ -225,7 +225,7 @@ fn metas(base: &Base, engine: &Engine, names: &BTreeMap<u32, String>) -> Vec<Uni
 
 
 /// English texts of the built-in scenarios (lot ML1.5), by id: `data/scenarios/i18n/<file>`.
-pub(crate) const BUILTIN_TEXTS: [(&str, &str); 14] = [
+pub(crate) const BUILTIN_TEXTS: [(&str, &str); 13] = [
     ("suwalki", include_str!("../../../data/scenarios/i18n/suwalki-bataillon.toml")),
     ("ia", include_str!("../../../data/scenarios/i18n/ia-kaliningrad.toml")),
     ("raid", include_str!("../../../data/scenarios/i18n/raid-baltique.toml")),
@@ -239,7 +239,6 @@ pub(crate) const BUILTIN_TEXTS: [(&str, &str); 14] = [
     ("espace-baltique", include_str!("../../../data/scenarios/i18n/espace-baltique.toml")),
     ("crise-baltique", include_str!("../../../data/scenarios/i18n/crise-baltique.toml")),
     ("raid-sebastopol", include_str!("../../../data/scenarios/i18n/raid-sebastopol.toml")),
-    ("tuto-ta-01-police-du-ciel", include_str!("../../../data/scenarios/i18n/tuto-ta-01-police-du-ciel.toml")),
 ];
 
 /// Translations of a scenario's texts (lot ML1.5): built in, or `i18n/<file>` beside a scenario
