@@ -1,0 +1,418 @@
+# STORM — Tutoriel aérien TA-06 bis : renseignement aérien face à Kaliningrad (28/12/2026).
+# Variante bis : missions prêtes.
+# Choix de P (28/12/2026) : frappe finale, 4 h, variante bis. Exige le correctif des relèvements (28/12/2026).
+
+[scenario]
+name = "Aérien 6 bis : renseignement aérien, missions prêtes"
+description = "Juin 2027 : dans une crise autour de Kaliningrad, trouver à l'écoute, au radar et à l'image une batterie Buk et des lanceurs Iskander cachés, puis les frapper au feu vert ; sixième tutoriel aérien"
+start = "2027-06-18T08:00:00Z"
+seed = 20270618
+
+[end]
+hours = 4
+
+[weather]
+wind_from = 270
+wind_kt = 10
+cloud_cover = 0.3
+cloud_base_m = 7000
+cloud_top_m = 7600
+visibility_km = 25
+temperature_c = 14
+
+[[base]]
+name = "Łask"
+lat = 51.551
+lon = 19.179
+elevation_m = 193
+stock = [{ weapon = "dbs:munition:agm-88-harm", count = 8 }, { weapon = "dbs:munition:aim-120c", count = 16 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 8 }, { weapon = "dbs:munition:gbu-31", count = 8 }, { weapon = "dbs:munition:aim-120d", count = 8 }]
+[[base]]
+name = "Powidz"
+lat = 52.379
+lon = 17.854
+elevation_m = 108
+[[base]]
+name = "Malbork"
+lat = 54.027
+lon = 19.134
+elevation_m = 5
+stock = [{ weapon = "dbs:munition:meteor", count = 16 }, { weapon = "dbs:munition:asraam", count = 16 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 8 }]
+[[base]]
+name = "Tchkalovsk"
+lat = 54.766
+lon = 20.397
+elevation_m = 40
+
+[[route]]
+name = "Orbite écoute"
+points = [[53.60, 20.30], [53.75, 21.20]]
+[[route]]
+name = "Orbite guet"
+points = [[53.85, 20.70], [53.85, 21.60]]
+[[route]]
+name = "Attente drone"
+points = [[53.75, 20.00], [53.75, 20.60]]
+[[route]]
+name = "CAP Tchernyakhovsk"
+points = [[54.62, 21.30], [54.55, 22.30]]
+
+[[ai]]
+side = "red"
+doctrine = "russie"
+profile = "methodique"
+difficulty = "veteran"
+nations = ["RU"]
+
+[[objective]]
+side = "blue"
+name = "Détruire les lanceurs Iskander"
+kind = "detruire"
+zone = { lat = 54.57, lon = 22.05, radius_km = 45 }
+platforms = ["dbs:ground:9p78-1"]
+value = 6
+[[objective]]
+side = "blue"
+name = "Aveugler la batterie Buk"
+kind = "detruire"
+zone = { lat = 54.57, lon = 22.05, radius_km = 45 }
+platforms = ["dbs:ground:9s18m1"]
+value = 4
+[[objective]]
+side = "blue"
+name = "Protéger les avions de renseignement"
+kind = "proteger"
+units = ["Rivet", "Pegasus", "Vigil"]
+value = 4
+[[objective]]
+side = "red"
+name = "Garder les Iskander"
+kind = "proteger"
+units = ["Iskander 1", "Iskander 2"]
+value = 6
+
+# --- Rouge -----------------------------------------------------------------------------------------
+[[unit]]
+name = "Nebo"
+platform = "dbs:ground:nebo-m"      # radar de veille, émet en permanence
+side = "red"
+lat = 54.700
+lon = 21.150
+roe = "hold"
+emcon = "radars"
+[[unit]]
+name = "Kupol"
+platform = "dbs:ground:9s18m1"      # radar de la batterie Buk ; la batterie change de site à T+80
+side = "red"
+lat = 54.600
+lon = 21.950
+goto = [54.500, 22.330]
+speed_kt = 16
+delay_min = 80
+roe = "hold"
+emcon = "radars"
+[[unit]]
+name = "Buk"
+platform = "dbs:ground:buk-m3"
+side = "red"
+count = 2
+lat = 54.595
+lon = 21.965
+goto = [54.495, 22.340]
+speed_kt = 16
+delay_min = 80
+roe = "hold"
+emcon = "silence"
+[[battery]]
+name = "Batterie Buk"
+cp = "Kupol"
+members = ["Kupol", "Buk 1", "Buk 2"]
+[[unit]]
+name = "Iskander"
+platform = "dbs:ground:9p78-1"      # lanceurs cachés, silencieux et immobiles
+side = "red"
+count = 2
+lat = 54.430
+lon = 22.200
+roe = "hold"
+emcon = "silence"
+[[unit]]
+name = "Pantsir"
+platform = "dbs:ground:pantsir-s1"  # garde rapprochée des lanceurs
+side = "red"
+lat = 54.436
+lon = 22.210
+roe = "hold"
+emcon = "silence"
+[[formation]]
+name = "Compagnie BMP"
+formation = "dbs:formation:ru-bmp-3-company"
+side = "red"
+lat = 54.640
+lon = 21.850
+heading = 130
+goto = [54.450, 22.420]
+speed_kt = 10
+delay_min = 25
+roe = "hold"
+[[unit]]
+name = "Flanker"
+platform = "dbs:aircraft:su-30sm2"
+side = "red"
+count = 2
+base = "Tchkalovsk"
+lat = 54.76
+lon = 20.50
+patrol = "CAP Tchernyakhovsk"
+alt_m = 8000
+roe = "hold"
+stores = [{ weapon = "dbs:munition:r-77-1", count = 4 }, { weapon = "dbs:munition:r-73", count = 2 }]
+
+# --- Bleu (joueur) ---------------------------------------------------------------------------------
+[[unit]]
+name = "Rivet"
+platform = "dbs:aircraft:rc-135w"
+side = "blue"
+base = "Powidz"
+nation = "US"
+lat = 53.65
+lon = 20.60
+patrol = "Orbite écoute"
+alt_m = 10000
+[[unit]]
+name = "Pegasus"
+platform = "dbs:aircraft:global-6000-pegasus"
+side = "blue"
+base = "Malbork"
+nation = "DE"
+alert = true
+alt_m = 12000
+[[unit]]
+name = "Vigil"
+platform = "dbs:aircraft:globaleye"
+side = "blue"
+base = "Malbork"
+nation = "SE"
+lat = 53.85
+lon = 21.00
+patrol = "Orbite guet"
+alt_m = 9000
+[[unit]]
+name = "Guardian"
+platform = "dbs:aircraft:mq-9b"
+side = "blue"
+count = 2
+base = "Malbork"
+nation = "PL"
+lat = 53.75
+lon = 20.20
+patrol = "Attente drone"
+alt_m = 7000
+[[unit]]
+name = "Hawk"
+platform = "dbs:aircraft:eurofighter-typhoon"
+side = "blue"
+count = 6
+base = "Malbork"
+nation = "GB"
+alert = true
+alt_m = 10000
+stores = [{ weapon = "dbs:munition:meteor", count = 4 }, { weapon = "dbs:munition:asraam", count = 2 }, { weapon = "dbs:munition:fuel-tank-1000l-eurofighter", count = 2 }]
+[[unit]]
+name = "Tygrys"
+platform = "dbs:aircraft:f-16c-block-52"
+side = "blue"
+count = 4
+base = "Łask"
+nation = "PL"
+alert = true
+alt_m = 7000
+stores = [{ weapon = "dbs:munition:agm-88-harm", count = 2 }, { weapon = "dbs:munition:aim-120c", count = 2 }, { weapon = "dbs:munition:fuel-tank-370gal", count = 2 }]
+[[unit]]
+name = "Lightning"
+platform = "dbs:aircraft:f-35a"
+side = "blue"
+count = 4
+base = "Łask"
+nation = "US"
+alert = true
+alt_m = 9000
+loadout = "frappe-interne"
+# --- Missions préparées -----------------------------------------------------------------------------
+[[mission]]
+side = "blue"
+name = "Écoute Pegasus"
+kind = "reconnaissance"
+units = ["Pegasus"]
+zone = { lat = 53.55, lon = 22.45, radius_km = 20 }
+alt = 12000
+[[mission]]
+side = "blue"
+name = "Reconnaissance Guardian"
+kind = "reconnaissance"
+units = ["Guardian 1"]
+zone = { lat = 54.27, lon = 22.20, radius_km = 8 }
+alt = 7000
+[[mission]]
+side = "blue"
+name = "Couverture Typhoon"
+kind = "patrouille-aerienne"
+units = ["Hawk 1", "Hawk 2"]
+zone = { lat = 54.05, lon = 21.30, radius_km = 20 }
+alt = 10000
+delay_min = 45
+[[mission]]
+side = "blue"
+name = "Veille Guardian"
+kind = "reconnaissance"
+units = ["Guardian 2"]
+zone = { lat = 53.83, lon = 22.15, radius_km = 6 }
+alt = 7000
+[[mission]]
+side = "blue"
+name = "Balayage Typhoon"
+kind = "balayage"
+units = ["Hawk 3", "Hawk 4", "Hawk 5", "Hawk 6"]
+zone = { lat = 54.55, lon = 21.40, radius_km = 25 }
+alt = 11000
+delay_min = 150
+[[mission]]
+side = "blue"
+name = "Suppression Buk"
+kind = "suppression"
+units = ["Tygrys 1", "Tygrys 2", "Tygrys 3", "Tygrys 4"]
+zone = { lat = 54.50, lon = 22.33, radius_km = 10 }
+alt = 7000
+tot_min = 185
+[[mission]]
+side = "blue"
+name = "Frappe Iskander"
+kind = "frappe"
+domains = ["terre"]
+units = ["Lightning 1", "Lightning 2", "Lightning 3", "Lightning 4"]
+zone = { lat = 54.43, lon = 22.20, radius_km = 2 }
+alt = 9000
+tot_min = 192
+
+# --- Règles d'engagement : crise jusqu'à T+150, puis feu vert ---------------------------------------
+[[event]]
+name = "Tir tenu"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "blue", level = "tenues" }
+[[event]]
+name = "Tir tenu russe"
+trigger = { type = "time", after_min = 0.05 }
+roe = { side = "red", level = "tenues" }
+[[event]]
+name = "Riposte russe"
+trigger = { type = "time", after_min = 150 }
+roe = { side = "red", level = "libres" }
+
+# --- Consignes pas à pas ---------------------------------------------------------------------------
+[[event]]
+name = "Bienvenue"
+trigger = { type = "time", after_min = 0.1 }
+[event.message]
+fr = "Mettez en pause (Espace). Toutes les missions sont prêtes : ouvrez la fenêtre Missions et objectifs (F11) pour les voir. Votre RC-135W « Rivet » entend deux radars et reconnaît leur type, mais ne connaît que leur direction : sur la carte, chaque contact est un secteur, avec la mention « position estimée ». Le « Pegasus » décolle de Malbork pour les entendre d'un autre endroit. Relancez le temps (Espace) et accélérez."
+en = "Pause (Space). All missions are ready: open the Missions and objectives window (F11) to see them. Your RC-135W “Rivet” hears two radars and recognises their type, but knows only their direction: on the map, each contact is a sector, marked “estimated position”. “Pegasus” is taking off from Malbork to hear them from another place. Start the time again (Space) and speed up."
+
+[[event]]
+name = "Radar du drone"
+trigger = { type = "time", after_min = 4 }
+[event.message]
+fr = "Les deux MQ-9B « Guardian » partent vers l'est. « Guardian 2 » restera à une soixantaine de kilomètres des cibles : son radar Lynx voit les véhicules, en mouvement comme à l'arrêt, sans survoler la Russie. « Guardian 1 » ira plus près, au-dessus de Gołdap, pour identifier à l'image."
+en = "The two MQ-9B “Guardian” head east. “Guardian 2” will stay some sixty kilometres from the targets: its Lynx radar sees vehicles, moving or standing still, without flying over Russia. “Guardian 1” will go closer, over Gołdap, to identify by camera."
+
+[[event]]
+name = "Relèvements croisés"
+trigger = { type = "time", after_min = 28 }
+[event.message]
+fr = "Rivet et Pegasus entendent les mêmes radars depuis deux endroits : leurs directions se croisent et l'erreur tombe à quelques kilomètres. Ouvrez la fenêtre Contacts et regardez la colonne Erreur. Le Nebo-M est un radar de veille ; le radar 9S18M1 guide une batterie Buk."
+en = "Rivet and Pegasus hear the same radars from two places: their directions cross and the error falls to a few kilometres. Open the Contacts window and look at the Error column. The Nebo-M is a surveillance radar; the 9S18M1 radar guides a Buk battery."
+
+[[event]]
+name = "Identifier"
+trigger = { type = "time", after_min = 32 }
+[event.message]
+fr = "Le radar du drone montre des véhicules que Rivet n'entend pas, car ils n'émettent rien. Un contact « classé » dit seulement qu'il est au sol ; la caméra de « Guardian 1 » l'identifie à une vingtaine de kilomètres. Cherchez les deux lanceurs Iskander et le Pantsir qui les garde, au nord-est de Gołdap."
+en = "The drone's radar shows vehicles Rivet cannot hear, since they emit nothing. A “classified” contact only tells it is on the ground; the camera of “Guardian 1” identifies it at about twenty kilometres. Look for the two Iskander launchers and the Pantsir guarding them, north-east of Gołdap."
+
+[[event]]
+name = "Chasse russe"
+trigger = { type = "time", after_min = 55 }
+reinforce = ["Flanker"]
+[event.message]
+fr = "Deux Su-30SM2 décollent de Tchkalovsk et viennent longer la frontière. Ils ne tireront pas tant que la crise ne bascule pas. Deux Typhoon « Hawk » se placent entre eux et vos avions de renseignement."
+en = "Two Su-30SM2s take off from Chkalovsk and come to fly along the border. They will not fire as long as the crisis does not tip over. Two Typhoon “Hawk” place themselves between them and your intelligence aircraft."
+
+[[event]]
+name = "La batterie bouge"
+trigger = { type = "time", after_min = 86 }
+[event.message]
+fr = "La batterie Buk quitte son site. Suivez son radar et ses lanceurs vers le sud-est : ils seront en place vers T+2 h 15. Une frappe préparée sur l'ancien site tomberait dans le vide. Voilà pourquoi le renseignement doit durer jusqu'à la frappe : un contact que plus personne ne voit dérive, puis disparaît au bout de 30 minutes."
+en = "The Buk battery is leaving its site. Follow its radar and launchers to the south-east: they will be in place at about T+2 h 15. A strike prepared against the old site would hit nothing. This is why intelligence must last until the strike: a contact nobody sees any more drifts, then disappears after 30 minutes."
+
+[[event]]
+name = "Préparer la frappe"
+trigger = { type = "time", after_min = 118 }
+[event.message]
+fr = "La frappe est prête pour le feu vert, à T+2 h 30 : balayage de quatre Typhoon, suppression par quatre F-16 sur le nouveau site du Buk (T+185 min), puis frappe de quatre F-35A sur les lanceurs Iskander (T+192 min). Comparez les zones prévues avec la position de vos contacts."
+en = "The strike is ready for the green light at T+2 h 30: a sweep by four Typhoons, suppression by four F-16s on the Buk's new site (T+185 min), then a strike by four F-35As on the Iskander launchers (T+192 min). Compare the planned zones with the position of your contacts."
+
+[[event]]
+name = "Reculer le drone"
+trigger = { type = "time", after_min = 126 }
+cancel = ["Reconnaissance Guardian"]
+[event.message]
+fr = "Dans vingt-cinq minutes, tout le monde pourra tirer. « Guardian 1 », à portée du Buk et du Pantsir, rentre à Malbork. « Guardian 2 » garde les cibles en vue de plus loin, avec son radar."
+en = "In twenty-five minutes, everyone will be free to fire. “Guardian 1”, within reach of the Buk and the Pantsir, returns to Malbork. “Guardian 2” keeps the targets in view from further away, with its radar."
+
+[[event]]
+name = "Feu vert"
+trigger = { type = "time", after_min = 150 }
+roe = { side = "blue", level = "libres" }
+[event.message]
+fr = "Feu vert : tir libre pour vos forces, et les Russes riposteront. Les Typhoon passent devant, puis les F-16 aveuglent la batterie, puis les F-35A frappent les lanceurs. Rivet, Pegasus et Vigil restent au sud : ils voient tout, mais ne se défendent pas."
+en = "Green light: your forces are weapons free, and the Russians will fire back. The Typhoons go first, then the F-16s blind the battery, then the F-35As strike the launchers. Rivet, Pegasus and Vigil stay to the south: they see everything but cannot defend themselves."
+
+[[event]]
+name = "Iskander détruits"
+trigger = { type = "units_lost", units = ["Iskander"], count = 2 }
+[event.message]
+fr = "Les deux lanceurs Iskander sont détruits. Ramenez vos avions : le débriefing comptera vos avions de renseignement."
+en = "Both Iskander launchers are destroyed. Bring your aircraft home: the debriefing will count your intelligence aircraft."
+
+[[event]]
+name = "Fin"
+trigger = { type = "time", after_min = 230 }
+[event.message]
+fr = "Fin de la simulation dans dix minutes."
+en = "The simulation ends in ten minutes."
+
+
+[briefing.blue]
+fr = '''
+**Situation.** Juin 2027, le matin. La crise monte autour de Kaliningrad. Des lanceurs Iskander auraient quitté leur garnison ; une batterie Buk et une compagnie blindée manœuvrent près de la frontière polonaise. Personne ne tire encore, et vous ne savez pas où sont ces forces.
+
+**Vos moyens.** Le RC-135W « Rivet » et le Global 6000 « Pegasus » pour l'écoute ; deux MQ-9B « Guardian » pour le radar et l'image ; le GlobalEye « Vigil » pour la surveillance aérienne. Pour les protéger puis frapper : six Typhoon « Hawk » à Malbork, quatre F-16C « Tygrys » et quatre F-35A « Lightning » à Łask.
+
+**Mission.** Localiser et identifier les forces russes sans franchir la frontière. Au feu vert, à T+2 h 30, aveugler la batterie Buk et détruire les deux lanceurs Iskander. Ne perdre aucun avion de renseignement.
+
+**Règles d'engagement.** Tir tenu jusqu'au feu vert, puis tir libre.
+
+**Ce que ce tutoriel apprend.** Lire un relèvement, croiser deux écoutes, voir des véhicules au radar, identifier à l'image, suivre une cible qui se déplace, juger la fraîcheur et la précision d'un contact, puis frapper sur ce renseignement.
+
+**Variante.** Toutes les missions sont préparées. Dans « Aérien 6 », vous les créez vous-même.
+'''
+en = '''
+**Situation.** June 2027, morning. The crisis is building around Kaliningrad. Iskander launchers are said to have left their garrison; a Buk battery and an armoured company are manoeuvring near the Polish border. Nobody has fired yet, and you do not know where these forces are.
+
+**Your forces.** The RC-135W “Rivet” and the Global 6000 “Pegasus” for listening; two MQ-9B “Guardian” for radar and pictures; the GlobalEye “Vigil” for air surveillance. To protect them, then strike: six Typhoon “Hawk” at Malbork, four F-16C “Tygrys” and four F-35A “Lightning” at Łask.
+
+**Mission.** Locate and identify the Russian forces without crossing the border. At the green light, at T+2 h 30, blind the Buk battery and destroy the two Iskander launchers. Lose no intelligence aircraft.
+
+**Rules of engagement.** Weapons hold until the green light, then weapons free.
+
+**What this tutorial teaches.** Reading a bearing, crossing two listening aircraft, seeing vehicles by radar, identifying by camera, following a target that moves, judging how fresh and how accurate a contact is, then striking on that intelligence.
+
+**Variant.** All missions are prepared. In “Air 6”, you create them yourself.
+'''
