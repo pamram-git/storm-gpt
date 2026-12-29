@@ -36,6 +36,8 @@ With a unit equipped for this mode, choose **Loiter over zone** in the map menu 
 
 The munition makes for the area and searches it for as long as its model allows. The map can mark the search area as “loitering”. Read that circle and the munition dot separately. The circle describes the requested search area and the dot gives the position currently shown. While a target has yet to be selected, you can follow the search on the map. Use the log for the launch and for the end of the flight, including when a munition runs out of energy without reaching a target.
 
+A circular strike mission can also send a loitering munition to search its area. While the launch link is available, the search step considers eligible vehicles inside the circle. A close overhead pass helps the camera identify them in the game. The log shows the lock when the munition chooses a target, then tracks the dive against that target until impact, exhaustion or loss of the target. An arrival still has a separate damage result.
+
 ### 6.3.6 Cancel the order and find the result
 
 **Cancel the attack** removes the standing **Attack** order for the units concerned. They keep their route. Munitions that have already launched continue under the applicable guidance rules. If a unit subsequently opens fire on its own, section 6.1 explains the relevant rules. See volume 1, section 6.6, for cancellation from the card, the unit menu or the current selection.

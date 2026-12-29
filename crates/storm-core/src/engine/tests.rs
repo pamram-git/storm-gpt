@@ -5835,3 +5835,146 @@ fn p39_replay_keeps_the_ammo_economy_settings() {
     assert_eq!(resumed.ammo_economy(), e.ammo_economy());
     assert_eq!(resumed.fingerprint(), e.fingerprint());
 }
+
+#[test]
+fn p47_a_command_launcher_waits_for_the_previous_impact() {
+    let mut e = duel(4.5, crate::math::PI, false, 5);
+    let mut target = e.vehicle(UnitId(2)).unwrap().clone();
+    target.ce = [8.0; 7];
+    target.smoke = 0;
+    e.set_vehicle(UnitId(2), target).unwrap();
+    let fire = Command::FireAt { unit: UnitId(1), target: UnitId(2), gun: 1, round: None };
+    e.submit(fire);
+    e.run_until(Tick(1610));
+    assert_eq!(shots(&e), 1);
+    let impact = e.battlefield().shots[0].impact;
+    e.submit(fire);
+    e.run_until(Tick(1630));
+    assert_eq!(shots(&e), 1, "the tube is ready but the gunner is still guiding");
+    e.run_until(Tick(impact.0 + 100));
+    assert!(e.battlefield().shots.is_empty());
+    assert!(e.fire_at(UnitId(1), UnitId(2), 1, None, e.tick()).is_ok());
+    assert_eq!(shots(&e), 2);
+}
+
+fn p47_carrier_gun(e: &mut Engine, id: UnitId) {
+    let model = e.add_direct_model(DirectModel {
+        kind: DKind::Autocannon, range: 3000.0, cycle: 0.1, pen_he: 0.001, pen_ke: 0.023, ..test_gun_model()
+    });
+    let mut carrier = e.vehicle(id).unwrap().clone();
+    carrier.class = VClass::Carrier;
+    carrier.guns = vec![Gun { model, he: 40, ap: 40, heat: 0, sabot: 0, next: Tick(0) }];
+    e.set_vehicle(id, carrier).unwrap();
+    e.submit(Command::SetRoe { unit: id, level: RoeLevel::Free });
+}
+
+fn p47_enemy(e: &mut Engine, id: UnitId, offset_km: f64, class: VClass) {
+    let template = e.unit(UnitId(2)).unwrap();
+    e.spawn(UnitSpec { id, motion: template.motion, ..mover(id.0, 1, 55.0 + offset_km / 111.2, 20.0, 0.0, 180.0, 0.0) }).unwrap();
+    let sig = e.add_signature(Signature { visual: [4000.0; 4], visual_class: [1000.0; 4], ..Default::default() });
+    e.set_signature(id, sig).unwrap();
+    let mut v = test_vehicle(0);
+    v.class = class;
+    v.ke = [0.026; 7];
+    e.set_vehicle(id, v).unwrap();
+}
+
+#[test]
+fn p47_carrier_switches_to_a_round_that_can_hurt_an_armoured_vehicle() {
+    let mut e = ground_pair(1.0, false);
+    p47_carrier_gun(&mut e, UnitId(1));
+    let mut target = test_vehicle(0);
+    target.class = VClass::Carrier;
+    target.ke = [0.026; 7]; // Low enough to prefer HE, high enough to reject that particular round.
+    e.set_vehicle(UnitId(2), target).unwrap();
+    e.run_until(Tick(600));
+    assert!(e.engagements().iter().any(|event| matches!(event, Event::DirectShot {
+        shooter: UnitId(1), target: UnitId(2), round: Round::Ap, ..
+    })));
+}
+
+#[test]
+fn p47_automatic_bursts_favour_armour_and_leave_time_to_observe() {
+    let mut e = ground_pair(0.5, false);
+    p47_carrier_gun(&mut e, UnitId(1));
+    let mut soft = test_vehicle(0);
+    soft.class = VClass::Light;
+    soft.ke = [0.0; 7];
+    e.set_vehicle(UnitId(2), soft).unwrap();
+    p47_enemy(&mut e, UnitId(3), 1.5, VClass::Carrier);
+    e.run_until(Tick(6000));
+    let fire: Vec<_> = e.engagements().iter().filter_map(|event| match event {
+        Event::DirectShot { t, shooter: UnitId(1), target, .. } => Some((*t, *target)),
+        _ => None,
+    }).collect();
+    assert_eq!(fire.first().map(|x| x.1), Some(UnitId(3)), "{fire:?}");
+    assert!((2..=4).contains(&fire.len()), "{fire:?}");
+    assert!(fire.windows(2).all(|pair| pair[1].0.0 - pair[0].0.0 >= 1500));
+}
+
+#[test]
+fn p47_other_shooters_pass_over_a_target_with_a_missile_in_flight() {
+    let mut e = duel(1.0, crate::math::PI, false, 5);
+    p47_enemy(&mut e, UnitId(4), 1.8, VClass::Carrier);
+    let mut first = test_vehicle(0);
+    first.class = VClass::Carrier;
+    first.ke = [0.026; 7];
+    e.set_vehicle(UnitId(2), first).unwrap();
+    let source = e.unit(UnitId(1)).unwrap();
+    e.spawn(UnitSpec { motion: source.motion, ..mover(3, 0, 54.999, 20.0, 0.0, 0.0, 0.0) }).unwrap();
+    e.set_vehicle(UnitId(3), test_vehicle(0)).unwrap();
+    p47_carrier_gun(&mut e, UnitId(3));
+    let mut shooter = e.vehicle(UnitId(3)).unwrap().clone();
+    shooter.guns[0].he = 0;
+    e.set_vehicle(UnitId(3), shooter).unwrap();
+    let sensor = e.add_sensor_model(test_sensor(SensorKind::Visual, LAND, 8000.0, 1.0));
+    e.fit_sensors(UnitId(3), vec![Fit { model: sensor, on: true }]).unwrap();
+    e.submit(Command::FireAt { unit: UnitId(1), target: UnitId(2), gun: 1, round: None });
+    e.run_until(Tick(400));
+    assert!(e.engagements().iter().any(|event| matches!(event, Event::DirectShot {
+        shooter: UnitId(1), target: UnitId(2), round: Round::Missile, ..
+    })));
+    assert!(e.engagements().iter().any(|event| matches!(event, Event::DirectShot {
+        shooter: UnitId(3), target: UnitId(4), ..
+    })), "{:?}", e.engagements());
+    assert!(!e.engagements().iter().any(|event| matches!(event, Event::DirectShot {
+        shooter: UnitId(3), target: UnitId(2), ..
+    })));
+}
+
+#[test]
+fn p47_a_loiterer_searches_then_dives_on_its_selected_target() {
+    let mut e = ground_pair(1.0, false);
+    let sensor = e.add_sensor_model(test_sensor(SensorKind::Radar, AIR, 2000.0, 1.0));
+    e.fit_sensors(UnitId(2), vec![Fit { model: sensor, on: true }]).unwrap();
+    let weapon = e.add_weapon_model(WeaponModel {
+        kind: WeaponKind::Missile, range_min: [0.0; 4], range_max: [0.0, 7000.0, 7000.0, 0.0], kin: None,
+        seeker: None, speed: 40.0, lethal_radius: 20.0, cep: [1.0; 2], ..sam(7000.0, false)
+    });
+    e.set_loiter(weapon, 120.0);
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(weapon, 1, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    let target = e.unit(UnitId(2)).unwrap();
+    let aim = Aim::Area { lat: target.lat, lon: target.lon, radius: 300.0 };
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim, salvo: 1 });
+    e.run_until(Tick(12000));
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Lock { target: UnitId(2), .. })), "{:?}", e.engagements());
+    assert!(e.engagements().iter().any(|x| matches!(x, Event::Arrival { target: UnitId(2), miss: 0.0, .. })), "{:?}", e.engagements());
+}
+
+#[test]
+fn p47_ground_aa_rejects_long_slant_shots_and_spaces_bursts() {
+    let mut e = ground_pair(1.0, false);
+    let gun = e.add_weapon_model(WeaponModel { kind: WeaponKind::Gun, kin: None, seeker: None, speed: 2000.0,
+        explosive: 0.0, ..sam(6000.0, false) });
+    e.fit_weapons(UnitId(1), Arsenal { launchers: vec![launcher(gun, 4, 0, 1, 1)], stores: vec![], channels: 0 }).unwrap();
+    e.spawn(mover(3, 1, 55.0, 20.0, 3100.0, 0.0, 0.0)).unwrap();
+    e.spawn(mover(4, 1, 55.0, 20.0, 1500.0, 0.0, 0.0)).unwrap();
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(3)), salvo: 1 });
+    e.run_until(Tick(50));
+    assert!(launches(&e).is_empty());
+    e.submit(Command::Fire { unit: UnitId(1), launcher: 0, aim: Aim::Unit(UnitId(4)), salvo: 3 });
+    e.run_until(Tick(1150));
+    let times: Vec<_> = e.engagements().iter().filter_map(|x| if let Event::Launch { t, .. } = x { Some(t.0) } else { None }).collect();
+    assert_eq!(times.len(), 3, "{:?}", e.engagements());
+    assert!(times.windows(2).all(|pair| pair[1] - pair[0] >= 500));
+}

@@ -96,9 +96,10 @@ The projectile flies for its time of flight (1.2 s for an APFSDS round at 2 km);
 **Trigger**: once per second, for each armed vehicle whose weapons are not out of action, according to its rule of engagement against **land** contacts: weapons free, any enemy contact; weapons tight, **identified** contacts; weapons hold, none, except the contact of an attack order.
 **What the unit does**:
 1. it retains the enemy vehicles of the tactical picture that it has seen itself or received over its side's link, within range of its weapons;
-2. it ranks them by threat: a tank counts 3, a combat or transport vehicle 2, a light vehicle 1, divided by the distance (at least 100 m); the contact of an attack order comes before everything;
-3. it takes its weapons in the order main gun, automatic cannon, missile, machine gun, and fires **one main weapon** (gun, missile or rockets) per second, plus its automatic cannons and machine guns, each at the most threatening target it can hit and harm;
-4. it chooses the ammunition (below) and fires only if the round penetrates (at least 60 % of the armour presented for a gun, a missile or rockets, 80 % for an automatic cannon or a machine gun) and if the probability of hit reaches **15 %**.
+2. it gives an explicit attack order priority. Otherwise, it ranks tanks first, combat vehicles and troop carriers next, and light vehicles last. It chooses the nearest target within each group;
+3. it moves on if a friendly direct-fire missile is already on its way to that target or two friendly shooters have rounds in flight towards it. An explicit attack order still takes priority;
+4. it fires **one main weapon** (gun, missile or rockets) per second, plus its automatic cannons and machine guns, each at a target it can see, reach and damage;
+5. it tries the ammunition types in the order below and picks the first available round that reaches at least 60% of the presented armour for guns, missiles or rockets, or 80% for automatic cannons or machine guns. The chance to hit must be at least **15%**.
 **Values**:
 
 | Target | Order of choice of a gun's ammunition |
@@ -107,11 +108,11 @@ The projectile flies for its time of flight (1.2 s for an APFSDS round at 2 km);
 | Other armoured vehicle (30 mm or more frontal) | armour-piercing, APFSDS, HEAT, high-explosive |
 | Unarmoured vehicle | high-explosive, HEAT, armour-piercing, APFSDS |
 
-A missile is never fired at a light vehicle, nor at a target that the main gun can deal with (range and penetration): it is kept for what the gun cannot do. The rate of fire of each weapon and the number of rounds by type are database values.
+A missile is never fired at a light vehicle, nor at a target that the main gun can deal with (range and penetration): it is kept for what the gun cannot do. The database supplies the firing cycle and load. A ground automatic direct-fire weapon waits at least 15 seconds after each automatic burst (P47 game rule, at most four bursts per minute per weapon).
 **Setting**: rules of engagement (unit card, formation, mission, side, Doctrine and ROE window); attack order.
 **AI**: identical; the AI switches its side to weapons free on taking command, except with the cautious profile.
 **Log**: “{0} fires {1} ({2}) at {3} — {4} % to hit”, then “{0} from {1} → {2}: {3}”.
-**Limits**: direct fire only targets land vehicles; a helicopter is not its target. A vehicle seen as two contacts counts only once. No distribution of targets between vehicles of the same platoon: several tanks may fire together at the same enemy.
+**Limits**: direct fire only targets land vehicles; a helicopter is not its target. A vehicle seen as two contacts counts only once.
 :::
 
 :::attention
@@ -134,7 +135,7 @@ The **practical range** of a weapon, displayed on the unit card, is the greatest
 
 :::fiche Anti-tank missile
 **Trigger**: firing of an anti-tank missile by automatic engagement or an attack order.
-**What the unit does**: the missile flies at 200 m/s. Its probability of hit does not depend on the distance: it is that of its guidance. A missile **guided by the firer until impact** (wire, radio command, laser beam) requires the firer to stay alive and keep the target in sight (terrain, woods, smoke) until arrival; otherwise it is lost. A “fire and forget” missile guides itself. A **top-attack** missile strikes the roof.
+**What the unit does**: the missile flies at 200 m/s. Its probability of hit does not depend on the distance: it is that of its guidance. A missile **guided by the firer until impact** (wire, radio command, laser beam) requires the firer to stay alive and keep the target in sight (terrain, woods, smoke) until arrival; otherwise it is lost. A shooter can guide only one direct-fire missile at a time and waits until its flight ends before launching another, even when the launcher is ready. A “fire and forget” missile guides itself. A **top-attack** missile strikes the roof.
 **Values**:
 
 | Situation | Probability of hit |

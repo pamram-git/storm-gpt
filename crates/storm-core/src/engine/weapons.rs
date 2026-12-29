@@ -1407,6 +1407,14 @@ fn burst_distance(horizontal: f64, dz: f64) -> f64 {
     math::sqrt(horizontal * horizontal + dz * dz)
 }
 
+/// P47 game rule: ground air-defence guns use a close engagement band and pause between bursts.
+const GROUND_AA_CYCLE: u64 = 500;
+fn ground_aa_range(shooter: &Unit, w: &WeaponModel, vehicles: &super::combat::Vehicles,
+                   direct: &super::combat::DirectModels) -> Option<f64> {
+    (sense::domain_of(shooter) == LAND && w.kind == WeaponKind::Gun && w.kin.is_none()
+        && !tank_mg(shooter.id, w, vehicles, direct)).then(|| w.range_max[0].min(2.0 * support::CLOSE))
+}
+
 /// Check a fire order and queue its salvo; false when it cannot be fired (journaled anyway).
 pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: Aim, salvo: u32) -> bool {
     let t = world.resource::<Clock>().tick;
@@ -1455,6 +1463,8 @@ pub(crate) fn accept_fire(world: &mut World, unit: UnitId, launcher: u16, aim: A
     if m.range_max[d] <= 0.0 || !in_arcs(l.arcs, shooter, brg) { return false; }
     let (dist, max) = if d == 0 && tank_mg(unit, m, world.resource(), world.resource()) {
         (burst_distance(dist, al - shooter.alt), m.range_max[d].min(support::MG_LIMIT))
+    } else if d == 0 && let Some(max) = ground_aa_range(shooter, m, world.resource(), world.resource()) {
+        (burst_distance(dist, al - shooter.alt), max)
     } else { (dist, m.range_max[d]) };
     if dist > max || dist < m.range_min[d] {
         let min = m.range_min[d];
@@ -1562,6 +1572,21 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             let Some((la, lo, al, dom)) = aim_point(sv.aim, u.side, &units, &pics, t, &mpos, &threats) else { a.launchers[li].salvo = None; continue };
             let Some(d) = domain_for(dom, m) else { a.launchers[li].salvo = None; continue };
             let (dist0, brg) = super::motion::distance_bearing(u.lat, u.lon, la, lo);
+            let aa_range = if d == 0 { ground_aa_range(u, m, &vehicles, &direct_models) } else { None };
+            if let Some(max) = aa_range {
+                let actual = match sv.aim {
+                    Aim::Contact(c) => pics.0.get(&u.side).and_then(|p| p.tracks.get(&c))
+                        .and_then(|tr| units.get(&tr.src)).copied(),
+                    _ => None,
+                };
+                if burst_distance(dist0, al - u.alt) > max || actual.is_some_and(|target| {
+                    let dist = super::motion::distance(u.lat, u.lon, target.lat, target.lon);
+                    !target.alive || burst_distance(dist, target.alt - u.alt) > max
+                }) {
+                    a.launchers[li].salvo = None;
+                    continue;
+                }
+            }
             // P33 (H): resolve the whole automatic close pass in this step.
             // No projectile or extra state survives the burst.
             if sv.auto && d == 0 && m.kind == WeaponKind::Gun && sv.left == support::BURST
@@ -1697,7 +1722,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             if let Some(ev) = geo_aimed(&geo, t, mid, u, sv.aim, &units, &pics) { log.push(ev); }
             let l = &mut a.launchers[li];
             l.ready -= if burst { support::BURST } else { 1 };
-            l.next = Tick(t.0 + if burst { l.cycle.max(100) } else { l.cycle.max(1) });
+            l.next = Tick(t.0 + if burst { l.cycle.max(100) } else if aa_range.is_some() { l.cycle.max(GROUND_AA_CYCLE) } else { l.cycle.max(1) });
             l.salvo = if !burst && sv.left > 1 { Some(Salvo { aim: sv.aim, left: sv.left - 1, auto: sv.auto }) } else { None };
         }
     }
@@ -1768,6 +1793,18 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
                 Some(Ok(target)) => seeker_events.push(Event::Lock { t, munition: mid, target }),
                 Some(Err(why)) => ended.push((mid, Err(why))),
                 None => {}
+            }
+            continue;
+        }
+        // A loiterer that has selected a target finishes its dive on that designation.
+        // Its search camera does not switch back to the generic missile seeker.
+        if loiter.0.contains_key(&m.weapon) && let Aim::Unit(target) = m.aim {
+            match units.get(&target).filter(|u| u.alive) {
+                Some(u) => {
+                    if let Some(domain) = domain_for(sense::domain_of(u), wm) { m.domain = domain as u8; }
+                    if let Some(result) = loiter_dive(m, u) { ended.push((mid, result)); }
+                }
+                None => ended.push((mid, Err(Loss::TargetGone))),
             }
             continue;
         }
@@ -2082,7 +2119,7 @@ pub(crate) fn step(q: Query<&Unit, Without<super::transport::Aboard>>, clock: Re
             let slant = burst_distance(super::motion::distance(s.lat, s.lon, u.lat, u.lon), u.alt - s.alt);
             let kill = crate::rng::uniform(clock.seed, crate::rng::Stream::GroundAirBurst, mid as u64, id.0 as u64, 0) < support::ground_aa_chance(slant);
             (cpa, if kill { Outcome::Killed } else { Outcome::Unharmed }, None, u32::from(kill))
-        } else if designated == Some(id) {
+        } else if designated == Some(id) || loiter.0.contains_key(&m.weapon) && wm.kin.is_none() {
             // Against a ship, the land CEP when no sea one is given (GPS bombs publish one CEP).
             let (reach, cep) = if m.domain == 1 { (HIT_RADIUS_SURFACE, if wm.cep[1] > 0.0 { wm.cep[1] } else { wm.cep[0] }) }
                 else { (HIT_RADIUS_LAND.max(wm.lethal_radius).max(footprint(id) + wm.lethal_radius), wm.cep[0]) };
@@ -2219,6 +2256,27 @@ const PN_N: f64 = 4.0;
 /// Impact-point gain of a free-fall bomb (m/s² per metre of overshoot, lot P10.87 bis).
 const FALL_GAIN: f64 = 0.02;
 
+/// Game rule P47: follow the selected vehicle until impact or exhaustion of the flight budget.
+fn loiter_dive(m: &mut Munition, u: &Unit) -> Option<Result<(), Loss>> {
+    let (dist, bearing) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
+    let slant = burst_distance(dist, m.alt - u.alt);
+    let step = (m.spd.max(1.0) * DT).min(m.range_left.max(0.0));
+    m.lock = Some(u.id);
+    m.aim_point = (u.lat, u.lon, u.alt);
+    m.t_flight += DT;
+    m.hdg = bearing;
+    if slant <= step {
+        (m.lat, m.lon, m.alt) = m.aim_point;
+        m.miss = Some(0.0);
+        return Some(Ok(()));
+    }
+    let share = step / slant;
+    (m.lat, m.lon) = super::motion::destination(m.lat, m.lon, bearing, dist * share);
+    m.alt += (u.alt - m.alt) * share;
+    m.range_left -= step;
+    (m.range_left <= 0.0).then_some(Err(Loss::Spent))
+}
+
 /// One 10 Hz step of a loitering munition over its zone (lot P10.96): it flies to the zone at its
 /// cruise speed, then circles at `LOITER_ALT` with 30° of bank on a circuit that widens and
 /// narrows to sweep the zone. While its launcher lives and is within the link range (its published range), the operator
@@ -2249,24 +2307,28 @@ fn loiter_step(m: &mut Munition, wm: &WeaponModel, zone: (f64, f64, f64), env: &
     m.range_left -= step;
     if m.range_left <= 0.0 { return Some(Err(Loss::Spent)); }
     let link = env.units.get(&m.shooter).is_some_and(|s| s.alive && super::motion::distance(s.lat, s.lon, m.lat, m.lon) <= wm.range_max[2].max(wm.range_max[1]));
-    let sk = wm.seeker?;
     if !link || !seeker_turn(t, m.id as u64) { return None; }
     // The best target told so far is kept in `lock` and the time since the first one in `t_flight`.
     if m.lock.is_some() { m.t_flight += 5.0 * DT; }
-    let mut best: Option<((u8, f64), UnitId)> = m.lock.and_then(|id| env.units.get(&id)).filter(|u| u.alive).map(|u| {
+    let in_zone = |u: &Unit| super::motion::distance(u.lat, u.lon, clat, clon) <= radius;
+    let target_domain = |u: &Unit| domain_for(sense::domain_of(u) & (SURFACE | LAND), wm)
+        .filter(|&d| wm.range_max[d] > 0.0);
+    let mut best: Option<((u8, f64), UnitId)> = m.lock.and_then(|id| env.units.get(&id))
+        .filter(|u| u.alive && in_zone(u) && target_domain(u).is_some()).map(|u| {
         let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
         ((loiter_class(u.id, arsenals, models, env, vehicles), math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt))), u.id)
     });
-    if best.is_none() { m.lock = None; }
-    let dlat = (radius + 3.0 * sk.range) / math::R_EARTH;
+    if best.is_none() { m.lock = None; m.t_flight = 0.0; }
+    let dlat = radius / math::R_EARTH;
     for u in env.units.values() {
-        if !u.alive || u.side == m.side || u.neutral() || sense::domain_of(u) & (SURFACE | LAND) == 0 || (u.lat - clat).abs() > dlat { continue; }
+        if !u.alive || !super::foes(u.side, m.side) || u.neutral() || target_domain(u).is_none() || (u.lat - clat).abs() > dlat { continue; }
         // Buildings and shelters are not loitering-munition targets: what stands in them is.
         if structs.rules.get(&u.id).is_some_and(|r| r.function != super::damage::Function::GroundSystem) { continue; }
-        if super::motion::distance(u.lat, u.lon, clat, clon) > radius { continue; }
+        if !in_zone(u) { continue; }
         let (dh, _) = super::motion::distance_bearing(m.lat, m.lon, u.lat, u.lon);
         let r = math::sqrt(dh * dh + (m.alt - u.alt) * (m.alt - u.alt)).max(1.0);
-        let told = LOITER_ID * env.acquisition(&sk, m, u);
+        // P47: the game's search camera can identify a target on a close overhead pass.
+        let told = wm.seeker.map_or(0.0, |sk| LOITER_ID * env.acquisition(&sk, m, u)).max(1.5 * LOITER_ALT);
         if r > told { continue; }
         let p = ((told / r - 0.9) / 0.3).clamp(0.0, 1.0);
         if crate::rng::uniform(env.seed, crate::rng::Stream::Seeker, m.id as u64, t.0, u.id.0 as u64) >= p { continue; }
@@ -2276,9 +2338,13 @@ fn loiter_step(m: &mut Munition, wm: &WeaponModel, zone: (f64, f64, f64), env: &
     let ((class, _), id) = best?;
     m.lock = Some(id);
     if class > 0 && m.t_flight < LOITER_SURVEY { return None; }
+    let u = env.units.get(&id)?;
+    // An area has no target domain. Pick the actual domain on designation, not the
+    // provisional launch domain of a weapon that covers both surface and land.
+    m.domain = target_domain(u)? as u8;
     m.aim = Aim::Unit(id);
     m.t_flight = 0.0;
-    if let Some(u) = env.units.get(&id) { m.aim_point = (u.lat, u.lon, u.alt); }
+    m.aim_point = (u.lat, u.lon, u.alt);
     Some(Ok(id))
 }
 
@@ -2934,7 +3000,9 @@ pub(crate) fn auto_engage(q: Query<&Unit, Without<super::transport::Aboard>>, cl
                     None if m.kind == WeaponKind::Torpedo && !m.wire => m.range_max[d] * margin.min(TORPEDO_FREE_SHOT),
                     None => m.range_max[d] * margin,
                 };
+                let limit = if d == 0 { ground_aa_range(u, m, &vehicles, &direct_models).map_or(limit, |r| r.min(limit)) } else { limit };
                 if dist > limit { continue; }
+                if d == 0 && t < l.next && ground_aa_range(u, m, &vehicles, &direct_models).is_some() { continue; }
                 if m.needs_channel && !free { continue; }
                 if best.is_none_or(|(r, _)| m.range_max[d] > r) { best = Some((m.range_max[d], li)); }
             }
